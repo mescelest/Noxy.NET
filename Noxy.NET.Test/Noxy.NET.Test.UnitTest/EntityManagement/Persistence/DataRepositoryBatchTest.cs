@@ -108,7 +108,7 @@ public class DataRepositoryBatchTest : IDisposable
 
         Assert.Equal(3, list.Count);
         Assert.DoesNotContain(list, x => x.OwnerID == cy);
-        Assert.Equal(list.OrderBy(x => x.OwnerID).ThenBy(x => x.PropertyIdentifier).Select(x => x.ID), list.Select(x => x.ID));
+        Assert.Equal(list.OrderBy(x => x.OwnerID).ThenBy(x => x.PropertyIdentifier, StringComparer.Ordinal).Select(x => x.ID), list.Select(x => x.ID));
     }
 
     [Fact]

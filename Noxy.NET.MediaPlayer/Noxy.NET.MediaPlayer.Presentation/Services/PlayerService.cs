@@ -37,6 +37,7 @@ public class PlayerService(
     private readonly HashSet<Guid> _failedSet = [];
     private readonly Dictionary<Guid, FileSyncStateEnum> _stateMap = [];
     private int _version;
+    private int _releasedVersion;
     private bool _wired;
     private bool _waiting;
     private bool _loaded;
@@ -59,10 +60,13 @@ public class PlayerService(
     {
         add
         {
-            _changed += value;
+            lock (_lock) _changed += value;
             EnsureWired();
         }
-        remove => _changed -= value;
+        remove
+        {
+            lock (_lock) _changed -= value;
+        }
     }
 
     public QueueItem? Current => serviceQueue.Queue.Current;
@@ -394,8 +398,8 @@ public class PlayerService(
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
-            // The subject only: the value is not ours to log.
-            logger.LogWarning(exception, "The volume could not be saved on the device.");
+            // The exception type only, as everywhere else: its message is not ours to log blindly.
+            logger.LogWarning("The volume could not be saved on the device ({ExceptionType}).", exception.GetType().Name);
         }
     }
 
@@ -619,6 +623,46 @@ public class PlayerService(
         }
 
         if (missingList.Count > 0) await serviceDownload.Enqueue(missingList);
+    }
+
+    public async Task<TimeSpan?> ReleaseForWrite(Guid mediaFileID)
+    {
+        if (Current?.MediaFileID != mediaFileID || playerAudio.IsPlaying) return null;
+
+        TimeSpan position = playerAudio.Position;
+        lock (_lock)
+        {
+            if (!_loaded) return null;
+
+            _loaded = false;
+            _releasedVersion = _version;
+        }
+
+        await playerAudio.Stop();
+        await serviceFileUse.Use(null);
+        _changed?.Invoke();
+
+        return position;
+    }
+
+    public async Task ReloadAfterWrite(Guid mediaFileID, TimeSpan position)
+    {
+        int version;
+        lock (_lock)
+        {
+            // Anything that started since the release (a play, a next, a clear) has taken over.
+            if (_loaded || _version != _releasedVersion || Current?.MediaFileID != mediaFileID) return;
+
+            version = BeginNewPlay();
+        }
+
+        await StartCurrent(version, play: false);
+
+        bool isReloaded;
+        lock (_lock) isReloaded = _loaded && version == _version;
+        if (isReloaded) await playerAudio.Seek(position);
+
+        _changed?.Invoke();
     }
 
     private async Task StopPlayback()

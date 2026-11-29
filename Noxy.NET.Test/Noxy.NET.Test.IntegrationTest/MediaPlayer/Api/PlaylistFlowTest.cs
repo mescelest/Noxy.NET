@@ -22,7 +22,7 @@ public class PlaylistFlowTest
         }
 
         List<ResponseMediaFile> list = await api.GetMediaFileList(user.Token);
-        return [.. list.OrderBy(x => x.Title).Select(x => x.ID)];
+        return [.. list.OrderBy(x => x.Title, StringComparer.Ordinal).Select(x => x.ID)];
     }
 
     private static async Task<T> Read<T>(HttpResponseMessage response)
@@ -801,7 +801,7 @@ public class PlaylistFlowTest
         ApiAccount other = await api.SignUp("other@example.com");
         List<Guid> mediaFileList = await UploadMediaFileList(api, user, 2);
         await using LibraryHubListener phone = await LibraryHubListener.Connect(factory, user.Token);
-        await using LibraryHubListener computer = await LibraryHubListener.Connect(factory, user.Token, tokenInQueryString: true);
+        await using LibraryHubListener computer = await LibraryHubListener.Connect(factory, user.Token);
         await using LibraryHubListener stranger = await LibraryHubListener.Connect(factory, other.Token);
 
         ResponsePlaylist playlist = await CreatePlaylist(api, user);

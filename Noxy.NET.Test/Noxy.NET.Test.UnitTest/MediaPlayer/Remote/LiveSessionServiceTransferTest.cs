@@ -4,6 +4,7 @@ using Noxy.NET.MediaPlayer.Application.Configurations;
 using Noxy.NET.MediaPlayer.Application.Notifications.Remote;
 using Noxy.NET.MediaPlayer.Application.Requests.Remote;
 using Noxy.NET.MediaPlayer.Application.Services;
+using Noxy.NET.MediaPlayer.Domain.Entities;
 using Noxy.NET.MediaPlayer.Domain.Enums;
 using Noxy.NET.MediaPlayer.Domain.Models;
 using Noxy.NET.MediaPlayer.Domain.Responses.Remote;
@@ -20,11 +21,17 @@ public class LiveSessionServiceTransferTest
     private readonly ConfigRemote _config = new() { ActiveGraceSeconds = 10, IdleTeardownMinutes = 10, HistoryLimit = 50, MaxQueueLength = 100, TransferTimeoutSeconds = 5 };
     private readonly DeviceRegistryService _registry;
     private readonly LiveSessionService _service;
+    private readonly Guid _mediaFileID;
 
     public LiveSessionServiceTransferTest()
     {
+        EntityMediaFile file = new() { FilePath = $"{Guid.CreateVersion7()}.mp3", ContentType = "audio/mpeg", SizeBytes = 1, ContentHash = new('a', 64), UserID = UserID };
+        FakeStore store = new();
+        store.MediaFileList.Add(file);
+        _mediaFileID = file.ID;
+
         _registry = new(_publisher, Options.Create(_config));
-        _service = new(_registry, Options.Create(_config), _time, _publisher, new FakeUnitOfWorkFactory(new()), NullLogger<LiveSessionService>.Instance);
+        _service = new(_registry, Options.Create(_config), _time, _publisher, new FakeUnitOfWorkFactory(store), NullLogger<LiveSessionService>.Instance);
     }
 
     private async Task<Guid> Device(Guid? userID = null)
@@ -39,12 +46,18 @@ public class LiveSessionServiceTransferTest
         return new() { StateRevision = revision, IsPlaying = playing, PositionSeconds = position, Volume = 40, Shuffle = ShuffleModeEnum.Off, Repeat = RepeatModeEnum.No };
     }
 
-    private static ResponseQueue QueueOf(QueueItem current)
+    // Every item of the queues here points at the one media file the user owns.
+    private QueueItem Item()
     {
-        return new() { QueueRevision = 0, Source = null, HistoryList = [], Current = current, UserQueueList = [], SourceList = [new(Guid.CreateVersion7(), Guid.CreateVersion7())] };
+        return new(Guid.CreateVersion7(), _mediaFileID);
     }
 
-    private static RequestClaimActive ClaimRequest(QueueItem current, bool playing = true, long revision = 1)
+    private ResponseQueue QueueOf(QueueItem current)
+    {
+        return new() { QueueRevision = 0, Source = null, HistoryList = [], Current = current, UserQueueList = [], SourceList = [Item()] };
+    }
+
+    private RequestClaimActive ClaimRequest(QueueItem current, bool playing = true, long revision = 1)
     {
         return new() { State = Report(revision, playing), Queue = QueueOf(current) };
     }
@@ -52,7 +65,7 @@ public class LiveSessionServiceTransferTest
     private async Task<(Guid Active, QueueItem Current)> ActiveSession(bool playing = true)
     {
         Guid active = await Device();
-        QueueItem current = new(Guid.CreateVersion7(), Guid.CreateVersion7());
+        QueueItem current = Item();
         Assert.True(await _service.Claim(UserID, active, ClaimRequest(current, playing)));
         _publisher.PublishedList.Clear();
         return (active, current);

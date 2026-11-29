@@ -1189,6 +1189,71 @@ public class PlayerServiceTest
     }
 
     [Fact]
+    public async Task ReleaseForWrite_APausedCurrentFile_UnloadsIt_AndReloadAfterWriteRestoresPausedAtThePosition()
+    {
+        Guid id = await AddMedia();
+        await Start(id);
+        await _player.Pause();
+        _audio.Position = TimeSpan.FromSeconds(42);
+
+        TimeSpan? released = await _player.ReleaseForWrite(id);
+
+        Assert.Equal(TimeSpan.FromSeconds(42), released);
+        Assert.Null(_audio.LoadedPath);
+        Assert.True(_fileUse.TryBeginWrite(id));
+        _fileUse.EndWrite(id);
+
+        await _player.ReloadAfterWrite(id, released.Value);
+
+        Assert.Equal(await PathOf(id), _audio.LoadedPath);
+        Assert.False(_audio.IsPlaying);
+        Assert.Equal(TimeSpan.FromSeconds(42), _audio.Position);
+        Assert.False(_fileUse.TryBeginWrite(id));
+    }
+
+    [Fact]
+    public async Task ReleaseForWrite_APlayingFile_IsNotLetGoOf()
+    {
+        Guid id = await AddMedia();
+        await Start(id);
+
+        TimeSpan? released = await _player.ReleaseForWrite(id);
+
+        Assert.Null(released);
+        Assert.NotNull(_audio.LoadedPath);
+        Assert.True(_audio.IsPlaying);
+    }
+
+    [Fact]
+    public async Task ReleaseForWrite_AFileThatIsNotTheCurrentOne_IsNotLetGoOf()
+    {
+        List<Guid> idList = await AddMedia(2);
+        await Start(idList[0]);
+        await _player.Pause();
+
+        TimeSpan? released = await _player.ReleaseForWrite(idList[1]);
+
+        Assert.Null(released);
+        Assert.NotNull(_audio.LoadedPath);
+    }
+
+    [Fact]
+    public async Task ReloadAfterWrite_WhenAnotherItemStartedMeanwhile_DoesNothing()
+    {
+        List<Guid> idList = await AddMedia(2);
+        await Start(idList[0]);
+        await _player.Pause();
+        TimeSpan? released = await _player.ReleaseForWrite(idList[0]);
+        await _player.Next();
+        int loadCount = LoadList.Count;
+
+        await _player.ReloadAfterWrite(idList[0], released!.Value);
+
+        Assert.Equal(loadCount, LoadList.Count);
+        Assert.Equal(idList[1], _player.Current?.MediaFileID);
+    }
+
+    [Fact]
     public async Task Seek_PassesThePositionOnWhenSomethingIsLoaded()
     {
         Guid id = await AddMedia();

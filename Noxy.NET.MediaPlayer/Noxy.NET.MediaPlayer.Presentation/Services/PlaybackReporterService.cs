@@ -25,7 +25,7 @@ public class PlaybackReporterService(IPlayerService servicePlayer, IQueueService
     private Task _tail = Task.CompletedTask;
     private bool _started;
     private bool _reportQueued;
-    private bool _claimInFlight;
+    private int _claimCount;
     private long _stateRevision;
     private Signature? _last;
     private bool _wasPlaying;
@@ -56,7 +56,7 @@ public class PlaybackReporterService(IPlayerService servicePlayer, IQueueService
 
     public async Task<bool?> ClaimNow()
     {
-        lock (_lock) _claimInFlight = true;
+        lock (_lock) _claimCount++;
 
         bool? accepted = null;
         await Enqueue(async () =>
@@ -67,11 +67,7 @@ public class PlaybackReporterService(IPlayerService servicePlayer, IQueueService
             }
             finally
             {
-                lock (_lock)
-                {
-                    _claimInFlight = false;
-                    _heldEditList.Clear();
-                }
+                EndClaim();
             }
         });
 
@@ -122,7 +118,7 @@ public class PlaybackReporterService(IPlayerService servicePlayer, IQueueService
         PlaybackRoleEnum role = serviceRemote.Role;
         lock (_lock)
         {
-            if (_claimInFlight && role != PlaybackRoleEnum.Active)
+            if (_claimCount > 0 && role != PlaybackRoleEnum.Active)
             {
                 _heldEditList.Add(edit);
                 return;
@@ -154,9 +150,9 @@ public class PlaybackReporterService(IPlayerService servicePlayer, IQueueService
     {
         lock (_lock)
         {
-            if (_claimInFlight) return;
+            if (_claimCount > 0) return;
 
-            _claimInFlight = true;
+            _claimCount++;
         }
 
         _ = Enqueue(async () =>
@@ -170,13 +166,20 @@ public class PlaybackReporterService(IPlayerService servicePlayer, IQueueService
             }
             finally
             {
-                lock (_lock)
-                {
-                    _claimInFlight = false;
-                    _heldEditList.Clear();
-                }
+                EndClaim();
             }
         });
+    }
+
+    // Claims can overlap (one asked for by the user while a device's own is still queued): the held edits are dropped only when the last one is over, or the first to finish would drop the edits the other still has to send.
+    private void EndClaim()
+    {
+        lock (_lock)
+        {
+            if (--_claimCount > 0) return;
+
+            _heldEditList.Clear();
+        }
     }
 
     private async Task SendReport()
@@ -187,7 +190,16 @@ public class PlaybackReporterService(IPlayerService servicePlayer, IQueueService
         long revision;
         lock (_lock) revision = ++_stateRevision;
 
-        await serviceMediaHub.Send(MediaHubMethodEnum.ReportState, await BuildState(revision));
+        try
+        {
+            await serviceMediaHub.Send(MediaHubMethodEnum.ReportState, await BuildState(revision));
+        }
+        catch
+        {
+            // What was captured was never sent: forgetting it makes the next change of the player report again.
+            lock (_lock) _last = null;
+            throw;
+        }
     }
 
     private async Task<bool?> Claim()

@@ -26,9 +26,9 @@ public class RemotePlaybackFlowTest
         return new(settings);
     }
 
-    private static QueueItem Item()
+    private static QueueItem Item(Guid mediaFileID)
     {
-        return new(Guid.CreateVersion7(), Guid.CreateVersion7());
+        return new(Guid.CreateVersion7(), mediaFileID);
     }
 
     private static RequestReportPlayerState Report(long revision, bool playing = true, double position = 3)
@@ -36,12 +36,12 @@ public class RemotePlaybackFlowTest
         return new() { StateRevision = revision, IsPlaying = playing, PositionSeconds = position, Volume = 50, Shuffle = ShuffleModeEnum.Off, Repeat = RepeatModeEnum.No };
     }
 
-    private static RequestClaimActive ClaimRequest(QueueItem? current = null, bool playing = true, long revision = 1)
+    private static RequestClaimActive ClaimRequest(Guid mediaFileID, QueueItem? current = null, bool playing = true, long revision = 1)
     {
         return new()
         {
             State = Report(revision, playing),
-            Queue = new() { QueueRevision = 0, Source = null, HistoryList = [], Current = current ?? Item(), UserQueueList = [], SourceList = [Item(), Item()] }
+            Queue = new() { QueueRevision = 0, Source = null, HistoryList = [], Current = current ?? Item(mediaFileID), UserQueueList = [], SourceList = [Item(mediaFileID), Item(mediaFileID)] }
         };
     }
 
@@ -67,12 +67,13 @@ public class RemotePlaybackFlowTest
         await using ApiFactory factory = Factory();
         MediaApiClient api = new(factory);
         ApiAccount user = await api.SignUp("a@example.com");
+        Guid mediaFileID = await new ApiSeeder(factory).SeedMediaFile(user.UserID);
         await using HubClient first = await HubClient.Connect(factory, user.Token, "Laptop");
         await using HubClient second = await HubClient.Connect(factory, user.Token, "Phone");
         await second.Settle();
-        QueueItem current = Item();
+        QueueItem current = Item(mediaFileID);
 
-        await first.Claim(ClaimRequest(current));
+        await first.Claim(ClaimRequest(mediaFileID, current));
 
         ResponseQueue snapshot = await second.Next<ResponseQueue>(MediaHubEventEnum.QueueSnapshot);
         ResponsePlayerState state = await second.Next<ResponsePlayerState>(MediaHubEventEnum.PlayerStateChanged);
@@ -90,7 +91,7 @@ public class RemotePlaybackFlowTest
         Guid mediaFileID = await UploadMediaFile(api, user);
         await using HubClient first = await HubClient.Connect(factory, user.Token, "Laptop");
         await using HubClient second = await HubClient.Connect(factory, user.Token, "Phone");
-        await first.Claim(ClaimRequest());
+        await first.Claim(ClaimRequest(mediaFileID));
         await first.Settle();
         Guid itemID = Guid.CreateVersion7();
 
@@ -110,7 +111,7 @@ public class RemotePlaybackFlowTest
         Guid mediaFileID = await UploadMediaFile(api, user);
         await using HubClient active = await HubClient.Connect(factory, user.Token, "Laptop");
         await using HubClient other = await HubClient.Connect(factory, user.Token, "Phone");
-        await active.Claim(ClaimRequest());
+        await active.Claim(ClaimRequest(mediaFileID));
         await other.Settle();
         QueueItem[] itemList = [new(Guid.CreateVersion7(), mediaFileID), new(Guid.CreateVersion7(), mediaFileID), new(Guid.CreateVersion7(), mediaFileID)];
 
@@ -138,7 +139,7 @@ public class RemotePlaybackFlowTest
         Guid mediaFileID = await UploadMediaFile(api, user);
         await using HubClient active = await HubClient.Connect(factory, user.Token, "Laptop");
         await using HubClient controller = await HubClient.Connect(factory, user.Token, "Phone");
-        await active.Claim(ClaimRequest());
+        await active.Claim(ClaimRequest(mediaFileID));
         await controller.Settle();
 
         await active.Edit(new() { Edit = QueueEditEnum.AddToQueue, ItemID = Guid.CreateVersion7(), MediaFileID = mediaFileID });
@@ -163,10 +164,11 @@ public class RemotePlaybackFlowTest
         await using ApiFactory factory = Factory();
         MediaApiClient api = new(factory);
         ApiAccount user = await api.SignUp("a@example.com");
+        Guid mediaFileID = await new ApiSeeder(factory).SeedMediaFile(user.UserID);
         await using HubClient active = await HubClient.Connect(factory, user.Token, "Laptop");
         await using HubClient controller = await HubClient.Connect(factory, user.Token, "Phone");
         await using HubClient bystander = await HubClient.Connect(factory, user.Token, "Tablet");
-        await active.Claim(ClaimRequest());
+        await active.Claim(ClaimRequest(mediaFileID));
         await active.Settle();
         await controller.Settle();
         await bystander.Settle();
@@ -203,10 +205,11 @@ public class RemotePlaybackFlowTest
         await using ApiFactory factory = Factory();
         MediaApiClient api = new(factory);
         ApiAccount user = await api.SignUp("a@example.com");
+        Guid mediaFileID = await new ApiSeeder(factory).SeedMediaFile(user.UserID);
         await using HubClient old = await HubClient.Connect(factory, user.Token, "Laptop");
         await using HubClient target = await HubClient.Connect(factory, user.Token, "Phone");
-        QueueItem current = Item();
-        await old.Claim(ClaimRequest(current));
+        QueueItem current = Item(mediaFileID);
+        await old.Claim(ClaimRequest(mediaFileID, current));
         await old.Settle();
         await target.Settle();
 
@@ -230,9 +233,10 @@ public class RemotePlaybackFlowTest
         await using ApiFactory factory = Factory(transferSeconds: 1);
         MediaApiClient api = new(factory);
         ApiAccount user = await api.SignUp("a@example.com");
+        Guid mediaFileID = await new ApiSeeder(factory).SeedMediaFile(user.UserID);
         await using HubClient old = await HubClient.Connect(factory, user.Token, "Laptop");
         await using HubClient target = await HubClient.Connect(factory, user.Token, "Phone");
-        await old.Claim(ClaimRequest());
+        await old.Claim(ClaimRequest(mediaFileID));
         await old.Settle();
 
         Assert.True(await old.Transfer(target.DeviceID));
@@ -255,14 +259,15 @@ public class RemotePlaybackFlowTest
         await using ApiFactory factory = Factory();
         MediaApiClient api = new(factory);
         ApiAccount user = await api.SignUp("a@example.com");
+        Guid mediaFileID = await new ApiSeeder(factory).SeedMediaFile(user.UserID);
         await using HubClient winner = await HubClient.Connect(factory, user.Token, "Laptop");
         await using HubClient reconnecting = await HubClient.Connect(factory, user.Token, "Phone");
-        await winner.Claim(ClaimRequest());
+        await winner.Claim(ClaimRequest(mediaFileID));
 
-        Assert.False(await reconnecting.Claim(ClaimRequest()));
+        Assert.False(await reconnecting.Claim(ClaimRequest(mediaFileID)));
 
         await winner.Report(Report(2, false));
-        Assert.True(await reconnecting.Claim(ClaimRequest()));
+        Assert.True(await reconnecting.Claim(ClaimRequest(mediaFileID)));
     }
 
     [Fact]
@@ -271,16 +276,17 @@ public class RemotePlaybackFlowTest
         await using ApiFactory factory = Factory();
         MediaApiClient api = new(factory);
         ApiAccount user = await api.SignUp("a@example.com");
+        Guid mediaFileID = await new ApiSeeder(factory).SeedMediaFile(user.UserID);
         await using HubClient winner = await HubClient.Connect(factory, user.Token, "Laptop");
-        QueueItem current = Item();
-        await winner.Claim(ClaimRequest(current));
+        QueueItem current = Item(mediaFileID);
+        await winner.Claim(ClaimRequest(mediaFileID, current));
         await winner.Settle();
         string queueBefore = Json(await winner.RequestSnapshot());
 
         // A device that joins takes the session as it is, and one whose claim is refused changes nothing of it: not the state, not the queue, not who is active, not the volume.
         await using HubClient joining = await HubClient.Connect(factory, user.Token, "Phone");
         ResponsePlayerState joined = await joining.Next<ResponsePlayerState>(MediaHubEventEnum.PlayerStateChanged);
-        RequestClaimActive refused = ClaimRequest(Item());
+        RequestClaimActive refused = ClaimRequest(mediaFileID, Item(mediaFileID));
         Assert.False(await joining.Claim(new() { State = new() { StateRevision = 1, IsPlaying = true, PositionSeconds = 99, Volume = 5, Shuffle = ShuffleModeEnum.Random, Repeat = RepeatModeEnum.Forever }, Queue = refused.Queue }));
         await winner.Settle();
 
@@ -301,10 +307,11 @@ public class RemotePlaybackFlowTest
         await using ApiFactory factory = Factory(graceSeconds: 1);
         MediaApiClient api = new(factory);
         ApiAccount user = await api.SignUp("a@example.com");
+        Guid mediaFileID = await new ApiSeeder(factory).SeedMediaFile(user.UserID);
         await using HubClient active = await HubClient.Connect(factory, user.Token, "Laptop");
         await using HubClient watcher = await HubClient.Connect(factory, user.Token, "Phone");
-        QueueItem current = Item();
-        await active.Claim(ClaimRequest(current));
+        QueueItem current = Item(mediaFileID);
+        await active.Claim(ClaimRequest(mediaFileID, current));
         await watcher.Settle();
 
         await active.Stop();
@@ -321,15 +328,16 @@ public class RemotePlaybackFlowTest
         await using ApiFactory factory = Factory(idleMinutes: 0.02);
         MediaApiClient api = new(factory);
         ApiAccount user = await api.SignUp("a@example.com");
+        Guid mediaFileID = await new ApiSeeder(factory).SeedMediaFile(user.UserID);
         await using HubClient active = await HubClient.Connect(factory, user.Token, "Laptop");
         await using HubClient other = await HubClient.Connect(factory, user.Token, "Phone");
-        await active.Claim(ClaimRequest(playing: false));
+        await active.Claim(ClaimRequest(mediaFileID, playing: false));
 
         await active.Next(MediaHubEventEnum.SessionEnded);
         await other.Next(MediaHubEventEnum.SessionEnded);
 
         Assert.Null(await other.RequestSnapshot());
-        Assert.True(await other.Claim(ClaimRequest()));
+        Assert.True(await other.Claim(ClaimRequest(mediaFileID)));
     }
 
     [Fact]
@@ -361,13 +369,14 @@ public class RemotePlaybackFlowTest
         await using ApiFactory factory = Factory();
         MediaApiClient api = new(factory);
         ApiAccount one = await api.SignUp("a@example.com");
+        Guid mediaFileID = await new ApiSeeder(factory).SeedMediaFile(one.UserID);
         ApiAccount two = await api.SignUp("b@example.com");
         await using HubClient active = await HubClient.Connect(factory, one.Token, "Laptop");
         await using HubClient controller = await HubClient.Connect(factory, one.Token, "Phone");
         await using HubClient stranger = await HubClient.Connect(factory, two.Token, "Stranger");
         await stranger.Settle();
 
-        await active.Claim(ClaimRequest());
+        await active.Claim(ClaimRequest(mediaFileID));
         await controller.SendCommand(new() { Command = PlayerCommandEnum.Pause });
         await active.Report(Report(2, false));
 

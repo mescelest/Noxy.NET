@@ -6,6 +6,4 @@ public static class ApiConstants
     public const string RateLimitPolicyAuth = "auth";
     public const string RateLimitPolicyUpload = "upload";
     public const string RateLimitPolicyDownload = "download";
-    public const string HubsPath = "/hubs";
-    public const string AccessTokenQueryKey = "access_token";
 }

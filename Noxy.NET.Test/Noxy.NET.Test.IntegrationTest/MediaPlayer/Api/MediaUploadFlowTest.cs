@@ -4,7 +4,6 @@ using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Noxy.NET.MediaPlayer.API;
 using Noxy.NET.MediaPlayer.Application;
 using Noxy.NET.MediaPlayer.Application.Configurations;
 using Noxy.NET.MediaPlayer.Application.Interfaces.Models.Upload;
@@ -237,28 +236,28 @@ public class MediaUploadFlowTest
     }
 
     [Fact]
-    public async Task Hub_AcceptsTheTokenFromTheQueryString_LikeABrowserClient()
+    public async Task QueryStringToken_IsNotAccepted_NotByTheApi()
     {
         await using ApiFactory factory = new();
         MediaApiClient api = new(factory);
         ApiAccount user = await api.SignUp("a@example.com");
-        await using LibraryHubListener hub = await LibraryHubListener.Connect(factory, user.Token, tokenInQueryString: true);
 
-        await api.Upload(user.Token, MediaApiClient.Mp3());
+        HttpResponseMessage response = await factory.CreateClient().GetAsync($"/Media?access_token={user.Token}", TestContext.Current.CancellationToken);
 
-        Assert.Equal(nameof(MediaHubEventEnum.UploadSucceeded), (await hub.Next()).Event);
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
 
     [Fact]
-    public async Task QueryStringToken_IsNotAcceptedOutsideTheHubPaths()
+    public async Task QueryStringToken_IsNotAccepted_NotByTheHub()
     {
         await using ApiFactory factory = new();
         MediaApiClient api = new(factory);
         ApiAccount user = await api.SignUp("a@example.com");
+        Uri uri = new(factory.Server.BaseAddress, $"{ApplicationConstants.MediaHubPath}?access_token={user.Token}");
 
-        HttpResponseMessage response = await factory.CreateClient().GetAsync($"/Media?{ApiConstants.AccessTokenQueryKey}={user.Token}", TestContext.Current.CancellationToken);
+        Exception exception = await Assert.ThrowsAnyAsync<Exception>(() => factory.Server.CreateWebSocketClient().ConnectAsync(uri, TestContext.Current.CancellationToken));
 
-        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        Assert.Contains("401", exception.Message);
     }
 
     [Fact]

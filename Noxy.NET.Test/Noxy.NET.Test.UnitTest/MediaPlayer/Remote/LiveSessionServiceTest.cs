@@ -41,9 +41,9 @@ public class LiveSessionServiceTest
         return deviceID;
     }
 
-    private static QueueItem Item()
+    private QueueItem Item(Guid? userID = null)
     {
-        return new(Guid.CreateVersion7(), Guid.CreateVersion7());
+        return new(Guid.CreateVersion7(), SeedMedia(userID));
     }
 
     private static RequestReportPlayerState Report(long revision, bool playing = true, double position = 5)
@@ -56,9 +56,9 @@ public class LiveSessionServiceTest
         return new() { QueueRevision = 0, Source = null, HistoryList = [], Current = current, UserQueueList = [], SourceList = [.. sourceList] };
     }
 
-    private static RequestClaimActive ClaimRequest(bool playing = true, long revision = 1, ResponseQueue? queue = null)
+    private RequestClaimActive ClaimRequest(bool playing = true, long revision = 1, ResponseQueue? queue = null, Guid? userID = null)
     {
-        return new() { State = Report(revision, playing), Queue = queue ?? QueueOf(Item(), Item()) };
+        return new() { State = Report(revision, playing), Queue = queue ?? QueueOf(Item(userID), Item(userID)) };
     }
 
     private Guid SeedMedia(Guid? userID = null)
@@ -103,6 +103,33 @@ public class LiveSessionServiceTest
         Assert.Equal(7, state?.StateRevision);
         Assert.Equal(40, state?.Volume);
         Assert.Equal(_time.Now.UtcDateTime, state?.ServerTime);
+    }
+
+    [Fact]
+    public async Task Claim_WithAMediaFileOfAnotherUser_IsRejected()
+    {
+        Guid deviceID = await Device();
+        QueueItem foreign = new(Guid.CreateVersion7(), SeedMedia(Guid.CreateVersion7()));
+
+        await Assert.ThrowsAsync<InvalidQueueEditException>(() => _service.Claim(UserID, deviceID, ClaimRequest(true, 1, QueueOf(Item(), foreign))));
+
+        Assert.Null(_service.GetQueue(UserID));
+    }
+
+    [Fact]
+    public async Task Claim_WithDeletedMediaFiles_InTheHistoryAndAsTheCurrentItem_IsAccepted()
+    {
+        Guid deviceID = await Device();
+        QueueItem deleted = new(Guid.CreateVersion7(), Guid.CreateVersion7());
+        QueueItem alsoDeleted = new(Guid.CreateVersion7(), Guid.CreateVersion7());
+        ResponseQueue queue = QueueOf(deleted, Item());
+        queue.HistoryList.Add(alsoDeleted);
+
+        bool accepted = await _service.Claim(UserID, deviceID, ClaimRequest(true, 1, queue));
+
+        Assert.True(accepted);
+        Assert.Equal(deleted, _service.GetQueue(UserID)?.Current);
+        Assert.Equal([alsoDeleted], _service.GetQueue(UserID)?.HistoryList);
     }
 
     [Fact]
@@ -181,7 +208,10 @@ public class LiveSessionServiceTest
             Guid one = await Device(userID);
             Guid two = await Device(userID);
 
-            bool[] results = await Task.WhenAll(Task.Run(() => _service.Claim(userID, one, ClaimRequest()), Token), Task.Run(() => _service.Claim(userID, two, ClaimRequest()), Token));
+            // The requests are made before the claims run side by side: seeding the media files is not thread-safe.
+            RequestClaimActive requestOne = ClaimRequest(userID: userID);
+            RequestClaimActive requestTwo = ClaimRequest(userID: userID);
+            bool[] results = await Task.WhenAll(Task.Run(() => _service.Claim(userID, one, requestOne), Token), Task.Run(() => _service.Claim(userID, two, requestTwo), Token));
 
             Assert.Single(results, x => x);
             Guid? active = _service.GetActiveDeviceID(userID);
@@ -534,7 +564,14 @@ public class LiveSessionServiceTest
         Guid second = await Device();
         Guid mediaFileID = SeedMedia();
         QueueItem item = new(Guid.CreateVersion7(), mediaFileID);
-        _factory.OnCreate = () => Assert.True(_service.Claim(UserID, second, ClaimRequest(false)).GetAwaiter().GetResult());
+        RequestClaimActive takeover = ClaimRequest(false);
+
+        // Once only: the claim itself checks its media files in a unit of work of its own.
+        _factory.OnCreate = () =>
+        {
+            _factory.OnCreate = null;
+            Assert.True(_service.Claim(UserID, second, takeover).GetAwaiter().GetResult());
+        };
         QueueEdit edit = new() { Edit = QueueEditEnum.RegenerateSource, ItemList = [item] };
 
         await Assert.ThrowsAsync<InvalidQueueEditException>(() => _service.Edit(UserID, first, edit, Token));

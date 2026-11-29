@@ -26,6 +26,7 @@ builder.Services.AddPersistence((services, options) => options.UseSqlite(service
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<ApiExceptionHandler>();
 
+builder.Services.AddApiForwardedHeaders();
 builder.Services.AddApiCors();
 builder.Services.AddApiRateLimiting();
 builder.Services.AddApiAuthentication();
@@ -34,6 +35,9 @@ builder.Services.AddApiResponseCompression();
 builder.Services.AddControllers();
 
 WebApplication app = builder.Build();
+
+// First, so that everything after it (the https redirect, the rate limits) sees the client and not the proxy. Off while no proxy is named: any client could send these headers.
+if (app.Services.GetRequiredService<IOptions<ConfigForwardedHeaders>>().Value.KnownProxyList.Length > 0) app.UseForwardedHeaders();
 
 app.UseExceptionHandler();
 app.UseResponseCompression();

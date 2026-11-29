@@ -18,7 +18,7 @@ public static class MediaApiClientExtension
             }
 
             List<ResponseMediaFile> list = await api.GetMediaFileList(user.Token);
-            return [.. list.OrderBy(x => x.Title).Select(x => x.ID)];
+            return [.. list.OrderBy(x => x.Title, StringComparer.Ordinal).Select(x => x.ID)];
         }
     }
 }

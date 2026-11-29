@@ -337,7 +337,8 @@ public class FrontendRemotePlaybackFlowTest
         List<ResponseMediaFile> library = await laptop.Store.GetMediaFileList();
         Assert.Equal(20000, library.Count);
 
-        Assert.True(await laptop.Queue.StartSource(new() { Kind = QueueSourceKindEnum.Library, PlaylistID = null, Sort = LibrarySortEnum.Title, Descending = false, Search = string.Empty }, library.OrderBy(x => x.Title).First().ID, ShuffleModeEnum.Random));
+        Assert.True(await laptop.Queue.StartSource(new() { Kind = QueueSourceKindEnum.Library, PlaylistID = null, Sort = LibrarySortEnum.Title, Descending = false, Search = string.Empty }, library.OrderBy(x => x.Title, StringComparer.Ordinal).First().ID,
+            ShuffleModeEnum.Random));
         Assert.Equal(PresentationConstants.QueueMaxItemCount, laptop.Queue.Queue.ItemCount);
         bool? accepted = await laptop.Reporter.ClaimNow();
 

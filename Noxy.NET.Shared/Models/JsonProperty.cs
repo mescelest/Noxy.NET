@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Noxy.NET.Enums;
@@ -202,7 +203,7 @@ public class JsonProperty
             JsonValueKind.True => 1,
             JsonValueKind.False => 0,
             JsonValueKind.Number => Value.TryGetSingle(out float value) ? value : null,
-            JsonValueKind.String => float.TryParse(Value.GetString(), out float value) ? value : null,
+            JsonValueKind.String => float.TryParse(Value.GetString(), CultureInfo.InvariantCulture, out float value) ? value : null,
             JsonValueKind.Null or JsonValueKind.Undefined => null,
             JsonValueKind.Object or JsonValueKind.Array => throw new InvalidOperationException(),
             _ => throw new ArgumentOutOfRangeException()
@@ -216,7 +217,7 @@ public class JsonProperty
             JsonValueKind.True => 1,
             JsonValueKind.False => 0,
             JsonValueKind.Number => Value.TryGetDecimal(out decimal value) ? value : null,
-            JsonValueKind.String => decimal.TryParse(Value.GetString(), out decimal value) ? value : null,
+            JsonValueKind.String => decimal.TryParse(Value.GetString(), CultureInfo.InvariantCulture, out decimal value) ? value : null,
             JsonValueKind.Null or JsonValueKind.Undefined => null,
             JsonValueKind.Object or JsonValueKind.Array => throw new InvalidOperationException(),
             _ => throw new ArgumentOutOfRangeException()
@@ -230,7 +231,7 @@ public class JsonProperty
             JsonValueKind.True => 1,
             JsonValueKind.False => 0,
             JsonValueKind.Number => Value.TryGetDouble(out double value) ? value : null,
-            JsonValueKind.String => double.TryParse(Value.GetString(), out double value) ? value : null,
+            JsonValueKind.String => double.TryParse(Value.GetString(), CultureInfo.InvariantCulture, out double value) ? value : null,
             JsonValueKind.Null or JsonValueKind.Undefined => null,
             JsonValueKind.Object or JsonValueKind.Array => throw new InvalidOperationException(),
             _ => throw new ArgumentOutOfRangeException()

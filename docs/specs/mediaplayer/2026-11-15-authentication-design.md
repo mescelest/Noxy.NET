@@ -12,7 +12,8 @@ A person has one account, made with an email and password or with a Google accou
 - **Sign in with Google.** `POST /Auth/Google` takes the Google ID token, checks it against Google's published keys, issuer, expiry and one of this app's client IDs (`Google:ClientIdList`, one per app that signs in; empty switches Google off with a `503`), and then signs in, creates the account, or links to an existing one.
 - **Refresh.** `POST /Auth/Refresh` swaps a refresh token for a new access token and a new refresh token. Refresh tokens are single use.
 - **Short access tokens, long refresh tokens.** The access token is a JWT (signed with HMAC SHA-256) valid for `Authentication:AccessTokenMinutes` (15); the refresh token lives `RefreshTokenDays` (30).
-- **The same token works for the API and the hub.** The hub takes the access token as the `access_token` query parameter, for paths under `/hubs` only.
+- **The same token works for the API and the hub.** The hub takes it in the `Authorization` header like everything else; the .NET SignalR client sends it there for a WebSocket too. There is no query-string token: a browser cannot set that header on a
+  WebSocket, so a browser client will need a one-time ticket (an authenticated call that returns a short-lived, single-use value for the hub's URL) before one is built, as a token in a URL ends up in proxy logs.
 - **Everything else needs a signed-in user.** The auth endpoints are the only anonymous ones (plus the OpenAPI document, in development only). They are rate limited per client address (`RateLimiting:Auth`, 10 per 60 s) with a `Retry-After`.
 
 ## Non-goals

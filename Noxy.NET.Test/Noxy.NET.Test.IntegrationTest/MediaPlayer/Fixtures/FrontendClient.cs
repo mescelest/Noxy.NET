@@ -36,7 +36,6 @@ public sealed class FrontendClient : IAsyncDisposable
         Reconciler = new(FileStore, Store, Download);
         ArtCache = new(folder);
         Art = new(Api, ArtCache, Store, MetadataSync);
-        FileTag = new(FileStore, Store, Store, new MediaTagWritingService(), new MediaTagReadingService(NullLogger<MediaTagReadingService>.Instance), Art, FileUse, NullLogger<FileTagService>.Instance);
 
         QueueSource = new(Store, new ShuffleService(Random.Shared), Random.Shared);
         QueueFile = new(Path.Combine(folder, StorageConstants.LocalQueueFileName));
@@ -44,6 +43,7 @@ public sealed class FrontendClient : IAsyncDisposable
         DeviceFile = new(Path.Combine(folder, StorageConstants.DeviceFileName));
         Device = new(DeviceFile);
         Player = new(Audio, Download, FileStore, Store, Sync, DeviceFile, Queue, QueueSource, SettingService, Api, FileUse, new Delay(), NullLogger<PlayerService>.Instance);
+        FileTag = new(FileStore, Store, Store, new MediaTagWritingService(), new MediaTagReadingService(NullLogger<MediaTagReadingService>.Instance), Art, FileUse, Player, NullLogger<FileTagService>.Instance);
         Remote = new(Hub, Device, Queue, Time, NullLogger<RemotePlaybackService>.Instance);
         Reporter = new(Player, Queue, Remote, Hub, Store, NullLogger<PlaybackReporterService>.Instance);
         CommandHandler = new(Hub, Remote, Player, Queue, Reporter, NullLogger<RemoteCommandHandlerService>.Instance);

@@ -143,7 +143,15 @@ public class UploadProcessor(
             return (uploadResult, itemChangeSet);
         }, cancellationToken);
 
-        await publisher.PublishItemList(job.UserID, changeSet, cancellationToken);
+        // The file is in the library now, so a failed push to the devices must not turn the upload into a failure.
+        try
+        {
+            await publisher.PublishItemList(job.UserID, changeSet, cancellationToken);
+        }
+        catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
+        {
+            logger.LogWarning(ex, "Could not tell the devices of the items of upload job {JobID}", job.ID);
+        }
 
         // After the commit, so the file is in the library whatever happens to the picture.
         await OfferPicture(job.UserID, result, tags.Picture, cancellationToken);

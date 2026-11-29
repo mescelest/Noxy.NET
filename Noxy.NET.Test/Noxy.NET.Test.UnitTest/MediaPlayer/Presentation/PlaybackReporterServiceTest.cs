@@ -62,6 +62,22 @@ public class PlaybackReporterServiceTest
     #region -- Active: reports --
 
     [Fact]
+    public async Task Active_AReportThatCouldNotBeSent_IsSentAgainByTheNextChangeOfThePlayer()
+    {
+        Active();
+        await Playing();
+        bool fail = true;
+        _hub.InvokeHandler = (method, _) => fail && method == MediaHubMethodEnum.ReportState ? throw new IOException() : null;
+        _player.RaiseChanged();
+        fail = false;
+
+        // Nothing about the player differs from what the failed report held, but that report never arrived.
+        _player.RaiseChanged();
+
+        Assert.Equal(2, ReportList().Count);
+    }
+
+    [Fact]
     public async Task Active_AChangeOfItem_Reports_WithAnIncreasingRevision()
     {
         Active();

@@ -181,4 +181,24 @@ public sealed class FakePlayerService : IPlayerService
 
         return Task.CompletedTask;
     }
+
+    // What ReleaseForWrite answers (null: the file is not let go of), and what the real player does besides, such as giving up its claim on the file.
+    public TimeSpan? ReleaseResult { get; set; }
+
+    public Func<Task>? OnRelease { get; set; }
+
+    public async Task<TimeSpan?> ReleaseForWrite(Guid mediaFileID)
+    {
+        CallList.Add($"ReleaseForWrite {mediaFileID}");
+        if (ReleaseResult is not null && OnRelease is not null) await OnRelease();
+
+        return ReleaseResult;
+    }
+
+    public Task ReloadAfterWrite(Guid mediaFileID, TimeSpan position)
+    {
+        CallList.Add($"ReloadAfterWrite {mediaFileID} {position}");
+
+        return Task.CompletedTask;
+    }
 }

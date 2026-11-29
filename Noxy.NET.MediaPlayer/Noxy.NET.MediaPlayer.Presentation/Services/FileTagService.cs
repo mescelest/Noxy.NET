@@ -22,6 +22,7 @@ public class FileTagService(
     IMediaTagReadingService serviceMediaTagReading,
     IArtService serviceArt,
     IFileUseService serviceFileUse,
+    IPlayerService servicePlayer,
     ILogger<FileTagService> logger) : IFileTagService
 {
     // One check or write at a time, so no file is read while it is being written.
@@ -109,9 +110,19 @@ public class FileTagService(
                     continue;
                 }
 
-                // The write swaps a copy over the file, which breaks a decode that is reading it: a file the player uses waits, and is written once the player moves on.
-                if (!serviceFileUse.TryBeginWrite(id))
+                // The write swaps a copy over the file, which breaks a decode that is reading it. A file that is loaded but paused is let go of for the write and loaded again at the same position; one that plays waits, and is written once the player moves on.
+                TimeSpan? releasedPosition = null;
+                bool isWriting = serviceFileUse.TryBeginWrite(id);
+                if (!isWriting)
                 {
+                    releasedPosition = await servicePlayer.ReleaseForWrite(id);
+                    isWriting = releasedPosition is not null && serviceFileUse.TryBeginWrite(id);
+                }
+
+                if (!isWriting)
+                {
+                    if (releasedPosition is { } position) await servicePlayer.ReloadAfterWrite(id, position);
+
                     failedList.Add(id);
                     message ??= PresentationTexts.ActionMessageFileInUse;
                     continue;
@@ -132,6 +143,7 @@ public class FileTagService(
                 finally
                 {
                     serviceFileUse.EndWrite(id);
+                    if (releasedPosition is { } reloadPosition) await servicePlayer.ReloadAfterWrite(id, reloadPosition);
                 }
 
                 // The time of the media file as it was read before the write: an edit that arrived meanwhile leaves the file out of date.

@@ -84,4 +84,10 @@ public interface IPlayerService
 
     // Stops, releases the file and empties the queue and its local copy.
     Task Clear();
+
+    // Lets go of a media file for a tag write: when it is the current item, loaded and not playing, it is unloaded and the position it was at is returned. Null when it is not (a file that plays is never let go of).
+    Task<TimeSpan?> ReleaseForWrite(Guid mediaFileID);
+
+    // Loads the media file again, paused, at the position ReleaseForWrite returned. Does nothing when the player moved on in the meantime (another item, a new play).
+    Task ReloadAfterWrite(Guid mediaFileID, TimeSpan position);
 }

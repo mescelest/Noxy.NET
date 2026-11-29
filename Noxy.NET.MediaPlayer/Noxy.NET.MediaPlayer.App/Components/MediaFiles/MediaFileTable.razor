@@ -97,7 +97,7 @@
                                     <TableCell class="cell">@entry.Row.MediaFile.Year</TableCell>
                                     break;
                                 case MediaFileTableColumnEnum.Added:
-                                    <TableCell class="cell">@entry.Row.MediaFile.TimeCreated.ToLocalTime().ToString("d")</TableCell>
+                                    <TableCell class="cell">@entry.Row.MediaFile.TimeCreated.ToLocalTime().ToString("d", CultureInfo.CurrentCulture)</TableCell>
                                     break;
                                 default:
                                     throw new InvalidEnumArgumentException(nameof(column), (int)column, typeof(MediaFileTableColumnEnum));

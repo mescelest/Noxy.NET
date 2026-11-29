@@ -21,7 +21,12 @@ public class LiveSessionService : ILiveSessionService
     private readonly IDeviceRegistryService _serviceDeviceRegistry;
     private readonly IOptions<ConfigRemote> _configRemote;
     private readonly TimeProvider _time;
+
     private readonly IPublisher _publisher;
+
+    // How many media file IDs one lookup holds, so a long queue never makes a query with too many parameters.
+    private const int ForeignCheckChunkSize = 1000;
+
     private readonly IUnitOfWorkFactory _factoryUnitOfWork;
     private readonly ILogger<LiveSessionService> _logger;
     private readonly Lock _lock = new();
@@ -52,6 +57,9 @@ public class LiveSessionService : ILiveSessionService
         if (sent.HistoryList is null || sent.UserQueueList is null || sent.SourceList is null) throw new InvalidQueueEditException("The queue lists are missing.");
 
         if (sent.HistoryList.Count + sent.UserQueueList.Count + sent.SourceList.Count + (sent.Current is null ? 0 : 1) > Config.MaxQueueLength) throw new InvalidQueueEditException("The queue is too long.");
+
+        List<Guid> sentMediaFileIDList = [.. sent.HistoryList.Concat(sent.UserQueueList).Concat(sent.SourceList).Concat(sent.Current is null ? [] : [sent.Current]).Select(x => x.MediaFileID)];
+        await EnsureNoMediaFileOfOthers(userID, sentMediaFileIDList);
 
         LiveQueue queue = LiveQueue.From(sent, Config.HistoryLimit);
         List<object> notificationList;
@@ -171,7 +179,24 @@ public class LiveSessionService : ILiveSessionService
         if (edit.Item is { } item) neededList.Add(item.MediaFileID);
         if (edit.ItemList is { } itemList) neededList.AddRange(itemList.OfType<QueueItem>().Select(x => x.MediaFileID));
 
-        neededList = [.. neededList.Where(x => !knownMediaFileIDSet.Contains(x)).Distinct()];
+        await EnsureMediaFilesBelongToUser(userID, neededList, knownMediaFileIDSet, cancellationToken);
+    }
+
+    // A claimed queue may not hold a media file of another user. One that no longer exists is fine: the queue keeps deleted files in its history, and the one playing when it was deleted stays current until it ends.
+    private async Task EnsureNoMediaFileOfOthers(Guid userID, List<Guid> mediaFileIDList)
+    {
+        await using IUnitOfWork uow = _factoryUnitOfWork.Create();
+        HashSet<Guid> ownedSet = [.. (await uow.Media.GetMediaFileStampList(userID)).Select(x => x.ID)];
+
+        foreach (Guid[] chunk in mediaFileIDList.Where(x => !ownedSet.Contains(x)).Distinct().Chunk(ForeignCheckChunkSize))
+        {
+            if ((await uow.Media.GetMediaFileListByID([.. chunk])).Count > 0) throw new InvalidQueueEditException("The queue holds a media file of another user.");
+        }
+    }
+
+    private async Task EnsureMediaFilesBelongToUser(Guid userID, List<Guid> mediaFileIDList, HashSet<Guid> knownMediaFileIDSet, CancellationToken cancellationToken)
+    {
+        List<Guid> neededList = [.. mediaFileIDList.Where(x => !knownMediaFileIDSet.Contains(x)).Distinct()];
         if (neededList.Count == 0) return;
 
         await using IUnitOfWork uow = _factoryUnitOfWork.Create();

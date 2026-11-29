@@ -142,7 +142,7 @@ public class RelationServiceTest : IDisposable
 
         // "name" is a property of the elements, not an attribute of the relation.
         DataValidationException exception = Errors(() => Relations().CreateRelation(Involved, person, caseElement, Values(("role", "Witness"), ("name", "x"), ("since", "yesterday")), UserA));
-        Assert.Equal([("name", DataErrorEnum.UnknownProperty), ("since", DataErrorEnum.WrongType)], exception.ErrorList.OrderBy(x => x.PropertyIdentifier).Select(x => (x.PropertyIdentifier!, x.Code)));
+        Assert.Equal([("name", DataErrorEnum.UnknownProperty), ("since", DataErrorEnum.WrongType)], exception.ErrorList.OrderBy(x => x.PropertyIdentifier, StringComparer.Ordinal).Select(x => (x.PropertyIdentifier!, x.Code)));
 
         exception = Errors(() => Relations().CreateRelation(Involved, person, caseElement, Values(("role", "A role that is too long")), UserA));
         Assert.Equal(DataErrorEnum.TooLong, Assert.Single(exception.ErrorList).Code);
@@ -165,7 +165,7 @@ public class RelationServiceTest : IDisposable
 
         Assert.Contains("reads to", Assert.Single(toNothing.ErrorList).Message);
         Assert.Contains("reads from", Assert.Single(fromNothing.ErrorList).Message);
-        Assert.All(new[] { toNothing, fromNothing, toEnded }, x => Assert.Equal(DataErrorEnum.ElementNotFound, Assert.Single(x.ErrorList).Code));
+        Assert.All([toNothing, fromNothing, toEnded], x => Assert.Equal(DataErrorEnum.ElementNotFound, Assert.Single(x.ErrorList).Code));
         Assert.Equal(2, both.ErrorList.Count);
     }
 

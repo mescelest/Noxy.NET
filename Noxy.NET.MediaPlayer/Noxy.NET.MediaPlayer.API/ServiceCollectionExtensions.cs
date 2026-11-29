@@ -1,10 +1,12 @@
 using System.Globalization;
 using System.IdentityModel.Tokens.Jwt;
+using System.Net;
 using System.Security.Claims;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Cors.Infrastructure;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.AspNetCore.SignalR;
@@ -40,6 +42,21 @@ public static class ServiceCollectionExtensions
                     .WithExposedHeaders(HeaderNames.ETag, HeaderNames.ContentRange, HeaderNames.AcceptRanges, HeaderNames.ContentDisposition)
                 )
             );
+        }
+
+        // Only the proxies that are listed may say who the client is, so the rate limits count the real address behind them. With none listed the headers are not used (see UseApiForwardedHeaders).
+        public void AddApiForwardedHeaders()
+        {
+            services.AddOptions<ConfigForwardedHeaders>().BindConfiguration(ConfigForwardedHeaders.SectionName).ValidateOnStart();
+            services.AddOptions<ForwardedHeadersOptions>().Configure<IOptions<ConfigForwardedHeaders>>((forwarded, settings) =>
+            {
+                forwarded.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+
+                // The default trusts any loopback address: only the proxies named in the settings count.
+                forwarded.KnownIPNetworks.Clear();
+                forwarded.KnownProxies.Clear();
+                foreach (string proxy in settings.Value.KnownProxyList) forwarded.KnownProxies.Add(IPAddress.Parse(proxy));
+            });
         }
 
         public void AddApiRateLimiting()
@@ -111,20 +128,9 @@ public static class ServiceCollectionExtensions
                         ClockSkew = TimeSpan.FromSeconds(30)
                     };
 
-                    // A WebSocket can't carry an Authorization header from every client, so SignalR sends the token
-                    // in the query string. Only the hub paths may authenticate that way, never the rest of the API.
+                    // The token comes in the Authorization header only, also for the hub: the .NET SignalR client sends it there for a WebSocket too. A browser cannot set that header on a WebSocket, so a browser client needs its own way in (a one-time ticket) before one is built; a token in a URL would end up in proxy logs.
                     bearer.Events = new()
                     {
-                        OnMessageReceived = context =>
-                        {
-                            string? token = context.Request.Query[ApiConstants.AccessTokenQueryKey];
-                            if (!string.IsNullOrEmpty(token) && context.HttpContext.Request.Path.StartsWithSegments(ApiConstants.HubsPath))
-                            {
-                                context.Token = token;
-                            }
-
-                            return Task.CompletedTask;
-                        },
                         // Every endpoint and the hub identify the user by this claim, so a token without a user ID in it is no token at all.
                         OnTokenValidated = context =>
                         {

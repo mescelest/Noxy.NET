@@ -7,7 +7,7 @@
         @foreach (FilterColorTypeEnum type in Enum.GetValues<FilterColorTypeEnum>())
         {
             bool isSelected = _tab == type;
-            string isSelectedAria = isSelected.ToString().ToLower();
+            string isSelectedAria = isSelected.ToString().ToLowerInvariant();
             string? isSelectedAttribute = isSelected ? "selected" : null;
 
             <button type="button" class="tab" role="tab" aria-selected="@isSelectedAria" selected="@isSelectedAttribute" @onclick="() => OnButtonTabClick(type)">

@@ -3,7 +3,6 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Http.Connections;
 using Microsoft.AspNetCore.SignalR.Client;
 using Microsoft.AspNetCore.TestHost;
-using Noxy.NET.MediaPlayer.API;
 using Noxy.NET.MediaPlayer.Application;
 using Noxy.NET.MediaPlayer.Domain.Enums;
 using Noxy.NET.MediaPlayer.Domain.Responses.Media;
@@ -50,8 +49,8 @@ public sealed class LibraryHubListener : IAsyncDisposable
         connection.On<ResponseSetting>(nameof(MediaHubEventEnum.SettingUpdated), setting => Receive(nameof(MediaHubEventEnum.SettingUpdated), () => _settingUpdatedMessages.Writer.TryWrite(setting)));
     }
 
-    // Connects over WebSockets. A .NET client sends the token as a header; a browser client puts it in the query string.
-    public static async Task<LibraryHubListener> Connect(ApiFactory factory, string? token, bool tokenInQueryString = false)
+    // Connects over WebSockets, sending the token as a header as the .NET client does.
+    public static async Task<LibraryHubListener> Connect(ApiFactory factory, string? token)
     {
         HubConnection connection = new HubConnectionBuilder()
             .WithUrl(new Uri(factory.Server.BaseAddress, ApplicationConstants.MediaHubPath), options =>
@@ -62,18 +61,9 @@ public sealed class LibraryHubListener : IAsyncDisposable
                 options.WebSocketFactory = async (context, cancellationToken) =>
                 {
                     WebSocketClient client = factory.Server.CreateWebSocketClient();
-                    Uri uri = context.Uri;
+                    if (token is not null) client.ConfigureRequest = request => request.Headers.Authorization = $"{JwtBearerDefaults.AuthenticationScheme} {token}";
 
-                    if (token is not null && tokenInQueryString)
-                    {
-                        uri = new UriBuilder(uri) { Query = $"{uri.Query.TrimStart('?')}&{ApiConstants.AccessTokenQueryKey}={Uri.EscapeDataString(token)}" }.Uri;
-                    }
-                    else if (token is not null)
-                    {
-                        client.ConfigureRequest = request => request.Headers.Authorization = $"{JwtBearerDefaults.AuthenticationScheme} {token}";
-                    }
-
-                    return await client.ConnectAsync(uri, cancellationToken);
+                    return await client.ConnectAsync(context.Uri, cancellationToken);
                 };
             })
             .Build();

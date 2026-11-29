@@ -22,12 +22,13 @@ public class FileTagServiceTest
     private readonly FakeArtService _art = new();
     private readonly FakeLogger<FileTagService> _logger = new();
     private readonly FileUseService _fileUse = new();
+    private readonly FakePlayerService _player = new();
     private readonly FileTagService _service;
     private int _changedCount;
 
     public FileTagServiceTest()
     {
-        _service = new(_storeFile, _storeMetadata, _storeMetadata, _writer, _reader, _art, _fileUse, _logger);
+        _service = new(_storeFile, _storeMetadata, _storeMetadata, _writer, _reader, _art, _fileUse, _player, _logger);
         _service.Changed += () => _changedCount++;
     }
 
@@ -582,6 +583,47 @@ public class FileTagServiceTest
         AssertResult(result, 0, [media.ID], PresentationTexts.ActionMessageFileInUse);
         Assert.Empty(_writer.WriteList);
         Assert.Equal(new(media.ID, FileSyncStateEnum.OnDevice, null), await State(media.ID));
+    }
+
+    [Fact]
+    public async Task Update_APausedFileThePlayerLetsGoOf_IsWritten_AndLoadedAgainAtTheSamePosition()
+    {
+        ResponseMediaFile media = await Held();
+        await _fileUse.Use(media.ID);
+        _player.ReleaseResult = TimeSpan.FromSeconds(42);
+        _player.OnRelease = () => _fileUse.Use(null);
+
+        BulkResult result = await _service.Update([media.ID]);
+
+        AssertResult(result, 1, [], null);
+        Assert.Single(_writer.WriteList);
+        Assert.Equal([$"ReleaseForWrite {media.ID}", $"ReloadAfterWrite {media.ID} {TimeSpan.FromSeconds(42)}"], _player.CallList);
+    }
+
+    [Fact]
+    public async Task Update_APausedFileWhoseWriteFails_IsLoadedAgainAndReportedAsFailed()
+    {
+        ResponseMediaFile media = await Held();
+        await _fileUse.Use(media.ID);
+        _player.ReleaseResult = TimeSpan.FromSeconds(7);
+        _player.OnRelease = () => _fileUse.Use(null);
+        _writer.Failure = new IOException();
+
+        BulkResult result = await _service.Update([media.ID]);
+
+        AssertResult(result, 0, [media.ID], PresentationTexts.ActionMessageUpdateFileFailed);
+        Assert.Contains($"ReloadAfterWrite {media.ID} {TimeSpan.FromSeconds(7)}", _player.CallList);
+    }
+
+    [Fact]
+    public async Task Update_AFileThePlayerKeeps_NeverReloadsIt()
+    {
+        ResponseMediaFile media = await Held();
+        await _fileUse.Use(media.ID);
+
+        await _service.Update([media.ID]);
+
+        Assert.Equal([$"ReleaseForWrite {media.ID}"], _player.CallList);
     }
 
     [Fact]

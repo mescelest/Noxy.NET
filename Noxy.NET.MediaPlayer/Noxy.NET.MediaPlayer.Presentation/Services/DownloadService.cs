@@ -52,11 +52,14 @@ public class DownloadService(IApiClient clientApi, IFileStore storeFile, IMetada
 
     public async Task QueueMissing(List<Guid> mediaFileIDList)
     {
+        // The states are read once for the whole list, not once per media file.
+        Dictionary<Guid, FileState> stateMap = (await storeMetadata.GetFileStateList()).ToDictionary(x => x.MediaFileID);
+
         List<ResponseMediaFile> neededList = [];
         foreach (Guid id in mediaFileIDList.Distinct())
         {
             ResponseMediaFile? media = await storeMetadata.GetMediaFile(id);
-            if (media is not null && !await IsOnDevice(media)) neededList.Add(media);
+            if (media is not null && !await IsOnDevice(media, stateMap.GetValueOrDefault(id))) neededList.Add(media);
         }
 
         int workersToStart;
@@ -254,8 +257,11 @@ public class DownloadService(IApiClient clientApi, IFileStore storeFile, IMetada
 
     private async Task<bool> IsOnDevice(ResponseMediaFile media)
     {
-        FileState? state = (await storeMetadata.GetFileStateList()).FirstOrDefault(x => x.MediaFileID == media.ID);
+        return await IsOnDevice(media, (await storeMetadata.GetFileStateList()).FirstOrDefault(x => x.MediaFileID == media.ID));
+    }
 
+    private async Task<bool> IsOnDevice(ResponseMediaFile media, FileState? state)
+    {
         return state is { State: FileSyncStateEnum.OnDevice }
                && await storeFile.GetPath(media.ID) is not null;
     }

@@ -420,7 +420,7 @@ public class MediaChangeFlowTest
         ApiAccount other = await api.SignUp("other@example.com");
         ResponseMediaFile mediaFile = await UploadMediaFile(api, user, "One");
         await using LibraryHubListener phone = await LibraryHubListener.Connect(factory, user.Token);
-        await using LibraryHubListener computer = await LibraryHubListener.Connect(factory, user.Token, tokenInQueryString: true);
+        await using LibraryHubListener computer = await LibraryHubListener.Connect(factory, user.Token);
         await using LibraryHubListener stranger = await LibraryHubListener.Connect(factory, other.Token);
 
         ResponseMediaFile updated = await ReadMediaFile(await api.Patch(user.Token, mediaFile.ID, """{"title":"Renamed","year":2001}"""));

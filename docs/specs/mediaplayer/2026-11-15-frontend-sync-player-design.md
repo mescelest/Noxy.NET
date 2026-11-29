@@ -18,7 +18,8 @@ The media player is a sync-and-play app, not a streaming service. A user's media
 
 ## Non-goals
 
-- Streaming: no playing while downloading, no `MediaSource`, no service worker tricks, no access token in an audio or file URL. (Revisit later behind the same interfaces.) The SignalR hub is the one exception: its connection sends the access token as the `access_token` query parameter, which the API accepts for the hub only.
+- Streaming: no playing while downloading, no `MediaSource`, no service worker tricks, no access token in an audio or file URL. (Revisit later behind the same interfaces.) The SignalR hub sends the access token in the `Authorization` header, as every other
+  request does.
 - Sharing playlists, smart playlists, import or export.
 - Server-side search or sorting.
 - Automatic eviction of files from the device: files leave only when the user removes them or the media file is deleted.

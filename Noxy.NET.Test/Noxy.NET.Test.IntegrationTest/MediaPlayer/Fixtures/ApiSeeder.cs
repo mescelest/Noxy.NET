@@ -10,7 +10,7 @@ namespace Noxy.NET.Test.MediaPlayer.Fixtures;
 
 public sealed class ApiSeeder(ApiFactory factory)
 {
-    public async Task SeedMediaFile(Guid userID)
+    public async Task<Guid> SeedMediaFile(Guid userID)
     {
         EntityMediaFile file = new()
         {
@@ -25,6 +25,8 @@ public sealed class ApiSeeder(ApiFactory factory)
         await using IUnitOfWork uow = factory.Services.GetRequiredService<IUnitOfWorkFactory>().Create();
         uow.Media.AddMediaFile(file);
         await uow.Commit(TestContext.Current.CancellationToken);
+
+        return file.ID;
     }
 
     // Many media files at once (no bytes behind them), in one commit: for a library that is too big to upload.
