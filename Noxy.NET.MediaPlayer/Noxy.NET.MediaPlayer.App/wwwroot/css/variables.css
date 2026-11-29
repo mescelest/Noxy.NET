@@ -236,6 +236,9 @@
     /* The colour of what is on or is the main thing: a ticked box, the progress of the seek bar and of the volume. Change it here and they all follow. */
     --color-theme: var(--color-highlight);
     --color-on-theme: var(--color-on-highlight);
+
+    /* The row of the playing song in every list: a bar of the theme colour along its start, drawn inside the row so nothing around it moves. */
+    --box-shadow-playing-row: inset var(--size-border-width-lg) 0 0 var(--color-theme);
     --size-border-width: var(--size-border-width-sm);
     --size-border-radius: var(--size-border-radius-md);
     --size-control-input: var(--size-control-md);

@@ -1,4 +1,5 @@
-@inherits BaseComponentElement
+@inject IStateSelection<FeaturePlayerState, PlayingKey> StatePlaying
+@inherits BaseComponentElementFluxor
 
 <div @attributes="AdditionalAttributes" class="@CssClass">
     <Table class="table" style="@GridStyle" data-empty="@IsEmpty" RowCount="RowList.Count">
@@ -60,7 +61,7 @@
             <TableBodyVirtualize T="MediaFileTableRow" class="body" List="RowList" ItemSize="48" Context="entry">
                 <div @key="entry.Row.Key" class="row-menu" @oncontextmenu="args => ContextMenuHandler(args, entry.Row)" @oncontextmenu:preventDefault
                      @ondragover="() => DragOverHandler(entry.Row)" @ondragover:preventDefault @ondrop="() => DropHandler(entry.Row)" @ondrop:preventDefault>
-                    <TableRow class="row" Index="entry.Index" draggable="@DraggableValue" data-over="@IsOver(entry.Row)" data-select="@RowSelectText" title="@RowTitle"
+                    <TableRow class="row" Index="entry.Index" draggable="@DraggableValue" data-over="@IsOver(entry.Row)" data-current="@IsCurrent(entry.Row)" data-select="@RowSelectText" title="@RowTitle"
                               @onclick="args => ClickRowHandler(args, entry.Row)" @ondblclick="args => PlayHandler(args, entry.Row)" @ondragstart="() => DragStartHandler(entry.Row)" @ondragend="DragEndHandler">
                         @foreach (MediaFileTableColumnEnum column in ColumnCurrentList)
                         {
@@ -75,7 +76,7 @@
                                     break;
                                 case MediaFileTableColumnEnum.State:
                                     <TableCell class="cell">
-                                        <FileStatusIcon State="StateOf(entry.Row)" IsOutdated="IsOutdated(entry.Row)"/>
+                                        <FileStatusIcon State="StateOf(entry.Row)" IsOutdated="IsOutdated(entry.Row)" IsCurrent="IsCurrent(entry.Row)"/>
                                     </TableCell>
                                     break;
                                 case MediaFileTableColumnEnum.Title:
@@ -216,6 +217,38 @@
 
     private Guid? _dragKey;
     private Guid? _overKey;
+
+    // The rows that show the playing song. The table watches only the song and whether it plays, so the position moving on does not redraw it, and the set is worked out again only when the song or the list is another one.
+    private PlayingKey? _playingKeyUsed;
+    private List<MediaFileTableRow>? _playingRowListUsed;
+
+    // Nothing playing until the selection has its first value.
+    private PlayingKey Playing => StatePlaying.Value ?? PlayingKey.None;
+
+    // Whether the table marks the playing song. A view that has nothing to do with playing music (Organise) turns it off.
+    [Parameter]
+    public bool ShowPlaying { get; set; } = true;
+
+    private IReadOnlySet<Guid> PlayingSet
+    {
+        get
+        {
+            if (!ShowPlaying) return field;
+            if (ReferenceEquals(_playingRowListUsed, RowList) && _playingKeyUsed == Playing) return field;
+
+            _playingRowListUsed = RowList;
+            _playingKeyUsed = Playing;
+            return field = PlayingRows.KeysOf(Playing, RowList.Select(x => (x.Key, x.MediaFile.ID)));
+        }
+    } = new HashSet<Guid>();
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        StatePlaying.Select(x => PlayingKey.From(x.Snapshot));
+    }
+
+    private bool IsCurrent(MediaFileTableRow row) => PlayingSet.Contains(row.Key);
 
     private string DraggableValue => IsReorderable.ToString().ToLowerInvariant();
 

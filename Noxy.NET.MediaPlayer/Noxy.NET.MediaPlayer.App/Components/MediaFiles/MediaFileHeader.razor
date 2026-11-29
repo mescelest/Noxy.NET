@@ -2,6 +2,13 @@
 
 <PageHeader @attributes="AdditionalAttributes" class="@CssClass" Name="@Name" EndContent="EndContent">
     <span class="counts">@Counts</span>
+    @if (SelectedCount > 0 && OnClearSelection.HasDelegate)
+    {
+        <Button Type="@HTMLButtonTypeEnum.Button" class="clear" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@AppTexts.CommonClearSelection" title="@AppTexts.CommonClearSelection" @onclick="ClickClearHandler">
+            <MaterialIcon Icon="close" Size="var(--size-icon-sm)"/>
+        </Button>
+    }
+
     @ChildContent
 </PageHeader>
 
@@ -23,6 +30,12 @@
     // How many of the selected media files a search or a filter hides.
     [Parameter]
     public int HiddenSelectedCount { get; set; }
+
+    // The X next to the counts, shown while anything is ticked: the page unticks everything.
+    [Parameter]
+    public EventCallback OnClearSelection { get; set; }
+
+    private Task ClickClearHandler() => OnClearSelection.InvokeAsync();
 
     // Next to the counts: what can be done with the selected files.
     [Parameter]

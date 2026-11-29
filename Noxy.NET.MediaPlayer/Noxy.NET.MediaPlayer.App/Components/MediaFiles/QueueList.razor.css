@@ -78,9 +78,13 @@
     background: var(--color-offset-primary-lg);
 }
 
+/* The playing song looks as it does in every list: the title in the theme colour and a bar along the start of the row (its status icon is the equalizer, see FileStatusIcon). */
 .row[data-current] {
+    box-shadow: var(--box-shadow-playing-row);
+}
+
+.row[data-current] > .cell.title > .name {
     color: var(--color-theme);
-    font-weight: bold;
 }
 
 .row[data-over] {

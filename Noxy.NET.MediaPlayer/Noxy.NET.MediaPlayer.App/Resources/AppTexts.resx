@@ -12,10 +12,6 @@
     <resheader name="writer">
         <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
     </resheader>
-    <data name="LibraryActions" xml:space="preserve">
-    <value>Actions</value>
-        <comment>The name of the button that opens the actions menu for the ticked rows.</comment>
-  </data>
     <data name="LibraryDownload" xml:space="preserve">
     <value>Download to this device</value>
         <comment>The menu of the Library and of a playlist's entries.</comment>
@@ -42,7 +38,7 @@
   </data>
     <data name="LibraryUpdateAllFiles" xml:space="preserve">
     <value>Update all files ({0})</value>
-        <comment>The Library Actions item that writes the metadata into every file on this device that differs from it; {0} is how many.</comment>
+        <comment>The Library button, beside Upload, that writes the metadata into every file on this device that differs from it; {0} is how many.</comment>
   </data>
     <data name="LibraryAddToPlaylist" xml:space="preserve">
     <value>Add to playlist</value>
@@ -449,6 +445,10 @@ Nothing is deleted from your library on the server.</value>
     <value>Cancel</value>
         <comment>A button that drops what was typed.</comment>
   </data>
+    <data name="CommonClearSelection" xml:space="preserve">
+    <value>Clear selection</value>
+        <comment>The X in a page header that unticks every ticked song.</comment>
+  </data>
     <data name="CommonEdit" xml:space="preserve">
     <value>Edit</value>
         <comment>A button that starts editing.</comment>
@@ -700,6 +700,14 @@ Nothing is deleted from your library on the server.</value>
     <data name="FileStatusOnDevice" xml:space="preserve">
     <value>On this device</value>
         <comment>The state of a file that is downloaded.</comment>
+  </data>
+    <data name="FileStatusPaused" xml:space="preserve">
+    <value>Paused</value>
+        <comment>What the icon says of the song that is the current one while the player is paused.</comment>
+  </data>
+    <data name="FileStatusPlaying" xml:space="preserve">
+    <value>Playing</value>
+        <comment>What the icon says of the song that is playing now.</comment>
   </data>
     <data name="FileStatusOnDeviceOutdated" xml:space="preserve">
     <value>On this device, metadata out of date</value>

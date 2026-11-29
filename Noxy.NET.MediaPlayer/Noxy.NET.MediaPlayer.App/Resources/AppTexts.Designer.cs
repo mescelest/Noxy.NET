@@ -186,15 +186,6 @@ namespace Noxy.NET.MediaPlayer.App.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Actions.
-        /// </summary>
-        public static string LibraryActions {
-            get {
-                return ResourceManager.GetString("LibraryActions", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Add to playlist.
         /// </summary>
         public static string LibraryAddToPlaylist {
@@ -979,6 +970,15 @@ namespace Noxy.NET.MediaPlayer.App.Resources {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to Clear selection.
+        /// </summary>
+        public static string CommonClearSelection {
+            get {
+                return ResourceManager.GetString("CommonClearSelection", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Edit.
         /// </summary>
         public static string CommonEdit {
@@ -1542,6 +1542,24 @@ namespace Noxy.NET.MediaPlayer.App.Resources {
         public static string FileStatusOnDevice {
             get {
                 return ResourceManager.GetString("FileStatusOnDevice", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Paused.
+        /// </summary>
+        public static string FileStatusPaused {
+            get {
+                return ResourceManager.GetString("FileStatusPaused", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Playing.
+        /// </summary>
+        public static string FileStatusPlaying {
+            get {
+                return ResourceManager.GetString("FileStatusPlaying", resourceCulture);
             }
         }
 

@@ -1,0 +1,29 @@
+@inject IStateSelection<FeaturePlayerState, bool> StatePlaying
+@inherits BaseComponentElementFluxor
+
+<span @attributes="AdditionalAttributes" class="@CssClass" data-playing="@StatePlaying.Value" title="@Label" aria-hidden="true">
+    @if (StatePlaying.Value)
+    {
+        <span class="bar"></span>
+        <span class="bar"></span>
+        <span class="bar"></span>
+    }
+    else
+    {
+        <MaterialIcon Icon="pause" Size="var(--size-playing-indicator)"/>
+    }
+</span>
+
+@code {
+
+    // Only the song that plays shows this, so there is one at a time. It reads whether the player plays itself: the bars move while it does, a pause icon shows while it is paused.
+    // What hovering it says, instead of the "on this device" of the icon it takes the place of.
+    private string Label => StatePlaying.Value ? AppTexts.FileStatusPlaying : AppTexts.FileStatusPaused;
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        StatePlaying.Select(x => x.Snapshot.IsPlaying);
+    }
+
+}

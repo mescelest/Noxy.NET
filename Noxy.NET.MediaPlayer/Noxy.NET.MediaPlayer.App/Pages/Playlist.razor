@@ -20,9 +20,9 @@
     else
     {
         <UploadMediaDropZone PlaylistID="Id">
-            <MediaFileHeader Name="@_detail.Name" EntryCount="_detail.EntryList.Count" SelectedCount="_selectedSet.Count">
+            <MediaFileHeader Name="@_detail.Name" EntryCount="_detail.EntryList.Count" SelectedCount="_selectedSet.Count" OnClearSelection="ClearSelection">
                 <LibraryContextMenu @ref="_contextMenu" PlaylistID="Id" SelectedSet="_selectedSet" SelectedKeyList="SelectedKeyList"
-                                    MediaFileIDOf="MediaFileIDOf" OnPlaylistChanged="Load" ShowTrigger="@HasSelection"/>
+                                    MediaFileIDOf="MediaFileIDOf" OnPlaylistChanged="Load"/>
             </MediaFileHeader>
 
             <MediaFileTable RowList="_rowList" IsEmpty="IsPlaylistEmpty" EmptyTitle="@AppTexts.PlaylistEmptyTitle" EmptyDescription="@AppTexts.PlaylistEmptyDescription" StateMap="StateLibrary.Value.StateMap" OutdatedSet="StateLibrary.Value.OutdatedSet"
@@ -77,9 +77,13 @@
 
     private ResponsePlaylist? Summary => StatePlaylistList.Value.PlaylistList.FirstOrDefault(x => x.ID == Id);
 
+    private void ClearSelection()
+    {
+        _selectedSet.Clear();
+    }
+
     private bool IsPlaylistEmpty => _detail is not null && _detail.EntryList.Count == 0;
 
-    private bool HasSelection => _selectedSet.Count > 0;
 
     private bool IsAllSelected => _rowList.Count > 0 && _rowList.All(x => _selectedSet.Contains(x.Key));
 

@@ -125,6 +125,15 @@
     margin-inline-end: var(--size-gap-sm);
 }
 
+/* The playing song, as in a streaming app: the title in the theme colour and a bar along the start of the row (its status icon is the equalizer, see FileStatusIcon). */
+.MediaFileTable ::deep > .table > .body > .row-menu > .row[data-current] {
+    box-shadow: var(--box-shadow-playing-row);
+}
+
+.MediaFileTable ::deep > .table > .body > .row-menu > .row[data-current] > .cell.title > .name {
+    color: var(--color-theme);
+}
+
 .MediaFileTable ::deep > .table > .body > .row-menu > .row > .cell.title > .name {
     min-width: 0;
     overflow: hidden;

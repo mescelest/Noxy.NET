@@ -3,6 +3,9 @@
 <span @attributes="AdditionalAttributes" class="@CssClass" data-state="@State" data-outdated="@ShowOutdated" title="@Label" role="img" aria-label="@Label">
     @switch (State)
     {
+        case FileSyncStateEnum.OnDevice when IsCurrent:
+            <PlayingIndicator/>
+            break;
         case FileSyncStateEnum.OnDevice:
             <MaterialIcon Icon="check_circle" Size="var(--size-icon-sm)"/>
             break;
@@ -34,6 +37,10 @@
     // The file is on the device but its tags differ from the metadata.
     [Parameter]
     public bool IsOutdated { get; set; }
+
+    // The song is the one that plays now: while it is on the device the icon is the equalizer (or the pause icon while it is paused) in place of the check. A song that is still downloading or failed keeps its own icon.
+    [Parameter]
+    public bool IsCurrent { get; set; }
 
     private bool ShowOutdated => IsOutdated && State == FileSyncStateEnum.OnDevice;
 

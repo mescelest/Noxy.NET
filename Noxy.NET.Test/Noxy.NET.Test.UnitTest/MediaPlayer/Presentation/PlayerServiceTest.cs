@@ -909,7 +909,7 @@ public class PlayerServiceTest
         await _player.SetShuffle(ShuffleModeEnum.Random);
         await _player.SetRepeat(RepeatModeEnum.Forever);
 
-        await WaitUntil(() => _player.Shuffle == ShuffleModeEnum.Off && _player.Repeat == RepeatModeEnum.No);
+        await WaitUntil(() => _player is { Shuffle: ShuffleModeEnum.Off, Repeat: RepeatModeEnum.No });
     }
 
     [Fact]
@@ -994,7 +994,7 @@ public class PlayerServiceTest
         _audio.LoadFailure = "The file could not be played.";
 
         await Start(idList[0]);
-        // Both items were tried (the load of each fails) and the last one is the one left, failed.
+        // Both items were tried (the load of each fail) and the last one is the one left, failed.
         await WaitUntil(() => LoadList.Count == 2 && _player.Current is { } current && _player.StateOf(current) == FileSyncStateEnum.Failed && Snapshot().HistoryList.Count == 1);
 
         Assert.DoesNotContain("Play", _audio.CallList);
@@ -1141,11 +1141,19 @@ public class PlayerServiceTest
     #region -- Controls --
 
     [Fact]
-    public async Task ANewPlayer_IsDisabled()
+    public Task ANewPlayer_IsDisabled()
     {
-        Assert.True(_player.IsDisabled);
-        Assert.Null(_player.Current);
-        Assert.False(_player.PositionJumped);
+        try
+        {
+            Assert.True(_player.IsDisabled);
+            Assert.Null(_player.Current);
+            Assert.False(_player.PositionJumped);
+            return Task.CompletedTask;
+        }
+        catch (Exception exception)
+        {
+            return Task.FromException(exception);
+        }
     }
 
     [Fact]
@@ -1203,6 +1211,7 @@ public class PlayerServiceTest
         Assert.True(_fileUse.TryBeginWrite(id));
         _fileUse.EndWrite(id);
 
+        Assert.NotNull(released);
         await _player.ReloadAfterWrite(id, released.Value);
 
         Assert.Equal(await PathOf(id), _audio.LoadedPath);

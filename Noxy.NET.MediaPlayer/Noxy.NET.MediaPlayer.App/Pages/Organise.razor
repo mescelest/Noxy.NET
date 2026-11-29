@@ -11,10 +11,10 @@
 <div class="@CssClass @FullscreenPageClass">
     <OrganiseLayout>
         <ChildContent>
-            <MediaFileHeader Name="@AppTexts.OrganiseTitle" EntryCount="VisibleList.Count" TotalCount="StateLibrary.Value.MediaList.Count" SelectedCount="Current.SelectedSet.Count" HiddenSelectedCount="HiddenSelectedCount">
-                <OrganiseContextMenu @ref="_contextMenu" SelectedSet="Current.SelectedSet" SelectedKeyList="SelectedKeyList" ShowTrigger="@HasSelection"/>
+            <MediaFileHeader Name="@AppTexts.OrganiseTitle" EntryCount="VisibleList.Count" TotalCount="StateLibrary.Value.MediaList.Count" SelectedCount="Current.SelectedSet.Count" HiddenSelectedCount="HiddenSelectedCount" OnClearSelection="ClearSelection">
+                <OrganiseContextMenu @ref="_contextMenu" SelectedSet="Current.SelectedSet" SelectedKeyList="SelectedKeyList"/>
             </MediaFileHeader>
-            <MediaFileTable RowList="RowList" ColumnList="ColumnList" IsEmpty="IsEmpty" EmptyTitle="@AppTexts.OrganiseNoMatchTitle" EmptyDescription="@AppTexts.OrganiseNoMatchDescription"
+            <MediaFileTable RowList="RowList" ColumnList="ColumnList" ShowPlaying="false" IsEmpty="IsEmpty" EmptyTitle="@AppTexts.OrganiseNoMatchTitle" EmptyDescription="@AppTexts.OrganiseNoMatchDescription"
                             Sort="Current.Sort" Descending="Current.Descending" OnSortChanged="Sort"
                             SelectedSet="Current.SelectedSet" AllSelected="IsAllVisibleSelected" OnToggleAll="ToggleAllVisibleSelected" OnToggleRow="ToggleSelected" RowSelect="RowSelectEnum.Click" OnContextMenu="OpenRowMenu">
                 <ToolContent>
@@ -90,7 +90,6 @@
 
     private bool IsFilterLeftEmpty => IsEmpty && Current.HasFilter && StateLibrary.Value.MediaList.Count > 0;
 
-    private bool HasSelection => Current.SelectedSet.Count > 0;
 
     private bool IsAllVisibleSelected => VisibleList.Count > 0 && VisibleList.All(x => Current.SelectedSet.Contains(x.ID));
 
@@ -129,6 +128,11 @@
         if (!Current.SelectedSet.Contains(id) && Current.SelectionRoom == 0) WarnLimit();
 
         Dispatcher.Dispatch(new ActionOrganiseSelectionToggled(id));
+    }
+
+    private void ClearSelection()
+    {
+        Dispatcher.Dispatch(new ActionOrganiseSelectionCleared());
     }
 
     private void WarnLimit()

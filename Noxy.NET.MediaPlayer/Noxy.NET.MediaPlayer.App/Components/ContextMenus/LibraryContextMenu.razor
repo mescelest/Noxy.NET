@@ -8,13 +8,6 @@
 @inherits BaseComponentElementFluxor
 
 <div @attributes="AdditionalAttributes" class="@CssClass">
-    @if (ShowTrigger)
-    {
-        <Button Type="@HTMLButtonTypeEnum.Button" class="trigger" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" disabled="@IsTriggerDisabled" aria-label="@AppTexts.LibraryActions" aria-haspopup="menu" popovertarget="@MenuID">
-            <MaterialIcon Icon="more_horiz" Size="var(--size-icon-sm)"/>
-        </Button>
-    }
-
     <ContextMenu @ref="_menu" ID="@MenuID" ItemList="ItemList" Side="PlacementSideEnum.Bottom" Align="PlacementAlignEnum.End" OnClose="CloseHandler"/>
 
     <EditMediaDialog @bind-Open="_isEditing" MediaFileID="_editingID"/>
@@ -30,10 +23,6 @@
 
     [Parameter, EditorRequired]
     public required List<Guid> SelectedKeyList { get; set; }
-
-    // The button for the ticked rows. The menu itself stays, for the right-click on a row, whether the button shows or not.
-    [Parameter]
-    public bool ShowTrigger { get; set; } = true;
 
     // Turns a row key into the media file it stands for. Unset, the key is the media file's ID, as in the Library.
     [Parameter]
@@ -59,10 +48,8 @@
     private bool _isEditing;
     private Guid _editingID;
 
-    private bool IsNothingTicked => SelectedSet.Count == 0;
-
-    // A right-click on a row acts on that row; the Actions button acts on the ticked rows.
-    private List<ContextMenuItem> ItemList => _clickedKey is { } key ? BuildItemList([key], false, true) : ButtonItemList;
+    // A right-click on a ticked row acts on every ticked row, one on an unticked row on that row alone.
+    private List<ContextMenuItem> ItemList => _clickedKey is { } key ? BuildItemList(SelectionTarget.Resolve(key, SelectedSet, SelectedKeyList)) : [];
 
     // Opens at the pointer for the row that was clicked.
     public async Task OpenAtAsync(MouseEventArgs args, Guid rowKey)
@@ -80,9 +67,10 @@
         return Task.CompletedTask;
     }
 
-    // The menu in its order: one more entry is one more item. isTicked is true when the list is the ticked rows.
-    private List<ContextMenuItem> BuildItemList(List<Guid> keyList, bool isTicked, bool isRow = false)
+    // The menu in its order: one more entry is one more item. The target is the ticked rows, or the one row that was clicked.
+    private List<ContextMenuItem> BuildItemList(SelectionTarget target)
     {
+        List<Guid> keyList = target.KeyList;
         List<Guid> idList = MediaFileIDListOf(keyList);
         bool anyOnDevice = idList.Any(IsOnDevice);
         bool anyMissing = idList.Any(x => !IsOnDevice(x));
@@ -98,8 +86,8 @@
         list.Add(ItemOf(LibraryActionEnum.AddToQueue, AppTexts.LibraryAddToQueue, () => Show(ServiceLibraryAction.AddToQueue(idList)), "queue_music"));
         list.Add(AddToPlaylistItem(idList));
 
-        // Only the menu of one song edits it: the Actions button and a group of ticked songs have no such item.
-        if (isRow)
+        // Only the menu of one song edits it: a group of ticked songs has no such item.
+        if (idList.Count == 1)
         {
             list.Add(ItemOf(LibraryActionEnum.Edit, AppTexts.LibraryEdit, () => OpenEdit(idList[0]), "edit"));
         }
@@ -110,12 +98,6 @@
         if (anyMissing)
         {
             list.Add(ItemOf(LibraryActionEnum.Download, AppTexts.LibraryDownload, () => Show(ServiceLibraryAction.Download(idList)), "download"));
-        }
-
-        // Only the Actions button of the Library itself, not the menu of one row: every file on the device whose tags differ from its metadata.
-        if (!isRow && HasUpdateAll)
-        {
-            list.Add(UpdateAllItem());
         }
 
         list.Add(ContextMenuItem.Separator());
@@ -131,7 +113,7 @@
         }
         else
         {
-            list.Add(ItemOf(LibraryActionEnum.DeleteFromLibrary, DeleteText(idList.Count), () => DeleteFromLibrary(idList, isTicked), "delete", true, AppTexts.ConfirmActionAgain));
+            list.Add(ItemOf(LibraryActionEnum.DeleteFromLibrary, DeleteText(idList.Count), () => DeleteFromLibrary(idList, target.IsTicked), "delete", true, AppTexts.ConfirmActionAgain));
         }
 
         return list;
@@ -154,19 +136,6 @@
 
         return ContextMenuItem.Submenu(AppTexts.LibraryManageFile, list, "description");
     }
-
-    // The Library's own menu only: a playlist's page and a page that adds items of its own have no such action.
-    private bool HasUpdateAll => PlaylistID is null && ExtraItemFactory is null && StateLibrary.Value.OutdatedSet.Count > 0;
-
-    private ContextMenuItem UpdateAllItem()
-    {
-        return ItemOf(LibraryActionEnum.UpdateFileMetadata, string.Format(AppTexts.LibraryUpdateAllFiles, StateLibrary.Value.OutdatedSet.Count), () => Show(ServiceLibraryAction.UpdateAllFiles()), "edit_note");
-    }
-
-    private bool IsTriggerDisabled => IsNothingTicked && !HasUpdateAll;
-
-    // The Actions button with nothing ticked offers only what needs no ticked rows.
-    private List<ContextMenuItem> ButtonItemList => IsNothingTicked ? [UpdateAllItem()] : BuildItemList(SelectedKeyList, true);
 
     private bool IsOnDevice(Guid mediaFileID)
     {

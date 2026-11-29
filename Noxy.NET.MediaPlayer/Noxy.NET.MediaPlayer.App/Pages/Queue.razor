@@ -9,9 +9,9 @@
 @implements IAsyncDisposable
 
 <div class="@CssClass @FullscreenPageClass">
-    <MediaFileHeader Name="@AppTexts.QueueTitle" EntryCount="ItemCount" SelectedCount="_selectedSet.Count">
+    <MediaFileHeader Name="@AppTexts.QueueTitle" EntryCount="ItemCount" SelectedCount="_selectedSet.Count" OnClearSelection="ClearSelection">
         <ChildContent>
-            <QueueContextMenu @ref="_menu" SelectedSet="_selectedSet" SelectedKeyList="SelectedKeyList" RowOf="RowOf" ShowTrigger="@HasSelection"/>
+            <QueueContextMenu @ref="_menu" SelectedSet="_selectedSet" SelectedKeyList="SelectedKeyList" RowOf="RowOf"/>
         </ChildContent>
         <EndContent>
             @if (!IsEmpty)
@@ -50,9 +50,13 @@
 
     private int ItemCount => _rowMap.Count;
 
+    private void ClearSelection()
+    {
+        _selectedSet.Clear();
+    }
+
     private bool IsEmpty => _rowMap.Count == 0;
 
-    private bool HasSelection => _selectedSet.Count > 0;
 
     private bool IsAllSelected => _rowMap.Count > 0 && _selectedSet.Count == _rowMap.Count;
 

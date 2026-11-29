@@ -1,0 +1,50 @@
+/* The small equalizer of the playing song, in the place of its status icon: three bars standing on a line. */
+.PlayingIndicator {
+    /* A little smaller than the icons around it (the pause icon takes the same size). */
+    --size-playing-indicator: calc(var(--size-icon-sm) - var(--size-gap-tiny));
+
+    display: inline-flex;
+    align-items: flex-end;
+    justify-content: center;
+    column-gap: var(--size-gap-tiny);
+    height: var(--size-playing-indicator);
+    color: var(--color-theme);
+}
+
+.bar {
+    width: calc(var(--size-gap-xxxs) * 1.25);
+    height: 100%;
+    border-radius: var(--size-border-radius-sm);
+    background: currentColor;
+    transform-origin: bottom;
+    transform: scaleY(0.45);
+}
+
+/* Playing: the bars rise and fall out of step with each other (a round takes three long animation lengths); a person who asked for less motion gets them still. Paused there are no bars: the pause icon takes their place. */
+.PlayingIndicator[data-playing] .bar {
+    animation: equalize calc(3 * var(--animation-length-long)) ease-in-out infinite;
+}
+
+.PlayingIndicator[data-playing] .bar:nth-child(2) {
+    animation-delay: calc(-0.9 * var(--animation-length-long));
+}
+
+.PlayingIndicator[data-playing] .bar:nth-child(3) {
+    animation-delay: calc(-1.8 * var(--animation-length-long));
+}
+
+@keyframes equalize {
+    0%, 100% {
+        transform: scaleY(0.25);
+    }
+
+    50% {
+        transform: scaleY(1);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .PlayingIndicator[data-playing] .bar {
+        animation: none;
+    }
+}
