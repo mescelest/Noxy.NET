@@ -765,6 +765,54 @@ namespace Noxy.NET.MediaPlayer.App.Resources {
             }
         }
 
+        public static string PlayerMute {
+            get {
+                return ResourceManager.GetString("PlayerMute", resourceCulture);
+            }
+        }
+
+        public static string PlayerUnmute {
+            get {
+                return ResourceManager.GetString("PlayerUnmute", resourceCulture);
+            }
+        }
+
+        public static string PlayerTimerPlayed {
+            get {
+                return ResourceManager.GetString("PlayerTimerPlayed", resourceCulture);
+            }
+        }
+
+        public static string PlayerTimerLeft {
+            get {
+                return ResourceManager.GetString("PlayerTimerLeft", resourceCulture);
+            }
+        }
+
+        public static string PlayerTimePlayed {
+            get {
+                return ResourceManager.GetString("PlayerTimePlayed", resourceCulture);
+            }
+        }
+
+        public static string PlayerTimeLeft {
+            get {
+                return ResourceManager.GetString("PlayerTimeLeft", resourceCulture);
+            }
+        }
+
+        public static string SettingUnmuteVolume {
+            get {
+                return ResourceManager.GetString("SettingUnmuteVolume", resourceCulture);
+            }
+        }
+
+        public static string SettingUnmuteVolumeHelp {
+            get {
+                return ResourceManager.GetString("SettingUnmuteVolumeHelp", resourceCulture);
+            }
+        }
+
         public static string SettingPrefetchCountHelp {
             get {
                 return ResourceManager.GetString("SettingPrefetchCountHelp", resourceCulture);
@@ -1105,15 +1153,6 @@ namespace Noxy.NET.MediaPlayer.App.Resources {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to Playing.
-        /// </summary>
-        public static string DevicePickerPlaying {
-            get {
-                return ResourceManager.GetString("DevicePickerPlaying", resourceCulture);
-            }
-        }
-
-        /// <summary>
         ///   Looks up a localized string similar to Moving playback to {0}….
         /// </summary>
         public static string DevicePickerMoving {
@@ -1245,6 +1284,51 @@ namespace Noxy.NET.MediaPlayer.App.Resources {
         public static string LibraryColumnAdded {
             get {
                 return ResourceManager.GetString("LibraryColumnAdded", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to State.
+        /// </summary>
+        public static string LibraryColumnState {
+            get {
+                return ResourceManager.GetString("LibraryColumnState", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Duration.
+        /// </summary>
+        public static string LibraryColumnDuration {
+            get {
+                return ResourceManager.GetString("LibraryColumnDuration", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Reset columns.
+        /// </summary>
+        public static string TableColumnsReset {
+            get {
+                return ResourceManager.GetString("TableColumnsReset", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Drag to resize the {0} column.
+        /// </summary>
+        public static string TableColumnResize {
+            get {
+                return ResourceManager.GetString("TableColumnResize", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Show all.
+        /// </summary>
+        public static string TableShowAllNames {
+            get {
+                return ResourceManager.GetString("TableShowAllNames", resourceCulture);
             }
         }
 

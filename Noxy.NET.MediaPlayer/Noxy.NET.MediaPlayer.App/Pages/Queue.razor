@@ -9,9 +9,9 @@
 @implements IAsyncDisposable
 
 <div class="@CssClass @FullscreenPageClass">
-    <MediaFileHeader Name="@AppTexts.QueueTitle" EntryCount="ItemCount" SelectedCount="_selectedSet.Count" OnClearSelection="ClearSelection">
+    <MediaFileHeader Name="@AppTexts.QueueTitle" EntryCount="ItemCount" SelectedCount="_selection.Count" OnClearSelection="ClearSelection">
         <ChildContent>
-            <QueueContextMenu @ref="_menu" SelectedSet="_selectedSet" SelectedKeyList="SelectedKeyList" RowOf="RowOf"/>
+            <QueueContextMenu @ref="_menu" SelectedSet="_selection.KeySet" SelectedKeyList="SelectedKeyList" RowOf="RowOf"/>
         </ChildContent>
         <EndContent>
             @if (!IsEmpty)
@@ -31,7 +31,7 @@
     }
     else
     {
-        <QueueList Model="_model" SelectedSet="_selectedSet" AllSelected="IsAllSelected" MediaOf="MediaOf" StateOf="StateOf" OutdatedSet="StateLibrary.Value.OutdatedSet"
+        <QueueList Model="_model" SelectedSet="_selection.KeySet" AllSelected="IsAllSelected" MediaOf="MediaOf" StateOf="StateOf" OutdatedSet="StateLibrary.Value.OutdatedSet"
                    OnToggleAll="ToggleAll" OnToggleRow="ToggleRow" RowSelect="RowSelectEnum.Ctrl" OnJump="Jump" OnContextMenu="OpenRowMenu" OnMove="Move"/>
     }
 </div>
@@ -41,7 +41,7 @@
     // The player bar's queue button goes here.
     public const string Route = "queue";
 
-    private readonly HashSet<Guid> _selectedSet = [];
+    private RowSelection _selection = RowSelection.Empty;
     private readonly Dictionary<Guid, QueueListRow> _rowMap = [];
     private QueueListModel _model = new([], -1);
     private QueueContextMenu? _menu;
@@ -52,16 +52,19 @@
 
     private void ClearSelection()
     {
-        _selectedSet.Clear();
+        _selection = _selection.Clear();
     }
 
     private bool IsEmpty => _rowMap.Count == 0;
 
 
-    private bool IsAllSelected => _rowMap.Count > 0 && _selectedSet.Count == _rowMap.Count;
+    // The rows that can be ticked, by key, in the order of the list (a heading has no item).
+    private List<Guid> ShownKeyList => [.. _model.RowList.Select(x => x.Item).OfType<QueueItem>().Select(x => x.ItemID)];
+
+    private bool IsAllSelected => _selection.IsAllSelected(ShownKeyList);
 
     // The ticked items in the order of the list.
-    private List<Guid> SelectedKeyList => [.. _model.RowList.Select(x => x.Item).OfType<QueueItem>().Where(x => _selectedSet.Contains(x.ItemID)).Select(x => x.ItemID)];
+    private List<Guid> SelectedKeyList => _selection.OrderedKeyList(ShownKeyList);
 
     protected override void OnInitialized()
     {
@@ -91,7 +94,7 @@
             if (row.Item is { } item) _rowMap[item.ItemID] = row;
         }
 
-        _selectedSet.IntersectWith(_rowMap.Keys);
+        _selection = _selection.Keep(_rowMap.Keys);
     }
 
     // A playlist source is named after its playlist; the library has no name here, and the list says "Library" for it.
@@ -125,21 +128,12 @@
 
     private void ToggleRow(Guid itemID)
     {
-        if (!_selectedSet.Remove(itemID))
-        {
-            _selectedSet.Add(itemID);
-        }
+        _selection = _selection.Toggle(itemID);
     }
 
     private void ToggleAll()
     {
-        if (IsAllSelected)
-        {
-            _selectedSet.Clear();
-            return;
-        }
-
-        _selectedSet.UnionWith(_rowMap.Keys);
+        _selection = _selection.ToggleAll(ShownKeyList);
     }
 
     private async Task OpenRowMenu((MouseEventArgs Args, QueueListRow Row) context)
@@ -151,7 +145,8 @@
 
     private Task Jump(Guid itemID) => Run(() => ServiceControl.JumpTo(itemID, true));
 
-    private Task Move((Guid DragKey, Guid TargetKey) move) => Run(() => ServiceControl.MoveInQueue(move.DragKey, move.TargetKey));
+    // The dragged item goes right after the one the list says (none: first of the upcoming items).
+    private Task Move((Guid DragKey, Guid? AfterKey) move) => Run(() => ServiceControl.MoveInQueue(move.DragKey, move.AfterKey));
 
     private Task ClickClearHandler() => Run(ServicePlayer.Clear);
 

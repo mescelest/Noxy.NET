@@ -8,17 +8,14 @@
 
 <div class="@CssClass @FullscreenPageClass">
     <UploadMediaDropZone>
-        <MediaFileHeader Name="@AppTexts.LibraryTitle" EntryCount="Current.MediaList.Count" SelectedCount="Current.SelectedSet.Count" OnClearSelection="ClearSelection">
-            <LibraryContextMenu @ref="_contextMenu" SelectedSet="Current.SelectedSet" SelectedKeyList="Current.SelectedIDList"/>
-        </MediaFileHeader>
-
-        <MediaFileTable RowList="RowList" IsEmpty="IsLibraryEmpty" EmptyTitle="@AppTexts.LibraryEmptyTitle"
-                        EmptyDescription="@AppTexts.LibraryEmptyDescription" StateMap="Current.StateMap" OutdatedSet="Current.OutdatedSet" Sort="Current.Sort"
-                        Descending="Current.Descending" OnSortChanged="Sort"
-                        SelectedSet="Current.SelectedSet" AllSelected="Current.AllVisibleSelected" OnToggleAll="ToggleAllVisibleSelected" OnToggleRow="ToggleSelected"
-                        OnPlay="Play" RowSelect="RowSelectEnum.Ctrl" OnContextMenu="OpenRowMenu">
-            <ToolContent>
+        <MediaFileHeader Name="@AppTexts.LibraryTitle" EntryCount="Current.MediaList.Count" SelectedCount="Current.Selection.Count" OnClearSelection="ClearSelection">
+            <ChildContent>
+                <LibraryContextMenu @ref="_contextMenu" SelectedSet="Current.Selection.KeySet" SelectedKeyList="Current.SelectedIDList"/>
+            </ChildContent>
+            <CenterContent>
                 <InputControlText class="search" Type="WebFormInputTextTypeEnum.Search" OnInputDelay="0" placeholder="@AppTexts.LibrarySearch" aria-label="@AppTexts.LibrarySearch" @bind-Value:get="Current.Search" @bind-Value:set="ChangeSearch"/>
+            </CenterContent>
+            <EndContent>
                 <ButtonList>
                     <UploadMediaButton Appearance="ButtonAppearanceEnum.Outline"/>
                     @if (Current.OutdatedSet.Count > 0)
@@ -29,7 +26,14 @@
                         </Button>
                     }
                 </ButtonList>
-            </ToolContent>
+            </EndContent>
+        </MediaFileHeader>
+
+        <MediaFileTable Kind="TableKindEnum.Library" RowList="RowList" IsEmpty="IsLibraryEmpty" EmptyTitle="@AppTexts.LibraryEmptyTitle"
+                        EmptyDescription="@AppTexts.LibraryEmptyDescription" StateMap="Current.StateMap" OutdatedSet="Current.OutdatedSet" Sort="Current.Sort"
+                        Descending="Current.Descending" OnSortChanged="Sort"
+                        SelectedSet="Current.Selection.KeySet" AllSelected="Current.AllVisibleSelected" OnToggleAll="ToggleAllVisibleSelected" OnToggleRow="ToggleSelected"
+                        OnPlay="Play" RowSelect="RowSelectEnum.Ctrl" OnContextMenu="OpenRowMenu">
             <EmptyContent>
                 <UploadMediaButton/>
             </EmptyContent>

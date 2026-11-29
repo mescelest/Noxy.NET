@@ -1,4 +1,4 @@
-/* One button: the label of the device and the icon are both its face, so the whole of it opens the list. */
+/* One button: the label of the device (when there is room) and the icon are both its face, so the whole of it opens the list. With only the icon (a small window) the name of the device is its tooltip and its accessible name. */
 .DevicePicker ::deep > .trigger {
     min-width: var(--size-control-sm);
     min-height: var(--size-control-sm);

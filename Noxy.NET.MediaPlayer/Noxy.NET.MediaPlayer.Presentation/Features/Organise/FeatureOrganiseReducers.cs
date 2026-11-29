@@ -33,7 +33,7 @@ public static class FeatureOrganiseReducers
     {
         Guid? next = state.FilterOf(action.Kind) == action.ItemID ? null : action.ItemID;
 
-        return WithFilter(state, action.Kind, next) with { SelectedSet = [] };
+        return WithFilter(state, action.Kind, next) with { Selection = state.Selection.Clear() };
     }
 
     [ReducerMethod]
@@ -43,46 +43,27 @@ public static class FeatureOrganiseReducers
             ? state with { ArtistFilterID = null, AlbumFilterID = null, GenreFilterID = null }
             : WithFilter(state, action.Kind.Value, null);
 
-        return cleared with { SelectedSet = [] };
+        return cleared with { Selection = state.Selection.Clear() };
     }
 
     // Unticking always works; ticking is ignored at the limit.
     [ReducerMethod]
     public static FeatureOrganiseState ReduceSelectionToggled(FeatureOrganiseState state, ActionOrganiseSelectionToggled action)
     {
-        HashSet<Guid> selectedSet = [.. state.SelectedSet];
-        if (!selectedSet.Remove(action.MediaFileID) && state.SelectionRoom > 0) selectedSet.Add(action.MediaFileID);
-
-        return state with { SelectedSet = selectedSet };
+        return state with { Selection = state.Selection.Toggle(action.MediaFileID) };
     }
 
     // Unticks the shown ones when all of them are ticked; else ticks them in order until the limit. A hidden tick is never touched.
     [ReducerMethod]
     public static FeatureOrganiseState ReduceVisibleSelected(FeatureOrganiseState state, ActionOrganiseVisibleSelected action)
     {
-        HashSet<Guid> selectedSet = [.. state.SelectedSet];
-
-        if (action.IsAllSelected)
-        {
-            selectedSet.ExceptWith(action.VisibleIDList);
-        }
-        else
-        {
-            foreach (Guid id in action.VisibleIDList)
-            {
-                if (selectedSet.Count >= PresentationConstants.OrganiseSelectionLimit) break;
-
-                selectedSet.Add(id);
-            }
-        }
-
-        return state with { SelectedSet = selectedSet };
+        return state with { Selection = state.Selection.ToggleAll(action.VisibleIDList) };
     }
 
     [ReducerMethod]
     public static FeatureOrganiseState ReduceSelectionCleared(FeatureOrganiseState state, ActionOrganiseSelectionCleared action)
     {
-        return state with { SelectedSet = [] };
+        return state with { Selection = state.Selection.Clear() };
     }
 
     [ReducerMethod]
@@ -111,9 +92,7 @@ public static class FeatureOrganiseReducers
     [ReducerMethod]
     public static FeatureOrganiseState ReduceLibraryMediaLoaded(FeatureOrganiseState state, ActionLibraryMediaLoaded action)
     {
-        HashSet<Guid> idSet = action.MediaList.Select(x => x.ID).ToHashSet();
-
-        return state with { SelectedSet = state.SelectedSet.Where(idSet.Contains).ToHashSet() };
+        return state with { Selection = state.Selection.Keep(action.MediaList.Select(x => x.ID)) };
     }
 
     private static FeatureOrganiseState WithFilter(FeatureOrganiseState state, MetadataKindEnum kind, Guid? itemID)

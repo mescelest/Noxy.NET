@@ -17,7 +17,6 @@
 
 .MediaFileTable ::deep > .table {
     flex: 1 1 auto;
-    grid-template-columns: var(--table-columns-library);
     align-content: flex-start;
 }
 
@@ -37,6 +36,12 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+}
+
+/* The artist and genre cells hold a list of names that cuts itself with an ellipsis: the cell must not grow with it. */
+.MediaFileTable ::deep > .table > .body > .row-menu > .row > .cell.names {
+    min-width: 0;
+    overflow: hidden;
 }
 
 /* The wrapper only carries the right-click and the drop; the row inside it lays out as if it were the body's own child. The text of a row is not for selecting: a press on it is the start of a drag. */
@@ -69,21 +74,17 @@
     background-color: var(--color-offset-primary-md);
 }
 
-.MediaFileTable ::deep > .table > .body > .row-menu > .row[data-over] {
+/* The line is where the dragged row lands: below the row when the drag goes down, above it when it goes up. The row being dragged is dimmed, so it is clear what is moving. */
+.MediaFileTable ::deep > .table > .body > .row-menu > .row[data-over="before"] {
     border-top: var(--size-border-width-md) solid var(--color-highlight);
 }
 
-.action-row {
-    grid-column: 1 / -1;
-    display: flex;
-    flex-flow: row;
-    justify-content: space-between;
+.MediaFileTable ::deep > .table > .body > .row-menu > .row[data-over="after"] {
+    border-bottom: var(--size-border-width-md) solid var(--color-highlight);
 }
 
-/* The buttons sit close together on the right of the search box. */
-.action-row ::deep > .ButtonList {
-    column-gap: var(--size-gap-xxs);
-    margin-inline-start: auto;
+.MediaFileTable ::deep > .table > .body > .row-menu > .row[data-dragging] {
+    opacity: 0.5;
 }
 
 /* With no media files the box takes the place of the rows and fills what is left of the window. */
@@ -96,6 +97,45 @@
     display: grid;
     grid-template-columns: subgrid;
     align-items: center;
+}
+
+/* The handle of a column that can be dragged sits on the line between it and the column before it: a wide strip across the line, half on each side, so it is easy to hit, with a short bar in the middle that is always drawn, the way a divider that can be moved looks. It is out of the grid's flow, in the grid area of its column. Only the strip has the resize pointer and lights up under it; while a drag lasts the whole table has the resize pointer and its text is not selected. */
+.header-row {
+    position: relative;
+}
+
+/* The columns have a gap between them (the one of the table, --size-gap-sm), and the strip is exactly that gap: it is on empty space, so it never covers a header or its text, and nothing is above it to take the pointer. */
+.header-row > .resize {
+    position: absolute;
+    grid-row: 1;
+    inset-block: 0;
+    inset-inline-start: 0;
+    z-index: 1;
+    display: flex;
+    justify-content: center;
+    width: var(--size-gap-sm);
+    margin-inline-start: calc(-1 * var(--size-gap-sm));
+    cursor: ew-resize;
+    touch-action: none;
+}
+
+/* The bar is as high as the header, so it is as tall as the text beside it. */
+.header-row > .resize::before {
+    content: "";
+    align-self: stretch;
+    border-inline-start: var(--size-border-width-md) solid var(--color-offset-primary-lg);
+    border-radius: var(--size-border-radius-md);
+}
+
+/* The bar is lit under the pointer, and for the one handle that is being dragged (the script marks it while the drag lasts). */
+.header-row > .resize:hover::before,
+.header-row > .resize[data-active]::before {
+    border-inline-start-color: var(--color-highlight);
+}
+
+.MediaFileTable[data-resizing] {
+    cursor: ew-resize;
+    user-select: none;
 }
 
 .header-row ::deep > .sort > button {

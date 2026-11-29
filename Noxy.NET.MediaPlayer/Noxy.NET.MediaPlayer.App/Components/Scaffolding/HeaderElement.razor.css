@@ -45,3 +45,9 @@
     justify-content: center;
     column-gap: var(--size-gap-xxxs);
 }
+
+/* The name of the app is not a heading (the title of the page is the one h1), so it has the size and weight of one itself. */
+.logo {
+    font-size: var(--size-text-h1);
+    font-weight: bold;
+}

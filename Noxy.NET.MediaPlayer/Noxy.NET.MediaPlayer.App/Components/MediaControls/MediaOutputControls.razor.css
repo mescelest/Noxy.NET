@@ -7,6 +7,26 @@
     column-gap: var(--size-gap-md);
 }
 
+/* The digits have the same width, so the timer does not move as the seconds change. The timer that can be pressed looks like the text beside it, and lights up under the pointer like a control. */
+.time {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+button.time {
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+}
+
+button.time:hover {
+    color: var(--color-highlight);
+}
+
 /* A little smaller than the icon buttons of the transport controls: it is a side control. */
 .MediaOutputControls ::deep > .queue {
     min-width: var(--size-control-sm);
@@ -19,9 +39,27 @@
     top: var(--size-gap-tiny);
 }
 
+/* The volume button is the size of the other side controls. */
+.volume-button {
+    min-width: var(--size-control-sm);
+    min-height: var(--size-control-sm);
+}
+
+/* The surface of the popovers has a width of its own (the width of a menu), too wide for a slider that stands up: this one is as wide as the slider. */
+.volume-popover {
+    width: auto;
+}
+
 /* The filled part and the thumb of the slider take the theme colour, like the seek bar. */
 .volume input[type="range"] {
     accent-color: var(--color-theme);
+}
+
+/* In the popover (a small window) the slider stands up: the lowest volume is at the bottom. */
+.volume-popover input[type="range"] {
+    writing-mode: vertical-lr;
+    direction: rtl;
+    height: calc(2 * var(--size-control-xl));
 }
 
 .volume {

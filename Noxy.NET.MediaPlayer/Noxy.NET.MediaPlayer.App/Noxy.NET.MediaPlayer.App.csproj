@@ -86,7 +86,7 @@
 
     <ItemGroup>
         <None Include="Components\Dialogs\ServerManageDialog.razor.js"/>
-        <None Include="Components\Layouts\NarrowWatcher.razor.js"/>
+        <None Include="Components\Layouts\BreakpointWatcher.razor.js"/>
         <None Include="Components\Layouts\CtrlKeyWatcher.razor.js"/>
     </ItemGroup>
 

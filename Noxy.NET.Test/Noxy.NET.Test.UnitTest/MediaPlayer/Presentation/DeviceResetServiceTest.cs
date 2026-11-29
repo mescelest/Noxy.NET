@@ -1,5 +1,9 @@
 using Noxy.NET.MediaPlayer.Presentation;
+using Noxy.NET.MediaPlayer.Presentation.Enums;
+using Noxy.NET.MediaPlayer.Presentation.Features.PlayerTimer;
 using Noxy.NET.MediaPlayer.Presentation.Features.Shell;
+using Noxy.NET.MediaPlayer.Presentation.Features.TableColumns;
+using Noxy.NET.MediaPlayer.Presentation.Models;
 using Noxy.NET.MediaPlayer.Presentation.Services;
 using Noxy.NET.Test.MediaPlayer.Fakes;
 
@@ -29,6 +33,37 @@ public class DeviceResetServiceTest
 
         Assert.Null(await _storageDevicePreference.Get(PresentationConstants.SidebarOpenKey));
         Assert.True(Assert.Single(_dispatcher.Of<ActionShellSidebarRestored>()).SidebarOpen);
+    }
+
+    [Fact]
+    public async Task ResetPreferences_RemovesEveryTableLayoutKey_AndRestoresTheDefaults()
+    {
+        foreach (TableKindEnum kind in Enum.GetValues<TableKindEnum>())
+        {
+            await _storageDevicePreference.Set(PresentationConstants.TableLayoutKeyPrefix + kind, "{\"shown\":[],\"width\":{}}");
+        }
+
+        await _service.ResetPreferences();
+
+        foreach (TableKindEnum kind in Enum.GetValues<TableKindEnum>())
+        {
+            Assert.Null(await _storageDevicePreference.Get(PresentationConstants.TableLayoutKeyPrefix + kind));
+        }
+
+        List<ActionTableLayoutRestored> restoredList = _dispatcher.Of<ActionTableLayoutRestored>();
+        Assert.Equal(Enum.GetValues<TableKindEnum>().Length, restoredList.Count);
+        Assert.All(restoredList, x => Assert.Same(TableLayout.Default, x.Layout));
+    }
+
+    [Fact]
+    public async Task ResetPreferences_RemovesTheTimerChoice_AndRestoresTheTimePlayed()
+    {
+        await _storageDevicePreference.Set(PresentationConstants.TimerShowRemainingKey, "true");
+
+        await _service.ResetPreferences();
+
+        Assert.Null(await _storageDevicePreference.Get(PresentationConstants.TimerShowRemainingKey));
+        Assert.False(Assert.Single(_dispatcher.Of<ActionPlayerTimerModeRestored>()).ShowRemaining);
     }
 
     [Fact]

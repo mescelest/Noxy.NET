@@ -338,6 +338,37 @@ public class SettingServiceTest
         Assert.Equal(3, await _service.GetPrefetchCount());
     }
 
+    [Fact]
+    public async Task GetUnmuteVolume_ReturnsTheStoredValueOrTheDefault()
+    {
+        Assert.Equal(50, await _service.GetUnmuteVolume());
+
+        await Seed(Setting(SettingKey.UnmuteVolume, 1, SettingValueTypeEnum.Integer));
+        Assert.Equal(1, await _service.GetUnmuteVolume());
+
+        await Seed(Setting(SettingKey.UnmuteVolume, 100, SettingValueTypeEnum.Integer));
+        Assert.Equal(100, await _service.GetUnmuteVolume());
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(101)]
+    [InlineData(-5)]
+    public async Task GetUnmuteVolume_FallsBackToTheDefault_ForAStoredValueOutsideTheRange(int stored)
+    {
+        await Seed(Setting(SettingKey.UnmuteVolume, stored, SettingValueTypeEnum.Integer));
+
+        Assert.Equal(50, await _service.GetUnmuteVolume());
+    }
+
+    [Fact]
+    public async Task GetUnmuteVolume_FallsBackToTheDefault_WhenTheKindIsWrong()
+    {
+        await Seed(Setting(SettingKey.UnmuteVolume, "loud", SettingValueTypeEnum.Integer));
+
+        Assert.Equal(50, await _service.GetUnmuteVolume());
+    }
+
     #endregion -- Typed getters --
 
     #region -- Review fixes --

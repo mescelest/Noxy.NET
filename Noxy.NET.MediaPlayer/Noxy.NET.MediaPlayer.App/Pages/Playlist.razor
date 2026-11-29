@@ -20,18 +20,15 @@
     else
     {
         <UploadMediaDropZone PlaylistID="Id">
-            <MediaFileHeader Name="@_detail.Name" EntryCount="_detail.EntryList.Count" SelectedCount="_selectedSet.Count" OnClearSelection="ClearSelection">
-                <LibraryContextMenu @ref="_contextMenu" PlaylistID="Id" SelectedSet="_selectedSet" SelectedKeyList="SelectedKeyList"
-                                    MediaFileIDOf="MediaFileIDOf" OnPlaylistChanged="Load"/>
-            </MediaFileHeader>
-
-            <MediaFileTable RowList="_rowList" IsEmpty="IsPlaylistEmpty" EmptyTitle="@AppTexts.PlaylistEmptyTitle" EmptyDescription="@AppTexts.PlaylistEmptyDescription" StateMap="StateLibrary.Value.StateMap" OutdatedSet="StateLibrary.Value.OutdatedSet"
-                            Sort="_sort" Descending="_descending"
-                            OnSortChanged="ChangeSort"
-                            SelectedSet="_selectedSet" AllSelected="IsAllSelected" OnToggleAll="ToggleAllShown" OnToggleRow="ToggleRow" OnPlay="Play" RowSelect="RowSelectEnum.Ctrl" OnContextMenu="OpenRowMenu"
-                            IsReorderable="CanReorder" ReorderHint="ReorderHint" OnMove="Move">
-                <ToolContent>
+            <MediaFileHeader Name="@_detail.Name" EntryCount="_detail.EntryList.Count" SelectedCount="_selection.Count" OnClearSelection="ClearSelection">
+                <ChildContent>
+                    <LibraryContextMenu @ref="_contextMenu" PlaylistID="Id" SelectedSet="_selection.KeySet" SelectedKeyList="SelectedKeyList"
+                                        MediaFileIDOf="MediaFileIDOf" OnPlaylistChanged="Load"/>
+                </ChildContent>
+                <CenterContent>
                     <InputControlText class="search" Type="WebFormInputTextTypeEnum.Search" OnInputDelay="0" placeholder="@AppTexts.PlaylistSearch" aria-label="@AppTexts.PlaylistSearch" @bind-Value:get="_search" @bind-Value:set="ChangeSearch"/>
+                </CenterContent>
+                <EndContent>
                     <ButtonList>
                         @if (_sort is not null)
                         {
@@ -51,7 +48,15 @@
                             <PlaylistContextMenu Playlist="summary" Place="@PlaylistContextMenu.PlacePage"/>
                         }
                     </ButtonList>
-                </ToolContent>
+                </EndContent>
+            </MediaFileHeader>
+
+            <MediaFileTable Kind="TableKindEnum.Playlist" RowList="_rowList" IsEmpty="IsPlaylistEmpty" EmptyTitle="@AppTexts.PlaylistEmptyTitle" EmptyDescription="@AppTexts.PlaylistEmptyDescription" StateMap="StateLibrary.Value.StateMap"
+                            OutdatedSet="StateLibrary.Value.OutdatedSet"
+                            Sort="_sort" Descending="_descending"
+                            OnSortChanged="ChangeSort"
+                            SelectedSet="_selection.KeySet" AllSelected="IsAllSelected" OnToggleAll="ToggleAllShown" OnToggleRow="ToggleRow" OnPlay="Play" RowSelect="RowSelectEnum.Ctrl" OnContextMenu="OpenRowMenu"
+                            IsReorderable="CanReorder" ReorderHint="ReorderHint" OnMove="Move">
             </MediaFileTable>
         </UploadMediaDropZone>
     }
@@ -64,7 +69,7 @@
 
     private ResponsePlaylistDetail? _detail;
     private bool _gone;
-    private readonly HashSet<Guid> _selectedSet = [];
+    private RowSelection _selection = RowSelection.Empty;
     private Guid _loadedID;
 
     // What the page shows is its own and forgotten when the page is left: the sort and the search never change the playlist.
@@ -79,13 +84,16 @@
 
     private void ClearSelection()
     {
-        _selectedSet.Clear();
+        _selection = _selection.Clear();
     }
 
     private bool IsPlaylistEmpty => _detail is not null && _detail.EntryList.Count == 0;
 
 
-    private bool IsAllSelected => _rowList.Count > 0 && _rowList.All(x => _selectedSet.Contains(x.Key));
+    // The rows shown, by key: the entries after the search and the sort.
+    private List<Guid> ShownKeyList => [.. _rowList.Select(x => x.Key)];
+
+    private bool IsAllSelected => _selection.IsAllSelected(ShownKeyList);
 
     private bool CanReorder => ResponsePlaylistEntryListExtension.CanReorder(_search, _sort);
 
@@ -96,7 +104,7 @@
         _loadedID = Id;
         _detail = null;
         _gone = false;
-        _selectedSet.Clear();
+        _selection = _selection.Clear();
         _sort = null;
         _descending = false;
         _search = string.Empty;
@@ -146,7 +154,7 @@
         List<ResponsePlaylistEntry> storedList = [.. _detail.EntryList.OrderBy(x => x.Position)];
         _rowList = [.. storedList.ToDisplayList(_search, _sort, _descending).Select(x => new MediaFileTableRow(x.ID, x.MediaFile))];
         _mediaFileIDMap = storedList.ToDictionary(x => x.ID, x => x.MediaFileID);
-        _selectedSet.IntersectWith(_mediaFileIDMap.Keys);
+        _selection = _selection.Keep(_mediaFileIDMap.Keys);
     }
 
     // Says whether the action went through: a failure is raised as a toast.
@@ -192,30 +200,16 @@
 
     private void ToggleRow(Guid entryID)
     {
-        if (!_selectedSet.Remove(entryID))
-        {
-            _selectedSet.Add(entryID);
-        }
+        _selection = _selection.Toggle(entryID);
     }
 
     private void ToggleAllShown()
     {
-        bool isAllSelected = IsAllSelected;
-        foreach (MediaFileTableRow row in _rowList)
-        {
-            if (isAllSelected)
-            {
-                _selectedSet.Remove(row.Key);
-            }
-            else
-            {
-                _selectedSet.Add(row.Key);
-            }
-        }
+        _selection = _selection.ToggleAll(ShownKeyList);
     }
 
     // The ticked entries in the order of the rows, then the ones a search hides.
-    private List<Guid> SelectedKeyList => [.. _rowList.Where(x => _selectedSet.Contains(x.Key)).Select(x => x.Key), .. _selectedSet.Except(_rowList.Select(x => x.Key))];
+    private List<Guid> SelectedKeyList => _selection.OrderedKeyList(ShownKeyList);
 
     // An entry stands for its media file; the same media file can be two entries.
     private Guid MediaFileIDOf(Guid entryID) => _mediaFileIDMap.GetValueOrDefault(entryID, entryID);

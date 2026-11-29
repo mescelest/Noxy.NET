@@ -1,0 +1,160 @@
+@inject IJSRuntime JS
+@inherits BaseComponentElement
+@using Noxy.NET.UI.Extensions
+@implements IAsyncDisposable
+
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    <span @ref="_text" class="text">@Text</span>
+
+    @if (ShowMore)
+    {
+        <button type="button" class="more" draggable="false" popovertarget="@_popoverID" aria-haspopup="true" aria-label="@AppTexts.TableShowAllNames" title="@AppTexts.TableShowAllNames"
+                @onclick="IgnoreClick" @onclick:stopPropagation @ondblclick="IgnoreClick" @ondblclick:stopPropagation>
+            <MaterialIcon Icon="expand_more" Size="var(--size-icon-sm)"/>
+        </button>
+
+        <Popover ID="@_popoverID" Side="PlacementSideEnum.Bottom" Align="PlacementAlignEnum.Start" class="list PopoverSurface">
+            <div class="names" draggable="false" title="" @onclick="IgnoreClick" @onclick:stopPropagation @ondblclick="IgnoreClick" @ondblclick:stopPropagation @oncontextmenu="IgnoreClick" @oncontextmenu:stopPropagation>
+                <ul>
+                    @foreach (MetadataItem item in ItemList)
+                    {
+                        <li @key="item.ID" class="PopoverRow">@item.Name</li>
+                    }
+                </ul>
+            </div>
+        </Popover>
+    }
+</div>
+
+@code {
+
+    // The names, in the order they are shown.
+    [Parameter, EditorRequired]
+    public required IReadOnlyList<MetadataItem> ItemList { get; set; }
+
+    private const string FunctionWatch = "Watch";
+    private const string FunctionCheck = "Check";
+    private const string FunctionUnwatch = "Unwatch";
+
+    // The button lists every name, so a single name has nothing more to show however long it is.
+    private const int MinNameCountForMore = 2;
+
+    private readonly string _popoverID = "name-list-" + Guid.NewGuid().ToString("N");
+
+    private ElementReference _text;
+    private IJSObjectReference? _module;
+    private DotNetObjectReference<NameListCell>? _reference;
+    private string? _textWatched;
+    private bool _isCut;
+    private bool _isWatching;
+    private bool _disposed;
+
+    private string Text => string.Join(", ", ItemList.Select(x => x.Name));
+
+    private bool ShowMore => _isCut && ItemList.Count >= MinNameCountForMore;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        await base.OnAfterRenderAsync(firstRender);
+        if (_disposed) return;
+
+        // Only a cell with several names can show the button, so only those are watched.
+        if (ItemList.Count < MinNameCountForMore)
+        {
+            await StopWatchingAsync();
+            return;
+        }
+
+        string text = Text;
+        if (!_isWatching)
+        {
+            await StartWatchingAsync();
+            _textWatched = text;
+        }
+        else if (text != _textWatched && _module is not null)
+        {
+            _textWatched = text;
+            await InvokeSafeAsync(() => _module.InvokeVoidAsync(FunctionCheck, _text));
+        }
+    }
+
+    private async Task StartWatchingAsync()
+    {
+        // The module and the reference are loaded once and kept while the cell goes from several names to fewer and back.
+        if (_module is null)
+        {
+            IJSObjectReference module = await JS.InvokeAsync<IJSObjectReference>("import", JS.GetComponentPath(typeof(NameListCell), local: true));
+
+            // The component can be disposed while the module loads: then nobody else releases it.
+            if (_disposed)
+            {
+                await ReleaseModuleAsync(module);
+                return;
+            }
+
+            _module = module;
+            _reference = DotNetObjectReference.Create(this);
+        }
+
+        _isWatching = true;
+        await _module.InvokeVoidAsync(FunctionWatch, _text, _reference, nameof(CutChanged));
+    }
+
+    private async Task StopWatchingAsync()
+    {
+        if (!_isWatching || _module is null) return;
+
+        _isWatching = false;
+        _isCut = false;
+        await InvokeSafeAsync(() => _module.InvokeVoidAsync(FunctionUnwatch, _text));
+    }
+
+    // Raised by the script when the text starts or stops being cut.
+    [JSInvokable]
+    public Task CutChanged(bool isCut)
+    {
+        if (_disposed) return Task.CompletedTask;
+
+        _isCut = isCut;
+        StateHasChanged();
+        return Task.CompletedTask;
+    }
+
+    // The click only keeps the row from taking it; the button opens its popover by itself (popovertarget).
+    private static void IgnoreClick() { }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_disposed) return;
+
+        _disposed = true;
+        if (_module is not null)
+        {
+            await InvokeSafeAsync(() => _module.InvokeVoidAsync(FunctionUnwatch, _text));
+            await ReleaseModuleAsync(_module);
+        }
+
+        _reference?.Dispose();
+    }
+
+    private static async Task InvokeSafeAsync(Func<ValueTask> call)
+    {
+        try
+        {
+            await call();
+        }
+        catch (JSDisconnectedException) { }
+        catch (JSException) { }
+    }
+
+    private static async Task ReleaseModuleAsync(IJSObjectReference module)
+    {
+        try
+        {
+            await module.DisposeAsync();
+        }
+        catch (JSDisconnectedException) { }
+        catch (JSException) { }
+    }
+
+}

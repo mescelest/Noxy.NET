@@ -87,8 +87,17 @@
     color: var(--color-theme);
 }
 
-.row[data-over] {
+/* The line is where the dragged item lands: below the row when the drag goes down, above it when it goes up. The item being dragged is dimmed, so it is clear what is moving. */
+.row[data-over="before"] {
     border-top: var(--size-border-width-md) solid var(--color-theme);
+}
+
+.row[data-over="after"] {
+    border-bottom: var(--size-border-width-md) solid var(--color-theme);
+}
+
+.row[data-dragging] {
+    opacity: 0.5;
 }
 
 .divider {

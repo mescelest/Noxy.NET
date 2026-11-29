@@ -3,7 +3,7 @@
 @inherits BaseComponentLayoutFluxor
 
 <CascadingValue Value="Context">
-    <NarrowWatcher OnChanged="OnNarrowChanged"/>
+    <BreakpointWatcher Flag="--layout-narrow" OnChanged="OnNarrowChanged"/>
     <CtrlKeyWatcher/>
     <HotkeyWatcher/>
 

@@ -75,15 +75,12 @@
     --size-card-width: 12.5rem;
     --size-card-height: 15rem;
     --layout-narrow: 0;
+    --layout-footer-compact: 0;
     --layout-touch: 0;
     --table-columns: repeat(auto-fit, minmax(6.25rem, 1fr));
     /* The first two columns are one control wide. The rows and the header are subgrids with the page padding on their sides, and a subgrid adds its edge padding to the first column, so that one is the padding wider. */
-    --table-columns-library: calc(var(--size-control-xxs) + var(--size-gap-md)) var(--size-control-xxs) repeat(3, minmax(0, auto)) minmax(4.5rem, max-content) max-content;
     --table-track-select: calc(var(--size-control-xxs) + var(--size-gap-md));
     --table-track-state: var(--size-control-xxs);
-    --table-track-text: minmax(0, auto);
-    --table-track-year: minmax(4.5rem, max-content);
-    --table-track-added: max-content;
     --table-columns-queue: calc(var(--size-control-xxs) + var(--size-gap-md)) var(--size-control-xxs) repeat(3, minmax(0, auto)) max-content;
 }
 

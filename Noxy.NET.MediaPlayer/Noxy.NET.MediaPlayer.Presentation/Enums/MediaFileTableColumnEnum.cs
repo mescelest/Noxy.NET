@@ -1,4 +1,4 @@
-namespace Noxy.NET.MediaPlayer.App.Enums;
+namespace Noxy.NET.MediaPlayer.Presentation.Enums;
 
 public enum MediaFileTableColumnEnum
 {
@@ -8,6 +8,7 @@ public enum MediaFileTableColumnEnum
     Artist,
     Album,
     Genre,
+    Duration,
     Year,
     Added
 }

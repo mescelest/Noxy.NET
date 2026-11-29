@@ -1,7 +1,11 @@
 using Fluxor;
+using Noxy.NET.MediaPlayer.Presentation.Enums;
+using Noxy.NET.MediaPlayer.Presentation.Features.PlayerTimer;
 using Noxy.NET.MediaPlayer.Presentation.Features.Shell;
+using Noxy.NET.MediaPlayer.Presentation.Features.TableColumns;
 using Noxy.NET.MediaPlayer.Presentation.Interfaces.Services;
 using Noxy.NET.MediaPlayer.Presentation.Interfaces.Stores;
+using Noxy.NET.MediaPlayer.Presentation.Models;
 
 namespace Noxy.NET.MediaPlayer.Presentation.Services;
 
@@ -19,6 +23,15 @@ public class DeviceResetService(
 
         // The restored action is not stored again, so the removed key stays removed.
         dispatcher.Dispatch(new ActionShellSidebarRestored(true));
+
+        await storageDevicePreference.Remove(PresentationConstants.TimerShowRemainingKey);
+        dispatcher.Dispatch(new ActionPlayerTimerModeRestored(false));
+
+        foreach (TableKindEnum table in Enum.GetValues<TableKindEnum>())
+        {
+            await storageDevicePreference.Remove(FeatureTableLayoutEffects.KeyOf(table));
+            dispatcher.Dispatch(new ActionTableLayoutRestored(table, TableLayout.Default));
+        }
     }
 
     public async Task DeleteAllData()

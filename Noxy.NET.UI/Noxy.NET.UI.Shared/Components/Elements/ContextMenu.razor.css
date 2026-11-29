@@ -8,13 +8,59 @@
     outline: none;
 }
 
+/* The height of a row is that of an icon and the padding, with or without an icon or a checkbox, so adding one or ticking an item never changes it. */
 .item {
     display: flex;
     align-items: center;
     gap: var(--size-gap-xxs, 0.5rem);
-    min-height: var(--size-control-sm, 2.25rem);
+    min-height: calc(var(--size-icon-sm, 1.5rem) + 2 * var(--size-gap-xxs, 0.5rem));
     width: 100%;
     text-align: left;
+}
+
+.item ::deep > .MaterialIcon {
+    flex: none;
+    line-height: 1;
+}
+
+/* The checkbox of an item: the box and the tick of InputControlCheckbox, as that component's styles are its own. */
+.checkbox {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: var(--size-control-choice, var(--size-control-xxs, 1.5rem));
+    height: var(--size-control-choice, var(--size-control-xxs, 1.5rem));
+    color: var(--color-primary, #FFFFFF);
+    border: var(--size-border-width-md, 2px) solid var(--color-border, var(--color-complementary, #000000));
+    border-radius: var(--size-border-radius-lg, 0.5rem);
+    background-color: var(--color-primary, #FFFFFF);
+    box-sizing: border-box;
+}
+
+.item:hover:not([aria-disabled="true"]) .checkbox {
+    border-color: var(--color-highlight, #0073EC);
+}
+
+.checkbox[data-checked] {
+    border-color: var(--color-theme, var(--color-highlight, #0073EC));
+    background-color: var(--color-theme, var(--color-highlight, #0073EC));
+    color: var(--color-on-theme, var(--color-on-highlight, #FFFFFF));
+}
+
+.tick {
+    width: 0.3125rem;
+    height: 0.625rem;
+    margin-top: -0.125rem;
+    border: solid currentColor;
+    border-width: 0 var(--size-border-width-md, 2px) var(--size-border-width-md, 2px) 0;
+    border-radius: 1px;
+    opacity: 0;
+    transform: rotate(45deg);
+}
+
+.checkbox[data-checked] .tick {
+    opacity: 0.9;
 }
 
 /* A long text is cut off with an ellipsis, so an item never grows wider than its menu. */
@@ -65,6 +111,11 @@
     color: var(--color-complementary, #000000);
     font: var(--font-body, normal normal 400 normal, var(--size-text-body, 1rem) "Segoe UI", "Roboto", sans-serif);
     cursor: pointer;
+}
+
+/* An icon has room around its shape of its own, so an item that starts with one needs less padding before it than one that starts with text. */
+.item:has(> .MaterialIcon) {
+    padding-inline-start: var(--size-gap-xxs, 0.5rem);
 }
 
 .item:hover:not([aria-disabled="true"]), .item:focus-visible {

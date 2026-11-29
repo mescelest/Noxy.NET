@@ -22,6 +22,12 @@ public static class FeatureMetadataListStateExtension
 
             return itemList.OrderBy(x => x.Name, StringComparer.OrdinalIgnoreCase).ToList();
         }
+
+        // The items of a kind by ID, for looking up the names of a song's artists or genres.
+        public Dictionary<Guid, MetadataItem> ItemMapOf(MetadataKindEnum kind)
+        {
+            return state.ItemListOf(kind).ToDictionary(x => x.ID);
+        }
     }
 
     extension(List<MetadataItem> itemList)

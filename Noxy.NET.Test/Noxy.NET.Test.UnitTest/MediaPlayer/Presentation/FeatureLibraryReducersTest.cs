@@ -73,11 +73,11 @@ public class FeatureLibraryReducersTest
         state = FeatureLibraryReducers.ReduceSelectionToggled(state, new(mediaList[0].ID));
         state = FeatureLibraryReducers.ReduceSelectionToggled(state, new(mediaList[1].ID));
         state = FeatureLibraryReducers.ReduceSortChanged(state, new(LibrarySortEnum.Artist));
-        Assert.Equal(2, state.SelectedCount);
+        Assert.Equal(2, state.Selection.Count);
 
         state = FeatureLibraryReducers.ReduceSelectionToggled(state, new(mediaList[0].ID));
 
-        Assert.Equal([mediaList[1].ID], state.SelectedSet);
+        Assert.Equal([mediaList[1].ID], state.Selection.KeySet);
     }
 
     [Fact]
@@ -88,8 +88,8 @@ public class FeatureLibraryReducersTest
 
         state = FeatureLibraryReducers.ReduceVisibleSelected(state, new());
 
-        Assert.Equal(new[] { mediaList[0].ID, mediaList[2].ID }.Order(), state.SelectedSet.Order());
-        Assert.DoesNotContain(mediaList[1].ID, state.SelectedSet);
+        Assert.Equal(new[] { mediaList[0].ID, mediaList[2].ID }.Order(), state.Selection.KeySet.Order());
+        Assert.DoesNotContain(mediaList[1].ID, state.Selection.KeySet);
     }
 
     [Fact]
@@ -103,7 +103,7 @@ public class FeatureLibraryReducersTest
 
         state = FeatureLibraryReducers.ReduceSearchChanged(state, new("bravo"));
 
-        Assert.Equal(3, state.SelectedCount);
+        Assert.Equal(3, state.Selection.Count);
         Assert.Equal(2, state.HiddenSelectedCount);
     }
 
@@ -136,7 +136,24 @@ public class FeatureLibraryReducersTest
 
         state = FeatureLibraryReducers.ReduceVisibleSelected(state, new());
 
-        Assert.Equal([mediaList[1].ID], state.SelectedSet);
+        Assert.Equal([mediaList[1].ID], state.Selection.KeySet);
+    }
+
+    [Fact]
+    public void Selection_KeepsTheTickOfAHiddenRow_ThroughSelectAllAndSelectAllAgain()
+    {
+        List<ResponseMediaFile> mediaList = MediaList();
+        FeatureLibraryState state = Loaded(mediaList);
+        state = FeatureLibraryReducers.ReduceSelectionToggled(state, new(mediaList[1].ID));
+        state = FeatureLibraryReducers.ReduceSearchChanged(state, new("bravo"));
+
+        state = FeatureLibraryReducers.ReduceVisibleSelected(state, new());
+        Assert.True(state.Selection.Contains(mediaList[1].ID));
+        Assert.Equal(3, state.Selection.Count);
+
+        state = FeatureLibraryReducers.ReduceVisibleSelected(state, new());
+        Assert.True(state.Selection.Contains(mediaList[1].ID));
+        Assert.Equal(1, state.Selection.Count);
     }
 
     [Fact]
@@ -147,7 +164,7 @@ public class FeatureLibraryReducersTest
 
         state = FeatureLibraryReducers.ReduceSelectionCleared(state, new());
 
-        Assert.Equal(0, state.SelectedCount);
+        Assert.Equal(0, state.Selection.Count);
     }
 
     [Fact]
@@ -158,7 +175,7 @@ public class FeatureLibraryReducersTest
 
         state = FeatureLibraryReducers.ReduceMediaLoaded(state, new([mediaList[0], mediaList[1]]));
 
-        Assert.Equal(new[] { mediaList[0].ID, mediaList[1].ID }.Order(), state.SelectedSet.Order());
+        Assert.Equal(new[] { mediaList[0].ID, mediaList[1].ID }.Order(), state.Selection.KeySet.Order());
     }
 
     [Fact]

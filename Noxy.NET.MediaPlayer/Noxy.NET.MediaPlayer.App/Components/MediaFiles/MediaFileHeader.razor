@@ -1,11 +1,11 @@
 @inherits BaseComponentElement
 
-<PageHeader @attributes="AdditionalAttributes" class="@CssClass" Name="@Name" EndContent="EndContent">
+<PageHeader @attributes="AdditionalAttributes" class="@CssClass" Name="@Name" CenterContent="CenterContent" EndContent="EndContent">
     <span class="counts">@Counts</span>
     @if (SelectedCount > 0 && OnClearSelection.HasDelegate)
     {
         <Button Type="@HTMLButtonTypeEnum.Button" class="clear" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@AppTexts.CommonClearSelection" title="@AppTexts.CommonClearSelection" @onclick="ClickClearHandler">
-            <MaterialIcon Icon="close" Size="var(--size-icon-sm)"/>
+            <MaterialIcon Icon="close" Size="var(--size-icon-xs)"/>
         </Button>
     }
 
@@ -40,6 +40,10 @@
     // Next to the counts: what can be done with the selected files.
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
+
+    // In the middle of the header, with as much room on the left of it as on the right (the search).
+    [Parameter]
+    public RenderFragment? CenterContent { get; set; }
 
     // At the end of the row of the header.
     [Parameter]

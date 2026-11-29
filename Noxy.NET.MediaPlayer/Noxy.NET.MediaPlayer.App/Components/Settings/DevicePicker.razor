@@ -6,8 +6,13 @@
 @implements IAsyncDisposable
 
 <div @attributes="AdditionalAttributes" class="@CssClass">
-    <Button Type="@HTMLButtonTypeEnum.Button" class="trigger" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" disabled="@IsOffline" title="@IsOfflineReason" aria-haspopup="listbox" aria-expanded="@_open" popovertarget="@PopoverID">
-        <span class="label">@DeviceLabel</span>
+    <Button Type="@HTMLButtonTypeEnum.Button" class="trigger" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" disabled="@IsOffline" title="@(IsOfflineReason ?? (ShowLabel ? null : DeviceLabel))" aria-label="@DeviceLabel"
+            aria-haspopup="listbox" aria-expanded="@_open" popovertarget="@PopoverID">
+        @if (ShowLabel)
+        {
+            <span class="label">@DeviceLabel</span>
+        }
+
         <MaterialIcon Icon="devices" Size="var(--size-icon-sm)"/>
     </Button>
 
@@ -24,7 +29,7 @@
                         <span class="name">@name</span>
                         @if (chosen.IsActive)
                         {
-                            <MaterialIcon class="active" Icon="graphic_eq" Size="var(--size-icon-xs)" title="@AppTexts.DevicePickerPlaying" aria-label="@AppTexts.DevicePickerPlaying"/>
+                            <PlayingIndicator class="active" IsPlaying="IsPlaying"/>
                         }
                     </button>
                 </li>
@@ -39,6 +44,14 @@
 </div>
 
 @code {
+
+    // Whether something plays, on this device or on the one it controls: the device in the list that has the session then shows the equalizer of the playing song (bars that move while it plays, a pause icon while it is paused).
+    [Parameter]
+    public bool IsPlaying { get; set; }
+
+    // The name of the device beside the icon. A small window turns it off: the button is then only the icon, and the name is its tooltip.
+    [Parameter]
+    public bool ShowLabel { get; set; } = true;
 
     private const string PopoverIDPrefix = "device-picker-";
 

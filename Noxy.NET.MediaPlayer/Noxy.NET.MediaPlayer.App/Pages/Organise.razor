@@ -11,16 +11,20 @@
 <div class="@CssClass @FullscreenPageClass">
     <OrganiseLayout>
         <ChildContent>
-            <MediaFileHeader Name="@AppTexts.OrganiseTitle" EntryCount="VisibleList.Count" TotalCount="StateLibrary.Value.MediaList.Count" SelectedCount="Current.SelectedSet.Count" HiddenSelectedCount="HiddenSelectedCount" OnClearSelection="ClearSelection">
-                <OrganiseContextMenu @ref="_contextMenu" SelectedSet="Current.SelectedSet" SelectedKeyList="SelectedKeyList"/>
-            </MediaFileHeader>
-            <MediaFileTable RowList="RowList" ColumnList="ColumnList" ShowPlaying="false" IsEmpty="IsEmpty" EmptyTitle="@AppTexts.OrganiseNoMatchTitle" EmptyDescription="@AppTexts.OrganiseNoMatchDescription"
-                            Sort="Current.Sort" Descending="Current.Descending" OnSortChanged="Sort"
-                            SelectedSet="Current.SelectedSet" AllSelected="IsAllVisibleSelected" OnToggleAll="ToggleAllVisibleSelected" OnToggleRow="ToggleSelected" RowSelect="RowSelectEnum.Click" OnContextMenu="OpenRowMenu">
-                <ToolContent>
+            <MediaFileHeader Name="@AppTexts.OrganiseTitle" EntryCount="VisibleList.Count" TotalCount="StateLibrary.Value.MediaList.Count" SelectedCount="Current.Selection.Count" HiddenSelectedCount="HiddenSelectedCount" OnClearSelection="ClearSelection">
+                <ChildContent>
+                    <OrganiseContextMenu @ref="_contextMenu" SelectedSet="Current.Selection.KeySet" SelectedKeyList="SelectedKeyList"/>
+                </ChildContent>
+                <CenterContent>
                     <InputControlText class="search" Type="WebFormInputTextTypeEnum.Search" OnInputDelay="0" placeholder="@AppTexts.OrganiseSearch" aria-label="@AppTexts.OrganiseSearch" @bind-Value:get="Current.Search" @bind-Value:set="ChangeSearch"/>
+                </CenterContent>
+                <EndContent>
                     <OrganiseFilterBadgeList ArtistName="@NameOf(MetadataKindEnum.Artist)" AlbumName="@NameOf(MetadataKindEnum.Album)" GenreName="@NameOf(MetadataKindEnum.Genre)" OnClear="ClearFilter" OnClearAll="ClearAllFilterList"/>
-                </ToolContent>
+                </EndContent>
+            </MediaFileHeader>
+            <MediaFileTable RowList="RowList" FixedLayout="ColumnLayout" ShowPlaying="false" IsEmpty="IsEmpty" EmptyTitle="@AppTexts.OrganiseNoMatchTitle" EmptyDescription="@AppTexts.OrganiseNoMatchDescription"
+                            Sort="Current.Sort" Descending="Current.Descending" OnSortChanged="Sort"
+                            SelectedSet="Current.Selection.KeySet" AllSelected="IsAllVisibleSelected" OnToggleAll="ToggleAllVisibleSelected" OnToggleRow="ToggleSelected" RowSelect="RowSelectEnum.Click" OnContextMenu="OpenRowMenu">
                 <EmptyContent>
                     @if (IsFilterLeftEmpty)
                     {
@@ -37,8 +41,10 @@
 
 @code {
 
-    private static readonly List<MediaFileTableColumnEnum> ColumnList =
-            [MediaFileTableColumnEnum.Select, MediaFileTableColumnEnum.Title, MediaFileTableColumnEnum.Artist, MediaFileTableColumnEnum.Album, MediaFileTableColumnEnum.Genre];
+    // The columns of this table are fixed (the user does not choose them here), with the default widths.
+    private static readonly TableLayout ColumnLayout = new(
+        new HashSet<MediaFileTableColumnEnum> { MediaFileTableColumnEnum.Select, MediaFileTableColumnEnum.Title, MediaFileTableColumnEnum.Artist, MediaFileTableColumnEnum.Album, MediaFileTableColumnEnum.Genre },
+        new Dictionary<MediaFileTableColumnEnum, int>());
 
     private OrganiseContextMenu? _contextMenu;
 
@@ -91,12 +97,14 @@
     private bool IsFilterLeftEmpty => IsEmpty && Current.HasFilter && StateLibrary.Value.MediaList.Count > 0;
 
 
-    private bool IsAllVisibleSelected => VisibleList.Count > 0 && VisibleList.All(x => Current.SelectedSet.Contains(x.ID));
+    private List<Guid> VisibleIDList => [.. VisibleList.Select(x => x.ID)];
 
-    private int HiddenSelectedCount => Current.SelectedSet.Count - VisibleList.Count(x => Current.SelectedSet.Contains(x.ID));
+    private bool IsAllVisibleSelected => Current.Selection.IsAllSelected(VisibleIDList);
+
+    private int HiddenSelectedCount => Current.Selection.HiddenCount(VisibleIDList);
 
     // The ticked media files in the order of the table, the ones a filter hides after them.
-    private List<Guid> SelectedKeyList => [.. VisibleList.Where(x => Current.SelectedSet.Contains(x.ID)).Select(x => x.ID), .. Current.SelectedSet.Except(VisibleList.Select(x => x.ID))];
+    private List<Guid> SelectedKeyList => Current.Selection.OrderedKeyList(VisibleIDList);
 
     // The name of the item a filter is set to, or nothing.
     private string? NameOf(MetadataKindEnum kind)
@@ -116,16 +124,15 @@
     // Select all ticks what is shown and fits; the rest stays unticked and the user is told.
     private void ToggleAllVisibleSelected()
     {
-        List<Guid> idList = [.. VisibleList.Select(x => x.ID)];
-        bool isAllSelected = IsAllVisibleSelected;
-        if (!isAllSelected && !Current.AllFit(idList)) WarnLimit();
+        List<Guid> idList = VisibleIDList;
+        if (!Current.Selection.IsAllSelected(idList) && !Current.Selection.CanAdd(idList)) WarnLimit();
 
-        Dispatcher.Dispatch(new ActionOrganiseVisibleSelected(idList, isAllSelected));
+        Dispatcher.Dispatch(new ActionOrganiseVisibleSelected(idList));
     }
 
     private void ToggleSelected(Guid id)
     {
-        if (!Current.SelectedSet.Contains(id) && Current.SelectionRoom == 0) WarnLimit();
+        if (!Current.Selection.Contains(id) && Current.Selection.Room == 0) WarnLimit();
 
         Dispatcher.Dispatch(new ActionOrganiseSelectionToggled(id));
     }

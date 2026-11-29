@@ -28,6 +28,10 @@ public static class PresentationConstants
 
     // The keys of the small choices kept on this device (IDevicePreferenceStorage).
     public const string SidebarOpenKey = "sidebarOpen";
+    public const string TimerShowRemainingKey = "timerShowRemaining";
+
+    // The key of a table's layout is this prefix and the name of the table (TableKindEnum).
+    public const string TableLayoutKeyPrefix = "tableLayout.";
 
     // A call to the server that has not answered after this many seconds counts as not reached (the body of a file being streamed is not covered).
     public const int HttpTimeoutSeconds = 30;

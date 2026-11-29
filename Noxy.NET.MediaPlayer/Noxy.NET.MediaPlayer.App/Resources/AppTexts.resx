@@ -353,6 +353,38 @@ Nothing is deleted from your library on the server.</value>
     <value>Download ahead</value>
         <comment>The label of the prefetch count setting.</comment>
   </data>
+    <data name="PlayerMute" xml:space="preserve">
+    <value>Mute</value>
+        <comment>The name of the volume button of the player bar while the sound is on; pressing it mutes.</comment>
+  </data>
+    <data name="PlayerUnmute" xml:space="preserve">
+    <value>Unmute</value>
+        <comment>The name of the volume button of the player bar while the sound is muted; pressing it puts the volume back.</comment>
+  </data>
+    <data name="PlayerTimerPlayed" xml:space="preserve">
+    <value>Time played. Press to show the time left</value>
+        <comment>The name and tooltip of the timer of the player bar while it shows the time played and can be pressed.</comment>
+  </data>
+    <data name="PlayerTimerLeft" xml:space="preserve">
+    <value>Time left. Press to show the time played</value>
+        <comment>The name and tooltip of the timer of the player bar while it shows the time left and can be pressed.</comment>
+  </data>
+    <data name="PlayerTimePlayed" xml:space="preserve">
+    <value>Time played</value>
+        <comment>The tooltip of the timer of the player bar when it shows the time played and cannot be pressed (the length of the song is not known).</comment>
+  </data>
+    <data name="PlayerTimeLeft" xml:space="preserve">
+    <value>Time left</value>
+        <comment>The tooltip of the timer of the player bar in a small window, where it shows only the time left and cannot be pressed.</comment>
+  </data>
+    <data name="SettingUnmuteVolume" xml:space="preserve">
+    <value>Volume when unmuting</value>
+        <comment>The label of the setting for the volume the player goes back to when it is unmuted and there is no earlier volume to return to.</comment>
+  </data>
+    <data name="SettingUnmuteVolumeHelp" xml:space="preserve">
+    <value>The volume, from 1 to 100, used when unmuting if there is no earlier volume to go back to.</value>
+        <comment>The explanation under the setting for the volume when unmuting.</comment>
+  </data>
     <data name="SettingPrefetchCountHelp" xml:space="preserve">
     <value>How many songs after the current one in the queue are downloaded ahead of time. 0 turns it off.</value>
         <comment>The explanation under the prefetch count setting.</comment>
@@ -505,10 +537,6 @@ Nothing is deleted from your library on the server.</value>
     <value>No devices are online.</value>
         <comment>The line in the device list when there is no device.</comment>
   </data>
-    <data name="DevicePickerPlaying" xml:space="preserve">
-    <value>Playing</value>
-        <comment>The name of the icon that marks the device that is playing.</comment>
-  </data>
     <data name="DevicePickerMoving" xml:space="preserve">
     <value>Moving playback to {0}…</value>
         <comment>The device button while playback is moved; {0} is the device name.</comment>
@@ -568,6 +596,26 @@ Nothing is deleted from your library on the server.</value>
     <data name="LibraryColumnAdded" xml:space="preserve">
     <value>Added</value>
         <comment>The column of the library table with the time a song was added.</comment>
+  </data>
+    <data name="LibraryColumnState" xml:space="preserve">
+    <value>State</value>
+        <comment>The column of the song tables with the state of a song on this device (downloaded or not), and its name in the list of columns.</comment>
+  </data>
+    <data name="LibraryColumnDuration" xml:space="preserve">
+    <value>Duration</value>
+        <comment>The column of the song tables with the length of a song.</comment>
+  </data>
+    <data name="TableColumnsReset" xml:space="preserve">
+    <value>Reset columns</value>
+        <comment>The item of the header menu of a song table that brings back the columns and widths it had at first.</comment>
+  </data>
+    <data name="TableColumnResize" xml:space="preserve">
+    <value>Drag to resize the {0} column</value>
+        <comment>The name and tooltip of the handle on the line between two column headers that is dragged to change the width of a column. {0} is the name of the column.</comment>
+  </data>
+    <data name="TableShowAllNames" xml:space="preserve">
+    <value>Show all</value>
+        <comment>The name of the button at the end of an artist or genre cell that lists every artist or genre of the song, shown when the names do not fit.</comment>
   </data>
     <data name="SelectAllShown" xml:space="preserve">
     <value>Select all shown</value>

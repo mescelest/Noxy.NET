@@ -23,7 +23,8 @@
             }
             else
             {
-                <div @key="ItemIDOf(row)" class="row" data-row role="row" data-current="@IsCurrent(row)" data-striped="@IsStriped(row)" data-selected="@IsSelected(row)" data-over="@IsOver(row)" data-select="@RowSelectText" draggable="@DraggableValue(row)"
+                <div @key="ItemIDOf(row)" class="row" data-row role="row" data-current="@IsCurrent(row)" data-striped="@IsStriped(row)" data-selected="@IsSelected(row)" data-over="@OverSide(row)" data-dragging="@IsDragging(row)" data-select="@RowSelectText"
+                     draggable="@DraggableValue(row)"
                      @onclick="args => ClickRowHandler(args, row)" @ondblclick="args => JumpHandler(args, row)" @oncontextmenu="args => ContextMenuHandler(args, row)" @oncontextmenu:preventDefault
                      @ondragstart="() => DragStartHandler(row)" @ondragover="() => DragOverHandler(row)" @ondragover:preventDefault @ondrop="() => DropHandler(row)" @ondrop:preventDefault @ondragend="DragEndHandler">
                     <div class="cell">
@@ -93,9 +94,9 @@
     [Parameter]
     public EventCallback<(MouseEventArgs Args, QueueListRow Row)> OnContextMenu { get; set; }
 
-    // The dragged item's ID, then the ID of the item it was dropped on.
+    // The dragged item's ID, then the ID of the item it goes right after (none: it goes first of the upcoming items).
     [Parameter]
-    public EventCallback<(Guid DragKey, Guid TargetKey)> OnMove { get; set; }
+    public EventCallback<(Guid DragKey, Guid? AfterKey)> OnMove { get; set; }
 
     // The estimate of one row for the virtual list, in pixels; the rows are one --size-library-row high (3rem).
     private const float RowSize = 48;
@@ -243,7 +244,18 @@
 
     private bool IsStriped(QueueListRow row) => _stripedSet.Contains(ItemIDOf(row));
 
-    private bool IsOver(QueueListRow row) => _overKey == ItemIDOf(row);
+    // The upcoming items by ID in the order of the list: the ones that can be dragged and dropped on.
+    private List<Guid> UpcomingKeyList => [.. Model.RowList.Where(x => x.Kind.IsUpcoming).Select(ItemIDOf)];
+
+    // The side of the row the dragged item would land on, for the line: below it when the drag goes down, above it when it goes up. Only the row under the pointer has one.
+    private string? OverSide(QueueListRow row)
+    {
+        if (_dragKey is not { } dragKey || _overKey != ItemIDOf(row)) return null;
+
+        return RowDrop.Of(UpcomingKeyList, dragKey, ItemIDOf(row))?.Side.ToString().ToLowerInvariant();
+    }
+
+    private bool IsDragging(QueueListRow row) => _dragKey is { } dragKey && dragKey == ItemIDOf(row);
 
     private string DraggableValue(QueueListRow row) => row.Kind.IsUpcoming.ToString().ToLowerInvariant();
 
@@ -297,9 +309,9 @@
         Guid? dragged = _dragKey;
         _dragKey = null;
         _overKey = null;
-        if (dragged is null || dragged == ItemIDOf(target)) return;
+        if (dragged is null || RowDrop.Of(UpcomingKeyList, dragged.Value, ItemIDOf(target)) is not { } drop) return;
 
-        await OnMove.InvokeAsync((dragged.Value, ItemIDOf(target)));
+        await OnMove.InvokeAsync((drop.DragKey, drop.AfterKey));
     }
 
     // A drag that ended anywhere but on a row leaves nothing marked.

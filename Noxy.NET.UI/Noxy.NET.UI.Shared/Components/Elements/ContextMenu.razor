@@ -420,7 +420,8 @@
                                                                                           }
                                                                                           else
                                                                                           {
-                                                                                              <button type="button" class="item" role="menuitem" data-index="@index" data-destructive="@item.IsDestructive" data-armed="@IsArmed(depth, index)"
+                                                                                              <button type="button" class="item" role="@RoleOf(item)" aria-checked="@AriaChecked(item)" data-index="@index" data-destructive="@item.IsDestructive"
+                                                                                                      data-armed="@IsArmed(depth, index)"
                                                                                                       aria-disabled="@AriaDisabled(item)"
                                                                                                       title="@DisabledTitle(item)"
                                                                                                       @onclick="() => ClickItemHandler(depth, index)" @onmouseenter="() => HoverItemHandler(depth, index)" @onmouseleave="() => LeaveItemHandler(depth, index)">
@@ -437,14 +438,24 @@
         return item.ConfirmText is not null && IsArmed(depth, index) ? IconArmed : item.Icon;
     }
 
+    // An item with a choice is a checkbox of the menu: the same box as the checkboxes of the rest of the UI, drawn by this component, as an input cannot be inside a button.
+    private static string RoleOf(ContextMenuItem item) => item.IsChecked is null ? "menuitem" : "menuitemcheckbox";
+
+    private static string? AriaChecked(ContextMenuItem item) => item.IsChecked is { } isChecked ? AriaValue(isChecked) : null;
+
     private RenderFragment RenderContent(int depth, int index, ContextMenuItem item) => @<text>
+                                                                                             @if (item.IsChecked is { } isChecked)
+                                                                                             {
+                                                                                                 <span class="checkbox" data-checked="@isChecked" aria-hidden="true"><span class="tick"></span></span>
+                                                                                             }
+
                                                                                              @if (item.Graphic is not null)
                                                                                              {
                                                                                                  @item.Graphic
                                                                                              }
                                                                                              else if (IconOf(depth, index, item) is { } icon)
                                                                                              {
-                                                                                                 <MaterialIcon Icon="@icon" Size="var(--size-icon-md)"/>
+                                                                                                 <MaterialIcon Icon="@icon" Size="var(--size-icon-sm)"/>
                                                                                              }
 
                                                                                              @if (item.ConfirmText is null)

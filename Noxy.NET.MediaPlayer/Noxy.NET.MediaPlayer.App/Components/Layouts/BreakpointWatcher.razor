@@ -7,14 +7,18 @@
     [Parameter]
     public EventCallback<bool> OnChanged { get; set; }
 
-    private const string FunctionIsNarrow = "IsNarrow";
+    // The custom property of breakpoints.css to watch, for example "--layout-narrow": the window is "in" that breakpoint while it is 1.
+    [Parameter, EditorRequired]
+    public required string Flag { get; set; }
+
+    private const string FunctionIsFlagSet = "IsFlagSet";
     private const string FunctionWatch = "Watch";
     private const string FunctionUnwatch = "Unwatch";
 
     // The script module is shared by every watcher, so each one names its own listener.
     private readonly string _key = Guid.NewGuid().ToString("N");
     private IJSObjectReference? _module;
-    private DotNetObjectReference<NarrowWatcher>? _reference;
+    private DotNetObjectReference<BreakpointWatcher>? _reference;
     private bool _disposed;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -22,7 +26,7 @@
         await base.OnAfterRenderAsync(firstRender);
         if (!firstRender || _disposed) return;
 
-        IJSObjectReference module = await JS.InvokeAsync<IJSObjectReference>("import", JS.GetComponentPath(typeof(NarrowWatcher), local: true));
+        IJSObjectReference module = await JS.InvokeAsync<IJSObjectReference>("import", JS.GetComponentPath(typeof(BreakpointWatcher), local: true));
 
         // The component can be disposed while the module loads: then nobody else releases it.
         if (_disposed)
@@ -33,14 +37,14 @@
 
         _module = module;
         _reference = DotNetObjectReference.Create(this);
-        await _module.InvokeVoidAsync(FunctionWatch, _key, _reference, nameof(Changed));
-        await OnChanged.InvokeAsync(await _module.InvokeAsync<bool>(FunctionIsNarrow));
+        await _module.InvokeVoidAsync(FunctionWatch, _key, _reference, nameof(Changed), Flag);
+        await OnChanged.InvokeAsync(await _module.InvokeAsync<bool>(FunctionIsFlagSet, Flag));
     }
 
     [JSInvokable]
-    public Task Changed(bool narrow)
+    public Task Changed(bool isSet)
     {
-        return InvokeAsync(() => OnChanged.InvokeAsync(narrow));
+        return InvokeAsync(() => OnChanged.InvokeAsync(isSet));
     }
 
     public async ValueTask DisposeAsync()

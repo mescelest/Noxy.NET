@@ -1,23 +1,72 @@
+/* The row is as high as a control (the size of a button or a search box), and the padding comes on top of that (the height includes the padding). The padding is smaller than it was when the row was a small control, so the header is about as high as before. The title is not taller than the row, so the row is the same height with or without a button beside it. */
 .PageHeader {
-    --header-padding-start: var(--size-gap-lg);
+    --header-padding-start: var(--size-gap-sm);
     --header-padding-end: var(--size-gap-sm);
     display: flex;
+    /* The page is a column of flex items: the header never shrinks below the height of its content (its rows, when they wrap), the table is what gives way. */
+    flex: none;
     flex-flow: row wrap;
     align-items: center;
     column-gap: var(--size-gap-sm);
     row-gap: var(--size-gap-xxs);
     padding: var(--header-padding-start) var(--size-gap-md) var(--header-padding-end);
-    /* The row is as high as a control, and the padding comes on top of that (the height includes the padding). The title is the tallest thing in it, so the row is the same height with or without a button beside it. */
-    min-height: calc(var(--size-control-sm) + var(--header-padding-start) + var(--header-padding-end));
+    min-height: calc(var(--size-control-md) + var(--header-padding-start) + var(--header-padding-end));
 }
 
-h1 {
-    font-size: var(--size-text-h4);
+/* Without a center the name and what is next to it are items of the row itself. */
+.start {
+    display: contents;
 }
 
 .end {
     display: flex;
     align-items: center;
     margin-inline-start: auto;
-    min-height: var(--size-control-sm);
+    min-height: var(--size-control-md);
+}
+
+.end ::deep > .ButtonList {
+    column-gap: var(--size-gap-xxs);
+}
+
+/* With a center the row is three parts that share the width: the two outer ones are as wide as each other (they grow equally), so the middle one is in the middle whatever is on either side. No part is narrower than --size-column: when the three do not fit on a row, the last ones move to a row of their own. The middle part is the first to grow, up to twice --size-column. */
+.PageHeader[data-centered] {
+    row-gap: var(--size-gap-sm);
+}
+
+.PageHeader[data-centered] > .start,
+.PageHeader[data-centered] > .end {
+    flex: 1 1 var(--size-column);
+    min-width: var(--size-column);
+}
+
+.PageHeader[data-centered] > .start {
+    display: flex;
+    flex-flow: row wrap;
+    align-items: center;
+    column-gap: var(--size-gap-sm);
+    row-gap: var(--size-gap-xxs);
+}
+
+.PageHeader[data-centered] > .center {
+    display: flex;
+    flex: 2 1 var(--size-column);
+    min-width: var(--size-column);
+    max-width: calc(2 * var(--size-column));
+}
+
+.PageHeader[data-centered] > .center ::deep > .TemplateInputControlTextual {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.PageHeader[data-centered] > .center ::deep > .TemplateInputControlTextual > .search {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.PageHeader[data-centered] > .end {
+    flex-flow: row wrap;
+    justify-content: flex-end;
+    margin-inline-start: 0;
 }

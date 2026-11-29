@@ -22,6 +22,8 @@ public sealed class FakeSettingService : ISettingService
 
     public int PrefetchCount { get; set; } = 3;
 
+    public int UnmuteVolume { get; set; } = 50;
+
     // Answers each Update call, or throws to script a failure. The default accepts it.
     public Func<string, JsonElement, Task> UpdateHandler { get; set; } = (_, _) => Task.CompletedTask;
 
@@ -65,6 +67,11 @@ public sealed class FakeSettingService : ISettingService
     public Task<bool> GetUpdateFileMetadata()
     {
         return Task.FromResult(UpdateFileMetadata);
+    }
+
+    public Task<int> GetUnmuteVolume()
+    {
+        return Task.FromResult(UnmuteVolume);
     }
 
     public Task<int> GetPrefetchCount()

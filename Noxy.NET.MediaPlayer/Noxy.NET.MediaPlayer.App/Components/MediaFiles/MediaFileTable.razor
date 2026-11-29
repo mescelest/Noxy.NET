@@ -1,15 +1,30 @@
 @inject IStateSelection<FeaturePlayerState, PlayingKey> StatePlaying
+@inject IState<FeatureTableLayoutState> StateTableLayout
+@inject IState<FeatureMetadataListState> StateMetadataList
+@inject IDispatcher Dispatcher
+@inject IJSRuntime JS
 @inherits BaseComponentElementFluxor
+@using Noxy.NET.UI.Extensions
+@implements IAsyncDisposable
 
-<div @attributes="AdditionalAttributes" class="@CssClass">
+<div @ref="_root" @attributes="AdditionalAttributes" class="@CssClass">
+    @if (Kind is not null)
+    {
+        <ContextMenu @ref="_headerMenu" ItemList="HeaderItemList" Side="PlacementSideEnum.Bottom" Align="PlacementAlignEnum.Start"/>
+    }
+
     <Table class="table" style="@GridStyle" data-empty="@IsEmpty" RowCount="RowList.Count">
         <TableHeader class="header">
-            <div class="action-row">
-                @ToolContent
-            </div>
-            <div class="header-row">
-                @foreach (MediaFileTableColumnEnum column in ColumnCurrentList)
+            <div class="header-row" @oncontextmenu="HeaderContextMenuHandler" @oncontextmenu:preventDefault="Kind is not null">
+                @foreach ((int columnIndex, MediaFileTableColumnEnum column) in ColumnCurrentList.Index())
                 {
+                    @if (ResizeAttributes(column) is { Count: > 0 } resizeAttributes)
+                    {
+                        @* The handle sits on the line between this column and the one before it. It is out of the flow of the grid, so it takes no cell, and is placed on the line of this column. *@
+                        <span class="resize" role="separator" aria-orientation="vertical" aria-label="@string.Format(AppTexts.TableColumnResize, ColumnName(column))" title="@string.Format(AppTexts.TableColumnResize, ColumnName(column))"
+                              style="grid-column: @(columnIndex + 1) / span 1" @attributes="resizeAttributes"></span>
+                    }
+
                     @switch (column)
                     {
                         case MediaFileTableColumnEnum.Select:
@@ -18,7 +33,7 @@
                             </TableCell>
                             break;
                         case MediaFileTableColumnEnum.State:
-                            <TableCell class="cell">
+                            <TableCell class="cell" title="@AppTexts.LibraryColumnState">
                                 <MaterialIcon Icon="download_for_offline" Size="var(--size-icon-sm)"/>
                             </TableCell>
                             break;
@@ -33,6 +48,9 @@
                             break;
                         case MediaFileTableColumnEnum.Genre:
                             <SortHeaderCell class="cell sort" Direction="DirectionOf(LibrarySortEnum.Genre)" OnClick="() => ClickSortHandler(LibrarySortEnum.Genre)"><strong>@AppTexts.LibraryColumnGenre</strong></SortHeaderCell>
+                            break;
+                        case MediaFileTableColumnEnum.Duration:
+                            <TableCell class="cell"><strong>@AppTexts.LibraryColumnDuration</strong></TableCell>
                             break;
                         case MediaFileTableColumnEnum.Year:
                             <SortHeaderCell class="cell sort" Direction="DirectionOf(LibrarySortEnum.Year)" OnClick="() => ClickSortHandler(LibrarySortEnum.Year)"><strong>@AppTexts.LibraryColumnYear</strong></SortHeaderCell>
@@ -61,7 +79,7 @@
             <TableBodyVirtualize T="MediaFileTableRow" class="body" List="RowList" ItemSize="48" Context="entry">
                 <div @key="entry.Row.Key" class="row-menu" @oncontextmenu="args => ContextMenuHandler(args, entry.Row)" @oncontextmenu:preventDefault
                      @ondragover="() => DragOverHandler(entry.Row)" @ondragover:preventDefault @ondrop="() => DropHandler(entry.Row)" @ondrop:preventDefault>
-                    <TableRow class="row" Index="entry.Index" draggable="@DraggableValue" data-over="@IsOver(entry.Row)" data-current="@IsCurrent(entry.Row)" data-select="@RowSelectText" title="@RowTitle"
+                    <TableRow class="row" Index="entry.Index" draggable="@DraggableValue" data-over="@OverSide(entry.Row)" data-dragging="@IsDragging(entry.Row)" data-current="@IsCurrent(entry.Row)" data-select="@RowSelectText" title="@RowTitle"
                               @onclick="args => ClickRowHandler(args, entry.Row)" @ondblclick="args => PlayHandler(args, entry.Row)" @ondragstart="() => DragStartHandler(entry.Row)" @ondragend="DragEndHandler">
                         @foreach (MediaFileTableColumnEnum column in ColumnCurrentList)
                         {
@@ -86,13 +104,20 @@
                                     </TableCell>
                                     break;
                                 case MediaFileTableColumnEnum.Artist:
-                                    <TableCell class="cell text">@entry.Row.MediaFile.Artist</TableCell>
+                                    <TableCell class="cell names">
+                                        <NameListCell ItemList="entry.Row.MediaFile.ArtistIDList.ToItemList(ArtistMap)"/>
+                                    </TableCell>
                                     break;
                                 case MediaFileTableColumnEnum.Album:
                                     <TableCell class="cell text">@entry.Row.MediaFile.Album</TableCell>
                                     break;
                                 case MediaFileTableColumnEnum.Genre:
-                                    <TableCell class="cell text">@entry.Row.MediaFile.Genre</TableCell>
+                                    <TableCell class="cell names">
+                                        <NameListCell ItemList="entry.Row.MediaFile.GenreIDList.ToItemList(GenreMap)"/>
+                                    </TableCell>
+                                    break;
+                                case MediaFileTableColumnEnum.Duration:
+                                    <TableCell class="cell">@entry.Row.MediaFile.Duration.ToDurationText()</TableCell>
                                     break;
                                 case MediaFileTableColumnEnum.Year:
                                     <TableCell class="cell">@entry.Row.MediaFile.Year</TableCell>
@@ -171,10 +196,6 @@
     [Parameter]
     public EventCallback<(Guid DragKey, Guid TargetKey)> OnMove { get; set; }
 
-    // The action row above the column headers: the search box and the buttons.
-    [Parameter]
-    public RenderFragment? ToolContent { get; set; }
-
     // When IsEmpty a box takes the place of the rows: what is empty, a short explanation, and what can be done about it.
     [Parameter]
     public string? EmptyTitle { get; set; }
@@ -188,32 +209,224 @@
     [Parameter]
     public bool IsEmpty { get; set; }
 
-    // The columns, left to right. Unset, they are the ones of the Library, so Library, Queue and Playlist stay as they were.
+    // The table whose layout (columns and widths, kept on this device) the table shows: the user can choose the columns and drag their widths. Unset, the table has the FixedLayout.
     [Parameter]
-    public List<MediaFileTableColumnEnum>? ColumnList { get; set; }
+    public TableKindEnum? Kind { get; set; }
 
-    private static readonly List<MediaFileTableColumnEnum> DefaultColumnList =
-    [
-            MediaFileTableColumnEnum.Select, MediaFileTableColumnEnum.State, MediaFileTableColumnEnum.Title, MediaFileTableColumnEnum.Artist, MediaFileTableColumnEnum.Album, MediaFileTableColumnEnum.Year, MediaFileTableColumnEnum.Added
-    ];
+    // The columns and widths of a table without a Kind (Organise): they are not changed by the user, but they are fixed widths all the same, so scrolling does not change them.
+    [Parameter]
+    public TableLayout? FixedLayout { get; set; }
 
-    private List<MediaFileTableColumnEnum> ColumnCurrentList => ColumnList ?? DefaultColumnList;
+    private const string FunctionAttach = "Attach";
+    private const string FunctionDetach = "Detach";
 
-    // Only a table with its own columns sets its grid; the stylesheet has the one of the default columns.
-    private string? GridStyle => ColumnList is null ? null : $"grid-template-columns: {string.Join(' ', ColumnList.Select(TrackOf))}";
+    private ElementReference _root;
+    private IJSObjectReference? _module;
+    private DotNetObjectReference<MediaFileTable>? _reference;
+    private bool _disposed;
 
-    private static string TrackOf(MediaFileTableColumnEnum column)
+    // The header cells of the columns that can be dragged carry what the script needs: the column and its limits. A table without a Kind has no widths to set.
+    private Dictionary<string, object> ResizeAttributes(MediaFileTableColumnEnum column)
+    {
+        if (Kind is null || !TableLayout.IsResizable(column)) return [];
+
+        return new()
+        {
+            ["data-resize"] = column.ToString(),
+            ["data-min"] = TableLayout.MinWidth(column),
+            ["data-max"] = TableLayout.MaxWidth(column),
+            ["data-width"] = Layout.WidthOf(column)
+        };
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        await base.OnAfterRenderAsync(firstRender);
+        if (!firstRender || Kind is null || _disposed) return;
+
+        IJSObjectReference module = await JS.InvokeAsync<IJSObjectReference>("import", JS.GetComponentPath(typeof(MediaFileTable), local: true));
+
+        // The component can be disposed while the module loads: then nobody else releases it.
+        if (_disposed)
+        {
+            await ReleaseModuleAsync(module);
+            return;
+        }
+
+        _module = module;
+        _reference = DotNetObjectReference.Create(this);
+        await _module.InvokeVoidAsync(FunctionAttach, _root, _reference, nameof(ColumnResized));
+    }
+
+    // Raised by the script when a drag ends: the width is stored, and the table is drawn with it.
+    [JSInvokable]
+    public Task ColumnResized(string column, int widthPixel)
+    {
+        if (Kind is not { } kind || !Enum.TryParse(column, out MediaFileTableColumnEnum parsed)) return Task.CompletedTask;
+
+        Dispatcher.Dispatch(new ActionTableLayoutChanged(kind, StateTableLayout.Value.LayoutOf(kind).WithWidth(parsed, widthPixel)));
+        return Task.CompletedTask;
+    }
+
+    public new async ValueTask DisposeAsync()
+    {
+        if (_disposed) return;
+
+        _disposed = true;
+        if (_module is not null)
+        {
+            try
+            {
+                await _module.InvokeVoidAsync(FunctionDetach, _root);
+            }
+            catch (JSDisconnectedException) { }
+            catch (JSException) { }
+
+            await ReleaseModuleAsync(_module);
+        }
+
+        _reference?.Dispose();
+        await base.DisposeAsync();
+    }
+
+    private static async Task ReleaseModuleAsync(IJSObjectReference module)
+    {
+        try
+        {
+            await module.DisposeAsync();
+        }
+        catch (JSDisconnectedException) { }
+        catch (JSException) { }
+    }
+
+    // The names of the artists and genres by ID, worked out again only when the metadata list is another one, not for every row.
+    private FeatureMetadataListState? _metadataUsed;
+    private Dictionary<Guid, MetadataItem> _artistMap = [];
+    private Dictionary<Guid, MetadataItem> _genreMap = [];
+
+    private Dictionary<Guid, MetadataItem> ArtistMap
+    {
+        get
+        {
+            RefreshMetadataMaps();
+            return _artistMap;
+        }
+    }
+
+    private Dictionary<Guid, MetadataItem> GenreMap
+    {
+        get
+        {
+            RefreshMetadataMaps();
+            return _genreMap;
+        }
+    }
+
+    private void RefreshMetadataMaps()
+    {
+        FeatureMetadataListState state = StateMetadataList.Value;
+        if (ReferenceEquals(state, _metadataUsed)) return;
+
+        _metadataUsed = state;
+        _artistMap = state.ItemMapOf(MetadataKindEnum.Artist);
+        _genreMap = state.ItemMapOf(MetadataKindEnum.Genre);
+    }
+
+    private ContextMenu? _headerMenu;
+    private TableLayout? _layoutUsed;
+    private List<MediaFileTableColumnEnum> _layoutColumnList = [];
+    private List<ContextMenuItem> _headerItemList = [];
+
+    // The layout the table shows: the user's for its Kind, or the fixed one.
+    private TableLayout Layout
+    {
+        get
+        {
+            if (Kind is { } kind) return StateTableLayout.Value.LayoutOf(kind);
+
+            return FixedLayout ?? throw new InvalidOperationException($"A {nameof(MediaFileTable)} needs a {nameof(Kind)} or a {nameof(FixedLayout)}.");
+        }
+    }
+
+    // The lists are worked out again only when the layout is another one, not for every row.
+    private List<MediaFileTableColumnEnum> ColumnCurrentList
+    {
+        get
+        {
+            RefreshLayoutCache(Layout);
+            return _layoutColumnList;
+        }
+    }
+
+    private List<ContextMenuItem> HeaderItemList
+    {
+        get
+        {
+            RefreshLayoutCache(Layout);
+            return _headerItemList;
+        }
+    }
+
+    private void RefreshLayoutCache(TableLayout layout)
+    {
+        if (ReferenceEquals(layout, _layoutUsed)) return;
+
+        _layoutUsed = layout;
+        _layoutColumnList = layout.ColumnList();
+        _headerItemList = Kind is { } kind ? BuildHeaderItemList(kind, layout) : [];
+    }
+
+    // A checkbox in front of each column, ticked for the ones that are shown, like the checkboxes of the rest of the UI. The menu stays open while columns are ticked; the last item brings back the first layout.
+    private List<ContextMenuItem> BuildHeaderItemList(TableKindEnum kind, TableLayout layout)
+    {
+        List<ContextMenuItem> itemList =
+        [
+            .. Enum.GetValues<MediaFileTableColumnEnum>().Where(TableLayout.IsHideable).Select(column =>
+            {
+                bool shown = layout.ShownSet.Contains(column);
+                return ContextMenuItem.Item(ColumnName(column), () => ChangeShown(kind, layout, column, !shown), closesMenu: false, isChecked: shown);
+            }),
+            ContextMenuItem.Separator(),
+            ContextMenuItem.Item(AppTexts.TableColumnsReset, () => Reset(kind), icon: "restart_alt")
+        ];
+
+        return itemList;
+    }
+
+
+    private Task HeaderContextMenuHandler(MouseEventArgs args)
+    {
+        return Kind is null || _headerMenu is null ? Task.CompletedTask : _headerMenu.OpenAtAsync(args);
+    }
+
+    private Task ChangeShown(TableKindEnum kind, TableLayout layout, MediaFileTableColumnEnum column, bool shown)
+    {
+        Dispatcher.Dispatch(new ActionTableLayoutChanged(kind, layout.WithShown(column, shown)));
+        return Task.CompletedTask;
+    }
+
+    private Task Reset(TableKindEnum kind)
+    {
+        Dispatcher.Dispatch(new ActionTableLayoutReset(kind));
+        return Task.CompletedTask;
+    }
+
+    private static string ColumnName(MediaFileTableColumnEnum column)
     {
         return column switch
         {
-                MediaFileTableColumnEnum.Select => "var(--table-track-select)",
-                MediaFileTableColumnEnum.State => "var(--table-track-state)",
-                MediaFileTableColumnEnum.Title or MediaFileTableColumnEnum.Artist or MediaFileTableColumnEnum.Album or MediaFileTableColumnEnum.Genre => "var(--table-track-text)",
-                MediaFileTableColumnEnum.Year => "var(--table-track-year)",
-                MediaFileTableColumnEnum.Added => "var(--table-track-added)",
+            MediaFileTableColumnEnum.State => AppTexts.LibraryColumnState,
+            MediaFileTableColumnEnum.Artist => AppTexts.LibraryColumnArtist,
+            MediaFileTableColumnEnum.Album => AppTexts.LibraryColumnAlbum,
+            MediaFileTableColumnEnum.Genre => AppTexts.LibraryColumnGenre,
+            MediaFileTableColumnEnum.Duration => AppTexts.LibraryColumnDuration,
+            MediaFileTableColumnEnum.Year => AppTexts.LibraryColumnYear,
+            MediaFileTableColumnEnum.Added => AppTexts.LibraryColumnAdded,
                 _ => throw new InvalidEnumArgumentException(nameof(column), (int)column, typeof(MediaFileTableColumnEnum))
         };
     }
+
+    private string GridStyle => $"grid-template-columns: {Layout.ToGridTemplate()}";
 
     private Guid? _dragKey;
     private Guid? _overKey;
@@ -254,7 +467,15 @@
 
     private string? RowTitle => OnMove.HasDelegate && !IsReorderable ? ReorderHint : null;
 
-    private bool IsOver(MediaFileTableRow row) => _overKey == row.Key;
+    // The side of the row the dragged row would land on, for the line: below it when the drag goes down, above it when it goes up. Only the row under the pointer has one.
+    private string? OverSide(MediaFileTableRow row)
+    {
+        if (_dragKey is not { } dragKey || _overKey != row.Key) return null;
+
+        return RowDrop.Of([.. RowList.Select(x => x.Key)], dragKey, row.Key)?.Side.ToString().ToLowerInvariant();
+    }
+
+    private bool IsDragging(MediaFileTableRow row) => _dragKey == row.Key;
 
     private static string SelectLabel(MediaFileTableRow row) => string.Format(AppTexts.SelectRow, row.MediaFile.Title);
 

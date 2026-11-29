@@ -11,3 +11,10 @@
         --layout-narrow: 1;
     }
 }
+
+/* Below this width the footer (the player bar) is too tight for everything in it: its timer shows only the time left. */
+@media (max-width: 1280px) {
+    :root {
+        --layout-footer-compact: 1;
+    }
+}

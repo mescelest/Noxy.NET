@@ -7,10 +7,10 @@ namespace Noxy.NET.Test.MediaPlayer.Metadata;
 public class SettingCatalogTest
 {
     [Fact]
-    public void TheSixSettingsAreDeclaredInOrder_WithTheirKeys()
+    public void TheSevenSettingsAreDeclaredInOrder_WithTheirKeys()
     {
-        Assert.Equal([SettingKey.Shuffle, SettingKey.Repeat, SettingKey.MergeOnRename, SettingKey.KeepQueuedItems, SettingKey.PrefetchCount, SettingKey.UpdateFileMetadata], SettingCatalog.DeclarationList.Select(x => x.Key).ToList());
-        Assert.Equal(["Shuffle", "Repeat", "MergeOnRename", "KeepQueuedItems", "PrefetchCount", "UpdateFileMetadata"], SettingCatalog.DeclarationList.Select(x => x.Key).ToList());
+        Assert.Equal([SettingKey.Shuffle, SettingKey.Repeat, SettingKey.MergeOnRename, SettingKey.KeepQueuedItems, SettingKey.PrefetchCount, SettingKey.UpdateFileMetadata, SettingKey.UnmuteVolume], SettingCatalog.DeclarationList.Select(x => x.Key).ToList());
+        Assert.Equal(["Shuffle", "Repeat", "MergeOnRename", "KeepQueuedItems", "PrefetchCount", "UpdateFileMetadata", "UnmuteVolume"], SettingCatalog.DeclarationList.Select(x => x.Key).ToList());
     }
 
     [Fact]
@@ -21,6 +21,16 @@ public class SettingCatalogTest
         Assert.Equal(7, SettingCatalog.PrefetchCount.ParseValue(JsonSerializer.SerializeToElement(7)));
         Assert.ThrowsAny<Exception>(() => SettingCatalog.PrefetchCount.ParseValue(JsonSerializer.SerializeToElement(11)));
         Assert.ThrowsAny<Exception>(() => SettingCatalog.PrefetchCount.ParseValue(JsonSerializer.SerializeToElement(-1)));
+    }
+
+    [Fact]
+    public void UnmuteVolume_IsAnIntegerFromOneToOneHundred_DefaultFifty()
+    {
+        Assert.Equal(SettingValueTypeEnum.Integer, SettingCatalog.UnmuteVolume.ValueType);
+        Assert.Equal((50, 1, 100), (SettingCatalog.UnmuteVolume.Default, SettingCatalog.UnmuteVolume.Minimum, SettingCatalog.UnmuteVolume.Maximum));
+        Assert.Equal(75, SettingCatalog.UnmuteVolume.ParseValue(JsonSerializer.SerializeToElement(75)));
+        Assert.ThrowsAny<Exception>(() => SettingCatalog.UnmuteVolume.ParseValue(JsonSerializer.SerializeToElement(0)));
+        Assert.ThrowsAny<Exception>(() => SettingCatalog.UnmuteVolume.ParseValue(JsonSerializer.SerializeToElement(101)));
     }
 
     [Fact]

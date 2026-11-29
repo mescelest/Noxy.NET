@@ -9,9 +9,7 @@ public static class FeatureLibraryReducers
     public static FeatureLibraryState ReduceMediaLoaded(FeatureLibraryState state, ActionLibraryMediaLoaded action)
     {
         // A media file that left the library cannot stay ticked.
-        HashSet<Guid> idSet = action.MediaList.Select(x => x.ID).ToHashSet();
-
-        return Rebuild(state with { MediaList = action.MediaList, SelectedSet = state.SelectedSet.Where(idSet.Contains).ToHashSet() });
+        return Rebuild(state with { MediaList = action.MediaList, Selection = state.Selection.Keep(action.MediaList.Select(x => x.ID)) });
     }
 
     [ReducerMethod]
@@ -42,27 +40,20 @@ public static class FeatureLibraryReducers
     [ReducerMethod]
     public static FeatureLibraryState ReduceSelectionToggled(FeatureLibraryState state, ActionLibrarySelectionToggled action)
     {
-        HashSet<Guid> selectedSet = [.. state.SelectedSet];
-        if (!selectedSet.Remove(action.MediaFileID)) selectedSet.Add(action.MediaFileID);
-
-        return state with { SelectedSet = selectedSet };
+        return state with { Selection = state.Selection.Toggle(action.MediaFileID) };
     }
 
     // Select all ticks the rows that match the search; when they are all ticked already it unticks them. A hidden row is never touched.
     [ReducerMethod]
     public static FeatureLibraryState ReduceVisibleSelected(FeatureLibraryState state, ActionLibraryVisibleSelected action)
     {
-        HashSet<Guid> selectedSet = [.. state.SelectedSet];
-        if (state.AllVisibleSelected) selectedSet.ExceptWith(state.VisibleList.Select(x => x.ID));
-        else selectedSet.UnionWith(state.VisibleList.Select(x => x.ID));
-
-        return state with { SelectedSet = selectedSet };
+        return state with { Selection = state.Selection.ToggleAll(state.VisibleIDList) };
     }
 
     [ReducerMethod]
     public static FeatureLibraryState ReduceSelectionCleared(FeatureLibraryState state, ActionLibrarySelectionCleared action)
     {
-        return state with { SelectedSet = [] };
+        return state with { Selection = state.Selection.Clear() };
     }
 
     private static FeatureLibraryState Rebuild(FeatureLibraryState state)

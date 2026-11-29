@@ -24,6 +24,9 @@ public interface ISettingService
     // How many queue entries ahead of the current one are downloaded in advance. A stored value of the wrong kind or outside the range counts as no value.
     Task<int> GetPrefetchCount();
 
+    // The volume, in percent, to unmute to when there is no earlier volume to return to. A stored value of the wrong kind or outside the range counts as no value.
+    Task<int> GetUnmuteVolume();
+
     // Sends the stored ETag unless force is set or the local list is empty. A failed network call changes nothing.
     Task SyncSettingList(bool force = false);
 

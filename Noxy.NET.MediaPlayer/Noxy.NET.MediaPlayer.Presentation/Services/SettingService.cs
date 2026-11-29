@@ -83,6 +83,21 @@ public class SettingService : ISettingService
         return SettingCatalog.PrefetchCount.Default;
     }
 
+    public async Task<int> GetUnmuteVolume()
+    {
+        ResponseSetting? setting = await _settingList.Find(SettingKey.UnmuteVolume);
+        try
+        {
+            if (setting is not null && setting.GetInteger() is var stored && stored >= SettingCatalog.UnmuteVolume.Minimum && stored <= SettingCatalog.UnmuteVolume.Maximum) return stored;
+        }
+        catch (InvalidOperationException)
+        {
+            // Not a number: the default below.
+        }
+
+        return SettingCatalog.UnmuteVolume.Default;
+    }
+
     public async Task SyncSettingList(bool force = false)
     {
         await _settingList.Sync(force);
