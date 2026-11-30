@@ -6,10 +6,28 @@
     @foreach (Toast toast in _toastList)
     {
         <div @key="toast.ID" class="toast" role="@RoleOf(toast)" data-status="@toast.Status.ToText()">
-            <span class="message">@toast.Message</span>
-            <button type="button" class="close" aria-label="Dismiss" @onclick="() => ServiceToast.Dismiss(toast.ID)">
-                <MaterialIcon Icon="close" Size="var(--size-icon-xs, 1.25rem)"/>
-            </button>
+            <div class="content">
+                <span class="message">@toast.Message</span>
+                @if (toast.Progress is { } progress)
+                {
+                    <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="@PercentOf(progress)">
+                        <div class="fill" style="width: @(PercentOf(progress))%"></div>
+                    </div>
+                }
+            </div>
+            @if (!toast.IsPinned)
+            {
+                <button type="button" class="close" aria-label="Dismiss" @onclick="() => ServiceToast.Dismiss(toast.ID)">
+                    <MaterialIcon Icon="close" Size="var(--size-icon-xs, 1.25rem)"/>
+                </button>
+            }
+            else if (toast.CancelAction is { } cancel)
+            {
+                @* A pinned toast cannot be dismissed, but what it reports can be cancelled. *@
+                <button type="button" class="close" aria-label="@toast.CancelLabel" title="@toast.CancelLabel" @onclick="cancel">
+                    <MaterialIcon Icon="close" Size="var(--size-icon-xs, 1.25rem)"/>
+                </button>
+            }
         </div>
     }
 </div>
@@ -49,6 +67,9 @@
             StateHasChanged();
         });
     }
+
+    // A whole number: the width is written into a style, where a decimal comma would break it.
+    private static int PercentOf(double progress) => (int)Math.Round(progress * 100);
 
     private static string RoleOf(Toast toast) => toast.Status == StatusEnum.Error ? RoleAlert : RoleStatus;
 

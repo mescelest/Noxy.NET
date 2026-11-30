@@ -33,7 +33,7 @@
 
             @if (StateSession.Value.IsRetrying)
             {
-                <Button IsIcon="true" Status="StatusEnum.Warning" @onclick="ServiceStartup.RetryNow">
+                <Button IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.Warning" @onclick="ServiceStartup.RetryNow">
                     <MaterialIcon Icon="refresh" Size="var(--size-icon-sm)"/>
                 </Button>
             }

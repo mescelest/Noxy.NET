@@ -43,22 +43,25 @@ public sealed class ContextService(DefinitionRegistry definition, IElementServic
         }
 
         // Query 2: the related elements. Query 3: the values of those elements and the attributes of those relations, together.
-        List<Guid> elementIDList = linkList.Select(x => x.OtherID).Append(elementID).Distinct().ToList();
+        List<Guid> elementIDList = [.. linkList.Select(x => x.OtherID).Append(elementID).Distinct()];
         Dictionary<Guid, DataElement> elementMap = (await dataRepository.GetElementList(elementIDList, cancellationToken)).ToDictionary(x => x.ID);
 
-        List<Guid> ownerIDList = elementIDList.Concat(linkList.Select(x => x.Relation.ID)).ToList();
+        List<Guid> ownerIDList = [.. elementIDList, .. linkList.Select(x => x.Relation.ID)];
         ILookup<Guid, DataProperty> propertyLookup = (await dataRepository.GetPropertyList(ownerIDList, cancellationToken)).ToLookup(x => x.OwnerID);
 
-        List<ContextRelationGroupModel> groupList = planList
-            .Select(plan => new ContextRelationGroupModel(
-                plan.Relation.Identifier,
-                plan.Direction,
-                plan.ElementIdentifier,
-                linkList
-                    .Where(x => x.Plan == plan && elementMap.ContainsKey(x.OtherID))
-                    .Select(x => new ContextRelatedModel(x.Relation.ID, x.Relation.TimeCreated, ValueChanger.ToValueMap(propertyLookup[x.Relation.ID]), ToModel(elementMap[x.OtherID], propertyLookup)))
-                    .ToList()))
-            .ToList();
+        List<ContextRelationGroupModel> groupList =
+        [
+            .. planList
+                .Select(plan => new ContextRelationGroupModel(
+                    plan.Relation.Identifier,
+                    plan.Direction,
+                    plan.ElementIdentifier,
+                    [
+                        .. linkList
+                            .Where(x => x.Plan == plan && elementMap.ContainsKey(x.OtherID))
+                            .Select(x => new ContextRelatedModel(x.Relation.ID, x.Relation.TimeCreated, ValueChanger.ToValueMap(propertyLookup[x.Relation.ID]), ToModel(elementMap[x.OtherID], propertyLookup)))
+                    ]))
+        ];
 
         return new(contextIdentifier, ToModel(start, propertyLookup), groupList);
     }

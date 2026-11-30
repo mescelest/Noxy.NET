@@ -24,6 +24,7 @@ public class DeviceResetService(
         // The restored action is not stored again, so the removed key stays removed.
         dispatcher.Dispatch(new ActionShellSidebarRestored(true));
 
+        await storageDevicePreference.Remove(PresentationConstants.WindowPlacementKey);
         await storageDevicePreference.Remove(PresentationConstants.TimerShowRemainingKey);
         dispatcher.Dispatch(new ActionPlayerTimerModeRestored(false));
 

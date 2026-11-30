@@ -10,18 +10,16 @@
 
     <ItemGroup>
         <Compile Update="Resources\PresentationTexts.Designer.cs">
+            <DesignTime>True</DesignTime>
+            <AutoGen>True</AutoGen>
             <DependentUpon>PresentationTexts.resx</DependentUpon>
         </Compile>
     </ItemGroup>
 
     <ItemGroup>
         <EmbeddedResource Update="Resources\PresentationTexts.resx">
-            <Generator>MSBuild:Compile</Generator>
-            <StronglyTypedFileName>Resources\PresentationTexts.Designer.cs</StronglyTypedFileName>
-            <StronglyTypedLanguage>CSharp</StronglyTypedLanguage>
-            <StronglyTypedNamespace>Noxy.NET.MediaPlayer.Presentation.Resources</StronglyTypedNamespace>
-            <StronglyTypedClassName>PresentationTexts</StronglyTypedClassName>
-            <PublicClass>true</PublicClass>
+            <Generator>PublicResXFileCodeGenerator</Generator>
+            <LastGenOutput>PresentationTexts.Designer.cs</LastGenOutput>
         </EmbeddedResource>
     </ItemGroup>
 

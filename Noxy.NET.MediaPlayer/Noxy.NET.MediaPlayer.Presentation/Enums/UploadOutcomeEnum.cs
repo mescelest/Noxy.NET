@@ -12,5 +12,8 @@ public enum UploadOutcomeEnum
     AlreadyInLibraryAddedToPlaylist,
 
     // The file did not make it; the failure says why.
-    Failed
+    Failed,
+
+    // The upload was cancelled before the file was stored.
+    Cancelled
 }

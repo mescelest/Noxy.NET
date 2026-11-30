@@ -671,6 +671,46 @@ public class PlaybackControlServiceTest
     }
 
     [Fact]
+    public async Task Continue_SeeksToTheSavedPosition_EvenWhenThePlayerDoesNotReportPlayingYet()
+    {
+        _queue.LocalCopyPosition = TimeSpan.FromSeconds(73);
+        _player.Current = new(Guid.NewGuid(), Guid.NewGuid());
+
+        // Right after Play the real player is still opening the file and says it is not playing: the saved position must not be dropped for that.
+        _player.DoesNotReportPlayingYet = true;
+
+        await _control.Continue();
+
+        Assert.Equal(["PlayCurrent", $"Seek {TimeSpan.FromSeconds(73)}"], _player.CallList);
+    }
+
+    [Fact]
+    public async Task Continue_WhenNothingWasLoaded_DoesNotSeek()
+    {
+        _queue.LocalCopyPosition = TimeSpan.FromSeconds(73);
+        _player.Current = null;
+
+        await _control.Continue();
+
+        Assert.DoesNotContain(_player.CallList, x => x.StartsWith("Seek"));
+    }
+
+    [Fact]
+    public async Task Continue_WhenThePlayerSteppedOverADeletedItem_DoesNotSeekTheItemThatPlaysInstead()
+    {
+        _queue.LocalCopyPosition = TimeSpan.FromSeconds(73);
+        _player.Current = new(Guid.NewGuid(), Guid.NewGuid());
+
+        // The saved item has no media file any more: the player skips it, and the next item is the current one.
+        _player.OnPlayCurrent = () => _queue.Queue = LiveQueue.From(new() { QueueRevision = 2, Source = null, HistoryList = [], Current = new(Guid.NewGuid(), Guid.NewGuid()), UserQueueList = [], SourceList = [] }, 50);
+
+        await _control.Continue();
+
+        // 73 seconds into the deleted song say nothing about the next one.
+        Assert.Equal(["PlayCurrent"], _player.CallList);
+    }
+
+    [Fact]
     public async Task Continue_FromTheStartOfTheItem_DoesNotSeek()
     {
         _queue.LocalCopyPosition = TimeSpan.Zero;

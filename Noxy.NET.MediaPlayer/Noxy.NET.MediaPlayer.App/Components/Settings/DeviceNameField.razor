@@ -5,7 +5,8 @@
 
 <div @attributes="AdditionalAttributes" class="@CssClass">
     <label for="device-name">@AppTexts.DeviceNameLabel</label>
-    <input id="device-name" type="text" maxlength="50" value="@_name" @onchange="ChangeHandler"/>
+    @* Saved when the field is left or Enter is pressed: with no input delay the control only reports a finished edit. *@
+    <InputControlText ID="device-name" maxlength="@PresentationConstants.DeviceNameMaxLength" Value="@_name" ValueChanged="ChangeHandler"/>
     <MessageBox MessageList="_messageList" Status="StatusEnum.Error"/>
 </div>
 
@@ -20,9 +21,9 @@
     }
 
     // The name is saved when the field is left or Enter is pressed, so there is nothing to press to save it.
-    private async Task ChangeHandler(ChangeEventArgs args)
+    private async Task ChangeHandler(string? value)
     {
-        string name = args.Value?.ToString() ?? string.Empty;
+        string name = value ?? string.Empty;
         try
         {
             await ServiceDevice.SetName(name);

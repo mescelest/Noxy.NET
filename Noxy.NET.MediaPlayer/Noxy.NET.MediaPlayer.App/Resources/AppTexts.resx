@@ -144,21 +144,33 @@
     <value>Enter a name of 1 to {0} characters.</value>
         <comment>Under the device name field; {0} is the longest a name may be.</comment>
   </data>
-    <data name="UploadSkippedOne" xml:space="preserve">
-    <value>{0} file was skipped: it is not an audio file.</value>
-        <comment>The warning after dropping files; for exactly one.</comment>
+    <data name="UploadProgress" xml:space="preserve">
+    <value>Uploading {0} of {1}</value>
+        <comment>The progress toast of an upload: {0} files have an answer, of {1}.</comment>
   </data>
-    <data name="UploadSkippedMany" xml:space="preserve">
-    <value>{0} files were skipped: they are not audio files.</value>
-        <comment>The warning after dropping files; for any other number.</comment>
+    <data name="UploadProgressFailed" xml:space="preserve">
+    <value>Uploading {0} of {1} ({2} failed)</value>
+        <comment>The progress toast of an upload when some files failed: {0} files have an answer, of {1}, and {2} of them failed.</comment>
   </data>
-    <data name="UploadStartedOne" xml:space="preserve">
-    <value>Uploading {0} file…</value>
-        <comment>The toast when an upload starts; for exactly one.</comment>
+    <data name="UploadProgressWaiting" xml:space="preserve">
+    <value>{0} – the server limits uploads, continuing in {1} s</value>
+        <comment>The progress toast while the server asks the app to slow down: {0} is the progress text, {1} the seconds left.</comment>
   </data>
-    <data name="UploadStartedMany" xml:space="preserve">
-    <value>Uploading {0} files…</value>
-        <comment>The toast when an upload starts; for any other number.</comment>
+    <data name="UploadPickerTitle" xml:space="preserve">
+    <value>Choose audio files</value>
+        <comment>The title of the dialog that picks the audio files to upload.</comment>
+  </data>
+    <data name="UploadCancel" xml:space="preserve">
+    <value>Cancel the upload</value>
+        <comment>The name of the button on the progress toast of an upload that stops it.</comment>
+  </data>
+    <data name="UploadCancelledOne" xml:space="preserve">
+    <value>{0} file was not uploaded: the upload was cancelled.</value>
+        <comment>The toast after an upload was cancelled; for exactly one file.</comment>
+  </data>
+    <data name="UploadCancelledMany" xml:space="preserve">
+    <value>{0} files were not uploaded: the upload was cancelled.</value>
+        <comment>The toast after an upload was cancelled; for any other number of files.</comment>
   </data>
     <data name="UploadFailureLine" xml:space="preserve">
     <value>{0}: {1}</value>
@@ -384,6 +396,14 @@ Nothing is deleted from your library on the server.</value>
     <data name="SettingUnmuteVolumeHelp" xml:space="preserve">
     <value>The volume, from 1 to 100, used when unmuting if there is no earlier volume to go back to.</value>
         <comment>The explanation under the setting for the volume when unmuting.</comment>
+  </data>
+    <data name="SettingVolumeWheelStep" xml:space="preserve">
+    <value>Volume per scroll</value>
+        <comment>The label of the setting for how far the volume moves for one notch of the mouse wheel over it.</comment>
+  </data>
+    <data name="SettingVolumeWheelStepHelp" xml:space="preserve">
+    <value>How many percent the volume changes for each step of the mouse wheel over the volume, from 1 to 25.</value>
+        <comment>The explanation under the setting for the volume per scroll.</comment>
   </data>
     <data name="SettingPrefetchCountHelp" xml:space="preserve">
     <value>How many songs after the current one in the queue are downloaded ahead of time. 0 turns it off.</value>

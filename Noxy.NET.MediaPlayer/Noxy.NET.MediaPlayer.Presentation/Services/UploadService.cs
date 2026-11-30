@@ -1,4 +1,6 @@
 using System.ComponentModel;
+using System.Net;
+using System.Threading.Channels;
 using Noxy.NET.MediaPlayer.Domain.Enums;
 using Noxy.NET.MediaPlayer.Domain.Responses.Media;
 using Noxy.NET.MediaPlayer.Domain.Responses.Playlist;
@@ -20,12 +22,14 @@ public sealed class UploadService : IUploadService, IDisposable
         public int SucceededCount { get; set; }
         public int DuplicateCount { get; set; }
         public int ExistingAddedCount { get; set; }
+        public int CancelledCount { get; set; }
         public List<UploadFailure> FailureList { get; } = [];
     }
 
     private readonly IApiClient _clientApi;
     private readonly ISyncService _serviceSync;
     private readonly IMetadataStore _storeMetadata;
+    private readonly IDelay _delay;
     private readonly Lock _lock = new();
     private readonly Dictionary<Guid, Batch> _jobMap = [];
 
@@ -33,17 +37,43 @@ public sealed class UploadService : IUploadService, IDisposable
     private readonly Dictionary<Guid, ResponseUploadResult> _earlyMap = [];
     private int _activeCount;
 
+    // One for every call to Upload that is still going on, so Cancel can reach them all.
+    private readonly List<CancellationTokenSource> _cancelSourceList = [];
+
+    // The progress of every upload that is not finished, guarded by _lock. All zero when nothing is being uploaded.
+    private int _totalCount;
+    private int _doneCount;
+    private int _failedCount;
+    private DateTime? _waitingUntil;
+
     private const int BufferSize = 81920;
+
+    // The server limits how many files are accepted in a while and says how long to wait (Retry-After). A file it turned away for that is sent again after the wait, this many times at most.
+    private const int MaxRateLimitRetryCount = 3;
+    private static readonly TimeSpan DefaultRetryAfter = TimeSpan.FromSeconds(60);
+    private static readonly TimeSpan MinRetryAfter = TimeSpan.FromSeconds(1);
+    private static readonly TimeSpan MaxRetryAfter = TimeSpan.FromMinutes(5);
 
     public event Action<int>? Started;
 
     public event Action<UploadBatchResult>? BatchCompleted;
 
-    public UploadService(IApiClient clientApi, ISyncService serviceSync, IMetadataStore storeMetadata)
+    public event Action? ProgressChanged;
+
+    public UploadProgress? Progress
+    {
+        get
+        {
+            lock (_lock) return _totalCount == 0 ? null : new(_totalCount, _doneCount, _failedCount, _waitingUntil);
+        }
+    }
+
+    public UploadService(IApiClient clientApi, ISyncService serviceSync, IMetadataStore storeMetadata, IDelay delay)
     {
         _clientApi = clientApi;
         _serviceSync = serviceSync;
         _storeMetadata = storeMetadata;
+        _delay = delay;
         _serviceSync.UploadResultReceived += OnUploadResultReceived;
     }
 
@@ -52,30 +82,60 @@ public sealed class UploadService : IUploadService, IDisposable
         if (fileList.Count == 0) return;
 
         Batch batch = new(playlistID, fileList.Count);
+        using CancellationTokenSource cancelSource = new();
+        CancellationToken cancellationToken = cancelSource.Token;
         Started?.Invoke(fileList.Count);
-        lock (_lock) _activeCount++;
+        lock (_lock)
+        {
+            _activeCount++;
+            _totalCount += fileList.Count;
+            _cancelSourceList.Add(cancelSource);
+        }
+
+        ProgressChanged?.Invoke();
 
         string folder = Path.Combine(Path.GetTempPath(), $"{PresentationConstants.UploadStagingFolderPrefix}{Guid.CreateVersion7()}");
+        Channel<UploadFile> stagedChannel = Channel.CreateUnbounded<UploadFile>();
+        Task staging = Stage(batch, fileList, folder, stagedChannel.Writer, cancellationToken);
         try
         {
-            // Every picked file is read before the first one is sent. A picked file can only be read while the page that offered it is still there, and the first file that arrives changes the page.
-            List<UploadFile> stagedList = await Stage(batch, fileList, folder);
-            foreach (UploadFile file in stagedList)
+            // The picked files are read into the folder one after the other, and each is sent as soon as it is there, in the order given: the first goes out while the rest are still being read. A picked file can only be read while the page that offered it is still there, so a file the page lost before its turn is a failure of its own.
+            await foreach (UploadFile file in stagedChannel.Reader.ReadAllAsync())
             {
-                await Send(batch, file);
+                // A file that was read before the cancel is not sent.
+                if (cancellationToken.IsCancellationRequested) Finish(batch, UploadOutcomeEnum.Cancelled, null);
+                else await Send(batch, file, cancellationToken);
             }
         }
         finally
         {
+            await staging;
             DeleteFolder(folder);
 
             lock (_lock)
             {
                 _activeCount--;
+                _cancelSourceList.Remove(cancelSource);
 
                 // Every job of this call is known by now, so a result still waiting here belongs to another device's upload.
                 if (_activeCount == 0) _earlyMap.Clear();
             }
+        }
+    }
+
+    public void Cancel()
+    {
+        List<CancellationTokenSource> sourceList;
+        lock (_lock) sourceList = [.. _cancelSourceList];
+
+        foreach (CancellationTokenSource source in sourceList)
+        {
+            // A call to Upload that ended in the meantime disposed its source.
+            try
+            {
+                source.Cancel();
+            }
+            catch (ObjectDisposedException) { }
         }
     }
 
@@ -84,30 +144,48 @@ public sealed class UploadService : IUploadService, IDisposable
         _serviceSync.UploadResultReceived -= OnUploadResultReceived;
     }
 
-    // Copies each picked file into the folder and returns the files as they are read from there. A file that cannot be read is a failure of its own and does not stop the others.
-    private async Task<List<UploadFile>> Stage(Batch batch, List<UploadFile> fileList, string folder)
+    // Copies each picked file into the folder and hands the files, as they are read from there, to the writer, in the order given. A file that cannot be read is a failure of its own and does not stop the others. A cancel stops the reading: the files not read yet count as cancelled. The writer is completed when the last file is done.
+    private async Task Stage(Batch batch, List<UploadFile> fileList, string folder, ChannelWriter<UploadFile> writer, CancellationToken cancellationToken)
     {
-        List<UploadFile> stagedList = [];
-        foreach (UploadFile file in fileList)
+        try
         {
-            string path = Path.Combine(folder, Guid.CreateVersion7().ToString());
-            try
+            foreach (UploadFile file in fileList)
             {
-                Directory.CreateDirectory(folder);
-                await using Stream source = file.OpenContent();
-                await using FileStream target = new(path, FileMode.CreateNew, FileAccess.Write, FileShare.None, BufferSize, true);
-                await source.CopyToAsync(target);
-            }
-            catch (Exception)
-            {
-                Finish(batch, UploadOutcomeEnum.Failed, new(file.Name, PresentationTexts.ActionMessageUploadFailed));
-                continue;
-            }
+                // Lets the sending of the file before this one go on between two reads.
+                await Task.Yield();
 
-            stagedList.Add(file with { OpenContent = () => new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read, BufferSize, true) });
+                if (cancellationToken.IsCancellationRequested)
+                {
+                    Finish(batch, UploadOutcomeEnum.Cancelled, null);
+                    continue;
+                }
+
+                string path = Path.Combine(folder, Guid.CreateVersion7().ToString());
+                try
+                {
+                    Directory.CreateDirectory(folder);
+                    await using Stream source = file.OpenContent();
+                    await using FileStream target = new(path, FileMode.CreateNew, FileAccess.Write, FileShare.None, BufferSize, true);
+                    await source.CopyToAsync(target, cancellationToken);
+                }
+                catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+                {
+                    Finish(batch, UploadOutcomeEnum.Cancelled, null);
+                    continue;
+                }
+                catch (Exception)
+                {
+                    Finish(batch, UploadOutcomeEnum.Failed, new(file.Name, PresentationTexts.ActionMessageUploadFailed));
+                    continue;
+                }
+
+                await writer.WriteAsync(file with { OpenContent = () => new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read, BufferSize, true) });
+            }
         }
-
-        return stagedList;
+        finally
+        {
+            writer.Complete();
+        }
     }
 
     // A temporary folder that cannot be removed now is left to the system.
@@ -120,24 +198,10 @@ public sealed class UploadService : IUploadService, IDisposable
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException) { }
     }
 
-    private async Task Send(Batch batch, UploadFile file)
+    private async Task Send(Batch batch, UploadFile file, CancellationToken cancellationToken)
     {
-        ResponseUploadAccepted accepted;
-        try
-        {
-            accepted = await _clientApi.UploadMedia(file.Name, file.ContentType, file.OpenContent);
-        }
-        catch (Exception exception) when (exception is ApiException || exception.IsOfflineFailure)
-        {
-            Finish(batch, UploadOutcomeEnum.Failed, new(file.Name, exception.ToActionMessage(PresentationTexts.ActionMessageUploadFailed)));
-            return;
-        }
-        catch (Exception)
-        {
-            // Any other failure of one file is that file's own: the rest of the batch is still sent, and the batch still ends.
-            Finish(batch, UploadOutcomeEnum.Failed, new(file.Name, PresentationTexts.ActionMessageUploadFailed));
-            return;
-        }
+        ResponseUploadAccepted? sent = await TrySend(batch, file, cancellationToken);
+        if (sent is not { } accepted) return;
 
         ResponseUploadResult? early;
         lock (_lock)
@@ -149,6 +213,71 @@ public sealed class UploadService : IUploadService, IDisposable
         }
 
         if (early is not null) await Handle(batch, early);
+    }
+
+    // The answer to the file, or null when it failed or was cancelled (already counted in the batch). A file the server turned away because of its rate limit waits for the time the server named and is sent again. A cancel aborts the send and the wait.
+    private async Task<ResponseUploadAccepted?> TrySend(Batch batch, UploadFile file, CancellationToken cancellationToken)
+    {
+        for (int attempt = 0;; attempt++)
+        {
+            TimeSpan? retryAfter;
+            try
+            {
+                return await _clientApi.UploadMedia(file.Name, file.ContentType, file.OpenContent, cancellationToken);
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                Finish(batch, UploadOutcomeEnum.Cancelled, null);
+                return null;
+            }
+            catch (ApiException exception) when (exception.Status == HttpStatusCode.TooManyRequests && attempt < MaxRateLimitRetryCount)
+            {
+                retryAfter = exception.RetryAfter;
+            }
+            catch (Exception exception) when (exception is ApiException || exception.IsOfflineFailure)
+            {
+                Finish(batch, UploadOutcomeEnum.Failed, new(file.Name, exception.ToActionMessage(PresentationTexts.ActionMessageUploadFailed)));
+                return null;
+            }
+            catch (Exception)
+            {
+                // Any other failure of one file is that file's own: the rest of the batch is still sent, and the batch still ends.
+                Finish(batch, UploadOutcomeEnum.Failed, new(file.Name, PresentationTexts.ActionMessageUploadFailed));
+                return null;
+            }
+
+            try
+            {
+                await WaitForServer(retryAfter, cancellationToken);
+            }
+            catch (OperationCanceledException)
+            {
+                Finish(batch, UploadOutcomeEnum.Cancelled, null);
+                return null;
+            }
+        }
+    }
+
+    private async Task WaitForServer(TimeSpan? retryAfter, CancellationToken cancellationToken)
+    {
+        TimeSpan wait = Clamp(retryAfter ?? DefaultRetryAfter, MinRetryAfter, MaxRetryAfter);
+        lock (_lock) _waitingUntil = DateTime.UtcNow + wait;
+        ProgressChanged?.Invoke();
+
+        try
+        {
+            await _delay.Wait(wait, cancellationToken);
+        }
+        finally
+        {
+            lock (_lock) _waitingUntil = null;
+            ProgressChanged?.Invoke();
+        }
+    }
+
+    private static TimeSpan Clamp(TimeSpan value, TimeSpan min, TimeSpan max)
+    {
+        return value < min ? min : value > max ? max : value;
     }
 
     private void OnUploadResultReceived(ResponseUploadResult result)
@@ -231,6 +360,9 @@ public sealed class UploadService : IUploadService, IDisposable
                     break;
                 case UploadOutcomeEnum.Failed:
                     break;
+                case UploadOutcomeEnum.Cancelled:
+                    batch.CancelledCount++;
+                    break;
                 default:
                     throw new InvalidEnumArgumentException(nameof(outcome), (int)outcome, typeof(UploadOutcomeEnum));
             }
@@ -238,9 +370,16 @@ public sealed class UploadService : IUploadService, IDisposable
             if (failure is not null) batch.FailureList.Add(failure);
 
             batch.Remaining--;
-            if (batch.Remaining == 0) completed = new(batch.PlaylistID, batch.SucceededCount, batch.DuplicateCount, batch.ExistingAddedCount, [.. batch.FailureList]);
+            if (batch.Remaining == 0) completed = new(batch.PlaylistID, batch.SucceededCount, batch.DuplicateCount, batch.ExistingAddedCount, [.. batch.FailureList], batch.CancelledCount);
+
+            _doneCount++;
+            if (outcome == UploadOutcomeEnum.Failed) _failedCount++;
+
+            // Every file of every upload has its answer: the next upload starts counting from zero.
+            if (_doneCount >= _totalCount) _totalCount = _doneCount = _failedCount = 0;
         }
 
+        ProgressChanged?.Invoke();
         if (completed is not null) BatchCompleted?.Invoke(completed);
     }
 

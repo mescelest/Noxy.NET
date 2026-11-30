@@ -13,8 +13,8 @@ public class PicturePicker : IPicturePicker
 
     private static readonly FilePickerFileType PictureType = new(new Dictionary<DevicePlatform, IEnumerable<string>>
     {
-        [DevicePlatform.WinUI] = [".jpg", ".jpeg", ".png", ".webp", ".gif", ".bmp"],
-        [DevicePlatform.Android] = [AndroidImageType]
+        [DevicePlatform.WinUI] = (string[])[".jpg", ".jpeg", ".png", ".webp", ".gif", ".bmp"],
+        [DevicePlatform.Android] = (string[])[AndroidImageType]
     });
 
     public async Task<PickedPicture?> Pick()

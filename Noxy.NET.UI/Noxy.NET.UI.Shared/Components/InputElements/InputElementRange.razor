@@ -2,7 +2,7 @@
 @implements INotifyInputChanged
 
 <input @attributes="AdditionalAttributes" class="@CssClass" id="@IDCurrent" name="@GetName()" type="range" min="@MinText" max="@MaxText" step="@StepText" value="@ValueText"
-       aria-valuemin="@MinText" aria-valuemax="@MaxText" aria-valuenow="@ValueText" @oninput="OnInputChange"/>
+       aria-valuemin="@MinText" aria-valuemax="@MaxText" aria-valuenow="@ValueText" @oninput="OnInputChange" @onchange="OnCommitChange"/>
 
 @code {
 
@@ -15,8 +15,13 @@
     [Parameter]
     public double? Step { get; set; }
 
+    // On every input event, which is while the thumb is dragged too.
     [Parameter]
     public EventCallback<ChangeEventArgs> OnChange { get; set; }
+
+    // When the change is final: the end of a drag, or a click or a key that sets a new value. The change event of the input itself.
+    [Parameter]
+    public EventCallback<ChangeEventArgs> OnCommit { get; set; }
 
     // The browser only reads a number with a dot, so these are never written with the culture of the machine (a decimal comma makes the max, step and value invalid).
     private string MinText => Min.ToString(CultureInfo.InvariantCulture);
@@ -27,10 +32,16 @@
 
     private string? ValueText => Value?.ToString(CultureInfo.InvariantCulture);
 
-    private void OnInputChange(ChangeEventArgs args)
+    // Returns the task of the callback, so the event is not over until the one who listens has dealt with it: it is rendered after, in the order the events came, and an exception of the callback is not lost.
+    private async Task OnInputChange(ChangeEventArgs args)
     {
-        OnChange.InvokeAsync(args);
+        await OnChange.InvokeAsync(args);
         NotifyChange(GetEventValue(args));
+    }
+
+    private Task OnCommitChange(ChangeEventArgs args)
+    {
+        return OnCommit.InvokeAsync(args);
     }
 
     private static double? GetEventValue(ChangeEventArgs args)

@@ -369,6 +369,37 @@ public class SettingServiceTest
         Assert.Equal(50, await _service.GetUnmuteVolume());
     }
 
+    [Fact]
+    public async Task GetVolumeWheelStep_ReturnsTheStoredValueOrTheDefault()
+    {
+        Assert.Equal(5, await _service.GetVolumeWheelStep());
+
+        await Seed(Setting(SettingKey.VolumeWheelStep, 1, SettingValueTypeEnum.Integer));
+        Assert.Equal(1, await _service.GetVolumeWheelStep());
+
+        await Seed(Setting(SettingKey.VolumeWheelStep, 25, SettingValueTypeEnum.Integer));
+        Assert.Equal(25, await _service.GetVolumeWheelStep());
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(26)]
+    [InlineData(-5)]
+    public async Task GetVolumeWheelStep_FallsBackToTheDefault_ForAStoredValueOutsideTheRange(int stored)
+    {
+        await Seed(Setting(SettingKey.VolumeWheelStep, stored, SettingValueTypeEnum.Integer));
+
+        Assert.Equal(5, await _service.GetVolumeWheelStep());
+    }
+
+    [Fact]
+    public async Task GetVolumeWheelStep_FallsBackToTheDefault_WhenTheKindIsWrong()
+    {
+        await Seed(Setting(SettingKey.VolumeWheelStep, "fast", SettingValueTypeEnum.Integer));
+
+        Assert.Equal(5, await _service.GetVolumeWheelStep());
+    }
+
     #endregion -- Typed getters --
 
     #region -- Review fixes --

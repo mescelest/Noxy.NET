@@ -7,6 +7,16 @@ public static class HttpResponseMessageExtension
 {
     private const string TitleProperty = "title";
 
+    // The Retry-After header, as a number of seconds or as a date; null when there is none or it is already past.
+    private static TimeSpan? RetryAfterOf(HttpResponseMessage response)
+    {
+        if (response.Headers.RetryAfter is not { } header) return null;
+
+        TimeSpan? wait = header.Delta ?? (header.Date is { } date ? date - DateTimeOffset.UtcNow : null);
+
+        return wait is { } value && value > TimeSpan.Zero ? value : null;
+    }
+
     extension(HttpResponseMessage response)
     {
         // The status and the problem details title the server sent. Anything else in the body is never put in the exception: it could hold a page or a token.
@@ -27,7 +37,7 @@ public static class HttpResponseMessageExtension
                 // Not problem details: the generic title below is used.
             }
 
-            return new(response.StatusCode, string.IsNullOrWhiteSpace(title) ? $"The request failed ({(int)response.StatusCode})." : title);
+            return new(response.StatusCode, string.IsNullOrWhiteSpace(title) ? $"The request failed ({(int)response.StatusCode})." : title, RetryAfterOf(response));
         }
     }
 }

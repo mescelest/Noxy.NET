@@ -1,4 +1,4 @@
-using Noxy.NET.MediaPlayer.Domain.Responses.Media;
+using Noxy.NET.MediaPlayer.Domain.Models;
 using Noxy.NET.MediaPlayer.Domain.Responses.Playlist;
 using Noxy.NET.MediaPlayer.Presentation.Extensions;
 using Noxy.NET.MediaPlayer.Presentation.Interfaces.Services;
@@ -24,8 +24,12 @@ public class HomeService(IMetadataStore storeMetadata, IPlaybackControlService s
         LocalQueueSnapshot? snapshot = await storeLocalQueue.Get();
         if (snapshot?.Queue.Current is not { } current) return null;
 
-        ResponseMediaFile? media = await storeMetadata.GetMediaFile(current.MediaFileID);
+        // The player steps over an item whose media file is gone (deleted since the queue was saved) and plays the next one that is still there. The card says what will play, and at the saved position only when it is the saved item.
+        foreach (QueueItem item in (List<QueueItem>)[current, .. snapshot.Queue.UserQueueList, .. snapshot.Queue.SourceList])
+        {
+            if (await storeMetadata.GetMediaFile(item.MediaFileID) is { } media) return new(media.Title, media.Artist, item.ItemID == current.ItemID ? snapshot.PositionSeconds : 0);
+        }
 
-        return new(media?.Title, media?.Artist, snapshot.PositionSeconds);
+        return null;
     }
 }

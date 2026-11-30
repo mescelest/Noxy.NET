@@ -7,14 +7,16 @@
     overflow-y: auto;
 }
 
+/* The rows are those of the dialog that sets an album: the same padding, the same slot for a bar on the left (empty here: a playlist is chosen with one press, not marked), the name and a muted count. */
 .playlist {
     display: flex;
     flex: 0 0 auto;
     align-items: center;
     column-gap: var(--size-gap-xs);
     width: 100%;
-    padding: var(--size-gap-xxxs);
+    padding: var(--size-gap-xxs) var(--size-gap-xs);
     border: none;
+    border-inline-start: var(--size-border-width-md) solid transparent;
     border-radius: var(--size-border-radius-md);
     background: transparent;
     color: var(--color-complementary);
@@ -32,10 +34,17 @@
 }
 
 .name {
+    flex: 1 1 auto;
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+}
+
+.count {
+    flex: 0 0 auto;
+    color: var(--color-muted);
+    font: var(--font-label);
 }
 
 .empty {

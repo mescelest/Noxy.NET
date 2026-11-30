@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+using System.Text;
 using Noxy.NET.MediaPlayer.Domain.Enums;
 
 namespace Noxy.NET.MediaPlayer.Domain.Declarations;
@@ -18,7 +20,13 @@ public static class SettingCatalog
     // The volume, in percent, the player goes back to when it is unmuted and there is no earlier volume to return to.
     public static readonly SettingDeclarationInteger UnmuteVolume = new(SettingKey.UnmuteVolume, 50, 1, 100);
 
-    public static readonly IReadOnlyList<SettingDeclaration> DeclarationList = [Shuffle, Repeat, MergeOnRename, KeepQueuedItems, PrefetchCount, UpdateFileMetadata, UnmuteVolume];
+    // How far the volume moves, in percent, for one notch of the mouse wheel over the volume of the player bar.
+    public static readonly SettingDeclarationInteger VolumeWheelStep = new(SettingKey.VolumeWheelStep, 5, 1, 25);
+
+    public static readonly IReadOnlyList<SettingDeclaration> DeclarationList = [Shuffle, Repeat, MergeOnRename, KeepQueuedItems, PrefetchCount, UpdateFileMetadata, UnmuteVolume, VolumeWheelStep];
+
+    // Stands for the declarations themselves in the ETag of the setting list. A setting that is declared, removed or changed (its key or its kind) gives a new one, so every device that holds the list from before asks for it again, though no saved value changed.
+    public static readonly Guid Fingerprint = new(SHA256.HashData(Encoding.UTF8.GetBytes(string.Join('\n', DeclarationList.Select(x => $"{x.Key}:{x.ValueType}"))))[..16]);
 
     // The key is exact: "shuffle" is not "Shuffle".
     public static SettingDeclaration? Find(string key)

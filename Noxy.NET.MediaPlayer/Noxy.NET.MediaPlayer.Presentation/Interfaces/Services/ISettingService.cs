@@ -27,6 +27,9 @@ public interface ISettingService
     // The volume, in percent, to unmute to when there is no earlier volume to return to. A stored value of the wrong kind or outside the range counts as no value.
     Task<int> GetUnmuteVolume();
 
+    // The percent the volume moves for one notch of the mouse wheel over it. A stored value of the wrong kind or outside the range counts as no value.
+    Task<int> GetVolumeWheelStep();
+
     // Sends the stored ETag unless force is set or the local list is empty. A failed network call changes nothing.
     Task SyncSettingList(bool force = false);
 

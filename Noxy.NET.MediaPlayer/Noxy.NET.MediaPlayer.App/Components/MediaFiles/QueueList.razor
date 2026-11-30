@@ -6,8 +6,9 @@
 @implements IAsyncDisposable
 
 <div @ref="_root" @attributes="AdditionalAttributes" class="@CssClass" role="grid" aria-label="@AppTexts.QueueTitle">
+    <ContextMenu @ref="_headerMenu" ItemList="HeaderItemList" Side="PlacementSideEnum.Bottom" Align="PlacementAlignEnum.Start"/>
     <div class="scroller" style="@GridStyle" @ref="_scroller">
-        <div class="header-row" role="row">
+        <div class="header-row" role="row" @oncontextmenu="HeaderContextMenuHandler" @oncontextmenu:preventDefault>
             @* The handle of a column that can be dragged sits on the line between it and the column before it, as in the other tables. It is out of the flow of the grid. *@
             @foreach ((int columnIndex, MediaFileTableColumnEnum column) in Layout.ColumnList().Index())
             {
@@ -132,6 +133,23 @@
 
     // The Queue has its own widths (TableKindEnum.Queue) but the same columns for ever: only the widths are taken from what is stored.
     private TableLayout Layout => TableLayout.QueueDefault with { WidthMap = StateTableLayout.Value.LayoutOf(TableKindEnum.Queue).WidthMap };
+
+    private ContextMenu? _headerMenu;
+    private List<ContextMenuItem>? _headerItemList;
+
+    // The columns of the queue are fixed and only their widths are the user's, so the menu of the header is the one item that puts the widths back.
+    private List<ContextMenuItem> HeaderItemList => _headerItemList ??= [ContextMenuItem.Item(AppTexts.TableColumnsReset, ResetLayout, icon: "restart_alt")];
+
+    private Task HeaderContextMenuHandler(MouseEventArgs args)
+    {
+        return _headerMenu is null ? Task.CompletedTask : _headerMenu.OpenAtAsync(args);
+    }
+
+    private Task ResetLayout()
+    {
+        Dispatcher.Dispatch(new ActionTableLayoutReset(TableKindEnum.Queue));
+        return Task.CompletedTask;
+    }
 
     private string GridStyle => $"grid-template-columns: {Layout.ToGridTemplate()}";
 

@@ -272,4 +272,178 @@ public class ToastServiceTest
     }
 
     #endregion
+
+    #region -- Progress --
+
+    [Fact]
+    public void ShowProgress_IsPermanent_AndStartsAtTheGivenProgress()
+    {
+        Toast toast = _service.ShowProgress("Uploading", 0.25);
+
+        Assert.Equal([toast], _service.GetVisibleList());
+        Assert.True(toast.IsPermanent);
+        Assert.Equal(0.25, toast.Progress);
+
+        _time.Advance(TimeSpan.FromHours(1));
+
+        Assert.Equal([toast], _service.GetVisibleList());
+    }
+
+    [Fact]
+    public void ShowProgress_TwoWithTheSameMessage_AreTwoToasts()
+    {
+        Toast first = _service.ShowProgress("Uploading", 0);
+        Toast second = _service.ShowProgress("Uploading", 0);
+
+        Assert.NotEqual(first.ID, second.ID);
+    }
+
+    [Fact]
+    public void Update_ChangesTheMessageAndTheProgress_AndRaisesChanged()
+    {
+        Toast toast = _service.ShowProgress("Uploading 1 of 4", 0.25);
+        int count = 0;
+        _service.Changed += () => count++;
+
+        _service.Update(toast.ID, "Uploading 2 of 4", 0.5);
+
+        Assert.Equal("Uploading 2 of 4", toast.Message);
+        Assert.Equal(0.5, toast.Progress);
+        Assert.Equal(1, count);
+    }
+
+    [Fact]
+    public void Update_ClampsTheProgressToZeroAndOne()
+    {
+        Toast toast = _service.ShowProgress("Uploading", 0.5);
+
+        _service.Update(toast.ID, "Uploading", 3);
+        Assert.Equal(1, toast.Progress);
+
+        _service.Update(toast.ID, "Uploading", -1);
+        Assert.Equal(0, toast.Progress);
+    }
+
+    [Fact]
+    public void ShowProgress_IsPinned_NeverWaits_AndDoesNotUseUpASlot()
+    {
+        _service.MaxVisible = 1;
+        Toast progress = _service.ShowProgress("Uploading", 0);
+        Toast first = _service.Show("First", StatusEnum.Info, true);
+        Toast second = _service.Show("Second", StatusEnum.Info, true);
+
+        Assert.True(progress.IsPinned);
+        Assert.Contains(progress, _service.GetVisibleList());
+        Assert.Contains(first, _service.GetVisibleList());
+        Assert.Equal([second], _service.GetWaitingList());
+    }
+
+    [Fact]
+    public void GetVisibleList_PutsAPinnedToastLast_WhateverTheOrderTheyCameIn()
+    {
+        Toast progress = _service.ShowProgress("Uploading", 0);
+        Toast first = _service.Show("First", StatusEnum.Info, true);
+        Toast second = _service.Show("Second", StatusEnum.Info, true);
+
+        Assert.Equal([first, second, progress], _service.GetVisibleList());
+    }
+
+    [Fact]
+    public void Dismiss_RemovesAPinnedToast_ForTheCodeThatRaisedIt()
+    {
+        Toast progress = _service.ShowProgress("Uploading", 0);
+
+        _service.Dismiss(progress.ID);
+
+        Assert.Empty(_service.GetVisibleList());
+    }
+
+    [Fact]
+    public void Update_WithAProgressThatOnlyDiffersByRounding_RaisesNothing()
+    {
+        Toast toast = _service.ShowProgress("Uploading", 0.1 + 0.2);
+        int count = 0;
+        _service.Changed += () => count++;
+
+        // 0.30000000000000004 and 0.3 are the same place on the bar.
+        _service.Update(toast.ID, "Uploading", 0.3);
+
+        Assert.Equal(0, count);
+    }
+
+    [Fact]
+    public void Update_WithAProgressThatMovesTheBar_RaisesChanged()
+    {
+        Toast toast = _service.ShowProgress("Uploading", 0.3);
+        int count = 0;
+        _service.Changed += () => count++;
+
+        _service.Update(toast.ID, "Uploading", 0.31);
+
+        Assert.Equal(1, count);
+        Assert.Equal(0.31, toast.Progress);
+    }
+
+    [Fact]
+    public void ShowProgress_WithACancelAction_KeepsItAndItsLabel_WithoutDismissingTheToast()
+    {
+        int cancelled = 0;
+
+        Toast toast = _service.ShowProgress("Uploading", 0, StatusEnum.None, () => cancelled++, "Cancel the upload");
+        toast.CancelAction!();
+
+        Assert.Equal("Cancel the upload", toast.CancelLabel);
+        Assert.Equal(1, cancelled);
+        Assert.Contains(toast, _service.GetVisibleList());
+    }
+
+    [Fact]
+    public void ShowProgress_WithoutACancelAction_HasNone()
+    {
+        Toast toast = _service.ShowProgress("Uploading", 0);
+
+        Assert.Null(toast.CancelAction);
+        Assert.Null(toast.CancelLabel);
+    }
+
+    [Fact]
+    public void Show_APlainToast_IsNotPinned()
+    {
+        Assert.False(_service.Show("Saved", StatusEnum.Success, false).IsPinned);
+    }
+
+    [Fact]
+    public void Update_OfADismissedOrUnknownToast_IsIgnored()
+    {
+        Toast toast = _service.ShowProgress("Uploading", 0);
+        _service.Dismiss(toast.ID);
+        int count = 0;
+        _service.Changed += () => count++;
+
+        _service.Update(toast.ID, "Uploading more", 0.5);
+        _service.Update(Guid.NewGuid(), "Nothing", 0.5);
+
+        Assert.Equal(0, count);
+        Assert.Equal("Uploading", toast.Message);
+    }
+
+    [Fact]
+    public void Update_WithTheSameMessageAndProgress_RaisesNothing()
+    {
+        Toast toast = _service.ShowProgress("Uploading", 0.5);
+        int count = 0;
+        _service.Changed += () => count++;
+
+        _service.Update(toast.ID, "Uploading", 0.5);
+
+        Assert.Equal(0, count);
+    }
+
+    [Fact]
+    public void Show_APlainToast_HasNoProgress()
+    {
+        Assert.Null(_service.Show("Saved", StatusEnum.Success, false).Progress);
+    }
+
+    #endregion
 }

@@ -5,13 +5,14 @@
 @inject ISyncService ServiceSync
 @inject IMetadataStore StoreMetadata
 @inject IToastService ServiceToast
+@inject IUploadTargetService ServiceUploadTarget
 @inherits BaseComponentPageFluxor
 @implements IAsyncDisposable
 
 <div class="@CssClass @FullscreenPageClass">
     @if (_gone)
     {
-        <MessageBox MessageList="@([AppTexts.PlaylistDeleted])" Status="StatusEnum.Warning"/>
+        <MessageBox MessageList="@((string[])[AppTexts.PlaylistDeleted])" Status="StatusEnum.Warning"/>
     }
     else if (_detail is null)
     {
@@ -19,46 +20,44 @@
     }
     else
     {
-        <UploadMediaDropZone PlaylistID="Id">
-            <MediaFileHeader Name="@_detail.Name" EntryCount="_detail.EntryList.Count" SelectedCount="_selection.Count" OnClearSelection="ClearSelection">
-                <ChildContent>
-                    <LibraryContextMenu @ref="_contextMenu" PlaylistID="Id" SelectedSet="_selection.KeySet" SelectedKeyList="SelectedKeyList"
-                                        MediaFileIDOf="MediaFileIDOf" OnPlaylistChanged="Load"/>
-                </ChildContent>
-                <CenterContent>
-                    <InputControlText class="search" Type="WebFormInputTextTypeEnum.Search" OnInputDelay="0" placeholder="@AppTexts.PlaylistSearch" aria-label="@AppTexts.PlaylistSearch" @bind-Value:get="_search" @bind-Value:set="ChangeSearch"/>
-                </CenterContent>
-                <EndContent>
-                    <ButtonList>
-                        @if (_sort is not null)
-                        {
-                            <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" @onclick="ClickClearSortHandler">@AppTexts.PlaylistClearSort</Button>
-                        }
-                        <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" aria-label="@AppTexts.CommonPlay" @onclick="ClickPlayHandler">
-                            <MaterialIcon Icon="play_arrow" Size="var(--size-icon-md)"/>
-                            <span>@AppTexts.CommonPlay</span>
+        <MediaFileHeader Name="@_detail.Name" EntryCount="_detail.EntryList.Count" SelectedCount="_selection.Count" OnClearSelection="ClearSelection">
+            <ChildContent>
+                <LibraryContextMenu @ref="_contextMenu" PlaylistID="Id" SelectedSet="_selection.KeySet" SelectedKeyList="SelectedKeyList"
+                                    MediaFileIDOf="MediaFileIDOf" OnPlaylistChanged="Load"/>
+            </ChildContent>
+            <CenterContent>
+                <InputControlText class="search" Type="WebFormInputTextTypeEnum.Search" OnInputDelay="0" placeholder="@AppTexts.PlaylistSearch" aria-label="@AppTexts.PlaylistSearch" @bind-Value:get="_search" @bind-Value:set="ChangeSearch"/>
+            </CenterContent>
+            <EndContent>
+                <ButtonList>
+                    @if (_sort is not null)
+                    {
+                        <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" @onclick="ClickClearSortHandler">@AppTexts.PlaylistClearSort</Button>
+                    }
+                    <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" aria-label="@AppTexts.CommonPlay" @onclick="ClickPlayHandler">
+                        <MaterialIcon Icon="play_arrow" Size="var(--size-icon-md)"/>
+                        <span>@AppTexts.CommonPlay</span>
+                    </Button>
+                    <UploadMediaButton Appearance="ButtonAppearanceEnum.Outline"/>
+                    @if (Summary is { } summary)
+                    {
+                        <Button Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" aria-label="@AppTexts.PlaylistActions" aria-haspopup="menu"
+                                popovertarget="@PlaylistContextMenu.MenuID(summary.ID, PlaylistContextMenu.PlacePage)">
+                            <MaterialIcon Icon="more_horiz" Size="var(--size-icon-md)"/>
                         </Button>
-                        <UploadMediaButton PlaylistID="Id" Appearance="ButtonAppearanceEnum.Outline"/>
-                        @if (Summary is { } summary)
-                        {
-                            <Button Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" aria-label="@AppTexts.PlaylistActions" aria-haspopup="menu"
-                                    popovertarget="@PlaylistContextMenu.MenuID(summary.ID, PlaylistContextMenu.PlacePage)">
-                                <MaterialIcon Icon="more_horiz" Size="var(--size-icon-md)"/>
-                            </Button>
-                            <PlaylistContextMenu Playlist="summary" Place="@PlaylistContextMenu.PlacePage"/>
-                        }
-                    </ButtonList>
-                </EndContent>
-            </MediaFileHeader>
+                        <PlaylistContextMenu Playlist="summary" Place="@PlaylistContextMenu.PlacePage"/>
+                    }
+                </ButtonList>
+            </EndContent>
+        </MediaFileHeader>
 
-            <MediaFileTable Kind="TableKindEnum.MediaFiles" RowList="_rowList" IsEmpty="IsPlaylistEmpty" EmptyTitle="@AppTexts.PlaylistEmptyTitle" EmptyDescription="@AppTexts.PlaylistEmptyDescription" StateMap="StateLibrary.Value.StateMap"
-                            OutdatedSet="StateLibrary.Value.OutdatedSet"
-                            Sort="_sort" Descending="_descending"
-                            OnSortChanged="ChangeSort"
-                            SelectedSet="_selection.KeySet" AllSelected="IsAllSelected" OnToggleAll="ToggleAllShown" OnToggleRow="ToggleRow" OnPlay="Play" RowSelect="RowSelectEnum.Ctrl" OnContextMenu="OpenRowMenu"
-                            IsReorderable="CanReorder" ReorderHint="ReorderHint" OnMove="Move">
-            </MediaFileTable>
-        </UploadMediaDropZone>
+        <MediaFileTable Kind="TableKindEnum.MediaFiles" RowList="_rowList" IsEmpty="IsPlaylistEmpty" EmptyTitle="@AppTexts.PlaylistEmptyTitle" EmptyDescription="@AppTexts.PlaylistEmptyDescription" StateMap="StateLibrary.Value.StateMap"
+                        OutdatedSet="StateLibrary.Value.OutdatedSet"
+                        Sort="_sort" Descending="_descending"
+                        OnSortChanged="ChangeSort"
+                        SelectedSet="_selection.KeySet" AllSelected="IsAllSelected" OnToggleAll="ToggleAllShown" OnToggleRow="ToggleRow" OnPlay="Play" RowSelect="RowSelectEnum.Ctrl" OnContextMenu="OpenRowMenu"
+                        IsReorderable="CanReorder" ReorderHint="ReorderHint" OnMove="Move">
+        </MediaFileTable>
     }
 </div>
 
@@ -102,6 +101,8 @@
         if (_loadedID == Id) return;
 
         _loadedID = Id;
+        // Files dropped or picked while this playlist is open also go into it.
+        ServiceUploadTarget.SetPlaylist(Id);
         _detail = null;
         _gone = false;
         _selection = _selection.Clear();
@@ -234,6 +235,7 @@
     public new async ValueTask DisposeAsync()
     {
         ServiceSync.Changed -= OnSyncChanged;
+        ServiceUploadTarget.ClearPlaylist(Id);
         await base.DisposeAsync();
     }
 

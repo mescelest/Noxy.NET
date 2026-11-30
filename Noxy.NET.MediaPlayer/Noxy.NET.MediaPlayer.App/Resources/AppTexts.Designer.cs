@@ -611,36 +611,33 @@ namespace Noxy.NET.MediaPlayer.App.Resources {
         /// <summary>
         ///   Looks up a localized string similar to {0}: {1}.
         /// </summary>
+        public static string UploadPickerTitle {
+            get {
+                return ResourceManager.GetString("UploadPickerTitle", resourceCulture);
+            }
+        }
+
+        public static string UploadCancel {
+            get {
+                return ResourceManager.GetString("UploadCancel", resourceCulture);
+            }
+        }
+
+        public static string UploadCancelledOne {
+            get {
+                return ResourceManager.GetString("UploadCancelledOne", resourceCulture);
+            }
+        }
+
+        public static string UploadCancelledMany {
+            get {
+                return ResourceManager.GetString("UploadCancelledMany", resourceCulture);
+            }
+        }
+
         public static string UploadFailureLine {
             get {
                 return ResourceManager.GetString("UploadFailureLine", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to {0} files were skipped: they are not audio files..
-        /// </summary>
-        public static string UploadSkippedMany {
-            get {
-                return ResourceManager.GetString("UploadSkippedMany", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to {0} file was skipped: it is not an audio file..
-        /// </summary>
-        public static string UploadSkippedOne {
-            get {
-                return ResourceManager.GetString("UploadSkippedOne", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Uploading {0} files….
-        /// </summary>
-        public static string UploadStartedMany {
-            get {
-                return ResourceManager.GetString("UploadStartedMany", resourceCulture);
             }
         }
         
@@ -813,6 +810,18 @@ namespace Noxy.NET.MediaPlayer.App.Resources {
             }
         }
 
+        public static string SettingVolumeWheelStep {
+            get {
+                return ResourceManager.GetString("SettingVolumeWheelStep", resourceCulture);
+            }
+        }
+
+        public static string SettingVolumeWheelStepHelp {
+            get {
+                return ResourceManager.GetString("SettingVolumeWheelStepHelp", resourceCulture);
+            }
+        }
+
         public static string SettingPrefetchCountHelp {
             get {
                 return ResourceManager.GetString("SettingPrefetchCountHelp", resourceCulture);
@@ -820,11 +829,29 @@ namespace Noxy.NET.MediaPlayer.App.Resources {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to Uploading {0} file….
+        ///   Looks up a localized string similar to Uploading {0} of {1}.
         /// </summary>
-        public static string UploadStartedOne {
+        public static string UploadProgress {
             get {
-                return ResourceManager.GetString("UploadStartedOne", resourceCulture);
+                return ResourceManager.GetString("UploadProgress", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Uploading {0} of {1} ({2} failed).
+        /// </summary>
+        public static string UploadProgressFailed {
+            get {
+                return ResourceManager.GetString("UploadProgressFailed", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to {0} – the server limits uploads, continuing in {1} s.
+        /// </summary>
+        public static string UploadProgressWaiting {
+            get {
+                return ResourceManager.GetString("UploadProgressWaiting", resourceCulture);
             }
         }
 

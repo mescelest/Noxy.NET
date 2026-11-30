@@ -1,3 +1,4 @@
+using Noxy.NET.Extensions;
 using Noxy.NET.UI.Enums;
 using Noxy.NET.UI.Interfaces;
 using Noxy.NET.UI.Models;
@@ -10,6 +11,9 @@ public sealed class ToastService(TimeProvider timeProvider) : IToastService, IDi
     private readonly List<Toast> _visibleList = [];
     private readonly List<Toast> _waitingList = [];
     private readonly Dictionary<Guid, ITimer> _timerMap = [];
+
+    // The bar shows whole percents, so a change of a tenth of a percent is not a change worth drawing.
+    private const double ProgressTolerance = 0.001;
 
     private int _maxVisible = 3;
     private TimeSpan _defaultDuration = TimeSpan.FromSeconds(5);
@@ -54,7 +58,8 @@ public sealed class ToastService(TimeProvider timeProvider) : IToastService, IDi
 
     public List<Toast> GetVisibleList()
     {
-        lock (_lock) return [.. _visibleList];
+        // A pinned toast comes last, so it sits at the bottom of the stack.
+        lock (_lock) return [.. _visibleList.OrderBy(x => x.IsPinned)];
     }
 
     public List<Toast> GetWaitingList()
@@ -103,6 +108,37 @@ public sealed class ToastService(TimeProvider timeProvider) : IToastService, IDi
         return Show(message, StatusEnum.Success, isPermanent, duration);
     }
 
+    public Toast ShowProgress(string message, double progress, StatusEnum status = StatusEnum.Info, Action? onCancel = null, string? cancelLabel = null)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(message);
+
+        Toast toast = new() { Message = message, Status = status, IsPermanent = true, IsPinned = true, Progress = Math.Clamp(progress, 0, 1), CancelAction = onCancel, CancelLabel = cancelLabel };
+
+        // Never waits for room: what is shown at once counts the others only.
+        lock (_lock) _visibleList.Add(toast);
+
+        Changed?.Invoke();
+
+        return toast;
+    }
+
+    public void Update(Guid id, string message, double? progress)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(message);
+
+        lock (_lock)
+        {
+            Toast? toast = _visibleList.Concat(_waitingList).FirstOrDefault(x => x.ID == id);
+            double? clamped = progress is { } value ? Math.Clamp(value, 0, 1) : null;
+            if (toast is null || (toast.Message == message && toast.Progress.Equals(clamped, ProgressTolerance))) return;
+
+            toast.Message = message;
+            toast.Progress = clamped;
+        }
+
+        Changed?.Invoke();
+    }
+
     public void Dismiss(Guid id)
     {
         lock (_lock)
@@ -145,7 +181,7 @@ public sealed class ToastService(TimeProvider timeProvider) : IToastService, IDi
     // Called with the lock held: shows the waiting toasts, oldest first, while there is room.
     private void MoveWaitingToVisible()
     {
-        while (_visibleList.Count < _maxVisible && _waitingList.Count > 0)
+        while (_visibleList.Count(x => !x.IsPinned) < _maxVisible && _waitingList.Count > 0)
         {
             Toast toast = _waitingList[0];
             _waitingList.RemoveAt(0);

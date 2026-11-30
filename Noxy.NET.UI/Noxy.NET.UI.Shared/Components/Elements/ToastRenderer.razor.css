@@ -28,10 +28,30 @@
     animation: toast-rise var(--animation-length-short, 150ms) ease-out;
 }
 
-.message {
+.content {
+    display: flex;
     flex: 1 1 auto;
+    flex-flow: column;
+    row-gap: var(--size-gap-xxs, 0.5rem);
     min-width: 0;
+}
+
+.message {
     overflow-wrap: anywhere;
+}
+
+/* The bar of a toast that reports progress: a track with a fill that is as wide as the progress. */
+.bar {
+    overflow: hidden;
+    height: var(--size-gap-xxs, 0.5rem);
+    border-radius: var(--size-border-radius-md, 0.25rem);
+    background-color: color-mix(in srgb, var(--color-complementary, #000000) 15%, transparent);
+}
+
+.fill {
+    height: 100%;
+    background-color: var(--color-complementary, #000000);
+    transition: width var(--animation-length-short, 150ms) ease-out;
 }
 
 .close {
@@ -50,8 +70,9 @@
     --color-toast: var(--color-default, #4D4AD3);
 }
 
+/* Mixed into the page colour and not taken from the see-through offset colours: the background is made from this colour, and a toast must not show what is behind it. */
 .toast[data-status="none"] {
-    --color-toast: var(--color-offset-primary-lg, #767676);
+    --color-toast: color-mix(in srgb, var(--color-complementary, #000000) 20%, var(--color-primary, #FFFFFF));
 }
 
 .toast[data-status="success"] {
@@ -93,5 +114,9 @@
 @media (prefers-reduced-motion: reduce) {
     .toast {
         animation: none;
+    }
+
+    .fill {
+        transition: none;
     }
 }

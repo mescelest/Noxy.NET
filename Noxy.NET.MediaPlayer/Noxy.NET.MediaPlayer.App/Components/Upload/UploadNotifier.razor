@@ -6,15 +6,91 @@
 
 @code {
 
+    // The progress toast: pinned at the bottom, with no way to dismiss it. It is there from the first file until the last one has its answer.
+    private Toast? _progressToast;
+    private CancellationTokenSource? _tickSource;
+
     protected override void OnInitialized()
     {
-        ServiceUpload.Started += OnStarted;
+        ServiceUpload.ProgressChanged += OnProgressChanged;
         ServiceUpload.BatchCompleted += OnBatchCompleted;
+        ShowProgress();
     }
 
-    private void OnStarted(int count)
+    private void OnProgressChanged()
     {
-        ServiceToast.ShowInfo(count.ToCountText(AppTexts.UploadStartedOne, AppTexts.UploadStartedMany));
+        _ = InvokeAsync(ShowProgress);
+    }
+
+    private void ShowProgress()
+    {
+        UploadProgress? progress = ServiceUpload.Progress;
+        if (progress is null)
+        {
+            HideProgress();
+            return;
+        }
+
+        string message = ProgressTextOf(progress);
+        double fraction = progress.Total == 0 ? 0 : (double)progress.Done / progress.Total;
+        if (_progressToast is null) _progressToast = ServiceToast.ShowProgress(message, fraction, StatusEnum.Highlight, ServiceUpload.Cancel, AppTexts.UploadCancel);
+        else ServiceToast.Update(_progressToast.ID, message, fraction);
+
+        // While the server makes the app wait, the seconds left are counted down.
+        if (progress.WaitingUntil is null) StopTick();
+        else StartTick();
+    }
+
+    private void HideProgress()
+    {
+        StopTick();
+        if (_progressToast is null) return;
+
+        ServiceToast.Dismiss(_progressToast.ID);
+        _progressToast = null;
+    }
+
+    private static string ProgressTextOf(UploadProgress progress)
+    {
+        string text = progress.Failed > 0
+                ? string.Format(AppTexts.UploadProgressFailed, progress.Done, progress.Total, progress.Failed)
+                : string.Format(AppTexts.UploadProgress, progress.Done, progress.Total);
+        if (progress.WaitingUntil is not { } until) return text;
+
+        int seconds = Math.Max(0, (int)Math.Ceiling((until - DateTime.UtcNow).TotalSeconds));
+
+        return string.Format(AppTexts.UploadProgressWaiting, text, seconds);
+    }
+
+    private void StartTick()
+    {
+        if (_tickSource is not null) return;
+
+        _tickSource = new();
+        _ = Tick(_tickSource.Token);
+    }
+
+    private void StopTick()
+    {
+        _tickSource?.Cancel();
+        _tickSource?.Dispose();
+        _tickSource = null;
+    }
+
+    private async Task Tick(CancellationToken cancellationToken)
+    {
+        using PeriodicTimer timer = new(TimeSpan.FromSeconds(1));
+        try
+        {
+            while (await timer.WaitForNextTickAsync(cancellationToken))
+            {
+                await InvokeAsync(ShowProgress);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // The wait is over.
+        }
     }
 
     private void OnBatchCompleted(UploadBatchResult result)
@@ -27,6 +103,11 @@
         if (result.SucceededCount + result.ExistingAddedCount > 0)
         {
             ServiceToast.ShowSuccess(await SuccessMessageOf(result));
+        }
+
+        if (result.CancelledCount > 0)
+        {
+            ServiceToast.ShowInfo(result.CancelledCount.ToCountText(AppTexts.UploadCancelledOne, AppTexts.UploadCancelledMany));
         }
 
         if (result.DuplicateCount > 0)
@@ -52,8 +133,9 @@
 
     public void Dispose()
     {
-        ServiceUpload.Started -= OnStarted;
+        ServiceUpload.ProgressChanged -= OnProgressChanged;
         ServiceUpload.BatchCompleted -= OnBatchCompleted;
+        HideProgress();
     }
 
 }

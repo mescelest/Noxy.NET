@@ -7,11 +7,15 @@
         <OutputType>Exe</OutputType>
         <RootNamespace>Noxy.NET.MediaPlayer.App</RootNamespace>
         <UseMaui>true</UseMaui>
+        <!-- The MAUI packages come from the workload that is installed (10.0.110 now). This takes the newer service release, until the workload catches up. -->
+        <MauiVersion>10.0.130</MauiVersion>
         <SingleProject>true</SingleProject>
         <ImplicitUsings>enable</ImplicitUsings>
         <!-- Disable MAUI CSS handling so Blazor can handle it -->
         <EnableDefaultCssItems>false</EnableDefaultCssItems>
         <Nullable>enable</Nullable>
+        <!-- A tag that Razor cannot find as a component (a missing @using) compiles into a dead HTML element and only warns. -->
+        <WarningsAsErrors>$(WarningsAsErrors);RZ10012</WarningsAsErrors>
         <MauiXamlInflator>SourceGen</MauiXamlInflator>
 
         <ApplicationTitle>Noxy.NET.MediaPlayer</ApplicationTitle>
@@ -63,7 +67,7 @@
         <PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)"/>
         <PackageReference Include="Microsoft.AspNetCore.Components.WebView.Maui" Version="$(MauiVersion)"/>
         <PackageReference Include="Fluxor.Blazor.Web" Version="6.11.0"/>
-        <PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="10.0.0"/>
+        <PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="10.0.15"/>
     </ItemGroup>
 
     <ItemGroup>
@@ -75,13 +79,11 @@
     </ItemGroup>
 
     <ItemGroup>
-        <AdditionalFiles Include="Pages\Bandcamp.razor"/>
         <AdditionalFiles Include="Pages\Home.razor"/>
         <AdditionalFiles Include="Pages\Library.razor"/>
         <AdditionalFiles Include="Pages\NotFound.razor"/>
         <AdditionalFiles Include="Pages\Playlist.razor"/>
         <AdditionalFiles Include="Pages\Settings.razor"/>
-        <AdditionalFiles Include="Pages\Youtube.razor"/>
     </ItemGroup>
 
     <ItemGroup>

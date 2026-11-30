@@ -533,5 +533,32 @@ namespace Noxy.NET.MediaPlayer.Presentation.Resources {
                 return ResourceManager.GetString("UploadMessageUnknown", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} were skipped: incompatible file type..
+        /// </summary>
+        public static string UploadRejectedFew {
+            get {
+                return ResourceManager.GetString("UploadRejectedFew", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} and {1} more were skipped: incompatible file type..
+        /// </summary>
+        public static string UploadRejectedMany {
+            get {
+                return ResourceManager.GetString("UploadRejectedMany", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} was skipped: incompatible file type..
+        /// </summary>
+        public static string UploadRejectedOne {
+            get {
+                return ResourceManager.GetString("UploadRejectedOne", resourceCulture);
+            }
+        }
     }
 }

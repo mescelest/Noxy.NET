@@ -248,8 +248,12 @@ public class PlaybackControlService : IPlaybackControlService
         TimeSpan? position = await _serviceQueue.LoadLocalCopy();
         if (position is null || _serviceQueue.Queue.Current is null) return false;
 
+        Guid? savedItemID = _serviceQueue.Queue.Current?.ItemID;
         await _servicePlayer.PlayCurrent();
-        if (position > TimeSpan.Zero && _servicePlayer.IsPlaying) await _servicePlayer.Seek(position.Value);
+
+        // The player steps over a saved item whose media file is gone, and the next one plays: the saved position belongs to the first item and says nothing about that one.
+        bool isSavedItem = _serviceQueue.Queue.Current?.ItemID == savedItemID;
+        if (position > TimeSpan.Zero && isSavedItem && _servicePlayer.IsLoaded) await _servicePlayer.Seek(position.Value);
 
         return true;
     }

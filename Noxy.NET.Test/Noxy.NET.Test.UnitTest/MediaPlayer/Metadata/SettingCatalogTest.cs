@@ -9,8 +9,9 @@ public class SettingCatalogTest
     [Fact]
     public void TheSevenSettingsAreDeclaredInOrder_WithTheirKeys()
     {
-        Assert.Equal([SettingKey.Shuffle, SettingKey.Repeat, SettingKey.MergeOnRename, SettingKey.KeepQueuedItems, SettingKey.PrefetchCount, SettingKey.UpdateFileMetadata, SettingKey.UnmuteVolume], SettingCatalog.DeclarationList.Select(x => x.Key).ToList());
-        Assert.Equal(["Shuffle", "Repeat", "MergeOnRename", "KeepQueuedItems", "PrefetchCount", "UpdateFileMetadata", "UnmuteVolume"], SettingCatalog.DeclarationList.Select(x => x.Key).ToList());
+        Assert.Equal([SettingKey.Shuffle, SettingKey.Repeat, SettingKey.MergeOnRename, SettingKey.KeepQueuedItems, SettingKey.PrefetchCount, SettingKey.UpdateFileMetadata, SettingKey.UnmuteVolume, SettingKey.VolumeWheelStep],
+            SettingCatalog.DeclarationList.Select(x => x.Key).ToList());
+        Assert.Equal(["Shuffle", "Repeat", "MergeOnRename", "KeepQueuedItems", "PrefetchCount", "UpdateFileMetadata", "UnmuteVolume", "VolumeWheelStep"], SettingCatalog.DeclarationList.Select(x => x.Key).ToList());
     }
 
     [Fact]
@@ -31,6 +32,24 @@ public class SettingCatalogTest
         Assert.Equal(75, SettingCatalog.UnmuteVolume.ParseValue(JsonSerializer.SerializeToElement(75)));
         Assert.ThrowsAny<Exception>(() => SettingCatalog.UnmuteVolume.ParseValue(JsonSerializer.SerializeToElement(0)));
         Assert.ThrowsAny<Exception>(() => SettingCatalog.UnmuteVolume.ParseValue(JsonSerializer.SerializeToElement(101)));
+    }
+
+
+    [Fact]
+    public void Fingerprint_IsStable_AndNotEmpty()
+    {
+        Assert.NotEqual(Guid.Empty, SettingCatalog.Fingerprint);
+        Assert.Equal(SettingCatalog.Fingerprint, SettingCatalog.Fingerprint);
+    }
+
+    [Fact]
+    public void VolumeWheelStep_IsAnIntegerFromOneToTwentyFive_DefaultFive()
+    {
+        Assert.Equal(SettingValueTypeEnum.Integer, SettingCatalog.VolumeWheelStep.ValueType);
+        Assert.Equal((5, 1, 25), (SettingCatalog.VolumeWheelStep.Default, SettingCatalog.VolumeWheelStep.Minimum, SettingCatalog.VolumeWheelStep.Maximum));
+        Assert.Equal(10, SettingCatalog.VolumeWheelStep.ParseValue(JsonSerializer.SerializeToElement(10)));
+        Assert.ThrowsAny<Exception>(() => SettingCatalog.VolumeWheelStep.ParseValue(JsonSerializer.SerializeToElement(0)));
+        Assert.ThrowsAny<Exception>(() => SettingCatalog.VolumeWheelStep.ParseValue(JsonSerializer.SerializeToElement(26)));
     }
 
     [Fact]

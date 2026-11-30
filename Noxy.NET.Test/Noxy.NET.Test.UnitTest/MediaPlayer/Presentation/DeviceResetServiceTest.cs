@@ -55,6 +55,17 @@ public class DeviceResetServiceTest
         Assert.All(restoredList, x => Assert.Same(TableLayout.Default, x.Layout));
     }
 
+
+    [Fact]
+    public async Task ResetPreferences_RemovesTheRememberedWindow()
+    {
+        await _storageDevicePreference.Set(PresentationConstants.WindowPlacementKey, "10;20;1000;800;1");
+
+        await _service.ResetPreferences();
+
+        Assert.Null(await _storageDevicePreference.Get(PresentationConstants.WindowPlacementKey));
+    }
+
     [Fact]
     public async Task ResetPreferences_RemovesTheTimerChoice_AndRestoresTheTimePlayed()
     {

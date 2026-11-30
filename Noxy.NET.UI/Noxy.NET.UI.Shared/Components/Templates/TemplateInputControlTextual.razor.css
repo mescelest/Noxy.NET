@@ -31,3 +31,67 @@
         transition: none;
     }
 }
+
+/* With a prefix or a suffix the box is the wrapper, so the text sits inside it: the wrapper takes the border, the background, the hover and the focus of the input, and the input is left bare. Without one, nothing here applies. */
+.TemplateInputControlTextual[data-affixed] {
+    display: inline-flex;
+    align-items: stretch;
+    overflow: hidden;
+    border: var(--size-border-width-sm, 1px) solid var(--color-border, var(--color-complementary, #000000));
+    border-radius: var(--size-border-radius-md, 0.25rem);
+    background-color: var(--color-input, #FFFFFF);
+    color: var(--color-on-input, #121212);
+    box-sizing: border-box;
+    transition: box-shadow 100ms ease-in-out;
+}
+
+.TemplateInputControlTextual[data-affixed]:hover {
+    box-shadow: 0 0 8px 2px var(--color-offset-primary-sm, color-mix(in srgb, transparent 96%, var(--color-complementary, #000000))) inset;
+}
+
+/* The thicker border of a focused input, drawn inside so that nothing moves. */
+.TemplateInputControlTextual[data-affixed]:focus-within {
+    border-color: var(--color-highlight, #0073EC);
+    box-shadow: 0 0 0 1px var(--color-highlight, #0073EC) inset;
+}
+
+.TemplateInputControlTextual[data-affixed] ::deep > input,
+.TemplateInputControlTextual[data-affixed] ::deep > input:hover,
+.TemplateInputControlTextual[data-affixed] ::deep > input:focus {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: calc(var(--size-control-input, var(--size-control-md, 2.625rem)) - 2 * var(--size-border-width-sm, 1px));
+    padding-inline: var(--size-gap-xxs, 0.5rem);
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    outline: none;
+}
+
+/* The text is no part of the value: muted, on a faint block, set off by a thin line, and neither selected nor clicked. */
+.affix {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    padding-inline: var(--size-gap-xxs, 0.5rem);
+    background-color: var(--color-offset-primary-sm, color-mix(in srgb, transparent 96%, var(--color-complementary, #000000)));
+    color: var(--color-muted, color-mix(in srgb, var(--color-complementary, #000000) 62%, var(--color-primary, #FFFFFF)));
+    white-space: nowrap;
+    user-select: none;
+    pointer-events: none;
+}
+
+.prefix {
+    border-inline-end: var(--size-border-width-sm, 1px) solid var(--color-offset-primary-lg, color-mix(in srgb, transparent 80%, var(--color-complementary, #000000)));
+}
+
+.suffix {
+    border-inline-start: var(--size-border-width-sm, 1px) solid var(--color-offset-primary-lg, color-mix(in srgb, transparent 80%, var(--color-complementary, #000000)));
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .TemplateInputControlTextual[data-affixed] {
+        transition: none;
+    }
+}

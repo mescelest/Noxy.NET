@@ -37,6 +37,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<IDevicePreferenceStorage, PreferencesDevicePreferenceStorage>();
         builder.Services.AddSingleton<IFileSaver, FileSaver>();
         builder.Services.AddSingleton<IPicturePicker, PicturePicker>();
+        builder.Services.AddSingleton<IAudioPicker, AudioPicker>();
         builder.Services.AddSingleton<IFolderOpener, FolderOpener>();
         builder.Services.AddNoxyNETUICommonServices();
         builder.Services.AddNoxyNETCommonServices();
@@ -44,8 +45,10 @@ public static class MauiProgram
         builder.Services.AddSingleton<IGoogleSignInService, GoogleSignInService>();
         builder.Services.AddSingleton<IAudioPlayer, AudioPlayer>();
         builder.Services.AddSingleton<MediaKeyService>();
+        builder.Services.AddSingleton<WindowStateKeeper>();
         builder.Services.AddSingleton<IMediaKeyService>(services => services.GetRequiredService<MediaKeyService>());
         builder.ConfigureLifecycleEvents(events => events.AddWindows(windows => windows.OnWindowCreated(window => IPlatformApplication.Current?.Services.GetRequiredService<MediaKeyService>().Attach(window))));
+        builder.ConfigureLifecycleEvents(events => events.AddWindows(windows => windows.OnWindowCreated(window => IPlatformApplication.Current?.Services.GetRequiredService<WindowStateKeeper>().Attach(window))));
 
         // Windows refuses a file dragged in from outside the window (the "can't drop here" cursor) unless the WinUI web view allows drops; MAUI before 10.0.120 leaves it off.
         BlazorWebViewHandler.BlazorWebViewMapper.AppendToMapping(nameof(UIElement.AllowDrop), (handler, _) => handler.PlatformView.AllowDrop = true);

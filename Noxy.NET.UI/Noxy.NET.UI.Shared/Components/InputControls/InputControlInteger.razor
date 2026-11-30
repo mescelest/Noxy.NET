@@ -1,12 +1,19 @@
 ﻿@inherits BaseInput<int?>
 @implements IBaseInputTextual
 
-<TemplateInputControlTextual>
+<TemplateInputControlTextual Prefix="@Prefix" Suffix="@Suffix">
     <InputElementInteger @attributes="@AdditionalAttributes" class="@CssClass" ID="@IDCurrent" Name="@GetName()" Size="Size" Min="Min" Max="Max" OnInputDelay="OnInputDelay" Value="@Value" ValueChanged="ValueChanged" ValueExpression="ValueExpression"/>
 </TemplateInputControlTextual>
 
 
 @code {
+
+    // Text inside the box before the value, and after it, that is no part of the value: a unit such as %.
+    [Parameter]
+    public string? Prefix { get; set; }
+
+    [Parameter]
+    public string? Suffix { get; set; }
 
     [Parameter]
     public int? Size { get; set; }

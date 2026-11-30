@@ -15,12 +15,13 @@ public class UploadServiceTest
     private readonly FakeApiClient _api = new();
     private readonly FakeSyncService _sync = new();
     private readonly FakeMetadataStore _storeMetadata = new();
+    private readonly FakeDelay _delay = new();
     private readonly UploadService _service;
     private readonly List<UploadBatchResult> _completedList = [];
 
     public UploadServiceTest()
     {
-        _service = new(_api, _sync, _storeMetadata);
+        _service = new(_api, _sync, _storeMetadata, _delay);
         _service.BatchCompleted += _completedList.Add;
     }
 
@@ -52,6 +53,229 @@ public class UploadServiceTest
         return media;
     }
 
+    private static async Task WaitUntil(Func<bool> condition)
+    {
+        DateTime deadline = DateTime.UtcNow.AddSeconds(10);
+        while (!condition())
+        {
+            Assert.True(DateTime.UtcNow < deadline, "Timed out waiting for the condition.");
+            await Task.Delay(10, TestContext.Current.CancellationToken);
+        }
+    }
+
+    // Turns the file away with the server's "too many requests" the given number of times, then accepts it.
+    private void LimitFile(string name, int times, TimeSpan? retryAfter)
+    {
+        int turnedAway = 0;
+        _api.UploadHandler = fileName =>
+        {
+            if (fileName == name && turnedAway++ < times) throw new ApiException(HttpStatusCode.TooManyRequests, "Too many requests.", retryAfter);
+
+            return new() { JobID = Guid.NewGuid() };
+        };
+    }
+
+    #region -- Rate limit --
+
+    [Fact]
+    public async Task Upload_AFileTurnedAwayForTheRateLimit_WaitsForTheTimeTheServerNamed_AndIsSentAgain()
+    {
+        LimitFile("b", 1, TimeSpan.FromSeconds(10));
+
+        await _service.Upload([File("a"), File("b"), File("c")]);
+
+        Assert.Equal([TimeSpan.FromSeconds(10)], _delay.DelayList);
+        Assert.Equal(["a", "b", "c"], _api.UploadCallList.Select(x => x.FileName));
+    }
+
+    [Fact]
+    public async Task Upload_AFileTurnedAwayWithNoTimeNamed_WaitsAMinute()
+    {
+        LimitFile("a", 1, null);
+
+        await _service.Upload([File("a")]);
+
+        Assert.Equal([TimeSpan.FromSeconds(60)], _delay.DelayList);
+    }
+
+    [Fact]
+    public async Task Upload_ATimeTheServerNamedThatIsTooLong_IsCutShort()
+    {
+        LimitFile("a", 1, TimeSpan.FromHours(3));
+
+        await _service.Upload([File("a")]);
+
+        Assert.Equal([TimeSpan.FromMinutes(5)], _delay.DelayList);
+    }
+
+    [Fact]
+    public async Task Upload_AFileThatIsTurnedAwayEveryTime_GivesUpAfterThreeRetries_AndFailsOnlyThatFile()
+    {
+        LimitFile("b", int.MaxValue, TimeSpan.FromSeconds(5));
+
+        await _service.Upload([File("a"), File("b"), File("c")]);
+        Report(0, "a");
+        Report(1, "c");
+
+        Assert.Equal(3, _delay.DelayList.Count);
+        UploadBatchResult result = Assert.Single(_completedList);
+        Assert.Equal(2, result.SucceededCount);
+        Assert.Equal(["b"], result.FailureList.Select(x => x.Name));
+    }
+
+    #endregion -- Rate limit --
+
+    #region -- Cancel --
+
+    [Fact]
+    public async Task Cancel_WithNothingUploading_DoesNothing()
+    {
+        _service.Cancel();
+
+        Assert.Null(_service.Progress);
+        Assert.Empty(_completedList);
+    }
+
+    [Fact]
+    public async Task Cancel_StopsTheFilesThatAreNotSentYet_AndCountsThemAsCancelled()
+    {
+        _api.UploadHandler = name =>
+        {
+            if (name == "a") _service.Cancel();
+
+            return new() { JobID = Guid.NewGuid() };
+        };
+
+        await _service.Upload([File("a"), File("b"), File("c")]);
+        Report(0, "a");
+
+        Assert.Equal(["a"], _api.UploadCallList.Select(x => x.FileName));
+        UploadBatchResult result = Assert.Single(_completedList);
+        Assert.Equal(1, result.SucceededCount);
+        Assert.Equal(2, result.CancelledCount);
+        Assert.Empty(result.FailureList);
+        Assert.Null(_service.Progress);
+    }
+
+    [Fact]
+    public async Task Cancel_AbortsTheFileThatIsBeingSent()
+    {
+        TaskCompletionSource gate = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        _api.UploadGate = gate;
+
+        Task upload = _service.Upload([File("a"), File("b")]);
+        await WaitUntil(() => _api.UploadStartedCount == 1);
+        _service.Cancel();
+        await upload.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
+
+        Assert.Empty(_api.UploadCallList);
+        UploadBatchResult result = Assert.Single(_completedList);
+        Assert.Equal(2, result.CancelledCount);
+        Assert.Empty(result.FailureList);
+        Assert.Null(_service.Progress);
+    }
+
+    [Fact]
+    public async Task Cancel_EndsTheWaitForTheServer()
+    {
+        _delay.IsManual = true;
+        LimitFile("a", int.MaxValue, TimeSpan.FromSeconds(30));
+
+        Task upload = _service.Upload([File("a"), File("b")]);
+        await WaitUntil(() => _delay.PendingCount == 1);
+        _service.Cancel();
+        await upload.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
+
+        UploadBatchResult result = Assert.Single(_completedList);
+        Assert.Equal(2, result.CancelledCount);
+        Assert.Empty(result.FailureList);
+        Assert.Null(_service.Progress);
+    }
+
+    [Fact]
+    public async Task Cancel_ThenANewUpload_IsNotCancelled()
+    {
+        _api.UploadHandler = name =>
+        {
+            if (name == "a") _service.Cancel();
+
+            return new() { JobID = Guid.NewGuid() };
+        };
+        await _service.Upload([File("a"), File("b")]);
+        _api.UploadHandler = _ => new() { JobID = Guid.NewGuid() };
+
+        await _service.Upload([File("c")]);
+
+        Assert.Equal(["a", "c"], _api.UploadCallList.Select(x => x.FileName));
+    }
+
+    #endregion -- Cancel --
+
+    #region -- Progress --
+
+    [Fact]
+    public async Task Progress_IsNullWhenNothingIsUploading()
+    {
+        Assert.Null(_service.Progress);
+
+        await _service.Upload([File("a")]);
+        Report(0, "a");
+
+        Assert.Null(_service.Progress);
+    }
+
+    [Fact]
+    public async Task Progress_CountsTheFilesThatHaveAnAnswer_AndTheFailedOnes()
+    {
+        await _service.Upload([File("a"), File("b"), File("c")]);
+
+        Assert.Equal(new(3, 0, 0, null), _service.Progress);
+
+        Report(0, "a");
+        Assert.Equal(new(3, 1, 0, null), _service.Progress);
+
+        _sync.RaiseUploadResult(Failed(_api.UploadCallList[1].JobID, "b", UploadFailureReasonEnum.Unknown));
+        Assert.Equal(new(3, 2, 1, null), _service.Progress);
+
+        Report(2, "c");
+        Assert.Null(_service.Progress);
+    }
+
+    [Fact]
+    public async Task Progress_AFileThatCouldNotBeSent_IsDoneAndFailed()
+    {
+        _api.UploadHandler = _ => throw new ApiException(HttpStatusCode.BadRequest, "No.");
+
+        await _service.Upload([File("a"), File("b")]);
+
+        Assert.Null(_service.Progress);
+        Assert.Equal(2, Assert.Single(_completedList).FailureList.Count);
+    }
+
+    [Fact]
+    public async Task Progress_WhileWaitingForTheServer_SaysUntilWhen_AndIsRaisedWhenTheWaitStartsAndEnds()
+    {
+        _delay.IsManual = true;
+        LimitFile("a", 1, TimeSpan.FromSeconds(30));
+        int raisedCount = 0;
+        _service.ProgressChanged += () => raisedCount++;
+
+        Task upload = _service.Upload([File("a")]);
+        await WaitUntil(() => _delay.PendingCount == 1);
+
+        UploadProgress? waiting = _service.Progress;
+        Assert.NotNull(waiting?.WaitingUntil);
+        Assert.InRange(waiting.WaitingUntil.Value, DateTime.UtcNow.AddSeconds(25), DateTime.UtcNow.AddSeconds(35));
+
+        _delay.ReleaseAll();
+        await upload;
+
+        Assert.Null(_service.Progress?.WaitingUntil);
+        Assert.True(raisedCount >= 3);
+    }
+
+    #endregion -- Progress --
+
     #region -- Sending --
 
     [Fact]
@@ -65,25 +289,29 @@ public class UploadServiceTest
 
 
     [Fact]
-    public async Task Upload_ReadsEveryPickedFile_BeforeSendingTheFirst()
+    public async Task Upload_SendsTheFirstFile_WhileTheRestAreStillBeingRead()
     {
-        List<string> orderList = [];
+        bool firstWasSent = false;
+        bool firstWasSentBeforeTheLastWasRead = false;
 
-        UploadFile Picked(string name) => new(name, "audio/mpeg", () =>
+        UploadFile Picked(string name, Action? onRead = null) => new(name, "audio/mpeg", () =>
         {
-            orderList.Add($"read {name}");
+            onRead?.Invoke();
             return new MemoryStream([1]);
         });
 
         _api.UploadHandler = name =>
         {
-            orderList.Add($"send {name}");
+            if (name == "a") firstWasSent = true;
+
             return new() { JobID = Guid.NewGuid() };
         };
 
-        await _service.Upload([Picked("a"), Picked("b"), Picked("c")]);
+        // Reading the last file waits (a moment at most) for the first to be sent: when every file had to be read first, it never is.
+        await _service.Upload([Picked("a"), Picked("b"), Picked("c", () => firstWasSentBeforeTheLastWasRead = SpinWait.SpinUntil(() => firstWasSent, TimeSpan.FromSeconds(5)))]);
 
-        Assert.Equal(["read a", "read b", "read c", "send a", "send b", "send c"], orderList);
+        Assert.True(firstWasSentBeforeTheLastWasRead);
+        Assert.Equal(["a", "b", "c"], _api.UploadCallList.Select(x => x.FileName));
     }
 
     [Fact]

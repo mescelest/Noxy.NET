@@ -56,6 +56,18 @@
     <value>Your library is full.</value>
         <comment>Why the server refused a file it had accepted.</comment>
   </data>
+    <data name="UploadRejectedOne" xml:space="preserve">
+    <value>{0} was skipped: incompatible file type.</value>
+        <comment>The warning when one dropped or picked file is not an audio file; {0} is its name.</comment>
+  </data>
+    <data name="UploadRejectedFew" xml:space="preserve">
+    <value>{0} were skipped: incompatible file type.</value>
+        <comment>The warning when two or three dropped or picked files are not audio files; {0} is their names, separated by commas.</comment>
+  </data>
+    <data name="UploadRejectedMany" xml:space="preserve">
+    <value>{0} and {1} more were skipped: incompatible file type.</value>
+        <comment>The warning when more than three dropped or picked files are not audio files; {0} is the first three names, {1} how many more there are.</comment>
+  </data>
     <data name="UploadMessageDuplicate" xml:space="preserve">
     <value>It is already in your library.</value>
         <comment>Why the server refused a file it had accepted.</comment>

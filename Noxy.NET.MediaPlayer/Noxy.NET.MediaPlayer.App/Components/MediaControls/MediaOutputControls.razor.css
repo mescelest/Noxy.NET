@@ -46,17 +46,17 @@ button.time:hover {
 }
 
 /* The surface of the popovers has a width of its own (the width of a menu), too wide for a slider that stands up: this one is as wide as the slider. */
-.volume-popover {
+.volume ::deep .volume-popover {
     width: auto;
 }
 
-/* The filled part and the thumb of the slider take the theme colour, like the seek bar. */
-.volume input[type="range"] {
+/* The filled part and the thumb of the slider take the theme colour, like the seek bar. The slider is a component: only the elements of this page carry its scope, so the rule starts from one of them. */
+.volume ::deep input[type="range"] {
     accent-color: var(--color-theme);
 }
 
-/* In the popover (a small window) the slider stands up: the lowest volume is at the bottom. */
-.volume-popover input[type="range"] {
+/* In the popover (a small window) the slider stands up: the lowest volume is at the bottom. The popover is a component too, so it is reached from the block that holds it. */
+.volume ::deep .volume-popover input[type="range"] {
     writing-mode: vertical-lr;
     direction: rtl;
     height: calc(2 * var(--size-control-xl));

@@ -95,9 +95,11 @@ public static class UnitOfWorkExtension
         HashSet<Guid> beforeSet = [.. beforeList.Select(getID)];
         HashSet<Guid> afterSet = [.. afterList.Select(getID)];
 
-        List<(TItem Item, int Delta)> result = [];
-        result.AddRange(afterList.Where(x => !beforeSet.Contains(getID(x))).Select(x => (x, 1)));
-        result.AddRange(beforeList.Where(x => !afterSet.Contains(getID(x))).Select(x => (x, -1)));
+        List<(TItem Item, int Delta)> result =
+        [
+            .. afterList.Where(x => !beforeSet.Contains(getID(x))).Select(x => (x, 1)),
+            .. beforeList.Where(x => !afterSet.Contains(getID(x))).Select(x => (x, -1))
+        ];
 
         return result;
     }

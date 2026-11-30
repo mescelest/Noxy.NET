@@ -7,7 +7,7 @@
     <div class="lane" aria-hidden="true">
         <div class="thumb"></div>
     </div>
-    <InputElementRange Min="0" Max="Max" Step="Step" Value="Value" ValueChanged="InputHandler" aria-label="@Label" @onchange="ChangeHandler"/>
+    <InputElementRange Min="0" Max="Max" Step="Step" Value="Value" ValueChanged="InputHandler" aria-label="@Label" OnCommit="ChangeHandler"/>
 </div>
 
 @code {
@@ -29,7 +29,7 @@
     [Parameter]
     public EventCallback<double> OnInput { get; set; }
 
-    // When the drag ends, or a click or a key sets a new value.
+    // When the drag ends, or a click or a key sets a new value: the change event of the input, once, and not for every step of a drag.
     [Parameter]
     public EventCallback<double> OnChange { get; set; }
 

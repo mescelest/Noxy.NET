@@ -137,6 +137,61 @@ public class FileTagServiceTest
     }
 
     [Fact]
+    public async Task PrepareForPlay_AFileThatNeedsNothing_DoesNotWaitForAWriteInProgress()
+    {
+        ResponseMediaFile writing = await Held("Writing");
+        ResponseMediaFile upToDate = await Held("Up to date", tagTime: First);
+        _reader.Result = TagsOf(Media("Another title", First));
+        SemaphoreSlim entered = new(0);
+        SemaphoreSlim writeGate = new(0);
+        _writer.BeforeWrite = _ =>
+        {
+            entered.Release();
+            writeGate.Wait();
+        };
+
+        Task update = _service.Update([writing.ID]);
+        await entered.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
+
+        await _service.PrepareForPlay(upToDate.ID).WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
+
+        writeGate.Release();
+        await update;
+    }
+
+    [Fact]
+    public async Task PrepareForPlay_AFileThatNeedsAWrite_WaitsForTheFileBeingWritten_NotForTheWholeList()
+    {
+        ResponseMediaFile first = await Held("First");
+        ResponseMediaFile second = await Held("Second");
+        ResponseMediaFile third = await Held("Third");
+        ResponseMediaFile playing = await Held("Playing");
+        _reader.Result = TagsOf(Media("Another title", First));
+        SemaphoreSlim entered = new(0);
+        SemaphoreSlim writeGate = new(0);
+        _writer.BeforeWrite = _ =>
+        {
+            entered.Release();
+            writeGate.Wait();
+        };
+
+        Task update = _service.Update([first.ID, second.ID, third.ID]);
+        await entered.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
+        Task prepare = _service.PrepareForPlay(playing.ID);
+
+        // The first file is written; the song that is about to play is next, before the second file of the list.
+        writeGate.Release();
+        await entered.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
+        writeGate.Release();
+        await prepare.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
+
+        Assert.Equal([first.Title, playing.Title], _writer.WriteList.Select(x => x.Values.Title));
+
+        writeGate.Release(2);
+        await update;
+    }
+
+    [Fact]
     public async Task PrepareForPlay_NeverAsksThePlayerToLetGoOfTheFile()
     {
         ResponseMediaFile media = await Held();

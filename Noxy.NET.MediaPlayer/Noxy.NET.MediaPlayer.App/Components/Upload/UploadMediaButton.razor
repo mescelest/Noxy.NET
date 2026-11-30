@@ -3,16 +3,16 @@
 @inherits BaseComponentElement
 @implements IDisposable
 
-<UploadButton @attributes="AdditionalAttributes" class="@CssClass" Accept="@AcceptAudio" Disabled="@IsOffline" Loading="@_isSending" Status="StatusEnum.Highlight" Appearance="Appearance" OnSelected="SelectedHandler">
+<Button @attributes="AdditionalAttributes" class="@CssClass" Type="@HTMLButtonTypeEnum.Button" Status="StatusEnum.Highlight" Appearance="Appearance" Loading="@IsUploading" disabled="@IsOffline" @onclick="ClickHandler">
     <MaterialIcon Icon="upload_file" Size="var(--size-icon-md)"/>
     <span>@LabelCurrent</span>
-</UploadButton>
+</Button>
 
 @code {
 
-    // The playlist the files are added to once they are in the library. Null uploads to the library alone.
-    [Parameter]
-    public Guid? PlaylistID { get; set; }
+    // Opens the picker of the host that is above every page. The files go where the host says (the library, and the playlist that is open).
+    [CascadingParameter]
+    public UploadHost? Host { get; set; }
 
     [Parameter]
     public ButtonAppearanceEnum? Appearance { get; set; }
@@ -21,38 +21,30 @@
     public string? Label { get; set; }
     private string LabelCurrent => Label ?? AppTexts.UploadButton;
 
-    private const string AcceptAudio = "audio/*";
-
-    private bool _isSending;
-
     private bool IsOffline => ServiceSync.IsOffline;
+
+    private bool IsUploading => ServiceUpload.Progress is not null;
 
     protected override void OnInitialized()
     {
-        ServiceSync.Changed += OnSyncChanged;
+        ServiceSync.Changed += OnStateChanged;
+        ServiceUpload.ProgressChanged += OnStateChanged;
     }
 
-    private void OnSyncChanged()
+    private void OnStateChanged()
     {
         _ = InvokeAsync(StateHasChanged);
     }
 
-    private async Task SelectedHandler(List<IBrowserFile> fileList)
+    private async Task ClickHandler()
     {
-        _isSending = true;
-        try
-        {
-            await ServiceUpload.Upload(fileList.ToUploadFileList(), PlaylistID);
-        }
-        finally
-        {
-            _isSending = false;
-        }
+        if (Host is not null) await Host.OpenPicker();
     }
 
     public void Dispose()
     {
-        ServiceSync.Changed -= OnSyncChanged;
+        ServiceSync.Changed -= OnStateChanged;
+        ServiceUpload.ProgressChanged -= OnStateChanged;
     }
 
 }

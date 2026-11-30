@@ -490,15 +490,15 @@ public class HandlerMediaUpdateTest
     {
         Guid id = Guid.CreateVersion7();
 
-        return new()
-        {
+        return
+        [
             new CommandMediaUpdate(Guid.Empty, Guid.Empty) { Artist = new("A"), ArtistIDList = new([id]) },
             new CommandMediaUpdate(Guid.Empty, Guid.Empty) { Genre = new("G"), GenreIDList = new([id]) },
             new CommandMediaUpdate(Guid.Empty, Guid.Empty) { AlbumArtist = new("A"), AlbumArtistIDList = new([id]) },
             new CommandMediaUpdate(Guid.Empty, Guid.Empty) { Album = new("A"), AlbumID = new(id) },
             new CommandMediaUpdate(Guid.Empty, Guid.Empty) { AlbumArtist = new("A"), AlbumID = new(id) },
             new CommandMediaUpdate(Guid.Empty, Guid.Empty) { AlbumArtistIDList = new([id]), AlbumID = new(id) }
-        };
+        ];
     }
 
     [Fact]

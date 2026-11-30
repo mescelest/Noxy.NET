@@ -118,9 +118,9 @@ public class ApiClient(HttpClient client, ISessionService serviceSession, IServe
         await EnsureSuccess(response);
     }
 
-    public async Task<ResponseUploadAccepted> UploadMedia(string fileName, string? contentType, Func<Stream> openContent)
+    public async Task<ResponseUploadAccepted> UploadMedia(string fileName, string? contentType, Func<Stream> openContent, CancellationToken cancellationToken = default)
     {
-        using HttpResponseMessage response = await Send(HttpMethod.Post, MediaPath, null, null, contentFactory: () => BuildUploadContent(fileName, contentType, openContent), timeout: Timeout.InfiniteTimeSpan);
+        using HttpResponseMessage response = await Send(HttpMethod.Post, MediaPath, null, null, contentFactory: () => BuildUploadContent(fileName, contentType, openContent), timeout: Timeout.InfiniteTimeSpan, cancellationToken: cancellationToken);
         await EnsureSuccess(response);
 
         return await ReadBody<ResponseUploadAccepted>(response);
@@ -326,23 +326,24 @@ public class ApiClient(HttpClient client, ISessionService serviceSession, IServe
 
     // Sends the request with the current access token. An unauthorized answer gets one refresh and one more try with a fresh copy of the request (the body is built again for each try, since sending disposes it); if the refresh fails or the second try is unauthorized as well, the answer is thrown as it came.
     private async Task<HttpResponseMessage> Send(HttpMethod method, string path, object? body, string? eTag, FileRange? range = null, HttpCompletionOption completion = HttpCompletionOption.ResponseContentRead, Func<HttpContent>? contentFactory = null,
-        TimeSpan? timeout = null)
+        TimeSpan? timeout = null, CancellationToken cancellationToken = default)
     {
         string address = await storageServerAddress.GetAddress() ?? throw new ServerAddressMissingException();
 
-        HttpResponseMessage response = await SendOnce(address, method, path, body, eTag, range, completion, contentFactory, timeout);
+        HttpResponseMessage response = await SendOnce(address, method, path, body, eTag, range, completion, contentFactory, timeout, cancellationToken);
         if (response.StatusCode != HttpStatusCode.Unauthorized) return response;
 
         if (!await serviceSession.Refresh()) throw await ToExceptionAndDispose(response);
 
         response.Dispose();
-        response = await SendOnce(address, method, path, body, eTag, range, completion, contentFactory, timeout);
+        response = await SendOnce(address, method, path, body, eTag, range, completion, contentFactory, timeout, cancellationToken);
         if (response.StatusCode == HttpStatusCode.Unauthorized) throw await ToExceptionAndDispose(response);
 
         return response;
     }
 
-    private async Task<HttpResponseMessage> SendOnce(string address, HttpMethod method, string path, object? body, string? eTag, FileRange? range, HttpCompletionOption completion, Func<HttpContent>? contentFactory, TimeSpan? timeout)
+    private async Task<HttpResponseMessage> SendOnce(string address, HttpMethod method, string path, object? body, string? eTag, FileRange? range, HttpCompletionOption completion, Func<HttpContent>? contentFactory, TimeSpan? timeout,
+        CancellationToken cancellationToken)
     {
         using HttpRequestMessage request = new(method, $"{address}{path}");
         request.Content = contentFactory is not null ? contentFactory() : body is null ? null : JsonContent.Create(body);
@@ -353,7 +354,9 @@ public class ApiClient(HttpClient client, ISessionService serviceSession, IServe
 
         using CancellationTokenSource timeoutSource = new(timeout ?? TimeSpan.FromSeconds(PresentationConstants.HttpTimeoutSeconds));
 
-        return await client.SendAsync(request, completion, timeoutSource.Token);
+        using CancellationTokenSource linkedSource = CancellationTokenSource.CreateLinkedTokenSource(timeoutSource.Token, cancellationToken);
+
+        return await client.SendAsync(request, completion, linkedSource.Token);
     }
 
     private static ByteArrayContent BuildPictureContent(byte[] picture, string contentType)

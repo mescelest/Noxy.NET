@@ -23,6 +23,7 @@ public static class ServiceCollectionExtensions
             services.AddSingleton<ISessionService, SessionService>();
             services.AddSingleton<ISyncService, SyncService>();
             services.AddSingleton<IUploadService, UploadService>();
+            services.AddSingleton<IUploadTargetService, UploadTargetService>();
             services.AddSingleton<ISettingService, SettingService>();
             services.AddSingleton<IMetadataSyncService, MetadataSyncService>();
             services.AddSingleton<IArtService, ArtService>();

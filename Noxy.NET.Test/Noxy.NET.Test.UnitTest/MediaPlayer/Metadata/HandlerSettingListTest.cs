@@ -36,14 +36,15 @@ public class HandlerSettingListTest
     }
 
     [Fact]
-    public async Task Handle_WithNoRows_ReturnsTheSevenDefaultsInCatalogOrderDatedAtTheEpoch()
+    public async Task Handle_WithNoRows_ReturnsTheEightDefaultsInCatalogOrderDatedAtTheEpoch()
     {
         SettingLibrary library = await List();
 
         Assert.NotNull(library.SettingList);
-        Assert.Equal([SettingKey.Shuffle, SettingKey.Repeat, SettingKey.MergeOnRename, SettingKey.KeepQueuedItems, SettingKey.PrefetchCount, SettingKey.UpdateFileMetadata, SettingKey.UnmuteVolume], library.SettingList.Select(x => x.Key).ToList());
-        Assert.Equal(["Off", "No", false, false, 3, false, 50], library.SettingList.Select(x => x.Value).ToList());
-        Assert.Equal([SettingValueTypeEnum.Enum, SettingValueTypeEnum.Enum, SettingValueTypeEnum.Boolean, SettingValueTypeEnum.Boolean, SettingValueTypeEnum.Integer, SettingValueTypeEnum.Boolean, SettingValueTypeEnum.Integer],
+        Assert.Equal([SettingKey.Shuffle, SettingKey.Repeat, SettingKey.MergeOnRename, SettingKey.KeepQueuedItems, SettingKey.PrefetchCount, SettingKey.UpdateFileMetadata, SettingKey.UnmuteVolume, SettingKey.VolumeWheelStep],
+            library.SettingList.Select(x => x.Key).ToList());
+        Assert.Equal(["Off", "No", false, false, 3, false, 50, 5], library.SettingList.Select(x => x.Value).ToList());
+        Assert.Equal([SettingValueTypeEnum.Enum, SettingValueTypeEnum.Enum, SettingValueTypeEnum.Boolean, SettingValueTypeEnum.Boolean, SettingValueTypeEnum.Integer, SettingValueTypeEnum.Boolean, SettingValueTypeEnum.Integer, SettingValueTypeEnum.Integer],
             library.SettingList.Select(x => x.ValueType).ToList());
         Assert.All(library.SettingList, x => Assert.Equal(DateTime.UnixEpoch, x.TimeModified));
         Assert.All(library.SettingList, x => Assert.Equal(DateTimeKind.Utc, x.TimeModified.Kind));
@@ -60,7 +61,7 @@ public class HandlerSettingListTest
         SettingLibrary library = await List();
 
         Assert.NotNull(library.SettingList);
-        Assert.Equal(["Off", "Forever", true, true, 3, false, 50], library.SettingList.Select(x => x.Value).ToList());
+        Assert.Equal(["Off", "Forever", true, true, 3, false, 50, 5], library.SettingList.Select(x => x.Value).ToList());
         Assert.Equal(DateTime.UnixEpoch, library.SettingList.Single(x => x.Key == SettingKey.Shuffle).TimeModified);
         Assert.Equal(Saved, library.SettingList.Single(x => x.Key == SettingKey.KeepQueuedItems).TimeModified);
         Assert.Equal(DateTimeKind.Utc, library.SettingList.Single(x => x.Key == SettingKey.KeepQueuedItems).TimeModified.Kind);
@@ -74,7 +75,7 @@ public class HandlerSettingListTest
         SettingLibrary library = await List();
 
         Assert.NotNull(library.SettingList);
-        Assert.Equal(7, library.SettingList.Count);
+        Assert.Equal(8, library.SettingList.Count);
         Assert.DoesNotContain(library.SettingList, x => x.Key == "Removed");
     }
 
@@ -88,7 +89,7 @@ public class HandlerSettingListTest
         SettingLibrary library = await List();
 
         Assert.NotNull(library.SettingList);
-        Assert.Equal(["Off", "No", false, false, 3, false, 50], library.SettingList.Select(x => x.Value).ToList());
+        Assert.Equal(["Off", "No", false, false, 3, false, 50, 5], library.SettingList.Select(x => x.Value).ToList());
     }
 
     [Fact]
@@ -103,6 +104,19 @@ public class HandlerSettingListTest
         Assert.Matches("^\"[0-9a-f]{64}\"$", none);
         Assert.NotEqual(none, saved);
         Assert.NotEqual(saved, changed);
+    }
+
+
+    [Fact]
+    public async Task Handle_TheETag_CoversTheDeclaredSettingsToo_SoANewSettingMakesACachedListOutOfDate()
+    {
+        // With no saved row at all, the ETag still depends on what the catalog declares: a device that holds the list from before a setting was declared must get the new list.
+        string none = (await List()).ETag;
+        string overNothing = new ETagService().Compute([]);
+        string overTheCatalogOnly = new ETagService().Compute([(SettingCatalog.Fingerprint, DateTime.UnixEpoch)]);
+
+        Assert.NotEqual(overNothing, none);
+        Assert.Equal(overTheCatalogOnly, none);
     }
 
     [Fact]

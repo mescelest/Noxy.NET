@@ -11,10 +11,11 @@ public static class DefinitionRegistryExtensions
         // Keep the lines in a file next to the definitions and check them with GetContractBreakList and GetContractAdditionList.
         public List<string> GetContractLineList()
         {
-            List<string> lineList = [];
-
-            lineList.AddRange(registry.TextParameterList.Select(x => $"text {x.Identifier} {x.Kind}"));
-            lineList.AddRange(registry.PropertyList.Select(x => $"property {x.Identifier} {x.Kind}"));
+            List<string> lineList =
+            [
+                .. registry.TextParameterList.Select(x => $"text {x.Identifier} {x.Kind}"),
+                .. registry.PropertyList.Select(x => $"property {x.Identifier} {x.Kind}")
+            ];
 
             foreach (DefinitionElement element in registry.ElementList)
             {
@@ -30,7 +31,7 @@ public static class DefinitionRegistryExtensions
 
             lineList.AddRange(registry.ContextList.Select(x => $"context {x.Identifier}"));
 
-            return lineList.Order(StringComparer.Ordinal).ToList();
+            return [.. lineList.Order(StringComparer.Ordinal)];
         }
 
         // What was locked and is no longer there: an identifier that was removed, a property that changed kind, a relation that joins other elements or allows another number. Each of them would leave stored data without a meaning.
@@ -39,7 +40,7 @@ public static class DefinitionRegistryExtensions
             ArgumentNullException.ThrowIfNull(lockedLineList);
 
             HashSet<string> currentSet = registry.GetContractLineList().ToHashSet(StringComparer.Ordinal);
-            return lockedLineList.Where(x => !currentSet.Contains(x)).ToList();
+            return [.. lockedLineList.Where(x => !currentSet.Contains(x))];
         }
 
         // What is in the definitions and not yet locked. Definitions may grow, but the new lines have to be added to the locked ones, so they are locked from then on.
@@ -48,7 +49,7 @@ public static class DefinitionRegistryExtensions
             ArgumentNullException.ThrowIfNull(lockedLineList);
 
             HashSet<string> lockedSet = lockedLineList.ToHashSet(StringComparer.Ordinal);
-            return registry.GetContractLineList().Where(x => !lockedSet.Contains(x)).ToList();
+            return [.. registry.GetContractLineList().Where(x => !lockedSet.Contains(x))];
         }
     }
 }

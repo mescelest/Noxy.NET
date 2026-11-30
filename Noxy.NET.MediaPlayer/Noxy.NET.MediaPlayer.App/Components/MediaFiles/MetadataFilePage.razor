@@ -11,7 +11,7 @@
     {
         @if (IsListLoaded)
         {
-            <MessageBox MessageList="@([GoneText])" Status="StatusEnum.Warning"/>
+            <MessageBox MessageList="@((string[])[GoneText])" Status="StatusEnum.Warning"/>
         }
         else
         {

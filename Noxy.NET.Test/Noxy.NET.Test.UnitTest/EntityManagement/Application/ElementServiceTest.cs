@@ -109,7 +109,7 @@ public class ElementServiceTest : IDisposable
         DataValidationException empty = Errors(() => Service().CreateElement("person", Values(("name", "  ")), UserA));
         DataValidationException nullValue = Errors(() => Service().CreateElement("person", Values(("name", null)), UserA));
 
-        Assert.All(new[] { none, empty, nullValue }, x => Assert.Equal([new DataError("name", DataErrorEnum.Required, "The property 'name' is required.")], x.ErrorList));
+        Assert.All([none, empty, nullValue], x => Assert.Equal([new DataError("name", DataErrorEnum.Required, "The property 'name' is required.")], x.ErrorList));
         Assert.Equal(0, (await Service().GetElementPage("person", 0, 10)).TotalCount);
     }
 
@@ -213,7 +213,7 @@ public class ElementServiceTest : IDisposable
         Assert.Equal(local.ToUniversalTime(), b.PropertyMap["born"].Value);
         Assert.Equal(utc, c.PropertyMap["born"].Value);
         Assert.Equal(utc, d.PropertyMap["born"].Value);
-        Assert.All(new[] { a, b, c, d }, x => Assert.Equal(DateTimeKind.Utc, ((DateTime)x.PropertyMap["born"].Value).Kind));
+        Assert.All([a, b, c, d], x => Assert.Equal(DateTimeKind.Utc, ((DateTime)x.PropertyMap["born"].Value).Kind));
     }
 
     [Fact]

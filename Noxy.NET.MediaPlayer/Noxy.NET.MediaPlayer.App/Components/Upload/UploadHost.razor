@@ -1,0 +1,74 @@
+@inject IUploadService ServiceUpload
+@inject IUploadTargetService ServiceUploadTarget
+@inject ISyncService ServiceSync
+@inject IToastService ServiceToast
+@inject IAudioPicker ServiceAudioPicker
+@inherits BaseComponentElement
+@implements IDisposable
+
+@* The whole window is the drop zone, above every page: files dropped on any page go to the same place. The upload buttons open the dialog of the platform through this component. *@
+<CascadingValue Value="this">
+    <div @attributes="AdditionalAttributes" class="@CssClass">
+        <FileDropZone class="zone" Accept="@AcceptAudio" Disabled="@IsOffline" OnSelected="SelectedHandler" OnRejected="RejectedHandler">
+            <DraggingContent>
+                <div class="hint">
+                    <MaterialIcon Icon="upload_file" Size="var(--size-icon-xl)"/>
+                    <span>@HintText</span>
+                </div>
+            </DraggingContent>
+            <ChildContent>
+                @ChildContent
+            </ChildContent>
+        </FileDropZone>
+    </div>
+</CascadingValue>
+
+@code {
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    private const string AcceptAudio = "audio/*";
+
+    private bool IsOffline => ServiceSync.IsOffline;
+
+    private string HintText => ServiceUploadTarget.PlaylistID is null ? AppTexts.UploadDropHint : AppTexts.UploadDropHintPlaylist;
+
+    protected override void OnInitialized()
+    {
+        ServiceSync.Changed += OnStateChanged;
+        ServiceUploadTarget.Changed += OnStateChanged;
+    }
+
+    private void OnStateChanged()
+    {
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    // Opens the file dialog of the platform, not the one of the web view, and uploads what was chosen. Called by the upload buttons. The dialog only lists the kinds of file the server takes.
+    public async Task OpenPicker()
+    {
+        List<UploadFile> fileList = await ServiceAudioPicker.Pick();
+        if (fileList.Count > 0) await ServiceUpload.Upload(fileList, ServiceUploadTarget.PlaylistID);
+    }
+
+    private async Task SelectedHandler(List<IBrowserFile> fileList)
+    {
+        // Where the files go is decided when they arrive, not when the upload ends.
+        await ServiceUpload.Upload(fileList.ToUploadFileList(), ServiceUploadTarget.PlaylistID);
+    }
+
+    private void RejectedHandler(List<IBrowserFile> fileList)
+    {
+        if (fileList.Count == 0) return;
+
+        ServiceToast.ShowWarning(new UploadRejection((List<string>)[.. fileList.Select(x => x.Name)]).Message);
+    }
+
+    public void Dispose()
+    {
+        ServiceSync.Changed -= OnStateChanged;
+        ServiceUploadTarget.Changed -= OnStateChanged;
+    }
+
+}

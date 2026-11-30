@@ -225,9 +225,17 @@ public sealed class FakeApiClient : IApiClient
     // The bytes of every file sent, read from the stream UploadMedia was given, in the order of the calls.
     public List<byte[]> UploadContentList { get; } = [];
 
-    public async Task<ResponseUploadAccepted> UploadMedia(string fileName, string? contentType, Func<Stream> openContent)
+    // When set, UploadMedia waits for it (and for its token), so a test can hold a file in flight.
+    public TaskCompletionSource? UploadGate { get; set; }
+
+    public int UploadStartedCount { get; private set; }
+
+    public async Task<ResponseUploadAccepted> UploadMedia(string fileName, string? contentType, Func<Stream> openContent, CancellationToken cancellationToken = default)
     {
+        UploadStartedCount++;
+        cancellationToken.ThrowIfCancellationRequested();
         ResponseUploadAccepted accepted = UploadHandler(fileName);
+        if (UploadGate is not null) await UploadGate.Task.WaitAsync(cancellationToken);
         await using Stream content = openContent();
         using MemoryStream copy = new();
         await content.CopyToAsync(copy);

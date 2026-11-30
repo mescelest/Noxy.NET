@@ -30,6 +30,12 @@ public static class PresentationConstants
     public const string SidebarOpenKey = "sidebarOpen";
     public const string TimerShowRemainingKey = "timerShowRemaining";
 
+    // Where the window was and how big, and whether it was maximised (WindowPlacement).
+    public const string WindowPlacementKey = "windowPlacement";
+
+    // The window cannot be made narrower than this many device independent pixels (Windows). Below it the layout starts to fall apart.
+    public const int WindowMinimumWidth = 880;
+
     // The key of a table's layout is this prefix and the name of the table (TableKindEnum).
     public const string TableLayoutKeyPrefix = "tableLayout.";
 
@@ -56,6 +62,9 @@ public static class PresentationConstants
 
     // A shuffle or repeat mode changes on screen at once and is sent to the server this long after the last change.
     public const int ModeSaveMilliseconds = 500;
+
+    // The kinds of audio file the server takes, as the dialog that picks them lists them. The server checks every file again, so a kind missing here is only left out of the dialog.
+    public static readonly string[] UploadExtensionList = [".mp3", ".flac", ".m4a", ".ogg", ".opus", ".wav"];
 
     // Picked files are copied to a folder of the temp path with this name and a unique ending until they are sent.
     public const string UploadStagingFolderPrefix = "noxy-upload-";

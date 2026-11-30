@@ -501,7 +501,7 @@ public class PlayerService(
 
     #region -- Playing the current item --
 
-    private bool IsLoaded
+    public bool IsLoaded
     {
         get
         {

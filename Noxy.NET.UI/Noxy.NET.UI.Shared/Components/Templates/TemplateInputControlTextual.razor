@@ -1,7 +1,15 @@
 @inherits BaseComponentElement
 
-<div @attributes="AdditionalAttributes" class="@CssClass">
+<div @attributes="AdditionalAttributes" class="@CssClass" data-affixed="@IsAffixed">
+    @if (!string.IsNullOrEmpty(Prefix))
+    {
+        <span class="affix prefix">@Prefix</span>
+    }
     @ChildContent
+    @if (!string.IsNullOrEmpty(Suffix))
+    {
+        <span class="affix suffix">@Suffix</span>
+    }
 </div>
 
 @code {
@@ -9,4 +17,13 @@
     [Parameter, EditorRequired]
     public RenderFragment ChildContent { get; set; }
 
-}  
+    // Text inside the box before the value, and after it, that is no part of the value: a unit such as %. It is not editable and says so by how it looks.
+    [Parameter]
+    public string? Prefix { get; set; }
+
+    [Parameter]
+    public string? Suffix { get; set; }
+
+    private bool IsAffixed => !string.IsNullOrEmpty(Prefix) || !string.IsNullOrEmpty(Suffix);
+
+}

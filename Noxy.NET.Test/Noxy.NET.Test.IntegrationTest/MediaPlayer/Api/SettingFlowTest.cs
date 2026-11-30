@@ -29,7 +29,7 @@ public class SettingFlowTest
     }
 
     [Fact]
-    public async Task Get_ForANewUser_ReturnsTheFourDefaultsInOrderWithTheirTypes_AStrongETag_AndNothingIsSaved()
+    public async Task Get_ForANewUser_ReturnsTheEightDefaultsInOrderWithTheirTypes_AStrongETag_AndNothingIsSaved()
     {
         await using ApiFactory factory = new();
         MediaApiClient api = new(factory);
@@ -41,10 +41,10 @@ public class SettingFlowTest
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Matches("^\"[0-9a-f]{64}\"$", response.GetETag());
-        Assert.Equal([SettingKey.Shuffle, SettingKey.Repeat, SettingKey.MergeOnRename, SettingKey.KeepQueuedItems, SettingKey.PrefetchCount, SettingKey.UpdateFileMetadata, SettingKey.UnmuteVolume], list.Select(x => x.Key).ToList());
-        Assert.Equal([SettingValueTypeEnum.Enum, SettingValueTypeEnum.Enum, SettingValueTypeEnum.Boolean, SettingValueTypeEnum.Boolean, SettingValueTypeEnum.Integer, SettingValueTypeEnum.Boolean, SettingValueTypeEnum.Integer],
+        Assert.Equal([SettingKey.Shuffle, SettingKey.Repeat, SettingKey.MergeOnRename, SettingKey.KeepQueuedItems, SettingKey.PrefetchCount, SettingKey.UpdateFileMetadata, SettingKey.UnmuteVolume, SettingKey.VolumeWheelStep], list.Select(x => x.Key).ToList());
+        Assert.Equal([SettingValueTypeEnum.Enum, SettingValueTypeEnum.Enum, SettingValueTypeEnum.Boolean, SettingValueTypeEnum.Boolean, SettingValueTypeEnum.Integer, SettingValueTypeEnum.Boolean, SettingValueTypeEnum.Integer, SettingValueTypeEnum.Integer],
             list.Select(x => x.ValueType).ToList());
-        Assert.Equal(["Off", "No", "False", "False", "3", "False", "50"], list.Select(x => Value(x).ToString()).ToList());
+        Assert.Equal(["Off", "No", "False", "False", "3", "False", "50", "5"], list.Select(x => Value(x).ToString()).ToList());
         Assert.Contains("\"valueType\":\"Enum\"", body);
         Assert.All(list, x => Assert.Equal(DateTime.UnixEpoch, x.TimeModified));
     }
@@ -64,10 +64,11 @@ public class SettingFlowTest
         HttpResponseMessage prefetch = await Patch(api, user, SettingKey.PrefetchCount, """{"value":5}""");
         HttpResponseMessage update = await Patch(api, user, SettingKey.UpdateFileMetadata, """{"value":true}""");
         HttpResponseMessage unmute = await Patch(api, user, SettingKey.UnmuteVolume, """{"value":80}""");
+        HttpResponseMessage wheel = await Patch(api, user, SettingKey.VolumeWheelStep, """{"value":10}""");
         HttpResponseMessage listResponse = await api.GetPath(user.Token, "/Settings");
         List<ResponseSetting> list = await listResponse.ReadJson<List<ResponseSetting>>();
 
-        Assert.All([repeat, shuffle, merge, keep, prefetch, update, unmute], x => Assert.Equal(HttpStatusCode.OK, x.StatusCode));
+        Assert.All([repeat, shuffle, merge, keep, prefetch, update, unmute, wheel], x => Assert.Equal(HttpStatusCode.OK, x.StatusCode));
         Assert.Equal("SpreadArtists", Value(list.Single(x => x.Key == SettingKey.Shuffle)).GetString());
         Assert.Equal("Forever", Value(list.Single(x => x.Key == SettingKey.Repeat)).GetString());
         Assert.True(Value(list.Single(x => x.Key == SettingKey.KeepQueuedItems)).GetBoolean());
@@ -75,6 +76,7 @@ public class SettingFlowTest
         Assert.Equal(5, Value(list.Single(x => x.Key == SettingKey.PrefetchCount)).GetInt32());
         Assert.True(Value(list.Single(x => x.Key == SettingKey.UpdateFileMetadata)).GetBoolean());
         Assert.Equal(80, Value(list.Single(x => x.Key == SettingKey.UnmuteVolume)).GetInt32());
+        Assert.Equal(10, Value(list.Single(x => x.Key == SettingKey.VolumeWheelStep)).GetInt32());
         Assert.All(list, x => Assert.True(x.TimeModified > DateTime.UnixEpoch));
         Assert.NotEqual(defaultETag, listResponse.GetETag());
     }
@@ -132,6 +134,9 @@ public class SettingFlowTest
     [InlineData(SettingKey.UnmuteVolume, """{"value":0}""")]
     [InlineData(SettingKey.UnmuteVolume, """{"value":101}""")]
     [InlineData(SettingKey.UnmuteVolume, """{"value":"50"}""")]
+    [InlineData(SettingKey.VolumeWheelStep, """{"value":0}""")]
+    [InlineData(SettingKey.VolumeWheelStep, """{"value":26}""")]
+    [InlineData(SettingKey.VolumeWheelStep, """{"value":"5"}""")]
     [InlineData(SettingKey.Shuffle, "{}")]
     [InlineData(SettingKey.Shuffle, "[]")]
     [InlineData(SettingKey.Shuffle, "40")]

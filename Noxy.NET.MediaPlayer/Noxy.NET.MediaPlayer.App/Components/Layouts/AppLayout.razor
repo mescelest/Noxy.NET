@@ -3,25 +3,27 @@
 @inject IDispatcher Dispatcher
 @inherits BaseComponentLayoutFluxor
 
-<div class="@CssClass">
-    <header>
-        <HeaderElement/>
-    </header>
+<UploadHost>
+    <div class="@CssClass">
+        <header>
+            <HeaderElement/>
+        </header>
 
-    <div class="content">
-        <aside data-open="@SidebarOpen">
-            <SidebarElement/>
-        </aside>
+        <div class="content">
+            <aside data-open="@SidebarOpen">
+                <SidebarElement/>
+            </aside>
 
-        <main>
-            @Body
-        </main>
+            <main>
+                @Body
+            </main>
+        </div>
+
+        <footer>
+            <FooterElement/>
+        </footer>
     </div>
-
-    <footer>
-        <FooterElement/>
-    </footer>
-</div>
+</UploadHost>
 
 @code {
 

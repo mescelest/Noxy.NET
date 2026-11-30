@@ -312,7 +312,7 @@ public class ColorTest
 
         WithCulture(culture, () =>
         {
-            List<string> actualList = colorList.Select(x => x.ToCssString()).ToList();
+            List<string> actualList = [.. colorList.Select(x => x.ToCssString())];
 
             Assert.Equal(invariantList, actualList);
             Assert.All(actualList, x => Assert.DoesNotContain(',', x));
@@ -339,8 +339,8 @@ public class ColorTest
         Assert.Throws<NotSupportedException>(() => new XyzColor(0.1, 0.2, 0.3).ToCssString());
     }
 
-    public static TheoryData<BaseColor> RoundTripList => new()
-    {
+    public static TheoryData<BaseColor> RoundTripList =>
+    [
         new RgbColor(10, 20, 30),
         new RgbColor(10, 20, 30, 0.5),
         new HexColor(10, 20, 30),
@@ -357,7 +357,7 @@ public class ColorTest
         new OkLabColor(0.655, 0.1, -0.1, 0.5),
         new OkLchColor(0.655, 0.21, 250.5),
         new OkLchColor(0.655, 0.21, 250.5, 0.5)
-    };
+    ];
 
     [Theory]
     [MemberData(nameof(RoundTripList))]

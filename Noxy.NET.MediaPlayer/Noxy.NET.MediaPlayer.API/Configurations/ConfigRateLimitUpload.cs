@@ -6,6 +6,6 @@ public class ConfigRateLimitUpload : ConfigRateLimit
 
     public ConfigRateLimitUpload()
     {
-        PermitLimit = 30;
+        PermitLimit = 50;
     }
 }

@@ -2,8 +2,10 @@
 @inject IState<FeaturePlayerTimerState> StateTimer
 @inject ISettingService ServiceSetting
 @inject IDispatcher Dispatcher
+@inject IJSRuntime JS
 @inherits BaseComponentElementFluxor
 @using System.Web
+@using Noxy.NET.UI.Extensions
 @implements IAsyncDisposable
 
 <div @attributes="AdditionalAttributes" class="@CssClass">
@@ -31,12 +33,12 @@
         @if (_isCompact)
         {
             <Popover ID="@_volumePopoverID" Open="_volumeOpen" OpenChanged="VolumeOpenChangedHandler" Anchor="_volumeBlock" Side="PlacementSideEnum.Top" Align="PlacementAlignEnum.Center" class="volume-popover PopoverSurface">
-                <input type="range" min="0" max="100" step="1" value="@VolumeCurrent" aria-label="@AppTexts.PlayerVolume" @oninput="InputVolumeHandler" @onchange="ChangeVolumeHandler"/>
+                <InputElementRange Min="0" Max="100" Step="1" Value="VolumeCurrent" OnChange="InputVolumeHandler" OnCommit="ChangeVolumeHandler" aria-label="@AppTexts.PlayerVolume"/>
             </Popover>
         }
         else
         {
-            <input type="range" min="0" max="100" step="1" value="@VolumeCurrent" aria-label="@AppTexts.PlayerVolume" @oninput="InputVolumeHandler" @onchange="ChangeVolumeHandler"/>
+            <InputElementRange Min="0" Max="100" Step="1" Value="VolumeCurrent" OnChange="InputVolumeHandler" OnCommit="ChangeVolumeHandler" aria-label="@AppTexts.PlayerVolume"/>
         }
     </div>
 
@@ -103,9 +105,62 @@
         Navigation.NavigateTo($"{Queue.Route}?{ReturnUrlParameter}={Uri.EscapeDataString(Navigation.Uri)}");
     }
 
+    private IJSObjectReference? _module;
+    private DotNetObjectReference<MediaOutputControls>? _wheelReference;
+    private bool _isDisposed;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        await base.OnAfterRenderAsync(firstRender);
+        if (!firstRender || _isDisposed) return;
+
+        IJSObjectReference module = await JS.InvokeAsync<IJSObjectReference>("import", JS.GetComponentPath(typeof(MediaOutputControls), local: true));
+
+        // The component can be gone while the module loads: then nobody else lets go of it.
+        if (_isDisposed)
+        {
+            await ReleaseModuleAsync(module, null);
+            return;
+        }
+
+        _module = module;
+        _wheelReference = DotNetObjectReference.Create(this);
+        await _module.InvokeVoidAsync("Watch", _volumeBlock, _wheelReference, nameof(WheelVolume));
+    }
+
+    // The wheel over the volume (the icon, the slider or the popover): each notch is a finished change of one step, up for a turn away from the user.
+    [JSInvokable]
+    public Task WheelVolume(int notches)
+    {
+        return InvokeAsync(async () =>
+        {
+            // The step is the setting of the user: how far one notch moves the volume.
+            int volume = Math.Clamp(VolumeCurrent + notches * await ServiceSetting.GetVolumeWheelStep(), 0, 100);
+            if (volume == VolumeCurrent) return;
+
+            await OnVolumeChanged.InvokeAsync(volume);
+        });
+    }
+
+    // The listener is stopped before the module is let go, so nothing calls into the reference afterwards.
+    private async Task ReleaseModuleAsync(IJSObjectReference module, ElementReference? element)
+    {
+        try
+        {
+            if (element is { } volumeBlock) await module.InvokeVoidAsync("Unwatch", volumeBlock);
+            await module.DisposeAsync();
+        }
+        catch (JSDisconnectedException) { }
+        catch (JSException) { }
+    }
+
     // A component that follows state is let go through DisposeAsync (as the pages do): the base must be told, or it keeps its subscriptions.
     public new async ValueTask DisposeAsync()
     {
+        _isDisposed = true;
+        if (_module is not null) await ReleaseModuleAsync(_module, _volumeBlock);
+        _wheelReference?.Dispose();
+
         Navigation.LocationChanged -= OnLocationChanged;
         _closeSource?.Cancel();
         await base.DisposeAsync();

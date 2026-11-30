@@ -15,7 +15,11 @@ public interface IPlayerService
 
     LiveQueue Queue { get; }
 
+    // Whether the device reports playing. Right after a play it is false for a moment while the file opens, so it cannot tell a start that is on its way from one that did not happen: see IsLoaded.
     bool IsPlaying { get; }
+
+    // Whether a media file is loaded and has not been let go of: it was started or resumed, or loaded paused. True while the device is still opening it.
+    bool IsLoaded { get; }
 
     // No current item: the player has nothing to play.
     bool IsDisabled { get; }

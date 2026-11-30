@@ -27,15 +27,13 @@
                     break;
                 case SettingValueTypeEnum.Integer:
                     SettingDeclarationInteger? integer = SettingCatalog.Find(setting.Key) as SettingDeclarationInteger;
-                    <InputControlInteger class="integer" Size="2" Min="integer?.Minimum" Max="integer?.Maximum" Value="@AsInteger(setting)" ValueChanged="value => SaveInteger(setting, value)" disabled="@IsOffline" aria-label="@LabelOf(setting.Key)"/>
+                    <InputControlInteger class="integer" Size="2" Suffix="@UnitOf(setting.Key)" Min="integer?.Minimum" Max="integer?.Maximum" Value="@AsInteger(setting)" ValueChanged="value => SaveInteger(setting, value)" disabled="@IsOffline"
+                                         aria-label="@LabelOf(setting.Key)"/>
                     break;
                 case SettingValueTypeEnum.Enum:
-                    <select disabled="@IsOffline" aria-label="@LabelOf(setting.Key)" @onchange="args => Save(setting, args.Value?.ToString() ?? string.Empty)">
-                        @foreach (string name in MemberNameList(setting.Key))
-                        {
-                            <option value="@name" selected="@IsSelected(setting, name)">@name</option>
-                        }
-                    </select>
+                    <InputControlSelect TOption="string" aria-label="@LabelOf(setting.Key)" disabled="@IsOffline" OptionList="[.. MemberNameList(setting.Key)]" Value="@AsText(setting)" ValueChanged="value => Save(setting, value ?? string.Empty)">
+                        @context
+                    </InputControlSelect>
                     break;
                 default:
                     throw new InvalidEnumArgumentException(nameof(setting.ValueType), (int)setting.ValueType, typeof(SettingValueTypeEnum));
@@ -120,8 +118,15 @@
             SettingKey.PrefetchCount => AppTexts.SettingPrefetchCount,
             SettingKey.UpdateFileMetadata => AppTexts.SettingUpdateFileMetadata,
             SettingKey.UnmuteVolume => AppTexts.SettingUnmuteVolume,
+            SettingKey.VolumeWheelStep => AppTexts.SettingVolumeWheelStep,
             _ => key
         };
+    }
+
+    // The unit shown after the number of a setting that is a percentage; none for the others.
+    private static string? UnitOf(string key)
+    {
+        return key is SettingKey.UnmuteVolume or SettingKey.VolumeWheelStep ? "%" : null;
     }
 
     private static string? HelpOf(string key)
@@ -133,6 +138,7 @@
             SettingKey.PrefetchCount => AppTexts.SettingPrefetchCountHelp,
             SettingKey.UpdateFileMetadata => AppTexts.SettingUpdateFileMetadataHelp,
             SettingKey.UnmuteVolume => AppTexts.SettingUnmuteVolumeHelp,
+            SettingKey.VolumeWheelStep => AppTexts.SettingVolumeWheelStepHelp,
             _ => null
         };
     }
@@ -140,8 +146,6 @@
     private static bool AsBool(ResponseSetting setting) => setting.Value is JsonElement element ? element.ValueKind == JsonValueKind.True : setting.Value is true;
 
     private static int? AsInteger(ResponseSetting setting) => int.TryParse(AsText(setting), NumberStyles.Integer, CultureInfo.InvariantCulture, out int number) ? number : null;
-
-    private static bool IsSelected(ResponseSetting setting, string name) => name == AsText(setting);
 
     private static string AsText(ResponseSetting setting) => setting.Value is JsonElement element ? element.ToString() : setting.Value.ToString() ?? string.Empty;
 

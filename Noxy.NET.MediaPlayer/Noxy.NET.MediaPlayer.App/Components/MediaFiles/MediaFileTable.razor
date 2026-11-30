@@ -385,8 +385,10 @@
     private TableLayout? _fixedUsed;
     private TableLayout? _fixedWithWidths;
 
-    // Whether the user can choose the columns: a table with a Kind and no fixed columns.
-    private bool HasColumnMenu => Kind is not null && FixedLayout is null;
+    // Whether the header has a menu: a table with a Kind, whose layout is kept on this device. The columns can be chosen in it only when they are not fixed; the way back to the first layout is always in it.
+    private bool HasColumnMenu => Kind is not null;
+
+    private bool CanChooseColumns => FixedLayout is null;
 
     // The layout the table shows: the user's for its Kind; the fixed one; or, with both, the fixed columns with the widths stored for the Kind (as the Queue does).
     private TableLayout Layout
@@ -438,10 +440,13 @@
         _headerItemList = HasColumnMenu && Kind is { } kind ? BuildHeaderItemList(kind, layout) : [];
     }
 
-    // A checkbox in front of each column, ticked for the ones that are shown, like the checkboxes of the rest of the UI. The menu stays open while columns are ticked; the last item brings back the first layout.
+    // A checkbox in front of each column, ticked for the ones that are shown, like the checkboxes of the rest of the UI. The menu stays open while columns are ticked; the last item brings back the first layout. A table with fixed columns has nothing to tick: its menu is that last item alone, which puts the widths back.
     private List<ContextMenuItem> BuildHeaderItemList(TableKindEnum kind, TableLayout layout)
     {
-        List<ContextMenuItem> itemList =
+        ContextMenuItem reset = ContextMenuItem.Item(AppTexts.TableColumnsReset, () => Reset(kind), icon: "restart_alt");
+        if (!CanChooseColumns) return [reset];
+
+        return
         [
             .. Enum.GetValues<MediaFileTableColumnEnum>().Where(TableLayout.IsHideable).Select(column =>
             {
@@ -449,10 +454,8 @@
                 return ContextMenuItem.Item(ColumnName(column), () => ChangeShown(kind, layout, column, !shown), closesMenu: false, isChecked: shown);
             }),
             ContextMenuItem.Separator(),
-            ContextMenuItem.Item(AppTexts.TableColumnsReset, () => Reset(kind), icon: "restart_alt")
+            reset
         ];
-
-        return itemList;
     }
 
 
@@ -534,7 +537,7 @@
     {
         if (_dragKey is not { } dragKey || _overKey != row.Key) return null;
 
-        return RowDrop.Of([.. RowList.Select(x => x.Key)], dragKey, row.Key)?.Side.ToString().ToLowerInvariant();
+        return RowDrop.Of((List<Guid>)[.. RowList.Select(x => x.Key)],dragKey, row.Key)?.Side.ToString().ToLowerInvariant();
     }
 
     private bool IsDragging(MediaFileTableRow row) => _dragKey == row.Key;

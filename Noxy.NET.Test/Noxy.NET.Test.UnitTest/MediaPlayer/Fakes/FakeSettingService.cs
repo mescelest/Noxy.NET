@@ -24,6 +24,8 @@ public sealed class FakeSettingService : ISettingService
 
     public int UnmuteVolume { get; set; } = 50;
 
+    public int VolumeWheelStep { get; set; } = 5;
+
     // Answers each Update call, or throws to script a failure. The default accepts it.
     public Func<string, JsonElement, Task> UpdateHandler { get; set; } = (_, _) => Task.CompletedTask;
 
@@ -67,6 +69,11 @@ public sealed class FakeSettingService : ISettingService
     public Task<bool> GetUpdateFileMetadata()
     {
         return Task.FromResult(UpdateFileMetadata);
+    }
+
+    public Task<int> GetVolumeWheelStep()
+    {
+        return Task.FromResult(VolumeWheelStep);
     }
 
     public Task<int> GetUnmuteVolume()

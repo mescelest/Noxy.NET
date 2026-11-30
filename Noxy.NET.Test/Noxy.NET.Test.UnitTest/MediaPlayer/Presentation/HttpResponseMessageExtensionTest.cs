@@ -52,4 +52,36 @@ public class HttpResponseMessageExtensionTest
 
         Assert.False(string.IsNullOrWhiteSpace(exception.Title));
     }
+
+    [Fact]
+    public async Task ToApiException_TakesTheRetryAfterInSeconds()
+    {
+        using HttpResponseMessage response = new(HttpStatusCode.TooManyRequests);
+        response.Headers.RetryAfter = new(TimeSpan.FromSeconds(60));
+
+        ApiException exception = await response.ToApiException(TestContext.Current.CancellationToken);
+
+        Assert.Equal(TimeSpan.FromSeconds(60), exception.RetryAfter);
+    }
+
+    [Fact]
+    public async Task ToApiException_TakesTheRetryAfterAsADate()
+    {
+        using HttpResponseMessage response = new(HttpStatusCode.TooManyRequests);
+        response.Headers.RetryAfter = new(DateTimeOffset.UtcNow.AddSeconds(30));
+
+        ApiException exception = await response.ToApiException(TestContext.Current.CancellationToken);
+
+        Assert.InRange(exception.RetryAfter!.Value, TimeSpan.FromSeconds(25), TimeSpan.FromSeconds(31));
+    }
+
+    [Fact]
+    public async Task ToApiException_WithNoRetryAfter_HasNone()
+    {
+        using HttpResponseMessage response = new(HttpStatusCode.TooManyRequests);
+
+        ApiException exception = await response.ToApiException(TestContext.Current.CancellationToken);
+
+        Assert.Null(exception.RetryAfter);
+    }
 }

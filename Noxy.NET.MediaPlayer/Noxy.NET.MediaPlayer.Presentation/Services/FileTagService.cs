@@ -36,18 +36,8 @@ public class FileTagService(
 
     public async Task CheckFiles()
     {
-        bool changed;
-        await _gate.WaitAsync();
-        try
-        {
-            changed = await Check();
-        }
-        finally
-        {
-            _gate.Release();
-        }
-
-        if (changed) Changed?.Invoke();
+        // The gate is taken inside, for one file at a time.
+        if (await Check()) Changed?.Invoke();
     }
 
     public async Task<List<Guid>> GetOutdatedIDList()
@@ -75,18 +65,18 @@ public class FileTagService(
         List<Guid> failedList = [];
         string? message = null;
 
-        await _gate.WaitAsync();
-        try
-        {
-            (Dictionary<Guid, string> artistNameMap, Dictionary<Guid, string> genreNameMap) = await LoadNameMapPair();
-            List<FileState> stateList = await storeMetadata.GetFileStateList();
-            Dictionary<Guid, ResponseAlbum> albumMap = (await storeMetadataList.Album.GetList()).ToDictionary(x => x.ID);
-            Dictionary<Guid, byte[]?> pictureMap = [];
+        // The names and albums are read once. The gate is taken for one file at a time, so a song that is about to play waits for the file being written, not for the whole list.
+        (Dictionary<Guid, string> artistNameMap, Dictionary<Guid, string> genreNameMap) = await LoadNameMapPair();
+        Dictionary<Guid, ResponseAlbum> albumMap = (await storeMetadataList.Album.GetList()).ToDictionary(x => x.ID);
+        Dictionary<Guid, byte[]?> pictureMap = [];
 
-            foreach (Guid id in mediaFileIDList.Distinct())
+        foreach (Guid id in mediaFileIDList.Distinct())
+        {
+            await _gate.WaitAsync();
+            try
             {
                 ResponseMediaFile? media = await storeMetadata.GetMediaFile(id);
-                FileState? state = stateList.FirstOrDefault(x => x.MediaFileID == id);
+                FileState? state = (await storeMetadata.GetFileStateList()).FirstOrDefault(x => x.MediaFileID == id);
                 if (media is null || state is not { State: FileSyncStateEnum.OnDevice } || await storeFile.GetPath(id) is null)
                 {
                     failedList.Add(id);
@@ -151,10 +141,10 @@ public class FileTagService(
                 lock (_differenceLock) _differenceMap.Remove(id);
                 succeededCount++;
             }
-        }
-        finally
-        {
-            _gate.Release();
+            finally
+            {
+                _gate.Release();
+            }
         }
 
         if (succeededCount > 0) Changed?.Invoke();
@@ -169,13 +159,14 @@ public class FileTagService(
 
     public async Task PrepareForPlay(Guid mediaFileID)
     {
+        // A file that needs nothing starts at once, not after a check or a write that is going on for other files. Asked again inside the gate, because what it needs can change while it waits.
+        if (await FindOutdated(mediaFileID) is null) return;
+
         bool changed = false;
         await _gate.WaitAsync();
         try
         {
-            ResponseMediaFile? media = await storeMetadata.GetMediaFile(mediaFileID);
-            FileState? state = (await storeMetadata.GetFileStateList()).FirstOrDefault(x => x.MediaFileID == mediaFileID);
-            if (media is null || state is not { State: FileSyncStateEnum.OnDevice } || state.TagTimeModified == media.TimeModified) return;
+            if (await FindOutdated(mediaFileID) is not var (media, state)) return;
 
             string? path = await storeFile.GetPath(mediaFileID);
             (Dictionary<Guid, string> artistNameMap, Dictionary<Guid, string> genreNameMap) = await LoadNameMapPair();
@@ -213,6 +204,16 @@ public class FileTagService(
         if (changed) Changed?.Invoke();
     }
 
+    // The media file and the state of a file that is on the device and whose recorded tag time is not the media file's TimeModified; null when it is not, or the file is not on the device.
+    private async Task<(ResponseMediaFile Media, FileState State)?> FindOutdated(Guid mediaFileID)
+    {
+        ResponseMediaFile? media = await storeMetadata.GetMediaFile(mediaFileID);
+        FileState? state = (await storeMetadata.GetFileStateList()).FirstOrDefault(x => x.MediaFileID == mediaFileID);
+        if (media is null || state is not { State: FileSyncStateEnum.OnDevice } || state.TagTimeModified == media.TimeModified) return null;
+
+        return (media, state);
+    }
+
     private async Task<bool> Check()
     {
         List<FileState> stateList = await storeMetadata.GetFileStateList();
@@ -230,28 +231,40 @@ public class FileTagService(
             if (!mediaMap.TryGetValue(state.MediaFileID, out ResponseMediaFile? media) || state.TagTimeModified == media.TimeModified) continue;
             if (IsKnownDifferent(state.MediaFileID, media.TimeModified)) continue;
 
-            string? path = await storeFile.GetPath(state.MediaFileID);
-            MediaTagValues? values = media.ToTagValues(artistNameMap, genreNameMap);
-            if (path is null || values is null) continue;
-
-            // An album picture that cannot be had now leaves the file unchecked, so a failed request never flags it.
-            (bool isAvailable, byte[]? picture) = await GetPicture(media, albumMap, pictureMap);
-            if (!isAvailable) continue;
-
-            MediaTagSet? tags = await ReadTags(path);
-            if (tags is null) continue;
-
-            if (tags.Matches(values, picture))
+            // One file at a time, so a song that is about to play waits for one read, not for the whole run.
+            await _gate.WaitAsync();
+            try
             {
-                await storeMetadata.SaveFileState(state with { TagTimeModified = media.TimeModified });
-                lock (_differenceLock) _differenceMap.Remove(state.MediaFileID);
-            }
-            else
-            {
-                lock (_differenceLock) _differenceMap[state.MediaFileID] = media.TimeModified;
-            }
+                // What the list said may be old by now (a start wrote the file, or it left the device): the state is asked again, so a stale one is never saved back.
+                if (await FindOutdated(state.MediaFileID) is not var (_, current) || current.TagTimeModified == media.TimeModified) continue;
 
-            changed = true;
+                string? path = await storeFile.GetPath(state.MediaFileID);
+                MediaTagValues? values = media.ToTagValues(artistNameMap, genreNameMap);
+                if (path is null || values is null) continue;
+
+                // An album picture that cannot be had now leaves the file unchecked, so a failed request never flags it.
+                (bool isAvailable, byte[]? picture) = await GetPicture(media, albumMap, pictureMap);
+                if (!isAvailable) continue;
+
+                MediaTagSet? tags = await ReadTags(path);
+                if (tags is null) continue;
+
+                if (tags.Matches(values, picture))
+                {
+                    await storeMetadata.SaveFileState(current with { TagTimeModified = media.TimeModified });
+                    lock (_differenceLock) _differenceMap.Remove(state.MediaFileID);
+                }
+                else
+                {
+                    lock (_differenceLock) _differenceMap[state.MediaFileID] = media.TimeModified;
+                }
+
+                changed = true;
+            }
+            finally
+            {
+                _gate.Release();
+            }
         }
 
         return changed;

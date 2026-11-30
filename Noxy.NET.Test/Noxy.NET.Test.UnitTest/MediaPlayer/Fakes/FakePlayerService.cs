@@ -70,14 +70,21 @@ public sealed class FakePlayerService : IPlayerService
     // When set, PlayCurrent waits for it, as a download that is still running would hold it.
     public Task? PlayCurrentGate { get; set; }
 
+    // Runs when PlayCurrent has started, so a test can do what the real player does on the way, such as stepping over an item whose media file is gone.
+    public Action? OnPlayCurrent { get; set; }
+
+    // When set, PlayCurrent loads and plays but the player does not report playing yet, as the real one right after Play (it opens and buffers first).
+    public bool DoesNotReportPlayingYet { get; set; }
+
     public async Task PlayCurrent()
     {
         CallList.Add("PlayCurrent");
         if (PlayCurrentGate is not null) await PlayCurrentGate;
+        OnPlayCurrent?.Invoke();
 
         IsLoaded = Current is not null;
 
-        IsPlaying = Current is not null;
+        IsPlaying = Current is not null && !DoesNotReportPlayingYet;
         Changed?.Invoke();
     }
 

@@ -9,4 +9,5 @@ public static class SettingKey
     public const string PrefetchCount = "PrefetchCount";
     public const string UpdateFileMetadata = "UpdateFileMetadata";
     public const string UnmuteVolume = "UnmuteVolume";
+    public const string VolumeWheelStep = "VolumeWheelStep";
 }

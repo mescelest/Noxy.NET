@@ -18,6 +18,9 @@ public class AudioPlayer : IAudioPlayer
     private WindowsMediaSource? _source;
     private double _volume = 1;
 
+    // A position asked for before the file was opened: it cannot be set yet, and is applied when it opens. Under _lock.
+    private TimeSpan? _pendingSeek;
+
     public AudioPlayer()
     {
         _timer = new(_ => Changed?.Invoke(), null, Timeout.Infinite, Timeout.Infinite);
@@ -52,6 +55,7 @@ public class AudioPlayer : IAudioPlayer
             {
                 _source = source;
                 _player = player;
+                _pendingSeek = null;
             }
 
             // One end or failure counts for each player, and only while it is the current one: a late or repeated event of a player that was already replaced would otherwise end or fail whatever plays now.
@@ -77,7 +81,22 @@ public class AudioPlayer : IAudioPlayer
             {
                 if (Claim()) OnFailed();
             };
-            player.MediaOpened += (_, _) => Changed?.Invoke();
+            player.MediaOpened += (_, _) =>
+            {
+                TimeSpan? pending = null;
+                lock (_lock)
+                {
+                    if (ReferenceEquals(player, _player))
+                    {
+                        pending = _pendingSeek;
+                        _pendingSeek = null;
+                    }
+                }
+
+                if (pending is { } position) player.PlaybackSession.Position = position;
+
+                Changed?.Invoke();
+            };
             player.PlaybackSession.PlaybackStateChanged += (_, _) => OnPlaybackStateChanged();
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or ArgumentException)
@@ -103,7 +122,15 @@ public class AudioPlayer : IAudioPlayer
 
     public Task Seek(TimeSpan position)
     {
-        if (_player is not null) _player.PlaybackSession.Position = position;
+        if (_player is { } player)
+        {
+            // Before the file is opened the position is not taken: it is kept and applied when it opens.
+            if (player.PlaybackSession.CanSeek) player.PlaybackSession.Position = position;
+            else
+                lock (_lock)
+                    _pendingSeek = position;
+        }
+
         Changed?.Invoke();
 
         return Task.CompletedTask;
@@ -128,6 +155,7 @@ public class AudioPlayer : IAudioPlayer
             source = _source;
             _player = null;
             _source = null;
+            _pendingSeek = null;
         }
 
         _timer.Change(Timeout.Infinite, Timeout.Infinite);

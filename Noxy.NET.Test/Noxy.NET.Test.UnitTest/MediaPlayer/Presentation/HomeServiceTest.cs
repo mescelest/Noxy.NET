@@ -74,6 +74,50 @@ public class HomeServiceTest
         Assert.Equal(new("Song", "Band", 42), model.Continue);
     }
 
+    private async Task<ResponseMediaFile> AddMedia(string title)
+    {
+        ResponseMediaFile media = new() { ID = Guid.CreateVersion7(), Title = title, Artist = "Band", ContentType = "audio/mpeg", SizeBytes = 1, TimeCreated = Now, TimeModified = Now };
+        await _store.SaveMediaFile(media);
+
+        return media;
+    }
+
+    [Fact]
+    public async Task Get_WhenTheCurrentMediaFileWasDeleted_ContinuesWithTheNextOneThatStillExists_FromItsStart()
+    {
+        ResponseMediaFile deleted = await AddMedia("Deleted");
+        ResponseMediaFile alsoDeleted = await AddMedia("Also deleted");
+        ResponseMediaFile kept = await AddMedia("Kept");
+        await _queueStore.Save(new(new()
+        {
+            QueueRevision = 1, Source = null, HistoryList = [], Current = new(Guid.CreateVersion7(), deleted.ID), UserQueueList = [new(Guid.CreateVersion7(), alsoDeleted.ID)], SourceList = [new(Guid.CreateVersion7(), kept.ID)]
+        }, 42, Now));
+        await _store.DeleteMediaFile(deleted.ID);
+        await _store.DeleteMediaFile(alsoDeleted.ID);
+        _control.CanContinue = true;
+
+        HomeModel model = await _service.Get();
+
+        // What plays is the next song that exists, from its start: the saved position belonged to the deleted one.
+        Assert.Equal(new("Kept", "Band", 0), model.Continue);
+    }
+
+    [Fact]
+    public async Task Get_WhenEveryMediaFileOfTheQueueWasDeleted_HasNoContinue()
+    {
+        ResponseMediaFile deleted = await AddMedia("Deleted");
+        ResponseMediaFile alsoDeleted = await AddMedia("Also deleted");
+        await _queueStore.Save(new(new()
+        {
+            QueueRevision = 1, Source = null, HistoryList = [], Current = new(Guid.CreateVersion7(), deleted.ID), UserQueueList = [], SourceList = [new(Guid.CreateVersion7(), alsoDeleted.ID)]
+        }, 42, Now));
+        await _store.DeleteMediaFile(deleted.ID);
+        await _store.DeleteMediaFile(alsoDeleted.ID);
+        _control.CanContinue = true;
+
+        Assert.Null((await _service.Get()).Continue);
+    }
+
     [Fact]
     public async Task Get_WhenCannotContinue_HasNoContinue()
     {

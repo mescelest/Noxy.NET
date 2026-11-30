@@ -60,7 +60,7 @@ public class DisplayTextAttributeTest
     {
         string folder = Path.Combine(StyleFileFixture.RepositoryRoot(), "Noxy.NET.MediaPlayer", "Noxy.NET.MediaPlayer.Presentation", "Models", "FormModel");
 
-        List<string> violationList = [.. Directory.EnumerateFiles(folder, "*.cs").Where(x => File.ReadAllText(x).Contains("[DisplayName(", StringComparison.Ordinal)).Select(Path.GetFileName)!];
+        List<string> violationList = [.. Directory.EnumerateFiles(folder, "*.cs").Where(x => File.ReadAllText(x).Contains("[DisplayName(", StringComparison.Ordinal)).Select(x => Path.GetFileName(x))];
 
         Assert.Empty(violationList);
     }

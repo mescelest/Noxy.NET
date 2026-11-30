@@ -64,7 +64,7 @@
     --size-layout-sidebar: clamp(var(--size-column), 15%, 25rem);
     --size-layout-header: var(--size-control-xl);
     --size-layout-player-bar: calc(var(--size-control-xxl) + var(--size-gap-sm));
-    --toast-offset-bottom: calc(var(--size-layout-player-bar) + var(--size-gap-sm));
+    --toast-offset-bottom: calc(var(--size-layout-player-bar) + 10px);
     --size-library-row: var(--size-control-lg);
     --size-seek-rest: 0.1875rem;
     --size-seek-grown: 0.375rem;

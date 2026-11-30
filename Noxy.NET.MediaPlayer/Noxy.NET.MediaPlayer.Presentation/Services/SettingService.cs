@@ -98,6 +98,21 @@ public class SettingService : ISettingService
         return SettingCatalog.UnmuteVolume.Default;
     }
 
+    public async Task<int> GetVolumeWheelStep()
+    {
+        ResponseSetting? setting = await _settingList.Find(SettingKey.VolumeWheelStep);
+        try
+        {
+            if (setting is not null && setting.GetInteger() is var stored && stored >= SettingCatalog.VolumeWheelStep.Minimum && stored <= SettingCatalog.VolumeWheelStep.Maximum) return stored;
+        }
+        catch (InvalidOperationException)
+        {
+            // Not a number: the default below.
+        }
+
+        return SettingCatalog.VolumeWheelStep.Default;
+    }
+
     public async Task SyncSettingList(bool force = false)
     {
         await _settingList.Sync(force);
