@@ -1,0 +1,65 @@
+@inherits BaseComponentElement
+
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    <ContextMenu @ref="_menu" ID="@MenuID" ItemList="ItemList" Side="PlacementSideEnum.Bottom" Align="PlacementAlignEnum.End" OnClose="CloseHandler"/>
+</div>
+
+@code {
+
+    // The IDs of the ticked rows, and the same in the order of the list.
+    [Parameter, EditorRequired]
+    public required IReadOnlySet<Guid> SelectedSet { get; set; }
+
+    [Parameter, EditorRequired]
+    public required List<Guid> SelectedKeyList { get; set; }
+
+    [Parameter]
+    public EventCallback<Guid> OnEdit { get; set; }
+
+    [Parameter]
+    public EventCallback<List<Guid>> OnDelete { get; set; }
+
+    [Parameter]
+    public EventCallback<Guid> OnLinkSongs { get; set; }
+
+    [Parameter]
+    public EventCallback<List<Guid>> OnExport { get; set; }
+
+    private const string MenuID = "lyrics-context-menu";
+
+    private ContextMenu? _menu;
+    private Guid? _clickedKey;
+
+    // A right-click on a ticked row acts on every ticked row, one on an unticked row on that row alone.
+    private List<ContextMenuItem> ItemList => _clickedKey is { } key ? BuildItemList(SelectionTarget.Resolve(key, SelectedSet, SelectedKeyList).KeyList) : [];
+
+    public async Task OpenAtAsync(MouseEventArgs args, Guid lyricsID)
+    {
+        if (_menu is null) return;
+
+        _clickedKey = lyricsID;
+        StateHasChanged();
+        await _menu.OpenAtAsync(args);
+    }
+
+    private Task CloseHandler()
+    {
+        _clickedKey = null;
+        return Task.CompletedTask;
+    }
+
+    private List<ContextMenuItem> BuildItemList(List<Guid> lyricsIDList)
+    {
+        List<ContextMenuItem> list = [];
+
+        // Only one set of lyrics opens in the editor, and only one is coupled to songs at a time.
+        if (lyricsIDList.Count == 1) list.Add(ContextMenuItem.Item(AppTexts.CommonEdit, () => OnEdit.InvokeAsync(lyricsIDList[0]), icon: "edit"));
+        if (lyricsIDList.Count == 1) list.Add(ContextMenuItem.Item(AppTexts.LinkSongsMenu, () => OnLinkSongs.InvokeAsync(lyricsIDList[0]), icon: "link"));
+
+        list.Add(ContextMenuItem.Item(AppTexts.LyricsExport, () => OnExport.InvokeAsync(lyricsIDList), icon: "save_alt"));
+        list.Add(ContextMenuItem.Item(AppTexts.CommonDelete, () => OnDelete.InvokeAsync(lyricsIDList), isDestructive: true, icon: "delete"));
+
+        return list;
+    }
+
+}

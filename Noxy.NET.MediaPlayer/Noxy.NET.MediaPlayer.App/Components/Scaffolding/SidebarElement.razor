@@ -18,6 +18,10 @@
             <MaterialIcon Icon="tune" Size="var(--size-icon-sm)"/>
             <span>@AppTexts.SidebarOrganise</span>
         </NavLink>
+        <NavLink class="link" href="lyrics" Match="NavLinkMatch.All" @onclick="OnNavigate">
+            <MaterialIcon Icon="lyrics" Size="var(--size-icon-sm)"/>
+            <span>@AppTexts.SidebarLyrics</span>
+        </NavLink>
         <NavLink class="link" href="settings" @onclick="OnNavigate">
             <MaterialIcon Icon="settings" Size="var(--size-icon-sm)"/>
             <span>@AppTexts.SidebarSettings</span>

@@ -28,7 +28,8 @@ button.time:hover {
 }
 
 /* A little smaller than the icon buttons of the transport controls: it is a side control. */
-.MediaOutputControls ::deep > .queue {
+.MediaOutputControls ::deep > .queue,
+.MediaOutputControls ::deep > .lyrics {
     min-width: var(--size-control-sm);
     min-height: var(--size-control-sm);
 }

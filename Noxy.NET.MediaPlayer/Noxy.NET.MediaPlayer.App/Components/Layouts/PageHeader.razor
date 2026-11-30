@@ -2,6 +2,7 @@
 
 <div @attributes="AdditionalAttributes" class="@CssClass" data-centered="@(CenterContent is not null)">
     <div class="start">
+        @StartContent
         <h1>@Name</h1>
         @ChildContent
     </div>
@@ -18,6 +19,10 @@
 @code {
     [Parameter, EditorRequired]
     public required string Name { get; set; }
+
+    // Before the name: a way back.
+    [Parameter]
+    public RenderFragment? StartContent { get; set; }
 
     // Next to the name: what belongs to the page as a whole.
     [Parameter]

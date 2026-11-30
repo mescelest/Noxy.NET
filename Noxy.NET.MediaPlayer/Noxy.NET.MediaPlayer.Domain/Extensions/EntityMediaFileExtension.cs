@@ -67,6 +67,7 @@ public static class EntityMediaFileExtension
                 Year = mediaFile.Metadata?.Year,
                 Duration = mediaFile.Metadata?.Duration,
                 LoudnessLufs = mediaFile.LoudnessLufs,
+                LyricsID = mediaFile.LyricsID,
                 ArtistIDList = [.. WeightedArtistList(mediaFile).Select(x => x.ArtistID)],
                 AlbumID = mediaFile.AlbumID,
                 AlbumArtistIDList = mediaFile.Album is null ? [] : [.. mediaFile.Album.ArtistLinkList.OrderBy(x => x.Position).Select(x => x.ArtistID)],

@@ -15,6 +15,7 @@ namespace Noxy.NET.Test.MediaPlayer.Fixtures;
 
 public sealed class MediaApiClient(ApiFactory factory)
 {
+    private const string LyricsPath = "/Lyrics";
     private const string PlaylistListPath = "/Playlist";
     private const string PlaylistPath = "/Playlist";
     private const string EntryListSegment = "EntryList";
@@ -225,6 +226,64 @@ public sealed class MediaApiClient(ApiFactory factory)
     public Task<HttpResponseMessage> MovePlaylistEntry(string? token, Guid id, Guid entryID, string json)
     {
         return SendJson(HttpMethod.Put, $"{PlaylistPath}/{id}/{EntrySegment}/{entryID}/Position", token, json);
+    }
+
+    public Task<HttpResponseMessage> GetLyricsList(string? token)
+    {
+        return GetPath(token, LyricsPath);
+    }
+
+    public Task<HttpResponseMessage> GetLyrics(string? token, Guid id)
+    {
+        return GetPath(token, $"{LyricsPath}/{id}");
+    }
+
+    // Every file goes in the "files" field, as the lyrics page sends them.
+    public Task<HttpResponseMessage> UploadLyrics(string? token, params (string FileName, byte[] Content)[] fileList)
+    {
+        return SendLyrics(token, false, fileList);
+    }
+
+    // The same with the replace flag: lyrics with the same key are overwritten instead of refused.
+    public Task<HttpResponseMessage> UploadLyricsReplacing(string? token, params (string FileName, byte[] Content)[] fileList)
+    {
+        return SendLyrics(token, true, fileList);
+    }
+
+    private async Task<HttpResponseMessage> SendLyrics(string? token, bool replace, (string FileName, byte[] Content)[] fileList)
+    {
+        using MultipartFormDataContent form = [];
+        foreach ((string fileName, byte[] content) in fileList) form.Add(new ByteArrayContent(content), "files", fileName);
+
+        using HttpRequestMessage request = new(HttpMethod.Post, replace ? $"{LyricsPath}?replace=true" : LyricsPath);
+        request.Content = form;
+        Authorize(request, token);
+        return await _client.SendAsync(request, TestContext.Current.CancellationToken);
+    }
+
+    public Task<HttpResponseMessage> LinkLyricsSongs(string? token, Guid id, string json)
+    {
+        return SendJson(HttpMethod.Put, $"{LyricsPath}/{id}/Songs", token, json);
+    }
+
+    public Task<HttpResponseMessage> GetLyricsSource(string? token, Guid id)
+    {
+        return GetPath(token, $"{LyricsPath}/{id}/Source");
+    }
+
+    public Task<HttpResponseMessage> UpdateLyrics(string? token, Guid id, string json)
+    {
+        return SendJson(HttpMethod.Put, $"{LyricsPath}/{id}", token, json);
+    }
+
+    public Task<HttpResponseMessage> GetLyricsLimits(string? token)
+    {
+        return GetPath(token, $"{LyricsPath}/Limits");
+    }
+
+    public Task<HttpResponseMessage> DeleteLyrics(string? token, string json)
+    {
+        return SendJson(HttpMethod.Post, $"{LyricsPath}/Delete", token, json);
     }
 
     private async Task<HttpResponseMessage> SendJson(HttpMethod method, string path, string? token, string json)

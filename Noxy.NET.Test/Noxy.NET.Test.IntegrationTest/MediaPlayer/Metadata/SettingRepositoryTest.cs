@@ -45,11 +45,13 @@ public class SettingRepositoryTest : IDisposable
         await Add(new EntityUserSettingBoolean { UserID = user.ID, Key = SettingKey.MergeOnRename, Value = true });
         await Add(new EntityUserSettingInteger { UserID = user.ID, Key = SampleKey, Value = 40 });
         await Add(new EntityUserSettingEnum { UserID = user.ID, Key = SettingKey.Repeat, Value = "Forever" });
+        await Add(new EntityUserSettingText { UserID = user.ID, Key = SettingKey.SongExportPattern, Value = "{artist}/{title}" });
 
         await using IUnitOfWork uow = _fixture.UoWFactory.Create();
         List<EntityUserSetting> list = await uow.Setting.GetSettingList(user.ID, TestContext.Current.CancellationToken);
 
-        Assert.Equal(3, list.Count);
+        Assert.Equal(4, list.Count);
+        Assert.Equal("{artist}/{title}", Assert.IsType<EntityUserSettingText>(list.Single(x => x.Key == SettingKey.SongExportPattern)).Value);
         Assert.True(Assert.IsType<EntityUserSettingBoolean>(list.Single(x => x.Key == SettingKey.MergeOnRename)).Value);
         Assert.Equal(40, Assert.IsType<EntityUserSettingInteger>(list.Single(x => x.Key == SampleKey)).Value);
         Assert.Equal("Forever", Assert.IsType<EntityUserSettingEnum>(list.Single(x => x.Key == SettingKey.Repeat)).Value);

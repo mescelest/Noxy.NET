@@ -1,0 +1,272 @@
+@inject IPlayerService ServicePlayer
+@inject IPlaybackControlService ServiceControl
+@inject ILyricsService ServiceLyrics
+@inject IState<FeatureLibraryState> StateLibrary
+@inject IJSRuntime JS
+@inject IToastService ServiceToast
+@inherits BaseComponentElementFluxor
+@using Noxy.NET.MediaPlayer.Presentation.Exceptions
+@using Noxy.NET.UI.Extensions
+@implements IAsyncDisposable
+
+<div @ref="_root" @attributes="AdditionalAttributes" class="@CssClass">
+    @if (ServicePlayer.Current is null)
+    {
+        <EmptyState Title="@AppTexts.LyricsCurrentNothingTitle" Description="@AppTexts.LyricsCurrentNothingDescription">
+            <Graphic>
+                <MaterialIcon Icon="lyrics" Size="var(--size-icon-xxl)"/>
+            </Graphic>
+            <ChildContent>
+                <NavLink class="to-list" href="@LyricsOrganise.Route">@AppTexts.LyricsCurrentToList</NavLink>
+            </ChildContent>
+        </EmptyState>
+    }
+    else if (_isLoading)
+    {
+        <Loader Loading="true" Label="@AppTexts.LyricsCurrentLoading"/>
+    }
+    else if (_set is null)
+    {
+        <EmptyState Title="@AppTexts.LyricsCurrentNoneTitle" Description="@AppTexts.LyricsCurrentNoneDescription">
+            <Graphic>
+                <MaterialIcon Icon="lyrics" Size="var(--size-icon-xxl)"/>
+            </Graphic>
+            <ChildContent>
+                <NavLink class="to-list" href="@LyricsOrganise.Route">@AppTexts.LyricsCurrentToList</NavLink>
+            </ChildContent>
+        </EmptyState>
+    }
+    else
+    {
+        <div class="lines" role="list" aria-label="@_set.Title">
+            @foreach ((int index, ResponseLyricsLine line) in _set.LineList.Index())
+            {
+                @* A line with a time takes the song to it when it is clicked (or Enter or Space is pressed on it); a line without one is only text. *@
+                <p class="line" role="listitem" data-line="@index" data-current="@(index == _currentIndex)" data-seekable="@(line.StartSeconds is not null)" tabindex="@(line.StartSeconds is not null ? 0 : null)"
+                   @onclick="() => SeekTo(line)" @onkeydown="args => KeyDownHandler(args, line)">@(line.Text.Length == 0 ? ((char)0xA0).ToString() : line.Text)</p>
+            }
+        </div>
+        @if (_isAway && _currentIndex >= 0)
+        {
+            <Button Type="@HTMLButtonTypeEnum.Button" class="back" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" @onclick="ClickBackHandler">@AppTexts.LyricsCurrentBackToLine</Button>
+        }
+    }
+</div>
+
+@code {
+
+    private const string FunctionScrollToLine = "ScrollToLine";
+    private const string FunctionWatch = "Watch";
+    private const string FunctionUnwatch = "Unwatch";
+
+    private ElementReference _root;
+    private IJSObjectReference? _module;
+    private DotNetObjectReference<LyricsView>? _reference;
+    private bool _disposed;
+
+    // True from the moment the user scrolls the lines by hand: the view stops following the song, and a button takes it back.
+    private bool _isAway;
+
+    // The lyrics shown, and the song they were fetched for, so the fetch is made once for a song and again only when it changes.
+    private LyricsLineSet? _set;
+    private List<ResponseMediaFile>? _mediaListUsed;
+    private Guid? _loadedMediaFileID;
+    private Guid? _loadedLyricsID;
+    private bool _isLoading;
+    private int _loadVersion;
+    private int _currentIndex = -1;
+    private int _scrolledIndex = -1;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync();
+        ServicePlayer.Changed += OnPlayerChanged;
+        StateLibrary.StateChanged += OnLibraryChanged;
+        await SyncSong();
+    }
+
+    private void OnLibraryChanged(object? sender, EventArgs args) => OnPlayerChanged();
+
+    private void OnPlayerChanged()
+    {
+        _ = InvokeAsync(async () =>
+        {
+            if (_disposed) return;
+
+            bool changed = await SyncSong();
+            if (changed) StateHasChanged();
+        });
+    }
+
+    // Looks at the playing song: fetches its lyrics when it is another song, and works out the current line. True when what is on the screen changes.
+    private async Task<bool> SyncSong()
+    {
+        Guid? mediaFileID = ServicePlayer.Current?.MediaFileID;
+        bool changed = false;
+
+        // The song's lyrics come from this device's copy of the library, which is another list after a sync: lyrics uploaded or deleted since then show up here.
+        bool libraryChanged = !ReferenceEquals(_mediaListUsed, StateLibrary.Value.MediaList);
+        if (mediaFileID != _loadedMediaFileID || libraryChanged)
+        {
+            _loadedMediaFileID = mediaFileID;
+            _mediaListUsed = StateLibrary.Value.MediaList;
+            Guid? lyricsID = mediaFileID is { } id ? StateLibrary.Value.MediaList.FirstOrDefault(x => x.ID == id)?.LyricsID : null;
+            changed = await Load(lyricsID) || changed;
+        }
+
+        int index = _set?.CurrentIndexAt(ServicePlayer.Position) ?? -1;
+        if (index != _currentIndex)
+        {
+            _currentIndex = index;
+            changed = true;
+        }
+
+        return changed || mediaFileID is null;
+    }
+
+    private async Task<bool> Load(Guid? lyricsID)
+    {
+        // The same lyrics are not fetched again while they are shown or on their way; after a failed fetch they are, so the next song that has them tries once more.
+        if (lyricsID == _loadedLyricsID && (lyricsID is null || _set is not null || _isLoading)) return false;
+
+        _loadedLyricsID = lyricsID;
+        _set = null;
+        _currentIndex = -1;
+        _scrolledIndex = -1;
+        _isAway = false;
+
+        // Each load has a number, and only the newest one touches what is shown: a fetch that finishes after another song has started must not switch the loader off or put its lyrics up.
+        int version = ++_loadVersion;
+        if (lyricsID is not { } id)
+        {
+            _isLoading = false;
+            return true;
+        }
+
+        _isLoading = true;
+        await InvokeAsync(StateHasChanged);
+        try
+        {
+            LyricsLineSet set = await ServiceLyrics.Get(id);
+            if (version == _loadVersion) _set = set;
+        }
+        catch (Exception exception) when (exception is ApiException or HttpRequestException)
+        {
+            if (version == _loadVersion) _loadedLyricsID = null;
+
+            ServiceToast.ShowError(exception.ToActionMessage());
+        }
+        finally
+        {
+            if (version == _loadVersion) _isLoading = false;
+        }
+
+        return true;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        await base.OnAfterRenderAsync(firstRender);
+        if (_disposed) return;
+
+        if (firstRender)
+        {
+            IJSObjectReference module = await JS.InvokeAsync<IJSObjectReference>("import", JS.GetComponentPath(typeof(LyricsView), local: true));
+
+            // The component can be disposed while the module loads: then nobody else releases it.
+            if (_disposed)
+            {
+                await ReleaseModuleAsync(module);
+                return;
+            }
+
+            _module = module;
+            _reference = DotNetObjectReference.Create(this);
+            await _module.InvokeVoidAsync(FunctionWatch, _root, _reference, nameof(UserScrolled));
+        }
+
+        // The current line is brought to the middle once for each line, unless the user has scrolled away from it.
+        if (_module is not null && _set is not null && !_isAway && _currentIndex >= 0 && _currentIndex != _scrolledIndex)
+        {
+            _scrolledIndex = _currentIndex;
+            await _module.InvokeVoidAsync(FunctionScrollToLine, _root, _currentIndex);
+        }
+    }
+
+    // Called by the script when the user scrolls the lines (the wheel, a touch, a key or the scroll bar), never for the scroll the view makes itself.
+    [JSInvokable]
+    public Task UserScrolled()
+    {
+        return InvokeAsync(() =>
+        {
+            if (_disposed || _isAway) return;
+
+            _isAway = true;
+            StateHasChanged();
+        });
+    }
+
+    private async Task ClickBackHandler()
+    {
+        _isAway = false;
+        _scrolledIndex = -1;
+        if (_module is not null && _currentIndex >= 0) await _module.InvokeVoidAsync(FunctionScrollToLine, _root, _currentIndex);
+
+        _scrolledIndex = _currentIndex;
+    }
+
+    // The song goes to the time of the line, through the same call as the seek bar. The line carries the time the lyrics are followed at, with the offset of the file already in it.
+    private async Task SeekTo(ResponseLyricsLine line)
+    {
+        if (line.StartSeconds is not { } start) return;
+
+        try
+        {
+            await ServiceControl.Seek(TimeSpan.FromSeconds(start));
+        }
+        catch (Exception exception)
+        {
+            ServiceToast.ShowError(exception.ToActionMessage());
+        }
+    }
+
+    private Task KeyDownHandler(KeyboardEventArgs args, ResponseLyricsLine line)
+    {
+        return args.Key is "Enter" or " " ? SeekTo(line) : Task.CompletedTask;
+    }
+
+    private static async Task ReleaseModuleAsync(IJSObjectReference module)
+    {
+        try
+        {
+            await module.DisposeAsync();
+        }
+        catch (JSDisconnectedException) { }
+        catch (JSException) { }
+    }
+
+    public new async ValueTask DisposeAsync()
+    {
+        if (_disposed) return;
+
+        _disposed = true;
+        ServicePlayer.Changed -= OnPlayerChanged;
+        StateLibrary.StateChanged -= OnLibraryChanged;
+        if (_module is not null)
+        {
+            try
+            {
+                await _module.InvokeVoidAsync(FunctionUnwatch, _root);
+            }
+            catch (JSDisconnectedException) { }
+            catch (JSException) { }
+
+            await ReleaseModuleAsync(_module);
+        }
+
+        _reference?.Dispose();
+
+        await base.DisposeAsync();
+    }
+
+}

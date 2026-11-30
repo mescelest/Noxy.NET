@@ -344,6 +344,54 @@ public class SettingServiceTest
     }
 
     [Fact]
+    public async Task GetLyricsStepMilliseconds_ReturnsTheStoredValueOrTheDefault_AndIgnoresOneOutsideTheRange()
+    {
+        Assert.Equal(1000, await _service.GetLyricsStepMilliseconds());
+
+        await Seed(Setting(SettingKey.LyricsStepMilliseconds, 500, SettingValueTypeEnum.Integer));
+        Assert.Equal(500, await _service.GetLyricsStepMilliseconds());
+
+        await Seed(Setting(SettingKey.LyricsStepMilliseconds, 5, SettingValueTypeEnum.Integer));
+        Assert.Equal(1000, await _service.GetLyricsStepMilliseconds());
+    }
+
+    [Fact]
+    public async Task GetLyricsFineStepMilliseconds_ReturnsTheStoredValueOrTheDefault_AndIgnoresOneOutsideTheRange()
+    {
+        Assert.Equal(100, await _service.GetLyricsFineStepMilliseconds());
+
+        await Seed(Setting(SettingKey.LyricsFineStepMilliseconds, 50, SettingValueTypeEnum.Integer));
+        Assert.Equal(50, await _service.GetLyricsFineStepMilliseconds());
+
+        await Seed(Setting(SettingKey.LyricsFineStepMilliseconds, 5000, SettingValueTypeEnum.Integer));
+        Assert.Equal(100, await _service.GetLyricsFineStepMilliseconds());
+    }
+
+    [Fact]
+    public async Task GetSongExportPattern_ReturnsTheStoredTextOrTheDefault_AndIgnoresAnEmptyOrTooLongOne()
+    {
+        Assert.Equal("{title}", await _service.GetSongExportPattern());
+
+        await Seed(Setting(SettingKey.SongExportPattern, "{artist}/{album}/{title}", SettingValueTypeEnum.Text));
+        Assert.Equal("{artist}/{album}/{title}", await _service.GetSongExportPattern());
+
+        await Seed(Setting(SettingKey.SongExportPattern, "  ", SettingValueTypeEnum.Text));
+        Assert.Equal("{title}", await _service.GetSongExportPattern());
+
+        await Seed(Setting(SettingKey.SongExportPattern, new string('x', 201), SettingValueTypeEnum.Text));
+        Assert.Equal("{title}", await _service.GetSongExportPattern());
+    }
+
+    [Fact]
+    public async Task GetLyricsExportPattern_ReturnsTheStoredTextOrTheDefault()
+    {
+        Assert.Equal("{artist} - {title}", await _service.GetLyricsExportPattern());
+
+        await Seed(Setting(SettingKey.LyricsExportPattern, "{title}", SettingValueTypeEnum.Text));
+        Assert.Equal("{title}", await _service.GetLyricsExportPattern());
+    }
+
+    [Fact]
     public async Task GetPrefetchCount_ReturnsTheStoredValueOrTheDefault()
     {
         Assert.Equal(3, await _service.GetPrefetchCount());

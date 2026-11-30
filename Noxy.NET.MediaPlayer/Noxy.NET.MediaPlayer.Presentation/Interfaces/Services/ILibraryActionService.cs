@@ -16,7 +16,7 @@ public interface ILibraryActionService
     Task<BulkResult> AddToQueue(List<Guid> mediaFileIDList);
 
     // Asks where to save each one and writes the tagged copy the server builds. A cancelled dialog is not a failure and ends the rest. Needs the server.
-    Task<BulkResult> SaveAsFile(List<Guid> mediaFileIDList);
+    Task<BulkResult> SaveAsFile(List<Guid> mediaFileIDList, IExportProgress? progress = null);
 
     // Whether the platform can show a file in its file manager; where it cannot, the menu offers saving a copy instead.
     bool CanOpenFolder { get; }

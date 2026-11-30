@@ -1,7 +1,9 @@
 using System.Text.Json;
+using Noxy.NET.MediaPlayer.Application.Requests.Lyrics;
 using Noxy.NET.MediaPlayer.Application.Requests.Media;
 using Noxy.NET.MediaPlayer.Application.Requests.Metadata;
 using Noxy.NET.MediaPlayer.Application.Requests.Playlist;
+using Noxy.NET.MediaPlayer.Domain.Responses.Lyrics;
 using Noxy.NET.MediaPlayer.Domain.Responses.Media;
 using Noxy.NET.MediaPlayer.Domain.Responses.Metadata;
 using Noxy.NET.MediaPlayer.Domain.Responses.Playlist;
@@ -58,6 +60,30 @@ public interface IApiClient
 
     // Sends one file to the library (POST /Media, multipart) and returns the job the server made for it; the result of the job comes later on the hub. The content is opened again when the send has to be tried a second time. A request has no time limit of its own here, since a file can take longer than a normal call.
     Task<ResponseUploadAccepted> UploadMedia(string fileName, string? contentType, Func<Stream> openContent, CancellationToken cancellationToken = default);
+
+    // The user's lyrics without their text (GET /Lyrics).
+    Task<List<ResponseLyrics>> GetLyricsList();
+
+    // The lines of one set of lyrics (GET /Lyrics/{id}); a 404 for lyrics that are gone or not the user's.
+    Task<ResponseLyricsDetail> GetLyrics(Guid id);
+
+    // Sends lyrics files (POST /Lyrics, multipart, field "files"); the answer says per file what became of it. With replace, lyrics that have the same title, album and artist are overwritten instead of refused.
+    Task<List<ResponseLyricsUpload>> UploadLyrics(List<(string FileName, byte[] Content)> fileList, bool replace);
+
+    // Makes the songs the exact set coupled to the lyrics (PUT /Lyrics/{id}/Songs); the answer is the lyrics with their new song count. A 400 when the list is above the limit of the server.
+    Task<ResponseLyrics> SetLyricsSongList(Guid id, List<Guid> mediaFileIDList);
+
+    // The lyrics as they are stored, text included (GET /Lyrics/{id}/Source).
+    Task<ResponseLyricsSource> GetLyricsSource(Guid id);
+
+    // Saves the editor's lyrics (PUT /Lyrics/{id}). A 409 when other lyrics have the title, album and artist, unless the request says to replace them.
+    Task<ResponseLyrics> UpdateLyrics(Guid id, RequestUpdateLyrics request);
+
+    // What the server allows (GET /Lyrics/Limits).
+    Task<ResponseLyricsLimits> GetLyricsLimits();
+
+    // Deletes a set of lyrics (POST /Lyrics/Delete, 204). The songs stay.
+    Task DeleteLyrics(List<Guid> idList);
 
     Task<ResponsePlaylistDetail> AddPlaylistEntryList(Guid id, RequestAddPlaylistEntry request);
 

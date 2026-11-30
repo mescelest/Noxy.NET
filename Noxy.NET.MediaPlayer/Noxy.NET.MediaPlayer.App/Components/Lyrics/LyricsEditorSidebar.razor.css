@@ -1,0 +1,59 @@
+.LyricsEditorSidebar {
+    display: flex;
+    flex-flow: column;
+    row-gap: var(--size-gap-lg);
+    min-height: 0;
+    overflow-y: auto;
+    padding: var(--size-gap-md);
+}
+
+.block {
+    display: flex;
+    flex-flow: column;
+    row-gap: var(--size-gap-xs);
+}
+
+.block ::deep > h2 {
+    margin: 0;
+    padding-block-end: var(--size-gap-xxxs);
+    border-bottom: var(--size-border-width-sm) solid var(--color-offset-primary-lg);
+    color: var(--color-muted);
+    font: var(--font-label);
+    text-transform: uppercase;
+}
+
+.field {
+    display: flex;
+    flex-flow: column;
+    row-gap: var(--size-gap-tiny);
+}
+
+.label {
+    color: var(--color-muted);
+    font: var(--font-label);
+}
+
+.songs {
+    display: flex;
+    flex-flow: column;
+    row-gap: var(--size-gap-tiny);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.songs .name {
+    overflow-wrap: anywhere;
+}
+
+.muted {
+    margin: 0;
+    color: var(--color-muted);
+    font: var(--font-label);
+}
+
+.error {
+    margin: 0;
+    color: var(--color-error);
+    font: var(--font-label);
+}

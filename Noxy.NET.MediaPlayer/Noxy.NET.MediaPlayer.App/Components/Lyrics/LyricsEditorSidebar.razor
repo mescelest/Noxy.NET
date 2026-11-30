@@ -1,0 +1,114 @@
+@inherits BaseComponentElement
+
+@* The side of the lyrics editor: what the file says about itself (title, artist, album and the other headers), the songs the lyrics are coupled to, and the shift of all times. *@
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    <section class="block">
+        <h2>@AppTexts.LyricsEditDetails</h2>
+        <label class="field">
+            <span class="label">@AppTexts.LyricsEditFieldTitle</span>
+            <InputControlText @bind-Value:get="@(Draft.Title ?? string.Empty)" @bind-Value:set="value => Set(() => Draft.Title = value)"/>
+        </label>
+        <label class="field">
+            <span class="label">@AppTexts.LyricsEditFieldArtist</span>
+            <InputControlText @bind-Value:get="@(Draft.Artist ?? string.Empty)" @bind-Value:set="value => Set(() => Draft.Artist = value)"/>
+        </label>
+        <label class="field">
+            <span class="label">@AppTexts.LyricsEditFieldAlbum</span>
+            <InputControlText @bind-Value:get="@(Draft.Album ?? string.Empty)" @bind-Value:set="value => Set(() => Draft.Album = value)"/>
+        </label>
+    </section>
+
+    <section class="block">
+        <h2>@AppTexts.LyricsEditFileInfo</h2>
+        <label class="field">
+            <span class="label">@AppTexts.LyricsEditFieldAuthor</span>
+            <InputControlText @bind-Value:get="@(Draft.Author ?? string.Empty)" @bind-Value:set="value => Set(() => Draft.Author = value)"/>
+        </label>
+        <label class="field">
+            <span class="label">@AppTexts.LyricsEditFieldMadeBy</span>
+            <InputControlText @bind-Value:get="@(Draft.MadeBy ?? string.Empty)" @bind-Value:set="value => Set(() => Draft.MadeBy = value)"/>
+        </label>
+        <label class="field">
+            <span class="label">@AppTexts.LyricsEditFieldLength</span>
+            <InputControlText @bind-Value:get="@(Draft.Length ?? string.Empty)" @bind-Value:set="value => Set(() => Draft.Length = value)"/>
+        </label>
+        <label class="field">
+            <span class="label">@AppTexts.LyricsEditFieldOffset</span>
+            <InputControlInteger Value="Draft.OffsetMilliseconds" ValueChanged="value => Set(() => Draft.OffsetMilliseconds = value)"/>
+        </label>
+    </section>
+
+    <section class="block">
+        <h2>@AppTexts.LyricsEditSongs</h2>
+        @if (SongList.Count == 0)
+        {
+            <p class="muted">@AppTexts.LyricsEditNoSongs</p>
+        }
+        else
+        {
+            <ul class="songs">
+                @foreach (ResponseMediaFile song in SongList)
+                {
+                    <li @key="song.ID"><span class="name">@song.Title</span> <span class="muted">@song.Artist</span></li>
+                }
+            </ul>
+        }
+
+        <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" @onclick="OnLinkSongs">@AppTexts.LinkSongsMenu</Button>
+    </section>
+
+    <section class="block">
+        <h2>@AppTexts.LyricsEditTiming</h2>
+        <label class="field">
+            <span class="label">@AppTexts.LyricsEditShiftLabel</span>
+            <InputControlText aria-invalid="@(_isShiftInvalid ? "true" : null)" @bind-Value:get="_shiftText" @bind-Value:set="value => _shiftText = value ?? string.Empty"/>
+        </label>
+        @if (_isShiftInvalid)
+        {
+            <p class="error">@AppTexts.LyricsEditShiftInvalid</p>
+        }
+
+        <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" @onclick="ClickShiftHandler">@AppTexts.LyricsEditShiftApply</Button>
+    </section>
+</div>
+
+@code {
+
+    [Parameter, EditorRequired]
+    public required LyricsDraft Draft { get; set; }
+
+    // The songs the lyrics are coupled to, as this device knows them.
+    [Parameter]
+    public IReadOnlyList<ResponseMediaFile> SongList { get; set; } = [];
+
+    // A field was changed; the page draws again (the title is in its header).
+    [Parameter]
+    public EventCallback OnChanged { get; set; }
+
+    [Parameter]
+    public EventCallback OnLinkSongs { get; set; }
+
+    // Every time moves by this much; the page does it on the draft.
+    [Parameter]
+    public EventCallback<TimeSpan> OnShift { get; set; }
+
+    private string _shiftText = string.Empty;
+    private bool _isShiftInvalid;
+
+    private async Task Set(Action change)
+    {
+        change();
+        await OnChanged.InvokeAsync();
+    }
+
+    // A signed number of seconds with decimals; a comma may stand for the point.
+    private async Task ClickShiftHandler()
+    {
+        _isShiftInvalid = !double.TryParse(_shiftText.Trim().Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out double seconds) || !double.IsFinite(seconds) || Math.Abs(seconds) > 6000;
+        if (_isShiftInvalid) return;
+
+        await OnShift.InvokeAsync(TimeSpan.FromSeconds(seconds));
+        _shiftText = string.Empty;
+    }
+
+}

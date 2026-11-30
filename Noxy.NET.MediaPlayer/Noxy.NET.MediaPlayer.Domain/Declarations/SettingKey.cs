@@ -13,4 +13,8 @@ public static class SettingKey
     public const string NormalizeVolume = "NormalizeVolume";
     public const string LoudnessTarget = "LoudnessTarget";
     public const string CrossfadeSeconds = "CrossfadeSeconds";
+    public const string LyricsStepMilliseconds = "LyricsStepMilliseconds";
+    public const string LyricsFineStepMilliseconds = "LyricsFineStepMilliseconds";
+    public const string SongExportPattern = "SongExportPattern";
+    public const string LyricsExportPattern = "LyricsExportPattern";
 }

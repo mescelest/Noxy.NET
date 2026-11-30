@@ -34,7 +34,8 @@ public class MediaTagReadingService(ILogger<MediaTagReadingService> logger) : IM
                 tag.Comment,
                 tag.Subtitle,
                 duration > TimeSpan.Zero ? duration : null,
-                ToPicture(tag.Pictures));
+                ToPicture(tag.Pictures),
+                ToLyrics(tag.Lyrics));
         }
         catch (Exception exception)
         {
@@ -55,6 +56,14 @@ public class MediaTagReadingService(ILogger<MediaTagReadingService> logger) : IM
     {
         IPicture? picture = pictureList.FirstOrDefault(x => x.Type == PictureType.FrontCover && x.Data.Count > 0) ?? pictureList.FirstOrDefault(x => x.Data.Count > 0);
         return picture?.Data.Data;
+    }
+
+    // Trimmed; a tag with nothing but blanks counts as none.
+    private static string? ToLyrics(string? lyrics)
+    {
+        string trimmed = lyrics?.Trim() ?? string.Empty;
+
+        return trimmed.Length == 0 ? null : trimmed;
     }
 
     // The tag formats use zero for "not set".

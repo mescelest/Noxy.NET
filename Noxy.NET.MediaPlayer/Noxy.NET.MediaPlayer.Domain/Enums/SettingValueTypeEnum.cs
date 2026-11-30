@@ -4,5 +4,6 @@ public enum SettingValueTypeEnum
 {
     Boolean,
     Integer,
-    Enum
+    Enum,
+    Text
 }

@@ -3,6 +3,7 @@ using Noxy.NET.MediaPlayer.Application.Interfaces;
 using Noxy.NET.MediaPlayer.Application.Models.Media;
 using Noxy.NET.MediaPlayer.Domain.Entities;
 using Noxy.NET.MediaPlayer.Domain.Enums;
+using Noxy.NET.MediaPlayer.Domain.Exceptions;
 using Noxy.NET.MediaPlayer.Persistence;
 using Noxy.NET.Test.MediaPlayer.Fixtures;
 
@@ -285,7 +286,7 @@ public class MediaRepositoryTest : IDisposable
     [Fact]
     public async Task Add_ForAnUnknownUser_Throws()
     {
-        await Assert.ThrowsAsync<DbUpdateException>(() => Add(CreateMediaFile(Guid.CreateVersion7())));
+        await Assert.ThrowsAsync<ItemChangedException>(() => Add(CreateMediaFile(Guid.CreateVersion7())));
     }
 
     private static EntityMediaUploadJob CreateJob(Guid userID, DateTime? timeCreated = null)
@@ -464,7 +465,7 @@ public class MediaRepositoryTest : IDisposable
     [Fact]
     public async Task AddMediaUploadJob_ForAnUnknownUser_Throws()
     {
-        await Assert.ThrowsAsync<DbUpdateException>(() => AddJobs(CreateJob(Guid.CreateVersion7())));
+        await Assert.ThrowsAsync<ItemChangedException>(() => AddJobs(CreateJob(Guid.CreateVersion7())));
     }
 
     [Fact]

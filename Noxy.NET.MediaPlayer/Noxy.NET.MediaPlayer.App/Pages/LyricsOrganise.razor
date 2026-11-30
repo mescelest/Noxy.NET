@@ -1,0 +1,245 @@
+@page "/lyrics"
+@inject ILyricsService ServiceLyrics
+@inject ILyricsPicker PickerLyrics
+@inject IToastService ServiceToast
+@inject IExportService ServiceExport
+@inject IExportProgress ProgressExport
+@inject NavigationManager Navigation
+@using Noxy.NET.MediaPlayer.Presentation.Exceptions
+@inherits BaseComponentPageFluxor
+
+<div class="@CssClass @FullscreenPageClass">
+    <PageHeader Name="@AppTexts.LyricsTitle">
+        <ChildContent>
+            <span class="counts">@Counts</span>
+            @if (_selection.Count > 0)
+            {
+                <Button Type="@HTMLButtonTypeEnum.Button" class="clear" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@AppTexts.CommonClearSelection" title="@AppTexts.CommonClearSelection" @onclick="ClearSelection">
+                    <MaterialIcon Icon="close" Size="var(--size-icon-xs)"/>
+                </Button>
+            }
+
+            <LyricsContextMenu @ref="_menu" SelectedSet="_selection.KeySet" SelectedKeyList="SelectedKeyList" OnEdit="Edit" OnDelete="AskDelete" OnLinkSongs="LinkSongs" OnExport="Export"/>
+        </ChildContent>
+        <EndContent>
+            <ButtonList>
+                @if (_selection.Count == 1)
+                {
+                    <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" @onclick="ClickLinkSongsHandler">@AppTexts.LinkSongsMenu</Button>
+                }
+                @if (_selection.Count > 0)
+                {
+                    <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" @onclick="ClickExportSelectedHandler">@AppTexts.LyricsExport</Button>
+                    <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Error" @onclick="ClickDeleteSelectedHandler">@AppTexts.CommonDelete</Button>
+                }
+                <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" Loading="_isUploading" @onclick="ClickUploadHandler">
+                    <MaterialIcon Icon="upload_file" Size="var(--size-icon-md)"/>
+                    <span>@AppTexts.LyricsUpload</span>
+                </Button>
+            </ButtonList>
+        </EndContent>
+    </PageHeader>
+
+    @if (_rowList is null)
+    {
+        <Loader Loading="true" Label="@AppTexts.LyricsCurrentLoading"/>
+    }
+    else if (_rowList.Count == 0)
+    {
+        <EmptyState Title="@AppTexts.LyricsEmptyTitle" Description="@AppTexts.LyricsEmptyDescription">
+            <Graphic>
+                <MaterialIcon Icon="lyrics" Size="var(--size-icon-xxl)"/>
+            </Graphic>
+        </EmptyState>
+    }
+    else
+    {
+        <LyricsList RowList="_rowList" SelectedSet="_selection.KeySet" AllSelected="IsAllSelected" OnToggleAll="ToggleAll" OnToggleRow="ToggleRow" OnEdit="Edit" OnContextMenu="OpenRowMenu"/>
+    }
+
+    <LinkSongsDialog @bind-Open="_linking" LyricsID="_linkTargetID" OnLinked="Load"/>
+    <LyricsReplaceDialog @bind-Open="_confirmingReplace" FileNameList="@(_duplicateList.Select(x => x.FileName).ToList())" OnReplace="ReplaceChosen"/>
+    <ConfirmActionDialog @bind-Open="_confirmingDelete" Title="@AppTexts.LyricsDeleteTitle" Message="@AppTexts.LyricsDeleteMessage" AcceptText="@AppTexts.CommonDelete" AcceptStatus="StatusEnum.Error" OnSubmit="DeleteChosen"/>
+</div>
+
+@code {
+
+    // The player bar's lyrics button goes to the other page, LyricsCurrent.
+    public const string Route = "lyrics";
+
+    private List<ResponseLyrics>? _rowList;
+    private RowSelection _selection = RowSelection.Empty;
+    private LyricsContextMenu? _menu;
+    private bool _isUploading;
+    private bool _confirmingDelete;
+    private bool _confirmingReplace;
+    private bool _linking;
+    private Guid _linkTargetID;
+
+    // The files of the last upload whose lyrics were already there, with their content, kept until the user has said which to replace.
+    private List<(string FileName, byte[] Content)> _duplicateList = [];
+    private List<Guid> _deleteTargetList = [];
+
+    private string Counts => _rowList is null ? string.Empty : _selection.Count > 0 ? string.Format(AppTexts.LyricsCountsSelected, _rowList.Count, _selection.Count) : string.Format(AppTexts.LyricsCounts, _rowList.Count);
+
+    private List<Guid> ShownKeyList => [.. (_rowList ?? []).Select(x => x.ID)];
+
+    private bool IsAllSelected => _selection.IsAllSelected(ShownKeyList);
+
+    // The ticked rows in the order of the list.
+    private List<Guid> SelectedKeyList => _selection.OrderedKeyList(ShownKeyList);
+
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync();
+        await Load();
+    }
+
+    // What was ticked and is not in the list any more is dropped.
+    private async Task Load()
+    {
+        if (!await Run(async () => _rowList = await ServiceLyrics.GetList())) _rowList ??= [];
+
+        _selection = _selection.Keep(ShownKeyList);
+    }
+
+    private void ClearSelection() => _selection = _selection.Clear();
+
+    private void ToggleRow(Guid id) => _selection = _selection.Toggle(id);
+
+    private void ToggleAll() => _selection = _selection.ToggleAll(ShownKeyList);
+
+    private void Edit(Guid id) => Navigation.NavigateTo($"{Route}/{id}/edit");
+
+    private Task LinkSongs(Guid id)
+    {
+        _linkTargetID = id;
+        _linking = true;
+        return InvokeAsync(StateHasChanged);
+    }
+
+    private Task ClickExportSelectedHandler() => Export(SelectedKeyList);
+
+    // One set of lyrics is saved as a file, several as one zip; what could not be exported is told.
+    private async Task Export(List<Guid> idList)
+    {
+        try
+        {
+            BulkResult result = await ServiceExport.ExportLyricsList(idList, ProgressExport);
+            if (result.FailedIDList.Count > 0) ServiceToast.ShowWarning(string.Format(AppTexts.BulkFailed, result.FailedIDList.Count, result.Message).Trim());
+        }
+        catch (Exception exception) when (exception is ApiException or HttpRequestException)
+        {
+            ServiceToast.ShowError(exception.ToActionMessage());
+        }
+    }
+
+    private void ClickLinkSongsHandler()
+    {
+        _linkTargetID = SelectedKeyList[0];
+        _linking = true;
+    }
+
+    private async Task OpenRowMenu((MouseEventArgs Args, ResponseLyrics Row) context)
+    {
+        if (_menu is null) return;
+
+        await _menu.OpenAtAsync(context.Args, context.Row.ID);
+    }
+
+    private async Task ClickUploadHandler()
+    {
+        if (_isUploading) return;
+
+        _isUploading = true;
+        try
+        {
+            await Run(async () =>
+            {
+                List<(string FileName, byte[] Content)> pickedList = await PickerLyrics.Pick();
+                List<ResponseLyricsUpload> resultList = await ServiceLyrics.Upload(pickedList);
+
+                // A file whose lyrics are already there is offered for replacing instead of being turned away; the others say what became of them.
+                _duplicateList = [];
+                for (int index = 0; index < resultList.Count; index++)
+                {
+                    if (resultList[index].Outcome == LyricsUploadOutcomeEnum.Duplicate) _duplicateList.Add(pickedList[index]);
+                    else Show(resultList[index]);
+                }
+
+                _confirmingReplace = _duplicateList.Count > 0;
+            });
+            await Load();
+        }
+        finally
+        {
+            _isUploading = false;
+        }
+    }
+
+    // The files the user ticked in the dialog are sent again, this time to replace the lyrics that are there. Their results are shown like any upload's.
+    private async Task ReplaceChosen(List<int> indexList)
+    {
+        List<(string FileName, byte[] Content)> chosenList = [.. indexList.Where(x => x >= 0 && x < _duplicateList.Count).Select(x => _duplicateList[x])];
+        _duplicateList = [];
+
+        await Run(async () =>
+        {
+            foreach (ResponseLyricsUpload result in await ServiceLyrics.Upload(chosenList, true)) Show(result);
+        });
+        await Load();
+    }
+
+    // Each file says what became of it: a stored one in green, one that was turned away as a duplicate or as empty as a warning.
+    private void Show(ResponseLyricsUpload result)
+    {
+        switch (result.Outcome)
+        {
+            case LyricsUploadOutcomeEnum.Created:
+                ServiceToast.ShowSuccess(string.Format(AppTexts.LyricsUploaded, result.FileName));
+                break;
+            case LyricsUploadOutcomeEnum.Replaced:
+                ServiceToast.ShowSuccess(string.Format(AppTexts.LyricsReplaced, result.FileName));
+                break;
+            case LyricsUploadOutcomeEnum.Duplicate:
+                ServiceToast.ShowWarning(string.Format(AppTexts.LyricsUploadDuplicate, result.FileName));
+                break;
+            default:
+                ServiceToast.ShowWarning(string.Format(AppTexts.LyricsUploadEmpty, result.FileName));
+                break;
+        }
+    }
+
+    private void ClickDeleteSelectedHandler() => AskDelete(SelectedKeyList);
+
+    private Task AskDelete(List<Guid> idList)
+    {
+        _deleteTargetList = idList;
+        _confirmingDelete = true;
+        return InvokeAsync(StateHasChanged);
+    }
+
+    // The button and the menu both ask with the dialog, and the dialog ends here.
+    private async Task DeleteChosen(bool _)
+    {
+        if (await Run(() => ServiceLyrics.Delete(_deleteTargetList))) _selection = _selection.Clear();
+
+        await Load();
+    }
+
+    // A failure is raised as a toast. True when the action went through.
+    private async Task<bool> Run(Func<Task> action)
+    {
+        try
+        {
+            await action();
+            return true;
+        }
+        catch (Exception exception) when (exception is ApiException or HttpRequestException)
+        {
+            ServiceToast.ShowError(exception.ToActionMessage());
+            return false;
+        }
+    }
+
+}

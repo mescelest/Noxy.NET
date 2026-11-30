@@ -37,6 +37,9 @@
                     <InputControlInteger class="integer" Size="2" Suffix="@UnitOf(setting.Key)" Min="integer?.Minimum" Max="integer?.Maximum" Value="@AsInteger(setting)" ValueChanged="value => SaveInteger(setting, value)" disabled="@IsOffline"
                                          aria-label="@LabelOf(setting.Key)"/>
                     break;
+                case SettingValueTypeEnum.Text:
+                    <InputControlText Size="24" aria-label="@LabelOf(setting.Key)" disabled="@IsOffline" @bind-Value:get="@AsText(setting)" @bind-Value:set="value => Save(setting, value ?? string.Empty)"/>
+                    break;
                 case SettingValueTypeEnum.Enum:
                     <InputControlSelect TOption="string" aria-label="@LabelOf(setting.Key)" disabled="@IsOffline" OptionList="[.. MemberNameList(setting.Key)]" Value="@AsText(setting)" ValueChanged="value => Save(setting, value ?? string.Empty)">
                         @context
@@ -137,6 +140,10 @@
             SettingKey.NormalizeVolume => AppTexts.SettingNormalizeVolume,
             SettingKey.LoudnessTarget => AppTexts.SettingLoudnessTarget,
             SettingKey.CrossfadeSeconds => AppTexts.SettingCrossfadeSeconds,
+            SettingKey.LyricsStepMilliseconds => AppTexts.SettingLyricsStepMilliseconds,
+            SettingKey.LyricsFineStepMilliseconds => AppTexts.SettingLyricsFineStepMilliseconds,
+            SettingKey.SongExportPattern => AppTexts.SettingSongExportPattern,
+            SettingKey.LyricsExportPattern => AppTexts.SettingLyricsExportPattern,
             _ => key
         };
     }
@@ -148,6 +155,7 @@
         {
                 SettingKey.UnmuteVolume or SettingKey.VolumeWheelStep => "%",
                 SettingKey.CrossfadeSeconds => "s",
+                SettingKey.LyricsStepMilliseconds or SettingKey.LyricsFineStepMilliseconds => "ms",
                 _ => null
         };
     }
@@ -165,6 +173,10 @@
             SettingKey.NormalizeVolume => AppTexts.SettingNormalizeVolumeHelp,
             SettingKey.LoudnessTarget => AppTexts.SettingLoudnessTargetHelp,
             SettingKey.CrossfadeSeconds => AppTexts.SettingCrossfadeSecondsHelp,
+            SettingKey.LyricsStepMilliseconds => AppTexts.SettingLyricsStepMillisecondsHelp,
+            SettingKey.LyricsFineStepMilliseconds => AppTexts.SettingLyricsFineStepMillisecondsHelp,
+            SettingKey.SongExportPattern => AppTexts.SettingSongExportPatternHelp,
+            SettingKey.LyricsExportPattern => AppTexts.SettingLyricsExportPatternHelp,
             _ => null
         };
     }

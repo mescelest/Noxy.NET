@@ -1,0 +1,22 @@
+@page "/lyrics/current"
+@inject NavigationManager Navigation
+@inherits BaseComponentPageFluxor
+
+<div class="@CssClass @FullscreenPageClass">
+    <PageHeader Name="@AppTexts.LyricsCurrentTitle">
+        <EndContent>
+            <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" @onclick="ClickListHandler">@AppTexts.LyricsCurrentToList</Button>
+        </EndContent>
+    </PageHeader>
+
+    <LyricsView/>
+</div>
+
+@code {
+
+    // The player bar's lyrics button goes here.
+    public const string Route = "lyrics/current";
+
+    private void ClickListHandler() => Navigation.NavigateTo(LyricsOrganise.Route);
+
+}

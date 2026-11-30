@@ -39,6 +39,16 @@ public interface ISettingService
     // The seconds one song fades into the next; 0 is gapless. A stored value of the wrong kind or outside the range counts as no value.
     Task<int> GetCrossfadeSeconds();
 
+    // The milliseconds one step of a line time in the lyrics editor moves it, and the same with Shift held. A stored value of the wrong kind or outside the range counts as no value.
+    Task<int> GetLyricsStepMilliseconds();
+
+    Task<int> GetLyricsFineStepMilliseconds();
+
+    // How an exported song or set of lyrics is named: {title}, {artist} and {album} are replaced, a slash makes a folder. A stored value of the wrong kind, empty or too long counts as no value.
+    Task<string> GetSongExportPattern();
+
+    Task<string> GetLyricsExportPattern();
+
     // Sends the stored ETag unless force is set or the local list is empty. A failed network call changes nothing.
     Task SyncSettingList(bool force = false);
 

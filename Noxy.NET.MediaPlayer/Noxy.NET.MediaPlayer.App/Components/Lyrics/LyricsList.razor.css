@@ -1,0 +1,63 @@
+.LyricsList {
+    display: flex;
+    flex-flow: column;
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+/* The scroller is the grid. The header and the rows are its rows and take over its columns (subgrid), so a column is as wide as the widest of what is shown and they line up. */
+.scroller {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    display: grid;
+    grid-template-columns: auto minmax(0, 3fr) minmax(0, 2fr) minmax(0, 2fr) auto auto;
+    column-gap: var(--size-gap-sm);
+    align-content: start;
+}
+
+.header-row {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: subgrid;
+    align-items: center;
+    padding: var(--size-gap-sm) var(--size-gap-md);
+    border-bottom: var(--size-border-width-md) solid var(--color-offset-primary-lg);
+    background: var(--color-primary);
+}
+
+/* Every row is one row high, as in the song lists. */
+.row {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: subgrid;
+    align-items: center;
+    height: var(--size-library-row);
+    padding-inline: var(--size-gap-md);
+    box-sizing: border-box;
+    user-select: none;
+}
+
+.row:hover {
+    background: var(--color-offset-primary-md);
+}
+
+.row[data-selected] {
+    background: var(--color-offset-primary-lg);
+}
+
+.cell {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+}
+
+.cell.text {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}

@@ -1,0 +1,150 @@
+@inject IState<FeatureLibraryState> StateLibrary
+@inject ILyricsService ServiceLyrics
+@inject IToastService ServiceToast
+@using Noxy.NET.MediaPlayer.Presentation.Exceptions
+@inherits BaseComponentElementFluxor
+
+<Dialog @attributes="AdditionalAttributes" class="@CssClass" Height="DialogHeightEnum.Fixed" Open="Open" OpenChanged="HandleOpenChanged">
+    <h2>@AppTexts.LinkSongsTitle</h2>
+    @if (_choice is null)
+    {
+        <Loader Loading="true" Label="@AppTexts.LyricsCurrentLoading"/>
+    }
+    else
+    {
+        <InputControlText class="search" Type="WebFormInputTextTypeEnum.Search" OnInputDelay="0" placeholder="@AppTexts.LinkSongsSearch" aria-label="@AppTexts.LinkSongsSearch" @bind-Value:get="_choice.Search" @bind-Value:set="ChangeSearch"/>
+        <p class="counter">@string.Format(AppTexts.LinkSongsCounter, _choice.TickedCount, _choice.Limit)</p>
+        @if (!_choice.CanTickMore)
+        {
+            <p class="limit">@string.Format(AppTexts.LinkSongsLimit, _choice.Limit)</p>
+        }
+
+        @if (_choice.ShownList.Count == 0)
+        {
+            <p class="empty">@AppTexts.LinkSongsNoMatch</p>
+        }
+        else
+        {
+            <div class="list">
+                @foreach (ResponseMediaFile song in _choice.ShownList)
+                {
+                    Guid songID = song.ID;
+                    <InputControlCheckbox @key="songID" Option="true" @bind-Value:get="@_choice.IsTicked(songID)" @bind-Value:set="_ => _choice.Toggle(songID)">
+                        <span class="song">
+                            <span class="name">@song.Title</span>
+                            <span class="detail">@DetailOf(song)</span>
+                        </span>
+                    </InputControlCheckbox>
+                }
+
+                @if (_choice.HiddenCount > 0)
+                {
+                    <p class="more">@string.Format(AppTexts.LinkSongsMore, _choice.HiddenCount)</p>
+                }
+            </div>
+        }
+    }
+    <div class="actions">
+        <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" @onclick="ClickCancelHandler">@AppTexts.CommonCancel</Button>
+        <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" disabled="@(_choice is null || _isSaving)" Loading="_isSaving" @onclick="ClickApplyHandler">@AppTexts.LinkSongsApply</Button>
+    </div>
+</Dialog>
+
+@code {
+
+    [Parameter]
+    public bool Open { get; set; }
+
+    [Parameter]
+    public EventCallback<bool> OpenChanged { get; set; }
+
+    // The lyrics whose songs are chosen.
+    [Parameter, EditorRequired]
+    public Guid LyricsID { get; set; }
+
+    // The songs were saved; the dialog has closed. The page reads its list again for the new song counts.
+    [Parameter]
+    public EventCallback OnLinked { get; set; }
+
+    private LyricsSongChoice? _choice;
+    private Dictionary<Guid, string> _titleMap = [];
+    private bool _wasOpen;
+    private bool _isSaving;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        bool opened = Open && !_wasOpen;
+        _wasOpen = Open;
+        if (opened) await LoadChoice();
+    }
+
+    // The songs are the library of this device; the limit and the titles of the other lyrics are the server's.
+    private async Task LoadChoice()
+    {
+        _choice = null;
+        try
+        {
+            ResponseLyricsLimits limits = await ServiceLyrics.GetLimits();
+            _titleMap = (await ServiceLyrics.GetList()).ToDictionary(x => x.ID, x => x.Title);
+
+            List<ResponseMediaFile> songList = StateLibrary.Value.MediaList;
+            _choice = new(songList, [.. songList.Where(x => x.LyricsID == LyricsID).Select(x => x.ID)], limits.MaxLinkedSongs);
+        }
+        catch (Exception exception) when (exception is ApiException or HttpRequestException)
+        {
+            ServiceToast.ShowError(exception.ToActionMessage());
+            await Close();
+        }
+    }
+
+    // The artist and album, and which other lyrics the song has now (ticking it moves it here).
+    private string DetailOf(ResponseMediaFile song)
+    {
+        List<string> partList = [.. new[] { song.Artist, song.Album }.Where(x => !string.IsNullOrWhiteSpace(x))!];
+        if (song.LyricsID is { } otherID && otherID != LyricsID) partList.Add(string.Format(AppTexts.LinkSongsHasLyrics, _titleMap.GetValueOrDefault(otherID, string.Empty)));
+
+        return string.Join(" · ", partList);
+    }
+
+    private void ChangeSearch(string? search)
+    {
+        if (_choice is not null) _choice.Search = search ?? string.Empty;
+    }
+
+    private Task HandleOpenChanged(bool open)
+    {
+        return open ? Task.CompletedTask : Close();
+    }
+
+    private async Task Close()
+    {
+        _choice = null;
+        await OpenChanged.InvokeAsync(false);
+    }
+
+    private Task ClickCancelHandler() => Close();
+
+    private async Task ClickApplyHandler()
+    {
+        if (_choice is null || _isSaving) return;
+
+        _isSaving = true;
+        try
+        {
+            await ServiceLyrics.SetSongList(LyricsID, _choice.TickedList);
+        }
+        catch (Exception exception) when (exception is ApiException or HttpRequestException)
+        {
+            ServiceToast.ShowError(exception.ToActionMessage());
+            return;
+        }
+        finally
+        {
+            _isSaving = false;
+        }
+
+        await Close();
+        await OnLinked.InvokeAsync();
+    }
+
+}

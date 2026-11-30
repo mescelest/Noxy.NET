@@ -236,4 +236,24 @@
     <value>Password</value>
         <comment>The label of the password field of a form.</comment>
   </data>
+    <data name="ExportUntitled" xml:space="preserve">
+    <value>Untitled</value>
+        <comment>The name an exported file gets when it has no title.</comment>
+  </data>
+    <data name="ExportUnknownArtist" xml:space="preserve">
+    <value>Unknown artist</value>
+        <comment>What an exported file's name says for an artist it does not have.</comment>
+  </data>
+    <data name="ExportUnknownAlbum" xml:space="preserve">
+    <value>Unknown album</value>
+        <comment>What an exported file's name says for an album it does not have.</comment>
+  </data>
+    <data name="ExportSongsZipName" xml:space="preserve">
+    <value>Songs</value>
+        <comment>The name of the zip that several exported songs are saved in, without the extension.</comment>
+  </data>
+    <data name="ExportLyricsZipName" xml:space="preserve">
+    <value>Lyrics</value>
+        <comment>The name of the zip that several exported sets of lyrics are saved in, without the extension.</comment>
+  </data>
 </root>

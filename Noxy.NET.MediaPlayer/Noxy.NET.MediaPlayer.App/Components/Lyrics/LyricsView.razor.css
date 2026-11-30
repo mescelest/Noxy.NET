@@ -1,0 +1,53 @@
+.LyricsView {
+    display: flex;
+    flex-flow: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+/* The lines are in a column in the middle of the page, two columns wide and no wider, so a long line wraps instead of running off. */
+.lines {
+    display: flex;
+    flex-flow: column;
+    row-gap: var(--size-gap-sm);
+    width: 100%;
+    max-width: calc(var(--size-column) * 2);
+    margin-inline: auto;
+    padding: var(--size-gap-lg) var(--size-gap-md);
+    box-sizing: border-box;
+}
+
+.line {
+    margin: 0;
+    color: var(--color-muted);
+    font: var(--font-body);
+    overflow-wrap: anywhere;
+}
+
+/* The line that is being sung is in the theme colour and the others stay in the background. */
+.line[data-current] {
+    color: var(--color-theme);
+}
+
+.LyricsView ::deep .to-list {
+    color: var(--color-highlight);
+}
+
+/* A line with a time can be clicked to take the song there. */
+.line[data-seekable] {
+    cursor: pointer;
+}
+
+.line[data-seekable]:hover {
+    color: var(--color-highlight);
+}
+
+/* The button stays at the bottom of the view while the lines scroll under it, and needs a fill of its own. */
+.LyricsView ::deep > .back {
+    position: sticky;
+    bottom: var(--size-gap-md);
+    align-self: center;
+    flex: none;
+    background-color: var(--color-primary);
+}

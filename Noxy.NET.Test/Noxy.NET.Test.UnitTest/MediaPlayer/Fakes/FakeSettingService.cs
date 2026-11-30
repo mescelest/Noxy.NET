@@ -32,6 +32,14 @@ public sealed class FakeSettingService : ISettingService
 
     public int CrossfadeSeconds { get; set; }
 
+    public int LyricsStepMilliseconds { get; set; } = 1000;
+
+    public int LyricsFineStepMilliseconds { get; set; } = 100;
+
+    public string SongExportPattern { get; set; } = "{title}";
+
+    public string LyricsExportPattern { get; set; } = "{artist} - {title}";
+
     // Answers each Update call, or throws to script a failure. The default accepts it.
     public Func<string, JsonElement, Task> UpdateHandler { get; set; } = (_, _) => Task.CompletedTask;
 
@@ -100,6 +108,26 @@ public sealed class FakeSettingService : ISettingService
     public Task<int> GetCrossfadeSeconds()
     {
         return Task.FromResult(CrossfadeSeconds);
+    }
+
+    public Task<int> GetLyricsStepMilliseconds()
+    {
+        return Task.FromResult(LyricsStepMilliseconds);
+    }
+
+    public Task<int> GetLyricsFineStepMilliseconds()
+    {
+        return Task.FromResult(LyricsFineStepMilliseconds);
+    }
+
+    public Task<string> GetSongExportPattern()
+    {
+        return Task.FromResult(SongExportPattern);
+    }
+
+    public Task<string> GetLyricsExportPattern()
+    {
+        return Task.FromResult(LyricsExportPattern);
     }
 
     public Task<int> GetPrefetchCount()

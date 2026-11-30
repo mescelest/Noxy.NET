@@ -118,6 +118,32 @@ namespace Noxy.NET.MediaPlayer.Persistence.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "Lyrics",
+                columns: table => new
+                {
+                    ID = table.Column<Guid>(type: "TEXT", nullable: false),
+                    UserID = table.Column<Guid>(type: "TEXT", nullable: false),
+                    Title = table.Column<string>(type: "TEXT", maxLength: 255, nullable: false),
+                    Artist = table.Column<string>(type: "TEXT", maxLength: 255, nullable: true),
+                    Album = table.Column<string>(type: "TEXT", maxLength: 255, nullable: true),
+                    MatchKey = table.Column<string>(type: "TEXT", maxLength: 800, nullable: false),
+                    Text = table.Column<string>(type: "TEXT", nullable: false),
+                    IsTimed = table.Column<bool>(type: "INTEGER", nullable: false),
+                    TimeModified = table.Column<DateTime>(type: "TEXT", nullable: false),
+                    TimeCreated = table.Column<DateTime>(type: "TEXT", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Lyrics", x => x.ID);
+                    table.ForeignKey(
+                        name: "FK_Lyrics_User_UserID",
+                        column: x => x.UserID,
+                        principalTable: "User",
+                        principalColumn: "ID",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "MediaUploadJob",
                 columns: table => new
                 {
@@ -212,38 +238,6 @@ namespace Noxy.NET.MediaPlayer.Persistence.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "MediaFile",
-                columns: table => new
-                {
-                    ID = table.Column<Guid>(type: "TEXT", nullable: false),
-                    FilePath = table.Column<string>(type: "TEXT", maxLength: 512, nullable: false),
-                    ContentType = table.Column<string>(type: "TEXT", maxLength: 127, nullable: false),
-                    SizeBytes = table.Column<long>(type: "INTEGER", nullable: false),
-                    ContentHash = table.Column<string>(type: "TEXT", maxLength: 64, nullable: false),
-                    TimeModified = table.Column<DateTime>(type: "TEXT", nullable: false),
-                    LoudnessLufs = table.Column<double>(type: "REAL", nullable: true),
-                    UserID = table.Column<Guid>(type: "TEXT", nullable: false),
-                    AlbumID = table.Column<Guid>(type: "TEXT", nullable: true),
-                    TimeCreated = table.Column<DateTime>(type: "TEXT", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_MediaFile", x => x.ID);
-                    table.ForeignKey(
-                        name: "FK_MediaFile_Album_AlbumID",
-                        column: x => x.AlbumID,
-                        principalTable: "Album",
-                        principalColumn: "ID",
-                        onDelete: ReferentialAction.SetNull);
-                    table.ForeignKey(
-                        name: "FK_MediaFile_User_UserID",
-                        column: x => x.UserID,
-                        principalTable: "User",
-                        principalColumn: "ID",
-                        onDelete: ReferentialAction.Cascade);
-                });
-
-            migrationBuilder.CreateTable(
                 name: "AlbumArtist",
                 columns: table => new
                 {
@@ -266,6 +260,45 @@ namespace Noxy.NET.MediaPlayer.Persistence.Migrations
                         name: "FK_AlbumArtist_Artist_ArtistID",
                         column: x => x.ArtistID,
                         principalTable: "Artist",
+                        principalColumn: "ID",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "MediaFile",
+                columns: table => new
+                {
+                    ID = table.Column<Guid>(type: "TEXT", nullable: false),
+                    FilePath = table.Column<string>(type: "TEXT", maxLength: 512, nullable: false),
+                    ContentType = table.Column<string>(type: "TEXT", maxLength: 127, nullable: false),
+                    SizeBytes = table.Column<long>(type: "INTEGER", nullable: false),
+                    ContentHash = table.Column<string>(type: "TEXT", maxLength: 64, nullable: false),
+                    TimeModified = table.Column<DateTime>(type: "TEXT", nullable: false),
+                    LoudnessLufs = table.Column<double>(type: "REAL", nullable: true),
+                    LyricsID = table.Column<Guid>(type: "TEXT", nullable: true),
+                    UserID = table.Column<Guid>(type: "TEXT", nullable: false),
+                    AlbumID = table.Column<Guid>(type: "TEXT", nullable: true),
+                    TimeCreated = table.Column<DateTime>(type: "TEXT", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_MediaFile", x => x.ID);
+                    table.ForeignKey(
+                        name: "FK_MediaFile_Album_AlbumID",
+                        column: x => x.AlbumID,
+                        principalTable: "Album",
+                        principalColumn: "ID",
+                        onDelete: ReferentialAction.SetNull);
+                    table.ForeignKey(
+                        name: "FK_MediaFile_Lyrics_LyricsID",
+                        column: x => x.LyricsID,
+                        principalTable: "Lyrics",
+                        principalColumn: "ID",
+                        onDelete: ReferentialAction.SetNull);
+                    table.ForeignKey(
+                        name: "FK_MediaFile_User_UserID",
+                        column: x => x.UserID,
+                        principalTable: "User",
                         principalColumn: "ID",
                         onDelete: ReferentialAction.Cascade);
                 });
@@ -318,6 +351,24 @@ namespace Noxy.NET.MediaPlayer.Persistence.Migrations
                     table.PrimaryKey("PK_UserSettingInteger", x => x.ID);
                     table.ForeignKey(
                         name: "FK_UserSettingInteger_UserSetting_ID",
+                        column: x => x.ID,
+                        principalTable: "UserSetting",
+                        principalColumn: "ID",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "UserSettingText",
+                columns: table => new
+                {
+                    ID = table.Column<Guid>(type: "TEXT", nullable: false),
+                    Value = table.Column<string>(type: "TEXT", maxLength: 500, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_UserSettingText", x => x.ID);
+                    table.ForeignKey(
+                        name: "FK_UserSettingText_UserSetting_ID",
                         column: x => x.ID,
                         principalTable: "UserSetting",
                         principalColumn: "ID",
@@ -496,6 +547,17 @@ namespace Noxy.NET.MediaPlayer.Persistence.Migrations
                 unique: true);
 
             migrationBuilder.CreateIndex(
+                name: "IX_Lyrics_TimeCreated",
+                table: "Lyrics",
+                column: "TimeCreated");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Lyrics_UserID_MatchKey",
+                table: "Lyrics",
+                columns: new[] { "UserID", "MatchKey" },
+                unique: true);
+
+            migrationBuilder.CreateIndex(
                 name: "IX_MediaFile_AlbumID",
                 table: "MediaFile",
                 column: "AlbumID");
@@ -505,6 +567,11 @@ namespace Noxy.NET.MediaPlayer.Persistence.Migrations
                 table: "MediaFile",
                 column: "FilePath",
                 unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_MediaFile_LyricsID",
+                table: "MediaFile",
+                column: "LyricsID");
 
             migrationBuilder.CreateIndex(
                 name: "IX_MediaFile_TimeCreated",
@@ -673,6 +740,9 @@ namespace Noxy.NET.MediaPlayer.Persistence.Migrations
                 name: "UserSettingInteger");
 
             migrationBuilder.DropTable(
+                name: "UserSettingText");
+
+            migrationBuilder.DropTable(
                 name: "Artist");
 
             migrationBuilder.DropTable(
@@ -689,6 +759,9 @@ namespace Noxy.NET.MediaPlayer.Persistence.Migrations
 
             migrationBuilder.DropTable(
                 name: "Album");
+
+            migrationBuilder.DropTable(
+                name: "Lyrics");
 
             migrationBuilder.DropTable(
                 name: "User");

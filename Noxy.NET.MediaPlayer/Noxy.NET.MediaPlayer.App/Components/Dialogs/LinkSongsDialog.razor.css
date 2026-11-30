@@ -1,0 +1,47 @@
+h2, p {
+    margin: 0;
+}
+
+/* The songs, one under the other, in the room the dialog has left; the list scrolls and the rest of the dialog stays. */
+.list {
+    display: flex;
+    flex: 1 1 auto;
+    flex-flow: column;
+    row-gap: var(--size-gap-tiny);
+    min-height: 0;
+    overflow-y: auto;
+}
+
+.song {
+    display: flex;
+    flex: 1 1 auto;
+    flex-flow: column;
+    min-width: 0;
+}
+
+.name, .detail {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.detail {
+    color: var(--color-muted);
+    font: var(--font-label);
+}
+
+.counter, .more, .empty {
+    color: var(--color-muted);
+    font: var(--font-label);
+}
+
+.limit {
+    color: var(--color-error);
+    font: var(--font-label);
+}
+
+.actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--size-gap-xs);
+}

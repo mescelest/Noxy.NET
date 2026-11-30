@@ -1,0 +1,151 @@
+@using Noxy.NET.UI.Extensions
+@inherits BaseComponentElement
+
+@* One line of the lyrics in the editor: a handle to drag it by, its time, a button that stamps it, its text (a click edits it) and a button that deletes it. *@
+<div @ref="_root" @attributes="AdditionalAttributes" class="@CssClass" role="listitem" data-active="@IsActive" data-timed="@(Line.Time is not null)" @onclick="ClickRowHandler">
+    <span class="line-handle" title="@AppTexts.LyricsEditDrag" aria-hidden="true">
+        <MaterialIcon Icon="drag_indicator" Size="var(--size-icon-sm)"/>
+    </span>
+    <LyricsTimeInput Time="Line.Time" StepMilliseconds="StepMilliseconds" FineStepMilliseconds="FineStepMilliseconds" TimeChanged="ChangeTime"/>
+    @* A press on a button is for the button: it does not also make the line the active one (the component's own click cannot be stopped, so the span around it does). *@
+    <span class="action" @onclick="IgnoreClick" @onclick:stopPropagation>
+        <Button Type="@HTMLButtonTypeEnum.Button" class="stamp" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" disabled="@(!CanStamp)" title="@(CanStamp ? null : AppTexts.LyricsEditStampDisabled)"
+                @onclick="ClickStampHandler">@AppTexts.LyricsEditStamp</Button>
+    </span>
+    <div class="text-slot">
+        @if (_isEditing)
+        {
+            <InputControlText class="text-edit" aria-label="@AppTexts.LyricsEditTextLabel" @bind-Value:get="_editText" @bind-Value:set="CommitText" @onkeydown="KeyDownHandler"/>
+        }
+        else
+        {
+            <span class="text" tabindex="0" role="button" data-empty="@(Line.Text.Length == 0)" @onclick="ClickTextHandler" @onclick:stopPropagation
+                  @onkeydown="KeyDownTextHandler">@(Line.Text.Length == 0 ? AppTexts.LyricsEditTextPlaceholder : Line.Text)</span>
+        }
+    </div>
+    <span class="action" @onclick="IgnoreClick" @onclick:stopPropagation>
+        <Button Type="@HTMLButtonTypeEnum.Button" class="delete" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@AppTexts.LyricsEditDelete" title="@AppTexts.LyricsEditDelete" @onclick="ClickDeleteHandler">
+            <MaterialIcon Icon="delete" Size="var(--size-icon-sm)"/>
+        </Button>
+    </span>
+</div>
+
+@code {
+
+    private const string FunctionFocusText = "FocusText";
+
+    [Parameter, EditorRequired]
+    public required LyricsDraftLine Line { get; set; }
+
+    // The line the next stamp goes to.
+    [Parameter]
+    public bool IsActive { get; set; }
+
+    // Whether a song is loaded, so there is a position to stamp.
+    [Parameter]
+    public bool CanStamp { get; set; }
+
+    [Parameter]
+    public int StepMilliseconds { get; set; } = 1000;
+
+    [Parameter]
+    public int FineStepMilliseconds { get; set; } = 100;
+
+    // True for the line that was just added: it opens for typing when it appears.
+    [Parameter]
+    public bool StartEditing { get; set; }
+
+    // The line was changed (its time, its text); the page draws again.
+    [Parameter]
+    public EventCallback OnChanged { get; set; }
+
+    [Parameter]
+    public EventCallback OnActivate { get; set; }
+
+    [Parameter]
+    public EventCallback OnStamp { get; set; }
+
+    [Parameter]
+    public EventCallback OnDelete { get; set; }
+
+    [Inject]
+    private IJSRuntime JS { get; set; } = null!;
+
+    private ElementReference _root;
+    private bool _isEditing;
+    private bool _isFocusPending;
+    private string _editText = string.Empty;
+    private bool _hasStartedEditing;
+
+    protected override void OnParametersSet()
+    {
+        if (StartEditing && !_hasStartedEditing) BeginEdit();
+
+        _hasStartedEditing = StartEditing;
+    }
+
+    private async Task ChangeTime(TimeSpan? time)
+    {
+        Line.Time = time;
+        await OnChanged.InvokeAsync();
+    }
+
+    private Task ClickRowHandler() => OnActivate.InvokeAsync();
+
+    private void IgnoreClick() { }
+
+    private Task ClickStampHandler() => OnStamp.InvokeAsync();
+
+    private Task ClickDeleteHandler() => OnDelete.InvokeAsync();
+
+    private async Task ClickTextHandler()
+    {
+        await OnActivate.InvokeAsync();
+        BeginEdit();
+    }
+
+    private void KeyDownTextHandler(KeyboardEventArgs args)
+    {
+        if (args.Key is "Enter" or " ") BeginEdit();
+    }
+
+    private void BeginEdit()
+    {
+        _editText = Line.Text;
+        _isEditing = true;
+        _isFocusPending = true;
+    }
+
+    // Enter or leaving the box keeps the text.
+    private async Task CommitText(string? text)
+    {
+        if (!_isEditing) return;
+
+        _isEditing = false;
+        Line.Text = text ?? string.Empty;
+        await OnChanged.InvokeAsync();
+    }
+
+    // Escape puts the text back as it was.
+    private void KeyDownHandler(KeyboardEventArgs args)
+    {
+        if (args.Key == "Escape") _isEditing = false;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        await base.OnAfterRenderAsync(firstRender);
+        if (!_isFocusPending) return;
+
+        _isFocusPending = false;
+        IJSObjectReference module = await JS.InvokeAsync<IJSObjectReference>("import", JS.GetComponentPath(typeof(LyricsEditorLine), local: true));
+        try
+        {
+            await module.InvokeVoidAsync(FunctionFocusText, _root);
+            await module.DisposeAsync();
+        }
+        catch (JSDisconnectedException) { }
+        catch (JSException) { }
+    }
+
+}

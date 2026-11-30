@@ -22,6 +22,13 @@ public static class ResponseSettingExtension
             return value.ValueKind == JsonValueKind.Number && value.TryGetInt32(out int number) ? number : throw setting.WrongKind("an integer");
         }
 
+        public string GetText()
+        {
+            JsonElement value = setting.GetElement();
+
+            return value.ValueKind == JsonValueKind.String && value.GetString() is { } text ? text : throw setting.WrongKind("text");
+        }
+
         public string GetEnumName()
         {
             JsonElement value = setting.GetElement();

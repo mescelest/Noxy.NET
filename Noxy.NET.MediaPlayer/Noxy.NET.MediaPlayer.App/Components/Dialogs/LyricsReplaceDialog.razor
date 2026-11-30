@@ -1,0 +1,66 @@
+@inherits BaseComponentElement
+
+<Dialog @attributes="AdditionalAttributes" class="@CssClass" Open="Open" OpenChanged="OpenChanged">
+    <h2>@AppTexts.LyricsReplaceTitle</h2>
+    <p>@AppTexts.LyricsReplaceMessage</p>
+    <div class="list">
+        @foreach ((int index, string name) in FileNameList.Index())
+        {
+            <InputControlCheckbox @key="index" Option="true" @bind-Value:get="@IsTicked(index)" @bind-Value:set="_ => Toggle(index)">
+                <span class="name">@name</span>
+            </InputControlCheckbox>
+        }
+    </div>
+    <div class="actions">
+        <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" @onclick="ClickSkipHandler">@AppTexts.LyricsReplaceSkip</Button>
+        <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" disabled="@(_tickedSet.Count == 0)" @onclick="ClickReplaceHandler">@AppTexts.LyricsReplaceAccept</Button>
+    </div>
+</Dialog>
+
+@code {
+
+    [Parameter]
+    public bool Open { get; set; }
+
+    [Parameter]
+    public EventCallback<bool> OpenChanged { get; set; }
+
+    // The files that have the same title, album and artist as lyrics already there, by name, in the order they were sent.
+    [Parameter, EditorRequired]
+    public required IReadOnlyList<string> FileNameList { get; set; }
+
+    // The positions in FileNameList of the files the user wants to replace the lyrics with.
+    [Parameter]
+    public EventCallback<List<int>> OnReplace { get; set; }
+
+    private readonly HashSet<int> _tickedSet = [];
+    private bool _wasOpen;
+
+    // Every file is ticked each time the dialog opens: replacing is what the user came here for, and a file is unticked to keep the lyrics that are there.
+    protected override void OnParametersSet()
+    {
+        if (Open && !_wasOpen)
+        {
+            _tickedSet.Clear();
+            for (int index = 0; index < FileNameList.Count; index++) _tickedSet.Add(index);
+        }
+
+        _wasOpen = Open;
+    }
+
+    private bool IsTicked(int index) => _tickedSet.Contains(index);
+
+    private void Toggle(int index)
+    {
+        if (!_tickedSet.Remove(index)) _tickedSet.Add(index);
+    }
+
+    private Task ClickSkipHandler() => OpenChanged.InvokeAsync(false);
+
+    private async Task ClickReplaceHandler()
+    {
+        await OnReplace.InvokeAsync([.. _tickedSet.Order()]);
+        await OpenChanged.InvokeAsync(false);
+    }
+
+}

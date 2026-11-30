@@ -7,6 +7,7 @@ public interface IUnitOfWork : IAsyncDisposable
     IAuthenticationRepository Authentication { get; }
     IMediaRepository Media { get; }
     IPlaylistRepository Playlist { get; }
+    ILyricsRepository Lyrics { get; }
     IMetadataRepository Metadata { get; }
     ISettingRepository Setting { get; }
 

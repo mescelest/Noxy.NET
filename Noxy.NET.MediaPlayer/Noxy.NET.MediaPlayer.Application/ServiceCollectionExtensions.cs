@@ -43,6 +43,11 @@ public static class ServiceCollectionExtensions
                 .ValidateDataAnnotations()
                 .ValidateOnStart();
 
+            services.AddOptions<ConfigLyrics>()
+                .BindConfiguration(ConfigLyrics.SectionName)
+                .ValidateDataAnnotations()
+                .ValidateOnStart();
+
             services.AddOptions<ConfigLoudness>()
                 .BindConfiguration(ConfigLoudness.SectionName)
                 .ValidateDataAnnotations()

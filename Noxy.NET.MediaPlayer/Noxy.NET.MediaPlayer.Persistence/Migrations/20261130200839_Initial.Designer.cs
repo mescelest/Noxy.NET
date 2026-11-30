@@ -11,7 +11,7 @@ using Noxy.NET.MediaPlayer.Persistence;
 namespace Noxy.NET.MediaPlayer.Persistence.Migrations
 {
     [DbContext(typeof(DataContext))]
-    [Migration("20261130150814_Initial")]
+    [Migration("20261130200839_Initial")]
     partial class Initial
     {
         /// <inheritdoc />
@@ -117,6 +117,55 @@ namespace Noxy.NET.MediaPlayer.Persistence.Migrations
                     b.ToTable("User");
                 });
 
+            modelBuilder.Entity("Noxy.NET.MediaPlayer.Persistence.Tables.Lyrics.TableLyrics", b =>
+                {
+                    b.Property<Guid>("ID")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Album")
+                        .HasMaxLength(255)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Artist")
+                        .HasMaxLength(255)
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("IsTimed")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("MatchKey")
+                        .IsRequired()
+                        .HasMaxLength(800)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("TimeCreated")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("TimeModified")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("UserID")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("ID");
+
+                    b.HasIndex("TimeCreated");
+
+                    b.HasIndex("UserID", "MatchKey")
+                        .IsUnique();
+
+                    b.ToTable("Lyrics");
+                });
+
             modelBuilder.Entity("Noxy.NET.MediaPlayer.Persistence.Tables.Media.TableMediaFile", b =>
                 {
                     b.Property<Guid>("ID")
@@ -143,6 +192,9 @@ namespace Noxy.NET.MediaPlayer.Persistence.Migrations
                     b.Property<double?>("LoudnessLufs")
                         .HasColumnType("REAL");
 
+                    b.Property<Guid?>("LyricsID")
+                        .HasColumnType("TEXT");
+
                     b.Property<long>("SizeBytes")
                         .HasColumnType("INTEGER");
 
@@ -161,6 +213,8 @@ namespace Noxy.NET.MediaPlayer.Persistence.Migrations
 
                     b.HasIndex("FilePath")
                         .IsUnique();
+
+                    b.HasIndex("LyricsID");
 
                     b.HasIndex("TimeCreated");
 
@@ -601,6 +655,18 @@ namespace Noxy.NET.MediaPlayer.Persistence.Migrations
                     b.ToTable("UserSettingInteger");
                 });
 
+            modelBuilder.Entity("Noxy.NET.MediaPlayer.Persistence.Tables.Setting.TableUserSettingText", b =>
+                {
+                    b.HasBaseType("Noxy.NET.MediaPlayer.Persistence.Tables.Setting.TableUserSetting");
+
+                    b.Property<string>("Value")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("TEXT");
+
+                    b.ToTable("UserSettingText");
+                });
+
             modelBuilder.Entity("Noxy.NET.MediaPlayer.Persistence.Tables.Authentication.TableExternalLogin", b =>
                 {
                     b.HasOne("Noxy.NET.MediaPlayer.Persistence.Tables.Authentication.TableUser", "User")
@@ -623,11 +689,27 @@ namespace Noxy.NET.MediaPlayer.Persistence.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("Noxy.NET.MediaPlayer.Persistence.Tables.Lyrics.TableLyrics", b =>
+                {
+                    b.HasOne("Noxy.NET.MediaPlayer.Persistence.Tables.Authentication.TableUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("Noxy.NET.MediaPlayer.Persistence.Tables.Media.TableMediaFile", b =>
                 {
                     b.HasOne("Noxy.NET.MediaPlayer.Persistence.Tables.Metadata.TableAlbum", "Album")
                         .WithMany()
                         .HasForeignKey("AlbumID")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("Noxy.NET.MediaPlayer.Persistence.Tables.Lyrics.TableLyrics", "Lyrics")
+                        .WithMany()
+                        .HasForeignKey("LyricsID")
                         .OnDelete(DeleteBehavior.SetNull);
 
                     b.HasOne("Noxy.NET.MediaPlayer.Persistence.Tables.Authentication.TableUser", "User")
@@ -637,6 +719,8 @@ namespace Noxy.NET.MediaPlayer.Persistence.Migrations
                         .IsRequired();
 
                     b.Navigation("Album");
+
+                    b.Navigation("Lyrics");
 
                     b.Navigation("User");
                 });
@@ -817,6 +901,15 @@ namespace Noxy.NET.MediaPlayer.Persistence.Migrations
                     b.HasOne("Noxy.NET.MediaPlayer.Persistence.Tables.Setting.TableUserSetting", null)
                         .WithOne()
                         .HasForeignKey("Noxy.NET.MediaPlayer.Persistence.Tables.Setting.TableUserSettingInteger", "ID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Noxy.NET.MediaPlayer.Persistence.Tables.Setting.TableUserSettingText", b =>
+                {
+                    b.HasOne("Noxy.NET.MediaPlayer.Persistence.Tables.Setting.TableUserSetting", null)
+                        .WithOne()
+                        .HasForeignKey("Noxy.NET.MediaPlayer.Persistence.Tables.Setting.TableUserSettingText", "ID")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Noxy.NET.MediaPlayer.Persistence.Tables.Authentication;
+using Noxy.NET.MediaPlayer.Persistence.Tables.Lyrics;
 using Noxy.NET.MediaPlayer.Persistence.Tables.Media;
 using Noxy.NET.MediaPlayer.Persistence.Tables.Metadata;
 using Noxy.NET.MediaPlayer.Persistence.Tables.Playlist;
@@ -15,6 +16,7 @@ public class DataContext(DbContextOptions<DataContext> options) : DbContext(opti
     public DbSet<TableMediaFile> MediaFile { get; set; } = null!;
     public DbSet<TableMediaFileMetadata> MediaFileMetadata { get; set; } = null!;
     public DbSet<TableMediaUploadJob> MediaUploadJob { get; set; } = null!;
+    public DbSet<TableLyrics> Lyrics { get; set; } = null!;
     public DbSet<TablePlaylist> Playlist { get; set; } = null!;
     public DbSet<TablePlaylistEntry> PlaylistEntry { get; set; } = null!;
     public DbSet<TableArtist> Artist { get; set; } = null!;
@@ -27,6 +29,7 @@ public class DataContext(DbContextOptions<DataContext> options) : DbContext(opti
     public DbSet<TableUserSettingBoolean> UserSettingBoolean { get; set; } = null!;
     public DbSet<TableUserSettingInteger> UserSettingInteger { get; set; } = null!;
     public DbSet<TableUserSettingEnum> UserSettingEnum { get; set; } = null!;
+    public DbSet<TableUserSettingText> UserSettingText { get; set; } = null!;
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

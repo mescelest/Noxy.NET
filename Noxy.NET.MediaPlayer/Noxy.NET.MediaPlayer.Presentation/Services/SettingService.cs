@@ -128,6 +128,58 @@ public class SettingService : ISettingService
         return SettingCatalog.CrossfadeSeconds.Default;
     }
 
+    public async Task<int> GetLyricsStepMilliseconds()
+    {
+        return await GetNumber(SettingKey.LyricsStepMilliseconds, SettingCatalog.LyricsStepMilliseconds);
+    }
+
+    public async Task<int> GetLyricsFineStepMilliseconds()
+    {
+        return await GetNumber(SettingKey.LyricsFineStepMilliseconds, SettingCatalog.LyricsFineStepMilliseconds);
+    }
+
+    public async Task<string> GetSongExportPattern()
+    {
+        return await GetText(SettingKey.SongExportPattern, SettingCatalog.SongExportPattern);
+    }
+
+    public async Task<string> GetLyricsExportPattern()
+    {
+        return await GetText(SettingKey.LyricsExportPattern, SettingCatalog.LyricsExportPattern);
+    }
+
+    // A stored value of the wrong kind or outside the range counts as no value.
+    private async Task<int> GetNumber(string key, SettingDeclarationInteger declaration)
+    {
+        ResponseSetting? setting = await _settingList.Find(key);
+        try
+        {
+            if (setting is not null && setting.GetInteger() is var stored && stored >= declaration.Minimum && stored <= declaration.Maximum) return stored;
+        }
+        catch (InvalidOperationException)
+        {
+            // Not a number: the default below.
+        }
+
+        return declaration.Default;
+    }
+
+    // A stored text that is not text, is empty, or is longer than the maximum counts as no value.
+    private async Task<string> GetText(string key, SettingDeclarationText declaration)
+    {
+        ResponseSetting? setting = await _settingList.Find(key);
+        try
+        {
+            if (setting is not null && setting.GetText().Trim() is { Length: > 0 } stored && stored.Length <= declaration.MaxLength) return stored;
+        }
+        catch (InvalidOperationException)
+        {
+            // Not text: the default below.
+        }
+
+        return declaration.Default;
+    }
+
     public async Task<int> GetUnmuteVolume()
     {
         ResponseSetting? setting = await _settingList.Find(SettingKey.UnmuteVolume);

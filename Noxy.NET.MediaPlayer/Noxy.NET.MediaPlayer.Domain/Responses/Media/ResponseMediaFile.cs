@@ -25,6 +25,9 @@ public class ResponseMediaFile : BaseResponse
     // The integrated loudness in LUFS, or null when it was not measured.
     public double? LoudnessLufs { get; init; }
 
+    // The lyrics coupled to the song, or null when it has none.
+    public Guid? LyricsID { get; init; }
+
     public List<Guid> ArtistIDList { get; init; } = [];
     public Guid? AlbumID { get; init; }
     public List<Guid> AlbumArtistIDList { get; init; } = [];

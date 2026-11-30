@@ -32,7 +32,23 @@ public static class SettingCatalog
     // How long, in seconds, one song fades into the next when it ends by itself; 0 plays them back to back without a gap.
     public static readonly SettingDeclarationInteger CrossfadeSeconds = new(SettingKey.CrossfadeSeconds, 0, 0, 12);
 
-    public static readonly IReadOnlyList<SettingDeclaration> DeclarationList = [Shuffle, Repeat, MergeOnRename, KeepQueuedItems, PrefetchCount, UpdateFileMetadata, UnmuteVolume, VolumeWheelStep, NormalizeVolume, LoudnessTarget, CrossfadeSeconds];
+    // How far, in milliseconds, one press of the plus or minus of a line time in the lyrics editor, or one notch of the mouse wheel over it, moves the time.
+    public static readonly SettingDeclarationInteger LyricsStepMilliseconds = new(SettingKey.LyricsStepMilliseconds, 1000, 10, 10000);
+
+    // The same with Shift held: a finer step.
+    public static readonly SettingDeclarationInteger LyricsFineStepMilliseconds = new(SettingKey.LyricsFineStepMilliseconds, 100, 10, 1000);
+
+    // The name an exported song gets, and where it goes in a zip: {title}, {artist} and {album} are replaced, a slash makes a folder.
+    public static readonly SettingDeclarationText SongExportPattern = new(SettingKey.SongExportPattern, "{title}", 200);
+
+    // The same for an exported set of lyrics.
+    public static readonly SettingDeclarationText LyricsExportPattern = new(SettingKey.LyricsExportPattern, "{artist} - {title}", 200);
+
+    public static readonly IReadOnlyList<SettingDeclaration> DeclarationList =
+    [
+        Shuffle, Repeat, MergeOnRename, KeepQueuedItems, PrefetchCount, UpdateFileMetadata, UnmuteVolume, VolumeWheelStep, NormalizeVolume, LoudnessTarget, CrossfadeSeconds, LyricsStepMilliseconds, LyricsFineStepMilliseconds, SongExportPattern,
+        LyricsExportPattern
+    ];
 
     // Stands for the declarations themselves in the ETag of the setting list. A setting that is declared, removed or changed (its key or its kind) gives a new one, so every device that holds the list from before asks for it again, though no saved value changed.
     public static readonly Guid Fingerprint = new(SHA256.HashData(Encoding.UTF8.GetBytes(string.Join('\n', DeclarationList.Select(x => $"{x.Key}:{x.ValueType}"))))[..16]);

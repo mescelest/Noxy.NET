@@ -1,0 +1,158 @@
+@inherits BaseComponentElement
+@using Noxy.NET.UI.Extensions
+@implements IAsyncDisposable
+
+@* The time of a line as mm:ss.xx, typed or stepped: the minus and the plus inside the field, and the wheel over it, move it by the step of the settings (Shift: the fine step). *@
+<div @ref="_root" @attributes="AdditionalAttributes" class="@CssClass" data-invalid="@_isInvalid">
+    <Button Type="@HTMLButtonTypeEnum.Button" class="step" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@AppTexts.LyricsEditTimeEarlier" title="@AppTexts.LyricsEditTimeEarlier"
+            @onclick="args => ClickStepHandler(-1, args.ShiftKey)">
+        <MaterialIcon Icon="remove" Size="var(--size-icon-xs)"/>
+    </Button>
+    <InputControlText class="time" Size="8" placeholder="@AppTexts.LyricsEditTimePlaceholder" aria-label="@AppTexts.LyricsEditTimeLabel" aria-invalid="@(_isInvalid ? "true" : null)" @bind-Value:get="_text" @bind-Value:set="ChangeText"/>
+    <Button Type="@HTMLButtonTypeEnum.Button" class="step" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@AppTexts.LyricsEditTimeLater" title="@AppTexts.LyricsEditTimeLater"
+            @onclick="args => ClickStepHandler(1, args.ShiftKey)">
+        <MaterialIcon Icon="add" Size="var(--size-icon-xs)"/>
+    </Button>
+</div>
+
+@code {
+
+    private const string FunctionWatch = "Watch";
+    private const string FunctionUnwatch = "Unwatch";
+
+    // The time of the line; none for a line that is only text.
+    [Parameter]
+    public TimeSpan? Time { get; set; }
+
+    [Parameter]
+    public EventCallback<TimeSpan?> TimeChanged { get; set; }
+
+    // The settings: how far one step moves the time, and one with Shift held, in milliseconds.
+    [Parameter]
+    public int StepMilliseconds { get; set; } = 1000;
+
+    [Parameter]
+    public int FineStepMilliseconds { get; set; } = 100;
+
+    [Inject]
+    private IJSRuntime JS { get; set; } = null!;
+
+    private ElementReference _root;
+    private IJSObjectReference? _module;
+    private DotNetObjectReference<LyricsTimeInput>? _reference;
+    private bool _disposed;
+
+    // What the box shows: the time, or what the user typed that is not a time (so it can be corrected).
+    private string _text = string.Empty;
+    private bool _isInvalid;
+    private TimeSpan? _shownTime;
+
+    protected override void OnParametersSet()
+    {
+        // A time that came from outside (a stamp, a shift, a step) replaces what is typed; the time the box itself gave is already shown.
+        if (_shownTime != Time || (!_isInvalid && _text != TextOf(Time)))
+        {
+            _shownTime = Time;
+            _text = TextOf(Time);
+            _isInvalid = false;
+        }
+    }
+
+    private static string TextOf(TimeSpan? time) => time is { } value ? LyricsTime.Format(value) : string.Empty;
+
+    // The box was left: an empty box is no time, a time is that time, anything else is marked and not applied.
+    private async Task ChangeText(string? text)
+    {
+        _text = text ?? string.Empty;
+        if (string.IsNullOrWhiteSpace(_text))
+        {
+            _isInvalid = false;
+            await Apply(null);
+            return;
+        }
+
+        if (!LyricsTime.TryParse(_text, out TimeSpan time))
+        {
+            _isInvalid = true;
+            return;
+        }
+
+        _isInvalid = false;
+        await Apply(time);
+    }
+
+    private Task ClickStepHandler(int direction, bool isFine) => Step(direction, isFine);
+
+    private async Task Step(int direction, bool isFine)
+    {
+        TimeSpan delta = TimeSpan.FromMilliseconds(direction * (isFine ? FineStepMilliseconds : StepMilliseconds));
+        await Apply(LyricsTime.Step(Time, delta));
+    }
+
+    // Called by the script for the notches of the wheel over the box: up is more.
+    [JSInvokable]
+    public Task Wheel(int notches, bool isFine)
+    {
+        return InvokeAsync(async () =>
+        {
+            if (_disposed) return;
+
+            await Step(Math.Sign(notches), isFine);
+        });
+    }
+
+    private async Task Apply(TimeSpan? time)
+    {
+        _shownTime = time;
+        _text = TextOf(time);
+        await TimeChanged.InvokeAsync(time);
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        await base.OnAfterRenderAsync(firstRender);
+        if (!firstRender || _disposed) return;
+
+        IJSObjectReference module = await JS.InvokeAsync<IJSObjectReference>("import", JS.GetComponentPath(typeof(LyricsTimeInput), local: true));
+        if (_disposed)
+        {
+            await ReleaseAsync(module);
+            return;
+        }
+
+        _module = module;
+        _reference = DotNetObjectReference.Create(this);
+        await _module.InvokeVoidAsync(FunctionWatch, _root, _reference, nameof(Wheel));
+    }
+
+    private static async Task ReleaseAsync(IJSObjectReference module)
+    {
+        try
+        {
+            await module.DisposeAsync();
+        }
+        catch (JSDisconnectedException) { }
+        catch (JSException) { }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_disposed) return;
+
+        _disposed = true;
+        if (_module is not null)
+        {
+            try
+            {
+                await _module.InvokeVoidAsync(FunctionUnwatch, _root);
+            }
+            catch (JSDisconnectedException) { }
+            catch (JSException) { }
+
+            await ReleaseAsync(_module);
+        }
+
+        _reference?.Dispose();
+    }
+
+}

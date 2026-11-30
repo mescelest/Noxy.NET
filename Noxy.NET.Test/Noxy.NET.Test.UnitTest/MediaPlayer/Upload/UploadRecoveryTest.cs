@@ -27,7 +27,7 @@ public class UploadRecoveryTest
         ConfigStorage config = new() { RootPath = "x", AllowedExtensionList = ["mp3"] };
         NameKeyService serviceNameKey = new();
         _processor = new(new FakeUnitOfWorkFactory(_store), _storage, new FakeMediaTagReadingService(), new MetadataResolutionService(serviceNameKey, new CreditSplittingService(serviceNameKey)), new FakeAlbumArtService(), new FakeLoudnessMeasurementService(),
-            _publisher, Options.Create(config),
+            _publisher, serviceNameKey, Options.Create(config),
             NullLogger<UploadProcessor>.Instance);
     }
 

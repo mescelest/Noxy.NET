@@ -9,12 +9,14 @@ public sealed class FakeUnitOfWork(FakeStore store) : IUnitOfWork
     private readonly FakeAuthenticationRepository _repository = new(store);
     private readonly FakeMediaRepository _media = new(store);
     private readonly FakePlaylistRepository _playlist = new(store);
+    private readonly FakeLyricsRepository _lyrics = new(store);
     private readonly FakeMetadataRepository _metadata = new(store);
     private readonly FakeSettingRepository _setting = new(store);
 
     public IAuthenticationRepository Authentication => _repository;
     public IMediaRepository Media => _media;
     public IPlaylistRepository Playlist => _playlist;
+    public ILyricsRepository Lyrics => _lyrics;
     public IMetadataRepository Metadata => _metadata;
     public ISettingRepository Setting => _setting;
 
@@ -30,6 +32,12 @@ public sealed class FakeUnitOfWork(FakeStore store) : IUnitOfWork
             throw new MetadataKeyConflictException();
         }
 
+        if (store.ItemChangedCommitCount > 0)
+        {
+            store.ItemChangedCommitCount--;
+            throw new ItemChangedException();
+        }
+
         if (store.FailCommitCount > 0)
         {
             store.FailCommitCount--;
@@ -39,6 +47,7 @@ public sealed class FakeUnitOfWork(FakeStore store) : IUnitOfWork
         _repository.Flush();
         _media.Flush();
         _playlist.Flush();
+        _lyrics.Flush();
         _metadata.Flush();
         _setting.Flush();
         store.CommitCount++;

@@ -4,6 +4,7 @@
 @inject ILibraryActionService ServiceLibraryAction
 @inject IPlaylistService ServicePlaylist
 @inject IToastService ServiceToast
+@inject IExportProgress ProgressExport
 @using Noxy.NET.MediaPlayer.Presentation
 @inherits BaseComponentElementFluxor
 
@@ -128,7 +129,7 @@
             list.Add(ItemOf(LibraryActionEnum.UpdateFileMetadata, AppTexts.LibraryUpdateFileMetadata, () => Show(ServiceLibraryAction.UpdateFileMetadata(idList)), "edit_note"));
         }
 
-        list.Add(ItemOf(LibraryActionEnum.SaveAsFile, AppTexts.LibrarySaveAsFile, () => Show(ServiceLibraryAction.SaveAsFile(idList)), "save_alt"));
+        list.Add(ItemOf(LibraryActionEnum.SaveAsFile, AppTexts.LibrarySaveAsFile, () => Show(ServiceLibraryAction.SaveAsFile(idList, ProgressExport)), "save_alt"));
         if (anyOnDevice && ServiceLibraryAction.CanOpenFolder)
         {
             list.Add(ItemOf(LibraryActionEnum.OpenFolder, AppTexts.LibraryOpenFolder, () => Show(ServiceLibraryAction.OpenContainingFolder(idList)), "folder_open"));

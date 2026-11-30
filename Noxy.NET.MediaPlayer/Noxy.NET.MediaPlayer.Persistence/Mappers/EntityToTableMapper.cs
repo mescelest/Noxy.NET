@@ -1,6 +1,7 @@
 using Noxy.NET.MediaPlayer.Domain.Entities;
 using Noxy.NET.MediaPlayer.Persistence.Interfaces.Mappers;
 using Noxy.NET.MediaPlayer.Persistence.Tables.Authentication;
+using Noxy.NET.MediaPlayer.Persistence.Tables.Lyrics;
 using Noxy.NET.MediaPlayer.Persistence.Tables.Media;
 using Noxy.NET.MediaPlayer.Persistence.Tables.Metadata;
 using Noxy.NET.MediaPlayer.Persistence.Tables.Playlist;
@@ -66,6 +67,7 @@ public class EntityToTableMapper : IEntityToTableMapper
             ContentHash = entity.ContentHash,
             TimeModified = entity.TimeModified,
             LoudnessLufs = entity.LoudnessLufs,
+            LyricsID = entity.LyricsID,
             UserID = entity.UserID,
             AlbumID = entity.AlbumID,
             Metadata = entity.Metadata is null ? null : Map(entity.Metadata)
@@ -107,6 +109,27 @@ public class EntityToTableMapper : IEntityToTableMapper
     }
 
     #endregion -- Media --
+
+    #region -- Lyrics --
+
+    public TableLyrics Map(EntityLyrics entity)
+    {
+        return new()
+        {
+            ID = entity.ID,
+            TimeCreated = entity.TimeCreated,
+            UserID = entity.UserID,
+            Title = entity.Title,
+            Artist = entity.Artist,
+            Album = entity.Album,
+            MatchKey = entity.MatchKey,
+            Text = entity.Text,
+            IsTimed = entity.IsTimed,
+            TimeModified = entity.TimeModified
+        };
+    }
+
+    #endregion -- Lyrics --
 
     #region -- Playlist --
 
@@ -230,6 +253,7 @@ public class EntityToTableMapper : IEntityToTableMapper
             EntityUserSettingBoolean boolean => new TableUserSettingBoolean { ID = boolean.ID, TimeCreated = boolean.TimeCreated, UserID = boolean.UserID, Key = boolean.Key, TimeModified = boolean.TimeModified, Value = boolean.Value },
             EntityUserSettingInteger integer => new TableUserSettingInteger { ID = integer.ID, TimeCreated = integer.TimeCreated, UserID = integer.UserID, Key = integer.Key, TimeModified = integer.TimeModified, Value = integer.Value },
             EntityUserSettingEnum member => new TableUserSettingEnum { ID = member.ID, TimeCreated = member.TimeCreated, UserID = member.UserID, Key = member.Key, TimeModified = member.TimeModified, Value = member.Value },
+            EntityUserSettingText text => new TableUserSettingText { ID = text.ID, TimeCreated = text.TimeCreated, UserID = text.UserID, Key = text.Key, TimeModified = text.TimeModified, Value = text.Value },
             _ => throw new NotSupportedException($"There is no table for {entity.GetType().Name}.")
         };
     }

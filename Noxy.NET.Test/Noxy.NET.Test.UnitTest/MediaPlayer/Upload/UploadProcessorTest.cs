@@ -33,7 +33,7 @@ public class UploadProcessorTest
     public UploadProcessorTest()
     {
         NameKeyService serviceNameKey = new();
-        _processor = new(new FakeUnitOfWorkFactory(_store), _storage, _tagReader, new MetadataResolutionService(serviceNameKey, new CreditSplittingService(serviceNameKey)), _albumArt, _loudness, _publisher, Options.Create(_config), _logger);
+        _processor = new(new FakeUnitOfWorkFactory(_store), _storage, _tagReader, new MetadataResolutionService(serviceNameKey, new CreditSplittingService(serviceNameKey)), _albumArt, _loudness, _publisher, serviceNameKey, Options.Create(_config), _logger);
     }
 
     // A job as Enqueue leaves it, with its file waiting in staging.

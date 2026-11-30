@@ -5,7 +5,7 @@ namespace Noxy.NET.Test.MediaPlayer.Fixtures;
 public static class MediaFileFactory
 {
     public static ResponseMediaFile Create(string title = "Media", string? artist = null, string? album = null, int? year = null, DateTime? timeCreated = null, Guid? id = null, List<Guid>? artistIDList = null, Guid? albumID = null,
-        List<Guid>? genreIDList = null, int? trackNumber = null, int? discNumber = null, double? loudnessLufs = null)
+        List<Guid>? genreIDList = null, int? trackNumber = null, int? discNumber = null, double? loudnessLufs = null, Guid? lyricsID = null)
     {
         return new()
         {
@@ -23,7 +23,8 @@ public static class MediaFileFactory
             GenreIDList = genreIDList ?? [],
             TrackNumber = trackNumber,
             DiscNumber = discNumber,
-            LoudnessLufs = loudnessLufs
+            LoudnessLufs = loudnessLufs,
+            LyricsID = lyricsID
         };
     }
 }

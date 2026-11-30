@@ -1,0 +1,44 @@
+@inherits BaseComponentElement
+
+<Dialog @attributes="AdditionalAttributes" class="@CssClass" Open="Open" OpenChanged="HandleOpenChanged">
+    <h2>@AppTexts.LyricsPasteTitle</h2>
+    <p>@AppTexts.LyricsPasteMessage</p>
+    <InputControlTextArea Rows="10" aria-label="@AppTexts.LyricsPasteTitle" @bind-Value:get="_text" @bind-Value:set="value => _text = value ?? string.Empty"/>
+    <div class="actions">
+        <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" @onclick="ClickCancelHandler">@AppTexts.CommonCancel</Button>
+        <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" disabled="@string.IsNullOrWhiteSpace(_text)" @onclick="ClickPasteHandler">@AppTexts.LyricsPasteAccept</Button>
+    </div>
+</Dialog>
+
+@code {
+
+    [Parameter]
+    public bool Open { get; set; }
+
+    [Parameter]
+    public EventCallback<bool> OpenChanged { get; set; }
+
+    // The text that was pasted; the dialog closes after it.
+    [Parameter]
+    public EventCallback<string> OnPaste { get; set; }
+
+    private string _text = string.Empty;
+
+    private Task HandleOpenChanged(bool open) => open ? Task.CompletedTask : Close();
+
+    private Task ClickCancelHandler() => Close();
+
+    private async Task ClickPasteHandler()
+    {
+        string text = _text;
+        await Close();
+        await OnPaste.InvokeAsync(text);
+    }
+
+    private async Task Close()
+    {
+        _text = string.Empty;
+        await OpenChanged.InvokeAsync(false);
+    }
+
+}

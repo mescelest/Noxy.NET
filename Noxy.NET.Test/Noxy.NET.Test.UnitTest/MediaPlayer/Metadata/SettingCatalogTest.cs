@@ -12,11 +12,31 @@ public class SettingCatalogTest
         Assert.Equal(
             [
                 SettingKey.Shuffle, SettingKey.Repeat, SettingKey.MergeOnRename, SettingKey.KeepQueuedItems, SettingKey.PrefetchCount, SettingKey.UpdateFileMetadata, SettingKey.UnmuteVolume, SettingKey.VolumeWheelStep, SettingKey.NormalizeVolume,
-                SettingKey.LoudnessTarget, SettingKey.CrossfadeSeconds
+                SettingKey.LoudnessTarget, SettingKey.CrossfadeSeconds, SettingKey.LyricsStepMilliseconds, SettingKey.LyricsFineStepMilliseconds, SettingKey.SongExportPattern, SettingKey.LyricsExportPattern
             ],
             SettingCatalog.DeclarationList.Select(x => x.Key).ToList());
-        Assert.Equal(["Shuffle", "Repeat", "MergeOnRename", "KeepQueuedItems", "PrefetchCount", "UpdateFileMetadata", "UnmuteVolume", "VolumeWheelStep", "NormalizeVolume", "LoudnessTarget", "CrossfadeSeconds"],
+        Assert.Equal(
+            [
+                "Shuffle", "Repeat", "MergeOnRename", "KeepQueuedItems", "PrefetchCount", "UpdateFileMetadata", "UnmuteVolume", "VolumeWheelStep", "NormalizeVolume", "LoudnessTarget", "CrossfadeSeconds", "LyricsStepMilliseconds", "LyricsFineStepMilliseconds",
+                "SongExportPattern", "LyricsExportPattern"
+            ],
             SettingCatalog.DeclarationList.Select(x => x.Key).ToList());
+    }
+
+    [Fact]
+    public void TheLyricsAndExportSettings_HaveTheirTypesDefaultsAndRanges()
+    {
+        Assert.Equal(SettingValueTypeEnum.Integer, SettingCatalog.LyricsStepMilliseconds.ValueType);
+        Assert.Equal((1000, 10, 10000), (SettingCatalog.LyricsStepMilliseconds.Default, SettingCatalog.LyricsStepMilliseconds.Minimum, SettingCatalog.LyricsStepMilliseconds.Maximum));
+        Assert.Equal(SettingValueTypeEnum.Integer, SettingCatalog.LyricsFineStepMilliseconds.ValueType);
+        Assert.Equal((100, 10, 1000), (SettingCatalog.LyricsFineStepMilliseconds.Default, SettingCatalog.LyricsFineStepMilliseconds.Minimum, SettingCatalog.LyricsFineStepMilliseconds.Maximum));
+        Assert.Equal(SettingValueTypeEnum.Text, SettingCatalog.SongExportPattern.ValueType);
+        Assert.Equal("{title}", SettingCatalog.SongExportPattern.DefaultValue);
+        Assert.Equal(SettingValueTypeEnum.Text, SettingCatalog.LyricsExportPattern.ValueType);
+        Assert.Equal("{artist} - {title}", SettingCatalog.LyricsExportPattern.DefaultValue);
+        Assert.Equal(200, SettingCatalog.SongExportPattern.MaxLength);
+        Assert.Equal(200, SettingCatalog.LyricsExportPattern.MaxLength);
+        Assert.Same(SettingCatalog.SongExportPattern, SettingCatalog.Find("SongExportPattern"));
     }
 
     [Fact]

@@ -1,8 +1,10 @@
 ﻿using System.Net;
 using System.Text.Json;
+using Noxy.NET.MediaPlayer.Application.Requests.Lyrics;
 using Noxy.NET.MediaPlayer.Application.Requests.Media;
 using Noxy.NET.MediaPlayer.Application.Requests.Metadata;
 using Noxy.NET.MediaPlayer.Application.Requests.Playlist;
+using Noxy.NET.MediaPlayer.Domain.Responses.Lyrics;
 using Noxy.NET.MediaPlayer.Domain.Responses.Media;
 using Noxy.NET.MediaPlayer.Domain.Responses.Metadata;
 using Noxy.NET.MediaPlayer.Domain.Responses.Playlist;
@@ -17,6 +19,81 @@ public sealed class FakeApiClient : IApiClient
 {
     // A handler gets the ETag the call was sent with and returns the scripted response, or throws to script a failure.
     public Func<string?, ApiResponse<List<ResponseMediaFile>>> LibraryHandler { get; set; } = _ => new(HttpStatusCode.OK, [], null);
+
+    // What GetLyricsList answers.
+    public List<ResponseLyrics> LyricsList { get; set; } = [];
+
+    // Answers each GetLyrics call, and the IDs asked for are kept in order.
+    public Func<Guid, ResponseLyricsDetail> LyricsHandler { get; set; } = id => new() { ID = id, Title = "Song", IsTimed = false, LineList = [] };
+
+    public List<Guid> LyricsRequestList { get; } = [];
+
+    public Func<List<(string FileName, byte[] Content)>, List<ResponseLyricsUpload>> UploadLyricsHandler { get; set; } = _ => [];
+
+    public List<List<(string FileName, byte[] Content)>> LyricsUploadCallList { get; } = [];
+
+    public List<List<Guid>> LyricsDeleteCallList { get; } = [];
+
+    public Task<List<ResponseLyrics>> GetLyricsList()
+    {
+        return Task.FromResult(LyricsList);
+    }
+
+    public Task<ResponseLyricsDetail> GetLyrics(Guid id)
+    {
+        LyricsRequestList.Add(id);
+        return Task.FromResult(LyricsHandler(id));
+    }
+
+    // The replace flag of each upload call, in order.
+    public List<bool> LyricsUploadReplaceList { get; } = [];
+
+    public Task<List<ResponseLyricsUpload>> UploadLyrics(List<(string FileName, byte[] Content)> fileList, bool replace)
+    {
+        LyricsUploadCallList.Add(fileList);
+        LyricsUploadReplaceList.Add(replace);
+        return Task.FromResult(UploadLyricsHandler(fileList));
+    }
+
+    // The answers of the link and limits calls, and the calls made.
+    public Func<Guid, List<Guid>, ResponseLyrics> SetLyricsSongListHandler { get; set; } = (id, _) => new() { ID = id, Title = "Song", IsTimed = false, SongCount = 0, TimeModified = DateTime.UtcNow };
+
+    public List<(Guid ID, List<Guid> MediaFileIDList)> LyricsLinkCallList { get; } = [];
+
+    public ResponseLyricsLimits LyricsLimits { get; set; } = new() { MaxLinkedSongs = 10 };
+
+    public Task<ResponseLyrics> SetLyricsSongList(Guid id, List<Guid> mediaFileIDList)
+    {
+        LyricsLinkCallList.Add((id, mediaFileIDList));
+        return Task.FromResult(SetLyricsSongListHandler(id, mediaFileIDList));
+    }
+
+    public Func<Guid, ResponseLyricsSource> LyricsSourceHandler { get; set; } = id => new() { ID = id, Title = "Song", IsTimed = false, Text = "words" };
+
+    // The update calls made: the lyrics and the request, in order.
+    public List<(Guid ID, RequestUpdateLyrics Request)> LyricsUpdateCallList { get; } = [];
+
+    public Task<ResponseLyricsSource> GetLyricsSource(Guid id)
+    {
+        return Task.FromResult(LyricsSourceHandler(id));
+    }
+
+    public Task<ResponseLyrics> UpdateLyrics(Guid id, RequestUpdateLyrics request)
+    {
+        LyricsUpdateCallList.Add((id, request));
+        return Task.FromResult(new ResponseLyrics { ID = id, Title = request.Title, IsTimed = false, SongCount = 0, TimeModified = DateTime.UtcNow });
+    }
+
+    public Task<ResponseLyricsLimits> GetLyricsLimits()
+    {
+        return Task.FromResult(LyricsLimits);
+    }
+
+    public Task DeleteLyrics(List<Guid> idList)
+    {
+        LyricsDeleteCallList.Add(idList);
+        return Task.CompletedTask;
+    }
 
     public Func<string?, ApiResponse<List<ResponsePlaylist>>> PlaylistListHandler { get; set; } = _ => new(HttpStatusCode.OK, [], null);
 

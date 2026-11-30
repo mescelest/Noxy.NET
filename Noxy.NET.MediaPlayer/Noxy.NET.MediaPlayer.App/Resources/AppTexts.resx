@@ -25,7 +25,7 @@
         <comment>The menu of the Library and of a playlist's entries.</comment>
   </data>
     <data name="LibrarySaveAsFile" xml:space="preserve">
-    <value>Save file as</value>
+    <value>Export</value>
         <comment>The Manage file menu of the Library, the queue and a playlist entries: saves a copy of the song.</comment>
   </data>
     <data name="LibraryManageFile" xml:space="preserve">
@@ -1200,5 +1200,397 @@ Nothing is deleted from your library on the server.</value>
     <data name="SettingCrossfadeSecondsHelp" xml:space="preserve">
     <value>How many seconds one song fades into the next when it ends by itself, from 0 to 12. 0 plays them back to back without a gap.</value>
         <comment>The explanation under the fade setting.</comment>
+  </data>
+    <data name="SidebarLyrics" xml:space="preserve">
+    <value>Lyrics</value>
+        <comment>The sidebar link to the list of lyrics.</comment>
+  </data>
+    <data name="PlayerLyrics" xml:space="preserve">
+    <value>Lyrics</value>
+        <comment>The label of the player bar button that shows the lyrics of the playing song.</comment>
+  </data>
+    <data name="LyricsTitle" xml:space="preserve">
+    <value>Lyrics</value>
+        <comment>The title of the page that lists all the lyrics.</comment>
+  </data>
+    <data name="LyricsCurrentTitle" xml:space="preserve">
+    <value>Lyrics</value>
+        <comment>The title of the page that shows the lyrics of the playing song.</comment>
+  </data>
+    <data name="LyricsCounts" xml:space="preserve">
+    <value>Lyrics: {0}</value>
+        <comment>Next to the title of the lyrics list: how many sets of lyrics there are.</comment>
+  </data>
+    <data name="LyricsCountsSelected" xml:space="preserve">
+    <value>Lyrics: {0} · {1} selected</value>
+        <comment>Next to the title of the lyrics list while some are ticked: how many there are and how many are ticked.</comment>
+  </data>
+    <data name="LyricsUpload" xml:space="preserve">
+    <value>Upload lyrics</value>
+        <comment>The button on the lyrics list that sends .lrc or .txt files.</comment>
+  </data>
+    <data name="LyricsPickerTitle" xml:space="preserve">
+    <value>Choose lyrics files</value>
+        <comment>The title of the dialog that picks lyrics files from the device.</comment>
+  </data>
+    <data name="LyricsColumnTitle" xml:space="preserve">
+    <value>Title</value>
+        <comment>The column heading of the title of a set of lyrics.</comment>
+  </data>
+    <data name="LyricsColumnArtist" xml:space="preserve">
+    <value>Artist</value>
+        <comment>The column heading of the artist of a set of lyrics.</comment>
+  </data>
+    <data name="LyricsColumnAlbum" xml:space="preserve">
+    <value>Album</value>
+        <comment>The column heading of the album of a set of lyrics.</comment>
+  </data>
+    <data name="LyricsColumnType" xml:space="preserve">
+    <value>Type</value>
+        <comment>The column heading that says whether the lyrics are timed or plain.</comment>
+  </data>
+    <data name="LyricsColumnSongs" xml:space="preserve">
+    <value>Songs</value>
+        <comment>The column heading of how many songs a set of lyrics is coupled to.</comment>
+  </data>
+    <data name="LyricsTypeTimed" xml:space="preserve">
+    <value>Timed</value>
+        <comment>Lyrics whose lines have times, so they follow the song.</comment>
+  </data>
+    <data name="LyricsTypePlain" xml:space="preserve">
+    <value>Plain</value>
+        <comment>Lyrics that are only text.</comment>
+  </data>
+    <data name="LyricsEmptyTitle" xml:space="preserve">
+    <value>No lyrics yet</value>
+        <comment>The title of the lyrics list when there are none.</comment>
+  </data>
+    <data name="LyricsEmptyDescription" xml:space="preserve">
+    <value>Upload a .lrc or .txt file. Songs with the same title, album and artist pick the lyrics up by themselves.</value>
+        <comment>What the empty lyrics list says to do.</comment>
+  </data>
+    <data name="LyricsDeleteTitle" xml:space="preserve">
+    <value>Delete lyrics</value>
+        <comment>The title of the dialog that asks before lyrics are deleted.</comment>
+  </data>
+    <data name="LyricsDeleteMessage" xml:space="preserve">
+    <value>Delete the selected lyrics? The songs stay in your library.</value>
+        <comment>The question in the delete lyrics dialog.</comment>
+  </data>
+    <data name="LyricsUploaded" xml:space="preserve">
+    <value>Added {0}.</value>
+        <comment>The toast after a lyrics file was stored; the argument is the file name.</comment>
+  </data>
+    <data name="LyricsUploadDuplicate" xml:space="preserve">
+    <value>{0}: lyrics with this title, album and artist already exist.</value>
+        <comment>The toast when a lyrics file has the same title, album and artist as lyrics that are already there; the argument is the file name.</comment>
+  </data>
+    <data name="LyricsUploadEmpty" xml:space="preserve">
+    <value>{0}: the file is empty.</value>
+        <comment>The toast when a lyrics file has nothing in it; the argument is the file name.</comment>
+  </data>
+    <data name="LyricsCurrentNothingTitle" xml:space="preserve">
+    <value>Nothing is playing</value>
+        <comment>The title of the lyrics view when no song is loaded.</comment>
+  </data>
+    <data name="LyricsCurrentNothingDescription" xml:space="preserve">
+    <value>Play a song to see its lyrics.</value>
+        <comment>What the lyrics view says when no song is loaded.</comment>
+  </data>
+    <data name="LyricsCurrentNoneTitle" xml:space="preserve">
+    <value>No lyrics for this song</value>
+        <comment>The title of the lyrics view when the playing song has no lyrics.</comment>
+  </data>
+    <data name="LyricsCurrentNoneDescription" xml:space="preserve">
+    <value>Upload lyrics for it and they show here.</value>
+        <comment>What the lyrics view says when the playing song has no lyrics.</comment>
+  </data>
+    <data name="LyricsCurrentToList" xml:space="preserve">
+    <value>Go to the lyrics list</value>
+        <comment>The link from the lyrics view to the list of all lyrics.</comment>
+  </data>
+    <data name="LyricsCurrentLoading" xml:space="preserve">
+    <value>Loading the lyrics</value>
+        <comment>Shown while the lyrics of the playing song are fetched.</comment>
+  </data>
+    <data name="LyricsEditBack" xml:space="preserve">
+    <value>Back to the lyrics</value>
+        <comment>The link from the lyrics editor to the list.</comment>
+  </data>
+    <data name="SettingLyricsStepMilliseconds" xml:space="preserve">
+    <value>Lyrics time step</value>
+        <comment>The label of the setting for how far a line time of the lyrics editor moves with one step.</comment>
+  </data>
+    <data name="SettingLyricsStepMillisecondsHelp" xml:space="preserve">
+    <value>How many milliseconds the plus and minus of a line time in the lyrics editor, and the mouse wheel over it, move the time.</value>
+        <comment>The explanation under the lyrics time step setting.</comment>
+  </data>
+    <data name="SettingLyricsFineStepMilliseconds" xml:space="preserve">
+    <value>Lyrics fine time step</value>
+        <comment>The label of the setting for the finer step of a line time of the lyrics editor.</comment>
+  </data>
+    <data name="SettingLyricsFineStepMillisecondsHelp" xml:space="preserve">
+    <value>The same step while Shift is held, for setting a time exactly.</value>
+        <comment>The explanation under the lyrics fine time step setting.</comment>
+  </data>
+    <data name="SettingSongExportPattern" xml:space="preserve">
+    <value>Name of exported songs</value>
+        <comment>The label of the setting for how an exported song is named.</comment>
+  </data>
+    <data name="SettingSongExportPatternHelp" xml:space="preserve">
+    <value>{title}, {artist} and {album} are replaced by the song's own. A slash makes a folder, which a zip of several songs keeps.</value>
+        <comment>The explanation under the song name setting.</comment>
+  </data>
+    <data name="SettingLyricsExportPattern" xml:space="preserve">
+    <value>Name of exported lyrics</value>
+        <comment>The label of the setting for how exported lyrics are named.</comment>
+  </data>
+    <data name="SettingLyricsExportPatternHelp" xml:space="preserve">
+    <value>{title}, {artist} and {album} are replaced by the lyrics' own. A slash makes a folder, which a zip of several sets of lyrics keeps.</value>
+        <comment>The explanation under the lyrics name setting.</comment>
+  </data>
+    <data name="LyricsCurrentBackToLine" xml:space="preserve">
+    <value>Back to the current line</value>
+        <comment>The button at the bottom of the lyrics view that goes back to the line being sung after the user scrolled away.</comment>
+  </data>
+    <data name="LyricsReplaceTitle" xml:space="preserve">
+    <value>Replace lyrics?</value>
+        <comment>The title of the dialog that offers to replace lyrics that are already there with the files just sent.</comment>
+  </data>
+    <data name="LyricsReplaceMessage" xml:space="preserve">
+    <value>These files have the same title, album and artist as lyrics you already have. Replacing keeps the songs those lyrics are coupled to. Untick a file to keep the lyrics that are there.</value>
+        <comment>What the replace lyrics dialog says.</comment>
+  </data>
+    <data name="LyricsReplaceAccept" xml:space="preserve">
+    <value>Replace</value>
+        <comment>The button of the replace lyrics dialog that replaces the ticked files.</comment>
+  </data>
+    <data name="LyricsReplaceSkip" xml:space="preserve">
+    <value>Skip</value>
+        <comment>The button of the replace lyrics dialog that leaves all the lyrics as they are.</comment>
+  </data>
+    <data name="LyricsReplaced" xml:space="preserve">
+    <value>Replaced {0}.</value>
+        <comment>The toast after the lyrics of a file were replaced; the argument is the file name.</comment>
+  </data>
+    <data name="LinkSongsTitle" xml:space="preserve">
+    <value>Link songs</value>
+        <comment>The title of the dialog that chooses the songs a set of lyrics is coupled to.</comment>
+  </data>
+    <data name="LinkSongsMenu" xml:space="preserve">
+    <value>Link songs…</value>
+        <comment>The menu item and button of the lyrics list that open the dialog that couples songs to lyrics.</comment>
+  </data>
+    <data name="LinkSongsSearch" xml:space="preserve">
+    <value>Search songs</value>
+        <comment>The placeholder and label of the search box of the dialog that couples songs to lyrics.</comment>
+  </data>
+    <data name="LinkSongsCounter" xml:space="preserve">
+    <value>{0} of {1} songs</value>
+        <comment>Under the search of the dialog that couples songs: how many are ticked and how many can be.</comment>
+  </data>
+    <data name="LinkSongsLimit" xml:space="preserve">
+    <value>At most {0} songs can be coupled to one set of lyrics.</value>
+        <comment>What the dialog says when the limit of songs is reached.</comment>
+  </data>
+    <data name="LinkSongsNoMatch" xml:space="preserve">
+    <value>No song matches.</value>
+        <comment>What the list of the dialog that couples songs says when the search finds nothing.</comment>
+  </data>
+    <data name="LinkSongsMore" xml:space="preserve">
+    <value>{0} more songs match. Search to narrow the list.</value>
+        <comment>The end of the list of the dialog that couples songs when more songs match than are shown.</comment>
+  </data>
+    <data name="LinkSongsHasLyrics" xml:space="preserve">
+    <value>has lyrics: {0}</value>
+        <comment>The note on a song that already has other lyrics; ticking it moves it to these. The argument is the title of those lyrics.</comment>
+  </data>
+    <data name="LinkSongsApply" xml:space="preserve">
+    <value>Apply</value>
+        <comment>The button of the dialog that couples songs that saves the ticked songs.</comment>
+  </data>
+    <data name="ExportProgress" xml:space="preserve">
+    <value>Exporting {0} of {1}</value>
+        <comment>The text of the toast that shows an export of several items: how many are done and how many there are.</comment>
+  </data>
+    <data name="ExportStop" xml:space="preserve">
+    <value>Stop the export</value>
+        <comment>The label of the button of the export toast that stops the export.</comment>
+  </data>
+    <data name="LyricsExport" xml:space="preserve">
+    <value>Export</value>
+        <comment>The menu item and button of the lyrics list that save the selected lyrics as files.</comment>
+  </data>
+    <data name="LyricsEditDiscard" xml:space="preserve">
+    <value>Discard</value>
+        <comment>The button of the lyrics editor that throws away the changes that are not saved.</comment>
+  </data>
+    <data name="LyricsEditSave" xml:space="preserve">
+    <value>Save</value>
+        <comment>The button of the lyrics editor that saves the lyrics.</comment>
+  </data>
+    <data name="LyricsEditUnsaved" xml:space="preserve">
+    <value>Not saved</value>
+        <comment>Shown in the header of the lyrics editor while there are changes that are not saved.</comment>
+  </data>
+    <data name="LyricsEditSaved" xml:space="preserve">
+    <value>Lyrics saved.</value>
+        <comment>The toast after the lyrics editor saved.</comment>
+  </data>
+    <data name="LyricsEditSavedReplaced" xml:space="preserve">
+    <value>Lyrics saved. The other lyrics with the same title, album and artist were replaced.</value>
+        <comment>The toast after the lyrics editor saved and replaced other lyrics.</comment>
+  </data>
+    <data name="LyricsEditStamp" xml:space="preserve">
+    <value>Stamp</value>
+        <comment>The button of a line in the lyrics editor that sets its time to where the song is.</comment>
+  </data>
+    <data name="LyricsEditStampDisabled" xml:space="preserve">
+    <value>Play a song to stamp a line.</value>
+        <comment>The tooltip of a stamp button when no song is loaded.</comment>
+  </data>
+    <data name="LyricsEditDrag" xml:space="preserve">
+    <value>Drag to move the line</value>
+        <comment>The tooltip of the handle of a line in the lyrics editor.</comment>
+  </data>
+    <data name="LyricsEditDelete" xml:space="preserve">
+    <value>Delete the line</value>
+        <comment>The label of the button that deletes a line in the lyrics editor.</comment>
+  </data>
+    <data name="LyricsEditAddLine" xml:space="preserve">
+    <value>Add line</value>
+        <comment>The button of the lyrics editor that adds an empty line.</comment>
+  </data>
+    <data name="LyricsEditPasteLines" xml:space="preserve">
+    <value>Paste lines…</value>
+        <comment>The button of the lyrics editor that opens the dialog to paste lines.</comment>
+  </data>
+    <data name="LyricsEditTextPlaceholder" xml:space="preserve">
+    <value>(empty line)</value>
+        <comment>What an empty line of the lyrics editor shows in place of its text.</comment>
+  </data>
+    <data name="LyricsEditTextLabel" xml:space="preserve">
+    <value>Text of the line</value>
+        <comment>The label of the box where the text of a line of the lyrics editor is edited.</comment>
+  </data>
+    <data name="LyricsEditTimeLabel" xml:space="preserve">
+    <value>Time of the line</value>
+        <comment>The label of the box with the time of a line of the lyrics editor.</comment>
+  </data>
+    <data name="LyricsEditTimeEarlier" xml:space="preserve">
+    <value>Earlier</value>
+        <comment>The label of the minus button inside the time of a line of the lyrics editor.</comment>
+  </data>
+    <data name="LyricsEditTimeLater" xml:space="preserve">
+    <value>Later</value>
+        <comment>The label of the plus button inside the time of a line of the lyrics editor.</comment>
+  </data>
+    <data name="LyricsEditEmptyTitle" xml:space="preserve">
+    <value>No lines yet</value>
+        <comment>The title of the lyrics editor when there are no lines.</comment>
+  </data>
+    <data name="LyricsEditEmptyDescription" xml:space="preserve">
+    <value>Add a line, or paste the words.</value>
+        <comment>What the lyrics editor says when there are no lines.</comment>
+  </data>
+    <data name="LyricsEditDetails" xml:space="preserve">
+    <value>Details</value>
+        <comment>The heading of the title, artist and album in the sidebar of the lyrics editor.</comment>
+  </data>
+    <data name="LyricsEditFieldTitle" xml:space="preserve">
+    <value>Title</value>
+        <comment>The label of the title field of the lyrics editor.</comment>
+  </data>
+    <data name="LyricsEditFieldArtist" xml:space="preserve">
+    <value>Artist</value>
+        <comment>The label of the artist field of the lyrics editor.</comment>
+  </data>
+    <data name="LyricsEditFieldAlbum" xml:space="preserve">
+    <value>Album</value>
+        <comment>The label of the album field of the lyrics editor.</comment>
+  </data>
+    <data name="LyricsEditFileInfo" xml:space="preserve">
+    <value>File info</value>
+        <comment>The heading of the author, made by, length and offset in the sidebar of the lyrics editor.</comment>
+  </data>
+    <data name="LyricsEditFieldAuthor" xml:space="preserve">
+    <value>Author of the lyrics</value>
+        <comment>The label of the author field of the lyrics editor.</comment>
+  </data>
+    <data name="LyricsEditFieldMadeBy" xml:space="preserve">
+    <value>Made by</value>
+        <comment>The label of the made by field of the lyrics editor.</comment>
+  </data>
+    <data name="LyricsEditFieldLength" xml:space="preserve">
+    <value>Length</value>
+        <comment>The label of the length field of the lyrics editor.</comment>
+  </data>
+    <data name="LyricsEditFieldOffset" xml:space="preserve">
+    <value>Offset (milliseconds)</value>
+        <comment>The label of the offset field of the lyrics editor: how much earlier the lines are shown.</comment>
+  </data>
+    <data name="LyricsEditSongs" xml:space="preserve">
+    <value>Songs</value>
+        <comment>The heading of the coupled songs in the sidebar of the lyrics editor.</comment>
+  </data>
+    <data name="LyricsEditNoSongs" xml:space="preserve">
+    <value>No songs are coupled to these lyrics.</value>
+        <comment>What the lyrics editor says when no song is coupled to the lyrics.</comment>
+  </data>
+    <data name="LyricsEditTiming" xml:space="preserve">
+    <value>Timing</value>
+        <comment>The heading of the shift of all times in the sidebar of the lyrics editor.</comment>
+  </data>
+    <data name="LyricsEditShiftLabel" xml:space="preserve">
+    <value>Shift all times by (seconds)</value>
+        <comment>The label of the field that says how far every time of the lyrics editor is moved.</comment>
+  </data>
+    <data name="LyricsEditShiftApply" xml:space="preserve">
+    <value>Apply</value>
+        <comment>The button of the lyrics editor that moves every time.</comment>
+  </data>
+    <data name="LyricsEditShiftInvalid" xml:space="preserve">
+    <value>Enter a number of seconds, such as 1.5 or -0.5.</value>
+        <comment>What the lyrics editor says when the shift is not a number.</comment>
+  </data>
+    <data name="LyricsPasteTitle" xml:space="preserve">
+    <value>Paste lines</value>
+        <comment>The title of the dialog that pastes lines into the lyrics editor.</comment>
+  </data>
+    <data name="LyricsPasteMessage" xml:space="preserve">
+    <value>Each row becomes a line. A row that starts with [mm:ss.xx] keeps its time.</value>
+        <comment>What the paste lines dialog says.</comment>
+  </data>
+    <data name="LyricsPasteAccept" xml:space="preserve">
+    <value>Paste</value>
+        <comment>The button of the paste lines dialog.</comment>
+  </data>
+    <data name="LyricsEditReplaceTitle" xml:space="preserve">
+    <value>Replace other lyrics?</value>
+        <comment>The title of the dialog that asks before a save takes over the title, album and artist of other lyrics.</comment>
+  </data>
+    <data name="LyricsEditReplaceMessage" xml:space="preserve">
+    <value>Other lyrics with this title, album and artist already exist. Saving replaces them with these lyrics, and their songs are coupled to these.</value>
+        <comment>What the replace dialog of the lyrics editor says.</comment>
+  </data>
+    <data name="LyricsEditReplaceAccept" xml:space="preserve">
+    <value>Replace and save</value>
+        <comment>The button of the replace dialog of the lyrics editor.</comment>
+  </data>
+    <data name="LyricsEditLeaveTitle" xml:space="preserve">
+    <value>Leave without saving?</value>
+        <comment>The title of the dialog that asks before the lyrics editor is left with changes that are not saved.</comment>
+  </data>
+    <data name="LyricsEditLeaveMessage" xml:space="preserve">
+    <value>The changes you made are not saved.</value>
+        <comment>What the leave dialog of the lyrics editor says.</comment>
+  </data>
+    <data name="LyricsEditLeaveAccept" xml:space="preserve">
+    <value>Leave</value>
+        <comment>The button of the leave dialog of the lyrics editor.</comment>
+  </data>
+    <data name="LyricsEditTimePlaceholder" xml:space="preserve">
+    <value>--:--.--</value>
+        <comment>What the time box of a line shows while the line has no time.</comment>
   </data>
 </root>

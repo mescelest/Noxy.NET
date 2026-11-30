@@ -1,5 +1,6 @@
 using Noxy.NET.MediaPlayer.Domain.Entities;
 using Noxy.NET.MediaPlayer.Persistence.Tables.Authentication;
+using Noxy.NET.MediaPlayer.Persistence.Tables.Lyrics;
 using Noxy.NET.MediaPlayer.Persistence.Tables.Media;
 using Noxy.NET.MediaPlayer.Persistence.Tables.Metadata;
 using Noxy.NET.MediaPlayer.Persistence.Tables.Playlist;
@@ -24,6 +25,12 @@ public interface ITableToEntityMapper
     EntityMediaUploadJob Map(TableMediaUploadJob table);
 
     #endregion -- Media --
+
+    #region -- Lyrics --
+
+    EntityLyrics Map(TableLyrics table);
+
+    #endregion -- Lyrics --
 
     #region -- Playlist --
 

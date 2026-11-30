@@ -1,5 +1,4 @@
 using System.ComponentModel;
-using Noxy.NET.MediaPlayer.Domain.Responses.Media;
 using Noxy.NET.MediaPlayer.Domain.Responses.Remote;
 using Noxy.NET.MediaPlayer.Presentation.Enums;
 using Noxy.NET.MediaPlayer.Presentation.Exceptions;
@@ -17,7 +16,7 @@ public class LibraryActionService(
     IApiClient clientApi,
     ISyncService serviceSync,
     IMetadataStore storeMetadata,
-    IFileSaver serviceFileSaver,
+    IExportService serviceExport,
     IFileStore storeFile,
     IFolderOpener serviceFolderOpener,
     IFileTagService serviceFileTag)
@@ -138,43 +137,13 @@ public class LibraryActionService(
         return new(mediaFileIDList.Count - failedList.Count, failedList, message);
     }
 
-    // One save dialog per media file. The first cancel ends the rest: the user said no.
-    public async Task<BulkResult> SaveAsFile(List<Guid> mediaFileIDList)
+    // One song is saved as one file, several as one zip: the export does it, named by the user's pattern.
+    public async Task<BulkResult> SaveAsFile(List<Guid> mediaFileIDList, IExportProgress? progress = null)
     {
         if (mediaFileIDList.Count == 0) return new(0, [], null);
         if (GetDisabledReason(LibraryActionEnum.SaveAsFile) is { } reason) return new(0, [.. mediaFileIDList], reason);
 
-        int savedCount = 0;
-        List<Guid> failedList = [];
-        string? message = null;
-        foreach (Guid id in mediaFileIDList)
-        {
-            try
-            {
-                ResponseMediaFile? media = await storeMetadata.GetMediaFile(id);
-                using ApiFileResponse response = await clientApi.GetTaggedFile(id);
-                if (!await serviceFileSaver.Save(SuggestedName(media), response.Content)) break;
-
-                savedCount++;
-            }
-            catch (Exception exception) when (IsExpected(exception) || exception is IOException)
-            {
-                failedList.Add(id);
-                message ??= exception is IOException ? PresentationTexts.ActionMessageSaveFailed : exception.ToActionMessage(PresentationTexts.ActionMessageSaveFailed);
-            }
-        }
-
-        return new(savedCount, failedList, message);
-    }
-
-    private static readonly HashSet<char> InvalidFileNameCharSet = [.. Path.GetInvalidFileNameChars()];
-
-    // The title with the extension the downloader gives the same content type, and nothing a file name cannot hold.
-    private static string SuggestedName(ResponseMediaFile? media)
-    {
-        string title = string.Concat((media?.Title ?? "Media").Select(x => InvalidFileNameCharSet.Contains(x) ? '_' : x)).Trim();
-
-        return (string.IsNullOrEmpty(title) ? "Media" : title) + (media?.ContentType.GetFileExtension() ?? string.Empty);
+        return await serviceExport.ExportSongList(mediaFileIDList, progress);
     }
 
     // What a call to the server can throw without it being a bug: its own answer, or no answer at all.

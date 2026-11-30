@@ -1,0 +1,61 @@
+.LyricsEditorLine {
+    display: flex;
+    align-items: center;
+    column-gap: var(--size-gap-sm);
+    min-height: var(--size-library-row);
+    padding-inline: var(--size-gap-md);
+    box-sizing: border-box;
+    border-inline-start: var(--size-border-width-md) solid transparent;
+}
+
+/* The line under the pointer lights up, as a row of a list does. */
+.LyricsEditorLine:hover {
+    background: var(--color-offset-primary-md);
+}
+
+/* The line the next stamp goes to has the bar and the colour of the playing row of the lists. */
+.LyricsEditorLine[data-active] {
+    border-inline-start-color: var(--color-theme);
+    background: var(--color-offset-primary-sm);
+}
+
+.line-handle {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    color: var(--color-muted);
+    cursor: grab;
+}
+
+.text-slot {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    min-width: 0;
+}
+
+.text {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: text;
+}
+
+.text[data-empty] {
+    color: var(--color-muted);
+    font-style: italic;
+}
+
+.text:focus-visible {
+    outline: var(--size-border-width-md) solid var(--color-highlight);
+}
+
+.text-slot ::deep .text-edit {
+    width: 100%;
+}
+
+.action {
+    display: contents;
+}

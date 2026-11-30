@@ -6,6 +6,7 @@ using Noxy.NET.MediaPlayer.Application.Extensions;
 using Noxy.NET.MediaPlayer.Application.Interfaces;
 using Noxy.NET.MediaPlayer.Application.Interfaces.Models.Upload;
 using Noxy.NET.MediaPlayer.Application.Interfaces.Services;
+using Noxy.NET.MediaPlayer.Application.Models.Lyrics;
 using Noxy.NET.MediaPlayer.Application.Models.Metadata;
 using Noxy.NET.MediaPlayer.Application.Notifications.Media;
 using Noxy.NET.MediaPlayer.Domain.Entities;
@@ -24,6 +25,7 @@ public class UploadProcessor(
     IAlbumArtService serviceAlbumArt,
     ILoudnessMeasurementService serviceLoudnessMeasurement,
     IPublisher publisher,
+    INameKeyService serviceNameKey,
     IOptions<ConfigStorage> configStorage,
     ILogger<UploadProcessor> logger) : IUploadProcessor
 {
@@ -31,6 +33,9 @@ public class UploadProcessor(
     private const int MaxSubtitleLength = 256;
     private const int MaxCommentLength = 2048;
     private const int MaxTagNumber = 9999;
+    private const int MaxLyricsNameLength = 255;
+    private const int MaxLyricsKeyLength = 800;
+    private const int MaxLyricsLength = 512 * 1024;
 
     public async Task<bool> ProcessNext(CancellationToken cancellationToken = default)
     {
@@ -99,6 +104,7 @@ public class UploadProcessor(
         (ResponseUploadResult result, MetadataChangeSet changeSet) = await factoryUnitOfWork.RunWithKeyConflictRetry(async uow =>
         {
             ResolvedMetadata resolved = await serviceMetadataResolution.Resolve(uow, job.UserID, tags, cancellationToken);
+            string title = ChooseTitle(job, tags);
 
             EntityMediaFile file = new()
             {
@@ -109,11 +115,12 @@ public class UploadProcessor(
                 UserID = job.UserID,
                 LoudnessLufs = loudness,
                 AlbumID = resolved.Album?.ID,
-                Album = resolved.Album
+                Album = resolved.Album,
+                LyricsID = await CoupleLyrics(uow, job, title, resolved, tags, cancellationToken)
             };
             file.Metadata = new()
             {
-                Title = ChooseTitle(job, tags),
+                Title = title,
                 Subtitle = Cut(tags.Subtitle, MaxSubtitleLength),
                 Comment = Cut(tags.Comment, MaxCommentLength),
                 TrackNumber = ToNumber(tags.TrackNumber),
@@ -159,6 +166,40 @@ public class UploadProcessor(
         // After the commit, so the file is in the library whatever happens to the picture.
         await OfferPicture(job.UserID, result, tags.Picture, cancellationToken);
         return result;
+    }
+
+    // The lyrics of the song's key, if the user has them; else a new record from the lyrics in the file's tag. Existing lyrics always win. Best effort like the picture: a failure leaves the song without lyrics and never fails the upload.
+    private async Task<Guid?> CoupleLyrics(IUnitOfWork uow, EntityMediaUploadJob job, string title, ResolvedMetadata resolved, MediaTagSet tags, CancellationToken cancellationToken)
+    {
+        try
+        {
+            string? artist = resolved.ArtistList.FirstOrDefault()?.Name;
+            string? album = resolved.Album?.Title;
+            string key = LyricsKey.Build(serviceNameKey, title, album, artist);
+            if (key.Length > MaxLyricsKeyLength) return null;
+
+            if (await uow.Lyrics.FindLyricsByKey(job.UserID, key, cancellationToken) is { } existing) return existing.ID;
+            if (string.IsNullOrWhiteSpace(tags.Lyrics) || tags.Lyrics.Length > MaxLyricsLength) return null;
+
+            EntityLyrics lyrics = new()
+            {
+                UserID = job.UserID,
+                Title = title.CutAt(MaxLyricsNameLength),
+                Artist = Cut(artist, MaxLyricsNameLength),
+                Album = Cut(album, MaxLyricsNameLength),
+                MatchKey = key,
+                Text = tags.Lyrics,
+                IsTimed = LrcDocument.Parse(tags.Lyrics).IsTimed
+            };
+            uow.Lyrics.AddLyrics(lyrics);
+
+            return lyrics.ID;
+        }
+        catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
+        {
+            logger.LogWarning("Could not couple lyrics for upload job {JobID} ({ExceptionType})", job.ID, ex.GetType().Name);
+            return null;
+        }
     }
 
     // A failed picture step never fails an upload: the album just has no picture.

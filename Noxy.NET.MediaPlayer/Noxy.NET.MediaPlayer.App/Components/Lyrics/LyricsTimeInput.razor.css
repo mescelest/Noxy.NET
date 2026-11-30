@@ -1,0 +1,21 @@
+.LyricsTimeInput {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    column-gap: var(--size-gap-tiny);
+}
+
+.LyricsTimeInput ::deep > .step {
+    min-width: var(--size-control-xs);
+    min-height: var(--size-control-xs);
+}
+
+/* The digits have the same width, so the time does not move as the numbers change. */
+.LyricsTimeInput ::deep .time {
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+}
+
+.LyricsTimeInput[data-invalid] ::deep .time {
+    border-color: var(--color-error);
+}

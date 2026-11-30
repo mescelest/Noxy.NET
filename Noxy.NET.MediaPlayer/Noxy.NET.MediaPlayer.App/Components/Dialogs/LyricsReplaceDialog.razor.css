@@ -1,0 +1,23 @@
+h2, p {
+    margin: 0;
+}
+
+/* The files, one under the other; a long list scrolls inside the dialog. */
+.list {
+    display: flex;
+    flex-flow: column;
+    row-gap: var(--size-gap-xs);
+    overflow-y: auto;
+}
+
+.name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--size-gap-xs);
+}

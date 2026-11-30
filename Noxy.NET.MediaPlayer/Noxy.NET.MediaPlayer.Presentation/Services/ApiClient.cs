@@ -3,9 +3,11 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Noxy.NET.MediaPlayer.Application;
+using Noxy.NET.MediaPlayer.Application.Requests.Lyrics;
 using Noxy.NET.MediaPlayer.Application.Requests.Media;
 using Noxy.NET.MediaPlayer.Application.Requests.Metadata;
 using Noxy.NET.MediaPlayer.Application.Requests.Playlist;
+using Noxy.NET.MediaPlayer.Domain.Responses.Lyrics;
 using Noxy.NET.MediaPlayer.Domain.Responses.Media;
 using Noxy.NET.MediaPlayer.Domain.Responses.Metadata;
 using Noxy.NET.MediaPlayer.Domain.Responses.Playlist;
@@ -27,6 +29,8 @@ public class ApiClient(HttpClient client, ISessionService serviceSession, IServe
     private const string DownloadSegment = "Download";
     private const string LibraryPath = "/Media/Library";
     private const string PlaylistPath = "/Playlist";
+    private const string LyricsPath = "/Lyrics";
+    private const string LyricsFileField = "files";
     private const string SettingPath = "/Settings";
     private const string ArtistPath = "/Artist";
     private const string AlbumPath = "/Album";
@@ -124,6 +128,50 @@ public class ApiClient(HttpClient client, ISessionService serviceSession, IServe
         await EnsureSuccess(response);
 
         return await ReadBody<ResponseUploadAccepted>(response);
+    }
+
+    public async Task<List<ResponseLyrics>> GetLyricsList()
+    {
+        return (await Get<List<ResponseLyrics>>(LyricsPath, null)).Value ?? [];
+    }
+
+    public async Task<ResponseLyricsDetail> GetLyrics(Guid id)
+    {
+        return (await Get<ResponseLyricsDetail>($"{LyricsPath}/{id}", null)).Value ?? throw new ApiException(HttpStatusCode.BadGateway, "The server sent an answer the app cannot read.");
+    }
+
+    public async Task<List<ResponseLyricsUpload>> UploadLyrics(List<(string FileName, byte[] Content)> fileList, bool replace)
+    {
+        using HttpResponseMessage response = await Send(HttpMethod.Post, replace ? $"{LyricsPath}?replace=true" : LyricsPath, null, null, contentFactory: () => BuildLyricsContent(fileList));
+        await EnsureSuccess(response);
+
+        return await ReadBody<List<ResponseLyricsUpload>>(response);
+    }
+
+    public async Task<ResponseLyrics> SetLyricsSongList(Guid id, List<Guid> mediaFileIDList)
+    {
+        return await Write<ResponseLyrics>(HttpMethod.Put, $"{LyricsPath}/{id}/Songs", new RequestLinkLyricsSongs { MediaFileIDList = mediaFileIDList });
+    }
+
+    public async Task<ResponseLyricsSource> GetLyricsSource(Guid id)
+    {
+        return (await Get<ResponseLyricsSource>($"{LyricsPath}/{id}/Source", null)).Value ?? throw new ApiException(HttpStatusCode.BadGateway, "The server sent an answer the app cannot read.");
+    }
+
+    public async Task<ResponseLyrics> UpdateLyrics(Guid id, RequestUpdateLyrics request)
+    {
+        return await Write<ResponseLyrics>(HttpMethod.Put, $"{LyricsPath}/{id}", request);
+    }
+
+    public async Task<ResponseLyricsLimits> GetLyricsLimits()
+    {
+        return (await Get<ResponseLyricsLimits>($"{LyricsPath}/Limits", null)).Value ?? throw new ApiException(HttpStatusCode.BadGateway, "The server sent an answer the app cannot read.");
+    }
+
+    public async Task DeleteLyrics(List<Guid> idList)
+    {
+        using HttpResponseMessage response = await Send(HttpMethod.Post, $"{LyricsPath}/Delete", new RequestDeleteLyrics { IDList = idList }, null);
+        await EnsureSuccess(response);
     }
 
     public async Task<ResponsePlaylistDetail> AddPlaylistEntryList(Guid id, RequestAddPlaylistEntry request)
@@ -373,6 +421,15 @@ public class ApiClient(HttpClient client, ISessionService serviceSession, IServe
         if (MediaTypeHeaderValue.TryParse(contentType, out MediaTypeHeaderValue? parsed)) file.Headers.ContentType = parsed;
 
         return new() { { file, ApplicationConstants.FileField, fileName } };
+    }
+
+    // Built again for every try, since sending disposes it.
+    private static MultipartFormDataContent BuildLyricsContent(List<(string FileName, byte[] Content)> fileList)
+    {
+        MultipartFormDataContent content = [];
+        foreach ((string fileName, byte[] bytes) in fileList) content.Add(new ByteArrayContent(bytes), LyricsFileField, fileName);
+
+        return content;
     }
 
     private sealed record FileRange(long Start, string? IfRange);

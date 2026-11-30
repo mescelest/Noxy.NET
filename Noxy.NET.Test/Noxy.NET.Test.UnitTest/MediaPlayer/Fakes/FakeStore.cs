@@ -11,10 +11,20 @@ public sealed class FakeStore
     public List<EntityMediaFile> MediaFileList { get; } = [];
     public List<EntityMediaUploadJob> MediaUploadJobList { get; } = [];
     public List<EntityPlaylist> PlaylistList { get; } = [];
+    public List<EntityLyrics> LyricsList { get; } = [];
     public List<EntityArtist> ArtistList { get; } = [];
     public List<EntityGenre> GenreList { get; } = [];
     public List<EntityAlbum> AlbumList { get; } = [];
     public List<EntityUserSetting> UserSettingList { get; } = [];
+
+    // How many commits still fail because something they refer to was deleted meanwhile.
+    public int ItemChangedCommitCount { get; set; }
+
+    // How many times songs were looked up to be coupled to lyrics.
+    public int LyricsCoupleCallCount { get; set; }
+
+    // When set, adding lyrics throws it.
+    public Exception? LyricsAddFailure { get; set; }
 
     public int CommitCount { get; set; }
     public bool FailCommit { get; set; }
@@ -34,6 +44,7 @@ public sealed class FakeStore
             TimeCreated = file.TimeCreated,
             TimeModified = file.TimeModified,
             LoudnessLufs = file.LoudnessLufs,
+            LyricsID = file.LyricsID,
             FilePath = file.FilePath,
             ContentType = file.ContentType,
             SizeBytes = file.SizeBytes,

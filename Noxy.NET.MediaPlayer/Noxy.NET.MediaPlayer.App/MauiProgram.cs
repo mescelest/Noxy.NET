@@ -1,14 +1,14 @@
-﻿using Fluxor;
+﻿#if WINDOWS
+using Microsoft.Maui.LifecycleEvents;
+using Microsoft.UI.Xaml;
+#endif
+using Fluxor;
 using Microsoft.Extensions.Logging;
 using Noxy.NET.MediaPlayer.App.Services;
 using Noxy.NET.MediaPlayer.App.Stores;
 using Noxy.NET.MediaPlayer.Presentation;
 using Noxy.NET.MediaPlayer.Presentation.Interfaces.Services;
 using Noxy.NET.MediaPlayer.Presentation.Interfaces.Stores;
-#if WINDOWS
-using Microsoft.Maui.LifecycleEvents;
-using Microsoft.UI.Xaml;
-#endif
 // ReSharper disable once RedundantUsingDirective
 using Microsoft.AspNetCore.Components.WebView.Maui;
 
@@ -38,6 +38,8 @@ public static class MauiProgram
         builder.Services.AddSingleton<IFileSaver, FileSaver>();
         builder.Services.AddSingleton<IPicturePicker, PicturePicker>();
         builder.Services.AddSingleton<IAudioPicker, AudioPicker>();
+        builder.Services.AddSingleton<ILyricsPicker, LyricsPicker>();
+        builder.Services.AddScoped<IExportProgress, ToastExportProgress>();
         builder.Services.AddSingleton<IFolderOpener, FolderOpener>();
         builder.Services.AddNoxyNETUICommonServices();
         builder.Services.AddNoxyNETCommonServices();

@@ -3,6 +3,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 using Microsoft.EntityFrameworkCore;
 using Noxy.NET.MediaPlayer.Persistence.Abstractions.Tables;
 using Noxy.NET.MediaPlayer.Persistence.Tables.Authentication;
+using Noxy.NET.MediaPlayer.Persistence.Tables.Lyrics;
 using Noxy.NET.MediaPlayer.Persistence.Tables.Metadata;
 
 namespace Noxy.NET.MediaPlayer.Persistence.Tables.Media;
@@ -31,6 +32,11 @@ public class TableMediaFile : BaseTable
     public DateTime TimeModified { get; set; }
 
     public double? LoudnessLufs { get; set; }
+
+    public Guid? LyricsID { get; set; }
+
+    [ForeignKey(nameof(LyricsID))]
+    public TableLyrics? Lyrics { get; set; }
 
     [Required]
     public Guid UserID { get; set; }

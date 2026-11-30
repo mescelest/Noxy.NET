@@ -238,6 +238,42 @@ public class MediaTagReadingServiceTest : IDisposable
     }
 
     [Fact]
+    public void Read_Mp3_ReadsTheLyrics_Trimmed()
+    {
+        string path = WriteFile(MediaFileFixture.CreateMp3(), "media.mp3");
+        Tag(path, tag => tag.Lyrics = "  [00:01.00]one\n[00:02.00]two\n");
+
+        Assert.Equal("[00:01.00]one\n[00:02.00]two", _reader.Read(path).Lyrics);
+    }
+
+    [Fact]
+    public void Read_Flac_ReadsTheLyrics()
+    {
+        string path = WriteFile(MediaFileFixture.CreateFlac(), "media.flac");
+        Tag(path, tag => tag.Lyrics = "la la");
+
+        Assert.Equal("la la", _reader.Read(path).Lyrics);
+    }
+
+    [Fact]
+    public void Read_NoLyrics_IsNull()
+    {
+        string path = WriteFile(MediaFileFixture.CreateMp3(), "media.mp3");
+        Tag(path, tag => tag.Title = "Only a title");
+
+        Assert.Null(_reader.Read(path).Lyrics);
+    }
+
+    [Fact]
+    public void Read_BlankLyrics_IsNull()
+    {
+        string path = WriteFile(MediaFileFixture.CreateMp3(), "media.mp3");
+        Tag(path, tag => tag.Lyrics = "   ");
+
+        Assert.Null(_reader.Read(path).Lyrics);
+    }
+
+    [Fact]
     public void Read_AVeryLongValue_IsReturnedAsIs()
     {
         string path = WriteFile(MediaFileFixture.CreateMp3(), "media.mp3");

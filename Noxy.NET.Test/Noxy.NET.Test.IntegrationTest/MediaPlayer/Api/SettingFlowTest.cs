@@ -44,17 +44,62 @@ public class SettingFlowTest
         Assert.Equal(
         [
             SettingKey.Shuffle, SettingKey.Repeat, SettingKey.MergeOnRename, SettingKey.KeepQueuedItems, SettingKey.PrefetchCount, SettingKey.UpdateFileMetadata, SettingKey.UnmuteVolume, SettingKey.VolumeWheelStep, SettingKey.NormalizeVolume,
-            SettingKey.LoudnessTarget, SettingKey.CrossfadeSeconds
+            SettingKey.LoudnessTarget, SettingKey.CrossfadeSeconds, SettingKey.LyricsStepMilliseconds, SettingKey.LyricsFineStepMilliseconds, SettingKey.SongExportPattern, SettingKey.LyricsExportPattern
         ], list.Select(x => x.Key).ToList());
         Assert.Equal(
             [
                 SettingValueTypeEnum.Enum, SettingValueTypeEnum.Enum, SettingValueTypeEnum.Boolean, SettingValueTypeEnum.Boolean, SettingValueTypeEnum.Integer, SettingValueTypeEnum.Boolean, SettingValueTypeEnum.Integer, SettingValueTypeEnum.Integer,
-                SettingValueTypeEnum.Boolean, SettingValueTypeEnum.Integer, SettingValueTypeEnum.Integer
+                SettingValueTypeEnum.Boolean, SettingValueTypeEnum.Integer, SettingValueTypeEnum.Integer, SettingValueTypeEnum.Integer, SettingValueTypeEnum.Integer, SettingValueTypeEnum.Text, SettingValueTypeEnum.Text
             ],
             list.Select(x => x.ValueType).ToList());
-        Assert.Equal(["Off", "No", "False", "False", "3", "False", "50", "5", "True", "-18", "0"], list.Select(x => Value(x).ToString()).ToList());
+        Assert.Equal(["Off", "No", "False", "False", "3", "False", "50", "5", "True", "-18", "0", "1000", "100", "{title}", "{artist} - {title}"], list.Select(x => Value(x).ToString()).ToList());
         Assert.Contains("\"valueType\":\"Enum\"", body);
         Assert.All(list, x => Assert.Equal(DateTime.UnixEpoch, x.TimeModified));
+    }
+
+    [Fact]
+    public async Task Patch_ATextSetting_SavesTheTrimmedText_AndAnEmptyOrTooLongOneIsRefused()
+    {
+        await using ApiFactory factory = new();
+        MediaApiClient api = new(factory);
+        ApiAccount user = await api.SignUp("a@example.com");
+
+        HttpResponseMessage saved = await Patch(api, user, SettingKey.SongExportPattern, """{"value":"  {artist}/{album}/{title} "}""");
+        HttpResponseMessage empty = await Patch(api, user, SettingKey.LyricsExportPattern, """{"value":"   "}""");
+        HttpResponseMessage tooLong = await Patch(api, user, SettingKey.LyricsExportPattern, JsonSerializer.Serialize(new { value = new string('x', 201) }));
+        HttpResponseMessage number = await Patch(api, user, SettingKey.LyricsExportPattern, """{"value":5}""");
+        ResponseSetting answer = await saved.ReadJson<ResponseSetting>();
+        List<ResponseSetting> list = await GetList(api, user);
+
+        Assert.Equal(HttpStatusCode.OK, saved.StatusCode);
+        Assert.Equal(SettingValueTypeEnum.Text, answer.ValueType);
+        Assert.Equal("{artist}/{album}/{title}", Value(answer).GetString());
+        Assert.Equal("{artist}/{album}/{title}", Value(list.Single(x => x.Key == SettingKey.SongExportPattern)).GetString());
+        Assert.Equal(HttpStatusCode.BadRequest, empty.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, tooLong.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, number.StatusCode);
+        Assert.Equal("{artist} - {title}", Value(list.Single(x => x.Key == SettingKey.LyricsExportPattern)).GetString());
+    }
+
+    [Fact]
+    public async Task Patch_TheLyricsSteps_SaveAndAreRefusedOutsideTheirRange()
+    {
+        await using ApiFactory factory = new();
+        MediaApiClient api = new(factory);
+        ApiAccount user = await api.SignUp("a@example.com");
+
+        HttpResponseMessage step = await Patch(api, user, SettingKey.LyricsStepMilliseconds, """{"value":500}""");
+        HttpResponseMessage fine = await Patch(api, user, SettingKey.LyricsFineStepMilliseconds, """{"value":50}""");
+        HttpResponseMessage tooSmall = await Patch(api, user, SettingKey.LyricsStepMilliseconds, """{"value":5}""");
+        HttpResponseMessage tooBig = await Patch(api, user, SettingKey.LyricsFineStepMilliseconds, """{"value":1001}""");
+        List<ResponseSetting> list = await GetList(api, user);
+
+        Assert.Equal(HttpStatusCode.OK, step.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, fine.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, tooSmall.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, tooBig.StatusCode);
+        Assert.Equal(500, Value(list.Single(x => x.Key == SettingKey.LyricsStepMilliseconds)).GetInt32());
+        Assert.Equal(50, Value(list.Single(x => x.Key == SettingKey.LyricsFineStepMilliseconds)).GetInt32());
     }
 
     [Fact]
@@ -76,10 +121,14 @@ public class SettingFlowTest
         HttpResponseMessage normalize = await Patch(api, user, SettingKey.NormalizeVolume, """{"value":false}""");
         HttpResponseMessage target = await Patch(api, user, SettingKey.LoudnessTarget, """{"value":-20}""");
         HttpResponseMessage crossfade = await Patch(api, user, SettingKey.CrossfadeSeconds, """{"value":4}""");
+        HttpResponseMessage lyricsStep = await Patch(api, user, SettingKey.LyricsStepMilliseconds, """{"value":2000}""");
+        HttpResponseMessage lyricsFine = await Patch(api, user, SettingKey.LyricsFineStepMilliseconds, """{"value":20}""");
+        HttpResponseMessage songPattern = await Patch(api, user, SettingKey.SongExportPattern, """{"value":"{artist}/{title}"}""");
+        HttpResponseMessage lyricsPattern = await Patch(api, user, SettingKey.LyricsExportPattern, """{"value":"{title}"}""");
         HttpResponseMessage listResponse = await api.GetPath(user.Token, "/Settings");
         List<ResponseSetting> list = await listResponse.ReadJson<List<ResponseSetting>>();
 
-        Assert.All([repeat, shuffle, merge, keep, prefetch, update, unmute, wheel, normalize, target, crossfade], x => Assert.Equal(HttpStatusCode.OK, x.StatusCode));
+        Assert.All([repeat, shuffle, merge, keep, prefetch, update, unmute, wheel, normalize, target, crossfade, lyricsStep, lyricsFine, songPattern, lyricsPattern], x => Assert.Equal(HttpStatusCode.OK, x.StatusCode));
         Assert.Equal("SpreadArtists", Value(list.Single(x => x.Key == SettingKey.Shuffle)).GetString());
         Assert.Equal("Forever", Value(list.Single(x => x.Key == SettingKey.Repeat)).GetString());
         Assert.True(Value(list.Single(x => x.Key == SettingKey.KeepQueuedItems)).GetBoolean());
@@ -91,6 +140,10 @@ public class SettingFlowTest
         Assert.False(Value(list.Single(x => x.Key == SettingKey.NormalizeVolume)).GetBoolean());
         Assert.Equal(-20, Value(list.Single(x => x.Key == SettingKey.LoudnessTarget)).GetInt32());
         Assert.Equal(4, Value(list.Single(x => x.Key == SettingKey.CrossfadeSeconds)).GetInt32());
+        Assert.Equal(2000, Value(list.Single(x => x.Key == SettingKey.LyricsStepMilliseconds)).GetInt32());
+        Assert.Equal(20, Value(list.Single(x => x.Key == SettingKey.LyricsFineStepMilliseconds)).GetInt32());
+        Assert.Equal("{artist}/{title}", Value(list.Single(x => x.Key == SettingKey.SongExportPattern)).GetString());
+        Assert.Equal("{title}", Value(list.Single(x => x.Key == SettingKey.LyricsExportPattern)).GetString());
         Assert.All(list, x => Assert.True(x.TimeModified > DateTime.UnixEpoch));
         Assert.NotEqual(defaultETag, listResponse.GetETag());
     }

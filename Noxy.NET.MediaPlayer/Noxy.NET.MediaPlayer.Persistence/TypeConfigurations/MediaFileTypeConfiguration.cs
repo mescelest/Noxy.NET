@@ -25,6 +25,12 @@ public class MediaFileTypeConfiguration : IEntityTypeConfiguration<TableMediaFil
             .HasForeignKey(x => x.AlbumID)
             .OnDelete(DeleteBehavior.SetNull);
 
+        // Deleting lyrics leaves the songs; deleting a song leaves the lyrics.
+        builder.HasOne(e => e.Lyrics)
+            .WithMany()
+            .HasForeignKey(x => x.LyricsID)
+            .OnDelete(DeleteBehavior.SetNull);
+
         builder.HasMany(e => e.ArtistLinkList)
             .WithOne(e => e.MediaFile)
             .HasForeignKey(x => x.MediaFileID)

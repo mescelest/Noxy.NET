@@ -17,7 +17,7 @@ public class LibraryActionServiceTest
     private readonly FakeApiClient _api = new();
     private readonly FakeSyncService _sync = new();
     private readonly FakeMetadataStore _store = new();
-    private readonly FakeFileSaver _saver = new();
+    private readonly FakeExportService _export = new();
     private readonly FakeFileStore _files = new();
     private readonly FakeFolderOpener _folder = new();
     private readonly FakeFileTagService _fileTag = new();
@@ -25,7 +25,7 @@ public class LibraryActionServiceTest
 
     public LibraryActionServiceTest()
     {
-        _service = new(_download, _queue, _control, _api, _sync, _store, _saver, _files, _folder, _fileTag);
+        _service = new(_download, _queue, _control, _api, _sync, _store, _export, _files, _folder, _fileTag);
     }
 
     private static List<Guid> Ids(int count)
@@ -296,80 +296,30 @@ public class LibraryActionServiceTest
         Assert.Null(_service.GetDisabledReason(action));
     }
 
-    private async Task<Guid> AddMedia(string title, string contentType = "audio/mpeg")
+    [Fact]
+    public async Task SaveAsFile_HandsTheListToTheExport_AndAnswersWhatItAnswers()
     {
-        Guid id = Guid.CreateVersion7();
-        await _store.SaveMediaFile(new() { ID = id, Title = title, ContentType = contentType, SizeBytes = 1, TimeCreated = DateTime.UtcNow, TimeModified = DateTime.UtcNow });
-        _api.TaggedFileHandler = file => Task.FromResult(new ApiFileResponse(HttpStatusCode.OK, new MemoryStream(file.ToByteArray()), null, 16));
+        List<Guid> idList = Ids(3);
+        _export.SongResult = new(2, [idList[0]], "One failed.");
 
-        return id;
+        BulkResult result = await _service.SaveAsFile(idList);
+
+        Assert.Equal(idList, Assert.Single(_export.SongCallList));
+        Assert.Equal((2, "One failed."), (result.SucceededCount, result.Message));
+        Assert.Equal([idList[0]], result.FailedIDList);
     }
 
     [Fact]
-    public async Task SaveAsFile_StreamsEachMediaFileToTheSaver_UsingItsTitleAsTheSuggestedName()
-    {
-        Guid first = await AddMedia("First: song/1");
-        Guid second = await AddMedia("Second", "audio/flac");
-
-        BulkResult result = await _service.SaveAsFile([first, second]);
-
-        Assert.Equal(["First_ song_1.mp3", "Second.flac"], _saver.SavedList.Select(x => x.Name));
-        Assert.Equal(first.ToByteArray(), _saver.SavedList[0].Bytes);
-        Assert.Equal(2, result.SucceededCount);
-        Assert.Empty(result.FailedIDList);
-    }
-
-    [Fact]
-    public async Task SaveAsFile_NamesAFileLikeTheDownloaderDoes_WithTheSameExtensionForAnUnknownType()
-    {
-        Guid id = await AddMedia("Mystery", "audio/x-unknown");
-
-        await _service.SaveAsFile([id]);
-
-        Assert.Equal("Mystery.bin", Assert.Single(_saver.SavedList).Name);
-    }
-
-    [Fact]
-    public async Task SaveAsFile_WhenTheUserCancels_IsNotAFailure_AndAsksNoMore()
-    {
-        Guid first = await AddMedia("First");
-        Guid second = await AddMedia("Second");
-        _saver.AnswerList.Add(false);
-
-        BulkResult result = await _service.SaveAsFile([first, second]);
-
-        Assert.Single(_saver.AskedList);
-        Assert.Equal(0, result.SucceededCount);
-        Assert.Empty(result.FailedIDList);
-        Assert.Null(result.Message);
-    }
-
-    [Fact]
-    public async Task SaveAsFile_WhenOffline_SavesNothing_AndSaysWhy()
+    public async Task SaveAsFile_WhenOffline_ExportsNothing_AndSaysWhy()
     {
         _sync.IsOffline = true;
-        Guid id = await AddMedia("First");
+        List<Guid> idList = Ids(2);
 
-        BulkResult result = await _service.SaveAsFile([id]);
+        BulkResult result = await _service.SaveAsFile(idList);
 
-        Assert.Empty(_saver.AskedList);
-        Assert.Empty(_api.TaggedFileRequestList);
+        Assert.Empty(_export.SongCallList);
         Assert.Equal(PresentationTexts.ActionMessageOffline, result.Message);
-    }
-
-    [Fact]
-    public async Task SaveAsFile_WhenTheServerRefuses_ReportsItAsFailed_AndGoesOn()
-    {
-        Guid first = await AddMedia("First");
-        Guid second = await AddMedia("Second");
-        Func<Guid, Task<ApiFileResponse>> ok = _api.TaggedFileHandler;
-        _api.TaggedFileHandler = id => id == first ? throw new ApiException(HttpStatusCode.NotFound, "The media file was not found.") : ok(id);
-
-        BulkResult result = await _service.SaveAsFile([first, second]);
-
-        Assert.Equal(1, result.SucceededCount);
-        Assert.Equal([first], result.FailedIDList);
-        Assert.Equal("The media file was not found.", result.Message);
+        Assert.Equal(idList, result.FailedIDList);
     }
 
     [Fact]

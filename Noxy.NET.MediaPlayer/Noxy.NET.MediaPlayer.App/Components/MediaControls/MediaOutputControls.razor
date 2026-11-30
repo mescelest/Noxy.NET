@@ -46,6 +46,10 @@
         <MaterialIcon class="queue-icon" Icon="playlist_play" Size="var(--size-icon-sm)"/>
     </Button>
 
+    <Button Type="@HTMLButtonTypeEnum.Button" class="lyrics" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@AppTexts.PlayerLyrics" aria-pressed="@LyricsPressedValue" @onclick="ClickLyricsHandler">
+        <MaterialIcon Icon="lyrics" Size="var(--size-icon-sm)"/>
+    </Button>
+
     <DevicePicker IsPlaying="Display.IsPlaying" ShowLabel="!_isCompact"/>
 </div>
 
@@ -82,6 +86,10 @@
 
     private string QueuePressedValue => IsOnQueue.ToString().ToLowerInvariant();
 
+    private bool IsOnLyrics => RelativePath == LyricsCurrent.Route;
+
+    private string LyricsPressedValue => IsOnLyrics.ToString().ToLowerInvariant();
+
     protected override void OnInitialized()
     {
         base.OnInitialized();
@@ -103,6 +111,18 @@
         }
 
         Navigation.NavigateTo($"{Queue.Route}?{ReturnUrlParameter}={Uri.EscapeDataString(Navigation.Uri)}");
+    }
+
+    // The same as the queue button: on the lyrics page it goes back to the return url, anywhere else it opens the lyrics page with the current page as the return url.
+    private void ClickLyricsHandler()
+    {
+        if (IsOnLyrics)
+        {
+            Navigation.NavigateTo(ReturnUrl);
+            return;
+        }
+
+        Navigation.NavigateTo($"{LyricsCurrent.Route}?{ReturnUrlParameter}={Uri.EscapeDataString(Navigation.Uri)}");
     }
 
     private IJSObjectReference? _module;

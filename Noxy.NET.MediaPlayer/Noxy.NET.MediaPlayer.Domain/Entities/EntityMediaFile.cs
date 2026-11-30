@@ -17,6 +17,9 @@ public class EntityMediaFile : BaseEntity
     // The integrated loudness in LUFS, measured when the file was uploaded; null when it could not be measured.
     public double? LoudnessLufs { get; set; }
 
+    // The lyrics coupled to the song, if any. Several songs may share one set of lyrics.
+    public Guid? LyricsID { get; set; }
+
     public required Guid UserID { get; set; }
 
     public EntityMediaFileMetadata? Metadata { get; set; }

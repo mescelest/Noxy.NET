@@ -1,0 +1,63 @@
+@inherits BaseComponentElement
+
+<div @attributes="AdditionalAttributes" class="@CssClass" role="grid" aria-label="@AppTexts.LyricsTitle">
+    <div class="scroller">
+        <div class="header-row" role="row">
+            <div class="cell" role="columnheader">
+                <InputControlCheckbox Option="true" aria-label="@AppTexts.SelectAll" @bind-Value:get="@AllSelected" @bind-Value:set="ChangeAllHandler"/>
+            </div>
+            <div class="cell" role="columnheader"><strong>@AppTexts.LyricsColumnTitle</strong></div>
+            <div class="cell" role="columnheader"><strong>@AppTexts.LyricsColumnArtist</strong></div>
+            <div class="cell" role="columnheader"><strong>@AppTexts.LyricsColumnAlbum</strong></div>
+            <div class="cell" role="columnheader"><strong>@AppTexts.LyricsColumnType</strong></div>
+            <div class="cell" role="columnheader"><strong>@AppTexts.LyricsColumnSongs</strong></div>
+        </div>
+
+        @foreach (ResponseLyrics row in RowList)
+        {
+            <div @key="row.ID" class="row" role="row" data-selected="@IsSelected(row)" @ondblclick="() => OnEdit.InvokeAsync(row.ID)" @oncontextmenu="args => ContextMenuHandler(args, row)" @oncontextmenu:preventDefault>
+                <div class="cell">
+                    <InputControlCheckbox Option="true" aria-label="@string.Format(AppTexts.SelectRow, row.Title)" @bind-Value:get="@IsSelected(row)" @bind-Value:set="_ => OnToggleRow.InvokeAsync(row.ID)"/>
+                </div>
+                <div class="cell text title">@row.Title</div>
+                <div class="cell text">@row.Artist</div>
+                <div class="cell text">@row.Album</div>
+                <div class="cell text">@(row.IsTimed ? AppTexts.LyricsTypeTimed : AppTexts.LyricsTypePlain)</div>
+                <div class="cell text">@row.SongCount</div>
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+
+    [Parameter, EditorRequired]
+    public required List<ResponseLyrics> RowList { get; set; }
+
+    // The IDs of the ticked rows.
+    [Parameter]
+    public IReadOnlySet<Guid> SelectedSet { get; set; } = new HashSet<Guid>();
+
+    [Parameter]
+    public bool AllSelected { get; set; }
+
+    [Parameter]
+    public EventCallback OnToggleAll { get; set; }
+
+    [Parameter]
+    public EventCallback<Guid> OnToggleRow { get; set; }
+
+    // A double click on a row: open it in the editor.
+    [Parameter]
+    public EventCallback<Guid> OnEdit { get; set; }
+
+    [Parameter]
+    public EventCallback<(MouseEventArgs Args, ResponseLyrics Row)> OnContextMenu { get; set; }
+
+    private bool IsSelected(ResponseLyrics row) => SelectedSet.Contains(row.ID);
+
+    private Task ChangeAllHandler(bool _) => OnToggleAll.InvokeAsync();
+
+    private Task ContextMenuHandler(MouseEventArgs args, ResponseLyrics row) => OnContextMenu.InvokeAsync((args, row));
+
+}

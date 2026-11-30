@@ -12,7 +12,8 @@ public record MediaTagSet(
     string? Comment,
     string? Subtitle,
     TimeSpan? Duration,
-    byte[]? Picture = null)
+    byte[]? Picture = null,
+    string? Lyrics = null)
 {
     // What a file with no readable tags gives.
     public static MediaTagSet Empty => new(null, [], null, [], [], null, null, null, null, null, null);
