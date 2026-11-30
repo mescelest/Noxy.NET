@@ -55,6 +55,15 @@ public sealed class FakeFileTagService : IFileTagService
         return Task.FromResult(OutdatedIDList);
     }
 
+    public List<Guid> PrepareList { get; } = [];
+
+    public Task PrepareForPlay(Guid mediaFileID)
+    {
+        PrepareList.Add(mediaFileID);
+
+        return Task.CompletedTask;
+    }
+
     public Task<BulkResult> UpdateOutdated()
     {
         UpdateOutdatedCount++;

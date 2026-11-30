@@ -6,13 +6,12 @@
     min-height: 0;
 }
 
-/* The scroller is the grid. The header, the rows and the headings are its rows, and the header and the rows take over its columns (subgrid), so a column is as wide as the widest of what is on screen and they line up. The columns are in --table-columns-queue. */
+/* The scroller is the grid. The header, the rows and the headings are its rows, and the header and the rows take over its columns (subgrid), so a column is as wide as the widest of what is on screen and they line up. The columns come from the layout of the queue (TableLayout.ToGridTemplate), set on the scroller by the component. */
 .scroller {
     flex: 1 1 auto;
     min-height: 0;
     overflow-y: auto;
     display: grid;
-    grid-template-columns: var(--table-columns-queue);
     column-gap: var(--size-gap-sm);
     align-content: start;
 }
@@ -145,4 +144,43 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+}
+
+/* The artists cell holds a list of names that cuts itself with an ellipsis: the cell must not grow with it. */
+.cell.names {
+    min-width: 0;
+    overflow: hidden;
+}
+
+/* The handle of a column that can be dragged sits on the line between it and the column before it, in the gap between the columns, so it never covers a header or its text (as in the other tables). It is out of the flow of the grid, in the area of its column; the script marks it while it is dragged. */
+.header-row > .resize {
+    position: absolute;
+    grid-row: 1;
+    inset-block: 0;
+    inset-inline-start: 0;
+    z-index: 1;
+    display: flex;
+    justify-content: center;
+    width: var(--size-gap-sm);
+    margin-inline-start: calc(-1 * var(--size-gap-sm));
+    cursor: ew-resize;
+    touch-action: none;
+}
+
+.header-row > .resize::before {
+    content: "";
+    align-self: stretch;
+    border-inline-start: var(--size-border-width-md) solid var(--color-offset-primary-lg);
+    border-radius: var(--size-border-radius-md);
+}
+
+.header-row > .resize:hover::before,
+.header-row > .resize[data-active]::before {
+    border-inline-start-color: var(--color-highlight);
+}
+
+/* While a drag lasts the whole list has the resize pointer and its text is not selected. */
+.QueueList[data-resizing] {
+    cursor: ew-resize;
+    user-select: none;
 }

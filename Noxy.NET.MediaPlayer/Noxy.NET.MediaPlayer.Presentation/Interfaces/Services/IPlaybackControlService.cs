@@ -50,6 +50,9 @@ public interface IPlaybackControlService
 
     Task StartLibrary(Guid mediaFileID, LibrarySortEnum sort, bool descending, string search);
 
+    // An artist, an album or a genre (kind says which), from that media file. Anything else than those three kinds throws ArgumentOutOfRangeException.
+    Task StartMetadata(QueueSourceKindEnum kind, Guid metadataID, Guid mediaFileID, LibrarySortEnum sort, bool descending, string search);
+
     Task StartPlaylist(Guid playlistID, Guid? entryID = null);
 
     // Moves playback to a device of the account (a controller may name itself: "play here"). Throws InvalidOperationException, with the reason, when offline, with no live session, or when the server does not start it. Moving to the device that already plays does nothing.

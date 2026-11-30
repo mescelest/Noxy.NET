@@ -46,6 +46,9 @@ public interface IPlayerService
     // Builds the queue from the Library (the search and sort as the screen shows them) in the effective shuffle mode, starting at that media file, and plays it.
     Task StartLibrary(Guid mediaFileID, LibrarySortEnum sort, bool descending, string search);
 
+    // The same for the songs of an artist, an album or a genre (kind says which, metadataID is its ID), searched and sorted as the page shows them (an album plays in its own order). Throws ArgumentOutOfRangeException for any other kind.
+    Task StartMetadata(QueueSourceKindEnum kind, Guid metadataID, Guid mediaFileID, LibrarySortEnum sort, bool descending, string search);
+
     // The same for a playlist, from the entry (the first one when null). Reports the playlist as played once it starts; offline that is ignored.
     Task StartPlaylist(Guid playlistID, Guid? startEntryID = null);
 
@@ -84,6 +87,9 @@ public interface IPlayerService
 
     // Stops, releases the file and empties the queue and its local copy.
     Task Clear();
+
+    // Run for a media file that is on the device, after it was downloaded if it had to be and before it is loaded to play, while the player holds the file. The start waits for it and goes on whatever it does: an exception is logged and does not stop the song. Not run again when a file is loaded back after a tag write.
+    Func<Guid, Task>? PrepareFile { get; set; }
 
     // Lets go of a media file for a tag write: when it is the current item, loaded and not playing, it is unloaded and the position it was at is returned. Null when it is not (a file that plays is never let go of).
     Task<TimeSpan?> ReleaseForWrite(Guid mediaFileID);

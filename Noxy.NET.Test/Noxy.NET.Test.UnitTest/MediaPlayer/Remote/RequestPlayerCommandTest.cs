@@ -82,6 +82,29 @@ public class RequestPlayerCommandTest
     }
 
     [Fact]
+    public void PlayMetadata_RequiresAnArtistAlbumOrGenreSource_AMetadataID_AMediaFile_AndASort()
+    {
+        Guid id = Guid.CreateVersion7();
+
+        RequestPlayerCommand Make(QueueSourceKindEnum? kind, Guid? metadataID, Guid? mediaFileID, LibrarySortEnum? sort) => new()
+        {
+            Command = PlayerCommandEnum.PlayMetadata, SourceKind = kind, MetadataID = metadataID, MediaFileID = mediaFileID, Sort = sort
+        };
+
+        Assert.NotEmpty(Validate(new() { Command = PlayerCommandEnum.PlayMetadata }));
+        Assert.NotEmpty(Validate(Make(null, id, id, LibrarySortEnum.Title)));
+        Assert.NotEmpty(Validate(Make(QueueSourceKindEnum.Library, id, id, LibrarySortEnum.Title)));
+        Assert.NotEmpty(Validate(Make(QueueSourceKindEnum.Playlist, id, id, LibrarySortEnum.Title)));
+        Assert.NotEmpty(Validate(Make(QueueSourceKindEnum.Artist, null, id, LibrarySortEnum.Title)));
+        Assert.NotEmpty(Validate(Make(QueueSourceKindEnum.Artist, Guid.Empty, id, LibrarySortEnum.Title)));
+        Assert.NotEmpty(Validate(Make(QueueSourceKindEnum.Artist, id, null, LibrarySortEnum.Title)));
+        Assert.NotEmpty(Validate(Make(QueueSourceKindEnum.Artist, id, id, null)));
+        Assert.Empty(Validate(Make(QueueSourceKindEnum.Artist, id, id, LibrarySortEnum.Title)));
+        Assert.Empty(Validate(Make(QueueSourceKindEnum.Album, id, id, LibrarySortEnum.Title)));
+        Assert.Empty(Validate(Make(QueueSourceKindEnum.Genre, id, id, LibrarySortEnum.Title)));
+    }
+
+    [Fact]
     public void ANameThatIsNotACommand_FailsToBind()
     {
         Assert.Throws<JsonException>(() => JsonSerializer.Deserialize<RequestPlayerCommand>("""{"command":"Explode"}""", JsonSerializerOptions.Web));

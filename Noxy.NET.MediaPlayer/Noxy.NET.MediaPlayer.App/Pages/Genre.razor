@@ -1,0 +1,10 @@
+@page "/genre/{Id:guid}"
+
+<MetadataFilePage Kind="MetadataKindEnum.Genre" Id="Id"/>
+
+@code {
+
+    [Parameter]
+    public Guid Id { get; set; }
+
+}

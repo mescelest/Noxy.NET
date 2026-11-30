@@ -283,6 +283,119 @@ public class QueueSourceServiceTest
         Assert.NotEqual(current.ItemID, placement.AfterItemID);
     }
 
+    #region -- Artist, album and genre sources --
+
+    private static ResponseQueueSource Metadata(QueueSourceKindEnum kind, Guid id, LibrarySortEnum sort = LibrarySortEnum.Title, bool descending = false, string search = "")
+    {
+        return new() { Kind = kind, PlaylistID = null, MetadataID = id, Sort = sort, Descending = descending, Search = search };
+    }
+
+    private async Task<ResponseMediaFile> AddFile(string title, List<Guid>? artistIDList = null, Guid? albumID = null, List<Guid>? genreIDList = null, int? trackNumber = null, int? discNumber = null)
+    {
+        ResponseMediaFile media = MediaFileFactory.Create(title, artistIDList: artistIDList, albumID: albumID, genreIDList: genreIDList, trackNumber: trackNumber, discNumber: discNumber);
+        await _storeMetadata.SaveMediaFile(media);
+        return media;
+    }
+
+    [Fact]
+    public async Task BuildBase_Artist_HasOnlyTheFilesOfThatArtist_SortedAndSearchedLikeTheLibrary()
+    {
+        Guid artist = Guid.NewGuid();
+        Guid other = Guid.NewGuid();
+        ResponseMediaFile b = await AddFile("Bravo", [artist]);
+        ResponseMediaFile a = await AddFile("Alpha", [artist, other]);
+        await AddFile("Charlie", [other]);
+        ResponseMediaFile bravo2 = await AddFile("Delta bravo", [artist]);
+
+        Assert.Equal([a.ID, b.ID, bravo2.ID], MediaOf(await _service.BuildBase(Metadata(QueueSourceKindEnum.Artist, artist))));
+        Assert.Equal([bravo2.ID, b.ID, a.ID], MediaOf(await _service.BuildBase(Metadata(QueueSourceKindEnum.Artist, artist, descending: true))));
+        Assert.Equal([b.ID, bravo2.ID], MediaOf(await _service.BuildBase(Metadata(QueueSourceKindEnum.Artist, artist, search: "bravo"))));
+    }
+
+    [Fact]
+    public async Task BuildBase_Genre_HasOnlyTheFilesOfThatGenre()
+    {
+        Guid genre = Guid.NewGuid();
+        ResponseMediaFile a = await AddFile("A", genreIDList: [genre]);
+        await AddFile("B", genreIDList: [Guid.NewGuid()]);
+        await AddFile("C");
+
+        Assert.Equal([a.ID], MediaOf(await _service.BuildBase(Metadata(QueueSourceKindEnum.Genre, genre))));
+    }
+
+    [Fact]
+    public async Task BuildBase_Album_IsInAlbumOrder_IgnoringSort()
+    {
+        Guid album = Guid.NewGuid();
+        ResponseMediaFile other = await AddFile("Aaa", albumID: album);
+        ResponseMediaFile d2 = await AddFile("Zzz", albumID: album, trackNumber: 1, discNumber: 2);
+        ResponseMediaFile d1T2 = await AddFile("Yyy", albumID: album, trackNumber: 2);
+        ResponseMediaFile d1T1 = await AddFile("Xxx", albumID: album, trackNumber: 1);
+        await AddFile("Elsewhere", albumID: Guid.NewGuid(), trackNumber: 1);
+
+        List<Guid> expected = [d1T1.ID, d1T2.ID, d2.ID, other.ID];
+        Assert.Equal(expected, MediaOf(await _service.BuildBase(Metadata(QueueSourceKindEnum.Album, album))));
+        Assert.Equal(expected, MediaOf(await _service.BuildBase(Metadata(QueueSourceKindEnum.Album, album, LibrarySortEnum.Artist, descending: true))));
+    }
+
+    [Fact]
+    public async Task BuildBase_Album_Search_NarrowsTheFiles_KeepingAlbumOrder()
+    {
+        Guid album = Guid.NewGuid();
+        ResponseMediaFile second = await AddFile("Song two", albumID: album, trackNumber: 2);
+        ResponseMediaFile first = await AddFile("Song one", albumID: album, trackNumber: 1);
+        await AddFile("Other", albumID: album, trackNumber: 3);
+
+        Assert.Equal([first.ID, second.ID], MediaOf(await _service.BuildBase(Metadata(QueueSourceKindEnum.Album, album, search: "song"))));
+    }
+
+    [Fact]
+    public async Task BuildBase_MetadataWithNoFiles_IsAnEmptyList_NotNull()
+    {
+        await AddFile("A");
+
+        Assert.Empty(Have(await _service.BuildBase(Metadata(QueueSourceKindEnum.Artist, Guid.NewGuid()))));
+        Assert.Empty(Have(await _service.BuildBase(new() { Kind = QueueSourceKindEnum.Album, PlaylistID = null, MetadataID = null, Sort = LibrarySortEnum.Title, Descending = false, Search = string.Empty })));
+    }
+
+    [Fact]
+    public async Task Build_Album_WithStartID_StartsAtThatFileInAlbumOrder_ShuffleOff()
+    {
+        Guid album = Guid.NewGuid();
+        ResponseMediaFile t1 = await AddFile("A", albumID: album, trackNumber: 1);
+        ResponseMediaFile t2 = await AddFile("B", albumID: album, trackNumber: 2);
+        ResponseMediaFile t3 = await AddFile("C", albumID: album, trackNumber: 3);
+
+        List<QueueItem> itemList = Have(await _service.Build(Metadata(QueueSourceKindEnum.Album, album), ShuffleModeEnum.Off, t2.ID));
+
+        Assert.Equal([t2.ID, t3.ID], MediaOf(itemList));
+        Assert.DoesNotContain(t1.ID, MediaOf(itemList));
+    }
+
+    [Fact]
+    public async Task PlaceNew_Artist_PlacesLikeTheLibrary()
+    {
+        Guid artist = Guid.NewGuid();
+        ResponseMediaFile a = await AddFile("A", [artist]);
+        ResponseMediaFile c = await AddFile("C", [artist]);
+        ResponseMediaFile e = await AddFile("E", [artist]);
+        QueueItem itemA = new(Guid.NewGuid(), a.ID);
+        QueueItem itemC = new(Guid.NewGuid(), c.ID);
+        QueueItem itemE = new(Guid.NewGuid(), e.ID);
+        LiveQueue queue = QueueOf(itemC, [itemE], [itemA]);
+
+        ResponseMediaFile b = await AddFile("B", [artist]);
+        ResponseMediaFile d = await AddFile("D", [artist]);
+        ResponseMediaFile f = await AddFile("F", [artist]);
+        ResponseQueueSource source = Metadata(QueueSourceKindEnum.Artist, artist);
+
+        Assert.Null(await _service.PlaceNew(source, ShuffleModeEnum.Off, queue, b.ID));
+        Assert.Null(HavePlacement(await _service.PlaceNew(source, ShuffleModeEnum.Off, queue, d.ID)).AfterItemID);
+        Assert.Equal(itemE.ItemID, HavePlacement(await _service.PlaceNew(source, ShuffleModeEnum.Off, queue, f.ID)).AfterItemID);
+    }
+
+    #endregion -- Artist, album and genre sources --
+
     [Fact]
     public async Task PlaceNew_WithNothingPlaying_IsNull()
     {

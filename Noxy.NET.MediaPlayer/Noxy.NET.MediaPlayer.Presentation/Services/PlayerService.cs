@@ -40,7 +40,15 @@ public class PlayerService(
     private int _releasedVersion;
     private bool _wired;
     private bool _waiting;
+
     private bool _loaded;
+
+    // A play was asked for and no pause since. The device reports Playing only after it has opened and buffered the file, a moment after Play returned, so this, not the device, tells a file that is about to play from one that is paused: a tag write must not let go of it.
+    private bool _isPlayRequested;
+
+    // The file was let go of for a tag write and has not been loaded again; a play that was asked for meanwhile makes the reload play.
+    private bool _isReleased;
+    private bool _playAfterReload;
     private bool _loadFailed;
     private double _volume = 1;
     private bool _volumeLoaded;
@@ -139,6 +147,13 @@ public class PlayerService(
         await StartSource(new() { Kind = QueueSourceKindEnum.Library, PlaylistID = null, Sort = sort, Descending = descending, Search = search }, mediaFileID);
     }
 
+    public async Task StartMetadata(QueueSourceKindEnum kind, Guid metadataID, Guid mediaFileID, LibrarySortEnum sort, bool descending, string search)
+    {
+        if (kind is not (QueueSourceKindEnum.Artist or QueueSourceKindEnum.Album or QueueSourceKindEnum.Genre)) throw new ArgumentOutOfRangeException(nameof(kind), kind, "Only an artist, an album or a genre can be started.");
+
+        await StartSource(new() { Kind = kind, PlaylistID = null, MetadataID = metadataID, Sort = sort, Descending = descending, Search = search }, mediaFileID);
+    }
+
     public async Task StartPlaylist(Guid playlistID, Guid? startEntryID = null)
     {
         if (await StartSource(new() { Kind = QueueSourceKindEnum.Playlist, PlaylistID = playlistID, Sort = LibrarySortEnum.Title, Descending = false, Search = string.Empty }, startEntryID)) await ReportPlaylistPlayed(playlistID);
@@ -202,15 +217,35 @@ public class PlayerService(
     {
         if (!IsLoaded) return;
 
+        lock (_lock) _isPlayRequested = false;
         await playerAudio.Pause();
         _changed?.Invoke();
     }
 
     public async Task<bool> Resume()
     {
-        if (!IsLoaded) return false;
+        lock (_lock)
+        {
+            // Let go of for a tag write: the reload plays, so the request is not lost.
+            if (_isReleased)
+            {
+                _playAfterReload = true;
+                return true;
+            }
+
+            if (!_loaded) return false;
+
+            _isPlayRequested = true;
+        }
 
         await playerAudio.Play();
+
+        // A write may have let go of the file between the check and the play, which stops what was just started.
+        lock (_lock)
+        {
+            if (_isReleased) _playAfterReload = true;
+        }
+
         _changed?.Invoke();
 
         return true;
@@ -281,6 +316,7 @@ public class PlayerService(
         if (!IsLoaded) return;
 
         await playerAudio.Seek(TimeSpan.Zero);
+        lock (_lock) _isPlayRequested = true;
         await playerAudio.Play();
         lock (_lock) _positionJumped = true;
         _changed?.Invoke();
@@ -477,6 +513,9 @@ public class PlayerService(
     private int BeginNewPlay()
     {
         _waiting = false;
+        _isPlayRequested = false;
+        _isReleased = false;
+        _playAfterReload = false;
 
         return ++_version;
     }
@@ -517,7 +556,7 @@ public class PlayerService(
     }
 
     // Plays the queue's current item (or only loads it, paused, when play is false): stops what was playing (so its file is released), gets the file onto the device if it is missing, loads it and plays. An item that cannot play is marked failed and the next one is tried.
-    private async Task StartCurrent(int version, bool play = true)
+    private async Task StartCurrent(int version, bool play = true, bool prepare = true)
     {
         while (true)
         {
@@ -569,6 +608,31 @@ public class PlayerService(
                 continue;
             }
 
+            // The file is here and the player holds it: what has to be done to it first (its tags written) is done before it plays, so nothing swaps it under the player afterwards.
+            if (prepare && PrepareFile is { } prepareFile)
+            {
+                lock (_lock) _waiting = true;
+                _changed?.Invoke();
+
+                try
+                {
+                    await prepareFile(item.MediaFileID);
+                }
+                catch (Exception exception) when (exception is not OperationCanceledException)
+                {
+                    logger.LogWarning("A file could not be prepared before it played ({ExceptionType}).", exception.GetType().Name);
+                }
+
+                bool overtaken;
+                lock (_lock)
+                {
+                    overtaken = version != _version;
+                    if (!overtaken) _waiting = false;
+                }
+
+                if (overtaken) return;
+            }
+
             lock (_lock) _loadFailed = false;
             await playerAudio.Load(path);
 
@@ -578,6 +642,7 @@ public class PlayerService(
                 if (_loadFailed || version != _version) return;
 
                 _loaded = true;
+                _isPlayRequested = play;
             }
 
             await playerAudio.SetVolume(await ResolveVolume());
@@ -625,16 +690,22 @@ public class PlayerService(
         if (missingList.Count > 0) await serviceDownload.Enqueue(missingList);
     }
 
+    public Func<Guid, Task>? PrepareFile { get; set; }
+
     public async Task<TimeSpan?> ReleaseForWrite(Guid mediaFileID)
     {
-        if (Current?.MediaFileID != mediaFileID || playerAudio.IsPlaying) return null;
+        if (Current?.MediaFileID != mediaFileID) return null;
 
-        TimeSpan position = playerAudio.Position;
+        TimeSpan position;
         lock (_lock)
         {
-            if (!_loaded) return null;
+            // Decided together with Resume's check, under one lock: a file that plays or is starting is not let go of.
+            if (!_loaded || _isPlayRequested || playerAudio.IsPlaying) return null;
 
+            position = playerAudio.Position;
             _loaded = false;
+            _isReleased = true;
+            _playAfterReload = false;
             _releasedVersion = _version;
         }
 
@@ -648,15 +719,18 @@ public class PlayerService(
     public async Task ReloadAfterWrite(Guid mediaFileID, TimeSpan position)
     {
         int version;
+        bool play;
         lock (_lock)
         {
             // Anything that started since the release (a play, a next, a clear) has taken over.
-            if (_loaded || _version != _releasedVersion || Current?.MediaFileID != mediaFileID) return;
+            if (_loaded || !_isReleased || _version != _releasedVersion || Current?.MediaFileID != mediaFileID) return;
 
+            play = _playAfterReload;
             version = BeginNewPlay();
         }
 
-        await StartCurrent(version, play: false);
+        // Its tags were just written (or the write failed): it is not prepared a second time.
+        await StartCurrent(version, play, prepare: false);
 
         bool isReloaded;
         lock (_lock) isReloaded = _loaded && version == _version;
@@ -668,7 +742,12 @@ public class PlayerService(
     private async Task StopPlayback()
     {
         await playerAudio.Stop();
-        lock (_lock) _loaded = false;
+        lock (_lock)
+        {
+            _loaded = false;
+            _isPlayRequested = false;
+        }
+
         await serviceFileUse.Use(null);
         _changed?.Invoke();
     }

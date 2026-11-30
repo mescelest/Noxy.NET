@@ -21,6 +21,12 @@ public sealed class FakeAudioPlayer : IAudioPlayer
     // When set, Load raises Failed with this text instead of loading.
     public string? LoadFailure { get; set; }
 
+    // When set, SetVolume waits for it, so a test can hold a start between the load and the play.
+    public Task? VolumeGate { get; set; }
+
+    // When set, Play waits for it before it starts, so a test can let something else happen in between.
+    public Task? PlayGate { get; set; }
+
     public event Action? Changed;
 
     public event Action? Ended;
@@ -63,13 +69,12 @@ public sealed class FakeAudioPlayer : IAudioPlayer
         return Task.CompletedTask;
     }
 
-    public Task Play()
+    public async Task Play()
     {
         CallList.Add("Play");
+        if (PlayGate is not null) await PlayGate;
         IsPlaying = LoadedPath is not null;
         Changed?.Invoke();
-
-        return Task.CompletedTask;
     }
 
     public Task Pause()
@@ -90,12 +95,11 @@ public sealed class FakeAudioPlayer : IAudioPlayer
         return Task.CompletedTask;
     }
 
-    public Task SetVolume(double volume)
+    public async Task SetVolume(double volume)
     {
         CallList.Add($"SetVolume {volume}");
         Volume = volume;
-
-        return Task.CompletedTask;
+        if (VolumeGate is not null) await VolumeGate;
     }
 
     public Task Stop()

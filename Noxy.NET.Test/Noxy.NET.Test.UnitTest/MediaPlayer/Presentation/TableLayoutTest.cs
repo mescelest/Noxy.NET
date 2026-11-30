@@ -20,6 +20,21 @@ public class TableLayoutTest
     }
 
     [Fact]
+    public void QueueDefault_ShowsSelectStateTitleArtistAlbumDuration_InThatOrder()
+    {
+        Assert.Equal(
+            [MediaFileTableColumnEnum.Select, MediaFileTableColumnEnum.State, MediaFileTableColumnEnum.Title, MediaFileTableColumnEnum.Artist, MediaFileTableColumnEnum.Album, MediaFileTableColumnEnum.Duration],
+            TableLayout.QueueDefault.ColumnList());
+    }
+
+    [Fact]
+    public void DefaultOf_GivesEachKindItsOwnDefault()
+    {
+        Assert.Same(TableLayout.Default, TableLayout.DefaultOf(TableKindEnum.MediaFiles));
+        Assert.Same(TableLayout.QueueDefault, TableLayout.DefaultOf(TableKindEnum.Queue));
+    }
+
+    [Fact]
     public void ColumnList_AlwaysHasSelectAndTitle_EvenWhenTheShownSetLacksThem()
     {
         List<MediaFileTableColumnEnum> list = Layout([MediaFileTableColumnEnum.Artist]).ColumnList();

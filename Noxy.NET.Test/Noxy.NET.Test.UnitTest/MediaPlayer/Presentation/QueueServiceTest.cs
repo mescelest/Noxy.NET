@@ -577,6 +577,29 @@ public class QueueServiceTest
     }
 
     [Fact]
+    public async Task LibraryDiff_Removal_RemovesFromAnArtistSourcedQueue_AndAnAddedFileDoesNotJoin()
+    {
+        Guid artist = Guid.NewGuid();
+        List<ResponseMediaFile> mediaList = [];
+        foreach (string title in new[] { "A", "B", "C" })
+        {
+            ResponseMediaFile media = MediaFileFactory.Create(title, artistIDList: [artist]);
+            await _storeMetadata.SaveMediaFile(media);
+            mediaList.Add(media);
+        }
+
+        _service.OwnsPlayback = true;
+        ResponseQueueSource source = new() { Kind = QueueSourceKindEnum.Artist, PlaylistID = null, MetadataID = artist, Sort = LibrarySortEnum.Title, Descending = false, Search = string.Empty };
+        Assert.True(await _service.StartSource(source, mediaList[0].ID, ShuffleModeEnum.Off));
+        ResponseMediaFile added = MediaFileFactory.Create("D", artistIDList: [artist]);
+        await _storeMetadata.SaveMediaFile(added);
+
+        _serviceSync.RaiseLibraryDiff(new([added], [mediaList[2].ID]));
+
+        Assert.Equal([mediaList[1].ID], MediaOf(Snapshot().SourceList));
+    }
+
+    [Fact]
     public async Task ADeletedCurrentItem_BecomesAGhost_AndIsDroppedWithoutEnteringHistory_OnAdvance()
     {
         List<ResponseMediaFile> mediaList = await AddMedia("A", "B", "C");

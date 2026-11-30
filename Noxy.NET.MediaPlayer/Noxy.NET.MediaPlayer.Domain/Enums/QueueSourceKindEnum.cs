@@ -7,5 +7,8 @@ namespace Noxy.NET.MediaPlayer.Domain.Enums;
 public enum QueueSourceKindEnum
 {
     Library,
-    Playlist
+    Playlist,
+    Artist,
+    Album,
+    Genre
 }

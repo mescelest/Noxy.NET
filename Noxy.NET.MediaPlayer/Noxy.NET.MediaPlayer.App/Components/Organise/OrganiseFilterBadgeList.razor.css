@@ -3,20 +3,66 @@
     flex-flow: row wrap;
     align-items: center;
     gap: var(--size-gap-xxs);
+    /* A row of its own under the header, in line with it. */
+    flex: none;
+    padding: 0 var(--size-gap-md) var(--size-gap-xs);
+    /* Never wider than the room it is given: a long name is cut, it does not push the header. */
+    min-width: 0;
+    max-width: 100%;
+}
+
+/* Boxed like a badge (same padding and border, the border unseen), so the row is as high as a badge with or without one. */
+.label, .none {
+    display: inline-flex;
+    align-items: center;
+    padding: var(--size-gap-xxxs) 0;
+    border: var(--size-border-width-sm) solid transparent;
+    color: var(--color-muted);
+    font: var(--font-label);
 }
 
 .badge {
+    box-sizing: border-box;
     display: inline-flex;
     align-items: center;
     column-gap: var(--size-gap-xxs);
+    min-width: 0;
+    max-width: 100%;
     padding: var(--size-gap-xxxs) var(--size-gap-xs);
     border: var(--size-border-width-sm) solid var(--color-highlight-border);
     border-radius: var(--size-border-radius-md);
     background-color: var(--color-highlight-subtle);
+    color: inherit;
     font: var(--font-label);
+    cursor: pointer;
 }
 
-.remove, .clear-all {
+/* The whole badge removes the filter, so the whole badge answers the pointer. */
+.badge:hover, .badge:focus-visible {
+    border-color: var(--color-highlight);
+}
+
+.badge:hover .remove, .badge:focus-visible .remove {
+    color: var(--color-complementary);
+}
+
+/* The name is cut with an ellipsis (the whole of it is the tooltip); the glyph that removes it always stays. */
+.text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.remove {
+    flex: none;
+    color: var(--color-muted);
+}
+
+.clear-all {
+    flex: none;
+    /* The default padding of a button is 1px above and below, which made a badge 2px higher than the text of the row. */
+    padding-block: 0;
     border: none;
     background: transparent;
     color: var(--color-muted);
@@ -24,6 +70,6 @@
     cursor: pointer;
 }
 
-.remove:hover, .clear-all:hover {
+.clear-all:hover {
     color: var(--color-complementary);
 }

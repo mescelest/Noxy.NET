@@ -180,3 +180,17 @@
     text-overflow: ellipsis;
     white-space: nowrap;
 }
+
+/* A heading between the rows (the discs of an album) is one row high, like the headings of the queue: the label sits at the bottom, muted, and it takes every column. */
+.MediaFileTable ::deep > .table > .body > .heading {
+    display: flex;
+    align-items: flex-end;
+    height: var(--size-library-row);
+    padding-inline: var(--size-gap-md);
+    padding-block-end: var(--size-gap-xxs);
+    box-sizing: border-box;
+    color: var(--color-muted);
+    font: var(--font-label);
+    text-transform: uppercase;
+    user-select: none;
+}

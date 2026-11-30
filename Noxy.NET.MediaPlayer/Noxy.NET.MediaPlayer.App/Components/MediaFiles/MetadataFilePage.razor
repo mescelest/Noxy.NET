@@ -1,0 +1,220 @@
+@inject IState<FeatureLibraryState> StateLibrary
+@inject IState<FeatureMetadataListState> StateMetadataList
+@inject IPlaybackControlService ServicePlaybackControl
+@inject IToastService ServiceToast
+@inherits BaseComponentPageFluxor
+
+@{ EnsureRows(); }
+
+<div class="@CssClass @FullscreenPageClass">
+    @if (Item is null)
+    {
+        @if (IsListLoaded)
+        {
+            <MessageBox MessageList="@([GoneText])" Status="StatusEnum.Warning"/>
+        }
+        else
+        {
+            <Loader Loading="true" Label="@AppTexts.MetadataPageLoading"/>
+        }
+    }
+    else
+    {
+        <MediaFileHeader Name="@Item.Name" EntryCount="_rowList.Count" TotalCount="_totalCount" SelectedCount="_selection.Count" HiddenSelectedCount="_selection.HiddenCount(ShownKeyList)" OnClearSelection="ClearSelection">
+            <ChildContent>
+                <LibraryContextMenu @ref="_contextMenu" SelectedSet="_selection.KeySet" SelectedKeyList="SelectedKeyList"/>
+            </ChildContent>
+            <CenterContent>
+                <InputControlText class="search" Type="WebFormInputTextTypeEnum.Search" OnInputDelay="0" placeholder="@SearchText" aria-label="@SearchText" @bind-Value:get="_search" @bind-Value:set="ChangeSearch"/>
+            </CenterContent>
+            <EndContent>
+                <ButtonList>
+                    <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" disabled="@(_rowList.Count == 0)" aria-label="@AppTexts.CommonPlay" @onclick="ClickPlayHandler">
+                        <MaterialIcon Icon="play_arrow" Size="var(--size-icon-md)"/>
+                        <span>@AppTexts.CommonPlay</span>
+                    </Button>
+                </ButtonList>
+            </EndContent>
+        </MediaFileHeader>
+
+        <MediaFileTable Kind="TableKindEnum.MediaFiles" RowList="_rowList" HeadingList="_headingList" IsEmpty="_rowList.Count == 0" EmptyTitle="@AppTexts.MetadataPageEmptyTitle" EmptyDescription="@AppTexts.MetadataPageEmptyDescription"
+                        StateMap="StateLibrary.Value.StateMap" OutdatedSet="StateLibrary.Value.OutdatedSet"
+                        IsSortable="IsSortable" Sort="IsSortable ? _sort : null" Descending="_descending" OnSortChanged="ChangeSort"
+                        SelectedSet="_selection.KeySet" AllSelected="IsAllSelected" OnToggleAll="ToggleAllShown" OnToggleRow="ToggleRow" OnPlay="Play" RowSelect="RowSelectEnum.Ctrl" OnContextMenu="OpenRowMenu"/>
+    }
+</div>
+
+@code {
+
+    // What the page is of: an artist, an album or a genre, and its ID.
+    [Parameter, EditorRequired]
+    public required MetadataKindEnum Kind { get; set; }
+
+    [Parameter, EditorRequired]
+    public required Guid Id { get; set; }
+
+    // What the page shows is its own and forgotten when the page is left: the sort, the search and the ticks never change the artist, the album or the genre.
+    private LibrarySortEnum _sort = LibrarySortEnum.Title;
+    private bool _descending;
+    private string _search = string.Empty;
+    private RowSelection _selection = RowSelection.Empty;
+    private LibraryContextMenu? _contextMenu;
+
+    private List<MediaFileTableRow> _rowList = [];
+    private List<MediaFileTableHeading> _headingList = [];
+    private int _totalCount;
+    private List<ResponseMediaFile>? _rowSource;
+    private Guid _builtID;
+    private MetadataKindEnum? _builtKind;
+
+    // An album has its own order (its discs, by track), so its columns do not sort.
+    private bool IsSortable => Kind != MetadataKindEnum.Album;
+
+    private MetadataItem? Item => StateMetadataList.Value.ItemMapOf(Kind).GetValueOrDefault(Id);
+
+    // Until the lists are there the page is loading; once they are, an ID that is not in them is gone (deleted or merged).
+    private bool IsListLoaded => StateMetadataList.Value.ItemListOf(Kind).Count > 0;
+
+    private string SearchText => Kind switch
+    {
+            MetadataKindEnum.Artist => AppTexts.ArtistSearch,
+            MetadataKindEnum.Album => AppTexts.AlbumSearch,
+            MetadataKindEnum.Genre => AppTexts.GenreSearch,
+            _ => throw new InvalidEnumArgumentException(nameof(Kind), (int)Kind, typeof(MetadataKindEnum))
+    };
+
+    private string GoneText => Kind switch
+    {
+            MetadataKindEnum.Artist => AppTexts.ArtistGone,
+            MetadataKindEnum.Album => AppTexts.AlbumGone,
+            MetadataKindEnum.Genre => AppTexts.GenreGone,
+            _ => throw new InvalidEnumArgumentException(nameof(Kind), (int)Kind, typeof(MetadataKindEnum))
+    };
+
+    // The rows shown, by key: the media files after the search, the sort and the sections.
+    private List<Guid> ShownKeyList => [.. _rowList.Select(x => x.Key)];
+
+    private bool IsAllSelected => _selection.IsAllSelected(ShownKeyList);
+
+    private List<Guid> SelectedKeyList => _selection.OrderedKeyList(ShownKeyList);
+
+    protected override void OnParametersSet()
+    {
+        base.OnParametersSet();
+        if (_builtID == Id && _builtKind == Kind) return;
+
+        // Another artist, album or genre: nothing of the one before is kept.
+        _sort = LibrarySortEnum.Title;
+        _descending = false;
+        _search = string.Empty;
+        _selection = _selection.Clear();
+        _rowSource = null;
+    }
+
+    // The rows follow the library: they are worked out again when its list is another one (a song was added, changed or removed), and when the page asks (a sort, a search).
+    private void EnsureRows()
+    {
+        if (ReferenceEquals(_rowSource, StateLibrary.Value.MediaList) && _builtID == Id && _builtKind == Kind) return;
+
+        Rebuild();
+    }
+
+    private void Rebuild()
+    {
+        _rowSource = StateLibrary.Value.MediaList;
+        _builtID = Id;
+        _builtKind = Kind;
+
+        // By ID first, as the queue builds its list, so equal sort keys come in the same order on the page and in the queue.
+        List<ResponseMediaFile> allList = _rowSource.OrderBy(x => x.ID).ToList().FilterByMetadata(Kind == MetadataKindEnum.Artist ? Id : null, Kind == MetadataKindEnum.Album ? Id : null, Kind == MetadataKindEnum.Genre ? Id : null);
+        List<ResponseMediaFile> filteredList = allList.Filter(_search);
+        _totalCount = allList.Count;
+        _selection = _selection.Keep(allList.Select(x => x.ID));
+
+        if (Kind == MetadataKindEnum.Album)
+        {
+            // The discs are told from the whole album, so a search does not take a heading away from the disc that is left.
+            bool hasSeveralDiscs = allList.ToAlbumSectionList().Count(x => x.Kind == AlbumSectionKindEnum.Disc) > 1;
+            List<AlbumSection> sectionList = filteredList.ToAlbumSectionList();
+            _rowList = [.. sectionList.Flatten().Select(x => new MediaFileTableRow(x.ID, x))];
+            _headingList = [.. sectionList.Select(HeadingOf).OfType<MediaFileTableHeading>()];
+
+            MediaFileTableHeading? HeadingOf(AlbumSection section)
+            {
+                Guid firstKey = section.FileList[0].ID;
+                return section.Kind switch
+                {
+                        AlbumSectionKindEnum.Disc => hasSeveralDiscs ? new(firstKey, string.Format(AppTexts.MetadataPageAlbumDisc, section.DiscNumber)) : null,
+                        AlbumSectionKindEnum.Other => new(firstKey, AppTexts.MetadataPageAlbumOther),
+                        _ => throw new InvalidEnumArgumentException(nameof(section), (int)section.Kind, typeof(AlbumSectionKindEnum))
+                };
+            }
+
+            return;
+        }
+
+        _rowList = [.. filteredList.Sort(_sort, _descending).Select(x => new MediaFileTableRow(x.ID, x))];
+        _headingList = [];
+    }
+
+    private void ClearSelection()
+    {
+        _selection = _selection.Clear();
+    }
+
+    // A second click on the same column turns the direction round, as in the Library.
+    private void ChangeSort(LibrarySortEnum column)
+    {
+        _descending = _sort == column && !_descending;
+        _sort = column;
+        Rebuild();
+    }
+
+    private void ChangeSearch(string? search)
+    {
+        _search = search ?? string.Empty;
+        Rebuild();
+    }
+
+    private void ToggleRow(Guid key)
+    {
+        _selection = _selection.Toggle(key);
+    }
+
+    private void ToggleAllShown()
+    {
+        _selection = _selection.ToggleAll(ShownKeyList);
+    }
+
+    private async Task OpenRowMenu((MouseEventArgs Args, MediaFileTableRow Row) context)
+    {
+        if (_contextMenu is null) return;
+
+        await _contextMenu.OpenAtAsync(context.Args, context.Row.Key);
+    }
+
+    private Task ClickPlayHandler() => _rowList.Count == 0 ? Task.CompletedTask : StartAt(_rowList[0].MediaFile.ID);
+
+    private Task Play(MediaFileTableRow row) => StartAt(row.MediaFile.ID);
+
+    // The played list is exactly what the page shows: the same search and sort (an album plays in its own order, and the sort is then not used).
+    private async Task StartAt(Guid mediaFileID)
+    {
+        try
+        {
+            QueueSourceKindEnum source = Kind switch
+            {
+                    MetadataKindEnum.Artist => QueueSourceKindEnum.Artist,
+                    MetadataKindEnum.Album => QueueSourceKindEnum.Album,
+                    MetadataKindEnum.Genre => QueueSourceKindEnum.Genre,
+                    _ => throw new InvalidEnumArgumentException(nameof(Kind), (int)Kind, typeof(MetadataKindEnum))
+            };
+            await ServicePlaybackControl.StartMetadata(source, Id, mediaFileID, _sort, _descending, _search);
+        }
+        catch (Exception exception)
+        {
+            ServiceToast.ShowError(exception.ToActionMessage());
+        }
+    }
+
+}

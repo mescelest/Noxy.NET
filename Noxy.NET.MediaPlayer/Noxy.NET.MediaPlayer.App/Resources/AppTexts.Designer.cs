@@ -1936,6 +1936,24 @@ namespace Noxy.NET.MediaPlayer.App.Resources {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to Filters:.
+        /// </summary>
+        public static string OrganiseFilterLabel {
+            get {
+                return ResourceManager.GetString("OrganiseFilterLabel", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to None.
+        /// </summary>
+        public static string OrganiseFilterNone {
+            get {
+                return ResourceManager.GetString("OrganiseFilterNone", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Clear all.
         /// </summary>
         public static string OrganiseFilterClearAll {
@@ -2427,6 +2445,105 @@ namespace Noxy.NET.MediaPlayer.App.Resources {
         public static string MetadataMergeConfirm {
             get {
                 return ResourceManager.GetString("MetadataMergeConfirm", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Disc {0}.
+        /// </summary>
+        public static string MetadataPageAlbumDisc {
+            get {
+                return ResourceManager.GetString("MetadataPageAlbumDisc", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Other tracks.
+        /// </summary>
+        public static string MetadataPageAlbumOther {
+            get {
+                return ResourceManager.GetString("MetadataPageAlbumOther", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Search this artist.
+        /// </summary>
+        public static string ArtistSearch {
+            get {
+                return ResourceManager.GetString("ArtistSearch", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Search this album.
+        /// </summary>
+        public static string AlbumSearch {
+            get {
+                return ResourceManager.GetString("AlbumSearch", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Search this genre.
+        /// </summary>
+        public static string GenreSearch {
+            get {
+                return ResourceManager.GetString("GenreSearch", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to This artist no longer exists..
+        /// </summary>
+        public static string ArtistGone {
+            get {
+                return ResourceManager.GetString("ArtistGone", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to This album no longer exists..
+        /// </summary>
+        public static string AlbumGone {
+            get {
+                return ResourceManager.GetString("AlbumGone", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to This genre no longer exists..
+        /// </summary>
+        public static string GenreGone {
+            get {
+                return ResourceManager.GetString("GenreGone", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Loading.
+        /// </summary>
+        public static string MetadataPageLoading {
+            get {
+                return ResourceManager.GetString("MetadataPageLoading", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to No songs.
+        /// </summary>
+        public static string MetadataPageEmptyTitle {
+            get {
+                return ResourceManager.GetString("MetadataPageEmptyTitle", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to There are no songs here..
+        /// </summary>
+        public static string MetadataPageEmptyDescription {
+            get {
+                return ResourceManager.GetString("MetadataPageEmptyDescription", resourceCulture);
             }
         }
     }

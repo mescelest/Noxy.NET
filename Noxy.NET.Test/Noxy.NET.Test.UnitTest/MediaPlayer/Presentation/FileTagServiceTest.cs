@@ -84,6 +84,71 @@ public class FileTagServiceTest
         return id;
     }
 
+    #region -- Prepare for play --
+
+    [Fact]
+    public async Task PrepareForPlay_WhenTheTagsDiffer_WritesThem_AndRecordsTheTimeModified()
+    {
+        ResponseMediaFile media = await Held();
+        _reader.Result = TagsOf(Media("Another title", First));
+
+        await _service.PrepareForPlay(media.ID);
+
+        Assert.Equal(media.Title, Assert.Single(_writer.WriteList).Values.Title);
+        Assert.Equal(media.TimeModified, (await State(media.ID))?.TagTimeModified);
+        Assert.Equal(1, _changedCount);
+    }
+
+    [Fact]
+    public async Task PrepareForPlay_WhenTheTagsMatch_WritesNothing_ButRecordsTheTimeModified()
+    {
+        ResponseMediaFile media = await Held();
+        _reader.Result = TagsOf(media);
+
+        await _service.PrepareForPlay(media.ID);
+
+        Assert.Empty(_writer.WriteList);
+        Assert.Equal(media.TimeModified, (await State(media.ID))?.TagTimeModified);
+    }
+
+    [Fact]
+    public async Task PrepareForPlay_WhenTheFileIsAlreadyUpToDate_ReadsNothing_AndWritesNothing()
+    {
+        ResponseMediaFile media = await Held(tagTime: First);
+        _reader.Result = TagsOf(Media("Another title", First));
+
+        await _service.PrepareForPlay(media.ID);
+
+        Assert.Empty(_writer.WriteList);
+        Assert.Equal(0, _changedCount);
+    }
+
+    [Fact]
+    public async Task PrepareForPlay_WhenTheWriteFails_DoesNotThrow_AndLeavesTheStateAlone()
+    {
+        ResponseMediaFile media = await Held();
+        _reader.Result = TagsOf(Media("Another title", First));
+        _writer.Failure = new IOException("The file is locked.");
+
+        await _service.PrepareForPlay(media.ID);
+
+        Assert.Null((await State(media.ID))?.TagTimeModified);
+        Assert.Equal(0, _changedCount);
+    }
+
+    [Fact]
+    public async Task PrepareForPlay_NeverAsksThePlayerToLetGoOfTheFile()
+    {
+        ResponseMediaFile media = await Held();
+        _reader.Result = TagsOf(Media("Another title", First));
+
+        await _service.PrepareForPlay(media.ID);
+
+        Assert.Empty(_player.CallList);
+    }
+
+    #endregion -- Prepare for play --
+
     #region -- Check --
 
     [Fact]

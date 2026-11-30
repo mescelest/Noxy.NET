@@ -885,6 +885,14 @@ Nothing is deleted from your library on the server.</value>
     <value>Remove the filter {0}</value>
         <comment>The label of the button that removes one filter; {0} is the badge text.</comment>
   </data>
+    <data name="OrganiseFilterLabel" xml:space="preserve">
+    <value>Filters:</value>
+        <comment>Before the filters of the media files on the Organise page; stays when there are none.</comment>
+  </data>
+    <data name="OrganiseFilterNone" xml:space="preserve">
+    <value>None</value>
+        <comment>Next to the filters label when no filter is set.</comment>
+  </data>
     <data name="OrganiseFilterClearAll" xml:space="preserve">
     <value>Clear all</value>
         <comment>The button that removes every filter.</comment>
@@ -1104,5 +1112,49 @@ Nothing is deleted from your library on the server.</value>
     <data name="MetadataMergeConfirm" xml:space="preserve">
     <value>Confirm</value>
         <comment>The button that confirms a merge, in the confirmation.</comment>
+  </data>
+    <data name="MetadataPageAlbumDisc" xml:space="preserve">
+    <value>Disc {0}</value>
+        <comment>The heading of a disc of an album on its page ({0} is the number of the disc).</comment>
+  </data>
+    <data name="MetadataPageAlbumOther" xml:space="preserve">
+    <value>Other tracks</value>
+        <comment>The heading of the songs of an album that have no track number.</comment>
+  </data>
+    <data name="ArtistSearch" xml:space="preserve">
+    <value>Search this artist</value>
+        <comment>The placeholder of the search of the page of an artist.</comment>
+  </data>
+    <data name="AlbumSearch" xml:space="preserve">
+    <value>Search this album</value>
+        <comment>The placeholder of the search of the page of an album.</comment>
+  </data>
+    <data name="GenreSearch" xml:space="preserve">
+    <value>Search this genre</value>
+        <comment>The placeholder of the search of the page of a genre.</comment>
+  </data>
+    <data name="ArtistGone" xml:space="preserve">
+    <value>This artist no longer exists.</value>
+        <comment>The message on the page of an artist that was deleted or merged.</comment>
+  </data>
+    <data name="AlbumGone" xml:space="preserve">
+    <value>This album no longer exists.</value>
+        <comment>The message on the page of an album that was deleted or merged.</comment>
+  </data>
+    <data name="GenreGone" xml:space="preserve">
+    <value>This genre no longer exists.</value>
+        <comment>The message on the page of a genre that was deleted or merged.</comment>
+  </data>
+    <data name="MetadataPageLoading" xml:space="preserve">
+    <value>Loading</value>
+        <comment>The name of the spinner while the page of an artist, an album or a genre loads.</comment>
+  </data>
+    <data name="MetadataPageEmptyTitle" xml:space="preserve">
+    <value>No songs</value>
+        <comment>The title of the box on the page of an artist, an album or a genre with no songs.</comment>
+  </data>
+    <data name="MetadataPageEmptyDescription" xml:space="preserve">
+    <value>There are no songs here.</value>
+        <comment>The explanation in that box.</comment>
   </data>
 </root>

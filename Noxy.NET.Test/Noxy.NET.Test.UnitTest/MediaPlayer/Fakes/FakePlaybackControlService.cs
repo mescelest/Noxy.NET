@@ -123,6 +123,12 @@ public sealed class FakePlaybackControlService : IPlaybackControlService
         return Task.CompletedTask;
     }
 
+    public Task StartMetadata(QueueSourceKindEnum kind, Guid metadataID, Guid mediaFileID, LibrarySortEnum sort, bool descending, string search)
+    {
+        CallList.Add($"StartMetadata {kind} {metadataID} {mediaFileID} {sort} {descending} {search}");
+        return Task.CompletedTask;
+    }
+
     public Task StartPlaylist(Guid playlistID, Guid? entryID = null)
     {
         CallList.Add($"StartPlaylist {playlistID} {entryID}");

@@ -94,17 +94,17 @@ public class QueueSourceService(IMetadataStore storeMetadata, IShuffleService se
 
     private static bool IsNew(ResponseQueueSource source, QueueItem item, Guid mediaFileID, Guid? entryID, HashSet<Guid> queuedItemIDSet)
     {
-        if (source.Kind == QueueSourceKindEnum.Library) return item.MediaFileID == mediaFileID;
+        if (source.Kind != QueueSourceKindEnum.Playlist) return item.MediaFileID == mediaFileID;
 
         return entryID is { } id ? item.ItemID == id : item.MediaFileID == mediaFileID && !queuedItemIDSet.Contains(item.ItemID);
     }
 
-    // The thing that tells two items of this source apart: a Library item is its media file (each build gives new ItemIDs), a playlist item its entry.
+    // The thing that tells two items of this source apart: an item of the Library, an artist, an album or a genre is its media file (each build gives new ItemIDs), a playlist item its entry.
     private static Guid Key(ResponseQueueSource source, QueueItem item)
     {
         return source.Kind switch
         {
-            QueueSourceKindEnum.Library => item.MediaFileID,
+            QueueSourceKindEnum.Library or QueueSourceKindEnum.Artist or QueueSourceKindEnum.Album or QueueSourceKindEnum.Genre => item.MediaFileID,
             QueueSourceKindEnum.Playlist => item.ItemID,
             _ => throw new InvalidEnumArgumentException(nameof(source), (int)source.Kind, typeof(QueueSourceKindEnum))
         };
@@ -121,6 +121,7 @@ public class QueueSourceService(IMetadataStore storeMetadata, IShuffleService se
         {
             QueueSourceKindEnum.Library => await LoadLibrary(source),
             QueueSourceKindEnum.Playlist => await LoadPlaylist(source),
+            QueueSourceKindEnum.Artist or QueueSourceKindEnum.Album or QueueSourceKindEnum.Genre => await LoadMetadata(source),
             _ => throw new InvalidEnumArgumentException(nameof(source), (int)source.Kind, typeof(QueueSourceKindEnum))
         };
     }
@@ -129,6 +130,22 @@ public class QueueSourceService(IMetadataStore storeMetadata, IShuffleService se
     private async Task<BuiltSource> LoadLibrary(ResponseQueueSource source)
     {
         List<ResponseMediaFile> mediaFileList = (await storeMetadata.GetMediaFileList()).OrderBy(x => x.ID).ToList().Filter(source.Search).Sort(source.Sort, source.Descending);
+
+        return new(mediaFileList.Select(x => new QueueItem(Guid.NewGuid(), x.ID)).ToList(), mediaFileList.ToDictionary(x => x.ID, x => x.Artist));
+    }
+
+    // The songs of an artist, an album or a genre, narrowed by the search. An artist and a genre are in the order of the sort, an album in its own order (its discs, by track). Gone, or with no songs, it is an empty list.
+    private async Task<BuiltSource> LoadMetadata(ResponseQueueSource source)
+    {
+        List<ResponseMediaFile> mediaFileList = [];
+        if (source.MetadataID is { } id)
+        {
+            mediaFileList = (await storeMetadata.GetMediaFileList()).OrderBy(x => x.ID).ToList()
+                .FilterByMetadata(source.Kind == QueueSourceKindEnum.Artist ? id : null, source.Kind == QueueSourceKindEnum.Album ? id : null, source.Kind == QueueSourceKindEnum.Genre ? id : null)
+                .Filter(source.Search);
+        }
+
+        mediaFileList = source.Kind == QueueSourceKindEnum.Album ? mediaFileList.ToAlbumSectionList().Flatten() : mediaFileList.Sort(source.Sort, source.Descending);
 
         return new(mediaFileList.Select(x => new QueueItem(Guid.NewGuid(), x.ID)).ToList(), mediaFileList.ToDictionary(x => x.ID, x => x.Artist));
     }

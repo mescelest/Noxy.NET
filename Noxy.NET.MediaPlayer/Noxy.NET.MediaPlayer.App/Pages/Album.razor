@@ -1,0 +1,10 @@
+@page "/album/{Id:guid}"
+
+<MetadataFilePage Kind="MetadataKindEnum.Album" Id="Id"/>
+
+@code {
+
+    [Parameter]
+    public Guid Id { get; set; }
+
+}

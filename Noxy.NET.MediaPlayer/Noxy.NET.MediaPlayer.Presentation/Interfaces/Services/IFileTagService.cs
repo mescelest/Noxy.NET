@@ -19,4 +19,7 @@ public interface IFileTagService
 
     // Update for every file in GetOutdatedIDList.
     Task<BulkResult> UpdateOutdated();
+
+    // For the player, before a file starts: the one file is read and, when its tags differ from the metadata, written. Called while the player holds the file (it is not loaded, so nothing needs to be let go of). Never throws: a file that cannot be read or written stays as it was, and the start goes on.
+    Task PrepareForPlay(Guid mediaFileID);
 }

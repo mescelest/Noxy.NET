@@ -105,6 +105,14 @@ public class PlaybackControlService : IPlaybackControlService
         await Route(new() { Command = PlayerCommandEnum.PlayLibrary, MediaFileID = mediaFileID, Sort = sort, Descending = descending, Search = search }, () => _servicePlayer.StartLibrary(mediaFileID, sort, descending, search));
     }
 
+    public async Task StartMetadata(QueueSourceKindEnum kind, Guid metadataID, Guid mediaFileID, LibrarySortEnum sort, bool descending, string search)
+    {
+        if (kind is not (QueueSourceKindEnum.Artist or QueueSourceKindEnum.Album or QueueSourceKindEnum.Genre)) throw new ArgumentOutOfRangeException(nameof(kind), kind, "Only an artist, an album or a genre can be started.");
+
+        await Route(new() { Command = PlayerCommandEnum.PlayMetadata, SourceKind = kind, MetadataID = metadataID, MediaFileID = mediaFileID, Sort = sort, Descending = descending, Search = search },
+            () => _servicePlayer.StartMetadata(kind, metadataID, mediaFileID, sort, descending, search));
+    }
+
     public async Task StartPlaylist(Guid playlistID, Guid? entryID = null)
     {
         await Route(new() { Command = PlayerCommandEnum.PlayPlaylist, PlaylistID = playlistID, EntryID = entryID }, () => _servicePlayer.StartPlaylist(playlistID, entryID));

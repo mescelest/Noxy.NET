@@ -26,22 +26,22 @@ public class FeatureTableLayoutTest
     [Fact]
     public async Task Changed_IsStored_AndRestoredOnStart()
     {
-        await _effects.Store(new(TableKindEnum.Library, WithYear), _dispatcher);
+        await _effects.Store(new(TableKindEnum.MediaFiles, WithYear), _dispatcher);
 
         await _effects.Restore(new ActionShellStarted(), _dispatcher);
 
         ActionTableLayoutRestored restored = Assert.Single(_dispatcher.Of<ActionTableLayoutRestored>());
-        Assert.Equal(TableKindEnum.Library, restored.Table);
+        Assert.Equal(TableKindEnum.MediaFiles, restored.Table);
         Assert.Contains(MediaFileTableColumnEnum.Year, restored.Layout.ColumnList());
     }
 
     [Fact]
     public async Task Changed_IsStoredUnderTheKeyOfItsTable()
     {
-        await _effects.Store(new(TableKindEnum.Playlist, WithYear), _dispatcher);
+        await _effects.Store(new(TableKindEnum.Queue, WithYear), _dispatcher);
 
-        Assert.NotNull(await _storage.Get(PresentationConstants.TableLayoutKeyPrefix + TableKindEnum.Playlist));
-        Assert.Null(await _storage.Get(PresentationConstants.TableLayoutKeyPrefix + TableKindEnum.Library));
+        Assert.NotNull(await _storage.Get(PresentationConstants.TableLayoutKeyPrefix + TableKindEnum.Queue));
+        Assert.Null(await _storage.Get(PresentationConstants.TableLayoutKeyPrefix + TableKindEnum.MediaFiles));
     }
 
     [Fact]
@@ -55,7 +55,7 @@ public class FeatureTableLayoutTest
     [Fact]
     public async Task AnUnreadableStoredValue_DispatchesNothing()
     {
-        await _storage.Set(PresentationConstants.TableLayoutKeyPrefix + TableKindEnum.Library, "not json");
+        await _storage.Set(PresentationConstants.TableLayoutKeyPrefix + TableKindEnum.MediaFiles, "not json");
 
         await _effects.Restore(new ActionShellStarted(), _dispatcher);
 
@@ -79,7 +79,7 @@ public class FeatureTableLayoutTest
     {
         _storage.Failure = new IOException("secret detail");
 
-        await _effects.Store(new(TableKindEnum.Library, WithYear), _dispatcher);
+        await _effects.Store(new(TableKindEnum.MediaFiles, WithYear), _dispatcher);
 
         Assert.Contains(_logger.EntryList, x => x.Level == LogLevel.Warning && x.Message.Contains(nameof(IOException)));
         Assert.DoesNotContain(_logger.EntryList, x => x.Message.Contains("secret"));
@@ -89,11 +89,11 @@ public class FeatureTableLayoutTest
     [Fact]
     public async Task Reset_RemovesTheStoredKey()
     {
-        await _effects.Store(new(TableKindEnum.Library, WithYear), _dispatcher);
+        await _effects.Store(new(TableKindEnum.MediaFiles, WithYear), _dispatcher);
 
-        await _effects.Remove(new(TableKindEnum.Library), _dispatcher);
+        await _effects.Remove(new(TableKindEnum.MediaFiles), _dispatcher);
 
-        Assert.Null(await _storage.Get(PresentationConstants.TableLayoutKeyPrefix + TableKindEnum.Library));
+        Assert.Null(await _storage.Get(PresentationConstants.TableLayoutKeyPrefix + TableKindEnum.MediaFiles));
     }
 
     [Fact]
@@ -101,7 +101,7 @@ public class FeatureTableLayoutTest
     {
         _storage.Failure = new IOException("secret detail");
 
-        await _effects.Remove(new(TableKindEnum.Library), _dispatcher);
+        await _effects.Remove(new(TableKindEnum.MediaFiles), _dispatcher);
 
         Assert.Contains(_logger.EntryList, x => x.Level == LogLevel.Warning && x.Message.Contains(nameof(IOException)));
         Assert.DoesNotContain(_logger.EntryList, x => x.Message.Contains("secret"));
@@ -110,37 +110,70 @@ public class FeatureTableLayoutTest
     [Fact]
     public void LayoutOf_WithNothingInTheState_IsTheDefault()
     {
-        Assert.Same(TableLayout.Default, new FeatureTableLayoutState().LayoutOf(TableKindEnum.Library));
+        Assert.Same(TableLayout.Default, new FeatureTableLayoutState().LayoutOf(TableKindEnum.MediaFiles));
     }
 
     [Fact]
     public void Changed_KeepsTheTablesIndependent()
     {
-        FeatureTableLayoutState state = FeatureTableLayoutReducers.ReduceChanged(new(), new(TableKindEnum.Library, WithYear));
+        FeatureTableLayoutState state = FeatureTableLayoutReducers.ReduceChanged(new(), new(TableKindEnum.MediaFiles, WithYear));
 
-        Assert.Contains(MediaFileTableColumnEnum.Year, state.LayoutOf(TableKindEnum.Library).ColumnList());
-        Assert.Same(TableLayout.Default, state.LayoutOf(TableKindEnum.Playlist));
+        Assert.Contains(MediaFileTableColumnEnum.Year, state.LayoutOf(TableKindEnum.MediaFiles).ColumnList());
+        Assert.Same(TableLayout.QueueDefault, state.LayoutOf(TableKindEnum.Queue));
+    }
+
+    [Fact]
+    public void LayoutOf_WithNothingInTheState_IsTheDefaultOfThatKind()
+    {
+        Assert.Same(TableLayout.Default, new FeatureTableLayoutState().LayoutOf(TableKindEnum.MediaFiles));
+        Assert.Same(TableLayout.QueueDefault, new FeatureTableLayoutState().LayoutOf(TableKindEnum.Queue));
+    }
+
+    [Fact]
+    public void AWidthOfTheQueue_LeavesTheMediaFilesAlone_AndTheOtherWayRound()
+    {
+        TableLayout queueWide = TableLayout.QueueDefault.WithWidth(MediaFileTableColumnEnum.Artist, 300);
+        FeatureTableLayoutState state = FeatureTableLayoutReducers.ReduceChanged(new(), new(TableKindEnum.Queue, queueWide));
+
+        Assert.Equal(300, state.LayoutOf(TableKindEnum.Queue).WidthOf(MediaFileTableColumnEnum.Artist));
+        Assert.Same(TableLayout.Default, state.LayoutOf(TableKindEnum.MediaFiles));
+
+        TableLayout filesWide = TableLayout.Default.WithWidth(MediaFileTableColumnEnum.Album, 400);
+        state = FeatureTableLayoutReducers.ReduceChanged(state, new(TableKindEnum.MediaFiles, filesWide));
+
+        Assert.Equal(400, state.LayoutOf(TableKindEnum.MediaFiles).WidthOf(MediaFileTableColumnEnum.Album));
+        Assert.Equal(300, state.LayoutOf(TableKindEnum.Queue).WidthOf(MediaFileTableColumnEnum.Artist));
+    }
+
+    [Fact]
+    public void ResettingTheQueue_BringsTheQueueDefaultBack()
+    {
+        FeatureTableLayoutState changed = FeatureTableLayoutReducers.ReduceChanged(new(), new(TableKindEnum.Queue, TableLayout.QueueDefault.WithWidth(MediaFileTableColumnEnum.Album, 500)));
+
+        FeatureTableLayoutState state = FeatureTableLayoutReducers.ReduceReset(changed, new(TableKindEnum.Queue));
+
+        Assert.Same(TableLayout.QueueDefault, state.LayoutOf(TableKindEnum.Queue));
     }
 
     [Fact]
     public void Restored_SetsTheLayoutOfThatTable()
     {
-        FeatureTableLayoutState state = FeatureTableLayoutReducers.ReduceRestored(new(), new(TableKindEnum.Playlist, WithYear));
+        FeatureTableLayoutState state = FeatureTableLayoutReducers.ReduceRestored(new(), new(TableKindEnum.Queue, WithYear));
 
-        Assert.Contains(MediaFileTableColumnEnum.Year, state.LayoutOf(TableKindEnum.Playlist).ColumnList());
-        Assert.Same(TableLayout.Default, state.LayoutOf(TableKindEnum.Library));
+        Assert.Contains(MediaFileTableColumnEnum.Year, state.LayoutOf(TableKindEnum.Queue).ColumnList());
+        Assert.Same(TableLayout.Default, state.LayoutOf(TableKindEnum.MediaFiles));
     }
 
     [Fact]
     public void Reset_ReducesToTheDefault_AndLeavesTheOtherTable()
     {
         FeatureTableLayoutState changed = FeatureTableLayoutReducers.ReduceChanged(
-            FeatureTableLayoutReducers.ReduceChanged(new(), new(TableKindEnum.Library, WithYear)),
-            new(TableKindEnum.Playlist, WithYear));
+            FeatureTableLayoutReducers.ReduceChanged(new(), new(TableKindEnum.MediaFiles, WithYear)),
+            new(TableKindEnum.Queue, WithYear));
 
-        FeatureTableLayoutState state = FeatureTableLayoutReducers.ReduceReset(changed, new(TableKindEnum.Library));
+        FeatureTableLayoutState state = FeatureTableLayoutReducers.ReduceReset(changed, new(TableKindEnum.MediaFiles));
 
-        Assert.Same(TableLayout.Default, state.LayoutOf(TableKindEnum.Library));
-        Assert.Contains(MediaFileTableColumnEnum.Year, state.LayoutOf(TableKindEnum.Playlist).ColumnList());
+        Assert.Same(TableLayout.Default, state.LayoutOf(TableKindEnum.MediaFiles));
+        Assert.Contains(MediaFileTableColumnEnum.Year, state.LayoutOf(TableKindEnum.Queue).ColumnList());
     }
 }

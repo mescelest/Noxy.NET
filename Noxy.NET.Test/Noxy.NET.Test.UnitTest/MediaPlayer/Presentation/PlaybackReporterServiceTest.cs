@@ -66,10 +66,9 @@ public class PlaybackReporterServiceTest
     {
         Active();
         await Playing();
-        bool fail = true;
-        _hub.InvokeHandler = (method, _) => fail && method == MediaHubMethodEnum.ReportState ? throw new IOException() : null;
+        _hub.InvokeHandler = (_, _) => throw new IOException();
         _player.RaiseChanged();
-        fail = false;
+        _hub.InvokeHandler = (_, _) => null;
 
         // Nothing about the player differs from what the failed report held, but that report never arrived.
         _player.RaiseChanged();

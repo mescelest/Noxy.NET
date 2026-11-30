@@ -11,7 +11,7 @@ using Noxy.NET.MediaPlayer.Persistence;
 namespace Noxy.NET.MediaPlayer.Persistence.Migrations
 {
     [DbContext(typeof(DataContext))]
-    [Migration("20261126140512_Initial")]
+    [Migration("20261129220821_Initial")]
     partial class Initial
     {
         /// <inheritdoc />

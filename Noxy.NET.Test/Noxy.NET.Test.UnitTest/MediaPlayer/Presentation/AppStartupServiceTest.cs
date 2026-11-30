@@ -67,6 +67,22 @@ public class AppStartupServiceTest
     }
 
     [Fact]
+    public async Task Start_GivesThePlayerAHookThatPreparesAFileOnlyWithTheSettingOn()
+    {
+        Guid id = Guid.NewGuid();
+        await _serviceStartup.Start();
+        Assert.NotNull(_servicePlayer.PrepareFile);
+
+        _serviceSetting.UpdateFileMetadata = false;
+        await _servicePlayer.PrepareFile(id);
+        Assert.Empty(_serviceFileTag.PrepareList);
+
+        _serviceSetting.UpdateFileMetadata = true;
+        await _servicePlayer.PrepareFile(id);
+        Assert.Equal([id], _serviceFileTag.PrepareList);
+    }
+
+    [Fact]
     public async Task Start_WithTheSettingOn_UpdatesTheOutdatedFilesAfterTheCheck()
     {
         _serviceSetting.UpdateFileMetadata = true;

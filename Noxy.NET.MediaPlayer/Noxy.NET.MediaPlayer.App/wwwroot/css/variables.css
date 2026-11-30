@@ -81,7 +81,6 @@
     /* The first two columns are one control wide. The rows and the header are subgrids with the page padding on their sides, and a subgrid adds its edge padding to the first column, so that one is the padding wider. */
     --table-track-select: calc(var(--size-control-xxs) + var(--size-gap-md));
     --table-track-state: var(--size-control-xxs);
-    --table-columns-queue: calc(var(--size-control-xxs) + var(--size-gap-md)) var(--size-control-xxs) repeat(3, minmax(0, auto)) max-content;
 }
 
 :root {

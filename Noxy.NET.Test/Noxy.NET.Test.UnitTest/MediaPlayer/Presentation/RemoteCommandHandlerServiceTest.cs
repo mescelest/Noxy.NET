@@ -124,6 +124,18 @@ public class RemoteCommandHandlerServiceTest
     }
 
     [Fact]
+    public void ReceivedPlayMetadata_StartsItOnTheLocalPlayer_AndReports()
+    {
+        Guid metadataID = Guid.NewGuid();
+        Guid mediaFileID = Guid.NewGuid();
+
+        _hub.RaisePlayerCommandReceived(new() { Command = PlayerCommandEnum.PlayMetadata, SourceKind = QueueSourceKindEnum.Album, MetadataID = metadataID, MediaFileID = mediaFileID, Sort = LibrarySortEnum.Year, Descending = true, Search = "abba" });
+
+        Assert.Equal([$"StartMetadata Album {metadataID} {mediaFileID} Year True abba"], _player.CallList);
+        Assert.Equal(1, _reporter.ReportNowCount);
+    }
+
+    [Fact]
     public void ReceivedPlayPlaylist_StartsThePlaylistOnTheLocalPlayer_AndReports()
     {
         Guid playlistID = Guid.NewGuid();

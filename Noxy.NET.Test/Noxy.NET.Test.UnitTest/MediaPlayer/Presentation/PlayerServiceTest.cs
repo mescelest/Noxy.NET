@@ -312,6 +312,34 @@ public class PlayerServiceTest
     }
 
     [Fact]
+    public async Task StartMetadata_Album_BuildsAQueueWithAnAlbumSource_AndPlaysTheStartFile()
+    {
+        Guid album = Guid.NewGuid();
+        List<Guid> idList = [];
+        for (int track = 1; track <= 3; track++)
+        {
+            ResponseMediaFile media = MediaFileFactory.Create($"Track {track}", albumID: album, trackNumber: track);
+            await _storeMetadata.SaveMediaFile(media);
+            _storeFile.Hold(media.ID, [1, 2, 3]);
+            idList.Add(media.ID);
+        }
+
+        await _player.StartMetadata(QueueSourceKindEnum.Album, album, idList[1], LibrarySortEnum.Title, false, string.Empty);
+
+        ResponseQueue queue = Snapshot();
+        Assert.Equal(idList[1], _player.Current?.MediaFileID);
+        Assert.Equal([idList[2]], MediaOf(queue.SourceList));
+        Assert.Equal((QueueSourceKindEnum.Album, album), (queue.Source?.Kind, queue.Source?.MetadataID));
+        Assert.Null(_player.PlaylistID);
+    }
+
+    [Fact]
+    public async Task StartMetadata_WithAKindThatIsNotMetadata_Throws()
+    {
+        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => _player.StartMetadata(QueueSourceKindEnum.Library, Guid.NewGuid(), Guid.NewGuid(), LibrarySortEnum.Title, false, string.Empty));
+    }
+
+    [Fact]
     public async Task StartLibrary_WithShuffle_PlaysTheClickedMediaFileFirst()
     {
         List<Guid> idList = await AddMedia(12);
@@ -1230,6 +1258,172 @@ public class PlayerServiceTest
 
         Assert.Null(released);
         Assert.NotNull(_audio.LoadedPath);
+        Assert.True(_audio.IsPlaying);
+    }
+
+    [Fact]
+    public async Task ReleaseForWrite_AFileThatIsStillStarting_IsNotLetGoOf_AndThenPlays()
+    {
+        Guid id = await AddMedia();
+        TaskCompletionSource gate = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        _audio.VolumeGate = gate.Task;
+
+        // Loaded, not yet playing: the start is between the load and the play.
+        Task play = Start(id);
+        await WaitUntil(() => _audio.LoadedPath is not null && _audio.CallList.Any(x => x.StartsWith("SetVolume")));
+
+        TimeSpan? released = await _player.ReleaseForWrite(id);
+        gate.SetResult();
+        await play;
+
+        Assert.Null(released);
+        Assert.NotNull(_audio.LoadedPath);
+        Assert.True(_audio.IsPlaying);
+    }
+
+    [Fact]
+    public async Task StartLibrary_PreparesTheFileAfterItIsDownloaded_AndOnlyThenLoadsAndPlaysIt()
+    {
+        Guid id = await AddMedia(false);
+        List<string> orderList = [];
+        _download.EnsureHandler = downloaded =>
+        {
+            orderList.Add("download");
+            _storeFile.Hold(downloaded, [1, 2, 3]);
+
+            return Task.FromResult(true);
+        };
+        _player.PrepareFile = prepared =>
+        {
+            // The file is here but nothing is loaded yet.
+            orderList.Add(_audio.LoadedPath is null && prepared == id ? "prepare" : "prepare too early");
+
+            return Task.CompletedTask;
+        };
+
+        await Start(id);
+
+        Assert.Equal(["download", "prepare"], orderList);
+        Assert.Equal(await PathOf(id), _audio.LoadedPath);
+        Assert.True(_audio.IsPlaying);
+    }
+
+    [Fact]
+    public async Task StartLibrary_WaitsForThePreparation_AndShowsWaitingMeanwhile()
+    {
+        Guid id = await AddMedia();
+        TaskCompletionSource gate = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        _player.PrepareFile = _ => gate.Task;
+
+        Task play = Start(id);
+        await WaitUntil(() => _player.IsWaiting);
+
+        Assert.Empty(LoadList);
+        Assert.False(_audio.IsPlaying);
+
+        gate.SetResult();
+        await play;
+
+        Assert.False(_player.IsWaiting);
+        Assert.True(_audio.IsPlaying);
+    }
+
+    [Fact]
+    public async Task StartLibrary_WhenThePreparationFails_StillPlays()
+    {
+        Guid id = await AddMedia();
+        _player.PrepareFile = _ => throw new IOException("The file is locked.");
+
+        await Start(id);
+
+        Assert.True(_audio.IsPlaying);
+    }
+
+    [Fact]
+    public async Task ReloadAfterWrite_DoesNotPrepareTheFileAgain()
+    {
+        Guid id = await AddMedia();
+        await Start(id);
+        await _player.Pause();
+        TimeSpan? released = await _player.ReleaseForWrite(id);
+        int prepareCount = 0;
+        _player.PrepareFile = _ =>
+        {
+            prepareCount++;
+
+            return Task.CompletedTask;
+        };
+
+        await _player.ReloadAfterWrite(id, released!.Value);
+
+        Assert.Equal(0, prepareCount);
+        Assert.NotNull(_audio.LoadedPath);
+    }
+
+    [Fact]
+    public async Task ReleaseForWrite_APlayThatTheDeviceHasNotReportedYet_IsNotLetGoOf()
+    {
+        Guid id = await AddMedia();
+        await Start(id);
+
+        // The real player reports Playing only after it has opened and buffered the file, a moment after Play returned.
+        _audio.IsPlaying = false;
+        TimeSpan? released = await _player.ReleaseForWrite(id);
+
+        Assert.Null(released);
+        Assert.NotNull(_audio.LoadedPath);
+    }
+
+    [Fact]
+    public async Task ReleaseForWrite_AfterAPause_LetsGoOfTheFile_AndAfterAResumeDoesNot()
+    {
+        Guid id = await AddMedia();
+        await Start(id);
+        await _player.Pause();
+        await _player.Resume();
+        _audio.IsPlaying = false;
+
+        Assert.Null(await _player.ReleaseForWrite(id));
+
+        await _player.Pause();
+
+        Assert.NotNull(await _player.ReleaseForWrite(id));
+    }
+
+    [Fact]
+    public async Task Resume_WhileTheFileIsReleasedForAWrite_PlaysItWhenItIsLoadedAgain()
+    {
+        Guid id = await AddMedia();
+        await Start(id);
+        await _player.Pause();
+        _audio.Position = TimeSpan.FromSeconds(42);
+        TimeSpan? released = await _player.ReleaseForWrite(id);
+
+        bool resumed = await _player.Resume();
+        await _player.ReloadAfterWrite(id, released!.Value);
+
+        Assert.True(resumed);
+        Assert.Equal(await PathOf(id), _audio.LoadedPath);
+        Assert.True(_audio.IsPlaying);
+        Assert.Equal(TimeSpan.FromSeconds(42), _audio.Position);
+    }
+
+    [Fact]
+    public async Task Resume_WhenAWriteTriesToReleaseTheFileBeforeItPlays_IsNotLetGoOf_AndPlays()
+    {
+        Guid id = await AddMedia();
+        await Start(id);
+        await _player.Pause();
+        TaskCompletionSource gate = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        _audio.PlayGate = gate.Task;
+
+        // The resume has passed its check and is about to play when the write asks to let go of the file.
+        Task<bool> resume = _player.Resume();
+        TimeSpan? released = await _player.ReleaseForWrite(id);
+        gate.SetResult();
+        await resume;
+
+        Assert.Null(released);
         Assert.True(_audio.IsPlaying);
     }
 

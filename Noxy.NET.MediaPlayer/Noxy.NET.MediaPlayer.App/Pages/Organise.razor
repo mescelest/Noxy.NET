@@ -18,11 +18,11 @@
                 <CenterContent>
                     <InputControlText class="search" Type="WebFormInputTextTypeEnum.Search" OnInputDelay="0" placeholder="@AppTexts.OrganiseSearch" aria-label="@AppTexts.OrganiseSearch" @bind-Value:get="Current.Search" @bind-Value:set="ChangeSearch"/>
                 </CenterContent>
-                <EndContent>
-                    <OrganiseFilterBadgeList ArtistName="@NameOf(MetadataKindEnum.Artist)" AlbumName="@NameOf(MetadataKindEnum.Album)" GenreName="@NameOf(MetadataKindEnum.Genre)" OnClear="ClearFilter" OnClearAll="ClearAllFilterList"/>
-                </EndContent>
             </MediaFileHeader>
-            <MediaFileTable RowList="RowList" FixedLayout="ColumnLayout" ShowPlaying="false" IsEmpty="IsEmpty" EmptyTitle="@AppTexts.OrganiseNoMatchTitle" EmptyDescription="@AppTexts.OrganiseNoMatchDescription"
+            @* The filters have a row of their own under the header: in the header they took its height when there were several. *@
+            <OrganiseFilterBadgeList ArtistName="@NameOf(MetadataKindEnum.Artist)" AlbumName="@NameOf(MetadataKindEnum.Album)" GenreName="@NameOf(MetadataKindEnum.Genre)" OnClear="ClearFilter" OnClearAll="ClearAllFilterList"/>
+            <MediaFileTable RowList="RowList" Kind="TableKindEnum.Organise" FixedLayout="TableLayout.OrganiseDefault" ShowPlaying="false" OnMetadataSelect="FilterBy" IsEmpty="IsEmpty" EmptyTitle="@AppTexts.OrganiseNoMatchTitle"
+                            EmptyDescription="@AppTexts.OrganiseNoMatchDescription"
                             Sort="Current.Sort" Descending="Current.Descending" OnSortChanged="Sort"
                             SelectedSet="Current.Selection.KeySet" AllSelected="IsAllVisibleSelected" OnToggleAll="ToggleAllVisibleSelected" OnToggleRow="ToggleSelected" RowSelect="RowSelectEnum.Click" OnContextMenu="OpenRowMenu">
                 <EmptyContent>
@@ -40,11 +40,6 @@
 </div>
 
 @code {
-
-    // The columns of this table are fixed (the user does not choose them here), with the default widths.
-    private static readonly TableLayout ColumnLayout = new(
-        new HashSet<MediaFileTableColumnEnum> { MediaFileTableColumnEnum.Select, MediaFileTableColumnEnum.Title, MediaFileTableColumnEnum.Artist, MediaFileTableColumnEnum.Album, MediaFileTableColumnEnum.Genre },
-        new Dictionary<MediaFileTableColumnEnum, int>());
 
     private OrganiseContextMenu? _contextMenu;
 
@@ -155,6 +150,12 @@
     private void ChangeSearch(string? search)
     {
         Dispatcher.Dispatch(new ActionOrganiseSearchChanged(search ?? string.Empty));
+    }
+
+    // A click on a name in the table: the same as picking it in the sidebar (the same item again clears it).
+    private void FilterBy((MetadataKindEnum Kind, Guid ID) item)
+    {
+        Dispatcher.Dispatch(new ActionOrganiseFilterToggled(item.Kind, item.ID));
     }
 
     private void ClearFilter(MetadataKindEnum kind)

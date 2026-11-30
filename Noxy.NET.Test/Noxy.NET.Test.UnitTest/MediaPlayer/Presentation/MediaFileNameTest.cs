@@ -8,20 +8,20 @@ namespace Noxy.NET.Test.MediaPlayer.Presentation;
 
 public class MediaFileNameTest
 {
-    private static readonly Guid IDA = Guid.NewGuid();
-    private static readonly Guid IDB = Guid.NewGuid();
+    private static readonly Guid Ida = Guid.NewGuid();
+    private static readonly Guid Idb = Guid.NewGuid();
 
     private static ResponseArtist Artist(Guid id, string name) => new() { ID = id, Name = name, MediaFileCount = 1, TimeModified = DateTime.UtcNow };
 
     private static Dictionary<Guid, MetadataItem> Map()
     {
-        return new FeatureMetadataListState { ArtistList = [Artist(IDA, "A"), Artist(IDB, "B")] }.ItemMapOf(MetadataKindEnum.Artist);
+        return new FeatureMetadataListState { ArtistList = [Artist(Ida, "A"), Artist(Idb, "B")] }.ItemMapOf(MetadataKindEnum.Artist);
     }
 
     [Fact]
     public void ToItemList_KeepsTheOrderOfTheIDs()
     {
-        List<MetadataItem> itemList = new List<Guid> { IDB, IDA }.ToItemList(Map());
+        List<MetadataItem> itemList = new List<Guid> { Idb, Ida }.ToItemList(Map());
 
         Assert.Equal(["B", "A"], itemList.Select(x => x.Name));
     }
@@ -29,9 +29,9 @@ public class MediaFileNameTest
     [Fact]
     public void ToItemList_LeavesOutAnIDThatIsNotInTheMap()
     {
-        List<MetadataItem> itemList = new List<Guid> { IDA, Guid.NewGuid() }.ToItemList(Map());
+        List<MetadataItem> itemList = new List<Guid> { Ida, Guid.NewGuid() }.ToItemList(Map());
 
-        Assert.Equal(IDA, Assert.Single(itemList).ID);
+        Assert.Equal(Ida, Assert.Single(itemList).ID);
     }
 
     [Fact]
@@ -43,7 +43,7 @@ public class MediaFileNameTest
     [Fact]
     public void ToItemList_WithAnEmptyMap_IsEmpty()
     {
-        Assert.Empty(new List<Guid> { IDA }.ToItemList(new Dictionary<Guid, MetadataItem>()));
+        Assert.Empty(new List<Guid> { Ida }.ToItemList(new Dictionary<Guid, MetadataItem>()));
     }
 
     [Fact]
@@ -52,15 +52,15 @@ public class MediaFileNameTest
         Dictionary<Guid, MetadataItem> map = Map();
 
         Assert.Equal(2, map.Count);
-        Assert.Equal("A", map[IDA].Name);
-        Assert.Equal("B", map[IDB].Name);
+        Assert.Equal("A", map[Ida].Name);
+        Assert.Equal("B", map[Idb].Name);
     }
 
     [Fact]
     public void ItemMapOf_Genre_IsKeyedByID()
     {
-        FeatureMetadataListState state = new() { GenreList = [new() { ID = IDA, Name = "Rock", MediaFileCount = 1, TimeModified = DateTime.UtcNow }] };
+        FeatureMetadataListState state = new() { GenreList = [new() { ID = Ida, Name = "Rock", MediaFileCount = 1, TimeModified = DateTime.UtcNow }] };
 
-        Assert.Equal("Rock", state.ItemMapOf(MetadataKindEnum.Genre)[IDA].Name);
+        Assert.Equal("Rock", state.ItemMapOf(MetadataKindEnum.Genre)[Ida].Name);
     }
 }

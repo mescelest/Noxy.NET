@@ -11,7 +11,7 @@ public static class FeatureTableLayoutStateExtension
         // The layout of a table, or the default one when the user has not changed it.
         public TableLayout LayoutOf(TableKindEnum table)
         {
-            return state.LayoutMap.GetValueOrDefault(table, TableLayout.Default);
+            return state.LayoutMap.GetValueOrDefault(table, TableLayout.DefaultOf(table));
         }
     }
 }

@@ -30,7 +30,7 @@ public class DeviceResetService(
         foreach (TableKindEnum table in Enum.GetValues<TableKindEnum>())
         {
             await storageDevicePreference.Remove(FeatureTableLayoutEffects.KeyOf(table));
-            dispatcher.Dispatch(new ActionTableLayoutRestored(table, TableLayout.Default));
+            dispatcher.Dispatch(new ActionTableLayoutRestored(table, TableLayout.DefaultOf(table)));
         }
     }
 

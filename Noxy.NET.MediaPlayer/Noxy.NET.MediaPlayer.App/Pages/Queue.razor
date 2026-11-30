@@ -4,6 +4,7 @@
 @inject IPlaybackControlService ServiceControl
 @inject IState<FeatureLibraryState> StateLibrary
 @inject IState<FeaturePlaylistListState> StatePlaylistList
+@inject IState<FeatureMetadataListState> StateMetadataList
 @inject IToastService ServiceToast
 @inherits BaseComponentPageFluxor
 @implements IAsyncDisposable
@@ -31,7 +32,7 @@
     }
     else
     {
-        <QueueList Model="_model" SelectedSet="_selection.KeySet" AllSelected="IsAllSelected" MediaOf="MediaOf" StateOf="StateOf" OutdatedSet="StateLibrary.Value.OutdatedSet"
+        <QueueList Model="_model" SelectedSet="_selection.KeySet" AllSelected="IsAllSelected" MediaOf="MediaOf" StateOf="StateOf" OutdatedSet="StateLibrary.Value.OutdatedSet" ArtistMap="ArtistMap"
                    OnToggleAll="ToggleAll" OnToggleRow="ToggleRow" RowSelect="RowSelectEnum.Ctrl" OnJump="Jump" OnContextMenu="OpenRowMenu" OnMove="Move"/>
     }
 </div>
@@ -97,12 +98,22 @@
         _selection = _selection.Keep(_rowMap.Keys);
     }
 
-    // A playlist source is named after its playlist; the library has no name here, and the list says "Library" for it.
+    // A playlist source is named after its playlist, an artist, album or genre source after it; the library has no name here, and the list says "Library" for it.
     private string? SourceNameOf(ResponseQueue queue)
     {
-        if (queue.Source is not { Kind: QueueSourceKindEnum.Playlist, PlaylistID: { } playlistID }) return null;
-
-        return StatePlaylistList.Value.PlaylistList.FirstOrDefault(x => x.ID == playlistID)?.Name;
+        switch (queue.Source)
+        {
+            case { Kind: QueueSourceKindEnum.Playlist, PlaylistID: { } playlistID }:
+                return StatePlaylistList.Value.PlaylistList.FirstOrDefault(x => x.ID == playlistID)?.Name;
+            case { Kind: QueueSourceKindEnum.Artist, MetadataID: { } artistID }:
+                return StateMetadataList.Value.ItemMapOf(MetadataKindEnum.Artist).GetValueOrDefault(artistID)?.Name;
+            case { Kind: QueueSourceKindEnum.Album, MetadataID: { } albumID }:
+                return StateMetadataList.Value.ItemMapOf(MetadataKindEnum.Album).GetValueOrDefault(albumID)?.Name;
+            case { Kind: QueueSourceKindEnum.Genre, MetadataID: { } genreID }:
+                return StateMetadataList.Value.ItemMapOf(MetadataKindEnum.Genre).GetValueOrDefault(genreID)?.Name;
+            default:
+                return null;
+        }
     }
 
     private QueueListRow? RowOf(Guid itemID) => _rowMap.GetValueOrDefault(itemID);
@@ -124,6 +135,25 @@
         }
 
         return _mediaMap.GetValueOrDefault(mediaFileID);
+    }
+
+    // The artists by ID, worked out again only when the metadata list is another one.
+    private FeatureMetadataListState? _metadataUsed;
+    private Dictionary<Guid, MetadataItem> _artistMap = [];
+
+    private Dictionary<Guid, MetadataItem> ArtistMap
+    {
+        get
+        {
+            FeatureMetadataListState state = StateMetadataList.Value;
+            if (!ReferenceEquals(state, _metadataUsed))
+            {
+                _metadataUsed = state;
+                _artistMap = state.ItemMapOf(MetadataKindEnum.Artist);
+            }
+
+            return _artistMap;
+        }
     }
 
     private void ToggleRow(Guid itemID)

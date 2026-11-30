@@ -3,6 +3,10 @@ namespace Noxy.NET.MediaPlayer.Presentation.Enums;
 // The tables whose columns the user can set; each keeps its own layout on this device.
 public enum TableKindEnum
 {
-    Library,
-    Playlist
+    // The Library, the playlists, and the pages of an artist, an album and a genre share one layout.
+    MediaFiles,
+    Queue,
+
+    // Its columns are fixed; only the widths are the user's.
+    Organise
 }

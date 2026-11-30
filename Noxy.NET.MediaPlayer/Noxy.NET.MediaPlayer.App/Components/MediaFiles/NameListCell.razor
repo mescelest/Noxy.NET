@@ -4,7 +4,11 @@
 @implements IAsyncDisposable
 
 <div @attributes="AdditionalAttributes" class="@CssClass">
-    <span @ref="_text" class="text">@Text</span>
+    @* Each name is a link to its page. A click on it is for the link only: not a tick, a play or a menu of the row. *@
+    <span @ref="_text" class="text">@foreach ((int index, MetadataItem item) in ItemList.Index())
+        {
+            <span @key="item.ID">@(index > 0 ? ", " : string.Empty)<MetadataLink Kind="Kind" Id="item.ID" Text="@item.Name" IsLinked="IsLinked" OnSelect="OnSelect"/></span>
+        }</span>
 
     @if (ShowMore)
     {
@@ -18,7 +22,9 @@
                 <ul>
                     @foreach (MetadataItem item in ItemList)
                     {
-                        <li @key="item.ID" class="PopoverRow">@item.Name</li>
+                        <li @key="item.ID" class="PopoverRow">
+                            <MetadataLink Kind="Kind" Id="item.ID" Text="@item.Name" IsLinked="IsLinked" OnSelect="OnSelect"/>
+                        </li>
                     }
                 </ul>
             </div>
@@ -27,6 +33,18 @@
 </div>
 
 @code {
+
+    // What the names are: each links to the page of that artist or genre.
+    [Parameter, EditorRequired]
+    public required MetadataKindEnum Kind { get; set; }
+
+    // Whether a name is a link. A table that does not leave its page on a click shows only the names.
+    [Parameter]
+    public bool IsLinked { get; set; } = true;
+
+    // What a click on a name does instead of going to its page.
+    [Parameter]
+    public EventCallback<Guid> OnSelect { get; set; }
 
     // The names, in the order they are shown.
     [Parameter, EditorRequired]

@@ -8,14 +8,14 @@
 @implements IAsyncDisposable
 
 <div @ref="_root" @attributes="AdditionalAttributes" class="@CssClass">
-    @if (Kind is not null)
+    @if (HasColumnMenu)
     {
         <ContextMenu @ref="_headerMenu" ItemList="HeaderItemList" Side="PlacementSideEnum.Bottom" Align="PlacementAlignEnum.Start"/>
     }
 
     <Table class="table" style="@GridStyle" data-empty="@IsEmpty" RowCount="RowList.Count">
         <TableHeader class="header">
-            <div class="header-row" @oncontextmenu="HeaderContextMenuHandler" @oncontextmenu:preventDefault="Kind is not null">
+            <div class="header-row" @oncontextmenu="HeaderContextMenuHandler" @oncontextmenu:preventDefault="HasColumnMenu">
                 @foreach ((int columnIndex, MediaFileTableColumnEnum column) in ColumnCurrentList.Index())
                 {
                     @if (ResizeAttributes(column) is { Count: > 0 } resizeAttributes)
@@ -38,25 +38,25 @@
                             </TableCell>
                             break;
                         case MediaFileTableColumnEnum.Title:
-                            <SortHeaderCell class="cell sort" Direction="DirectionOf(LibrarySortEnum.Title)" OnClick="() => ClickSortHandler(LibrarySortEnum.Title)"><strong>@AppTexts.LibraryColumnTitle</strong></SortHeaderCell>
+                            @SortHeader(LibrarySortEnum.Title, AppTexts.LibraryColumnTitle)
                             break;
                         case MediaFileTableColumnEnum.Artist:
-                            <SortHeaderCell class="cell sort" Direction="DirectionOf(LibrarySortEnum.Artist)" OnClick="() => ClickSortHandler(LibrarySortEnum.Artist)"><strong>@AppTexts.LibraryColumnArtist</strong></SortHeaderCell>
+                            @SortHeader(LibrarySortEnum.Artist, AppTexts.LibraryColumnArtist)
                             break;
                         case MediaFileTableColumnEnum.Album:
-                            <SortHeaderCell class="cell sort" Direction="DirectionOf(LibrarySortEnum.Album)" OnClick="() => ClickSortHandler(LibrarySortEnum.Album)"><strong>@AppTexts.LibraryColumnAlbum</strong></SortHeaderCell>
+                            @SortHeader(LibrarySortEnum.Album, AppTexts.LibraryColumnAlbum)
                             break;
                         case MediaFileTableColumnEnum.Genre:
-                            <SortHeaderCell class="cell sort" Direction="DirectionOf(LibrarySortEnum.Genre)" OnClick="() => ClickSortHandler(LibrarySortEnum.Genre)"><strong>@AppTexts.LibraryColumnGenre</strong></SortHeaderCell>
+                            @SortHeader(LibrarySortEnum.Genre, AppTexts.LibraryColumnGenre)
                             break;
                         case MediaFileTableColumnEnum.Duration:
                             <TableCell class="cell"><strong>@AppTexts.LibraryColumnDuration</strong></TableCell>
                             break;
                         case MediaFileTableColumnEnum.Year:
-                            <SortHeaderCell class="cell sort" Direction="DirectionOf(LibrarySortEnum.Year)" OnClick="() => ClickSortHandler(LibrarySortEnum.Year)"><strong>@AppTexts.LibraryColumnYear</strong></SortHeaderCell>
+                            @SortHeader(LibrarySortEnum.Year, AppTexts.LibraryColumnYear)
                             break;
                         case MediaFileTableColumnEnum.Added:
-                            <SortHeaderCell class="cell sort" Direction="DirectionOf(LibrarySortEnum.TimeCreated)" OnClick="() => ClickSortHandler(LibrarySortEnum.TimeCreated)"><strong>@AppTexts.LibraryColumnAdded</strong></SortHeaderCell>
+                            @SortHeader(LibrarySortEnum.TimeCreated, AppTexts.LibraryColumnAdded)
                             break;
                         default:
                             throw new InvalidEnumArgumentException(nameof(column), (int)column, typeof(MediaFileTableColumnEnum));
@@ -76,7 +76,15 @@
         }
         else
         {
-            <TableBodyVirtualize T="MediaFileTableRow" class="body" List="RowList" ItemSize="48" Context="entry">
+            <TableBodyVirtualize T="TableEntry" class="body" List="EntryList" ItemSize="48" Context="item">
+                @if (item.Row.Heading is { } heading)
+                {
+                    @* A heading is one row high like a row, and is nothing to click, drag, tick or play. *@
+                    <div @key="@($"heading-{item.Row.HeadingKey}")" class="heading" role="presentation">@heading</div>
+                }
+                else
+                {
+                    (MediaFileTableRow Row, int Index) entry = (item.Row.Row!, item.Row.RowIndex);
                 <div @key="entry.Row.Key" class="row-menu" @oncontextmenu="args => ContextMenuHandler(args, entry.Row)" @oncontextmenu:preventDefault
                      @ondragover="() => DragOverHandler(entry.Row)" @ondragover:preventDefault @ondrop="() => DropHandler(entry.Row)" @ondrop:preventDefault>
                     <TableRow class="row" Index="entry.Index" draggable="@DraggableValue" data-over="@OverSide(entry.Row)" data-dragging="@IsDragging(entry.Row)" data-current="@IsCurrent(entry.Row)" data-select="@RowSelectText" title="@RowTitle"
@@ -105,15 +113,17 @@
                                     break;
                                 case MediaFileTableColumnEnum.Artist:
                                     <TableCell class="cell names">
-                                        <NameListCell ItemList="entry.Row.MediaFile.ArtistIDList.ToItemList(ArtistMap)"/>
+                                        <NameListCell Kind="MetadataKindEnum.Artist" IsLinked="ShowLinks" OnSelect="SelectOf(MetadataKindEnum.Artist)" ItemList="entry.Row.MediaFile.ArtistIDList.ToItemList(ArtistMap)"/>
                                     </TableCell>
                                     break;
                                 case MediaFileTableColumnEnum.Album:
-                                    <TableCell class="cell text">@entry.Row.MediaFile.Album</TableCell>
+                                    <TableCell class="cell text">
+                                        <MetadataLink Kind="MetadataKindEnum.Album" Id="entry.Row.MediaFile.AlbumID" Text="@entry.Row.MediaFile.Album" IsLinked="ShowLinks" OnSelect="SelectOf(MetadataKindEnum.Album)"/>
+                                    </TableCell>
                                     break;
                                 case MediaFileTableColumnEnum.Genre:
                                     <TableCell class="cell names">
-                                        <NameListCell ItemList="entry.Row.MediaFile.GenreIDList.ToItemList(GenreMap)"/>
+                                        <NameListCell Kind="MetadataKindEnum.Genre" IsLinked="ShowLinks" OnSelect="SelectOf(MetadataKindEnum.Genre)" ItemList="entry.Row.MediaFile.GenreIDList.ToItemList(GenreMap)"/>
                                     </TableCell>
                                     break;
                                 case MediaFileTableColumnEnum.Duration:
@@ -131,6 +141,7 @@
                         }
                     </TableRow>
                 </div>
+                }
             </TableBodyVirtualize>
         }
     </Table>
@@ -140,6 +151,39 @@
 
     [Parameter, EditorRequired]
     public required List<MediaFileTableRow> RowList { get; set; }
+
+    // Headings drawn between the rows, each in front of the row with its key (the discs of an album). The rows are still RowList: a heading is not a row to select, play or drag, and is not counted. A page without headings leaves it empty.
+    [Parameter]
+    public IReadOnlyList<MediaFileTableHeading> HeadingList { get; set; } = [];
+
+    // What the virtual list holds: a row or a heading. RowIndex counts the rows only, so a heading does not move the stripes.
+    private sealed record TableEntry(MediaFileTableRow? Row, int RowIndex, string? Heading, Guid HeadingKey);
+
+    private List<MediaFileTableRow>? _entryRowSource;
+    private IReadOnlyList<MediaFileTableHeading>? _entryHeadingSource;
+    private List<TableEntry> _entryList = [];
+
+    // Worked out again only when the rows or the headings are other lists, not for every redraw.
+    private List<TableEntry> EntryList
+    {
+        get
+        {
+            if (ReferenceEquals(_entryRowSource, RowList) && ReferenceEquals(_entryHeadingSource, HeadingList)) return _entryList;
+
+            _entryRowSource = RowList;
+            _entryHeadingSource = HeadingList;
+            ILookup<Guid, MediaFileTableHeading> headingLookup = HeadingList.ToLookup(x => x.BeforeKey);
+            List<TableEntry> entryList = new(RowList.Count + HeadingList.Count);
+            foreach ((MediaFileTableRow row, int rowIndex) in RowList.Index().Select(x => (x.Item, x.Index)))
+            {
+                foreach (MediaFileTableHeading heading in headingLookup[row.Key]) entryList.Add(new(null, rowIndex, heading.Text, row.Key));
+
+                entryList.Add(new(row, rowIndex, null, Guid.Empty));
+            }
+
+            return _entryList = entryList;
+        }
+    }
 
     // The state of each media file on this device, by media file ID.
     [Parameter]
@@ -213,7 +257,7 @@
     [Parameter]
     public TableKindEnum? Kind { get; set; }
 
-    // The columns and widths of a table without a Kind (Organise): they are not changed by the user, but they are fixed widths all the same, so scrolling does not change them.
+    // The columns of a table the user does not choose them for (Organise). Without a Kind the widths are fixed too; with a Kind only the columns are fixed and the widths are the ones stored for it.
     [Parameter]
     public TableLayout? FixedLayout { get; set; }
 
@@ -264,7 +308,7 @@
     {
         if (Kind is not { } kind || !Enum.TryParse(column, out MediaFileTableColumnEnum parsed)) return Task.CompletedTask;
 
-        Dispatcher.Dispatch(new ActionTableLayoutChanged(kind, StateTableLayout.Value.LayoutOf(kind).WithWidth(parsed, widthPixel)));
+        Dispatcher.Dispatch(new ActionTableLayoutChanged(kind, Layout.WithWidth(parsed, widthPixel)));
         return Task.CompletedTask;
     }
 
@@ -337,14 +381,32 @@
     private List<MediaFileTableColumnEnum> _layoutColumnList = [];
     private List<ContextMenuItem> _headerItemList = [];
 
-    // The layout the table shows: the user's for its Kind, or the fixed one.
+    private TableLayout? _storedUsed;
+    private TableLayout? _fixedUsed;
+    private TableLayout? _fixedWithWidths;
+
+    // Whether the user can choose the columns: a table with a Kind and no fixed columns.
+    private bool HasColumnMenu => Kind is not null && FixedLayout is null;
+
+    // The layout the table shows: the user's for its Kind; the fixed one; or, with both, the fixed columns with the widths stored for the Kind (as the Queue does).
     private TableLayout Layout
     {
         get
         {
-            if (Kind is { } kind) return StateTableLayout.Value.LayoutOf(kind);
+            if (Kind is not { } kind) return FixedLayout ?? throw new InvalidOperationException($"A {nameof(MediaFileTable)} needs a {nameof(Kind)} or a {nameof(FixedLayout)}.");
 
-            return FixedLayout ?? throw new InvalidOperationException($"A {nameof(MediaFileTable)} needs a {nameof(Kind)} or a {nameof(FixedLayout)}.");
+            TableLayout stored = StateTableLayout.Value.LayoutOf(kind);
+            if (FixedLayout is not { } fixedLayout) return stored;
+
+            // Worked out again only when the stored layout or the fixed one is another, so the cache of the lists holds.
+            if (_fixedWithWidths is null || !ReferenceEquals(stored, _storedUsed) || !ReferenceEquals(fixedLayout, _fixedUsed))
+            {
+                _storedUsed = stored;
+                _fixedUsed = fixedLayout;
+                _fixedWithWidths = fixedLayout with { WidthMap = stored.WidthMap };
+            }
+
+            return _fixedWithWidths;
         }
     }
 
@@ -373,7 +435,7 @@
 
         _layoutUsed = layout;
         _layoutColumnList = layout.ColumnList();
-        _headerItemList = Kind is { } kind ? BuildHeaderItemList(kind, layout) : [];
+        _headerItemList = HasColumnMenu && Kind is { } kind ? BuildHeaderItemList(kind, layout) : [];
     }
 
     // A checkbox in front of each column, ticked for the ones that are shown, like the checkboxes of the rest of the UI. The menu stays open while columns are ticked; the last item brings back the first layout.
@@ -396,7 +458,7 @@
 
     private Task HeaderContextMenuHandler(MouseEventArgs args)
     {
-        return Kind is null || _headerMenu is null ? Task.CompletedTask : _headerMenu.OpenAtAsync(args);
+        return !HasColumnMenu || _headerMenu is null ? Task.CompletedTask : _headerMenu.OpenAtAsync(args);
     }
 
     private Task ChangeShown(TableKindEnum kind, TableLayout layout, MediaFileTableColumnEnum column, bool shown)
@@ -491,6 +553,34 @@
 
         return Descending ? SortDirectionEnum.Descending : SortDirectionEnum.Ascending;
     }
+
+    // Whether the artists, the album and the genres of a row link to their pages. A view whose click on a row means something else (Organise ticks the row with it) turns it off.
+    [Parameter]
+    public bool ShowLinks { get; set; } = true;
+
+    // What a click on an artist, an album or a genre does instead of going to its page (Organise filters by it). Unset, the names are links.
+    [Parameter]
+    public EventCallback<(MetadataKindEnum Kind, Guid ID)> OnMetadataSelect { get; set; }
+
+    private EventCallback<Guid> SelectOf(MetadataKindEnum kind)
+    {
+        return OnMetadataSelect.HasDelegate ? EventCallback.Factory.Create<Guid>(this, id => OnMetadataSelect.InvokeAsync((kind, id))) : default;
+    }
+
+    // Whether a click on a column header sorts by it. A page whose order is its own (an album's) turns it off, and the headers are plain.
+    [Parameter]
+    public bool IsSortable { get; set; } = true;
+
+    private RenderFragment SortHeader(LibrarySortEnum column, string text) => @<text>
+                                                                                   @if (IsSortable)
+                                                                                   {
+                                                                                       <SortHeaderCell class="cell sort" Direction="DirectionOf(column)" OnClick="() => ClickSortHandler(column)"><strong>@text</strong></SortHeaderCell>
+                                                                                   }
+                                                                                   else
+                                                                                   {
+                                                                                       <TableCell class="cell"><strong>@text</strong></TableCell>
+                                                                                   }
+                                                                               </text>;
 
     private Task ClickSortHandler(LibrarySortEnum column) => OnSortChanged.InvokeAsync(column);
 

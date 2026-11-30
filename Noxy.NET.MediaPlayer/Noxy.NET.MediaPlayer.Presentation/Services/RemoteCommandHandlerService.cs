@@ -83,6 +83,10 @@ public class RemoteCommandHandlerService(IMediaHubService serviceMediaHub, IRemo
             case PlayerCommandEnum.PlayLibrary:
                 if (command.MediaFileID is { } mediaFileID) await servicePlayer.StartLibrary(mediaFileID, command.Sort ?? LibrarySortEnum.Title, command.Descending ?? false, command.Search ?? string.Empty);
                 break;
+            case PlayerCommandEnum.PlayMetadata:
+                if (command is { SourceKind: { } sourceKind, MetadataID: { } metadataID, MediaFileID: { } metadataMediaFileID })
+                    await servicePlayer.StartMetadata(sourceKind, metadataID, metadataMediaFileID, command.Sort ?? LibrarySortEnum.Title, command.Descending ?? false, command.Search ?? string.Empty);
+                break;
             case PlayerCommandEnum.PlayPlaylist:
                 if (command.PlaylistID is { } playlistID) await servicePlayer.StartPlaylist(playlistID, command.EntryID);
                 break;

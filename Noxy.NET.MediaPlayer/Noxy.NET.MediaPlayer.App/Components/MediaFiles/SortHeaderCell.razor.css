@@ -4,6 +4,6 @@
 }
 
 .SortHeaderCell ::deep > button > .direction {
-    display: inline-flex;
+    display: flex;
     color: var(--color-muted);
 }

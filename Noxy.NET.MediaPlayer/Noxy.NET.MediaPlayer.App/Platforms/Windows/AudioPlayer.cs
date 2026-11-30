@@ -44,7 +44,7 @@ public class AudioPlayer : IAudioPlayer
             StorageFile file = await StorageFile.GetFileFromPathAsync(path);
             WindowsMediaSource source = WindowsMediaSource.CreateFromStorageFile(file);
             WindowsMediaPlayer player = new() { Source = new MediaPlaybackItem(source), AutoPlay = false, Volume = _volume };
-            // The keys belong to the window-level controls (MediaKeyService), which exist whether or not a file is loaded.
+            // The keys belong to the window-level controls (MediaKeyService), which exist whether a file is loaded.
             player.CommandManager.IsEnabled = false;
 
             // The player is the current one before its events are listened to, or an early event would look stale.

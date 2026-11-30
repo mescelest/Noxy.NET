@@ -167,6 +167,52 @@ public class FileTagService(
         return await Update(await GetOutdatedIDList());
     }
 
+    public async Task PrepareForPlay(Guid mediaFileID)
+    {
+        bool changed = false;
+        await _gate.WaitAsync();
+        try
+        {
+            ResponseMediaFile? media = await storeMetadata.GetMediaFile(mediaFileID);
+            FileState? state = (await storeMetadata.GetFileStateList()).FirstOrDefault(x => x.MediaFileID == mediaFileID);
+            if (media is null || state is not { State: FileSyncStateEnum.OnDevice } || state.TagTimeModified == media.TimeModified) return;
+
+            string? path = await storeFile.GetPath(mediaFileID);
+            (Dictionary<Guid, string> artistNameMap, Dictionary<Guid, string> genreNameMap) = await LoadNameMapPair();
+            MediaTagValues? values = media.ToTagValues(artistNameMap, genreNameMap);
+            if (path is null || values is null) return;
+
+            Dictionary<Guid, ResponseAlbum> albumMap = (await storeMetadataList.Album.GetList()).ToDictionary(x => x.ID);
+            (bool isPictureAvailable, byte[]? picture) = await GetPicture(media, albumMap, []);
+            if (!isPictureAvailable) return;
+
+            MediaTagSet? tags = await ReadTags(path);
+            if (tags is null) return;
+
+            // Unreadable tags count as different, as in a check: the write puts the right ones in.
+            if (!tags.Matches(values, picture))
+            {
+                await Task.Run(() => storeFile.Rewrite(mediaFileID, filePath => serviceMediaTagWriting.Write(filePath, values, picture)));
+            }
+
+            // The time of the media file as it was read before the write: an edit that arrived meanwhile leaves the file out of date.
+            await storeMetadata.SaveFileState(state with { TagTimeModified = media.TimeModified });
+            lock (_differenceLock) _differenceMap.Remove(mediaFileID);
+            changed = true;
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            // The exception type only: its message can quote what was in the file.
+            logger.LogWarning("A file could not be prepared for playing ({ExceptionType}).", exception.GetType().Name);
+        }
+        finally
+        {
+            _gate.Release();
+        }
+
+        if (changed) Changed?.Invoke();
+    }
+
     private async Task<bool> Check()
     {
         List<FileState> stateList = await storeMetadata.GetFileStateList();

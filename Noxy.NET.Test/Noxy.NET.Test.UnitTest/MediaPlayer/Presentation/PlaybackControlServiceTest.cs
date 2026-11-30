@@ -84,6 +84,7 @@ public class PlaybackControlServiceTest
         await _control.JumpTo(id, true);
         await _control.StartLibrary(id, LibrarySortEnum.Year, true, "abba");
         await _control.StartPlaylist(id, id);
+        await _control.StartMetadata(QueueSourceKindEnum.Album, id, id, LibrarySortEnum.Title, false, string.Empty);
         await _control.PlayNext(id);
         await _control.AddToQueue(id);
         await _control.RemoveFromQueue(id);
@@ -101,7 +102,8 @@ public class PlaybackControlServiceTest
 
         Assert.Equal(
         [
-            PlayerCommandEnum.Play, PlayerCommandEnum.Pause, PlayerCommandEnum.Next, PlayerCommandEnum.Previous, PlayerCommandEnum.SetShuffle, PlayerCommandEnum.SetRepeat, PlayerCommandEnum.JumpTo, PlayerCommandEnum.PlayLibrary, PlayerCommandEnum.PlayPlaylist
+            PlayerCommandEnum.Play, PlayerCommandEnum.Pause, PlayerCommandEnum.Next, PlayerCommandEnum.Previous, PlayerCommandEnum.SetShuffle, PlayerCommandEnum.SetRepeat, PlayerCommandEnum.JumpTo, PlayerCommandEnum.PlayLibrary, PlayerCommandEnum.PlayPlaylist,
+            PlayerCommandEnum.PlayMetadata
         ], CommandList().Select(x => x.Command));
         Assert.Equal([QueueEditEnum.PlayNext, QueueEditEnum.AddToQueue, QueueEditEnum.Remove, QueueEditEnum.Move], EditList().Select(x => x.Edit));
         Assert.Empty(_player.CallList);
@@ -121,6 +123,7 @@ public class PlaybackControlServiceTest
         await _control.JumpTo(id, true);
         await _control.StartLibrary(id, LibrarySortEnum.Year, true, "abba");
         await _control.StartPlaylist(id, entry);
+        await _control.StartMetadata(QueueSourceKindEnum.Artist, entry, id, LibrarySortEnum.Year, true, "abba");
 
         List<RequestPlayerCommand> list = CommandList();
         Assert.Equal(ShuffleModeEnum.SpreadArtists, list[0].Shuffle);
@@ -128,6 +131,32 @@ public class PlaybackControlServiceTest
         Assert.Equal((id, true), (list[2].ItemID, list[2].KeepSkipped));
         Assert.Equal((id, LibrarySortEnum.Year, true, "abba"), (list[3].MediaFileID, list[3].Sort, list[3].Descending, list[3].Search));
         Assert.Equal((id, entry), (list[4].PlaylistID, list[4].EntryID));
+        Assert.Equal(PlayerCommandEnum.PlayMetadata, list[5].Command);
+        Assert.Equal((QueueSourceKindEnum.Artist, entry, id), (list[5].SourceKind, list[5].MetadataID, list[5].MediaFileID));
+        Assert.Equal((LibrarySortEnum.Year, true, "abba"), (list[5].Sort, list[5].Descending, list[5].Search));
+    }
+
+    [Fact]
+    public async Task StartMetadata_WithAKindThatIsNotMetadata_Throws_AndSendsNothing_AsAController()
+    {
+        AsController();
+
+        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => _control.StartMetadata(QueueSourceKindEnum.Library, Guid.NewGuid(), Guid.NewGuid(), LibrarySortEnum.Title, false, string.Empty));
+
+        Assert.Empty(CommandList());
+        Assert.Empty(_player.CallList);
+    }
+
+    [Fact]
+    public async Task StartMetadata_AsActiveOrLocal_StartsItOnTheLocalPlayer()
+    {
+        Guid metadataID = Guid.NewGuid();
+        Guid mediaFileID = Guid.NewGuid();
+
+        await _control.StartMetadata(QueueSourceKindEnum.Genre, metadataID, mediaFileID, LibrarySortEnum.Artist, true, "x");
+
+        Assert.Equal([$"StartMetadata Genre {metadataID} {mediaFileID} Artist True x"], _player.CallList);
+        Assert.Empty(_hub.CallList);
     }
 
     [Fact]
@@ -160,7 +189,7 @@ public class PlaybackControlServiceTest
         await RunEveryAction();
 
         Assert.Empty(_hub.CallList);
-        Assert.Equal(9, _player.CallList.Count);
+        Assert.Equal(10, _player.CallList.Count);
         Assert.Equal([QueueEditEnum.PlayNext, QueueEditEnum.AddToQueue, QueueEditEnum.Remove, QueueEditEnum.Move], _queue.ApplyList.Select(x => x.Edit));
     }
 

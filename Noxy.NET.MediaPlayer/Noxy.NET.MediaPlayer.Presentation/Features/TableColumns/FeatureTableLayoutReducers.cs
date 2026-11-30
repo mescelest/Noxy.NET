@@ -21,7 +21,7 @@ public static class FeatureTableLayoutReducers
     [ReducerMethod]
     public static FeatureTableLayoutState ReduceReset(FeatureTableLayoutState state, ActionTableLayoutReset action)
     {
-        return With(state, action.Table, TableLayout.Default);
+        return With(state, action.Table, TableLayout.DefaultOf(action.Table));
     }
 
     private static FeatureTableLayoutState With(FeatureTableLayoutState state, TableKindEnum table, TableLayout layout)

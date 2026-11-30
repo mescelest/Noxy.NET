@@ -55,6 +55,12 @@ public sealed class FakePlayerService : IPlayerService
         return Task.CompletedTask;
     }
 
+    public Task StartMetadata(QueueSourceKindEnum kind, Guid metadataID, Guid mediaFileID, LibrarySortEnum sort, bool descending, string search)
+    {
+        CallList.Add($"StartMetadata {kind} {metadataID} {mediaFileID} {sort} {descending} {search}");
+        return Task.CompletedTask;
+    }
+
     public Task StartPlaylist(Guid playlistID, Guid? startEntryID = null)
     {
         CallList.Add($"StartPlaylist {playlistID} {startEntryID}");
@@ -181,6 +187,8 @@ public sealed class FakePlayerService : IPlayerService
 
         return Task.CompletedTask;
     }
+
+    public Func<Guid, Task>? PrepareFile { get; set; }
 
     // What ReleaseForWrite answers (null: the file is not let go of), and what the real player does besides, such as giving up its claim on the file.
     public TimeSpan? ReleaseResult { get; set; }

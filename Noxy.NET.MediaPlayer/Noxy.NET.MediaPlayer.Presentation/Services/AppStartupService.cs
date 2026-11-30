@@ -338,6 +338,11 @@ public class AppStartupService(
         }
     }
 
+    private async Task PrepareFile(Guid mediaFileID)
+    {
+        if (await serviceSetting.GetUpdateFileMetadata()) await serviceFileTag.PrepareForPlay(mediaFileID);
+    }
+
     // From here on every change to the library reaches the files on the device.
     private void Subscribe()
     {
@@ -350,6 +355,9 @@ public class AppStartupService(
 
         // A file the player held back from a tag write is written once the player has moved on.
         serviceFileUse.Changed += OnFilesMayHaveChanged;
+
+        // A song that is about to play has its tags written first, with the setting on, so the write never has to take the file from the player.
+        servicePlayer.PrepareFile = PrepareFile;
         _subscribed = true;
     }
 

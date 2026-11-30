@@ -27,6 +27,43 @@ public sealed record TableLayout(IReadOnlySet<MediaFileTableColumnEnum> ShownSet
         },
         new Dictionary<MediaFileTableColumnEnum, int>());
 
+    // The queue has no genre, year or date, and its columns cannot be hidden (the queue has no menu for it).
+    public static TableLayout QueueDefault { get; } = new(
+        new HashSet<MediaFileTableColumnEnum>
+        {
+            MediaFileTableColumnEnum.Select,
+            MediaFileTableColumnEnum.State,
+            MediaFileTableColumnEnum.Title,
+            MediaFileTableColumnEnum.Artist,
+            MediaFileTableColumnEnum.Album,
+            MediaFileTableColumnEnum.Duration
+        },
+        new Dictionary<MediaFileTableColumnEnum, int>());
+
+    // Organise shows these columns and no others (its columns cannot be hidden); only the widths are stored.
+    public static TableLayout OrganiseDefault { get; } = new(
+        new HashSet<MediaFileTableColumnEnum>
+        {
+            MediaFileTableColumnEnum.Select,
+            MediaFileTableColumnEnum.Title,
+            MediaFileTableColumnEnum.Artist,
+            MediaFileTableColumnEnum.Album,
+            MediaFileTableColumnEnum.Genre
+        },
+        new Dictionary<MediaFileTableColumnEnum, int>());
+
+    // The layout of a table the user has not changed.
+    public static TableLayout DefaultOf(TableKindEnum kind)
+    {
+        return kind switch
+        {
+            TableKindEnum.MediaFiles => Default,
+            TableKindEnum.Queue => QueueDefault,
+            TableKindEnum.Organise => OrganiseDefault,
+            _ => throw new InvalidEnumArgumentException(nameof(kind), (int)kind, typeof(TableKindEnum))
+        };
+    }
+
     #region -- What each column allows --
 
     public static bool IsHideable(MediaFileTableColumnEnum column) => column is not (MediaFileTableColumnEnum.Select or MediaFileTableColumnEnum.Title);

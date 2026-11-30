@@ -1,26 +1,32 @@
 @inherits BaseComponentElement
 
 <div @attributes="AdditionalAttributes" class="@CssClass">
+    @* The label is always there, so the row keeps its height whether a filter is set or not. *@
+    <span class="label">@AppTexts.OrganiseFilterLabel</span>
+    @if (FilterCount == 0)
+    {
+        <span class="none">@AppTexts.OrganiseFilterNone</span>
+    }
     @if (ArtistName is not null)
     {
-        <span class="badge">
-            <span>@TextOf(AppTexts.OrganiseFilterArtist, ArtistName)</span>
-            <button type="button" class="remove" aria-label="@RemoveLabelOf(AppTexts.OrganiseFilterArtist, ArtistName)" @onclick="() => OnClear.InvokeAsync(MetadataKindEnum.Artist)">@RemoveGlyph</button>
-        </span>
+        <button type="button" class="badge" title="@TextOf(AppTexts.OrganiseFilterArtist, ArtistName)" aria-label="@RemoveLabelOf(AppTexts.OrganiseFilterArtist, ArtistName)" @onclick="() => OnClear.InvokeAsync(MetadataKindEnum.Artist)">
+            <span class="text">@TextOf(AppTexts.OrganiseFilterArtist, ArtistName)</span>
+            <span class="remove" aria-hidden="true">@RemoveGlyph</span>
+        </button>
     }
     @if (AlbumName is not null)
     {
-        <span class="badge">
-            <span>@TextOf(AppTexts.OrganiseFilterAlbum, AlbumName)</span>
-            <button type="button" class="remove" aria-label="@RemoveLabelOf(AppTexts.OrganiseFilterAlbum, AlbumName)" @onclick="() => OnClear.InvokeAsync(MetadataKindEnum.Album)">@RemoveGlyph</button>
-        </span>
+        <button type="button" class="badge" title="@TextOf(AppTexts.OrganiseFilterAlbum, AlbumName)" aria-label="@RemoveLabelOf(AppTexts.OrganiseFilterAlbum, AlbumName)" @onclick="() => OnClear.InvokeAsync(MetadataKindEnum.Album)">
+            <span class="text">@TextOf(AppTexts.OrganiseFilterAlbum, AlbumName)</span>
+            <span class="remove" aria-hidden="true">@RemoveGlyph</span>
+        </button>
     }
     @if (GenreName is not null)
     {
-        <span class="badge">
-            <span>@TextOf(AppTexts.OrganiseFilterGenre, GenreName)</span>
-            <button type="button" class="remove" aria-label="@RemoveLabelOf(AppTexts.OrganiseFilterGenre, GenreName)" @onclick="() => OnClear.InvokeAsync(MetadataKindEnum.Genre)">@RemoveGlyph</button>
-        </span>
+        <button type="button" class="badge" title="@TextOf(AppTexts.OrganiseFilterGenre, GenreName)" aria-label="@RemoveLabelOf(AppTexts.OrganiseFilterGenre, GenreName)" @onclick="() => OnClear.InvokeAsync(MetadataKindEnum.Genre)">
+            <span class="text">@TextOf(AppTexts.OrganiseFilterGenre, GenreName)</span>
+            <span class="remove" aria-hidden="true">@RemoveGlyph</span>
+        </button>
     }
     @if (FilterCount > 1)
     {

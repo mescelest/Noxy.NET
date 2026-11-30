@@ -13,6 +13,10 @@ public class RequestPlayerCommand : IValidatableObject
     public RepeatModeEnum? Repeat { get; init; }
     public Guid? MediaFileID { get; init; }
     public Guid? PlaylistID { get; init; }
+
+    // PlayMetadata: what is played (an artist, an album or a genre) and its ID.
+    public QueueSourceKindEnum? SourceKind { get; init; }
+    public Guid? MetadataID { get; init; }
     public Guid? EntryID { get; init; }
     public Guid? ItemID { get; init; }
     public bool? KeepSkipped { get; init; }
@@ -51,6 +55,18 @@ public class RequestPlayerCommand : IValidatableObject
             case PlayerCommandEnum.PlayPlaylist when PlaylistID is null || PlaylistID == Guid.Empty:
                 errorList.Add(new("Playing a playlist needs a playlist.", [nameof(PlaylistID)]));
                 break;
+            case PlayerCommandEnum.PlayMetadata when SourceKind is not (QueueSourceKindEnum.Artist or QueueSourceKindEnum.Album or QueueSourceKindEnum.Genre):
+                errorList.Add(new("Playing an artist, an album or a genre needs one of them as its source.", [nameof(SourceKind)]));
+                break;
+            case PlayerCommandEnum.PlayMetadata when MetadataID is null || MetadataID == Guid.Empty:
+                errorList.Add(new("Playing an artist, an album or a genre needs its ID.", [nameof(MetadataID)]));
+                break;
+            case PlayerCommandEnum.PlayMetadata when MediaFileID is null || MediaFileID == Guid.Empty:
+                errorList.Add(new("Playing an artist, an album or a genre needs a media file.", [nameof(MediaFileID)]));
+                break;
+            case PlayerCommandEnum.PlayMetadata when Sort is null:
+                errorList.Add(new("Playing an artist, an album or a genre needs a sort.", [nameof(Sort)]));
+                break;
             case PlayerCommandEnum.Play:
             case PlayerCommandEnum.Pause:
             case PlayerCommandEnum.Next:
@@ -62,6 +78,7 @@ public class RequestPlayerCommand : IValidatableObject
             case PlayerCommandEnum.SetRepeat:
             case PlayerCommandEnum.PlayLibrary:
             case PlayerCommandEnum.PlayPlaylist:
+            case PlayerCommandEnum.PlayMetadata:
                 break;
             default:
                 throw new InvalidEnumArgumentException(nameof(Command), (int)Command, typeof(PlayerCommandEnum));

@@ -16,5 +16,6 @@ public enum PlayerCommandEnum
     SetShuffle,
     SetRepeat,
     PlayLibrary,
-    PlayPlaylist
+    PlayPlaylist,
+    PlayMetadata
 }
