@@ -1177,4 +1177,28 @@ Nothing is deleted from your library on the server.</value>
     <value>There are no songs here.</value>
         <comment>The explanation in that box.</comment>
   </data>
+    <data name="SettingNormalizeVolume" xml:space="preserve">
+    <value>Even out volume</value>
+        <comment>The label of the setting that evens out the loudness of songs.</comment>
+  </data>
+    <data name="SettingNormalizeVolumeHelp" xml:space="preserve">
+    <value>Plays every song at about the same loudness.</value>
+        <comment>The explanation under the setting that evens out the volume.</comment>
+  </data>
+    <data name="SettingLoudnessTarget" xml:space="preserve">
+    <value>Loudness to aim for</value>
+        <comment>The label of the setting for the loudness songs are brought to.</comment>
+  </data>
+    <data name="SettingLoudnessTargetHelp" xml:space="preserve">
+    <value>How loud songs are once their volume is evened out: further left is quieter, further right is louder. Each song is measured when it is uploaded and turned up or down to match, so quiet songs are lifted and loud ones pulled back. Your own volume slider still sets the overall level.</value>
+        <comment>The explanation under the loudness setting.</comment>
+  </data>
+    <data name="SettingCrossfadeSeconds" xml:space="preserve">
+    <value>Fade between songs</value>
+        <comment>The label of the setting for the fade between songs.</comment>
+  </data>
+    <data name="SettingCrossfadeSecondsHelp" xml:space="preserve">
+    <value>How many seconds one song fades into the next when it ends by itself, from 0 to 12. 0 plays them back to back without a gap.</value>
+        <comment>The explanation under the fade setting.</comment>
+  </data>
 </root>

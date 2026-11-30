@@ -65,6 +65,7 @@ public class EntityToTableMapper : IEntityToTableMapper
             SizeBytes = entity.SizeBytes,
             ContentHash = entity.ContentHash,
             TimeModified = entity.TimeModified,
+            LoudnessLufs = entity.LoudnessLufs,
             UserID = entity.UserID,
             AlbumID = entity.AlbumID,
             Metadata = entity.Metadata is null ? null : Map(entity.Metadata)

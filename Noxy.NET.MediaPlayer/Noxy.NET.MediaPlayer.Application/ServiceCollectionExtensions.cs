@@ -43,6 +43,11 @@ public static class ServiceCollectionExtensions
                 .ValidateDataAnnotations()
                 .ValidateOnStart();
 
+            services.AddOptions<ConfigLoudness>()
+                .BindConfiguration(ConfigLoudness.SectionName)
+                .ValidateDataAnnotations()
+                .ValidateOnStart();
+
             services.AddOptions<ConfigArt>()
                 .BindConfiguration(ConfigArt.SectionName)
                 .ValidateDataAnnotations()
@@ -74,6 +79,7 @@ public static class ServiceCollectionExtensions
             services.AddSingleton<IThumbnailService, ThumbnailService>();
             services.AddSingleton<IAlbumArtService, AlbumArtService>();
             services.AddSingleton<IMediaTagReadingService, MediaTagReadingService>();
+            services.AddSingleton<ILoudnessMeasurementService, LoudnessMeasurementService>();
             services.AddSingleton<IMetadataResolutionService, MetadataResolutionService>();
             services.AddSingleton<IMetadataChangeService, MetadataChangeService>();
             services.AddSingleton<INamedItemService<EntityArtist, ResponseArtist>, ArtistItemService>();

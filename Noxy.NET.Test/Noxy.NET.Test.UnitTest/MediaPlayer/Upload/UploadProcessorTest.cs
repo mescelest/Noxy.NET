@@ -1,4 +1,4 @@
-using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Noxy.NET.MediaPlayer.Application.Configurations;
 using Noxy.NET.MediaPlayer.Application.Models.Metadata;
@@ -24,6 +24,8 @@ public class UploadProcessorTest
     private readonly FakePublisher _publisher = new();
     private readonly FakeMediaTagReadingService _tagReader = new();
     private readonly FakeAlbumArtService _albumArt = new();
+    private readonly FakeLoudnessMeasurementService _loudness = new();
+    private readonly FakeLogger<UploadProcessor> _logger = new();
     private readonly UploadProcessor _processor;
 
     private List<(Guid UserID, ResponseUploadResult Result)> NotificationList => [.. _publisher.GetList<NotificationUploadSucceeded>().Select(x => (x.UserID, x.Result)), .. _publisher.GetList<NotificationUploadFailed>().Select(x => (x.UserID, x.Result))];
@@ -31,7 +33,7 @@ public class UploadProcessorTest
     public UploadProcessorTest()
     {
         NameKeyService serviceNameKey = new();
-        _processor = new(new FakeUnitOfWorkFactory(_store), _storage, _tagReader, new MetadataResolutionService(serviceNameKey, new CreditSplittingService(serviceNameKey)), _albumArt, _publisher, Options.Create(_config), NullLogger<UploadProcessor>.Instance);
+        _processor = new(new FakeUnitOfWorkFactory(_store), _storage, _tagReader, new MetadataResolutionService(serviceNameKey, new CreditSplittingService(serviceNameKey)), _albumArt, _loudness, _publisher, Options.Create(_config), _logger);
     }
 
     // A job as Enqueue leaves it, with its file waiting in staging.
@@ -77,6 +79,42 @@ public class UploadProcessorTest
         Assert.False(await ProcessNext());
 
         Assert.Empty(NotificationList);
+    }
+
+    [Fact]
+    public async Task ProcessNext_Success_StoresTheMeasuredLoudness()
+    {
+        _loudness.Result = -12.5;
+        AddJob();
+
+        Assert.True(await ProcessNext());
+
+        Assert.Equal(-12.5, Assert.Single(_store.MediaFileList).LoudnessLufs!.Value, 0.0001);
+    }
+
+    [Fact]
+    public async Task ProcessNext_LoudnessNotMeasurable_StillSucceedsWithNull()
+    {
+        _loudness.Result = null;
+        AddJob();
+
+        Assert.True(await ProcessNext());
+
+        Assert.Null(Assert.Single(_store.MediaFileList).LoudnessLufs);
+        Assert.Empty(_store.MediaUploadJobList);
+    }
+
+    [Fact]
+    public async Task ProcessNext_LoudnessMeasurementThrows_StillSucceedsWithNull_AndLogsAWarningWithoutThePath()
+    {
+        _loudness.Failure = new InvalidOperationException("boom");
+        EntityMediaUploadJob job = AddJob();
+
+        Assert.True(await ProcessNext());
+
+        Assert.Null(Assert.Single(_store.MediaFileList).LoudnessLufs);
+        Assert.Contains(_logger.EntryList, x => x.Level == LogLevel.Warning);
+        Assert.DoesNotContain(_logger.EntryList, x => x.Message.Contains(job.StagedFileName));
     }
 
     [Fact]

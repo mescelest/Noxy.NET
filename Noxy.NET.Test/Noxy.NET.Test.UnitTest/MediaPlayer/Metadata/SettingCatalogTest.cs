@@ -7,11 +7,16 @@ namespace Noxy.NET.Test.MediaPlayer.Metadata;
 public class SettingCatalogTest
 {
     [Fact]
-    public void TheSevenSettingsAreDeclaredInOrder_WithTheirKeys()
+    public void TheSettingsAreDeclaredInOrder_WithTheirKeys()
     {
-        Assert.Equal([SettingKey.Shuffle, SettingKey.Repeat, SettingKey.MergeOnRename, SettingKey.KeepQueuedItems, SettingKey.PrefetchCount, SettingKey.UpdateFileMetadata, SettingKey.UnmuteVolume, SettingKey.VolumeWheelStep],
+        Assert.Equal(
+            [
+                SettingKey.Shuffle, SettingKey.Repeat, SettingKey.MergeOnRename, SettingKey.KeepQueuedItems, SettingKey.PrefetchCount, SettingKey.UpdateFileMetadata, SettingKey.UnmuteVolume, SettingKey.VolumeWheelStep, SettingKey.NormalizeVolume,
+                SettingKey.LoudnessTarget, SettingKey.CrossfadeSeconds
+            ],
             SettingCatalog.DeclarationList.Select(x => x.Key).ToList());
-        Assert.Equal(["Shuffle", "Repeat", "MergeOnRename", "KeepQueuedItems", "PrefetchCount", "UpdateFileMetadata", "UnmuteVolume", "VolumeWheelStep"], SettingCatalog.DeclarationList.Select(x => x.Key).ToList());
+        Assert.Equal(["Shuffle", "Repeat", "MergeOnRename", "KeepQueuedItems", "PrefetchCount", "UpdateFileMetadata", "UnmuteVolume", "VolumeWheelStep", "NormalizeVolume", "LoudnessTarget", "CrossfadeSeconds"],
+            SettingCatalog.DeclarationList.Select(x => x.Key).ToList());
     }
 
     [Fact]
@@ -118,5 +123,35 @@ public class SettingCatalogTest
         Assert.Null(SettingCatalog.Find("Volume"));
         Assert.Null(SettingCatalog.Find("Nope"));
         Assert.Null(SettingCatalog.Find(string.Empty));
+    }
+
+    [Fact]
+    public void Catalog_ContainsTheVolumeNormalizationAndCrossfadeSettings()
+    {
+        Assert.Contains(SettingCatalog.NormalizeVolume, SettingCatalog.DeclarationList);
+        Assert.Contains(SettingCatalog.LoudnessTarget, SettingCatalog.DeclarationList);
+        Assert.Contains(SettingCatalog.CrossfadeSeconds, SettingCatalog.DeclarationList);
+        Assert.Equal(true, SettingCatalog.NormalizeVolume.DefaultValue);
+        Assert.Equal(-18, SettingCatalog.LoudnessTarget.DefaultValue);
+        Assert.Equal(0, SettingCatalog.CrossfadeSeconds.DefaultValue);
+        Assert.Same(SettingCatalog.CrossfadeSeconds, SettingCatalog.Find("CrossfadeSeconds"));
+        Assert.Equal("NormalizeVolume", SettingKey.NormalizeVolume);
+        Assert.Equal("LoudnessTarget", SettingKey.LoudnessTarget);
+    }
+
+    [Theory]
+    [InlineData(-9)]
+    [InlineData(-24)]
+    public void LoudnessTarget_RejectsAValueOutsideTheRange(int value)
+    {
+        Assert.ThrowsAny<Exception>(() => SettingCatalog.LoudnessTarget.ParseValue(JsonSerializer.SerializeToElement(value)));
+    }
+
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(13)]
+    public void CrossfadeSeconds_RejectsAValueOutsideTheRange(int value)
+    {
+        Assert.ThrowsAny<Exception>(() => SettingCatalog.CrossfadeSeconds.ParseValue(JsonSerializer.SerializeToElement(value)));
     }
 }

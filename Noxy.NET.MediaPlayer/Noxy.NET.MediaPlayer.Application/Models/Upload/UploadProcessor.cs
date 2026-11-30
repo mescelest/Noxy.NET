@@ -22,6 +22,7 @@ public class UploadProcessor(
     IMediaTagReadingService serviceMediaTagReading,
     IMetadataResolutionService serviceMetadataResolution,
     IAlbumArtService serviceAlbumArt,
+    ILoudnessMeasurementService serviceLoudnessMeasurement,
     IPublisher publisher,
     IOptions<ConfigStorage> configStorage,
     ILogger<UploadProcessor> logger) : IUploadProcessor
@@ -92,6 +93,7 @@ public class UploadProcessor(
         serviceFileStorage.Promote(job.StagedFileName);
 
         MediaTagSet tags = ReadTags(job, cancellationToken);
+        double? loudness = await MeasureLoudness(job, cancellationToken);
 
         // One commit, so a crash can't leave a library entry without its job being consumed, or the other way round. Another upload may create the same artist first, and then the whole thing runs again and reuses it.
         (ResponseUploadResult result, MetadataChangeSet changeSet) = await factoryUnitOfWork.RunWithKeyConflictRetry(async uow =>
@@ -105,6 +107,7 @@ public class UploadProcessor(
                 SizeBytes = job.SizeBytes,
                 ContentHash = job.ContentHash,
                 UserID = job.UserID,
+                LoudnessLufs = loudness,
                 AlbumID = resolved.Album?.ID,
                 Album = resolved.Album
             };
@@ -185,6 +188,25 @@ public class UploadProcessor(
         {
             logger.LogWarning(ex, "Could not read the tags of upload job {JobID}; using the file name", job.ID);
             return MediaTagSet.Empty;
+        }
+        finally
+        {
+            serviceFileStorage.DeleteTemporary(path);
+        }
+    }
+
+    // The loudness is best effort too: a file that cannot be measured is still a library entry, and plays at its own volume.
+    private async Task<double?> MeasureLoudness(EntityMediaUploadJob job, CancellationToken cancellationToken)
+    {
+        string path = serviceFileStorage.CopyToTemporary(job.StagedFileName);
+        try
+        {
+            return await serviceLoudnessMeasurement.Measure(path, cancellationToken);
+        }
+        catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
+        {
+            logger.LogWarning("Could not measure the loudness of upload job {JobID} ({ExceptionType})", job.ID, ex.GetType().Name);
+            return null;
         }
         finally
         {

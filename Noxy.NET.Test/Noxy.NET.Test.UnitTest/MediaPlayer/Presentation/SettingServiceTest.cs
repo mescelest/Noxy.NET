@@ -308,6 +308,42 @@ public class SettingServiceTest
     }
 
     [Fact]
+    public async Task GetNormalizeVolume_DefaultsToTrue_ReadsAStoredFalse_AndIgnoresAWrongKind()
+    {
+        Assert.True(await _service.GetNormalizeVolume());
+
+        await Seed(Setting(SettingKey.NormalizeVolume, false, SettingValueTypeEnum.Boolean));
+        Assert.False(await _service.GetNormalizeVolume());
+
+        await Seed(Setting(SettingKey.NormalizeVolume, "no", SettingValueTypeEnum.Boolean));
+        Assert.True(await _service.GetNormalizeVolume());
+    }
+
+    [Fact]
+    public async Task GetLoudnessTarget_ReturnsTheStoredValueOrTheDefault_AndIgnoresOneOutsideTheRange()
+    {
+        Assert.Equal(-18, await _service.GetLoudnessTarget());
+
+        await Seed(Setting(SettingKey.LoudnessTarget, -23, SettingValueTypeEnum.Integer));
+        Assert.Equal(-23, await _service.GetLoudnessTarget());
+
+        await Seed(Setting(SettingKey.LoudnessTarget, 0, SettingValueTypeEnum.Integer));
+        Assert.Equal(-18, await _service.GetLoudnessTarget());
+    }
+
+    [Fact]
+    public async Task GetCrossfadeSeconds_ReturnsTheStoredValueOrZero_AndIgnoresOneOutsideTheRange()
+    {
+        Assert.Equal(0, await _service.GetCrossfadeSeconds());
+
+        await Seed(Setting(SettingKey.CrossfadeSeconds, 5, SettingValueTypeEnum.Integer));
+        Assert.Equal(5, await _service.GetCrossfadeSeconds());
+
+        await Seed(Setting(SettingKey.CrossfadeSeconds, 99, SettingValueTypeEnum.Integer));
+        Assert.Equal(0, await _service.GetCrossfadeSeconds());
+    }
+
+    [Fact]
     public async Task GetPrefetchCount_ReturnsTheStoredValueOrTheDefault()
     {
         Assert.Equal(3, await _service.GetPrefetchCount());

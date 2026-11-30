@@ -74,6 +74,8 @@
     --size-line-height-sm: 1rem;
     --size-card-width: 12.5rem;
     --size-card-height: 15rem;
+    /* The widest the second column of the settings card grows: the controls and the email at its end. */
+    --size-setting-value: 12.5rem;
     --layout-narrow: 0;
     --layout-footer-compact: 0;
     --layout-touch: 0;

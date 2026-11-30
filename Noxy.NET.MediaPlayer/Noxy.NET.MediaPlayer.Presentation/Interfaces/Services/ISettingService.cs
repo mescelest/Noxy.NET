@@ -30,6 +30,15 @@ public interface ISettingService
     // The percent the volume moves for one notch of the mouse wheel over it. A stored value of the wrong kind or outside the range counts as no value.
     Task<int> GetVolumeWheelStep();
 
+    // Whether the volume of each song is evened out by its measured loudness. A stored value of the wrong kind counts as no value.
+    Task<bool> GetNormalizeVolume();
+
+    // The loudness, in LUFS, that normalized songs are brought to. A stored value of the wrong kind or outside the range counts as no value.
+    Task<int> GetLoudnessTarget();
+
+    // The seconds one song fades into the next; 0 is gapless. A stored value of the wrong kind or outside the range counts as no value.
+    Task<int> GetCrossfadeSeconds();
+
     // Sends the stored ETag unless force is set or the local list is empty. A failed network call changes nothing.
     Task SyncSettingList(bool force = false);
 

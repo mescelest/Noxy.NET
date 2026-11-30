@@ -9,15 +9,18 @@
             </Button>
         </HeaderContent>
         <ChildContent>
-            <div class="signed-in">
-                <div class="text">
-                    <span class="label">@AppTexts.SectionAccountSignedInAs</span>
-                    <span class="help">@MethodText</span>
+            @* One grid for the whole card: the second column is as wide as its widest value (the email, the controls), up to a limit, and the text of the first column gets the rest. *@
+            <div class="rows">
+                <div class="signed-in">
+                    <div class="text">
+                        <span class="label">@AppTexts.SectionAccountSignedInAs</span>
+                        <span class="help">@MethodText</span>
+                    </div>
+                    <span class="email">@EmailText</span>
                 </div>
-                <span class="email">@EmailText</span>
-            </div>
 
-            <SettingList/>
+                <SettingList/>
+            </div>
         </ChildContent>
     </Section>
 </div>

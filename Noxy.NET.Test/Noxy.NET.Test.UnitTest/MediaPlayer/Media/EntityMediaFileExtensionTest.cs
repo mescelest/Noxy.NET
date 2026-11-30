@@ -24,6 +24,17 @@ public class EntityMediaFileExtensionTest
     }
 
     [Fact]
+    public void ToResponse_CarriesTheLoudness_OrNullWhenItWasNotMeasured()
+    {
+        EntityMediaFile file = CreateFile();
+        Assert.Null(file.ToResponse().LoudnessLufs);
+
+        file.LoudnessLufs = -14.2;
+
+        Assert.Equal(-14.2, file.ToResponse().LoudnessLufs!.Value, 0.0001);
+    }
+
+    [Fact]
     public void ToResponse_CopiesTheTextTagsFromTheMetadata()
     {
         EntityMediaFile file = CreateFile();

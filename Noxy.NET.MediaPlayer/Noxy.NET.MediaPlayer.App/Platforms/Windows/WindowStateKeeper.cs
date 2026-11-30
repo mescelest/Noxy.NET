@@ -63,7 +63,7 @@ public class WindowStateKeeper(IDevicePreferenceStorage storageDevicePreference,
             RememberBounds();
             if (placement.IsMaximized && _appWindow.Presenter is OverlappedPresenter presenter) presenter.Maximize();
         }
-        catch (Exception exception) when (exception is InvalidOperationException or COMException or ArgumentException)
+        catch (Exception exception) when (exception is InvalidOperationException or COMException or ArgumentException or InvalidCastException)
         {
             // The window then opens where and as big as a new one: it is not worth stopping the app for.
             logger.LogWarning("The window could not be put back where it was ({ExceptionType}).", exception.GetType().Name);
@@ -74,11 +74,15 @@ public class WindowStateKeeper(IDevicePreferenceStorage storageDevicePreference,
     private static List<ScreenRect> GetWorkAreaList()
     {
         DisplayArea primary = DisplayArea.Primary;
-        List<ScreenRect> workAreaList =
-        [
-            ToScreenRect(primary.WorkArea),
-            .. DisplayArea.FindAll().Where(x => x.DisplayId.Value != primary.DisplayId.Value).Select(x => ToScreenRect(x.WorkArea))
-        ];
+        List<ScreenRect> workAreaList = [ToScreenRect(primary.WorkArea)];
+
+        // By index, not enumerated: enumerating this projected list failed with an InvalidCastException when the window opened.
+        IReadOnlyList<DisplayArea> displayList = DisplayArea.FindAll();
+        for (int i = 0; i < displayList.Count; i++)
+        {
+            DisplayArea display = displayList[i];
+            if (display.DisplayId.Value != primary.DisplayId.Value) workAreaList.Add(ToScreenRect(display.WorkArea));
+        }
 
         return workAreaList;
     }

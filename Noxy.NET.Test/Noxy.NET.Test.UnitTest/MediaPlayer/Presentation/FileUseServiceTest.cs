@@ -87,4 +87,40 @@ public class FileUseServiceTest
         await _service.Use(null);
         Assert.Equal(2, _changedCount);
     }
+
+    [Fact]
+    public void TryBeginWrite_ForTheFileThatIsOpenedAheadForTheNextSong_Refuses_ButAnotherFileIsAllowed()
+    {
+        Guid ahead = Guid.NewGuid();
+        _service.UseNext(ahead);
+
+        Assert.False(_service.TryBeginWrite(ahead));
+        Assert.True(_service.TryBeginWrite(Guid.NewGuid()));
+    }
+
+    [Fact]
+    public void TryBeginWrite_AfterTheNextFileIsLetGo_Allows_AndTheChangeIsAnnounced()
+    {
+        Guid ahead = Guid.NewGuid();
+        _service.UseNext(ahead);
+
+        _service.UseNext(null);
+
+        Assert.True(_service.TryBeginWrite(ahead));
+        Assert.Equal(1, _changedCount);
+    }
+
+    [Fact]
+    public async Task TheFileInUseAndTheFileAhead_AreIndependent()
+    {
+        Guid current = Guid.NewGuid();
+        Guid ahead = Guid.NewGuid();
+        await _service.Use(current);
+        _service.UseNext(ahead);
+
+        await _service.Use(null);
+
+        Assert.True(_service.TryBeginWrite(current));
+        Assert.False(_service.TryBeginWrite(ahead));
+    }
 }

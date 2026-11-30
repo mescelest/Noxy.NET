@@ -7,6 +7,7 @@ public class FileUseService : IFileUseService
     // Guarded by _lock. A write and the player's claim on a file are decided under the same lock, so one of them always sees the other: a write that began first is waited for, a claim that came first refuses the write.
     private readonly Lock _lock = new();
     private Guid? _inUseID;
+    private Guid? _nextInUseID;
     private Guid? _writingID;
     private TaskCompletionSource? _writeDone;
 
@@ -28,11 +29,23 @@ public class FileUseService : IFileUseService
         if (released) Changed?.Invoke();
     }
 
+    public void UseNext(Guid? mediaFileID)
+    {
+        bool released;
+        lock (_lock)
+        {
+            released = _nextInUseID is not null && _nextInUseID != mediaFileID;
+            _nextInUseID = mediaFileID;
+        }
+
+        if (released) Changed?.Invoke();
+    }
+
     public bool TryBeginWrite(Guid mediaFileID)
     {
         lock (_lock)
         {
-            if (_inUseID == mediaFileID) return false;
+            if (_inUseID == mediaFileID || _nextInUseID == mediaFileID) return false;
 
             _writingID = mediaFileID;
             _writeDone = new(TaskCreationOptions.RunContinuationsAsynchronously);

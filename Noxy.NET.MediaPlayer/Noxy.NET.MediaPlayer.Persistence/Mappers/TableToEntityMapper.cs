@@ -65,6 +65,7 @@ public class TableToEntityMapper : ITableToEntityMapper
             SizeBytes = table.SizeBytes,
             ContentHash = table.ContentHash,
             TimeModified = table.TimeModified,
+            LoudnessLufs = table.LoudnessLufs,
             UserID = table.UserID,
             AlbumID = table.AlbumID,
             Album = table.Album is null ? null : Map(table.Album),

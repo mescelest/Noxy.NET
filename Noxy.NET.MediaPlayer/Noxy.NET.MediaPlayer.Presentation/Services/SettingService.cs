@@ -83,6 +83,51 @@ public class SettingService : ISettingService
         return SettingCatalog.PrefetchCount.Default;
     }
 
+    public async Task<bool> GetNormalizeVolume()
+    {
+        ResponseSetting? setting = await _settingList.Find(SettingKey.NormalizeVolume);
+        try
+        {
+            if (setting is not null) return setting.GetBoolean();
+        }
+        catch (InvalidOperationException)
+        {
+            // Not a boolean: the default below.
+        }
+
+        return (bool)SettingCatalog.NormalizeVolume.DefaultValue;
+    }
+
+    public async Task<int> GetLoudnessTarget()
+    {
+        ResponseSetting? setting = await _settingList.Find(SettingKey.LoudnessTarget);
+        try
+        {
+            if (setting is not null && setting.GetInteger() is var stored && stored >= SettingCatalog.LoudnessTarget.Minimum && stored <= SettingCatalog.LoudnessTarget.Maximum) return stored;
+        }
+        catch (InvalidOperationException)
+        {
+            // Not a number: the default below.
+        }
+
+        return SettingCatalog.LoudnessTarget.Default;
+    }
+
+    public async Task<int> GetCrossfadeSeconds()
+    {
+        ResponseSetting? setting = await _settingList.Find(SettingKey.CrossfadeSeconds);
+        try
+        {
+            if (setting is not null && setting.GetInteger() is var stored && stored >= SettingCatalog.CrossfadeSeconds.Minimum && stored <= SettingCatalog.CrossfadeSeconds.Maximum) return stored;
+        }
+        catch (InvalidOperationException)
+        {
+            // Not a number: the default below.
+        }
+
+        return SettingCatalog.CrossfadeSeconds.Default;
+    }
+
     public async Task<int> GetUnmuteVolume()
     {
         ResponseSetting? setting = await _settingList.Find(SettingKey.UnmuteVolume);

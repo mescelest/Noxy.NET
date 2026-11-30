@@ -3,6 +3,7 @@ using Microsoft.Extensions.Logging;
 using Noxy.NET.MediaPlayer.Domain.Declarations;
 using Noxy.NET.MediaPlayer.Domain.Enums;
 using Noxy.NET.MediaPlayer.Domain.Models;
+using Noxy.NET.MediaPlayer.Domain.Responses.Media;
 using Noxy.NET.MediaPlayer.Domain.Responses.Remote;
 using Noxy.NET.MediaPlayer.Presentation.Enums;
 using Noxy.NET.MediaPlayer.Presentation.Exceptions;
@@ -40,6 +41,14 @@ public class PlayerService(
     private int _releasedVersion;
     private bool _wired;
     private bool _waiting;
+
+    // The item whose file the audio player has opened ahead, that file, and the volume it was given; the file a tag write has taken away for now; the time the player was last told for the crossfade. Under _lock.
+    private Guid? _preloadedItemID;
+    private Guid? _preloadedMediaFileID;
+    private double _preloadedVolume;
+    private Guid? _preloadReleasedMediaFileID;
+    private TimeSpan? _crossfadeSent;
+    private readonly SemaphoreSlim _preloadGate = new(1, 1);
 
     private bool _loaded;
 
@@ -454,7 +463,7 @@ public class PlayerService(
             _volumeLoaded = true;
         }
 
-        await playerAudio.SetVolume(clamped);
+        await playerAudio.SetVolume(await OutputVolume(Current?.MediaFileID, clamped));
         _changed?.Invoke();
 
         return clamped;
@@ -465,6 +474,27 @@ public class PlayerService(
     {
         await ResolveVolume();
         _changed?.Invoke();
+    }
+
+    // The volume the audio player is given for a file: the user's volume, evened out by the loudness measured for the file when the user has that on. Like the volume itself it is cosmetic, so a setting or a file that cannot be read leaves the user's volume as it is.
+    private async Task<double> OutputVolume(Guid? mediaFileID, double userVolume)
+    {
+        if (mediaFileID is not { } id) return userVolume;
+
+        try
+        {
+            if (!await serviceSetting.GetNormalizeVolume()) return userVolume;
+
+            ResponseMediaFile? media = await storeMetadata.GetMediaFile(id);
+
+            return PlaybackGain.From(media?.LoudnessLufs, await serviceSetting.GetLoudnessTarget()).Apply(userVolume);
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            logger.LogWarning("The loudness of a file could not be applied ({ExceptionType}).", exception.GetType().Name);
+
+            return userVolume;
+        }
     }
 
     // The volume is cosmetic: a stored value that cannot be read must never stop a media file from playing.
@@ -581,6 +611,7 @@ public class PlayerService(
 
             await playerAudio.Stop();
             lock (_lock) _loaded = false;
+            ForgetPreload();
             _changed?.Invoke();
 
             string? path = null;
@@ -645,11 +676,12 @@ public class PlayerService(
                 _isPlayRequested = play;
             }
 
-            await playerAudio.SetVolume(await ResolveVolume());
+            await playerAudio.SetVolume(await OutputVolume(item.MediaFileID, await ResolveVolume()));
             if (play) await playerAudio.Play();
             _changed?.Invoke();
 
             await Prefetch();
+            Fire(Preload);
             return;
         }
     }
@@ -690,11 +722,199 @@ public class PlayerService(
         if (missingList.Count > 0) await serviceDownload.Enqueue(missingList);
     }
 
+    #region -- Opening the next file ahead --
+
+    // The file of the next playable item is opened ahead by the audio player, so the change to it is gapless or a crossfade. Nothing is opened when the file is not on the device or a tag write has it; whatever was opened and is no longer the next one is let go of. The queue is never changed here: at the end of the queue the repeat mode is left to the end of the file.
+    private Task Preload()
+    {
+        return Preload(true);
+    }
+
+    // prepare is false for a file that was just written: it is already prepared, and the tag service that is reloading it still holds the gate that preparing would wait for.
+    private async Task Preload(bool prepare)
+    {
+        await _preloadGate.WaitAsync();
+        try
+        {
+            await SendCrossfade();
+
+            int version;
+            bool loaded;
+            lock (_lock)
+            {
+                loaded = _loaded;
+                version = _version;
+            }
+
+            QueueItem? next = loaded ? FirstPlayable() : null;
+            string? path = next is null ? null : await storeFile.GetPath(next.MediaFileID);
+            bool isBeingWritten;
+            lock (_lock)
+            {
+                // The reload after a write is the one that may open the file again, and it frees it.
+                isBeingWritten = next is not null && _preloadReleasedMediaFileID == next.MediaFileID && prepare;
+                if (next is not null && !prepare && _preloadReleasedMediaFileID == next.MediaFileID) _preloadReleasedMediaFileID = null;
+            }
+
+            if (next is null || path is null || isBeingWritten)
+            {
+                await ClearPreload();
+                return;
+            }
+
+            double volume = await OutputVolume(next.MediaFileID, await ResolveVolume());
+            lock (_lock)
+            {
+                if (_preloadedItemID == next.ItemID && Math.Abs(_preloadedVolume - volume) < 0.0001) return;
+            }
+
+            // Its tags are written before it is opened, as they are before a file plays: nothing swaps it under the player afterwards.
+            // A file that is the current one or is already open ahead was prepared when it got there: preparing it again would swap a copy over a file that is open.
+            bool isOpen;
+            lock (_lock) isOpen = _preloadedMediaFileID == next.MediaFileID || Current?.MediaFileID == next.MediaFileID;
+
+            if (prepare && !isOpen && PrepareFile is { } prepareFile)
+            {
+                try
+                {
+                    await prepareFile(next.MediaFileID);
+                }
+                catch (Exception exception) when (exception is not OperationCanceledException)
+                {
+                    logger.LogWarning("A file could not be prepared before it was opened ahead ({ExceptionType}).", exception.GetType().Name);
+                }
+            }
+
+            lock (_lock)
+            {
+                if (version != _version || !_loaded) return;
+
+                // A tag write took the file while it was being prepared: it is opened again by the reload after the write.
+                if (prepare && _preloadReleasedMediaFileID == next.MediaFileID) return;
+
+                _preloadedItemID = next.ItemID;
+                _preloadedMediaFileID = next.MediaFileID;
+                _preloadedVolume = volume;
+            }
+
+            serviceFileUse.UseNext(next.MediaFileID);
+            await playerAudio.PreloadNext(path, volume);
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            // Nothing opened ahead only costs the gap: the file plays when it is its turn.
+            logger.LogWarning("The next file could not be opened ahead ({ExceptionType}).", exception.GetType().Name);
+        }
+        finally
+        {
+            _preloadGate.Release();
+        }
+    }
+
+    private async Task SendCrossfade()
+    {
+        TimeSpan length = TimeSpan.FromSeconds(await serviceSetting.GetCrossfadeSeconds());
+        lock (_lock)
+        {
+            if (_crossfadeSent == length) return;
+
+            _crossfadeSent = length;
+        }
+
+        await playerAudio.SetCrossfade(length);
+    }
+
+    private async Task ClearPreload()
+    {
+        lock (_lock)
+        {
+            _preloadedItemID = null;
+            _preloadedMediaFileID = null;
+        }
+
+        await playerAudio.ClearNext();
+        serviceFileUse.UseNext(null);
+    }
+
+    // The audio player let go of the file that was opened ahead (it stopped, or loaded another file): what this service remembers of it goes too.
+    private void ForgetPreload()
+    {
+        lock (_lock)
+        {
+            _preloadedItemID = null;
+            _preloadedMediaFileID = null;
+        }
+
+        serviceFileUse.UseNext(null);
+    }
+
+    // The audio player went on to the file it had opened ahead, by itself: the queue goes on to that item, which is not loaded again.
+    private async Task OnAdvanced()
+    {
+        Guid itemID;
+        int version;
+        lock (_lock)
+        {
+            if (!_loaded || _preloadedItemID is not { } id) return;
+
+            itemID = id;
+            _preloadedItemID = null;
+            _preloadedMediaFileID = null;
+            version = BeginNewPlay();
+        }
+
+        ResponseQueue queue = serviceQueue.GetSnapshot();
+        QueueItem? item = queue.UserQueueList.Concat(queue.SourceList).FirstOrDefault(x => x.ItemID == itemID);
+
+        // The item left the queue after the player had gone on to it: the usual change to the next item takes over.
+        if (item is null)
+        {
+            serviceFileUse.UseNext(null);
+            await OnEnded();
+            return;
+        }
+
+        await serviceQueue.Apply(new() { Edit = QueueEditEnum.Advance, Item = item });
+        await serviceFileUse.Use(item.MediaFileID);
+        serviceFileUse.UseNext(null);
+
+        lock (_lock)
+        {
+            if (version != _version) return;
+
+            _loaded = true;
+            _isPlayRequested = true;
+        }
+
+        await playerAudio.SetVolume(await OutputVolume(item.MediaFileID, await ResolveVolume()));
+        _changed?.Invoke();
+
+        await Prefetch();
+        await Preload();
+    }
+
+    #endregion -- Opening the next file ahead --
+
     public Func<Guid, Task>? PrepareFile { get; set; }
 
     public async Task<TimeSpan?> ReleaseForWrite(Guid mediaFileID)
     {
-        if (Current?.MediaFileID != mediaFileID) return null;
+        if (Current?.MediaFileID != mediaFileID)
+        {
+            // The file the player has open ahead is let go of for the write, and opened again when it is done (ReloadAfterWrite). Nothing is playing from it, so there is no position to return to.
+            bool isAhead;
+            lock (_lock)
+            {
+                isAhead = _preloadedMediaFileID == mediaFileID;
+                if (isAhead) _preloadReleasedMediaFileID = mediaFileID;
+            }
+
+            if (!isAhead) return null;
+
+            await ClearPreload();
+
+            return TimeSpan.Zero;
+        }
 
         TimeSpan position;
         lock (_lock)
@@ -710,6 +930,7 @@ public class PlayerService(
         }
 
         await playerAudio.Stop();
+        ForgetPreload();
         await serviceFileUse.Use(null);
         _changed?.Invoke();
 
@@ -718,6 +939,19 @@ public class PlayerService(
 
     public async Task ReloadAfterWrite(Guid mediaFileID, TimeSpan position)
     {
+        bool isAhead;
+        lock (_lock)
+        {
+            isAhead = _preloadReleasedMediaFileID == mediaFileID;
+        }
+
+        // The file that was let go of was only open ahead: it is opened ahead again, in the background. The tag service that is calling still holds its own gate, which a preload in progress may be waiting for, so this does not wait for the preload.
+        if (isAhead)
+        {
+            Fire(() => Preload(false));
+            return;
+        }
+
         int version;
         bool play;
         lock (_lock)
@@ -742,6 +976,7 @@ public class PlayerService(
     private async Task StopPlayback()
     {
         await playerAudio.Stop();
+        ForgetPreload();
         lock (_lock)
         {
             _loaded = false;
@@ -873,6 +1108,7 @@ public class PlayerService(
         }
 
         playerAudio.Ended += () => Fire(OnEnded);
+        playerAudio.Advanced += () => Fire(OnAdvanced);
         playerAudio.Failed += _ =>
         {
             // Not the reason text: it is the platform's and not ours to log blindly. The synchronous part tells a load in progress that it failed.
@@ -882,13 +1118,16 @@ public class PlayerService(
         };
         playerAudio.Changed += () => _changed?.Invoke();
         serviceDownload.Changed += () => Fire(RefreshStates);
+        serviceDownload.Changed += () => Fire(Preload);
         serviceSync.LibraryDiffApplied += _ => Fire(RefreshStates);
         serviceSync.Changed += () => Fire(RefreshModes);
         serviceSetting.Changed += () => Fire(RefreshModes);
+        serviceSetting.Changed += () => Fire(Preload);
         serviceQueue.Changed += () =>
         {
             _changed?.Invoke();
             Fire(RefreshModes);
+            Fire(Preload);
         };
         serviceQueue.CurrentRemoved += () => Fire(OnCurrentRemoved);
     }

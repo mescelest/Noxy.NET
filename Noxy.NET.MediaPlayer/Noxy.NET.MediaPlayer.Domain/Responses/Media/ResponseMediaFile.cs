@@ -22,6 +22,9 @@ public class ResponseMediaFile : BaseResponse
     public int? Year { get; init; }
     public TimeSpan? Duration { get; init; }
 
+    // The integrated loudness in LUFS, or null when it was not measured.
+    public double? LoudnessLufs { get; init; }
+
     public List<Guid> ArtistIDList { get; init; } = [];
     public Guid? AlbumID { get; init; }
     public List<Guid> AlbumArtistIDList { get; init; } = [];

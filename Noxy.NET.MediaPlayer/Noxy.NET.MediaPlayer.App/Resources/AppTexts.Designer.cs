@@ -2573,5 +2573,41 @@ namespace Noxy.NET.MediaPlayer.App.Resources {
                 return ResourceManager.GetString("MetadataPageEmptyDescription", resourceCulture);
             }
         }
+
+        public static string SettingNormalizeVolume {
+            get {
+                return ResourceManager.GetString("SettingNormalizeVolume", resourceCulture);
+            }
+        }
+
+        public static string SettingNormalizeVolumeHelp {
+            get {
+                return ResourceManager.GetString("SettingNormalizeVolumeHelp", resourceCulture);
+            }
+        }
+
+        public static string SettingLoudnessTarget {
+            get {
+                return ResourceManager.GetString("SettingLoudnessTarget", resourceCulture);
+            }
+        }
+
+        public static string SettingLoudnessTargetHelp {
+            get {
+                return ResourceManager.GetString("SettingLoudnessTargetHelp", resourceCulture);
+            }
+        }
+
+        public static string SettingCrossfadeSeconds {
+            get {
+                return ResourceManager.GetString("SettingCrossfadeSeconds", resourceCulture);
+            }
+        }
+
+        public static string SettingCrossfadeSecondsHelp {
+            get {
+                return ResourceManager.GetString("SettingCrossfadeSecondsHelp", resourceCulture);
+            }
+        }
     }
 }

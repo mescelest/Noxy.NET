@@ -221,6 +221,7 @@ namespace Noxy.NET.MediaPlayer.Persistence.Migrations
                     SizeBytes = table.Column<long>(type: "INTEGER", nullable: false),
                     ContentHash = table.Column<string>(type: "TEXT", maxLength: 64, nullable: false),
                     TimeModified = table.Column<DateTime>(type: "TEXT", nullable: false),
+                    LoudnessLufs = table.Column<double>(type: "REAL", nullable: true),
                     UserID = table.Column<Guid>(type: "TEXT", nullable: false),
                     AlbumID = table.Column<Guid>(type: "TEXT", nullable: true),
                     TimeCreated = table.Column<DateTime>(type: "TEXT", nullable: false)

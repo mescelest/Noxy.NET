@@ -1,10 +1,18 @@
+/* The width the second column is held to, so a long email is cut short instead of squeezing the text beside it. */
+.rows {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) fit-content(var(--size-setting-value));
+    column-gap: var(--size-gap-md);
+    row-gap: var(--size-gap-sm);
+    align-items: center;
+}
+
 /* Like a setting: what it is on the left, its value on the right. */
 .signed-in {
-    display: flex;
+    display: grid;
+    grid-template-columns: subgrid;
+    grid-column: 1 / -1;
     align-items: center;
-    justify-content: space-between;
-    gap: var(--size-gap-md);
-    margin-bottom: var(--size-gap-sm);
 }
 
 .text {
@@ -19,7 +27,10 @@
 }
 
 .email {
+    justify-self: end;
+    max-width: 100%;
     min-width: 0;
+    text-align: right;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;

@@ -27,6 +27,13 @@
                     break;
                 case SettingValueTypeEnum.Integer:
                     SettingDeclarationInteger? integer = SettingCatalog.Find(setting.Key) as SettingDeclarationInteger;
+                    if (IsSlider(setting.Key) && integer is not null)
+                    {
+                        // Saved when the thumb is let go, not at every step of the drag.
+                        <InputElementRange Min="integer.Minimum" Max="integer.Maximum" Step="1" Value="@AsInteger(setting)" OnCommit="args => CommitSlider(setting, args)" disabled="@IsOffline" aria-label="@LabelOf(setting.Key)"/>
+                        break;
+                    }
+
                     <InputControlInteger class="integer" Size="2" Suffix="@UnitOf(setting.Key)" Min="integer?.Minimum" Max="integer?.Maximum" Value="@AsInteger(setting)" ValueChanged="value => SaveInteger(setting, value)" disabled="@IsOffline"
                                          aria-label="@LabelOf(setting.Key)"/>
                     break;
@@ -108,6 +115,14 @@
         return Save(setting, number.Value);
     }
 
+    // A setting that is a position between two ends rather than a number to know: the user is not shown the number.
+    private static bool IsSlider(string key) => key == SettingKey.LoudnessTarget;
+
+    private Task CommitSlider(ResponseSetting setting, ChangeEventArgs args)
+    {
+        return SaveInteger(setting, int.TryParse(args.Value?.ToString(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int number) ? number : null);
+    }
+
     // A setting the server has that this page has no text for is shown by its key, so it can still be changed.
     private static string LabelOf(string key)
     {
@@ -119,6 +134,9 @@
             SettingKey.UpdateFileMetadata => AppTexts.SettingUpdateFileMetadata,
             SettingKey.UnmuteVolume => AppTexts.SettingUnmuteVolume,
             SettingKey.VolumeWheelStep => AppTexts.SettingVolumeWheelStep,
+            SettingKey.NormalizeVolume => AppTexts.SettingNormalizeVolume,
+            SettingKey.LoudnessTarget => AppTexts.SettingLoudnessTarget,
+            SettingKey.CrossfadeSeconds => AppTexts.SettingCrossfadeSeconds,
             _ => key
         };
     }
@@ -126,7 +144,12 @@
     // The unit shown after the number of a setting that is a percentage; none for the others.
     private static string? UnitOf(string key)
     {
-        return key is SettingKey.UnmuteVolume or SettingKey.VolumeWheelStep ? "%" : null;
+        return key switch
+        {
+                SettingKey.UnmuteVolume or SettingKey.VolumeWheelStep => "%",
+                SettingKey.CrossfadeSeconds => "s",
+                _ => null
+        };
     }
 
     private static string? HelpOf(string key)
@@ -139,6 +162,9 @@
             SettingKey.UpdateFileMetadata => AppTexts.SettingUpdateFileMetadataHelp,
             SettingKey.UnmuteVolume => AppTexts.SettingUnmuteVolumeHelp,
             SettingKey.VolumeWheelStep => AppTexts.SettingVolumeWheelStepHelp,
+            SettingKey.NormalizeVolume => AppTexts.SettingNormalizeVolumeHelp,
+            SettingKey.LoudnessTarget => AppTexts.SettingLoudnessTargetHelp,
+            SettingKey.CrossfadeSeconds => AppTexts.SettingCrossfadeSecondsHelp,
             _ => null
         };
     }

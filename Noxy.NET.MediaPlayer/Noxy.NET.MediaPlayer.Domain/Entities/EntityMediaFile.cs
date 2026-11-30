@@ -14,6 +14,9 @@ public class EntityMediaFile : BaseEntity
 
     public DateTime TimeModified { get; set; } = DateTime.UtcNow;
 
+    // The integrated loudness in LUFS, measured when the file was uploaded; null when it could not be measured.
+    public double? LoudnessLufs { get; set; }
+
     public required Guid UserID { get; set; }
 
     public EntityMediaFileMetadata? Metadata { get; set; }

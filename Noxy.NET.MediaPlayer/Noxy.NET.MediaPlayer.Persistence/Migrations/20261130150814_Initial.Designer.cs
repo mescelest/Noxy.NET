@@ -11,7 +11,7 @@ using Noxy.NET.MediaPlayer.Persistence;
 namespace Noxy.NET.MediaPlayer.Persistence.Migrations
 {
     [DbContext(typeof(DataContext))]
-    [Migration("20261129220821_Initial")]
+    [Migration("20261130150814_Initial")]
     partial class Initial
     {
         /// <inheritdoc />
@@ -139,6 +139,9 @@ namespace Noxy.NET.MediaPlayer.Persistence.Migrations
                         .IsRequired()
                         .HasMaxLength(512)
                         .HasColumnType("TEXT");
+
+                    b.Property<double?>("LoudnessLufs")
+                        .HasColumnType("REAL");
 
                     b.Property<long>("SizeBytes")
                         .HasColumnType("INTEGER");

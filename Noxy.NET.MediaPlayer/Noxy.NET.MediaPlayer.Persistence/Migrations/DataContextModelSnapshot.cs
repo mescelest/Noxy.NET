@@ -137,6 +137,9 @@ namespace Noxy.NET.MediaPlayer.Persistence.Migrations
                         .HasMaxLength(512)
                         .HasColumnType("TEXT");
 
+                    b.Property<double?>("LoudnessLufs")
+                        .HasColumnType("REAL");
+
                     b.Property<long>("SizeBytes")
                         .HasColumnType("INTEGER");
 

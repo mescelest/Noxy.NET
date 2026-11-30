@@ -46,6 +46,16 @@ public class PlayerServiceTest
         return media.ID;
     }
 
+    // A media file in the library with a measured loudness, its bytes on the device.
+    private async Task<Guid> AddMediaWithLoudness(double loudness)
+    {
+        ResponseMediaFile media = MediaFileFactory.Create($"Media {_titleCount++:000}", loudnessLufs: loudness);
+        await _storeMetadata.SaveMediaFile(media);
+        _storeFile.Hold(media.ID, [1, 2, 3]);
+
+        return media.ID;
+    }
+
     private async Task<List<Guid>> AddMedia(int count, bool onDevice = true)
     {
         List<Guid> idList = [];
@@ -87,6 +97,11 @@ public class PlayerServiceTest
             _storeFile.Hold(id, [1, 2, 3]);
             return Task.FromResult(true);
         };
+    }
+
+    private string PathSync(Guid id)
+    {
+        return _storeFile.GetPath(id).GetAwaiter().GetResult() ?? throw new InvalidOperationException("The test media file is not held.");
     }
 
     private async Task<string> PathOf(Guid id)
@@ -1430,11 +1445,12 @@ public class PlayerServiceTest
     [Fact]
     public async Task ReleaseForWrite_AFileThatIsNotTheCurrentOne_IsNotLetGoOf()
     {
-        List<Guid> idList = await AddMedia(2);
+        // The third file is neither current nor opened ahead (the second is).
+        List<Guid> idList = await AddMedia(3);
         await Start(idList[0]);
         await _player.Pause();
 
-        TimeSpan? released = await _player.ReleaseForWrite(idList[1]);
+        TimeSpan? released = await _player.ReleaseForWrite(idList[2]);
 
         Assert.Null(released);
         Assert.NotNull(_audio.LoadedPath);
@@ -1481,6 +1497,45 @@ public class PlayerServiceTest
         _player.PositionJumped = false;
         Assert.False(_player.PositionJumped);
     }
+
+    [Fact]
+    public async Task TheLoudnessOfTheFile_EvensOutTheVolumeTheAudioPlayerGets_WhenNormalizing()
+    {
+        Guid id = await AddMediaWithLoudness(-24);
+        await _player.SetVolume(0.5);
+
+        await Start(id);
+
+        // -24 against the default target of -18 is about +6 dB.
+        Assert.Equal(0.9976, _audio.Volume, 0.001);
+        Assert.Equal(0.5, _player.Volume, 0.0001);
+    }
+
+    [Fact]
+    public async Task TheLoudnessOfTheFile_IsIgnored_WhenNormalizingIsOff()
+    {
+        _serviceSetting.NormalizeVolume = false;
+        Guid id = await AddMediaWithLoudness(-24);
+        await _player.SetVolume(0.5);
+
+        await Start(id);
+
+        Assert.Equal(0.5, _audio.Volume, 0.0001);
+    }
+
+    [Fact]
+    public async Task ChangingTheVolume_KeepsTheEvenedOutLoudnessOfTheCurrentFile()
+    {
+        Guid id = await AddMediaWithLoudness(-10);
+        await Start(id);
+
+        await _player.SetVolume(1);
+
+        // -10 against -18 is about -8 dB, a factor of 0.398.
+        Assert.Equal(0.398, _audio.Volume, 0.001);
+        Assert.Equal(1, _player.Volume, 0.0001);
+    }
+
 
     [Theory]
     [InlineData(0.4, 0.4)]
@@ -1559,6 +1614,299 @@ public class PlayerServiceTest
     }
 
     #endregion -- Controls --
+
+    #region -- Gapless: the next file is opened ahead --
+
+    [Fact]
+    public async Task Play_PreloadsTheNextFileThatIsOnTheDevice()
+    {
+        List<Guid> idList = await AddMedia(2);
+
+        await Start(idList[0]);
+
+        await WaitUntil(() => _audio.PreloadedPath == PathSync(idList[1]));
+    }
+
+    [Fact]
+    public async Task Play_ThePreloadGetsTheVolumeOfTheNextFile()
+    {
+        Guid first = await AddMedia();
+        Guid second = await AddMediaWithLoudness(-24);
+        await _player.SetVolume(0.5);
+
+        await Start(first);
+
+        await WaitUntil(() => _audio.PreloadedPath is not null);
+
+        // -24 against the default target of -18 is about +6 dB.
+        Assert.Equal(0.9976, _audio.PreloadedVolume, 0.001);
+        Assert.Equal(await PathOf(second), _audio.PreloadedPath);
+    }
+
+    [Fact]
+    public async Task Play_NextFileNotOnTheDevice_PreloadsNothing()
+    {
+        Guid first = await AddMedia();
+        await AddMedia(onDevice: false);
+
+        await Start(first);
+
+        await Task.Delay(100, TestContext.Current.CancellationToken);
+
+        Assert.Null(_audio.PreloadedPath);
+        Assert.DoesNotContain(_audio.PreloadCallList, x => x.StartsWith("PreloadNext"));
+    }
+
+    [Fact]
+    public async Task Play_NothingAfterTheCurrentFile_PreloadsNothing()
+    {
+        Guid only = await AddMedia();
+
+        await Start(only);
+
+        await Task.Delay(100, TestContext.Current.CancellationToken);
+
+        Assert.Null(_audio.PreloadedPath);
+    }
+
+    [Fact]
+    public async Task Advanced_MovesTheQueueToThePreloadedItem_WithoutLoading_AndPreloadsTheOneAfter()
+    {
+        List<Guid> idList = await AddMedia(3);
+        await Start(idList[0]);
+
+        await WaitUntil(() => _audio.PreloadedPath is not null);
+
+        _audio.RaiseAdvanced();
+
+        await WaitUntil(() => _player.Current?.MediaFileID == idList[1]);
+        await WaitUntil(() => _audio.PreloadedPath == PathSync(idList[2]));
+        Assert.Single(_audio.CallList, x => x.StartsWith("Load"));
+        Assert.True(_player.IsLoaded);
+        Assert.True(_audio.IsPlaying);
+    }
+
+    [Fact]
+    public async Task Advanced_GivesTheNewFileItsOwnEvenedOutVolume()
+    {
+        Guid first = await AddMedia();
+        Guid second = await AddMediaWithLoudness(-10);
+        await _player.SetVolume(1);
+        await Start(first);
+
+        await WaitUntil(() => _audio.PreloadedPath is not null);
+
+        _audio.RaiseAdvanced();
+
+        await WaitUntil(() => _player.Current?.MediaFileID == second && Math.Abs(_audio.Volume - 0.398) < 0.001);
+    }
+
+    [Fact]
+    public async Task Ended_WithNothingPreloaded_StillStartsTheNextFileThroughLoad()
+    {
+        List<Guid> idList = await AddMedia(2, onDevice: true);
+        await Start(idList[0]);
+        await WaitUntil(() => _audio.PreloadedPath is not null);
+        await _audio.ClearNext();
+
+        _audio.RaiseEnded();
+
+        await WaitUntil(() => _player.Current?.MediaFileID == idList[1] && _audio.LoadedPath == PathSync(idList[1]));
+    }
+
+    [Fact]
+    public async Task QueueChanged_TheNextItemChanges_ThePreloadIsRedone()
+    {
+        List<Guid> idList = await AddMedia(3);
+        await Start(idList[0]);
+        await WaitUntil(() => _audio.PreloadedPath == PathSync(idList[1]));
+
+        await PlayNext(idList[2]);
+
+        await WaitUntil(() => _audio.PreloadedPath == PathSync(idList[2]));
+        Assert.Contains($"PreloadNext {PathSync(idList[2])}", _audio.PreloadCallList);
+    }
+
+    [Fact]
+    public async Task QueueChanged_NothingIsNextAnyMore_ThePreloadIsCleared()
+    {
+        List<Guid> idList = await AddMedia(2);
+        await Start(idList[0]);
+        await WaitUntil(() => _audio.PreloadedPath is not null);
+        QueueItem next = _queue.GetSnapshot().SourceList[0];
+
+        await _queue.Apply(new() { Edit = QueueEditEnum.RemoveSourceItem, ItemID = next.ItemID });
+
+        await WaitUntil(() => _audio.PreloadedPath is null);
+    }
+
+    [Fact]
+    public async Task AtTheEndOfTheQueue_WithRepeat_NothingIsPreloaded_AndTheRepeatStillStartsOnEnd()
+    {
+        _serviceSetting.Repeat = RepeatModeEnum.Forever;
+        Guid only = await AddMedia();
+        await Start(only);
+
+        await Task.Delay(100, TestContext.Current.CancellationToken);
+        Assert.Null(_audio.PreloadedPath);
+
+        _audio.RaiseEnded();
+
+        await WaitUntil(() => _audio.CallList.Count(x => x.StartsWith("Load")) == 2);
+    }
+
+    [Fact]
+    public async Task ReleaseForWrite_TheFileThatIsOpenedAhead_LetsItGoUntilTheWriteIsDone_ThenOpensItAgain()
+    {
+        List<Guid> idList = await AddMedia(2);
+        await Start(idList[0]);
+        await WaitUntil(() => _audio.PreloadedPath is not null);
+        Assert.False(_fileUse.TryBeginWrite(idList[1]));
+
+        TimeSpan? released = await _player.ReleaseForWrite(idList[1]);
+
+        Assert.NotNull(released);
+        Assert.Null(_audio.PreloadedPath);
+        Assert.True(_fileUse.TryBeginWrite(idList[1]));
+        _fileUse.EndWrite(idList[1]);
+
+        await _player.ReloadAfterWrite(idList[1], released.Value);
+
+        await WaitUntil(() => _audio.PreloadedPath == PathSync(idList[1]));
+    }
+
+    [Fact]
+    public async Task TheFileOpenedAhead_IsNotPreloadedWhileItsWriteIsGoingOn()
+    {
+        List<Guid> idList = await AddMedia(3);
+        await Start(idList[0]);
+        await WaitUntil(() => _audio.PreloadedPath is not null);
+        TimeSpan? released = await _player.ReleaseForWrite(idList[1]);
+
+        await PlayNext(idList[1]);
+        await Task.Delay(50, TestContext.Current.CancellationToken);
+
+        Assert.Null(_audio.PreloadedPath);
+        await _player.ReloadAfterWrite(idList[1], released!.Value);
+    }
+
+    [Fact]
+    public async Task ReloadAfterWrite_TheFileThatWasOpenAhead_IsNotPreparedAgain_SoTheTagServiceIsNotWaitedFor()
+    {
+        List<Guid> idList = await AddMedia(2);
+        await Start(idList[0]);
+        await WaitUntil(() => _audio.PreloadedPath is not null);
+        await Task.Delay(200, TestContext.Current.CancellationToken);
+        TimeSpan? released = await _player.ReleaseForWrite(idList[1]);
+        int prepareCount = 0;
+        _player.PrepareFile = _ =>
+        {
+            prepareCount++;
+
+            return new TaskCompletionSource().Task;
+        };
+
+        await _player.ReloadAfterWrite(idList[1], released!.Value).WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
+
+        Assert.Equal(0, prepareCount);
+        await WaitUntil(() => _audio.PreloadedPath == PathSync(idList[1]));
+    }
+
+    [Fact]
+    public async Task Preload_TheSameFileAgainAfterAVolumeChange_IsNotPreparedAgain()
+    {
+        Guid first = await AddMedia();
+        await AddMediaWithLoudness(-24);
+        await _player.SetVolume(0.3);
+        int prepareCount = 0;
+        _player.PrepareFile = _ =>
+        {
+            prepareCount++;
+
+            return Task.CompletedTask;
+        };
+        await Start(first);
+        await WaitUntil(() => _audio.PreloadedPath is not null);
+        int preparedBefore = prepareCount;
+
+        _serviceSetting.LoudnessTarget = -14;
+        _serviceSetting.RaiseChanged();
+        await WaitUntil(() => _audio.PreloadCallListCount(x => x.StartsWith("PreloadNext")) == 2);
+
+        Assert.Equal(preparedBefore, prepareCount);
+    }
+
+    [Fact]
+    public async Task Preload_NothingToOpenAhead_StillTellsThePlayerToLetGoOfAnyFileItIsOpening()
+    {
+        Guid first = await AddMedia();
+        await AddMedia(onDevice: false);
+
+        await Start(first);
+
+        await WaitUntil(() => _audio.PreloadCallList.Contains("ClearNext"));
+    }
+
+    [Fact]
+    public async Task Preload_TheNextFileFinishesDownloadingWhileTheCurrentPlays_ItIsOpenedAhead()
+    {
+        Guid first = await AddMedia();
+        Guid second = await AddMedia(onDevice: false);
+        await Start(first);
+        await Task.Delay(50, TestContext.Current.CancellationToken);
+        Assert.Null(_audio.PreloadedPath);
+
+        _storeFile.Hold(second, [1, 2, 3]);
+        _download.RaiseChanged();
+
+        await WaitUntil(() => _audio.PreloadedPath == PathSync(second));
+    }
+
+    [Fact]
+    public async Task Next_ClearsThePreload_AndLoadsTheNextItem()
+    {
+        List<Guid> idList = await AddMedia(3);
+        await Start(idList[0]);
+
+        await WaitUntil(() => _audio.PreloadedPath is not null);
+
+        await _player.Next();
+
+        Assert.Equal(idList[1], _player.Current?.MediaFileID);
+        Assert.Equal(PathSync(idList[1]), _audio.LoadedPath);
+    }
+
+    [Fact]
+    public async Task Clear_DropsThePreloadedFile()
+    {
+        List<Guid> idList = await AddMedia(2);
+        await Start(idList[0]);
+
+        await WaitUntil(() => _audio.PreloadedPath is not null);
+
+        await _player.Clear();
+
+        Assert.Null(_audio.PreloadedPath);
+        Assert.True(_fileUse.TryBeginWrite(idList[1]));
+    }
+
+    [Fact]
+    public async Task TheCrossfadeSetting_IsGivenToThePlayer_AndAgainWhenItChanges()
+    {
+        _serviceSetting.CrossfadeSeconds = 5;
+        List<Guid> idList = await AddMedia(2);
+
+        await Start(idList[0]);
+
+        await WaitUntil(() => _audio.Crossfade == TimeSpan.FromSeconds(5));
+
+        _serviceSetting.CrossfadeSeconds = 2;
+        _serviceSetting.RaiseChanged();
+
+        await WaitUntil(() => _audio.Crossfade == TimeSpan.FromSeconds(2));
+    }
+
+    #endregion -- Gapless: the next file is opened ahead --
 
     #region -- Volume on the device --
 

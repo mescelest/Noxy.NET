@@ -10,4 +10,7 @@ public static class SettingKey
     public const string UpdateFileMetadata = "UpdateFileMetadata";
     public const string UnmuteVolume = "UnmuteVolume";
     public const string VolumeWheelStep = "VolumeWheelStep";
+    public const string NormalizeVolume = "NormalizeVolume";
+    public const string LoudnessTarget = "LoudnessTarget";
+    public const string CrossfadeSeconds = "CrossfadeSeconds";
 }

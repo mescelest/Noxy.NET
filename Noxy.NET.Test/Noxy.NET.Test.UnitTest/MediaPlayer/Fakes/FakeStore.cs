@@ -33,6 +33,7 @@ public sealed class FakeStore
             ID = file.ID,
             TimeCreated = file.TimeCreated,
             TimeModified = file.TimeModified,
+            LoudnessLufs = file.LoudnessLufs,
             FilePath = file.FilePath,
             ContentType = file.ContentType,
             SizeBytes = file.SizeBytes,

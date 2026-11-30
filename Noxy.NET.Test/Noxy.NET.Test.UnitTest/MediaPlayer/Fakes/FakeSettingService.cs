@@ -26,6 +26,12 @@ public sealed class FakeSettingService : ISettingService
 
     public int VolumeWheelStep { get; set; } = 5;
 
+    public bool NormalizeVolume { get; set; } = true;
+
+    public int LoudnessTarget { get; set; } = -18;
+
+    public int CrossfadeSeconds { get; set; }
+
     // Answers each Update call, or throws to script a failure. The default accepts it.
     public Func<string, JsonElement, Task> UpdateHandler { get; set; } = (_, _) => Task.CompletedTask;
 
@@ -79,6 +85,21 @@ public sealed class FakeSettingService : ISettingService
     public Task<int> GetUnmuteVolume()
     {
         return Task.FromResult(UnmuteVolume);
+    }
+
+    public Task<bool> GetNormalizeVolume()
+    {
+        return Task.FromResult(NormalizeVolume);
+    }
+
+    public Task<int> GetLoudnessTarget()
+    {
+        return Task.FromResult(LoudnessTarget);
+    }
+
+    public Task<int> GetCrossfadeSeconds()
+    {
+        return Task.FromResult(CrossfadeSeconds);
     }
 
     public Task<int> GetPrefetchCount()

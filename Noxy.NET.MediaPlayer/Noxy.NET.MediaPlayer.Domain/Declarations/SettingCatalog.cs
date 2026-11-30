@@ -23,7 +23,16 @@ public static class SettingCatalog
     // How far the volume moves, in percent, for one notch of the mouse wheel over the volume of the player bar.
     public static readonly SettingDeclarationInteger VolumeWheelStep = new(SettingKey.VolumeWheelStep, 5, 1, 25);
 
-    public static readonly IReadOnlyList<SettingDeclaration> DeclarationList = [Shuffle, Repeat, MergeOnRename, KeepQueuedItems, PrefetchCount, UpdateFileMetadata, UnmuteVolume, VolumeWheelStep];
+    // Whether the volume of each song is evened out with the loudness measured when it was uploaded.
+    public static readonly SettingDeclarationBoolean NormalizeVolume = new(SettingKey.NormalizeVolume, true);
+
+    // The loudness, in LUFS, that normalized songs are brought to.
+    public static readonly SettingDeclarationInteger LoudnessTarget = new(SettingKey.LoudnessTarget, -18, -23, -10);
+
+    // How long, in seconds, one song fades into the next when it ends by itself; 0 plays them back to back without a gap.
+    public static readonly SettingDeclarationInteger CrossfadeSeconds = new(SettingKey.CrossfadeSeconds, 0, 0, 12);
+
+    public static readonly IReadOnlyList<SettingDeclaration> DeclarationList = [Shuffle, Repeat, MergeOnRename, KeepQueuedItems, PrefetchCount, UpdateFileMetadata, UnmuteVolume, VolumeWheelStep, NormalizeVolume, LoudnessTarget, CrossfadeSeconds];
 
     // Stands for the declarations themselves in the ETag of the setting list. A setting that is declared, removed or changed (its key or its kind) gives a new one, so every device that holds the list from before asks for it again, though no saved value changed.
     public static readonly Guid Fingerprint = new(SHA256.HashData(Encoding.UTF8.GetBytes(string.Join('\n', DeclarationList.Select(x => $"{x.Key}:{x.ValueType}"))))[..16]);

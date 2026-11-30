@@ -30,6 +30,8 @@ public class TableMediaFile : BaseTable
     [Required]
     public DateTime TimeModified { get; set; }
 
+    public double? LoudnessLufs { get; set; }
+
     [Required]
     public Guid UserID { get; set; }
 

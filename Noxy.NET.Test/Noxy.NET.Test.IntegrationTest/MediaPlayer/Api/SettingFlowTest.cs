@@ -29,7 +29,7 @@ public class SettingFlowTest
     }
 
     [Fact]
-    public async Task Get_ForANewUser_ReturnsTheEightDefaultsInOrderWithTheirTypes_AStrongETag_AndNothingIsSaved()
+    public async Task Get_ForANewUser_ReturnsTheDefaultsInOrderWithTheirTypes_AStrongETag_AndNothingIsSaved()
     {
         await using ApiFactory factory = new();
         MediaApiClient api = new(factory);
@@ -41,10 +41,18 @@ public class SettingFlowTest
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Matches("^\"[0-9a-f]{64}\"$", response.GetETag());
-        Assert.Equal([SettingKey.Shuffle, SettingKey.Repeat, SettingKey.MergeOnRename, SettingKey.KeepQueuedItems, SettingKey.PrefetchCount, SettingKey.UpdateFileMetadata, SettingKey.UnmuteVolume, SettingKey.VolumeWheelStep], list.Select(x => x.Key).ToList());
-        Assert.Equal([SettingValueTypeEnum.Enum, SettingValueTypeEnum.Enum, SettingValueTypeEnum.Boolean, SettingValueTypeEnum.Boolean, SettingValueTypeEnum.Integer, SettingValueTypeEnum.Boolean, SettingValueTypeEnum.Integer, SettingValueTypeEnum.Integer],
+        Assert.Equal(
+        [
+            SettingKey.Shuffle, SettingKey.Repeat, SettingKey.MergeOnRename, SettingKey.KeepQueuedItems, SettingKey.PrefetchCount, SettingKey.UpdateFileMetadata, SettingKey.UnmuteVolume, SettingKey.VolumeWheelStep, SettingKey.NormalizeVolume,
+            SettingKey.LoudnessTarget, SettingKey.CrossfadeSeconds
+        ], list.Select(x => x.Key).ToList());
+        Assert.Equal(
+            [
+                SettingValueTypeEnum.Enum, SettingValueTypeEnum.Enum, SettingValueTypeEnum.Boolean, SettingValueTypeEnum.Boolean, SettingValueTypeEnum.Integer, SettingValueTypeEnum.Boolean, SettingValueTypeEnum.Integer, SettingValueTypeEnum.Integer,
+                SettingValueTypeEnum.Boolean, SettingValueTypeEnum.Integer, SettingValueTypeEnum.Integer
+            ],
             list.Select(x => x.ValueType).ToList());
-        Assert.Equal(["Off", "No", "False", "False", "3", "False", "50", "5"], list.Select(x => Value(x).ToString()).ToList());
+        Assert.Equal(["Off", "No", "False", "False", "3", "False", "50", "5", "True", "-18", "0"], list.Select(x => Value(x).ToString()).ToList());
         Assert.Contains("\"valueType\":\"Enum\"", body);
         Assert.All(list, x => Assert.Equal(DateTime.UnixEpoch, x.TimeModified));
     }
@@ -65,10 +73,13 @@ public class SettingFlowTest
         HttpResponseMessage update = await Patch(api, user, SettingKey.UpdateFileMetadata, """{"value":true}""");
         HttpResponseMessage unmute = await Patch(api, user, SettingKey.UnmuteVolume, """{"value":80}""");
         HttpResponseMessage wheel = await Patch(api, user, SettingKey.VolumeWheelStep, """{"value":10}""");
+        HttpResponseMessage normalize = await Patch(api, user, SettingKey.NormalizeVolume, """{"value":false}""");
+        HttpResponseMessage target = await Patch(api, user, SettingKey.LoudnessTarget, """{"value":-20}""");
+        HttpResponseMessage crossfade = await Patch(api, user, SettingKey.CrossfadeSeconds, """{"value":4}""");
         HttpResponseMessage listResponse = await api.GetPath(user.Token, "/Settings");
         List<ResponseSetting> list = await listResponse.ReadJson<List<ResponseSetting>>();
 
-        Assert.All([repeat, shuffle, merge, keep, prefetch, update, unmute, wheel], x => Assert.Equal(HttpStatusCode.OK, x.StatusCode));
+        Assert.All([repeat, shuffle, merge, keep, prefetch, update, unmute, wheel, normalize, target, crossfade], x => Assert.Equal(HttpStatusCode.OK, x.StatusCode));
         Assert.Equal("SpreadArtists", Value(list.Single(x => x.Key == SettingKey.Shuffle)).GetString());
         Assert.Equal("Forever", Value(list.Single(x => x.Key == SettingKey.Repeat)).GetString());
         Assert.True(Value(list.Single(x => x.Key == SettingKey.KeepQueuedItems)).GetBoolean());
@@ -77,6 +88,9 @@ public class SettingFlowTest
         Assert.True(Value(list.Single(x => x.Key == SettingKey.UpdateFileMetadata)).GetBoolean());
         Assert.Equal(80, Value(list.Single(x => x.Key == SettingKey.UnmuteVolume)).GetInt32());
         Assert.Equal(10, Value(list.Single(x => x.Key == SettingKey.VolumeWheelStep)).GetInt32());
+        Assert.False(Value(list.Single(x => x.Key == SettingKey.NormalizeVolume)).GetBoolean());
+        Assert.Equal(-20, Value(list.Single(x => x.Key == SettingKey.LoudnessTarget)).GetInt32());
+        Assert.Equal(4, Value(list.Single(x => x.Key == SettingKey.CrossfadeSeconds)).GetInt32());
         Assert.All(list, x => Assert.True(x.TimeModified > DateTime.UnixEpoch));
         Assert.NotEqual(defaultETag, listResponse.GetETag());
     }
