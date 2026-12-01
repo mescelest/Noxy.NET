@@ -11,7 +11,6 @@
                 {
                     <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" @onclick="() => Edit(id)">@AppTexts.LyricsCurrentEdit</Button>
                 }
-                <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" @onclick="ClickListHandler">@AppTexts.LyricsCurrentToList</Button>
             </ButtonList>
         </EndContent>
     </PageHeader>
@@ -32,7 +31,5 @@
     private void ChangeLyrics(Guid? id) => _lyricsID = id;
 
     private void Edit(Guid id) => Navigation.NavigateTo($"{LyricsOrganise.Route}/{id}/edit");
-
-    private void ClickListHandler() => Navigation.NavigateTo(LyricsOrganise.Route);
 
 }

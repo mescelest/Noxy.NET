@@ -8,5 +8,8 @@ public enum TableKindEnum
     Queue,
 
     // Its columns are fixed; only the widths are the user's.
-    Organise
+    Organise,
+
+    // The lyrics list: its columns are fixed; only the widths of the artist and the album are the user's.
+    Lyrics
 }

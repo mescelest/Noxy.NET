@@ -32,6 +32,7 @@ public class TableLayoutTest
     {
         Assert.Same(TableLayout.Default, TableLayout.DefaultOf(TableKindEnum.MediaFiles));
         Assert.Same(TableLayout.QueueDefault, TableLayout.DefaultOf(TableKindEnum.Queue));
+        Assert.Same(TableLayout.LyricsDefault, TableLayout.DefaultOf(TableKindEnum.Lyrics));
     }
 
     [Fact]

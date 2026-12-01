@@ -1,11 +1,31 @@
 @inherits BaseComponentElementFluxor
 
-<div @attributes="AdditionalAttributes" class="@CssClass" role="list">@ChildContent</div>
+<div @ref="_root" @attributes="AdditionalAttributes" class="@CssClass" role="list">@ChildContent</div>
 
 @code {
+
+    private const string FunctionScrollToEnd = "ScrollToEnd";
+
+    [Inject]
+    private IJSRuntime JS { get; set; } = null!;
+
+    private ElementReference _root;
 
     // The lines, which fill the column and scroll.
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
+
+    // Brings the last of the lines (and the row under them) into view.
+    public async Task ScrollToEndAsync()
+    {
+        IJSObjectReference module = await JS.InvokeAsync<IJSObjectReference>("import", JS.GetComponentPath(typeof(LyricsEditorLines), local: true));
+        try
+        {
+            await module.InvokeVoidAsync(FunctionScrollToEnd, _root);
+            await module.DisposeAsync();
+        }
+        catch (JSDisconnectedException) { }
+        catch (JSException) { }
+    }
 
 }

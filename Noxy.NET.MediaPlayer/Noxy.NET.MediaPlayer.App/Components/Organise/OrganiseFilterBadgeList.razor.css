@@ -47,12 +47,6 @@
 }
 
 /* The name is cut with an ellipsis (the whole of it is the tooltip); the glyph that removes it always stays. */
-.text {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
 
 .remove {
     flex: none;

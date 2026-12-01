@@ -1,0 +1,17 @@
+@inherits BaseComponentElement
+
+<span @attributes="AdditionalAttributes" class="@CssClass">
+    <Button Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@AppTexts.CommonClearSelection" title="@AppTexts.CommonClearSelection" @onclick="ClickHandler">
+        <MaterialIcon Icon="close" Size="var(--size-icon-xs)"/>
+    </Button>
+</span>
+
+@code {
+
+    // The X next to the counts of a header, shown while anything is ticked: the page unticks everything.
+    [Parameter]
+    public EventCallback OnClick { get; set; }
+
+    private Task ClickHandler() => OnClick.InvokeAsync();
+
+}

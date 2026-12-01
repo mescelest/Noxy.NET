@@ -460,13 +460,13 @@
 
                                                                                              @if (item.ConfirmText is null)
                                                                                              {
-                                                                                                 <span>@item.Text</span>
+                                                                                                 <Ellipsis Text="@item.Text"/>
                                                                                              }
                                                                                              else
                                                                                              {
                                                                                                  <span class="faces">
-                                                                               <span class="face" data-active="@(!IsArmed(depth, index))">@item.Text</span>
-                                                                               <span class="face" data-active="@IsArmed(depth, index)">@item.ConfirmText</span>
+                                                                               <span class="face" data-active="@(!IsArmed(depth, index))"><Ellipsis Text="@item.Text"/></span>
+                                                                               <span class="face" data-active="@IsArmed(depth, index)"><Ellipsis Text="@item.ConfirmText"/></span>
                                                                            </span>
                                                                                              }
                                                                    </text>;

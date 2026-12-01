@@ -8,3 +8,8 @@
     padding: var(--size-gap-md, 1.25rem);
     overflow: auto;
 }
+
+/* The padding of the page is the room around an empty state, so it lines up with the title of the page and not further in. */
+.PageContent ::deep > .EmptyState {
+    margin: 0;
+}

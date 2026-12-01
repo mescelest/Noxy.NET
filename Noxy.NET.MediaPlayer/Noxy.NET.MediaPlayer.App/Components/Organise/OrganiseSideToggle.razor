@@ -1,0 +1,33 @@
+@inherits BaseComponentElement
+@implements IDisposable
+
+<Button @attributes="AdditionalAttributes" class="@CssClass" Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" IsIcon="true" aria-label="@AppTexts.OrganiseToggleSidebar" aria-expanded="@IsOpen"
+        title="@AppTexts.OrganiseToggleSidebar" @onclick="Layout.ToggleSide">
+    <MaterialIcon Icon="@(IsOpen ? "right_panel_close" : "right_panel_open")" Size="var(--size-icon-sm)"/>
+</Button>
+
+@code {
+
+    // The layout whose column this shows and hides.
+    [CascadingParameter]
+    public required OrganiseLayout Layout { get; set; }
+
+    private bool IsOpen => Layout.IsSideOpen;
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        Layout.SideChanged += ChangedHandler;
+    }
+
+    private void ChangedHandler()
+    {
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose()
+    {
+        Layout.SideChanged -= ChangedHandler;
+    }
+
+}

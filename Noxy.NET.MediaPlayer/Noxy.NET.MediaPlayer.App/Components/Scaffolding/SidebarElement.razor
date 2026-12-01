@@ -7,23 +7,23 @@
     <div class="link-list">
         <NavLink class="link" href="" Match="NavLinkMatch.All" @onclick="OnNavigate">
             <MaterialIcon Icon="home" Size="var(--size-icon-sm)"/>
-            <span>@AppTexts.SidebarHome</span>
+            <Ellipsis Text="@AppTexts.SidebarHome"/>
         </NavLink>
         <NavLink class="link" href="library" @onclick="OnNavigate">
             <MaterialIcon Icon="library_music" Size="var(--size-icon-sm)"/>
-            <span>@AppTexts.SidebarLibrary</span>
+            <Ellipsis Text="@AppTexts.SidebarLibrary"/>
         </NavLink>
         <NavLink class="link" href="organise" @onclick="OnNavigate">
             <MaterialIcon Icon="tune" Size="var(--size-icon-sm)"/>
-            <span>@AppTexts.SidebarOrganise</span>
+            <Ellipsis Text="@AppTexts.SidebarOrganise"/>
         </NavLink>
         <NavLink class="link" href="lyrics" Match="NavLinkMatch.All" @onclick="OnNavigate">
             <MaterialIcon Icon="lyrics" Size="var(--size-icon-sm)"/>
-            <span>@AppTexts.SidebarLyrics</span>
+            <Ellipsis Text="@AppTexts.SidebarLyrics"/>
         </NavLink>
         <NavLink class="link" href="settings" @onclick="OnNavigate">
             <MaterialIcon Icon="settings" Size="var(--size-icon-sm)"/>
-            <span>@AppTexts.SidebarSettings</span>
+            <Ellipsis Text="@AppTexts.SidebarSettings"/>
         </NavLink>
     </div>
 
@@ -40,7 +40,7 @@
 
     <div class="link-list">
         <div class="link-list-header">
-            <span>@AppTexts.SidebarPlaylists</span>
+            <Ellipsis Text="@AppTexts.SidebarPlaylists"/>
             <Button class="link-list-header-button" Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.Success" aria-label="@AppTexts.NewPlaylistTitle" title="@AppTexts.NewPlaylistTitle"
                     @onclick="ClickNewPlaylistHandler">
                 <MaterialIcon Icon="add" Size="var(--size-icon-sm)"/>
@@ -52,7 +52,7 @@
             <div @key="row.ID" class="playlist-row sortable-item" @oncontextmenu="args => OpenPlaylistMenu(args, row.ID)" @oncontextmenu:preventDefault>
                 <NavLink class="link" href="@HrefOf(row)" @onclick="OnNavigate">
                     <PlaylistArt Hue="row.ArtHueCurrent"/>
-                    <span>@row.Name</span>
+                    <Ellipsis Text="@row.Name"/>
                 </NavLink>
                 <Button class="more" Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@ActionsLabelOf(row)" aria-haspopup="menu"
                         popovertarget="@MenuIDOf(row)">

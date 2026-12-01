@@ -174,12 +174,6 @@
     color: var(--color-theme);
 }
 
-.MediaFileTable ::deep > .table > .body > .row-menu > .row > .cell.title > .name {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
 
 /* A heading between the rows (the discs of an album) is one row high, like the headings of the queue: the label sits at the bottom, muted, and it takes every column. */
 .MediaFileTable ::deep > .table > .body > .heading {

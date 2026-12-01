@@ -2,7 +2,7 @@
 
 <div @attributes="AdditionalAttributes" class="@CssClass" role="columnheader" aria-sort="@AriaSort">
     <button type="button" @onclick="OnClick">
-        <span class="title">@ChildContent</span>
+        <Ellipsis class="title">@ChildContent</Ellipsis>
         <span class="direction" data-direction="@AriaSort" aria-hidden="true">@Symbol</span>
     </button>
 </div>

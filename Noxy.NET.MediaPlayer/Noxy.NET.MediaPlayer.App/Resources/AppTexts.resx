@@ -681,6 +681,22 @@ Nothing is deleted from your library on the server.</value>
     <value>Signed in as</value>
         <comment>The label of the signed-in email.</comment>
   </data>
+    <data name="SectionPlaybackTitle" xml:space="preserve">
+    <value>Playback</value>
+        <comment>The heading of the playback section of the settings.</comment>
+  </data>
+    <data name="SectionVolumeTitle" xml:space="preserve">
+    <value>Volume</value>
+        <comment>The heading of the volume section of the settings.</comment>
+  </data>
+    <data name="SectionLyricsTitle" xml:space="preserve">
+    <value>Lyrics</value>
+        <comment>The heading of the lyrics section of the settings.</comment>
+  </data>
+    <data name="SectionFilesTitle" xml:space="preserve">
+    <value>Files</value>
+        <comment>The heading of the files section of the settings.</comment>
+  </data>
     <data name="SectionDeviceTitle" xml:space="preserve">
     <value>Device</value>
         <comment>The heading of the device section of the settings.</comment>
@@ -928,6 +944,10 @@ Nothing is deleted from your library on the server.</value>
     <data name="OrganiseClearFilters" xml:space="preserve">
     <value>Clear filters</value>
         <comment>The button that removes the filters when they leave nothing.</comment>
+  </data>
+    <data name="OrganiseToggleSidebar" xml:space="preserve">
+    <value>Show or hide the sidebar</value>
+        <comment>The label of the button that shows or hides the sidebar beside the table (the filters of the organiser, the songs of the lyrics editor).</comment>
   </data>
     <data name="OrganiseTabArtist" xml:space="preserve">
     <value>Artists</value>
@@ -1186,11 +1206,11 @@ Nothing is deleted from your library on the server.</value>
         <comment>The explanation under the setting that evens out the volume.</comment>
   </data>
     <data name="SettingLoudnessTarget" xml:space="preserve">
-    <value>Loudness to aim for</value>
+    <value>Volume balance loudness</value>
         <comment>The label of the setting for the loudness songs are brought to.</comment>
   </data>
     <data name="SettingLoudnessTargetHelp" xml:space="preserve">
-    <value>How loud songs are once their volume is evened out: further left is quieter, further right is louder. Each song is measured when it is uploaded and turned up or down to match, so quiet songs are lifted and loud ones pulled back. Your own volume slider still sets the overall level.</value>
+    <value>How loud songs are once their volume is evened out. Loudness is how loud a song sounds, whatever the volume slider is set to.</value>
         <comment>The explanation under the loudness setting.</comment>
   </data>
     <data name="SettingCrossfadeSeconds" xml:space="preserve">
@@ -1313,10 +1333,6 @@ Nothing is deleted from your library on the server.</value>
     <value>Loading the lyrics</value>
         <comment>Shown while the lyrics of the playing song are fetched.</comment>
   </data>
-    <data name="LyricsEditBack" xml:space="preserve">
-    <value>Back to the lyrics</value>
-        <comment>The link from the lyrics editor to the list.</comment>
-  </data>
     <data name="SettingLyricsStepMilliseconds" xml:space="preserve">
     <value>Lyrics time step</value>
         <comment>The label of the setting for how far a line time of the lyrics editor moves with one step.</comment>
@@ -1332,6 +1348,14 @@ Nothing is deleted from your library on the server.</value>
     <data name="SettingLyricsFineStepMillisecondsHelp" xml:space="preserve">
     <value>The same step while Shift is held, for setting a time exactly.</value>
         <comment>The explanation under the lyrics fine time step setting.</comment>
+  </data>
+    <data name="SettingLyricsStampDecimals" xml:space="preserve">
+    <value>Timestamp decimals</value>
+        <comment>The label of the setting for how many decimals of a second a stamped line time keeps.</comment>
+  </data>
+    <data name="SettingLyricsStampDecimalsHelp" xml:space="preserve">
+    <value>How many decimals of a second a stamped time keeps: 0 is the whole second (17), 1 is tenths (17.2) and 2 is hundredths (17.24).</value>
+        <comment>The explanation under the lyrics timestamp decimals setting.</comment>
   </data>
     <data name="SettingSongExportPattern" xml:space="preserve">
     <value>Name of exported songs</value>
@@ -1377,6 +1401,10 @@ Nothing is deleted from your library on the server.</value>
     <value>Link songs</value>
         <comment>The title of the dialog that chooses the songs a set of lyrics is coupled to.</comment>
   </data>
+    <data name="LinkSongsButton" xml:space="preserve">
+    <value>Link songs</value>
+        <comment>The button of the lyrics editor that opens the dialog that couples songs to lyrics.</comment>
+  </data>
     <data name="LinkSongsMenu" xml:space="preserve">
     <value>Link songs…</value>
         <comment>The menu item and button of the lyrics list that open the dialog that couples songs to lyrics.</comment>
@@ -1384,10 +1412,6 @@ Nothing is deleted from your library on the server.</value>
     <data name="LinkSongsSearch" xml:space="preserve">
     <value>Search songs</value>
         <comment>The placeholder and label of the search box of the dialog that couples songs to lyrics.</comment>
-  </data>
-    <data name="LinkSongsCounter" xml:space="preserve">
-    <value>{0} of {1} songs</value>
-        <comment>Under the search of the dialog that couples songs: how many are ticked and how many can be.</comment>
   </data>
     <data name="LinkSongsLimit" xml:space="preserve">
     <value>At most {0} songs can be coupled to one set of lyrics.</value>
@@ -1438,7 +1462,7 @@ Nothing is deleted from your library on the server.</value>
         <comment>The toast after the lyrics editor saved and replaced other lyrics.</comment>
   </data>
     <data name="LyricsEditStamp" xml:space="preserve">
-    <value>Stamp</value>
+    <value>Use current song timestamp</value>
         <comment>The button of a line in the lyrics editor that sets its time to where the song is.</comment>
   </data>
     <data name="LyricsEditStampDisabled" xml:space="preserve">
@@ -1450,8 +1474,16 @@ Nothing is deleted from your library on the server.</value>
         <comment>The button of the lyrics editor that adds an empty line.</comment>
   </data>
     <data name="LyricsEditPasteLines" xml:space="preserve">
-    <value>Paste lines…</value>
+    <value>Paste lines</value>
         <comment>The button of the lyrics editor that opens the dialog to paste lines.</comment>
+  </data>
+    <data name="LyricsEditColumnTime" xml:space="preserve">
+    <value>Timestamp</value>
+        <comment>The header of the column of the times in the lyrics editor.</comment>
+  </data>
+    <data name="LyricsEditColumnText" xml:space="preserve">
+    <value>Lyrics</value>
+        <comment>The header of the column of the texts in the lyrics editor.</comment>
   </data>
     <data name="LyricsEditTextPlaceholder" xml:space="preserve">
     <value>(empty line)</value>
@@ -1577,13 +1609,17 @@ Nothing is deleted from your library on the server.</value>
     <value>Clear time</value>
         <comment>A menu item of the lyrics editor: the lines become plain text.</comment>
   </data>
+    <data name="LyricsEditCountsOne" xml:space="preserve">
+    <value>{0} line</value>
+        <comment>The count of lines in the header of the lyrics editor, for exactly one.</comment>
+  </data>
     <data name="LyricsEditCounts" xml:space="preserve">
-    <value>Lines: {0}</value>
-        <comment>The count of lines in the header of the lyrics editor.</comment>
+    <value>{0} lines</value>
+        <comment>The count of lines in the header of the lyrics editor, for any other number.</comment>
   </data>
     <data name="LyricsEditCountsSelected" xml:space="preserve">
-    <value>Lines: {0} · {1} selected</value>
-        <comment>The count of lines and of selected lines in the header of the lyrics editor.</comment>
+    <value>{0} · {1} selected</value>
+        <comment>The count of lines (already written out, e.g. "3 lines") and of selected lines in the header of the lyrics editor.</comment>
   </data>
     <data name="LyricsEditInsertAfter" xml:space="preserve">
     <value>Insert line after</value>
@@ -1652,5 +1688,25 @@ Nothing is deleted from your library on the server.</value>
     <data name="SettingLyricsTextSizeHelp" xml:space="preserve">
     <value>How large the lines are in the lyrics view, as a percentage of the usual size.</value>
         <comment>The explanation under the lyrics text size setting.</comment>
+  </data>
+    <data name="DeviceNameHelp" xml:space="preserve">
+    <value>The name this device shows in the list of devices, for instance when you move playback to it.</value>
+        <comment>The explanation under the device name field.</comment>
+  </data>
+    <data name="SectionDeviceMediaFilesHelp" xml:space="preserve">
+    <value>How many of the songs in your library are downloaded to this device and can be played offline.</value>
+        <comment>The explanation under the number of downloaded files.</comment>
+  </data>
+    <data name="SectionDeviceStoredHelp" xml:space="preserve">
+    <value>The disk space the downloaded songs on this device take.</value>
+        <comment>The explanation under the space the downloads take.</comment>
+  </data>
+    <data name="SectionDeviceFreeHelp" xml:space="preserve">
+    <value>The disk space left on this device.</value>
+        <comment>The explanation under the free space on the device.</comment>
+  </data>
+    <data name="SettingsThemeHelp" xml:space="preserve">
+    <value>Light or dark. It is kept on this device only.</value>
+        <comment>The explanation under the theme choice.</comment>
   </data>
 </root>

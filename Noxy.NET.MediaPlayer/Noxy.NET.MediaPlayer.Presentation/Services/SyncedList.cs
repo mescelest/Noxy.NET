@@ -43,6 +43,13 @@ public class SyncedList<T, TKey>(IListStore<T, TKey> store, Func<string?, Task<A
         Changed?.Invoke();
     }
 
+    // Writes the item whatever the local copy says, for a change the user made that the server has not answered yet. The answer, or the undo, replaces it.
+    public async Task ApplyLocal(T item)
+    {
+        await store.Save(item);
+        Changed?.Invoke();
+    }
+
     public async Task ApplyDeleted(TKey key)
     {
         await store.Delete(key);

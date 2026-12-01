@@ -1,0 +1,12 @@
+/* The header puts a gap between what is in it; the X belongs to the counts before it, so it takes some of that gap back. */
+.HeaderClearButton {
+    display: flex;
+    align-items: center;
+    margin-inline-start: calc(-1 * var(--size-gap-xs));
+}
+
+/* The X sits in the line of text of the counts, so it is one of the small buttons (as the ones in a row of a list), not as large as the buttons of the header. */
+.HeaderClearButton ::deep > .Button {
+    min-width: var(--size-control-xxs);
+    min-height: var(--size-control-xxs);
+}

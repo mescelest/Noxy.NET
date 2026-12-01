@@ -3,13 +3,14 @@ const unwatchMap = new WeakMap();
 // A notch of a mouse wheel is about this many pixels; a trackpad sends many small amounts that add up to the same.
 const NotchSize = 100;
 
-// Calls the method for every notch the wheel turns over the element, with the number of notches (up is positive) and whether Shift is held. The page does not scroll while the pointer is over the element, so the handler is not passive. With Shift the browser turns a vertical wheel into a horizontal one, so the amount is taken from whichever of the two moved.
+// Calls the method for every notch the wheel turns over the input inside the element, with the number of notches (up is positive) and whether Shift is held. The page does not scroll while the pointer is over the element, so the handler is not passive. With Shift the browser turns a vertical wheel into a horizontal one, so the amount is taken from whichever of the two moved.
 export function Watch(element, dotNetReference, methodName) {
     Unwatch(element);
 
     let amount = 0;
     const onWheel = event => {
-        if (event.ctrlKey) return;
+        // Only over the digits: over the buttons the wheel scrolls the page as it does anywhere else.
+        if (event.ctrlKey || !(event.target instanceof HTMLInputElement)) return;
 
         event.preventDefault();
 

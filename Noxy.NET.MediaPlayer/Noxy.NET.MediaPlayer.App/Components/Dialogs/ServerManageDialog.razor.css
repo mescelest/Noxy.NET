@@ -41,13 +41,6 @@
     min-height: var(--size-control-xs);
 }
 
-.address {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
 .empty {
     color: var(--color-muted);
 }

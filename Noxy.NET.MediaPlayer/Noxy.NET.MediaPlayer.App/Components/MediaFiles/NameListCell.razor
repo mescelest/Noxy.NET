@@ -4,7 +4,7 @@
 
 <div @attributes="AdditionalAttributes" class="@CssClass">
     @* Each name is a link to its page. A click on it is for the link only: not a tick, a play or a menu of the row. *@
-    <span @ref="_text" class="text">@foreach ((int index, MetadataItem item) in ItemList.Index())
+    <span @ref="_text" class="text text-ellipsis">@foreach ((int index, MetadataItem item) in ItemList.Index())
         {
             <span @key="item.ID">@SeparatorOf(index)<MetadataLink Kind="Kind" Id="item.ID" Text="@item.Name" IsLinked="IsLinked" OnSelect="OnSelect"/></span>
         }</span>

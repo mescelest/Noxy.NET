@@ -15,7 +15,6 @@ public class LibraryActionService(
     IPlaybackControlService serviceControl,
     IApiClient clientApi,
     ISyncService serviceSync,
-    IMetadataStore storeMetadata,
     IExportService serviceExport,
     IFileStore storeFile,
     IFolderOpener serviceFolderOpener,

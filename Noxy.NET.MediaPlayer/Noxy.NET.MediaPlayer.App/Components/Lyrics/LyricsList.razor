@@ -1,18 +1,37 @@
+@inject IJSRuntime JS
+@inject IDispatcher Dispatcher
 @inject IState<FeatureMetadataListState> StateMetadataList
+@inject IState<FeatureTableLayoutState> StateTableLayout
 @inherits BaseComponentElementFluxor
+@implements IAsyncDisposable
 
-<div @attributes="AdditionalAttributes" class="@CssClass" role="grid" aria-label="@AppTexts.LyricsTitle">
-    <div class="scroller">
-        <div class="header-row" role="row">
+<div @ref="_root" @attributes="AdditionalAttributes" class="@CssClass" role="grid" aria-label="@AppTexts.LyricsTitle">
+    <ContextMenu @ref="_headerMenu" ItemList="HeaderItemList" Side="PlacementSideEnum.Bottom" Align="PlacementAlignEnum.Start"/>
+    <div class="scroller" style="@GridStyle">
+        @* As the header of the media file table: the header is the padded, tinted bar that sticks, and the row inside it is what the handles are laid out against. *@
+        <div class="header">
+            <div class="header-row" role="row" @oncontextmenu="HeaderContextMenuHandler" @oncontextmenu:preventDefault>
+                @foreach ((int columnIndex, MediaFileTableColumnEnum column) in Layout.ColumnList().Index())
+                {
+                    @if (ResizeAttributes(column) is { Count: > 0 } resizeAttributes)
+                    {
+                        @* The handle sits on the line between this column and the one before it, out of the flow of the grid. *@
+                        <span class="resize" role="separator" aria-orientation="vertical" aria-label="@ResizeLabelOf(column)" title="@ResizeLabelOf(column)"
+                              style="@ResizeStyleOf(columnIndex)" @attributes="resizeAttributes"></span>
+                    }
+                }
             <div class="cell" role="columnheader">
                 <InputControlCheckbox Option="true" aria-label="@AppTexts.SelectAll" @bind-Value:get="@AllSelected" @bind-Value:set="ChangeAllHandler"/>
+            </div>
+                <div class="cell" role="columnheader" title="@AppTexts.LyricsColumnType">
+                    <MaterialIcon Icon="lyrics" Size="var(--size-icon-sm)"/>
             </div>
             <SortHeaderCell class="cell sort" role="columnheader" Direction="DirectionOf(LyricsColumnEnum.Title)" OnClick="ClickSortTitleHandler"><strong>@AppTexts.LyricsColumnTitle</strong></SortHeaderCell>
             <SortHeaderCell class="cell sort" role="columnheader" Direction="DirectionOf(LyricsColumnEnum.Artist)" OnClick="ClickSortArtistHandler"><strong>@AppTexts.LyricsColumnArtist</strong></SortHeaderCell>
             <SortHeaderCell class="cell sort" role="columnheader" Direction="DirectionOf(LyricsColumnEnum.Album)" OnClick="ClickSortAlbumHandler"><strong>@AppTexts.LyricsColumnAlbum</strong></SortHeaderCell>
-            <SortHeaderCell class="cell sort" role="columnheader" Direction="DirectionOf(LyricsColumnEnum.Type)" OnClick="ClickSortTypeHandler"><strong>@AppTexts.LyricsColumnType</strong></SortHeaderCell>
             <SortHeaderCell class="cell sort" role="columnheader" Direction="DirectionOf(LyricsColumnEnum.Songs)" OnClick="ClickSortSongsHandler"><strong>@AppTexts.LyricsColumnSongs</strong></SortHeaderCell>
             <div class="cell" role="columnheader"></div>
+        </div>
         </div>
 
         @foreach (ResponseLyrics row in RowList)
@@ -21,6 +40,9 @@
                 <div class="cell">
                     <InputControlCheckbox Option="true" aria-label="@SelectLabelOf(row)" @bind-Value:get="@IsSelected(row)" @bind-Value:set="_ => OnToggleRow.InvokeAsync(row.ID)"/>
                 </div>
+                <div class="cell">
+                    <MaterialIcon Icon="@TypeIconOf(row)" Size="var(--size-icon-sm)" title="@TypeTextOf(row)" aria-label="@TypeTextOf(row)" role="img"/>
+                </div>
                 <div class="cell text title">@row.Title</div>
                 <div class="cell text">
                     <MetadataLink Kind="MetadataKindEnum.Artist" Id="IdOf(MetadataKindEnum.Artist, row.Artist)" Text="@row.Artist"/>
@@ -28,7 +50,6 @@
                 <div class="cell text">
                     <MetadataLink Kind="MetadataKindEnum.Album" Id="IdOf(MetadataKindEnum.Album, row.Album)" Text="@row.Album"/>
                 </div>
-                <div class="cell text">@TypeTextOf(row)</div>
                 <div class="cell text">@row.SongCount</div>
                 <RowMenuButton OnClick="args => ContextMenuHandler(args, row)"/>
             </div>
@@ -113,18 +134,140 @@
 
     private static string TypeTextOf(ResponseLyrics row) => row.IsTimed ? AppTexts.LyricsTypeTimed : AppTexts.LyricsTypePlain;
 
+    // Lines with times (they follow the song) or plain text.
+    private static string TypeIconOf(ResponseLyrics row) => row.IsTimed ? "timer" : "notes";
+
     private Task ClickSortTitleHandler() => OnSort.InvokeAsync(LyricsColumnEnum.Title);
 
     private Task ClickSortArtistHandler() => OnSort.InvokeAsync(LyricsColumnEnum.Artist);
 
     private Task ClickSortAlbumHandler() => OnSort.InvokeAsync(LyricsColumnEnum.Album);
 
-    private Task ClickSortTypeHandler() => OnSort.InvokeAsync(LyricsColumnEnum.Type);
-
     private Task ClickSortSongsHandler() => OnSort.InvokeAsync(LyricsColumnEnum.Songs);
 
     private Task ChangeAllHandler(bool _) => OnToggleAll.InvokeAsync();
 
     private Task ContextMenuHandler(MouseEventArgs args, ResponseLyrics row) => OnContextMenu.InvokeAsync((args, row));
+
+    private const string FunctionAttach = "Attach";
+    private const string FunctionDetach = "Detach";
+
+    // The columns of the list are fixed and only the widths of the artist and the album are the user's (kept on this device).
+    private TableLayout Layout => TableLayout.LyricsDefault with { WidthMap = StateTableLayout.Value.LayoutOf(TableKindEnum.Lyrics).WidthMap };
+
+    // The checkbox, the icon of the type, the title (what is left), the artist and the album at the widths they have, the songs and the three dots.
+    private string GridStyle => $"grid-template-columns: {TableLayout.TrackSelect} {TableLayout.TrackState} {TableLayout.TrackTitle} {Layout.ToResizableTrack(MediaFileTableColumnEnum.Artist)} {Layout.ToResizableTrack(MediaFileTableColumnEnum.Album)} auto {TableLayout.TrackMenu}";
+
+    private ContextMenu? _headerMenu;
+    private List<ContextMenuItem>? _headerItemList;
+
+    // The menu of the header is the one item that puts the widths back.
+    private List<ContextMenuItem> HeaderItemList => _headerItemList ??= [ContextMenuItem.Item(AppTexts.TableColumnsReset, ResetLayout, icon: "restart_alt")];
+
+    private Task HeaderContextMenuHandler(MouseEventArgs args)
+    {
+        return _headerMenu is null ? Task.CompletedTask : _headerMenu.OpenAtAsync(args);
+    }
+
+    private Task ResetLayout()
+    {
+        Dispatcher.Dispatch(new ActionTableLayoutReset(TableKindEnum.Lyrics));
+        return Task.CompletedTask;
+    }
+
+    // The header cells of the columns that can be dragged carry what the script needs: the column and its limits.
+    private Dictionary<string, object> ResizeAttributes(MediaFileTableColumnEnum column)
+    {
+        if (!TableLayout.IsResizable(column)) return [];
+
+        return new()
+        {
+                ["data-resize"] = column.ToString(),
+                ["data-min"] = TableLayout.MinWidth(column),
+                ["data-max"] = TableLayout.MaxWidth(column),
+                ["data-width"] = Layout.WidthOf(column)
+        };
+    }
+
+    private static string ColumnName(MediaFileTableColumnEnum column)
+    {
+        return column switch
+        {
+                MediaFileTableColumnEnum.Artist => AppTexts.LyricsColumnArtist,
+                MediaFileTableColumnEnum.Album => AppTexts.LyricsColumnAlbum,
+                _ => throw new InvalidEnumArgumentException(nameof(column), (int)column, typeof(MediaFileTableColumnEnum))
+        };
+    }
+
+    private static string ResizeLabelOf(MediaFileTableColumnEnum column) => string.Format(AppTexts.TableColumnResize, ColumnName(column));
+
+    // The handle takes the line of its column in the grid (the lines count from one).
+    private static string ResizeStyleOf(int columnIndex) => $"grid-column: {columnIndex + 1} / span 1";
+
+    private ElementReference _root;
+    private IJSObjectReference? _moduleResize;
+    private DotNetObjectReference<LyricsList>? _referenceResize;
+    private bool _disposed;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        await base.OnAfterRenderAsync(firstRender);
+        if (!firstRender || _disposed) return;
+
+        // The widths are dragged by the script of the media file table: the header carries the same attributes.
+        IJSObjectReference moduleResize = await JS.InvokeAsync<IJSObjectReference>("import", JS.GetComponentPath(typeof(MediaFileTable), local: true));
+
+        // The component can be disposed while the module loads: then nobody else releases it.
+        if (_disposed)
+        {
+            await ReleaseModuleAsync(moduleResize);
+            return;
+        }
+
+        _moduleResize = moduleResize;
+        _referenceResize = DotNetObjectReference.Create(this);
+        await _moduleResize.InvokeVoidAsync(FunctionAttach, _root, _referenceResize, nameof(ColumnResized));
+    }
+
+    // Raised by the script when a drag ends: the width is stored, and the list is drawn with it.
+    [JSInvokable]
+    public Task ColumnResized(string column, int widthPixel)
+    {
+        if (!Enum.TryParse(column, out MediaFileTableColumnEnum parsed)) return Task.CompletedTask;
+
+        Dispatcher.Dispatch(new ActionTableLayoutChanged(TableKindEnum.Lyrics, Layout.WithWidth(parsed, widthPixel)));
+        return Task.CompletedTask;
+    }
+
+    public new async ValueTask DisposeAsync()
+    {
+        if (_disposed) return;
+
+        _disposed = true;
+        if (_moduleResize is not null)
+        {
+            try
+            {
+                await _moduleResize.InvokeVoidAsync(FunctionDetach, _root);
+            }
+            catch (JSDisconnectedException) { }
+            catch (JSException) { }
+
+            await ReleaseModuleAsync(_moduleResize);
+        }
+
+        _referenceResize?.Dispose();
+        await base.DisposeAsync();
+    }
+
+    private static async Task ReleaseModuleAsync(IJSObjectReference module)
+    {
+        try
+        {
+            await module.DisposeAsync();
+        }
+        catch (JSDisconnectedException) { }
+        catch (JSException) { }
+    }
 
 }

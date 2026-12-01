@@ -1,0 +1,18 @@
+@inherits BaseComponentElement
+
+<span @attributes="AdditionalAttributes" class="@CssClass" title="@(Title ?? Text)">@Text@ChildContent</span>
+
+@code {
+
+    // The text; it is also the tooltip, so the part that is cut off can still be read.
+    [Parameter]
+    public string? Text { get; set; }
+
+    // A tooltip other than the text (when the content is not plain text, or the full text is somewhere else).
+    [Parameter]
+    public string? Title { get; set; }
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+}

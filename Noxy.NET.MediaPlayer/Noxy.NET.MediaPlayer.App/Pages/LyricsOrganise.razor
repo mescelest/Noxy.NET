@@ -13,9 +13,7 @@
             <HeaderCounts>@Counts</HeaderCounts>
             @if (_selection.Count > 0)
             {
-                <Button Type="@HTMLButtonTypeEnum.Button" class="clear" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@AppTexts.CommonClearSelection" title="@AppTexts.CommonClearSelection" @onclick="ClearSelection">
-                    <MaterialIcon Icon="close" Size="var(--size-icon-xs)"/>
-                </Button>
+                <HeaderClearButton OnClick="ClearSelection"/>
             }
 
             <LyricsContextMenu @ref="_menu" SelectedSet="_selection.KeySet" SelectedKeyList="SelectedKeyList" OnEdit="Edit" OnDelete="AskDelete" OnLinkSongs="LinkSongs" OnExport="Export"/>
@@ -25,15 +23,6 @@
         </CenterContent>
         <EndContent>
             <ButtonList>
-                @if (_selection.Count == 1)
-                {
-                    <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" @onclick="ClickLinkSongsHandler">@AppTexts.LinkSongsMenu</Button>
-                }
-                @if (_selection.Count > 0)
-                {
-                    <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" @onclick="ClickExportSelectedHandler">@AppTexts.LyricsExport</Button>
-                    <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Error" @onclick="ClickDeleteSelectedHandler">@AppTexts.CommonDelete</Button>
-                }
                 <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" Loading="_isUploading" @onclick="ClickUploadHandler">
                     <MaterialIcon Icon="upload_file" Size="var(--size-icon-md)"/>
                     <span>@AppTexts.LyricsUpload</span>
@@ -151,8 +140,6 @@
         return InvokeAsync(StateHasChanged);
     }
 
-    private Task ClickExportSelectedHandler() => Export(SelectedKeyList);
-
     // One set of lyrics is saved as a file, several as one zip; what could not be exported is told.
     private async Task Export(List<Guid> idList)
     {
@@ -165,12 +152,6 @@
         {
             ServiceToast.ShowError(exception.ToActionMessage());
         }
-    }
-
-    private void ClickLinkSongsHandler()
-    {
-        _linkTargetID = SelectedKeyList[0];
-        _linking = true;
     }
 
     private async Task OpenRowMenu((MouseEventArgs Args, ResponseLyrics Row) context)
@@ -243,8 +224,6 @@
         }
     }
 
-    private void ClickDeleteSelectedHandler() => AskDelete(SelectedKeyList);
-
     private Task AskDelete(List<Guid> idList)
     {
         _deleteTargetList = idList;
@@ -252,7 +231,7 @@
         return InvokeAsync(StateHasChanged);
     }
 
-    // The button and the menu both ask with the dialog, and the dialog ends here.
+    // The menu asks with the dialog, and the dialog ends here.
     private async Task DeleteChosen(bool _)
     {
         if (await Run(() => ServiceLyrics.Delete(_deleteTargetList))) _selection = _selection.Clear();

@@ -3,9 +3,9 @@
 @inherits BaseComponentElement
 
 <div @attributes="AdditionalAttributes" class="@CssClass">
-    <label for="device-name">@AppTexts.DeviceNameLabel</label>
+    <SettingText Label="@AppTexts.DeviceNameLabel" Help="@AppTexts.DeviceNameHelp"/>
     @* Saved when the field is left or Enter is pressed: with no input delay the control only reports a finished edit. *@
-    <InputControlText ID="device-name" maxlength="@PresentationConstants.DeviceNameMaxLength" Value="@_name" ValueChanged="ChangeHandler"/>
+    <InputControlText ID="device-name" aria-label="@AppTexts.DeviceNameLabel" maxlength="@PresentationConstants.DeviceNameMaxLength" Value="@_name" ValueChanged="ChangeHandler"/>
     <MessageBox MessageList="_messageList" Status="StatusEnum.Error"/>
 </div>
 

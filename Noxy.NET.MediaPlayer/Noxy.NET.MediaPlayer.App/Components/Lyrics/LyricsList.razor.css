@@ -5,28 +5,36 @@
     min-height: 0;
 }
 
-/* The scroller is the grid. The header and the rows are its rows and take over its columns (subgrid), so a column is as wide as the widest of what is shown and they line up. */
+/* The scroller is the grid (its columns are set on it, from the layout). The header and the rows are its rows and take over its columns (subgrid), so a column is as wide as the widest of what is shown and they line up. */
 .scroller {
     flex: 1 1 auto;
     min-height: 0;
     overflow-y: auto;
     display: grid;
-    grid-template-columns: auto minmax(0, 3fr) minmax(0, 2fr) minmax(0, 2fr) auto auto calc(var(--size-control-xs) + var(--size-gap-xxxs));
     column-gap: var(--size-gap-sm);
     align-content: start;
 }
 
-.header-row {
+/* The header is the bar that sticks, with the padding, the line under it and the tint of the header of the song lists (the shared TableHeader). */
+.header {
     position: sticky;
     top: 0;
     z-index: 1;
     grid-column: 1 / -1;
     display: grid;
     grid-template-columns: subgrid;
-    align-items: center;
     padding: var(--size-gap-sm) var(--size-gap-md);
     border-bottom: var(--size-border-width-md) solid var(--color-offset-primary-lg);
-    background: var(--color-primary);
+    background: linear-gradient(var(--color-offset-primary-sm), var(--color-offset-primary-sm)), var(--color-primary);
+}
+
+/* The row inside it has no padding, so the handles, which are as high as it, are as high as the text of the header. */
+.header-row {
+    position: relative;
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: subgrid;
+    align-items: center;
 }
 
 /* Every row is one row high, as in the song lists. */
@@ -68,4 +76,38 @@
     border: none;
     padding: 0;
     margin: 0;
+}
+
+
+/* The handle of a column that can be dragged sits on the line between it and the column before it, in the gap between the columns, so it never covers a header or its text. It is out of the flow of the grid, in the area of its column; its bar is as high as the header row. The script marks it while it is dragged. */
+.header-row > .resize {
+    position: absolute;
+    grid-row: 1;
+    inset-block: 0;
+    inset-inline-start: 0;
+    z-index: 1;
+    display: flex;
+    justify-content: center;
+    width: var(--size-gap-sm);
+    margin-inline-start: calc(-1 * var(--size-gap-sm));
+    cursor: ew-resize;
+    touch-action: none;
+}
+
+.header-row > .resize::before {
+    content: "";
+    align-self: stretch;
+    border-inline-start: var(--size-border-width-md) solid var(--color-offset-primary-lg);
+    border-radius: var(--size-border-radius-md);
+}
+
+.header-row > .resize:hover::before,
+.header-row > .resize[data-active]::before {
+    border-inline-start-color: var(--color-highlight);
+}
+
+/* While a drag lasts the whole list has the resize pointer and its text is not selected. */
+.LyricsList[data-resizing] {
+    cursor: ew-resize;
+    user-select: none;
 }

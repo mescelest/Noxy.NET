@@ -15,7 +15,6 @@
         <div class="search-row">
             <InputControlText class="search" Type="WebFormInputTextTypeEnum.Search" OnInputDelay="0" placeholder="@AppTexts.LinkSongsSearch" aria-label="@AppTexts.LinkSongsSearch" @bind-Value:get="_choice.Search" @bind-Value:set="ChangeSearch"/>
         </div>
-        <p class="counter">@CounterText</p>
         @if (!_choice.CanTickMore)
         {
             <p class="limit">@LimitText</p>
@@ -31,12 +30,19 @@
                 @foreach (ResponseMediaFile song in _choice.ShownList)
                 {
                     Guid songID = song.ID;
-                    <InputControlCheckbox @key="songID" Option="true" @bind-Value:get="@_choice.IsTicked(songID)" @bind-Value:set="_ => _choice.Toggle(songID)">
-                        <span class="song">
-                            <span class="name">@song.Title</span>
-                            <span class="detail">@DetailOf(song)</span>
-                        </span>
-                    </InputControlCheckbox>
+                    <div @key="songID" class="row">
+                        <InputControlCheckbox Option="true" @bind-Value:get="@_choice.IsTicked(songID)" @bind-Value:set="_ => _choice.Toggle(songID)">
+                            <span class="song">
+                                <Ellipsis class="name" Text="@song.Title"/>
+                                <span class="detail">
+                                    @foreach (string part in DetailPartListOf(song))
+                                    {
+                                        <Ellipsis class="part" Text="@part"/>
+                                    }
+                                </span>
+                            </span>
+                        </InputControlCheckbox>
+                    </div>
                 }
 
                 @if (_choice.HiddenCount > 0)
@@ -75,8 +81,6 @@
 
     private bool IsApplyDisabled => _choice is null || _isSaving;
 
-    private string CounterText => _choice is null ? string.Empty : string.Format(AppTexts.LinkSongsCounter, _choice.TickedCount, _choice.Limit);
-
     private string LimitText => _choice is null ? string.Empty : string.Format(AppTexts.LinkSongsLimit, _choice.Limit);
 
     private string MoreText => _choice is null ? string.Empty : string.Format(AppTexts.LinkSongsMore, _choice.HiddenCount);
@@ -98,7 +102,7 @@
             _titleMap = (await ServiceLyrics.GetList()).ToDictionary(x => x.ID, x => x.Title);
 
             List<ResponseMediaFile> songList = StateLibrary.Value.MediaList;
-            _choice = new(songList, [.. songList.Where(x => x.LyricsID == LyricsID).Select(x => x.ID)], limits.MaxLinkedSongs);
+            _choice = new(songList, (List<Guid>)[.. songList.Where(x => x.LyricsID == LyricsID).Select(x => x.ID)], limits.MaxLinkedSongs);
         }
         catch (Exception exception) when (exception is ApiException or HttpRequestException)
         {
@@ -114,12 +118,12 @@
     }
 
     // The artist and album, and which other lyrics the song has now (ticking it moves it here).
-    private string DetailOf(ResponseMediaFile song)
+    private List<string> DetailPartListOf(ResponseMediaFile song)
     {
-        List<string> partList = [.. new[] { FirstArtistOf(song), song.Album }.Where(x => !string.IsNullOrWhiteSpace(x))!];
+        List<string> partList = [.. new[] { FirstArtistOf(song), song.Album }.OfType<string>().Where(x => !string.IsNullOrWhiteSpace(x))];
         if (song.LyricsID is { } otherID && otherID != LyricsID) partList.Add(string.Format(AppTexts.LinkSongsHasLyrics, _titleMap.GetValueOrDefault(otherID, string.Empty)));
 
-        return string.Join(" · ", partList);
+        return partList;
     }
 
     private void ChangeSearch(string? search)

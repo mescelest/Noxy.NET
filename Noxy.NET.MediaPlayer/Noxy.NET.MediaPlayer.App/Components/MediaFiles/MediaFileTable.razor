@@ -108,7 +108,7 @@
                                 case MediaFileTableColumnEnum.Title:
                                     <TableCell class="cell title" Kind="TableCellKindEnum.RowHeader">
                                         <AlbumArt class="art" AlbumID="entry.Row.MediaFile.AlbumID" Size="var(--size-table-art)"/>
-                                        <span class="name">@entry.Row.MediaFile.Title</span>
+                                        <Ellipsis class="name" Text="@entry.Row.MediaFile.Title"/>
                                     </TableCell>
                                     break;
                                 case MediaFileTableColumnEnum.Artist:

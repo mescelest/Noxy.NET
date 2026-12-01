@@ -1,0 +1,28 @@
+@inherits BaseComponentElement
+
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    @* In a narrow card the help is not under the label: the label is underlined with dots and the help is its tooltip. *@
+    <span class="label" title="@Help" tabindex="@(string.IsNullOrEmpty(Help) ? null : 0)">@Label</span>
+    @if (!string.IsNullOrEmpty(Help))
+    {
+        <span class="help">@Help</span>
+    }
+    @if (!string.IsNullOrEmpty(Error))
+    {
+        <span class="error">@Error</span>
+    }
+</div>
+
+@code {
+
+    [Parameter, EditorRequired]
+    public required string Label { get; set; }
+
+    // The explanation under the label; in a narrow card it is the tooltip of the label.
+    [Parameter]
+    public string? Help { get; set; }
+
+    [Parameter]
+    public string? Error { get; set; }
+
+}

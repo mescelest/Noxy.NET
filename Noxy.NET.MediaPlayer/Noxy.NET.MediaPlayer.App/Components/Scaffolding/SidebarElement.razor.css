@@ -93,8 +93,6 @@
     color: var(--color-complementary);
     text-decoration: none;
     overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
 }
 
 .link-list ::deep > .link:hover {

@@ -6,6 +6,6 @@
 
 /* The slider sits beside its icon, wide enough to drag, and takes the theme colour like the settings' sliders. */
 .LyricsTextSizeSlider ::deep input[type="range"] {
-    width: 10rem;
+    width: var(--size-slider-length);
     accent-color: var(--color-theme);
 }

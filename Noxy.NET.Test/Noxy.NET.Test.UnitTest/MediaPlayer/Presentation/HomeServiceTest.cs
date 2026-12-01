@@ -1,3 +1,4 @@
+using Noxy.NET.MediaPlayer.Domain.Models;
 using Noxy.NET.MediaPlayer.Domain.Responses.Media;
 using Noxy.NET.MediaPlayer.Domain.Responses.Playlist;
 using Noxy.NET.MediaPlayer.Presentation;
@@ -13,12 +14,13 @@ public class HomeServiceTest
 
     private readonly FakeMetadataStore _store = new();
     private readonly FakePlaybackControlService _control = new();
+    private readonly FakePlayerService _player = new();
     private readonly FakeLocalQueueStore _queueStore = new();
     private readonly HomeService _service;
 
     public HomeServiceTest()
     {
-        _service = new(_store, _control, _queueStore);
+        _service = new(_store, _control, _player, _queueStore);
     }
 
     private async Task<ResponsePlaylist> AddPlaylist(string name, DateTime? played, DateTime? modified = null)
@@ -72,6 +74,39 @@ public class HomeServiceTest
         HomeModel model = await _service.Get();
 
         Assert.Equal(new("Song", "Band", 42), model.Continue);
+    }
+
+    [Fact]
+    public async Task Get_WhenThePlayerHoldsTheItem_UsesItsPositionOverTheSavedOne()
+    {
+        // Right after a pause the saved position is still the one from before: the save follows the pause.
+        ResponseMediaFile media = await AddMedia("Song");
+        QueueItem current = new(Guid.CreateVersion7(), media.ID);
+        await _queueStore.Save(new(new() { QueueRevision = 1, Source = null, HistoryList = [], Current = current, UserQueueList = [], SourceList = [] }, 10, Now));
+        _control.CanContinue = true;
+        _player.Current = current;
+        _player.IsLoaded = true;
+        _player.Position = TimeSpan.FromSeconds(15);
+
+        HomeModel model = await _service.Get();
+
+        Assert.Equal(new("Song", "Band", 15), model.Continue);
+    }
+
+    [Fact]
+    public async Task Get_WhenThePlayerHoldsNoFile_UsesTheSavedPosition()
+    {
+        ResponseMediaFile media = await AddMedia("Song");
+        QueueItem current = new(Guid.CreateVersion7(), media.ID);
+        await _queueStore.Save(new(new() { QueueRevision = 1, Source = null, HistoryList = [], Current = current, UserQueueList = [], SourceList = [] }, 10, Now));
+        _control.CanContinue = true;
+        _player.Current = current;
+        _player.IsLoaded = false;
+        _player.Position = TimeSpan.Zero;
+
+        HomeModel model = await _service.Get();
+
+        Assert.Equal(new("Song", "Band", 10), model.Continue);
     }
 
     private async Task<ResponseMediaFile> AddMedia(string title)

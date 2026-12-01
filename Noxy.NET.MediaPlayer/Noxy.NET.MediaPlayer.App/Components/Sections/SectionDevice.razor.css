@@ -1,43 +1,46 @@
-dl {
-    display: grid;
-    grid-template-columns: max-content 1fr;
-    gap: var(--size-gap-xs) var(--size-gap-lg);
-    margin: var(--size-gap-md) 0;
-}
-
-dt {
-    color: var(--color-muted);
-}
-
-dd {
-    margin: 0;
-}
-
-.theme {
+.body {
     display: flex;
     flex-flow: column;
-    gap: var(--size-gap-xxs);
-    margin-bottom: var(--size-gap-md);
+    row-gap: var(--size-gap-md);
 }
 
-.theme-label {
-    color: var(--color-muted);
+/* The rows of the settings: the values are in a column of the same width as theirs. */
+.rows {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--size-setting-number);
+    column-gap: var(--size-gap-md);
+    row-gap: var(--size-gap-sm);
+    align-items: center;
 }
 
+.row {
+    display: grid;
+    grid-template-columns: subgrid;
+    grid-column: 1 / -1;
+    align-items: center;
+    min-height: var(--size-control-md);
+}
+
+/* The buttons are at the end of the row. */
 .danger {
     display: flex;
     flex-flow: row wrap;
+    justify-content: flex-end;
     gap: var(--size-gap-xs);
 }
 
 /* The card: a line sets the header of the section apart from what is in it, as the header of the library table is. */
 .SectionDevice {
+    container-type: inline-size;
     padding: var(--size-gap-md);
     border: var(--size-border-width-sm) solid var(--color-offset-primary-lg);
     border-radius: var(--size-border-radius-lg);
 }
 
 .SectionDevice ::deep > .Section > .head {
+    /* As high as a button, so a card with a button in its header is not taller than one without. */
+    box-sizing: content-box;
+    min-height: var(--size-control-md);
     padding-bottom: var(--size-gap-sm);
     border-bottom: var(--size-border-width-md) solid var(--color-offset-primary-lg);
 }

@@ -7,7 +7,7 @@ using Noxy.NET.MediaPlayer.Presentation.Models;
 
 namespace Noxy.NET.MediaPlayer.Presentation.Services;
 
-public class HomeService(IMetadataStore storeMetadata, IPlaybackControlService serviceControl, ILocalQueueStore storeLocalQueue) : IHomeService
+public class HomeService(IMetadataStore storeMetadata, IPlaybackControlService serviceControl, IPlayerService servicePlayer, ILocalQueueStore storeLocalQueue) : IHomeService
 {
     public async Task<HomeModel> Get()
     {
@@ -27,9 +27,15 @@ public class HomeService(IMetadataStore storeMetadata, IPlaybackControlService s
         // The player steps over an item whose media file is gone (deleted since the queue was saved) and plays the next one that is still there. The card says what will play, and at the saved position only when it is the saved item.
         foreach (QueueItem item in (List<QueueItem>)[current, .. snapshot.Queue.UserQueueList, .. snapshot.Queue.SourceList])
         {
-            if (await storeMetadata.GetMediaFile(item.MediaFileID) is { } media) return new(media.Title, media.Artist, item.ItemID == current.ItemID ? snapshot.PositionSeconds : 0);
+            if (await storeMetadata.GetMediaFile(item.MediaFileID) is { } media) return new(media.Title, media.Artist, item.ItemID == current.ItemID ? PositionOf(current, snapshot) : 0);
         }
 
         return null;
+    }
+
+    // The saved position is written when playing stops, which happens after the page is told about the pause, so right then it is still the one from before. While the player holds the item (paused, not let go of) its own position is the one that is about to be saved.
+    private double PositionOf(QueueItem current, LocalQueueSnapshot snapshot)
+    {
+        return servicePlayer.IsLoaded && servicePlayer.Current?.ItemID == current.ItemID ? servicePlayer.Position.TotalSeconds : snapshot.PositionSeconds;
     }
 }

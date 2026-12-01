@@ -181,7 +181,7 @@ public class LyricsFlowTest
 
         ResponseLyricsLimits limits = await (await api.GetLyricsLimits(user.Token)).ReadJson<ResponseLyricsLimits>();
 
-        Assert.Equal(10, limits.MaxLinkedSongs);
+        Assert.Equal(100, limits.MaxLinkedSongs);
     }
 
     [Fact]

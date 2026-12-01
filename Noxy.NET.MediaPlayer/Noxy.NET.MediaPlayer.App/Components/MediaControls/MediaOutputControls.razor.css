@@ -60,7 +60,7 @@ button.time:hover {
 .volume ::deep .volume-popover input[type="range"] {
     writing-mode: vertical-lr;
     direction: rtl;
-    height: calc(2 * var(--size-control-xl));
+    height: var(--size-slider-length);
 }
 
 .volume {

@@ -10,9 +10,9 @@ public sealed record TableLayout(IReadOnlySet<MediaFileTableColumnEnum> ShownSet
     // The last track of a table whose rows have the three dots: as wide as the button and a little more (4 px).
     public const string TrackMenu = "calc(var(--size-control-xs) + var(--size-gap-xxxs))";
 
-    private const string TrackSelect = "var(--table-track-select)";
-    private const string TrackState = "var(--table-track-state)";
-    private const string TrackTitle = "minmax(12rem, 1fr)";
+    public const string TrackSelect = "var(--table-track-select)";
+    public const string TrackState = "var(--table-track-state)";
+    public const string TrackTitle = "minmax(12rem, 1fr)";
 
     // The header and the rows are subgrids with padding at their ends, which a subgrid takes out of its first and last track.
     private const string EdgePadding = "var(--size-gap-md)";
@@ -55,6 +55,18 @@ public sealed record TableLayout(IReadOnlySet<MediaFileTableColumnEnum> ShownSet
         },
         new Dictionary<MediaFileTableColumnEnum, int>());
 
+    // The lyrics list shows these columns and no others, and only the widths are stored (State is the column of the icon that says whether the lyrics are timed). Its songs column and the three dots are not part of the layout.
+    public static TableLayout LyricsDefault { get; } = new(
+        new HashSet<MediaFileTableColumnEnum>
+        {
+            MediaFileTableColumnEnum.Select,
+            MediaFileTableColumnEnum.State,
+            MediaFileTableColumnEnum.Title,
+            MediaFileTableColumnEnum.Artist,
+            MediaFileTableColumnEnum.Album
+        },
+        new Dictionary<MediaFileTableColumnEnum, int>());
+
     // The layout of a table the user has not changed.
     public static TableLayout DefaultOf(TableKindEnum kind)
     {
@@ -63,6 +75,7 @@ public sealed record TableLayout(IReadOnlySet<MediaFileTableColumnEnum> ShownSet
             TableKindEnum.MediaFiles => Default,
             TableKindEnum.Queue => QueueDefault,
             TableKindEnum.Organise => OrganiseDefault,
+            TableKindEnum.Lyrics => LyricsDefault,
             _ => throw new InvalidEnumArgumentException(nameof(kind), (int)kind, typeof(TableKindEnum))
         };
     }
@@ -166,6 +179,9 @@ public sealed record TableLayout(IReadOnlySet<MediaFileTableColumnEnum> ShownSet
 
     // The tracks of the columns and, after them, the one of the three dots of a row.
     public string ToGridTemplateWithMenu() => $"{ToGridTemplate()} {TrackMenu}";
+
+    // The track of a resizable column on its own, for a table that has columns after it: the custom property of the drag, with the width as the fallback.
+    public string ToResizableTrack(MediaFileTableColumnEnum column) => $"var(--column-width-{column}, {WidthOf(column)}px)";
 
     // The last track gets the padding of the subgrid, so the width of a column is the width of its cell (the first track, Select, has it in its own).
     private string TrackOf(MediaFileTableColumnEnum column, bool isLast)

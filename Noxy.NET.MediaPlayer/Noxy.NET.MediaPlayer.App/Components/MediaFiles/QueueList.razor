@@ -49,7 +49,7 @@
                     </div>
                     <div class="cell title">
                         <AlbumArt class="art" AlbumID="AlbumIDOf(row)"/>
-                        <span class="name">@TitleOf(row)</span>
+                        <Ellipsis class="name" Text="@TitleOf(row)"/>
                     </div>
                     <div class="cell names">
                         <NameListCell Kind="MetadataKindEnum.Artist" ItemList="ArtistListOf(row)"/>
@@ -119,8 +119,8 @@
     [Parameter]
     public EventCallback<(Guid DragKey, Guid? AfterKey)> OnMove { get; set; }
 
-    // The estimate of one row for the virtual list, in pixels; the rows are one --size-library-row high (3rem).
-    private const float RowSize = 48;
+    // The estimate of one row for the virtual list, in pixels; the rows are one --size-library-row high (3.875rem, 62 pixels).
+    private const float RowSize = 62;
 
     // The rows above the current one when the list scrolls to it: its heading and the song played before it.
     private const int RowsAboveCurrent = 2;

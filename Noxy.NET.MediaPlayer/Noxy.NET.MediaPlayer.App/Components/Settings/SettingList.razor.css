@@ -16,12 +16,23 @@
     grid-template-columns: subgrid;
     grid-column: 1 / -1;
     align-items: center;
+    /* Every row is as high as a control, with its help or without it, so the rows of a narrow card are as high as those of a wide one. */
+    min-height: var(--size-control-md);
 }
 
-/* The control is at the right edge of its column, the edge the checkboxes and the other values end at. */
+/* A field is as wide as the column of the values, a checkbox is at the end of it. */
 .setting > :last-child {
-    justify-self: end;
     min-width: 0;
+}
+
+.setting ::deep > .InputControlCheckbox {
+    justify-self: end;
+}
+
+/* A text goes under its label across the whole card: it is too long for the column of the values. */
+.setting[data-text] {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--size-gap-xs);
 }
 
 /* A slider takes the whole column. It is a component: only the elements of this one carry its scope, so the rule starts from one of them. */
@@ -31,23 +42,12 @@
     accent-color: var(--color-theme);
 }
 
-/* A number lines up with its right edge, the one the checkboxes and the other values end at. */
-.setting ::deep > .TemplateInputControlTextual > .integer {
-    text-align: right;
+/* A field is as wide as its column, so the fields of every card are the same size: the box and the unit in it share the column, the box gives way. */
+.setting ::deep > .TemplateInputControlTextual {
+    width: 100%;
 }
 
-.text {
-    display: flex;
-    flex-flow: column;
+.setting ::deep > .TemplateInputControlTextual > input {
+    flex: 1 1 0;
     min-width: 0;
-}
-
-.help {
-    color: var(--color-muted);
-    font: var(--font-label);
-}
-
-.error {
-    color: var(--color-error);
-    font: var(--font-label);
 }

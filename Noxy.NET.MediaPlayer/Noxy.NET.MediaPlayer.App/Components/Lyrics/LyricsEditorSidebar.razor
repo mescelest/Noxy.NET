@@ -1,7 +1,16 @@
+@inject IState<FeatureMetadataListState> StateMetadataList
 @inherits BaseComponentElement
 
 @* The side of the lyrics editor: what the file says about itself (title, artist, album and the other headers), the songs the lyrics are coupled to, and the shift of all times. *@
 <div @attributes="AdditionalAttributes" class="@CssClass">
+    @* What is done with the changes of the editor: kept or thrown away. *@
+    <div class="actions">
+        <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Warning" disabled="@(!CanDiscard)" @onclick="OnDiscard">
+            <MaterialIcon Icon="undo" Size="var(--size-icon-sm)"/>@AppTexts.LyricsEditDiscard</Button>
+        <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" Loading="IsSaving" disabled="@(!CanSave)" @onclick="OnSave">
+            <MaterialIcon Icon="save" Size="var(--size-icon-sm)"/>@AppTexts.LyricsEditSave</Button>
+    </div>
+
     <section class="block">
         <h2>@AppTexts.LyricsEditDetails</h2>
         <label class="field">
@@ -36,7 +45,8 @@
 
     <section class="block">
         <h2>@AppTexts.LyricsEditSongs</h2>
-        <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" @onclick="OnLinkSongs">@AppTexts.LinkSongsMenu</Button>
+        <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" @onclick="OnLinkSongs">
+            <MaterialIcon Icon="link" Size="var(--size-icon-sm)"/>@AppTexts.LinkSongsButton</Button>
         @if (SongList.Count == 0)
         {
             <p class="muted">@AppTexts.LyricsEditNoSongs</p>
@@ -47,11 +57,19 @@
                 @foreach (ResponseMediaFile song in SongList.Take(ShownSongCount))
                 {
                     <li @key="song.ID">
-                        <Button Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@PlayLabelOf(song)"
+                        <Button Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" aria-label="@PlayLabelOf(song)"
                                 title="@PlayLabelOf(song)" @onclick="() => OnTogglePlay.InvokeAsync(song.ID)">
                             <MaterialIcon Icon="@PlayIconOf(song)" Size="var(--size-icon-sm)"/>
                         </Button>
-                        <span class="song"><span class="name">@song.Title</span> <span class="muted">@song.Artist</span></span>
+                        <span class="song">
+                            <Ellipsis class="name" Text="@song.Title"/>
+                            <span class="detail">
+                                @foreach (string part in DetailPartListOf(song))
+                                {
+                                    <Ellipsis class="part" Text="@part"/>
+                                }
+                            </span>
+                        </span>
                     </li>
                 }
             </ul>
@@ -82,6 +100,22 @@
     [Parameter]
     public bool IsPlaying { get; set; }
 
+    // Whether there is something to save or to throw away, and whether the save is under way.
+    [Parameter]
+    public bool CanSave { get; set; }
+
+    [Parameter]
+    public bool CanDiscard { get; set; }
+
+    [Parameter]
+    public bool IsSaving { get; set; }
+
+    [Parameter]
+    public EventCallback OnSave { get; set; }
+
+    [Parameter]
+    public EventCallback OnDiscard { get; set; }
+
     // A field was changed; the page draws again (the title is in its header).
     [Parameter]
     public EventCallback OnChanged { get; set; }
@@ -104,6 +138,18 @@
     private string MadeByText => Draft.MadeBy ?? string.Empty;
 
     private string MoreText => string.Format(AppTexts.LyricsEditSongsMore, SongList.Count - ShownSongCount);
+
+    // Only the first artist: a song with several would not fit the line.
+    private string? FirstArtistOf(ResponseMediaFile song)
+    {
+        return song.ArtistIDList.Count > 0 && StateMetadataList.Value.ItemMapOf(MetadataKindEnum.Artist).TryGetValue(song.ArtistIDList[0], out MetadataItem? artist) ? artist.Name : song.Artist;
+    }
+
+    // The artist and the album, each cut with its own ellipsis.
+    private List<string> DetailPartListOf(ResponseMediaFile song)
+    {
+        return [.. new[] { FirstArtistOf(song), song.Album }.OfType<string>().Where(x => !string.IsNullOrWhiteSpace(x))];
+    }
 
     private bool IsPlayingSong(ResponseMediaFile song) => IsPlaying && PlayingMediaFileID == song.ID;
 

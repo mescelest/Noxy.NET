@@ -7,7 +7,7 @@
 
 @media (max-width: 45rem) {
     :root {
-        --size-layout-sidebar: var(--size-control-xxl);
+        --size-layout-sidebar: var(--size-layout-sidebar-narrow);
         --layout-narrow: 1;
     }
 }

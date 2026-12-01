@@ -90,9 +90,32 @@ public sealed class LyricsDraft
         if (Find(key) is { } line) line.Time = LyricsTime.Step(line.Time, delta);
     }
 
-    public void Stamp(Guid key, TimeSpan position)
+    // The position cut off (not rounded up) to the decimals of a second: 0 is the whole second, 1 tenths and 2 hundredths, which is as fine as a line time goes.
+    public void Stamp(Guid key, TimeSpan position, int decimals = 2)
     {
-        SetTime(key, position);
+        long unitTicks = decimals switch
+        {
+            <= 0 => TimeSpan.TicksPerSecond,
+            1 => TimeSpan.TicksPerSecond / 10,
+            _ => 0
+        };
+
+        SetTime(key, unitTicks > 0 ? TimeSpan.FromTicks(position.Ticks - position.Ticks % unitTicks) : position);
+    }
+
+    // The line the song is at: the last timed line that has started at the position, as the viewer works it out, or none before the first one. A line with no time is passed over; the lines are in time order, so the search stops at the first one that starts later.
+    public Guid? CurrentKeyAt(TimeSpan position)
+    {
+        Guid? current = null;
+        foreach (LyricsDraftLine line in _lineList)
+        {
+            if (line.Time is not { } time) continue;
+            if (time > position) break;
+
+            current = line.Key;
+        }
+
+        return current;
     }
 
     // Each row that has something in it becomes a line (the stamps at the start of a row become the times, one line for each), and the lines go in at the index, in order. A row that is only a header is no line. Returns the new lines.

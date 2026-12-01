@@ -1,29 +1,35 @@
-/* The line is what is dragged, so it is a grab cursor away from the controls. Its height is fixed, as every row of a list is. */
+/* The line is what is dragged, so it is a grab cursor away from the controls. Its height is fixed, as every row of a list is; it is smaller than the rows of the song lists, which hold a picture. */
 .LyricsEditorLine {
     display: flex;
     align-items: center;
     column-gap: var(--size-gap-sm);
-    height: var(--size-library-row);
+    height: var(--size-control-xl);
     min-width: 0;
     padding-inline: var(--size-gap-md);
     box-sizing: border-box;
     border-inline-start: var(--size-border-width-md) solid transparent;
     cursor: grab;
+    user-select: none;
 }
 
-/* The line under the pointer lights up, as a row of a list does. */
+/* The box where the text is edited is the one place the text can still be selected. */
+.LyricsEditorLine ::deep input {
+    user-select: text;
+}
+
+/* A ticked line has a faint highlight. */
+.LyricsEditorLine[data-selected] {
+    background: var(--color-offset-primary-sm);
+}
+
+/* The line under the pointer lights up more than a ticked one, as a row of a list does. */
 .LyricsEditorLine:hover {
     background: var(--color-offset-primary-md);
 }
 
-/* The line the next stamp goes to has the bar and the colour of the playing row of the lists. */
-.LyricsEditorLine[data-active] {
+/* The line the song is at, by the times of the lines, has only the bar. */
+.LyricsEditorLine[data-current] {
     border-inline-start-color: var(--color-theme);
-    background: var(--color-offset-primary-sm);
-}
-
-.LyricsEditorLine[data-selected] {
-    background: var(--color-offset-primary-lg);
 }
 
 .text-slot {
@@ -37,10 +43,6 @@
 
 .text {
     flex: 1 1 auto;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
 }
 
 .text[data-empty] {
@@ -58,10 +60,6 @@
     flex: 1 1 auto;
     width: 100%;
     min-width: 0;
-}
-
-.action {
-    display: contents;
 }
 
 /* The menu button keeps its place at the end of the line (the text runs up to it) but shows only while the line is hovered or has focus inside, like the three dots of the other lists. */

@@ -7,7 +7,7 @@
         @foreach ((int index, string name) in FileNameList.Index())
         {
             <InputControlCheckbox @key="index" Option="true" @bind-Value:get="@IsTicked(index)" @bind-Value:set="_ => Toggle(index)">
-                <span class="name">@name</span>
+                <Ellipsis class="name" Text="@name"/>
             </InputControlCheckbox>
         }
     </div>

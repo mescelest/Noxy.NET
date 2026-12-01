@@ -41,6 +41,9 @@ public static class SettingCatalog
     // How large the lines of the lyrics view are, in percent of the usual size.
     public static readonly SettingDeclarationInteger LyricsTextSize = new(SettingKey.LyricsTextSize, 100, 50, 300);
 
+    // How many decimals of a second a stamped line time keeps in the lyrics editor: 0 is the whole second, 1 tenths and 2 hundredths (the position cut off, not rounded up).
+    public static readonly SettingDeclarationInteger LyricsStampDecimals = new(SettingKey.LyricsStampDecimals, 1, 0, 2);
+
     // The name an exported song gets, and where it goes in a zip: {title}, {artist} and {album} are replaced, a slash makes a folder.
     public static readonly SettingDeclarationText SongExportPattern = new(SettingKey.SongExportPattern, "{title}", 200);
 
@@ -50,7 +53,7 @@ public static class SettingCatalog
     public static readonly IReadOnlyList<SettingDeclaration> DeclarationList =
     [
         Shuffle, Repeat, MergeOnRename, KeepQueuedItems, PrefetchCount, UpdateFileMetadata, UnmuteVolume, VolumeWheelStep, NormalizeVolume, LoudnessTarget, CrossfadeSeconds, LyricsStepMilliseconds, LyricsFineStepMilliseconds, SongExportPattern,
-        LyricsExportPattern, LyricsTextSize
+        LyricsExportPattern, LyricsTextSize, LyricsStampDecimals
     ];
 
     // Stands for the declarations themselves in the ETag of the setting list. A setting that is declared, removed or changed (its key or its kind) gives a new one, so every device that holds the list from before asks for it again, though no saved value changed.

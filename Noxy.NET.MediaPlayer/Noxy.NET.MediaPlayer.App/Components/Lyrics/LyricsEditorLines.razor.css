@@ -1,3 +1,4 @@
+/* The scroll padding keeps a line that is scrolled to (a new one, in focus) clear of the row of buttons that sticks to the bottom. */
 .LyricsEditorLines {
     display: flex;
     flex: 1 1 auto;
@@ -5,4 +6,12 @@
     min-height: 0;
     min-width: 0;
     overflow-y: auto;
+    scroll-padding-bottom: calc(var(--size-control-md) + 3 * var(--size-gap-xs));
+}
+
+/* The lines are one right under the other, as the rows of a table are. The list of the lines is the sortable list, which holds only them. */
+.LyricsEditorLines ::deep > .SortableList {
+    display: flex;
+    flex: none;
+    flex-flow: column;
 }

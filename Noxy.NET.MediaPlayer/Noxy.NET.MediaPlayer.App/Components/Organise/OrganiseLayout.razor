@@ -1,12 +1,19 @@
+@inject IState<FeatureShellState> StateShell
+@inject IDispatcher Dispatcher
 @inherits BaseComponentElement
+@implements IDisposable
 
-<div @attributes="AdditionalAttributes" class="@CssClass">
-    <div class="main">
-        @ChildContent
-    </div>
-    <div class="side">
-        @SideContent
-    </div>
+<div @attributes="AdditionalAttributes" class="@CssClass" data-side-open="@IsSideOpen">
+    <CascadingValue Value="this" IsFixed="true">
+        @* Below the width where the footer is compact there is room for one sidebar beside the table, not two: opening one closes the other. *@
+        <BreakpointWatcher Flag="--layout-footer-compact" OnChanged="ChangeCompactHandler"/>
+        <div class="main">
+            @ChildContent
+        </div>
+        <div class="side">
+            @SideContent
+        </div>
+    </CascadingValue>
 </div>
 
 @code {
@@ -18,5 +25,53 @@
     // The column beside it; in a narrow window it comes below.
     [Parameter]
     public RenderFragment? SideContent { get; set; }
+
+    // Whether the column beside the table is shown. OrganiseSideToggle changes it.
+    public bool IsSideOpen { get; private set; } = true;
+
+    public event Action? SideChanged;
+
+    private bool _isCompact;
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        StateShell.StateChanged += ShellChangedHandler;
+    }
+
+    public void ToggleSide()
+    {
+        IsSideOpen = !IsSideOpen;
+        if (IsSideOpen && _isCompact && StateShell.Value.SidebarOpen) Dispatcher.Dispatch(new ActionShellSidebarSet(false));
+
+        SideChanged?.Invoke();
+    }
+
+    // The column starts closed when the sidebar of the app is open in a compact window: the one that is opened last stays.
+    private void ChangeCompactHandler(bool isCompact)
+    {
+        _isCompact = isCompact;
+        if (!isCompact || !StateShell.Value.SidebarOpen || !IsSideOpen) return;
+
+        IsSideOpen = false;
+        SideChanged?.Invoke();
+    }
+
+    private void ShellChangedHandler(object? sender, EventArgs args)
+    {
+        if (!_isCompact || !StateShell.Value.SidebarOpen || !IsSideOpen) return;
+
+        IsSideOpen = false;
+        _ = InvokeAsync(() =>
+        {
+            SideChanged?.Invoke();
+            StateHasChanged();
+        });
+    }
+
+    public void Dispose()
+    {
+        StateShell.StateChanged -= ShellChangedHandler;
+    }
 
 }

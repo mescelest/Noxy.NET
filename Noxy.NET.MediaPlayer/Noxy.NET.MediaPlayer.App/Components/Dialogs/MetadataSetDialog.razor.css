@@ -47,12 +47,6 @@ button.row:focus-visible {
     color: var(--color-highlight);
 }
 
-.name {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
 
 .album .name {
     flex: 1 1 auto;

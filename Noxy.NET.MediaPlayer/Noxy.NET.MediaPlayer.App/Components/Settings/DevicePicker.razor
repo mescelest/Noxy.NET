@@ -23,7 +23,7 @@
             {
                 <li>
                     <button type="button" role="option" class="device PopoverRow" aria-selected="@device.IsActive" @onclick="() => Choose(device)">
-                        <span class="name">@NameOf(device)</span>
+                        <Ellipsis class="name" Text="@NameOf(device)"/>
                         @if (device.IsActive)
                         {
                             <PlayingIndicator class="active" IsPlaying="IsPlaying"/>

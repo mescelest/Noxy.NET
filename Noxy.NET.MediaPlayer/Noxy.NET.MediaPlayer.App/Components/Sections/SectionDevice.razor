@@ -14,39 +14,45 @@
             </Button>
         </HeaderContent>
         <ChildContent>
-            <DeviceNameField/>
+            <div class="body">
+                <DeviceNameField/>
 
-            <dl>
-                <dt>@AppTexts.SectionDeviceMediaFiles</dt>
-                <dd>@OnDeviceText</dd>
+                @* The same rows as the settings: what it is on the left, its value on the right. *@
+                <div class="rows">
+                    <div class="row">
+                        <SettingText Label="@AppTexts.SectionDeviceMediaFiles" Help="@AppTexts.SectionDeviceMediaFilesHelp"/>
+                        <Ellipsis class="value" Text="@OnDeviceText"/>
+                    </div>
+                    <div class="row">
+                        <SettingText Label="@AppTexts.SectionDeviceStored" Help="@AppTexts.SectionDeviceStoredHelp"/>
+                        <Ellipsis class="value" Text="@UsedText"/>
+                    </div>
+                    <div class="row">
+                        <SettingText Label="@AppTexts.SectionDeviceFree" Help="@AppTexts.SectionDeviceFreeHelp"/>
+                        <Ellipsis class="value" Text="@FreeText"/>
+                    </div>
+                    <div class="row">
+                        <SettingText Label="@AppTexts.SettingsTheme" Help="@AppTexts.SettingsThemeHelp"/>
+                        <ThemePicker/>
+                    </div>
+                </div>
 
-                <dt>@AppTexts.SectionDeviceStored</dt>
-                <dd>@UsedText</dd>
-
-                <dt>@AppTexts.SectionDeviceFree</dt>
-                <dd>@FreeText</dd>
-            </dl>
-
-            <div class="theme">
-                <span class="theme-label">@AppTexts.SettingsTheme</span>
-                <ThemePicker/>
-            </div>
-
-            <div class="danger">
-                <ButtonConfirm Status="StatusEnum.Warning" OnConfirm="ResetPreferences">
-                    <ChildContent>
-                        <MaterialIcon Icon="restart_alt" Size="var(--size-icon-sm)"/>
-                        @AppTexts.ResetPreferencesButton
-                    </ChildContent>
-                    <ConfirmContent>
-                        <MaterialIcon Icon="check" Size="var(--size-icon-sm)"/>
-                        @AppTexts.ResetPreferencesConfirm
-                    </ConfirmContent>
-                </ButtonConfirm>
-                <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Filled" Status="StatusEnum.Error" @onclick="AskDeleteAllData">
-                    <MaterialIcon Icon="delete_forever" Size="var(--size-icon-sm)"/>
-                    @AppTexts.DeleteAllDataButton
-                </Button>
+                <div class="danger">
+                    <ButtonConfirm Status="StatusEnum.Warning" OnConfirm="ResetPreferences">
+                        <ChildContent>
+                            <MaterialIcon Icon="restart_alt" Size="var(--size-icon-sm)"/>
+                            @AppTexts.ResetPreferencesButton
+                        </ChildContent>
+                        <ConfirmContent>
+                            <MaterialIcon Icon="check" Size="var(--size-icon-sm)"/>
+                            @AppTexts.ResetPreferencesConfirm
+                        </ConfirmContent>
+                    </ButtonConfirm>
+                    <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Filled" Status="StatusEnum.Error" @onclick="AskDeleteAllData">
+                        <MaterialIcon Icon="delete_forever" Size="var(--size-icon-sm)"/>
+                        @AppTexts.DeleteAllDataButton
+                    </Button>
+                </div>
             </div>
 
             <ConfirmActionDialog Open="_isDeletingAllData" OpenChanged="CloseDeleteAllData" Title="@AppTexts.DeleteAllDataTitle" Detail="@AppTexts.DeleteAllDataDetail" Warning="@AppTexts.DeleteAllDataWarning" AcceptText="@AppTexts.DeleteAllDataAccept"

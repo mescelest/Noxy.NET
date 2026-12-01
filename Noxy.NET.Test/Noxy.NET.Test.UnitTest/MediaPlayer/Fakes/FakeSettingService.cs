@@ -36,6 +36,10 @@ public sealed class FakeSettingService : ISettingService
 
     public int LyricsFineStepMilliseconds { get; set; } = 100;
 
+    public int LyricsTextSize { get; set; } = 100;
+
+    public int LyricsStampDecimals { get; set; } = 2;
+
     public string SongExportPattern { get; set; } = "{title}";
 
     public string LyricsExportPattern { get; set; } = "{artist} - {title}";
@@ -120,6 +124,16 @@ public sealed class FakeSettingService : ISettingService
         return Task.FromResult(LyricsFineStepMilliseconds);
     }
 
+    public Task<int> GetLyricsTextSize()
+    {
+        return Task.FromResult(LyricsTextSize);
+    }
+
+    public Task<int> GetLyricsStampDecimals()
+    {
+        return Task.FromResult(LyricsStampDecimals);
+    }
+
     public Task<string> GetSongExportPattern()
     {
         return Task.FromResult(SongExportPattern);
@@ -139,9 +153,7 @@ public sealed class FakeSettingService : ISettingService
     {
         SyncRequestList.Add(force);
         OnSyncSettingList?.Invoke();
-        if (SyncSettingListException is not null) throw SyncSettingListException;
-
-        return Task.CompletedTask;
+        return SyncSettingListException is null ? Task.CompletedTask : throw SyncSettingListException;
     }
 
     public Task Update(string key, JsonElement value)

@@ -934,15 +934,6 @@ namespace Noxy.NET.MediaPlayer.App.Resources {
         }
         
         /// <summary>
-        ///     Looks up a localized string similar to {0} of {1} songs.
-        /// </summary>
-        public static string LinkSongsCounter {
-            get {
-                return ResourceManager.GetString("LinkSongsCounter", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///     Looks up a localized string similar to has lyrics: {0}.
         /// </summary>
         public static string LinkSongsHasLyrics {
@@ -957,6 +948,15 @@ namespace Noxy.NET.MediaPlayer.App.Resources {
         public static string LinkSongsLimit {
             get {
                 return ResourceManager.GetString("LinkSongsLimit", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Link songs.
+        /// </summary>
+        public static string LinkSongsButton {
+            get {
+                return ResourceManager.GetString("LinkSongsButton", resourceCulture);
             }
         }
         
@@ -1204,14 +1204,6 @@ namespace Noxy.NET.MediaPlayer.App.Resources {
         }
         
         /// <summary>
-        ///     Looks up a localized string similar to Back to the lyrics.
-        /// </summary>
-        public static string LyricsEditBack {
-            get {
-                return ResourceManager.GetString("LyricsEditBack", resourceCulture);
-            }
-        }        
-        /// <summary>
         ///     Looks up a localized string similar to Details.
         /// </summary>
         public static string LyricsEditDetails {
@@ -1345,7 +1337,25 @@ namespace Noxy.NET.MediaPlayer.App.Resources {
         }
         
         /// <summary>
-        ///     Looks up a localized string similar to Paste lines….
+        ///     Looks up a localized string similar to Timestamp.
+        /// </summary>
+        public static string LyricsEditColumnTime {
+            get {
+                return ResourceManager.GetString("LyricsEditColumnTime", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Lyrics.
+        /// </summary>
+        public static string LyricsEditColumnText {
+            get {
+                return ResourceManager.GetString("LyricsEditColumnText", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Paste lines.
         /// </summary>
         public static string LyricsEditPasteLines {
             get {
@@ -1444,7 +1454,7 @@ namespace Noxy.NET.MediaPlayer.App.Resources {
         }
         
         /// <summary>
-        ///     Looks up a localized string similar to Stamp.
+        ///     Looks up a localized string similar to Use current song timestamp.
         /// </summary>
         public static string LyricsEditStamp {
             get {
@@ -2334,6 +2344,15 @@ namespace Noxy.NET.MediaPlayer.App.Resources {
         }
         
         /// <summary>
+        ///     Looks up a localized string similar to Show or hide the sidebar.
+        /// </summary>
+        public static string OrganiseToggleSidebar {
+            get {
+                return ResourceManager.GetString("OrganiseToggleSidebar", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///     Looks up a localized string similar to Artists.
         /// </summary>
         public static string OrganiseTabArtist {
@@ -2865,6 +2884,42 @@ namespace Noxy.NET.MediaPlayer.App.Resources {
         }
         
         /// <summary>
+        ///     Looks up a localized string similar to Playback.
+        /// </summary>
+        public static string SectionPlaybackTitle {
+            get {
+                return ResourceManager.GetString("SectionPlaybackTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Volume.
+        /// </summary>
+        public static string SectionVolumeTitle {
+            get {
+                return ResourceManager.GetString("SectionVolumeTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Lyrics.
+        /// </summary>
+        public static string SectionLyricsTitle {
+            get {
+                return ResourceManager.GetString("SectionLyricsTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Files.
+        /// </summary>
+        public static string SectionFilesTitle {
+            get {
+                return ResourceManager.GetString("SectionFilesTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///     Looks up a localized string similar to Device.
         /// </summary>
         public static string SectionDeviceTitle {
@@ -3036,7 +3091,7 @@ namespace Noxy.NET.MediaPlayer.App.Resources {
         }
         
         /// <summary>
-        ///     Looks up a localized string similar to Loudness to aim for.
+        ///     Looks up a localized string similar to Volume balance loudness.
         /// </summary>
         public static string SettingLoudnessTarget {
             get {
@@ -3045,7 +3100,7 @@ namespace Noxy.NET.MediaPlayer.App.Resources {
         }
         
         /// <summary>
-        ///     Looks up a localized string similar to How loud songs are once their volume is evened out: further left is quieter, further right is louder. Each song is measured when it is uploaded and turned up or down to match, so quiet songs are lifted and loud ones pulled back. Your own volume slider still sets the overall level..
+        ///     Looks up a localized string similar to How loud songs are once their volume is evened out. Loudness is how loud a song sounds, whatever the volume slider is set to..
         /// </summary>
         public static string SettingLoudnessTargetHelp {
             get {
@@ -3089,7 +3144,6 @@ namespace Noxy.NET.MediaPlayer.App.Resources {
             }
         }
         /// <summary>
-        /// <summary>
         ///     Looks up a localized string similar to Edit lyrics.
         /// </summary>
         public static string LyricsCurrentEdit {
@@ -3122,6 +3176,24 @@ namespace Noxy.NET.MediaPlayer.App.Resources {
         public static string SettingLyricsTextSizeHelp {
             get {
                 return ResourceManager.GetString("SettingLyricsTextSizeHelp", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Timestamp decimals.
+        /// </summary>
+        public static string SettingLyricsStampDecimals {
+            get {
+                return ResourceManager.GetString("SettingLyricsStampDecimals", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to How many decimals of a second a stamped time keeps: 0 is the whole second (17), 1 is tenths (17.2) and 2 is hundredths (17.24)..
+        /// </summary>
+        public static string SettingLyricsStampDecimalsHelp {
+            get {
+                return ResourceManager.GetString("SettingLyricsStampDecimalsHelp", resourceCulture);
             }
         }
         
@@ -3612,7 +3684,16 @@ namespace Noxy.NET.MediaPlayer.App.Resources {
         }
         
         /// <summary>
-        ///     Looks up a localized string similar to Lines: {0}.
+        ///     Looks up a localized string similar to {0} line.
+        /// </summary>
+        public static string LyricsEditCountsOne {
+            get {
+                return ResourceManager.GetString("LyricsEditCountsOne", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to {0} lines.
         /// </summary>
         public static string LyricsEditCounts {
             get {
@@ -3621,7 +3702,7 @@ namespace Noxy.NET.MediaPlayer.App.Resources {
         }
         
         /// <summary>
-        ///     Looks up a localized string similar to Lines: {0} · {1} selected.
+        ///     Looks up a localized string similar to {0} · {1} selected.
         /// </summary>
         public static string LyricsEditCountsSelected {
             get {
@@ -3743,6 +3824,51 @@ namespace Noxy.NET.MediaPlayer.App.Resources {
         public static string RowMenu {
             get {
                 return ResourceManager.GetString("RowMenu", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to The name this device shows in the list of devices, for instance when you move playback to it..
+        /// </summary>
+        public static string DeviceNameHelp {
+            get {
+                return ResourceManager.GetString("DeviceNameHelp", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to How many of the songs in your library are downloaded to this device and can be played offline..
+        /// </summary>
+        public static string SectionDeviceMediaFilesHelp {
+            get {
+                return ResourceManager.GetString("SectionDeviceMediaFilesHelp", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to The disk space the downloaded songs on this device take..
+        /// </summary>
+        public static string SectionDeviceStoredHelp {
+            get {
+                return ResourceManager.GetString("SectionDeviceStoredHelp", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to The disk space left on this device..
+        /// </summary>
+        public static string SectionDeviceFreeHelp {
+            get {
+                return ResourceManager.GetString("SectionDeviceFreeHelp", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Light or dark. It is kept on this device only..
+        /// </summary>
+        public static string SettingsThemeHelp {
+            get {
+                return ResourceManager.GetString("SettingsThemeHelp", resourceCulture);
             }
         }
     }

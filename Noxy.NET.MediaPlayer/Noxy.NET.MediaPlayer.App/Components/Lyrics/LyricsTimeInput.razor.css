@@ -45,3 +45,18 @@
     box-shadow: none;
     outline: none;
 }
+
+/* The box is as wide as the header of the time column is (see LyricsEditorHeader): the two buttons, eight digits of the text (mm:ss.xx) and the padding and border of the box. */
+.LyricsTimeInput {
+    width: calc(2 * var(--size-control-xs) + 8ch + 2 * var(--size-gap-xxs) + 2 * var(--size-border-width-sm));
+}
+
+.LyricsTimeInput ::deep > .TemplateInputControlTextual {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.LyricsTimeInput ::deep > .TemplateInputControlTextual > .time {
+    width: 100%;
+    min-width: 0;
+}

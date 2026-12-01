@@ -47,6 +47,9 @@ public interface ISettingService
     // The size of the lines of the lyrics view in percent. A stored value of the wrong kind or outside the range counts as no value.
     Task<int> GetLyricsTextSize();
 
+    // How many decimals of a second a stamped line time keeps (0 to 2). A stored value of the wrong kind or outside the range counts as no value.
+    Task<int> GetLyricsStampDecimals();
+
     // How an exported song or set of lyrics is named: {title}, {artist} and {album} are replaced, a slash makes a folder. A stored value of the wrong kind, empty or too long counts as no value.
     Task<string> GetSongExportPattern();
 

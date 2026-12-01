@@ -4,7 +4,7 @@
 
 <div @attributes="AdditionalAttributes" class="@CssClass">
     <InputControlCheckbox class="checkbox" ID="@Id" Name="@Name" Option="true" @bind-Value:get="@IsChecked" @bind-Value:set="OnCheckboxSelectChange">
-        <span class="text" title="@TypeName">@TypeName</span>
+        <Ellipsis class="text" Text="@TypeName"/>
     </InputControlCheckbox>
 </div>
 

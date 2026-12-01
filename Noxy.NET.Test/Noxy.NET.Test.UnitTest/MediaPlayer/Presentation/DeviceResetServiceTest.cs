@@ -52,7 +52,7 @@ public class DeviceResetServiceTest
 
         List<ActionTableLayoutRestored> restoredList = _dispatcher.Of<ActionTableLayoutRestored>();
         Assert.Equal(Enum.GetValues<TableKindEnum>().Length, restoredList.Count);
-        Assert.All(restoredList, x => Assert.Same(TableLayout.Default, x.Layout));
+        Assert.All(restoredList, x => Assert.Same(TableLayout.DefaultOf(x.Table), x.Layout));
     }
 
 

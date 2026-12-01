@@ -17,6 +17,9 @@
                 <CenterContent>
                     <InputControlText class="search" Type="WebFormInputTextTypeEnum.Search" OnInputDelay="0" placeholder="@AppTexts.OrganiseSearch" aria-label="@AppTexts.OrganiseSearch" @bind-Value:get="Current.Search" @bind-Value:set="ChangeSearch"/>
                 </CenterContent>
+                <EndContent>
+                    <OrganiseSideToggle/>
+                </EndContent>
             </MediaFileHeader>
             @* The filters have a row of their own under the header: in the header they took its height when there were several. *@
             <OrganiseFilterBadgeList ArtistName="@NameOf(MetadataKindEnum.Artist)" AlbumName="@NameOf(MetadataKindEnum.Album)" GenreName="@NameOf(MetadataKindEnum.Genre)" OnClear="ClearFilter" OnClearAll="ClearAllFilterList"/>

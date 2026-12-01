@@ -143,6 +143,11 @@ public class SettingService : ISettingService
         return await GetNumber(SettingKey.LyricsTextSize, SettingCatalog.LyricsTextSize);
     }
 
+    public async Task<int> GetLyricsStampDecimals()
+    {
+        return await GetNumber(SettingKey.LyricsStampDecimals, SettingCatalog.LyricsStampDecimals);
+    }
+
     public async Task<string> GetSongExportPattern()
     {
         return await GetText(SettingKey.SongExportPattern, SettingCatalog.SongExportPattern);
@@ -220,12 +225,52 @@ public class SettingService : ISettingService
         await _settingList.Sync(force);
     }
 
+    // The value is shown at once and the server is asked after: the server stays the authority, so a refusal or a failed call puts the old value back and is thrown on.
     public async Task Update(string key, JsonElement value)
     {
-        ResponseSetting saved = await _clientApi.UpdateSetting(key, value);
+        ResponseSetting? previous = await _settingList.Find(key);
+        ResponseSetting? guess = GuessOf(key, value, previous);
+        if (guess is not null) await _settingList.ApplyLocal(guess);
+
+        ResponseSetting saved;
+        try
+        {
+            saved = await _clientApi.UpdateSetting(key, value);
+        }
+        catch
+        {
+            if (guess is not null) await Undo(guess, previous);
+
+            throw;
+        }
 
         // A newer value may have arrived by push while the write was on its way: the older answer must not overwrite it.
         await _settingList.ApplyUpdated(saved, true);
+    }
+
+    // The setting as it will be if the server accepts the value. It keeps the time of the one it replaces (a never stored one is the oldest there is), so the server's answer and any push that came in between are both newer. Null for a setting that is neither stored nor declared: nothing is shown before the server has said.
+    private static ResponseSetting? GuessOf(string key, JsonElement value, ResponseSetting? previous)
+    {
+        SettingValueTypeEnum? valueType = previous?.ValueType ?? SettingCatalog.Find(key)?.ValueType;
+        if (valueType is null) return null;
+
+        return new() { Key = key, ValueType = valueType.Value, Value = value.Clone(), TimeModified = previous?.TimeModified ?? DateTime.MinValue };
+    }
+
+    // Only while the guess is still what is held: a push that arrived meanwhile is newer than the guess and stays.
+    private async Task Undo(ResponseSetting guess, ResponseSetting? previous)
+    {
+        ResponseSetting? current = await _settingList.Find(guess.Key);
+        if (current is null || current.TimeModified != guess.TimeModified) return;
+
+        if (previous is null)
+        {
+            await _settingList.ApplyDeleted(guess.Key);
+        }
+        else
+        {
+            await _settingList.ApplyLocal(previous);
+        }
     }
 
     public async Task ApplySettingUpdated(ResponseSetting setting)

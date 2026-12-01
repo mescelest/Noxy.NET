@@ -12,25 +12,53 @@ h2, p {
     overflow-y: auto;
 }
 
+.row {
+    display: flex;
+    flex: 0 0 auto;
+    border-radius: var(--size-border-radius-md);
+}
+
+.row:hover {
+    background: var(--color-offset-primary-md);
+}
+
+/* The whole row is the checkbox, so the whole row is what the highlight promises: the padding is the checkbox's. */
+.row ::deep > .InputControlCheckbox {
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
+    padding: var(--size-gap-xxs) var(--size-gap-xs);
+    box-sizing: border-box;
+}
+
 .song {
     display: flex;
     flex: 1 1 auto;
     flex-flow: column;
+    row-gap: var(--size-gap-tiny);
     min-width: 0;
 }
 
-.name, .detail {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
+/* The artist, the album and the other lyrics share the line; each is cut with its own ellipsis, so a long artist does not push the album out. */
 .detail {
+    display: flex;
+    column-gap: var(--size-gap-xxs);
+    min-width: 0;
     color: var(--color-muted);
     font: var(--font-label);
 }
 
-.counter, .more, .empty {
+.detail ::deep > .part {
+    flex: 0 1 auto;
+    width: auto;
+}
+
+.detail ::deep > .part + .part::before {
+    content: "·";
+    margin-right: var(--size-gap-xxs);
+}
+
+.more, .empty {
     color: var(--color-muted);
     font: var(--font-label);
 }
@@ -57,12 +85,6 @@ h2, p {
 }
 
 .search-row ::deep > .TemplateInputControlTextual > .search {
-    width: 100%;
-    min-width: 0;
-}
-
-/* A song's row is as wide as the list, not as wide as its text, so a long title or artist is cut with an ellipsis. */
-.list ::deep > label {
     width: 100%;
     min-width: 0;
 }

@@ -9,6 +9,13 @@
     padding: var(--size-gap-md);
 }
 
+.actions {
+    display: flex;
+    flex-flow: row wrap;
+    gap: var(--size-gap-xs);
+    justify-content: flex-end;
+}
+
 .block {
     display: flex;
     flex-flow: column;
@@ -65,8 +72,28 @@
 }
 
 .songs .song {
+    display: flex;
+    flex: 1 1 auto;
+    flex-flow: column;
+    row-gap: var(--size-gap-tiny);
     min-width: 0;
-    overflow-wrap: anywhere;
+}
+
+.songs .detail {
+    display: flex;
+    column-gap: var(--size-gap-xxs);
+    min-width: 0;
+    color: var(--color-muted);
+    font: var(--font-label);
+}
+
+.songs .detail ::deep > .part {
+    flex: 0 1 auto;
+}
+
+.songs .detail ::deep > .part + .part::before {
+    content: "·";
+    margin-right: var(--size-gap-xxs);
 }
 
 .muted {

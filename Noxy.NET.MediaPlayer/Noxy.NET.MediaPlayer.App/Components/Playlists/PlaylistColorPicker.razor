@@ -2,7 +2,7 @@
 
 <div @attributes="AdditionalAttributes" class="@CssClass" role="group" aria-label="@AppTexts.PlaylistColor">
     <span class="label">@AppTexts.PlaylistColor</span>
-    <PlaylistArt class="preview" Hue="HueCurrent" Size="var(--size-control-xl)" IconSize="var(--size-icon-lg)"/>
+    <PlaylistArt class="preview" Hue="HueCurrent" Size="var(--size-art-xl)" IconSize="var(--size-icon-lg)"/>
     <div class="choices" role="radiogroup" aria-label="@AppTexts.PlaylistColor">
         @foreach (int hue in PlaylistArtHue.ChoiceList)
         {

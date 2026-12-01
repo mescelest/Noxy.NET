@@ -139,12 +139,6 @@
     margin-inline-end: var(--size-gap-sm);
 }
 
-.cell.title > .name {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
 
 /* The artists cell holds a list of names that cuts itself with an ellipsis: the cell must not grow with it. */
 .cell.names {

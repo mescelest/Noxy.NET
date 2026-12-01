@@ -10,11 +10,6 @@ h2, p {
     overflow-y: auto;
 }
 
-.name {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
 
 .actions {
     display: flex;

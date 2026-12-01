@@ -51,6 +51,15 @@ h1:focus {
     outline: none;
 }
 
+/* One line that is cut off with an ellipsis when it does not fit, for an element that is already there (a cell, a link, a heading). For a plain span of text use the Ellipsis component, which also sets the tooltip. The element must be a block, a flex item or a grid item for the cut to work. */
+.text-ellipsis {
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
 h1 {
     font-size: var(--size-text-h1);
 }

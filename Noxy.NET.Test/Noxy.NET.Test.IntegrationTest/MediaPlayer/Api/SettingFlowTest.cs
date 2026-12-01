@@ -44,15 +44,17 @@ public class SettingFlowTest
         Assert.Equal(
         [
             SettingKey.Shuffle, SettingKey.Repeat, SettingKey.MergeOnRename, SettingKey.KeepQueuedItems, SettingKey.PrefetchCount, SettingKey.UpdateFileMetadata, SettingKey.UnmuteVolume, SettingKey.VolumeWheelStep, SettingKey.NormalizeVolume,
-            SettingKey.LoudnessTarget, SettingKey.CrossfadeSeconds, SettingKey.LyricsStepMilliseconds, SettingKey.LyricsFineStepMilliseconds, SettingKey.SongExportPattern, SettingKey.LyricsExportPattern
+            SettingKey.LoudnessTarget, SettingKey.CrossfadeSeconds, SettingKey.LyricsStepMilliseconds, SettingKey.LyricsFineStepMilliseconds, SettingKey.SongExportPattern, SettingKey.LyricsExportPattern, SettingKey.LyricsTextSize,
+            SettingKey.LyricsStampDecimals
         ], list.Select(x => x.Key).ToList());
         Assert.Equal(
             [
                 SettingValueTypeEnum.Enum, SettingValueTypeEnum.Enum, SettingValueTypeEnum.Boolean, SettingValueTypeEnum.Boolean, SettingValueTypeEnum.Integer, SettingValueTypeEnum.Boolean, SettingValueTypeEnum.Integer, SettingValueTypeEnum.Integer,
-                SettingValueTypeEnum.Boolean, SettingValueTypeEnum.Integer, SettingValueTypeEnum.Integer, SettingValueTypeEnum.Integer, SettingValueTypeEnum.Integer, SettingValueTypeEnum.Text, SettingValueTypeEnum.Text
+                SettingValueTypeEnum.Boolean, SettingValueTypeEnum.Integer, SettingValueTypeEnum.Integer, SettingValueTypeEnum.Integer, SettingValueTypeEnum.Integer, SettingValueTypeEnum.Text, SettingValueTypeEnum.Text, SettingValueTypeEnum.Integer,
+                SettingValueTypeEnum.Integer
             ],
             list.Select(x => x.ValueType).ToList());
-        Assert.Equal(["Off", "No", "False", "False", "3", "False", "50", "5", "True", "-18", "0", "1000", "100", "{title}", "{artist} - {title}"], list.Select(x => Value(x).ToString()).ToList());
+        Assert.Equal(["Off", "No", "False", "False", "3", "False", "50", "5", "True", "-18", "0", "1000", "100", "{title}", "{artist} - {title}", "100", "2"], list.Select(x => Value(x).ToString()).ToList());
         Assert.Contains("\"valueType\":\"Enum\"", body);
         Assert.All(list, x => Assert.Equal(DateTime.UnixEpoch, x.TimeModified));
     }

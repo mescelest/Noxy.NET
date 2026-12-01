@@ -1,35 +1,28 @@
 @inherits BaseComponentElement
 
 @* One line of the lyrics in the editor: a checkbox, a button that stamps it, its time, its text (a click edits it, leaving the box makes it text again) and a button for its menu. The line itself is what is dragged. *@
-<div @ref="_root" @attributes="AdditionalAttributes" class="@CssClass" role="listitem" data-active="@IsActive" data-selected="@IsSelected" data-timed="@IsTimed" @onclick="ClickRowHandler"
+<div @ref="_root" @attributes="AdditionalAttributes" class="@CssClass" role="listitem" data-current="@IsCurrent" data-selected="@IsSelected"
      @oncontextmenu="ContextMenuHandler" @oncontextmenu:preventDefault>
-    @* A press on a control is for the control: it does not also make the line the active one (the component's own click cannot be stopped, so the span around it does). *@
-    <span class="action" @onclick="IgnoreClick" @onclick:stopPropagation>
-        <InputControlCheckbox Option="true" aria-label="@SelectLabel" @bind-Value:get="@IsSelected" @bind-Value:set="ChangeSelectedHandler"/>
-    </span>
-    <span class="action" @onclick="IgnoreClick" @onclick:stopPropagation>
-        <Button Type="@HTMLButtonTypeEnum.Button" class="stamp" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.Highlight" disabled="@IsStampDisabled" aria-label="@AppTexts.LyricsEditStamp"
-                title="@StampTitle" @onclick="ClickStampHandler">
-            <MaterialIcon Icon="schedule" Size="var(--size-icon-sm)"/>
-        </Button>
-    </span>
+    <InputControlCheckbox Option="true" aria-label="@SelectLabel" @bind-Value:get="@IsSelected" @bind-Value:set="ChangeSelectedHandler"/>
+    <Button Type="@HTMLButtonTypeEnum.Button" class="stamp" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" disabled="@IsStampDisabled" aria-label="@AppTexts.LyricsEditStamp"
+            title="@StampTitle" @onclick="ClickStampHandler">
+        <MaterialIcon Icon="timer" Size="var(--size-icon-sm)"/>
+    </Button>
     <LyricsTimeInput Time="Line.Time" StepMilliseconds="StepMilliseconds" FineStepMilliseconds="FineStepMilliseconds" TimeChanged="ChangeTime"/>
-    <div class="text-slot" @onclick="ClickTextHandler" @onclick:stopPropagation>
+    <div class="text-slot" @onclick="ClickTextHandler">
         @if (_isEditing)
         {
             <InputControlText class="text-edit" aria-label="@AppTexts.LyricsEditTextLabel" @bind-Value:get="_editText" @bind-Value:set="CommitText" @onkeydown="KeyDownHandler" @onblur="BlurHandler"/>
         }
         else
         {
-            <span class="text" tabindex="0" role="button" data-empty="@IsTextEmpty" @onkeydown="KeyDownTextHandler">@TextDisplay</span>
+            <span class="text text-ellipsis" tabindex="0" role="button" data-empty="@IsTextEmpty" @onkeydown="KeyDownTextHandler">@TextDisplay</span>
         }
     </div>
-    <span class="action" @onclick="IgnoreClick" @onclick:stopPropagation>
-        <Button Type="@HTMLButtonTypeEnum.Button" class="menu" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@AppTexts.LyricsEditLineMenu" aria-haspopup="menu" title="@AppTexts.LyricsEditLineMenu"
-                @onclick="ContextMenuHandler">
-            <MaterialIcon Icon="more_vert" Size="var(--size-icon-sm)"/>
-        </Button>
-    </span>
+    <Button Type="@HTMLButtonTypeEnum.Button" class="menu" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@AppTexts.LyricsEditLineMenu" aria-haspopup="menu" title="@AppTexts.LyricsEditLineMenu"
+            @onclick="ContextMenuHandler">
+        <MaterialIcon Icon="more_vert" Size="var(--size-icon-sm)"/>
+    </Button>
 </div>
 
 @code {
@@ -39,9 +32,9 @@
     [Parameter, EditorRequired]
     public required LyricsDraftLine Line { get; set; }
 
-    // The line the next stamp goes to.
+    // The line the song is at, by the times of the lines.
     [Parameter]
-    public bool IsActive { get; set; }
+    public bool IsCurrent { get; set; }
 
     // Whether the line is ticked.
     [Parameter]
@@ -65,8 +58,9 @@
     [Parameter]
     public EventCallback OnChanged { get; set; }
 
+    // The text of the line is opened for typing.
     [Parameter]
-    public EventCallback OnActivate { get; set; }
+    public EventCallback OnEditStart { get; set; }
 
     [Parameter]
     public EventCallback OnStamp { get; set; }
@@ -94,8 +88,6 @@
         _hasStartedEditing = StartEditing;
     }
 
-    private bool IsTimed => Line.Time is not null;
-
     private bool IsStampDisabled => !CanStamp;
 
     private string StampTitle => CanStamp ? AppTexts.LyricsEditStamp : AppTexts.LyricsEditStampDisabled;
@@ -112,10 +104,6 @@
         await OnChanged.InvokeAsync();
     }
 
-    private Task ClickRowHandler() => OnActivate.InvokeAsync();
-
-    private void IgnoreClick() { }
-
     private Task ClickStampHandler() => OnStamp.InvokeAsync();
 
     private Task ContextMenuHandler(MouseEventArgs args) => OnContextMenu.InvokeAsync(args);
@@ -125,7 +113,7 @@
     // The whole slot is the target, not only the words, so an empty or short line is as easy to hit.
     private async Task ClickTextHandler()
     {
-        await OnActivate.InvokeAsync();
+        await OnEditStart.InvokeAsync();
         if (!_isEditing) BeginEdit();
     }
 

@@ -6,7 +6,7 @@
         Guid itemID = item.ID;
         <div @key="itemID" class="row">
             <InputControlCheckbox Option="true" IsMixed="IsMixed(itemID)" @bind-Value:get="@IsChecked(itemID)" @bind-Value:set="_ => ToggleHandler(itemID)">
-                <span class="name">@item.Name</span>
+                <Ellipsis class="name" Text="@item.Name"/>
                 <span class="count">@CountText(item)</span>
             </InputControlCheckbox>
         </div>

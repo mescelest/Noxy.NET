@@ -26,7 +26,7 @@
 }
 
 .end ::deep > .ButtonList {
-    column-gap: var(--size-gap-xxs);
+    column-gap: var(--size-gap-xs);
 }
 
 /* With a center the row is three parts that share the width: the two outer ones are as wide as each other (they grow equally), so the middle one is in the middle whatever is on either side. No part is narrower than --size-column: when the three do not fit on a row, the last ones move to a row of their own. The middle part is the first to grow, up to twice --size-column. */
@@ -34,10 +34,19 @@
     row-gap: var(--size-gap-sm);
 }
 
+/* The two outer parts start from nothing and share what is left equally, so the middle one stays in the middle. The start is never narrower than --size-column (the title and the counts); the end is never narrower than what is in it, so a lone button does not take a whole column. */
 .PageHeader[data-centered] > .start,
 .PageHeader[data-centered] > .end {
-    flex: 1 1 var(--size-column);
+    flex: 1 1 0;
+}
+
+.PageHeader[data-centered] > .start {
     min-width: var(--size-column);
+}
+
+.PageHeader[data-centered] > .end {
+    min-width: max-content;
+    max-width: 100%;
 }
 
 .PageHeader[data-centered] > .start {

@@ -18,15 +18,15 @@
         {
             <div class="list">
                 <button type="button" class="row album" data-selected="@_model.IsNoAlbumChosen" aria-pressed="@_model.IsNoAlbumChosen" @onclick="ClickNoAlbumHandler">
-                    <AlbumArt Size="var(--size-control-lg)"/>
-                    <span class="name">@AppTexts.MetadataSetNoAlbum</span>
+                    <AlbumArt Size="var(--size-art-lg)"/>
+                    <Ellipsis class="name" Text="@AppTexts.MetadataSetNoAlbum"/>
                 </button>
                 @foreach (MetadataItem item in ShownList)
                 {
                     Guid itemID = item.ID;
                     <button @key="itemID" type="button" class="row album" data-selected="@IsChecked(itemID)" aria-pressed="@IsChecked(itemID)" @onclick="() => ClickAlbumHandler(itemID)">
-                        <AlbumArt AlbumID="itemID" Size="var(--size-control-lg)"/>
-                        <span class="name">@item.Name</span>
+                        <AlbumArt AlbumID="itemID" Size="var(--size-art-lg)"/>
+                        <Ellipsis class="name" Text="@item.Name"/>
                         <span class="count">@CountText(item)</span>
                     </button>
                 }

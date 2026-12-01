@@ -7,13 +7,6 @@
     column-gap: var(--size-gap-xxs);
 }
 
-/* The names are cut with an ellipsis, as the other texts of the table are. */
-.text {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
 
 .more {
     flex: none;

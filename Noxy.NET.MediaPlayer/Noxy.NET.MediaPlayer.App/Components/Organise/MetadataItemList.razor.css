@@ -62,16 +62,12 @@
 
 .name {
     flex: 1 1 auto;
-    min-width: 0;
-    overflow: hidden;
     padding: var(--size-gap-xxs) 0;
     border: none;
     background: transparent;
     color: inherit;
     font: var(--font-body);
     text-align: start;
-    text-overflow: ellipsis;
-    white-space: nowrap;
     cursor: pointer;
 }
 

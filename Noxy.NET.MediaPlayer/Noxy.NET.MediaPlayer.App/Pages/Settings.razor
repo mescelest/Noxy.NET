@@ -4,8 +4,27 @@
 <div class="@CssClass @FullscreenPageClass">
     <PageHeader Name="@AppTexts.SettingsTitle"/>
 
-    <CardGrid>
+    @* A card is never narrower than 35rem (560px) so its texts are readable: it only gets narrower when it is the only column and the window is smaller (then SettingText shows its help as a tooltip). It is set here and not in a stylesheet of the page: the grid reads the variable on its own element. *@
+    <CardGrid style="--size-column: 35rem">
         <SectionAccount/>
+        <SectionSettings Title="@AppTexts.SectionPlaybackTitle" KeyList="PlaybackKeyList" ShowOfflineNotice="true"/>
+        <SectionSettings Title="@AppTexts.SectionVolumeTitle" KeyList="VolumeKeyList"/>
+        <SectionSettings Title="@AppTexts.SectionFilesTitle" KeyList="FilesKeyList"/>
+        <SectionSettings Title="@AppTexts.SectionLyricsTitle" KeyList="LyricsKeyList"/>
         <SectionDevice/>
     </CardGrid>
 </div>
+
+@code {
+
+    // How the queue plays: what stays in it, what is ready before it is needed and how one song goes into the next.
+    private static readonly string[] PlaybackKeyList = [SettingKey.KeepQueuedItems, SettingKey.PrefetchCount, SettingKey.CrossfadeSeconds];
+
+    private static readonly string[] VolumeKeyList = [SettingKey.UnmuteVolume, SettingKey.VolumeWheelStep, SettingKey.NormalizeVolume, SettingKey.LoudnessTarget];
+
+    // What is done to the files and the metadata, and the names they get when they are exported.
+    private static readonly string[] FilesKeyList = [SettingKey.MergeOnRename, SettingKey.UpdateFileMetadata, SettingKey.SongExportPattern, SettingKey.LyricsExportPattern];
+
+    private static readonly string[] LyricsKeyList = [SettingKey.LyricsTextSize, SettingKey.LyricsStampDecimals, SettingKey.LyricsStepMilliseconds, SettingKey.LyricsFineStepMilliseconds];
+
+}

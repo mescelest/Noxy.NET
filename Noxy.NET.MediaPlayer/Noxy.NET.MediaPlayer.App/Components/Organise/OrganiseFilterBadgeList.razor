@@ -10,21 +10,21 @@
     @if (ArtistName is not null)
     {
         <button type="button" class="badge" title="@TextOf(AppTexts.OrganiseFilterArtist, ArtistName)" aria-label="@RemoveLabelOf(AppTexts.OrganiseFilterArtist, ArtistName)" @onclick="() => OnClear.InvokeAsync(MetadataKindEnum.Artist)">
-            <span class="text">@TextOf(AppTexts.OrganiseFilterArtist, ArtistName)</span>
+            <span class="text text-ellipsis">@TextOf(AppTexts.OrganiseFilterArtist, ArtistName)</span>
             <span class="remove" aria-hidden="true">@RemoveGlyph</span>
         </button>
     }
     @if (AlbumName is not null)
     {
         <button type="button" class="badge" title="@TextOf(AppTexts.OrganiseFilterAlbum, AlbumName)" aria-label="@RemoveLabelOf(AppTexts.OrganiseFilterAlbum, AlbumName)" @onclick="() => OnClear.InvokeAsync(MetadataKindEnum.Album)">
-            <span class="text">@TextOf(AppTexts.OrganiseFilterAlbum, AlbumName)</span>
+            <span class="text text-ellipsis">@TextOf(AppTexts.OrganiseFilterAlbum, AlbumName)</span>
             <span class="remove" aria-hidden="true">@RemoveGlyph</span>
         </button>
     }
     @if (GenreName is not null)
     {
         <button type="button" class="badge" title="@TextOf(AppTexts.OrganiseFilterGenre, GenreName)" aria-label="@RemoveLabelOf(AppTexts.OrganiseFilterGenre, GenreName)" @onclick="() => OnClear.InvokeAsync(MetadataKindEnum.Genre)">
-            <span class="text">@TextOf(AppTexts.OrganiseFilterGenre, GenreName)</span>
+            <span class="text text-ellipsis">@TextOf(AppTexts.OrganiseFilterGenre, GenreName)</span>
             <span class="remove" aria-hidden="true">@RemoveGlyph</span>
         </button>
     }

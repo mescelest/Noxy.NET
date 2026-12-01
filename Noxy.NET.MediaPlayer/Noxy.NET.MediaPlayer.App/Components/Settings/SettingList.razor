@@ -4,21 +4,14 @@
 @implements IDisposable
 
 <div @attributes="AdditionalAttributes" class="@CssClass">
-    @if (IsOffline)
+    @if (IsOffline && ShowOfflineNotice)
     {
         <MessageBox MessageList="OfflineMessageList" Status="StatusEnum.None"/>
     }
     @foreach (ResponseSetting setting in ShownList)
     {
-        <div class="setting" @key="(setting.Key, _resetCount)">
-            <div class="text">
-                <span class="label">@LabelOf(setting.Key)</span>
-                <span class="help">@HelpOf(setting.Key)</span>
-                @if (_errorMap.TryGetValue(setting.Key, out string? error))
-                {
-                    <span class="error">@error</span>
-                }
-            </div>
+        <div class="setting" data-text="@(setting.ValueType == SettingValueTypeEnum.Text)" @key="(setting.Key, _resetCount)">
+            <SettingText Label="@LabelOf(setting.Key)" Help="@HelpOf(setting.Key)" Error="@(_errorMap.GetValueOrDefault(setting.Key))"/>
             @switch (setting.ValueType)
             {
                 case SettingValueTypeEnum.Boolean:
@@ -60,8 +53,18 @@
     // Raised after a refused write so the inputs are drawn again with the value that is stored.
     private int _resetCount;
 
+    // The settings to show, in the order of the list; none given shows every setting there is. A page that splits the settings into cards gives each card its own.
+    [Parameter]
+    public IReadOnlyList<string>? KeyList { get; set; }
+
+    // The notice that the settings are read only while offline: one of the cards on a page shows it, not every one.
+    [Parameter]
+    public bool ShowOfflineNotice { get; set; } = true;
+
     // Shuffle and repeat are set from the player bar, so they are not offered here.
-    private List<ResponseSetting> ShownList => [.. _settingList.Where(x => x.Key is not (SettingKey.Shuffle or SettingKey.Repeat))];
+    private List<ResponseSetting> ShownList => KeyList is null
+            ? [.. _settingList.Where(x => x.Key is not (SettingKey.Shuffle or SettingKey.Repeat))]
+            : [.. KeyList.Select(key => _settingList.FirstOrDefault(x => x.Key == key)).OfType<ResponseSetting>()];
 
     private string? OfflineReason => ServiceSync.IsOffline ? PresentationTexts.ActionMessageOffline : null;
     private bool IsOffline => OfflineReason is not null;
@@ -153,6 +156,7 @@
             SettingKey.LyricsStepMilliseconds => AppTexts.SettingLyricsStepMilliseconds,
             SettingKey.LyricsFineStepMilliseconds => AppTexts.SettingLyricsFineStepMilliseconds,
             SettingKey.LyricsTextSize => AppTexts.SettingLyricsTextSize,
+            SettingKey.LyricsStampDecimals => AppTexts.SettingLyricsStampDecimals,
             SettingKey.SongExportPattern => AppTexts.SettingSongExportPattern,
             SettingKey.LyricsExportPattern => AppTexts.SettingLyricsExportPattern,
             _ => key
@@ -187,6 +191,7 @@
             SettingKey.LyricsStepMilliseconds => AppTexts.SettingLyricsStepMillisecondsHelp,
             SettingKey.LyricsFineStepMilliseconds => AppTexts.SettingLyricsFineStepMillisecondsHelp,
             SettingKey.LyricsTextSize => AppTexts.SettingLyricsTextSizeHelp,
+            SettingKey.LyricsStampDecimals => AppTexts.SettingLyricsStampDecimalsHelp,
             SettingKey.SongExportPattern => AppTexts.SettingSongExportPatternHelp,
             SettingKey.LyricsExportPattern => AppTexts.SettingLyricsExportPatternHelp,
             _ => null

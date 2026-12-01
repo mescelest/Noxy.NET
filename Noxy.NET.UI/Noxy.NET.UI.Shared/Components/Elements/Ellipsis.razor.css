@@ -1,0 +1,9 @@
+/* One line of text that is cut off with an ellipsis when it does not fit. It is a block so the cut works; in a flex or grid parent it can shrink below its text (min-width 0), and it is never wider than its parent. */
+.Ellipsis {
+    display: block;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}

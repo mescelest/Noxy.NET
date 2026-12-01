@@ -1,0 +1,29 @@
+.SettingText {
+    display: flex;
+    flex-flow: column;
+    min-width: 0;
+}
+
+.help {
+    color: var(--color-muted);
+    font: var(--font-label);
+}
+
+.error {
+    color: var(--color-error);
+    font: var(--font-label);
+}
+
+/* A card narrower than the 35rem the settings page makes it (its content is 32.375rem wide at that size: the padding and the border are taken from it): the help is the tooltip of the label, which is underlined with dots to say so. */
+@container (width < 32.3rem) {
+    .help {
+        display: none;
+    }
+
+    .label[title] {
+        width: fit-content;
+        text-decoration: underline dotted;
+        text-decoration-color: var(--color-muted);
+        cursor: help;
+    }
+}

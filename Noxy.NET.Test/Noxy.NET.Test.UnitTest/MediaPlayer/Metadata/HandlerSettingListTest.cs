@@ -44,14 +44,16 @@ public class HandlerSettingListTest
         Assert.Equal(
             [
                 SettingKey.Shuffle, SettingKey.Repeat, SettingKey.MergeOnRename, SettingKey.KeepQueuedItems, SettingKey.PrefetchCount, SettingKey.UpdateFileMetadata, SettingKey.UnmuteVolume, SettingKey.VolumeWheelStep, SettingKey.NormalizeVolume,
-                SettingKey.LoudnessTarget, SettingKey.CrossfadeSeconds, SettingKey.LyricsStepMilliseconds, SettingKey.LyricsFineStepMilliseconds, SettingKey.SongExportPattern, SettingKey.LyricsExportPattern
+                SettingKey.LoudnessTarget, SettingKey.CrossfadeSeconds, SettingKey.LyricsStepMilliseconds, SettingKey.LyricsFineStepMilliseconds, SettingKey.SongExportPattern, SettingKey.LyricsExportPattern, SettingKey.LyricsTextSize,
+                SettingKey.LyricsStampDecimals
             ],
             library.SettingList.Select(x => x.Key).ToList());
-        Assert.Equal(["Off", "No", false, false, 3, false, 50, 5, true, -18, 0, 1000, 100, "{title}", "{artist} - {title}"], library.SettingList.Select(x => x.Value).ToList());
+        Assert.Equal(["Off", "No", false, false, 3, false, 50, 5, true, -18, 0, 1000, 100, "{title}", "{artist} - {title}", 100, 1], library.SettingList.Select(x => x.Value).ToList());
         Assert.Equal(
             [
                 SettingValueTypeEnum.Enum, SettingValueTypeEnum.Enum, SettingValueTypeEnum.Boolean, SettingValueTypeEnum.Boolean, SettingValueTypeEnum.Integer, SettingValueTypeEnum.Boolean, SettingValueTypeEnum.Integer, SettingValueTypeEnum.Integer,
-                SettingValueTypeEnum.Boolean, SettingValueTypeEnum.Integer, SettingValueTypeEnum.Integer, SettingValueTypeEnum.Integer, SettingValueTypeEnum.Integer, SettingValueTypeEnum.Text, SettingValueTypeEnum.Text
+                SettingValueTypeEnum.Boolean, SettingValueTypeEnum.Integer, SettingValueTypeEnum.Integer, SettingValueTypeEnum.Integer, SettingValueTypeEnum.Integer, SettingValueTypeEnum.Text, SettingValueTypeEnum.Text, SettingValueTypeEnum.Integer,
+                SettingValueTypeEnum.Integer
             ],
             library.SettingList.Select(x => x.ValueType).ToList());
         Assert.All(library.SettingList, x => Assert.Equal(DateTime.UnixEpoch, x.TimeModified));
@@ -69,7 +71,7 @@ public class HandlerSettingListTest
         SettingLibrary library = await List();
 
         Assert.NotNull(library.SettingList);
-        Assert.Equal(["Off", "Forever", true, true, 3, false, 50, 5, true, -18, 0, 1000, 100, "{title}", "{artist} - {title}"], library.SettingList.Select(x => x.Value).ToList());
+        Assert.Equal(["Off", "Forever", true, true, 3, false, 50, 5, true, -18, 0, 1000, 100, "{title}", "{artist} - {title}", 100, 1], library.SettingList.Select(x => x.Value).ToList());
         Assert.Equal(DateTime.UnixEpoch, library.SettingList.Single(x => x.Key == SettingKey.Shuffle).TimeModified);
         Assert.Equal(Saved, library.SettingList.Single(x => x.Key == SettingKey.KeepQueuedItems).TimeModified);
         Assert.Equal(DateTimeKind.Utc, library.SettingList.Single(x => x.Key == SettingKey.KeepQueuedItems).TimeModified.Kind);
@@ -83,7 +85,7 @@ public class HandlerSettingListTest
         SettingLibrary library = await List();
 
         Assert.NotNull(library.SettingList);
-        Assert.Equal(15, library.SettingList.Count);
+        Assert.Equal(17, library.SettingList.Count);
         Assert.DoesNotContain(library.SettingList, x => x.Key == "Removed");
     }
 
@@ -97,7 +99,7 @@ public class HandlerSettingListTest
         SettingLibrary library = await List();
 
         Assert.NotNull(library.SettingList);
-        Assert.Equal(["Off", "No", false, false, 3, false, 50, 5, true, -18, 0, 1000, 100, "{title}", "{artist} - {title}"], library.SettingList.Select(x => x.Value).ToList());
+        Assert.Equal(["Off", "No", false, false, 3, false, 50, 5, true, -18, 0, 1000, 100, "{title}", "{artist} - {title}", 100, 1], library.SettingList.Select(x => x.Value).ToList());
     }
 
     [Fact]

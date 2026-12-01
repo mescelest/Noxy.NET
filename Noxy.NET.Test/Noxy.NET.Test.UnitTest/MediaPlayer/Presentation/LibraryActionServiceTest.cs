@@ -16,7 +16,6 @@ public class LibraryActionServiceTest
     private readonly FakePlaybackControlService _control = new();
     private readonly FakeApiClient _api = new();
     private readonly FakeSyncService _sync = new();
-    private readonly FakeMetadataStore _store = new();
     private readonly FakeExportService _export = new();
     private readonly FakeFileStore _files = new();
     private readonly FakeFolderOpener _folder = new();
@@ -25,7 +24,7 @@ public class LibraryActionServiceTest
 
     public LibraryActionServiceTest()
     {
-        _service = new(_download, _queue, _control, _api, _sync, _store, _export, _files, _folder, _fileTag);
+        _service = new(_download, _queue, _control, _api, _sync, _export, _files, _folder, _fileTag);
     }
 
     private static List<Guid> Ids(int count)

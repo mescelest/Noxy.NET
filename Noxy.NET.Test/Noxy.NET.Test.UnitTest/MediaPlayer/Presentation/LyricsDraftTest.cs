@@ -364,4 +364,30 @@ public class LyricsDraftTest
 
         Assert.Equal(key, draft.LineList[0].Key);
     }
+
+    [Fact]
+    public void CurrentKeyAt_IsTheLastTimedLineThatHasStarted_AndNoneBeforeTheFirst()
+    {
+        LyricsDraft draft = LyricsDraft.FromText(Sample);
+
+        Assert.Null(draft.CurrentKeyAt(Seconds(1)));
+        Assert.Equal(draft.LineList[0].Key, draft.CurrentKeyAt(Seconds(1.5)));
+        Assert.Equal(draft.LineList[1].Key, draft.CurrentKeyAt(Seconds(30)));
+        Assert.Equal(draft.LineList[3].Key, draft.CurrentKeyAt(Seconds(100)));
+    }
+
+    [Theory]
+    [InlineData(17240, 0, 17000)]
+    [InlineData(17990, 0, 17000)]
+    [InlineData(17240, 1, 17200)]
+    [InlineData(17990, 1, 17900)]
+    [InlineData(17240, 2, 17240)]
+    public void Stamp_KeepsOnlyTheDecimalsAsked_CutOffNotRoundedUp(int positionMilliseconds, int decimals, int expectedMilliseconds)
+    {
+        LyricsDraft draft = LyricsDraft.FromText("a");
+
+        draft.Stamp(draft.LineList[0].Key, TimeSpan.FromMilliseconds(positionMilliseconds), decimals);
+
+        Assert.Equal(TimeSpan.FromMilliseconds(expectedMilliseconds), draft.LineList[0].Time);
+    }
 }

@@ -13,13 +13,7 @@
 <div class="@CssClass @FullscreenPageClass">
     @if (_draft is null)
     {
-        <PageHeader Name="@AppTexts.LyricsTitle">
-            <StartContent>
-                <Button Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@AppTexts.LyricsEditBack" title="@AppTexts.LyricsEditBack" @onclick="ClickBackHandler">
-                    <MaterialIcon Icon="arrow_back" Size="var(--size-icon-md)"/>
-                </Button>
-            </StartContent>
-        </PageHeader>
+        <PageHeader Name="@AppTexts.LyricsTitle"/>
         @if (!_isLoadFailed)
         {
             <Loader Loading="true" Label="@AppTexts.LyricsCurrentLoading"/>
@@ -30,59 +24,53 @@
         <OrganiseLayout>
             <ChildContent>
                 <PageHeader Name="@HeaderName">
-                    <StartContent>
-                        <Button Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@AppTexts.LyricsEditBack" title="@AppTexts.LyricsEditBack" @onclick="ClickBackHandler">
-                            <MaterialIcon Icon="arrow_back" Size="var(--size-icon-md)"/>
-                        </Button>
-                    </StartContent>
                     <ChildContent>
                         <HeaderCounts>@Counts</HeaderCounts>
                         @if (_selection.Count > 0)
                         {
-                            <Button Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@AppTexts.CommonClearSelection" title="@AppTexts.CommonClearSelection" @onclick="ClearSelection">
-                                <MaterialIcon Icon="close" Size="var(--size-icon-xs)"/>
-                            </Button>
+                            <HeaderClearButton OnClick="ClearSelection"/>
                         }
                     </ChildContent>
                     <EndContent>
-                        <ButtonList>
-                            <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Warning" disabled="@IsDiscardDisabled" @onclick="ClickDiscardHandler">@AppTexts.LyricsEditDiscard</Button>
-                            <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" Loading="_isSaving" disabled="@IsSaveDisabled" @onclick="ClickSaveHandler">@AppTexts.LyricsEditSave</Button>
-                        </ButtonList>
+                        <OrganiseSideToggle/>
                     </EndContent>
                 </PageHeader>
 
-                <LyricsEditorTools IsAllSelected="IsAllSelected" OnToggleAll="ToggleAllHandler" OnAddLine="ClickAddLineHandler" OnPasteLines="ClickPasteHandler"/>
+                <LyricsEditorHeader IsAllSelected="IsAllSelected" OnToggleAll="ToggleAllHandler"/>
 
-                @if (_draft.LineList.Count == 0)
-                {
-                    <EmptyState Title="@AppTexts.LyricsEditEmptyTitle" Description="@AppTexts.LyricsEditEmptyDescription">
-                        <Graphic>
-                            <MaterialIcon Icon="lyrics" Size="var(--size-icon-xxl)"/>
-                        </Graphic>
-                    </EmptyState>
-                }
-                else
-                {
-                    <LyricsEditorLines>
-                        <SortableList T="LyricsDraftLine" HandleClass="LyricsEditorLine" List="_draft.LineList" OnUpdate="MoveHandler" Context="entry">
+                @* The lines and, last, the row that makes more of them: it is there with no lines too. *@
+                <LyricsEditorLines @ref="_lines">
+                    @if (_draft.LineList.Count == 0)
+                    {
+                        <EmptyState Title="@AppTexts.LyricsEditEmptyTitle" Description="@AppTexts.LyricsEditEmptyDescription">
+                            <Graphic>
+                                <MaterialIcon Icon="lyrics" Size="var(--size-icon-xxl)"/>
+                            </Graphic>
+                        </EmptyState>
+                    }
+                    else
+                    {
+                        Guid? currentKey = _currentKey = CurrentKey;
+                        <SortableList T="LyricsDraftLine" HandleClass="LyricsEditorLine" FilterSelector="input" List="_draft.LineList" OnUpdate="MoveHandler" Context="entry">
                             @{ LyricsDraftLine line = entry.Item; }
                             <div @key="line.Key" class="sortable-item">
-                                <LyricsEditorLine Line="line" IsActive="@IsActive(line)" IsSelected="@IsSelected(line)" CanStamp="_canStamp" StepMilliseconds="_stepMilliseconds" FineStepMilliseconds="_fineStepMilliseconds"
+                                <LyricsEditorLine Line="line" IsCurrent="@(line.Key == currentKey)" IsSelected="@IsSelected(line)" CanStamp="_canStamp" StepMilliseconds="_stepMilliseconds" FineStepMilliseconds="_fineStepMilliseconds"
                                                   StartEditing="@IsNew(line)"
-                                                  OnChanged="StateHasChangedAsync" OnActivate="() => Activate(line.Key)" OnStamp="() => Stamp(line.Key)" OnToggleSelected="() => ToggleLine(line.Key)" OnContextMenu="args => OpenLineMenu(args, line.Key)"/>
+                                                  OnChanged="StateHasChangedAsync" OnEditStart="ClearNewLine" OnStamp="() => Stamp(line.Key)" OnToggleSelected="() => ToggleLine(line.Key)" OnContextMenu="args => OpenLineMenu(args, line.Key)"/>
                             </div>
                         </SortableList>
-                    </LyricsEditorLines>
-                }
+                    }
+                    <LyricsEditorAddRow OnAddLine="ClickAddLineHandler" OnPasteLines="ClickPasteHandler"/>
+                </LyricsEditorLines>
             </ChildContent>
             <SideContent>
-                <LyricsEditorSidebar Draft="_draft" SongList="SongList" PlayingMediaFileID="ServicePlayer.TemporaryMediaFileID" IsPlaying="ServicePlayer.IsPlaying" OnChanged="StateHasChangedAsync" OnLinkSongs="ClickLinkSongsHandler" OnTogglePlay="TogglePlay"/>
+                <LyricsEditorSidebar Draft="_draft" SongList="SongList" PlayingMediaFileID="ServicePlayer.TemporaryMediaFileID" IsPlaying="ServicePlayer.IsPlaying" IsSaving="_isSaving" CanSave="CanSave" CanDiscard="!IsDiscardDisabled"
+                                     OnChanged="StateHasChangedAsync" OnSave="ClickSaveHandler"
+                                     OnDiscard="ClickDiscardHandler" OnLinkSongs="ClickLinkSongsHandler" OnTogglePlay="TogglePlay"/>
             </SideContent>
         </OrganiseLayout>
     }
 
-    <StampKeyWatcher OnStamp="StampActive"/>
     <LyricsLineContextMenu @ref="_lineMenu" SelectedSet="_selection.KeySet" SelectedKeyList="SelectedKeyList" OnInsert="Insert" OnPaste="AskPaste" OnShift="AskShift" OnClearTime="ClearTime" OnDelete="Delete"/>
     <LyricsPasteDialog @bind-Open="_pasting" OnPaste="Paste"/>
     <LyricsShiftDialog @bind-Open="_shifting" OnShift="Shift"/>
@@ -108,15 +96,21 @@
     private bool _isLeaving;
     private string? _leaveTarget;
 
-    // The line the next stamp goes to, and the line just added, which opens for typing.
-    private Guid? _activeKey;
+    // The line just added, which opens for typing.
     private Guid? _newKey;
+
+    // The lines, and whether the next render scrolls them to the end (after the row under them added or pasted something).
+    private LyricsEditorLines? _lines;
+    private bool _isScrollPending;
+
+    // The line the song was at when the lines were last drawn: they are drawn again when it moves on.
+    private Guid? _currentKey;
 
     private bool _canStamp;
     private bool _isPlaying;
     private Guid? _temporaryMediaFileID;
 
-    // The ticked lines, the menu of a line, the line a paste goes next to (the active one when none) and the lines a shift is asked for.
+    // The ticked lines, the menu of a line, the line a paste goes next to and the lines a shift is asked for.
     private RowSelection _selection = RowSelection.Empty;
     private LyricsLineContextMenu? _lineMenu;
     private Guid? _pasteKey;
@@ -124,6 +118,7 @@
     private List<Guid> _shiftKeyList = [];
     private int _stepMilliseconds = 1000;
     private int _fineStepMilliseconds = 100;
+    private int _stampDecimals = SettingCatalog.LyricsStampDecimals.Default;
 
     private bool _disposed;
 
@@ -134,25 +129,44 @@
     // The ticked lines in the order of the list.
     private List<Guid> SelectedKeyList => _selection.OrderedKeyList(ShownKeyList);
 
-    private string Counts => _draft is null ? string.Empty : _selection.Count > 0 ? string.Format(AppTexts.LyricsEditCountsSelected, _draft.LineList.Count, _selection.Count) : string.Format(AppTexts.LyricsEditCounts, _draft.LineList.Count);
+    private string Counts
+    {
+        get
+        {
+            if (_draft is null) return string.Empty;
+
+            int count = _draft.LineList.Count;
+            string lines = string.Format(count == 1 ? AppTexts.LyricsEditCountsOne : AppTexts.LyricsEditCounts, count);
+
+            return _selection.Count > 0 ? string.Format(AppTexts.LyricsEditCountsSelected, lines, _selection.Count) : lines;
+        }
+    }
 
     // Saving needs a title and something to save.
     private bool CanSave => _draft is { IsDirty: true } && !string.IsNullOrWhiteSpace(_draft.Title) && !_isSaving;
-
-    private bool IsSaveDisabled => !CanSave;
 
     private bool IsDiscardDisabled => _draft is not { IsDirty: true } || _isSaving;
 
     private string HeaderName => _draft?.Title ?? AppTexts.LyricsTitle;
 
-    private bool IsActive(LyricsDraftLine line) => line.Key == _activeKey;
+    // The line the song is at, while a song is loaded to stamp against.
+    private Guid? CurrentKey => _canStamp ? _draft?.CurrentKeyAt(ServicePlayer.Position) : null;
 
     private bool IsSelected(LyricsDraftLine line) => _selection.Contains(line.Key);
 
     private bool IsNew(LyricsDraftLine line) => line.Key == _newKey;
 
     // The songs the lyrics are coupled to, as this device knows them (the library list is read again after a link).
-    private IReadOnlyList<ResponseMediaFile> SongList => [.. StateLibrary.Value.MediaList.Where(x => x.LyricsID == Id).OrderBy(x => x.Title, StringComparer.OrdinalIgnoreCase)];
+    private IReadOnlyList<ResponseMediaFile> SongList => (List<ResponseMediaFile>)[.. StateLibrary.Value.MediaList.Where(x => x.LyricsID == Id).OrderBy(x => x.Title, StringComparer.OrdinalIgnoreCase)];
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        await base.OnAfterRenderAsync(firstRender);
+        if (!_isScrollPending || _lines is null) return;
+
+        _isScrollPending = false;
+        await _lines.ScrollToEndAsync();
+    }
 
     protected override async Task OnInitializedAsync()
     {
@@ -160,6 +174,7 @@
 
         _stepMilliseconds = await ServiceSetting.GetLyricsStepMilliseconds();
         _fineStepMilliseconds = await ServiceSetting.GetLyricsFineStepMilliseconds();
+        _stampDecimals = await ServiceSetting.GetLyricsStampDecimals();
         _canStamp = !ServicePlayer.IsDisabled;
         ServicePlayer.Changed += OnPlayerChanged;
 
@@ -173,7 +188,6 @@
         {
             _source = await ServiceLyrics.GetSource(Id);
             _draft = Build(_source);
-            _activeKey = _draft.LineList.FirstOrDefault()?.Key;
         }
         catch (Exception exception) when (exception is ApiException or HttpRequestException)
         {
@@ -193,13 +207,14 @@
         return draft;
     }
 
-    // The page only needs to know whether a song is loaded, which song the temporary player has and whether it plays, so the lines are not drawn again for every tick of the position.
+    // The page only needs to know whether a song is loaded, which song the temporary player has and whether it plays, so the lines are not drawn again for every tick of the position, only when the line the song is at moves on.
     private void OnPlayerChanged()
     {
         bool canStamp = !ServicePlayer.IsDisabled;
         bool isPlaying = ServicePlayer.IsPlaying;
         Guid? temporaryMediaFileID = ServicePlayer.TemporaryMediaFileID;
-        if (canStamp == _canStamp && isPlaying == _isPlaying && temporaryMediaFileID == _temporaryMediaFileID) return;
+        bool isCurrentSame = !canStamp ? _currentKey is null : _draft is null || _draft.CurrentKeyAt(ServicePlayer.Position) == _currentKey;
+        if (canStamp == _canStamp && isPlaying == _isPlaying && temporaryMediaFileID == _temporaryMediaFileID && isCurrentSame) return;
 
         _canStamp = canStamp;
         _isPlaying = isPlaying;
@@ -228,43 +243,26 @@
         return Task.CompletedTask;
     }
 
-    private void Activate(Guid key)
-    {
-        _activeKey = key;
-        _newKey = null;
-    }
+    // The text of a line is opened for typing: the line that was just added is a line like the others from now on.
+    private void ClearNewLine() => _newKey = null;
 
-    // The line gets the time of the song as it is now, and the next line is the one to stamp next.
+    // The line gets the time of the song as it is now.
     private Task Stamp(Guid key)
     {
         if (_draft is null || !_canStamp) return Task.CompletedTask;
 
-        _draft.Stamp(key, ServicePlayer.Position);
-        int index = IndexOf(key);
-        _activeKey = index >= 0 && index + 1 < _draft.LineList.Count ? _draft.LineList[index + 1].Key : key;
+        _draft.Stamp(key, ServicePlayer.Position, _stampDecimals);
 
         return Task.CompletedTask;
     }
 
-    // Raised by the stamp key watcher for the stamp key while no box has the focus.
-    private async Task StampActive()
-    {
-        if (_disposed || _activeKey is not { } key) return;
-
-        await Stamp(key);
-    }
-
-    // The lines go; the active line moves to the one that took the place of the first of them.
     private Task Delete(List<Guid> keyList)
     {
         if (_draft is null) return Task.CompletedTask;
 
-        int index = keyList.Select(IndexOf).Where(x => x >= 0).DefaultIfEmpty(-1).Min();
-        bool isActiveGone = _activeKey is { } active && keyList.Contains(active);
         foreach (Guid key in keyList) _draft.Remove(key);
 
         _selection = _selection.Keep(ShownKeyList);
-        if (isActiveGone) _activeKey = _draft.LineList.Count == 0 ? null : _draft.LineList[Math.Clamp(index, 0, _draft.LineList.Count - 1)].Key;
 
         return Task.CompletedTask;
     }
@@ -284,15 +282,14 @@
 
     private int IndexOf(Guid key) => _draft!.IndexOf(key);
 
-    // An empty line after the one that is active (at the end when none is), open for typing.
+    // The row under the lines adds an empty line at the end, open for typing, and scrolls to it.
     private void ClickAddLineHandler()
     {
         if (_draft is null) return;
 
-        int index = _activeKey is { } key ? IndexOf(key) : -1;
-        LyricsDraftLine line = _draft.Add(string.Empty, index >= 0 ? index + 1 : null);
-        _activeKey = line.Key;
+        LyricsDraftLine line = _draft.Add(string.Empty, null);
         _newKey = line.Key;
+        _isScrollPending = true;
     }
 
     // An empty line before or after the line, open for typing.
@@ -304,14 +301,14 @@
         if (index < 0) return;
 
         LyricsDraftLine line = _draft.Add(string.Empty, place.After ? index + 1 : index);
-        _activeKey = line.Key;
         _newKey = line.Key;
     }
 
-    // The button above the lines pastes after the active line.
+    // The row under the lines pastes after the last line, and scrolls to the end.
     private void ClickPasteHandler()
     {
-        _pasteKey = null;
+        _pasteKey = _draft is { LineList.Count: > 0 } ? _draft.LineList[^1].Key : null;
+        _pasteAfter = true;
         _pasting = true;
     }
 
@@ -328,10 +325,11 @@
 
         int index;
         if (_pasteKey is { } key && IndexOf(key) is var pasteIndex and >= 0) index = pasteIndex + (_pasteAfter ? 1 : 0);
-        else index = _activeKey is { } active && IndexOf(active) is var activeIndex and >= 0 ? activeIndex + 1 : _draft.LineList.Count;
+        else index = _draft.LineList.Count;
 
+        bool isAtEnd = index >= _draft.LineList.Count;
         List<LyricsDraftLine> addedList = _draft.Paste(text, index);
-        if (addedList.Count > 0) _activeKey = addedList[0].Key;
+        if (isAtEnd && addedList.Count > 0) _isScrollPending = true;
     }
 
     private void AskShift(List<Guid> keyList)
@@ -361,13 +359,9 @@
         if (_source is null) return;
 
         _draft = Build(_source);
-        _activeKey = _draft.LineList.FirstOrDefault()?.Key;
         _newKey = null;
         _selection = _selection.Clear();
     }
-
-    private void ClickBackHandler() => Navigation.NavigateTo(LyricsOrganise.Route);
-
     private Task ClickSaveHandler() => Save(false);
 
     private Task SaveReplacing(bool _) => Save(true);

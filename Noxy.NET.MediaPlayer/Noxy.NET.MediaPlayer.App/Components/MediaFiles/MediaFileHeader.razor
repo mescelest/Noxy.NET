@@ -4,9 +4,7 @@
     <span class="counts">@Counts</span>
     @if (SelectedCount > 0 && OnClearSelection.HasDelegate)
     {
-        <Button Type="@HTMLButtonTypeEnum.Button" class="clear" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@AppTexts.CommonClearSelection" title="@AppTexts.CommonClearSelection" @onclick="ClickClearHandler">
-            <MaterialIcon Icon="close" Size="var(--size-icon-xs)"/>
-        </Button>
+        <HeaderClearButton OnClick="ClickClearHandler"/>
     }
 
     @ChildContent

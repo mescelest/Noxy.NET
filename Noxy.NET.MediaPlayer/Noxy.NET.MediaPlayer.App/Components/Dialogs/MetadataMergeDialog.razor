@@ -15,9 +15,9 @@
                 <button @key="target.ID" type="button" class="row" @onclick="() => ClickTargetHandler(target)">
                     @if (Kind == MetadataKindEnum.Album)
                     {
-                        <AlbumArt AlbumID="target.ID" Size="var(--size-control-lg)"/>
+                        <AlbumArt AlbumID="target.ID" Size="var(--size-art-lg)"/>
                     }
-                    <span class="name">@target.Name</span>
+                    <Ellipsis class="name" Text="@target.Name"/>
                     <span class="count">@CountText(target)</span>
                 </button>
             }

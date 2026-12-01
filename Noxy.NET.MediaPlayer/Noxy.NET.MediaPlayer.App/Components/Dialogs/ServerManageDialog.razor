@@ -37,7 +37,7 @@
                                 aria-label="@DeleteLabelOf(address)" title="@DeleteLabelOf(address)" @onclick="() => Delete(address)">
                             <MaterialIcon Icon="@DeleteIconOf(address)" Size="var(--size-icon-sm)"/>
                         </Button>
-                        <span class="address">@address</span>
+                        <Ellipsis class="address" Text="@address"/>
                         <Button class="edit" Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" IsIcon="true" aria-label="@AppTexts.CommonEdit" title="@AppTexts.CommonEdit" @onclick="() => Edit(address)">
                             <MaterialIcon Icon="edit" Size="var(--size-icon-xs)"/>
                         </Button>

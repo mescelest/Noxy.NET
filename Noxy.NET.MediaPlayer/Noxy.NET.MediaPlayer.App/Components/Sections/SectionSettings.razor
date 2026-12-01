@@ -1,0 +1,27 @@
+@inherits BaseComponentElement
+
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    <Section Title="@Title">
+        <ChildContent>
+            @* The grid of the card: the second column is as wide as its widest control, up to a limit, and the text of the first column gets the rest. *@
+            <div class="rows">
+                <SettingList KeyList="KeyList" ShowOfflineNotice="ShowOfflineNotice"/>
+            </div>
+        </ChildContent>
+    </Section>
+</div>
+
+@code {
+
+    [Parameter, EditorRequired]
+    public required string Title { get; set; }
+
+    // The settings of the card.
+    [Parameter, EditorRequired]
+    public required IReadOnlyList<string> KeyList { get; set; }
+
+    // One card of the page says that the settings are read only while offline.
+    [Parameter]
+    public bool ShowOfflineNotice { get; set; }
+
+}

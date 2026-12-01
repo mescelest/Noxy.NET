@@ -1,0 +1,20 @@
+@inherits BaseComponentElementFluxor
+
+@* The header of the lines of the lyrics editor: the checkbox that ticks them all, and what each column holds. It has the padding and the gap of a line, so the columns sit over the ones of the lines. *@
+<div @attributes="AdditionalAttributes" class="@CssClass" role="presentation">
+    <InputControlCheckbox Option="true" aria-label="@AppTexts.SelectAll" @bind-Value:get="@IsAllSelected" @bind-Value:set="ToggleAllHandler"/>
+    <span class="time"><strong>@AppTexts.LyricsEditColumnTime</strong></span>
+    <strong class="text">@AppTexts.LyricsEditColumnText</strong>
+</div>
+
+@code {
+
+    [Parameter]
+    public bool IsAllSelected { get; set; }
+
+    [Parameter]
+    public EventCallback OnToggleAll { get; set; }
+
+    private Task ToggleAllHandler(bool _) => OnToggleAll.InvokeAsync();
+
+}

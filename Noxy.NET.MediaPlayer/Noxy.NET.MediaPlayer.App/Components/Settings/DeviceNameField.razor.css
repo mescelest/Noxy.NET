@@ -1,6 +1,17 @@
+/* Like a text setting: the label, and the field under it across the whole card. */
 .DeviceNameField {
     display: flex;
     flex-flow: column;
-    gap: var(--size-gap-xxs);
-    max-width: var(--size-page-sm);
+    gap: var(--size-gap-xs);
+}
+
+/* The field is as wide as the card and not as wide as it would like to be. */
+.DeviceNameField ::deep > .TemplateInputControlTextual {
+    width: 100%;
+    min-width: 0;
+}
+
+.DeviceNameField ::deep > .TemplateInputControlTextual > input {
+    flex: 1 1 0;
+    min-width: 0;
 }

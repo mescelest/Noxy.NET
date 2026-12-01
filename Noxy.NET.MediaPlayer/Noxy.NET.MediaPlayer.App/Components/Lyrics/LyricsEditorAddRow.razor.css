@@ -1,0 +1,14 @@
+/* Set apart by a dashed line so it is not taken for one. It sticks to the bottom of the lines, so it is there however many there are, and it covers the lines that scroll under it. */
+.LyricsEditorAddRow {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    display: flex;
+    flex: none;
+    align-items: center;
+    column-gap: var(--size-gap-xs);
+    padding: var(--size-gap-xxs) var(--size-gap-xs);
+    border-top: var(--size-border-width-sm) dashed var(--color-offset-primary-lg);
+    background: var(--color-primary);
+    box-sizing: border-box;
+}

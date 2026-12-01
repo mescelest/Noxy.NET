@@ -1,4 +1,6 @@
 .LyricsView {
+    /* The size the user chose for the lines (1 for the usual size); the component sets it from the page's setting. */
+    --lyrics-scale: 1;
     display: flex;
     flex-flow: column;
     flex: 1 1 auto;

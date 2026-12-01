@@ -21,8 +21,8 @@
                 {
                     Guid playlistID = playlist.ID;
                     <button @key="playlistID" type="button" class="playlist" @onclick="() => Choose(playlistID)">
-                        <PlaylistArt Hue="playlist.ArtHueCurrent" Size="var(--size-control-sm)" IconSize="var(--size-icon-sm)"/>
-                        <span class="name">@playlist.Name</span>
+                        <PlaylistArt Hue="playlist.ArtHueCurrent" Size="var(--size-art-sm)" IconSize="var(--size-icon-sm)"/>
+                        <Ellipsis class="name" Text="@playlist.Name"/>
                         <span class="count">@CountText(playlist)</span>
                     </button>
                 }

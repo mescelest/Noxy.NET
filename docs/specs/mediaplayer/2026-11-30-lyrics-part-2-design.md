@@ -54,6 +54,7 @@ the songs) in bulk with a file name the user chooses, and click a line in the vi
 - New settings (keys in `SettingKey`, declared in `SettingCatalog`, texts in the resx, shown on the settings page in a "Lyrics" group and an "Export" group):
     - `LyricsStepMilliseconds`: integer, default 1000, range 10 to 10000. The step of the −/+ and of the scroll wheel in the editor.
     - `LyricsFineStepMilliseconds`: integer, default 100, range 10 to 1000. The same with Shift held.
+    - `LyricsStampDecimals`: integer, default 2, range 0 to 2. How many decimals of a second a stamped line time keeps: the song position is cut off (not rounded up) to the whole second, tenths or hundredths.
     - `SongExportPattern`: text, default `{title}`, at most 200 characters.
     - `LyricsExportPattern`: text, default `{artist} - {title}`, at most 200 characters.
 - A text value is trimmed, must not be empty, and is cut or refused at its maximum like the other settings refuse values out of range.

@@ -3,7 +3,7 @@
 <div @attributes="AdditionalAttributes" class="@CssClass" data-centered="@HasCenter">
     <div class="start">
         @StartContent
-        <h1>@Name</h1>
+        <h1 class="text-ellipsis" title="@Name">@Name</h1>
         @ChildContent
     </div>
     @if (CenterContent is not null)

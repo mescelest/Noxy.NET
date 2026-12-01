@@ -155,7 +155,8 @@ public class SettingServiceTest
         await _service.Update(SettingKey.MergeOnRename, JsonSerializer.SerializeToElement(true));
         await _service.ApplySettingUpdated(Sample(60, Start.AddMinutes(1)));
 
-        Assert.Equal([1, 2, 2], countList);
+        // The update raises twice: the value shown at once and the answer of the server.
+        Assert.Equal([1, 2, 2, 2], countList);
     }
 
     #endregion -- Sync --
@@ -163,7 +164,7 @@ public class SettingServiceTest
     #region -- Update --
 
     [Fact]
-    public async Task Update_SendsTheValue_SavesTheServersAnswer_AndRaisesChanged()
+    public async Task Update_SendsTheValue_SavesTheServersAnswer_AndRaisesChangedForTheGuessAndTheAnswer()
     {
         await Seed(Sample(40));
         _api.UpdateSettingHandler = (_, _) => Sample(55, Start.AddMinutes(1));
@@ -178,7 +179,38 @@ public class SettingServiceTest
         ResponseSetting stored = Assert.Single(await _service.GetSettingList());
         Assert.Equal(55, stored.GetInteger());
         Assert.Equal(Start.AddMinutes(1), stored.TimeModified);
-        Assert.Equal(1, changed);
+        Assert.Equal(2, changed);
+    }
+
+    [Fact]
+    public async Task Update_ShowsTheNewValueBeforeTheServerHasAnswered()
+    {
+        await Seed(Sample(40));
+        int seenWhileWaiting = 0;
+        _api.UpdateSettingHandler = (_, _) =>
+        {
+            seenWhileWaiting = _store.Setting.GetList().GetAwaiter().GetResult().Single().GetInteger();
+            return Sample(55, Start.AddMinutes(1));
+        };
+
+        await _service.Update(SampleKey, JsonSerializer.SerializeToElement(55));
+
+        Assert.Equal(55, seenWhileWaiting);
+    }
+
+    [Fact]
+    public async Task Update_WhenItFails_APushThatArrivedMeanwhileIsNotUndone()
+    {
+        await Seed(Sample(40));
+        _api.UpdateSettingHandler = (_, _) =>
+        {
+            _service.ApplySettingUpdated(Sample(70, Start.AddMinutes(2))).GetAwaiter().GetResult();
+            throw new HttpRequestException("The network is down.");
+        };
+
+        await Assert.ThrowsAsync<HttpRequestException>(() => _service.Update(SampleKey, JsonSerializer.SerializeToElement(55)));
+
+        Assert.Equal(70, await StoredSample());
     }
 
     [Fact]
@@ -193,7 +225,7 @@ public class SettingServiceTest
 
         Assert.Equal(40, (await _service.GetSettingList()).Single().GetInteger());
         Assert.Equal(40, await StoredSample());
-        Assert.Equal(0, changed);
+        Assert.Equal(2, changed);
     }
 
     [Fact]
@@ -368,6 +400,18 @@ public class SettingServiceTest
     }
 
     [Fact]
+    public async Task GetLyricsStampDecimals_ReturnsTheStoredValueOrTheDefault_AndIgnoresOneOutsideTheRange()
+    {
+        Assert.Equal(1, await _service.GetLyricsStampDecimals());
+
+        await Seed(Setting(SettingKey.LyricsStampDecimals, 0, SettingValueTypeEnum.Integer));
+        Assert.Equal(0, await _service.GetLyricsStampDecimals());
+
+        await Seed(Setting(SettingKey.LyricsStampDecimals, 3, SettingValueTypeEnum.Integer));
+        Assert.Equal(1, await _service.GetLyricsStampDecimals());
+    }
+
+    [Fact]
     public async Task GetSongExportPattern_ReturnsTheStoredTextOrTheDefault_AndIgnoresAnEmptyOrTooLongOne()
     {
         Assert.Equal("{title}", await _service.GetSongExportPattern());
@@ -499,17 +543,21 @@ public class SettingServiceTest
     }
 
     [Fact]
-    public async Task Update_WhenTheLocalCopyIsNewerThanTheAnswer_KeepsTheNewerOne_AndRaisesNothing()
+    public async Task Update_WhenAPushNewerThanTheAnswerArrivesMeanwhile_KeepsThePush_AndRaisesOnlyForTheGuessAndThePush()
     {
-        await Seed(Sample(50, Start.AddMinutes(5)));
-        _api.UpdateSettingHandler = (_, _) => Sample(30, Start.AddMinutes(1));
+        await Seed(Sample(20));
+        _api.UpdateSettingHandler = (_, _) =>
+        {
+            _service.ApplySettingUpdated(Sample(50, Start.AddMinutes(5))).GetAwaiter().GetResult();
+            return Sample(30, Start.AddMinutes(1));
+        };
         int changed = 0;
         _service.Changed += () => changed++;
 
         await _service.Update(SampleKey, JsonSerializer.SerializeToElement(30));
 
         Assert.Equal(50, await StoredSample());
-        Assert.Equal(0, changed);
+        Assert.Equal(2, changed);
     }
 
     #endregion -- Review fixes --

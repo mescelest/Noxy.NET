@@ -13,37 +13,21 @@
     grid-template-columns: subgrid;
     grid-column: 1 / -1;
     align-items: center;
+    min-height: var(--size-control-md);
 }
 
-.text {
-    display: flex;
-    flex-flow: column;
-    min-width: 0;
-}
-
-.help {
-    color: var(--color-muted);
-    font: var(--font-label);
-}
-
-.email {
-    justify-self: end;
-    max-width: 100%;
-    min-width: 0;
-    text-align: right;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-/* The card: a line sets the header of the section apart from what is in it, as the header of the library table is. */
+/* The card: a line sets the header of the section apart from what is in it, as the header of the library table is. The card is what the help of its texts is sized against (see SettingText). */
 .SectionAccount {
+    container-type: inline-size;
     padding: var(--size-gap-md);
     border: var(--size-border-width-sm) solid var(--color-offset-primary-lg);
     border-radius: var(--size-border-radius-lg);
 }
 
 .SectionAccount ::deep > .Section > .head {
+    /* As high as a button, so a card with a button in its header is not taller than one without. */
+    box-sizing: content-box;
+    min-height: var(--size-control-md);
     padding-bottom: var(--size-gap-sm);
     border-bottom: var(--size-border-width-md) solid var(--color-offset-primary-lg);
 }

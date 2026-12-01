@@ -1,5 +1,33 @@
+/* One switch of two halves, a sun and a moon: the half of the chosen theme is filled with the colour of the theme. It is as wide as the other values of the settings. */
 .ThemePicker ::deep > .group {
-    display: flex;
-    flex-flow: row;
-    gap: var(--size-gap-xxs);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    height: var(--size-control-input, var(--size-control-md));
+    border: var(--size-border-width-sm) solid var(--color-border);
+    border-radius: var(--size-border-radius-md);
+    overflow: hidden;
+    box-sizing: border-box;
 }
+
+.option {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: var(--color-muted);
+    cursor: pointer;
+}
+
+.option:hover {
+    background-color: var(--color-offset-primary-md);
+    color: var(--color-complementary);
+}
+
+.option[aria-pressed="true"] {
+    background-color: var(--color-theme);
+    color: var(--color-on-theme);
+}
+

@@ -6,6 +6,15 @@
     min-height: 0;
 }
 
+/* Without the side the table has the whole width. */
+.OrganiseLayout:not([data-side-open]) {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.OrganiseLayout:not([data-side-open]) > .side {
+    display: none;
+}
+
 .main, .side {
     display: flex;
     flex-flow: column;
@@ -19,6 +28,10 @@
 
 /* In a narrow window the column comes below the table. */
 @container style(--layout-narrow: 1) {
+    .OrganiseLayout:not([data-side-open]) {
+        grid-template-rows: minmax(0, 1fr);
+    }
+
     .OrganiseLayout {
         grid-template-columns: minmax(0, 1fr);
         grid-template-rows: minmax(0, 2fr) minmax(0, 1fr);

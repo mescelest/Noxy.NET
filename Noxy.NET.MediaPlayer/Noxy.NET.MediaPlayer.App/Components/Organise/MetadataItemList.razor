@@ -28,7 +28,7 @@
             {
                 MetadataItem row = item;
                 <div @key="row.ID" class="item" data-item-id="@row.ID" data-filtered="@IsFiltered(row)" @oncontextmenu="args => OpenRowMenu(args, row)" @oncontextmenu:preventDefault>
-                    <button type="button" class="name" title="@FilterText(row)" @onclick="() => ClickFilterHandler(row)">@row.Name</button>
+                    <button type="button" class="name text-ellipsis" title="@FilterText(row)" @onclick="() => ClickFilterHandler(row)">@row.Name</button>
                     <span class="count">@CountText(row)</span>
                     <Button class="more" Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@MoreText(row)" title="@MoreText(row)" aria-haspopup="menu"
                             @onclick="args => OpenRowMenu(args, row)">

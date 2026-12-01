@@ -12,13 +12,14 @@ public class SettingCatalogTest
         Assert.Equal(
             [
                 SettingKey.Shuffle, SettingKey.Repeat, SettingKey.MergeOnRename, SettingKey.KeepQueuedItems, SettingKey.PrefetchCount, SettingKey.UpdateFileMetadata, SettingKey.UnmuteVolume, SettingKey.VolumeWheelStep, SettingKey.NormalizeVolume,
-                SettingKey.LoudnessTarget, SettingKey.CrossfadeSeconds, SettingKey.LyricsStepMilliseconds, SettingKey.LyricsFineStepMilliseconds, SettingKey.SongExportPattern, SettingKey.LyricsExportPattern
+                SettingKey.LoudnessTarget, SettingKey.CrossfadeSeconds, SettingKey.LyricsStepMilliseconds, SettingKey.LyricsFineStepMilliseconds, SettingKey.SongExportPattern, SettingKey.LyricsExportPattern, SettingKey.LyricsTextSize,
+                SettingKey.LyricsStampDecimals
             ],
             SettingCatalog.DeclarationList.Select(x => x.Key).ToList());
         Assert.Equal(
             [
                 "Shuffle", "Repeat", "MergeOnRename", "KeepQueuedItems", "PrefetchCount", "UpdateFileMetadata", "UnmuteVolume", "VolumeWheelStep", "NormalizeVolume", "LoudnessTarget", "CrossfadeSeconds", "LyricsStepMilliseconds", "LyricsFineStepMilliseconds",
-                "SongExportPattern", "LyricsExportPattern"
+                "SongExportPattern", "LyricsExportPattern", "LyricsTextSize", "LyricsStampDecimals"
             ],
             SettingCatalog.DeclarationList.Select(x => x.Key).ToList());
     }
@@ -30,6 +31,8 @@ public class SettingCatalogTest
         Assert.Equal((1000, 10, 10000), (SettingCatalog.LyricsStepMilliseconds.Default, SettingCatalog.LyricsStepMilliseconds.Minimum, SettingCatalog.LyricsStepMilliseconds.Maximum));
         Assert.Equal(SettingValueTypeEnum.Integer, SettingCatalog.LyricsFineStepMilliseconds.ValueType);
         Assert.Equal((100, 10, 1000), (SettingCatalog.LyricsFineStepMilliseconds.Default, SettingCatalog.LyricsFineStepMilliseconds.Minimum, SettingCatalog.LyricsFineStepMilliseconds.Maximum));
+        Assert.Equal(SettingValueTypeEnum.Integer, SettingCatalog.LyricsStampDecimals.ValueType);
+        Assert.Equal((1, 0, 2), (SettingCatalog.LyricsStampDecimals.Default, SettingCatalog.LyricsStampDecimals.Minimum, SettingCatalog.LyricsStampDecimals.Maximum));
         Assert.Equal(SettingValueTypeEnum.Text, SettingCatalog.SongExportPattern.ValueType);
         Assert.Equal("{title}", SettingCatalog.SongExportPattern.DefaultValue);
         Assert.Equal(SettingValueTypeEnum.Text, SettingCatalog.LyricsExportPattern.ValueType);
