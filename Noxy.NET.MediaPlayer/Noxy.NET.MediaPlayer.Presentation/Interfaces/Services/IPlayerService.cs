@@ -56,8 +56,20 @@ public interface IPlayerService
     // The same for a playlist, from the entry (the first one when null). Reports the playlist as played once it starts; offline that is ignored.
     Task StartPlaylist(Guid playlistID, Guid? startEntryID = null);
 
-    // Plays the queue's current item from the start (Continue, a transfer, a jump). Does nothing without one.
+    // Plays the queue's current item from the start (Continue, a transfer, a jump). Does nothing without one. A temporary song is dropped first.
     Task PlayCurrent();
+
+    // Whether a song is playing outside the queue (see PlayTemporary).
+    bool IsTemporary { get; }
+
+    // The media file of the temporary song; null when there is none.
+    Guid? TemporaryMediaFileID { get; }
+
+    // Plays the media file as the current item without touching the queue or its history: the first call remembers the current item, its position and that it was not asked to play, and later calls only swap the song. While it lasts Current is that song, Next, Previous and the end of the song leave the queue alone, and nothing is opened ahead. Local to this device.
+    Task PlayTemporary(Guid mediaFileID);
+
+    // Stops the temporary song and loads the queue's current item again, paused, at the position it was at (the item that is current now, from its start, when the queue moved on). With no current item the player is left empty. Does nothing without a temporary song.
+    Task EndTemporary();
 
     Task Pause();
 

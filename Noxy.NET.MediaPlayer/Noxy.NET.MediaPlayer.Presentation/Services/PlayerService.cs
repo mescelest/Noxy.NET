@@ -86,7 +86,49 @@ public class PlayerService(
         }
     }
 
-    public QueueItem? Current => serviceQueue.Queue.Current;
+    // A song that plays outside the queue (the lyrics editor), what the queue had as current and where it was; under _lock.
+    private QueueItem? _temporaryItem;
+    private QueueItem? _restoreItem;
+    private TimeSpan _restorePosition;
+
+    public QueueItem? Current
+    {
+        get
+        {
+            lock (_lock)
+            {
+                if (_temporaryItem is { } temporary) return temporary;
+            }
+
+            return serviceQueue.Queue.Current;
+        }
+    }
+
+    public bool IsTemporary
+    {
+        get
+        {
+            lock (_lock) return _temporaryItem is not null;
+        }
+    }
+
+    public Guid? TemporaryMediaFileID
+    {
+        get
+        {
+            lock (_lock) return _temporaryItem?.MediaFileID;
+        }
+    }
+
+    // A deliberate new play of the queue replaces the temporary song: nothing is restored.
+    private void DropTemporary()
+    {
+        lock (_lock)
+        {
+            _temporaryItem = null;
+            _restoreItem = null;
+        }
+    }
 
     public LiveQueue Queue => serviceQueue.Queue;
 
@@ -168,9 +210,61 @@ public class PlayerService(
         if (await StartSource(new() { Kind = QueueSourceKindEnum.Playlist, PlaylistID = playlistID, Sort = LibrarySortEnum.Title, Descending = false, Search = string.Empty }, startEntryID)) await ReportPlaylistPlayed(playlistID);
     }
 
+    public async Task PlayTemporary(Guid mediaFileID)
+    {
+        EnsureWired();
+
+        int version;
+        lock (_lock)
+        {
+            // Only the first call remembers: a second song swaps the first and the queue's item is still what is restored.
+            if (_temporaryItem is null)
+            {
+                _restoreItem = serviceQueue.Queue.Current;
+                _restorePosition = _loaded ? playerAudio.Position : TimeSpan.Zero;
+            }
+
+            _temporaryItem = new(Guid.NewGuid(), mediaFileID);
+            version = BeginNewPlay();
+        }
+
+        await RefreshStates();
+        await StartCurrent(version);
+    }
+
+    public async Task EndTemporary()
+    {
+        EnsureWired();
+
+        QueueItem? restore;
+        TimeSpan position;
+        int version;
+        lock (_lock)
+        {
+            if (_temporaryItem is null) return;
+
+            restore = _restoreItem;
+            position = _restorePosition;
+            _temporaryItem = null;
+            _restoreItem = null;
+            version = BeginNewPlay();
+        }
+
+        // With nothing current the start stops the player. The queue may have moved on meanwhile: then its current item is loaded, from its start.
+        await StartCurrent(version, play: false);
+
+        QueueItem? current = serviceQueue.Queue.Current;
+        bool isRestored;
+        lock (_lock) isRestored = _loaded && version == _version && restore is not null && current?.ItemID == restore.ItemID;
+        if (isRestored) await playerAudio.Seek(position);
+
+        _changed?.Invoke();
+    }
+
     public async Task PlayCurrent()
     {
         EnsureWired();
+        DropTemporary();
         if (Current is null) return;
 
         int version;
@@ -184,6 +278,7 @@ public class PlayerService(
     private async Task<bool> StartSource(ResponseQueueSource source, Guid? startID)
     {
         EnsureWired();
+        DropTemporary();
 
         // The mode the user chose, also while the server has not heard of it yet: the stored setting can still be the old one.
         await RefreshModes();
@@ -272,7 +367,7 @@ public class PlayerService(
     public async Task Next()
     {
         EnsureWired();
-        if (Current is null) return;
+        if (Current is null || IsTemporary) return;
 
         QueueItem? next = await FindNext();
         if (next is null) return;
@@ -287,6 +382,7 @@ public class PlayerService(
     public async Task JumpTo(Guid itemID, bool keepSkipped)
     {
         EnsureWired();
+        if (IsTemporary) return;
 
         ResponseQueue queue = serviceQueue.GetSnapshot();
         QueueItem? ahead = queue.UserQueueList.Concat(queue.SourceList).FirstOrDefault(x => x.ItemID == itemID);
@@ -309,6 +405,13 @@ public class PlayerService(
     {
         EnsureWired();
         if (Current is not { } current) return;
+
+        // The temporary song only starts again: there is nothing before it.
+        if (IsTemporary)
+        {
+            await Seek(TimeSpan.Zero);
+            return;
+        }
 
         // A media file that was deleted while it plays only ever restarts: going back would put it into the queue again.
         bool deleted = await storeMetadata.GetMediaFile(current.MediaFileID) is null;
@@ -417,6 +520,7 @@ public class PlayerService(
     public async Task Clear()
     {
         EnsureWired();
+        DropTemporary();
 
         lock (_lock)
         {
@@ -590,10 +694,12 @@ public class PlayerService(
     {
         while (true)
         {
-            QueueItem? item = serviceQueue.Queue.Current;
+            QueueItem? item;
             lock (_lock)
             {
                 if (version != _version) return;
+
+                item = _temporaryItem ?? serviceQueue.Queue.Current;
             }
 
             if (item is null)
@@ -626,6 +732,14 @@ public class PlayerService(
             {
                 QueueItem? next;
                 lock (_lock) _failedSet.Add(item.ItemID);
+
+                // A temporary song that cannot play is not stepped over: the queue is not its to move.
+                if (IsTemporary)
+                {
+                    await serviceFileUse.Use(null);
+                    _changed?.Invoke();
+                    return;
+                }
 
                 next = FirstPlayable();
                 if (next is null)
@@ -746,7 +860,8 @@ public class PlayerService(
                 version = _version;
             }
 
-            QueueItem? next = loaded ? FirstPlayable() : null;
+            // Nothing follows a temporary song.
+            QueueItem? next = loaded && !IsTemporary ? FirstPlayable() : null;
             string? path = next is null ? null : await storeFile.GetPath(next.MediaFileID);
             bool isBeingWritten;
             lock (_lock)
@@ -1031,9 +1146,20 @@ public class PlayerService(
     // The audio player says the file played to its end: the next playable item starts, or at the end of the queue the last one goes to history and everything stops and the file is released.
     private async Task OnEnded()
     {
+        bool isTemporary;
         lock (_lock)
         {
             if (!_loaded) return;
+
+            isTemporary = _temporaryItem is not null;
+            if (isTemporary) _isPlayRequested = false;
+        }
+
+        // A temporary song just stops at its end; the queue does not go on.
+        if (isTemporary)
+        {
+            _changed?.Invoke();
+            return;
         }
 
         QueueItem? next = await FindNext();
@@ -1060,13 +1186,22 @@ public class PlayerService(
     // The audio player could not decode the file: the item is marked failed (its verified file stays) and the next one plays.
     private async Task OnFailed()
     {
-        if (serviceQueue.Queue.Current is not { } item) return;
+        if (Current is not { } item) return;
 
         int version;
+        bool isTemporary;
         lock (_lock)
         {
             _failedSet.Add(item.ItemID);
             version = BeginNewPlay();
+            isTemporary = _temporaryItem is not null;
+        }
+
+        // A temporary song that cannot be decoded just stops.
+        if (isTemporary)
+        {
+            await StopPlayback();
+            return;
         }
 
         QueueItem? next = FirstPlayable();
@@ -1083,6 +1218,9 @@ public class PlayerService(
     // The queue removed the item that was playing (a controller removed it): skip at once. It never enters history. What comes next is loaded and plays only if something was playing; a paused player stays paused.
     private async Task OnCurrentRemoved()
     {
+        // The queue's current item is only loaded again when the temporary song ends.
+        if (IsTemporary) return;
+
         bool wasPlaying = playerAudio.IsPlaying;
         int version;
         lock (_lock) version = BeginNewPlay();

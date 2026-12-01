@@ -21,6 +21,9 @@
 
             <LyricsContextMenu @ref="_menu" SelectedSet="_selection.KeySet" SelectedKeyList="SelectedKeyList" OnEdit="Edit" OnDelete="AskDelete" OnLinkSongs="LinkSongs" OnExport="Export"/>
         </ChildContent>
+        <CenterContent>
+            <InputControlText class="search" Type="WebFormInputTextTypeEnum.Search" OnInputDelay="0" placeholder="@AppTexts.LyricsSearch" aria-label="@AppTexts.LyricsSearch" @bind-Value:get="_query.Search" @bind-Value:set="ChangeSearch"/>
+        </CenterContent>
         <EndContent>
             <ButtonList>
                 @if (_selection.Count == 1)
@@ -52,9 +55,18 @@
             </Graphic>
         </EmptyState>
     }
+    else if (_shownList.Count == 0)
+    {
+        <EmptyState Title="@AppTexts.LyricsNoMatches">
+            <Graphic>
+                <MaterialIcon Icon="search_off" Size="var(--size-icon-xxl)"/>
+            </Graphic>
+        </EmptyState>
+    }
     else
     {
-        <LyricsList RowList="_rowList" SelectedSet="_selection.KeySet" AllSelected="IsAllSelected" OnToggleAll="ToggleAll" OnToggleRow="ToggleRow" OnEdit="Edit" OnContextMenu="OpenRowMenu"/>
+        <LyricsList RowList="_shownList" Sort="_query.Sort" Descending="_query.Descending" OnSort="ChangeSort" SelectedSet="_selection.KeySet" AllSelected="IsAllSelected" OnToggleAll="ToggleAll" OnToggleRow="ToggleRow" OnEdit="Edit"
+                    OnContextMenu="OpenRowMenu"/>
     }
 
     <LinkSongsDialog @bind-Open="_linking" LyricsID="_linkTargetID" OnLinked="Load"/>
@@ -68,6 +80,10 @@
     public const string Route = "lyrics";
 
     private List<ResponseLyrics>? _rowList;
+
+    // The rows after the search and the sort, which the page forgets when it is left.
+    private LyricsListQuery _query = LyricsListQuery.Default;
+    private List<ResponseLyrics> _shownList = [];
     private RowSelection _selection = RowSelection.Empty;
     private LyricsContextMenu? _menu;
     private bool _isUploading;
@@ -82,7 +98,22 @@
 
     private string Counts => _rowList is null ? string.Empty : _selection.Count > 0 ? string.Format(AppTexts.LyricsCountsSelected, _rowList.Count, _selection.Count) : string.Format(AppTexts.LyricsCounts, _rowList.Count);
 
-    private List<Guid> ShownKeyList => [.. (_rowList ?? []).Select(x => x.ID)];
+    private void ChangeSearch(string? search)
+    {
+        _query = _query.WithSearch(search);
+        Rebuild();
+    }
+
+    private void ChangeSort(LyricsColumnEnum column)
+    {
+        _query = _query.ToggleSort(column);
+        Rebuild();
+    }
+
+    // The rows shown are the lyrics that match the search, in the order of the column.
+    private void Rebuild() => _shownList = _query.Apply(_rowList ?? []);
+
+    private List<Guid> ShownKeyList => [.. _shownList.Select(x => x.ID)];
 
     private bool IsAllSelected => _selection.IsAllSelected(ShownKeyList);
 
@@ -100,7 +131,8 @@
     {
         if (!await Run(async () => _rowList = await ServiceLyrics.GetList())) _rowList ??= [];
 
-        _selection = _selection.Keep(ShownKeyList);
+        _selection = _selection.Keep((_rowList ?? []).Select(x => x.ID));
+        Rebuild();
     }
 
     private void ClearSelection() => _selection = _selection.Clear();

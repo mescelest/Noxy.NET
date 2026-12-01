@@ -138,6 +138,11 @@ public class SettingService : ISettingService
         return await GetNumber(SettingKey.LyricsFineStepMilliseconds, SettingCatalog.LyricsFineStepMilliseconds);
     }
 
+    public async Task<int> GetLyricsTextSize()
+    {
+        return await GetNumber(SettingKey.LyricsTextSize, SettingCatalog.LyricsTextSize);
+    }
+
     public async Task<string> GetSongExportPattern()
     {
         return await GetText(SettingKey.SongExportPattern, SettingCatalog.SongExportPattern);

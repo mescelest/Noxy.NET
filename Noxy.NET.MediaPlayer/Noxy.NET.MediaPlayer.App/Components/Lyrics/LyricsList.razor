@@ -1,4 +1,5 @@
-@inherits BaseComponentElement
+@inject IState<FeatureMetadataListState> StateMetadataList
+@inherits BaseComponentElementFluxor
 
 <div @attributes="AdditionalAttributes" class="@CssClass" role="grid" aria-label="@AppTexts.LyricsTitle">
     <div class="scroller">
@@ -6,11 +7,12 @@
             <div class="cell" role="columnheader">
                 <InputControlCheckbox Option="true" aria-label="@AppTexts.SelectAll" @bind-Value:get="@AllSelected" @bind-Value:set="ChangeAllHandler"/>
             </div>
-            <div class="cell" role="columnheader"><strong>@AppTexts.LyricsColumnTitle</strong></div>
-            <div class="cell" role="columnheader"><strong>@AppTexts.LyricsColumnArtist</strong></div>
-            <div class="cell" role="columnheader"><strong>@AppTexts.LyricsColumnAlbum</strong></div>
-            <div class="cell" role="columnheader"><strong>@AppTexts.LyricsColumnType</strong></div>
-            <div class="cell" role="columnheader"><strong>@AppTexts.LyricsColumnSongs</strong></div>
+            <SortHeaderCell class="cell sort" role="columnheader" Direction="DirectionOf(LyricsColumnEnum.Title)" OnClick="() => OnSort.InvokeAsync(LyricsColumnEnum.Title)"><strong>@AppTexts.LyricsColumnTitle</strong></SortHeaderCell>
+            <SortHeaderCell class="cell sort" role="columnheader" Direction="DirectionOf(LyricsColumnEnum.Artist)" OnClick="() => OnSort.InvokeAsync(LyricsColumnEnum.Artist)"><strong>@AppTexts.LyricsColumnArtist</strong></SortHeaderCell>
+            <SortHeaderCell class="cell sort" role="columnheader" Direction="DirectionOf(LyricsColumnEnum.Album)" OnClick="() => OnSort.InvokeAsync(LyricsColumnEnum.Album)"><strong>@AppTexts.LyricsColumnAlbum</strong></SortHeaderCell>
+            <SortHeaderCell class="cell sort" role="columnheader" Direction="DirectionOf(LyricsColumnEnum.Type)" OnClick="() => OnSort.InvokeAsync(LyricsColumnEnum.Type)"><strong>@AppTexts.LyricsColumnType</strong></SortHeaderCell>
+            <SortHeaderCell class="cell sort" role="columnheader" Direction="DirectionOf(LyricsColumnEnum.Songs)" OnClick="() => OnSort.InvokeAsync(LyricsColumnEnum.Songs)"><strong>@AppTexts.LyricsColumnSongs</strong></SortHeaderCell>
+            <div class="cell" role="columnheader"></div>
         </div>
 
         @foreach (ResponseLyrics row in RowList)
@@ -20,10 +22,15 @@
                     <InputControlCheckbox Option="true" aria-label="@string.Format(AppTexts.SelectRow, row.Title)" @bind-Value:get="@IsSelected(row)" @bind-Value:set="_ => OnToggleRow.InvokeAsync(row.ID)"/>
                 </div>
                 <div class="cell text title">@row.Title</div>
-                <div class="cell text">@row.Artist</div>
-                <div class="cell text">@row.Album</div>
+                <div class="cell text">
+                    <MetadataLink Kind="MetadataKindEnum.Artist" Id="IdOf(MetadataKindEnum.Artist, row.Artist)" Text="@row.Artist"/>
+                </div>
+                <div class="cell text">
+                    <MetadataLink Kind="MetadataKindEnum.Album" Id="IdOf(MetadataKindEnum.Album, row.Album)" Text="@row.Album"/>
+                </div>
                 <div class="cell text">@(row.IsTimed ? AppTexts.LyricsTypeTimed : AppTexts.LyricsTypePlain)</div>
                 <div class="cell text">@row.SongCount</div>
+                <RowMenuButton OnClick="args => ContextMenuHandler(args, row)"/>
             </div>
         }
     </div>
@@ -41,6 +48,17 @@
     [Parameter]
     public bool AllSelected { get; set; }
 
+    // The column the rows are sorted by, and the way.
+    [Parameter]
+    public LyricsColumnEnum Sort { get; set; } = LyricsColumnEnum.Title;
+
+    [Parameter]
+    public bool Descending { get; set; }
+
+    // A click on the header of a column.
+    [Parameter]
+    public EventCallback<LyricsColumnEnum> OnSort { get; set; }
+
     [Parameter]
     public EventCallback OnToggleAll { get; set; }
 
@@ -53,6 +71,41 @@
 
     [Parameter]
     public EventCallback<(MouseEventArgs Args, ResponseLyrics Row)> OnContextMenu { get; set; }
+
+    private SortDirectionEnum DirectionOf(LyricsColumnEnum column)
+    {
+        if (Sort != column) return SortDirectionEnum.None;
+
+        return Descending ? SortDirectionEnum.Descending : SortDirectionEnum.Ascending;
+    }
+
+    // The lyrics carry the artist and the album as text, so the link goes to the library's item of that name; without one the text stays text.
+    private FeatureMetadataListState? _metadataUsed;
+    private Dictionary<string, Guid> _artistIDMap = [];
+    private Dictionary<string, Guid> _albumIDMap = [];
+
+    private Guid? IdOf(MetadataKindEnum kind, string? name)
+    {
+        if (string.IsNullOrWhiteSpace(name)) return null;
+
+        FeatureMetadataListState state = StateMetadataList.Value;
+        if (!ReferenceEquals(state, _metadataUsed))
+        {
+            _metadataUsed = state;
+            _artistIDMap = NameMap(state.ItemListOf(MetadataKindEnum.Artist));
+            _albumIDMap = NameMap(state.ItemListOf(MetadataKindEnum.Album));
+        }
+
+        return (kind == MetadataKindEnum.Artist ? _artistIDMap : _albumIDMap).TryGetValue(name.Trim(), out Guid id) ? id : null;
+    }
+
+    private static Dictionary<string, Guid> NameMap(List<MetadataItem> itemList)
+    {
+        Dictionary<string, Guid> map = new(StringComparer.OrdinalIgnoreCase);
+        foreach (MetadataItem item in itemList) map.TryAdd(item.Name.Trim(), item.ID);
+
+        return map;
+    }
 
     private bool IsSelected(ResponseLyrics row) => SelectedSet.Contains(row.ID);
 

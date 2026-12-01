@@ -44,6 +44,9 @@ public interface ISettingService
 
     Task<int> GetLyricsFineStepMilliseconds();
 
+    // The size of the lines of the lyrics view in percent. A stored value of the wrong kind or outside the range counts as no value.
+    Task<int> GetLyricsTextSize();
+
     // How an exported song or set of lyrics is named: {title}, {artist} and {album} are replaced, a slash makes a folder. A stored value of the wrong kind, empty or too long counts as no value.
     Task<string> GetSongExportPattern();
 

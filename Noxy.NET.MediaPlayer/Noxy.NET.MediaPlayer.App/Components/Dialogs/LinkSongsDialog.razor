@@ -1,4 +1,5 @@
 @inject IState<FeatureLibraryState> StateLibrary
+@inject IState<FeatureMetadataListState> StateMetadataList
 @inject ILyricsService ServiceLyrics
 @inject IToastService ServiceToast
 @using Noxy.NET.MediaPlayer.Presentation.Exceptions
@@ -12,7 +13,9 @@
     }
     else
     {
-        <InputControlText class="search" Type="WebFormInputTextTypeEnum.Search" OnInputDelay="0" placeholder="@AppTexts.LinkSongsSearch" aria-label="@AppTexts.LinkSongsSearch" @bind-Value:get="_choice.Search" @bind-Value:set="ChangeSearch"/>
+        <div class="search-row">
+            <InputControlText class="search" Type="WebFormInputTextTypeEnum.Search" OnInputDelay="0" placeholder="@AppTexts.LinkSongsSearch" aria-label="@AppTexts.LinkSongsSearch" @bind-Value:get="_choice.Search" @bind-Value:set="ChangeSearch"/>
+        </div>
         <p class="counter">@string.Format(AppTexts.LinkSongsCounter, _choice.TickedCount, _choice.Limit)</p>
         @if (!_choice.CanTickMore)
         {
@@ -97,10 +100,16 @@
         }
     }
 
+    // Only the first artist: a song with several would not fit the line.
+    private string? FirstArtistOf(ResponseMediaFile song)
+    {
+        return song.ArtistIDList.Count > 0 && StateMetadataList.Value.ItemMapOf(MetadataKindEnum.Artist).TryGetValue(song.ArtistIDList[0], out MetadataItem? artist) ? artist.Name : song.Artist;
+    }
+
     // The artist and album, and which other lyrics the song has now (ticking it moves it here).
     private string DetailOf(ResponseMediaFile song)
     {
-        List<string> partList = [.. new[] { song.Artist, song.Album }.Where(x => !string.IsNullOrWhiteSpace(x))!];
+        List<string> partList = [.. new[] { FirstArtistOf(song), song.Album }.Where(x => !string.IsNullOrWhiteSpace(x))!];
         if (song.LyricsID is { } otherID && otherID != LyricsID) partList.Add(string.Format(AppTexts.LinkSongsHasLyrics, _titleMap.GetValueOrDefault(otherID, string.Empty)));
 
         return string.Join(" · ", partList);

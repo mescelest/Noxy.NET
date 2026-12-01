@@ -38,6 +38,9 @@ public static class SettingCatalog
     // The same with Shift held: a finer step.
     public static readonly SettingDeclarationInteger LyricsFineStepMilliseconds = new(SettingKey.LyricsFineStepMilliseconds, 100, 10, 1000);
 
+    // How large the lines of the lyrics view are, in percent of the usual size.
+    public static readonly SettingDeclarationInteger LyricsTextSize = new(SettingKey.LyricsTextSize, 100, 50, 300);
+
     // The name an exported song gets, and where it goes in a zip: {title}, {artist} and {album} are replaced, a slash makes a folder.
     public static readonly SettingDeclarationText SongExportPattern = new(SettingKey.SongExportPattern, "{title}", 200);
 
@@ -47,7 +50,7 @@ public static class SettingCatalog
     public static readonly IReadOnlyList<SettingDeclaration> DeclarationList =
     [
         Shuffle, Repeat, MergeOnRename, KeepQueuedItems, PrefetchCount, UpdateFileMetadata, UnmuteVolume, VolumeWheelStep, NormalizeVolume, LoudnessTarget, CrossfadeSeconds, LyricsStepMilliseconds, LyricsFineStepMilliseconds, SongExportPattern,
-        LyricsExportPattern
+        LyricsExportPattern, LyricsTextSize
     ];
 
     // Stands for the declarations themselves in the ETag of the setting list. A setting that is declared, removed or changed (its key or its kind) gives a new one, so every device that holds the list from before asks for it again, though no saved value changed.

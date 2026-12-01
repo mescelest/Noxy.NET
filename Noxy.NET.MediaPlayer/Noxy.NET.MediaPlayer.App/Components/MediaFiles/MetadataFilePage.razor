@@ -29,6 +29,10 @@
             </CenterContent>
             <EndContent>
                 <ButtonList>
+                    <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" @onclick="ClickEditHandler">
+                        <MaterialIcon Icon="edit" Size="var(--size-icon-md)"/>
+                        <span>@AppTexts.CommonEdit</span>
+                    </Button>
                     <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" disabled="@(_rowList.Count == 0)" aria-label="@AppTexts.CommonPlay" @onclick="ClickPlayHandler">
                         <MaterialIcon Icon="play_arrow" Size="var(--size-icon-md)"/>
                         <span>@AppTexts.CommonPlay</span>
@@ -36,6 +40,8 @@
                 </ButtonList>
             </EndContent>
         </MediaFileHeader>
+
+        <MetadataItemDialog @bind-Open="_isEditing" Kind="Kind" ItemID="Id"/>
 
         <MediaFileTable Kind="TableKindEnum.MediaFiles" RowList="_rowList" HeadingList="_headingList" IsEmpty="_rowList.Count == 0" EmptyTitle="@AppTexts.MetadataPageEmptyTitle" EmptyDescription="@AppTexts.MetadataPageEmptyDescription"
                         StateMap="StateLibrary.Value.StateMap" OutdatedSet="StateLibrary.Value.OutdatedSet"
@@ -59,6 +65,7 @@
     private string _search = string.Empty;
     private RowSelection _selection = RowSelection.Empty;
     private LibraryContextMenu? _contextMenu;
+    private bool _isEditing;
 
     private List<MediaFileTableRow> _rowList = [];
     private List<MediaFileTableHeading> _headingList = [];
@@ -69,6 +76,8 @@
 
     // An album has its own order (its discs, by track), so its columns do not sort.
     private bool IsSortable => Kind != MetadataKindEnum.Album;
+
+    private void ClickEditHandler() => _isEditing = true;
 
     private MetadataItem? Item => StateMetadataList.Value.ItemMapOf(Kind).GetValueOrDefault(Id);
 

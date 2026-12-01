@@ -110,11 +110,22 @@ public sealed class LyricsDraft
         return addedList;
     }
 
-    // Every line that has a time moves by the delta, none below zero. A line with no time stays as it is, and so does the offset header.
-    public void ShiftAll(TimeSpan delta)
+    // Every line of the keys that has a time moves by the delta, none below zero. A line with no time stays as it is, and so does the offset header.
+    public void Shift(IEnumerable<Guid> keys, TimeSpan delta)
     {
-        foreach (LyricsDraftLine line in _lineList.Where(x => x.Time is not null)) line.Time = LyricsTime.Step(line.Time, delta);
+        HashSet<Guid> keySet = [.. keys];
+        foreach (LyricsDraftLine line in _lineList.Where(x => keySet.Contains(x.Key) && x.Time is not null)) line.Time = LyricsTime.Step(line.Time, delta);
     }
+
+    // The lines of the keys become plain text.
+    public void ClearTime(IEnumerable<Guid> keys)
+    {
+        HashSet<Guid> keySet = [.. keys];
+        foreach (LyricsDraftLine line in _lineList.Where(x => keySet.Contains(x.Key))) line.Time = null;
+    }
+
+    // The place of the line in the list; -1 for a key that is not here.
+    public int IndexOf(Guid key) => _lineList.FindIndex(x => x.Key == key);
 
     // The file: the headers (the ones with a field first), then the lines in the order they have here.
     public string ToText()

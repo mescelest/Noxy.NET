@@ -29,10 +29,6 @@
             <InputControlText @bind-Value:get="@(Draft.MadeBy ?? string.Empty)" @bind-Value:set="value => Set(() => Draft.MadeBy = value)"/>
         </label>
         <label class="field">
-            <span class="label">@AppTexts.LyricsEditFieldLength</span>
-            <InputControlText @bind-Value:get="@(Draft.Length ?? string.Empty)" @bind-Value:set="value => Set(() => Draft.Length = value)"/>
-        </label>
-        <label class="field">
             <span class="label">@AppTexts.LyricsEditFieldOffset</span>
             <InputControlInteger Value="Draft.OffsetMilliseconds" ValueChanged="value => Set(() => Draft.OffsetMilliseconds = value)"/>
         </label>
@@ -40,6 +36,7 @@
 
     <section class="block">
         <h2>@AppTexts.LyricsEditSongs</h2>
+        <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" @onclick="OnLinkSongs">@AppTexts.LinkSongsMenu</Button>
         @if (SongList.Count == 0)
         {
             <p class="muted">@AppTexts.LyricsEditNoSongs</p>
@@ -47,32 +44,30 @@
         else
         {
             <ul class="songs">
-                @foreach (ResponseMediaFile song in SongList)
+                @foreach (ResponseMediaFile song in SongList.Take(ShownSongCount))
                 {
-                    <li @key="song.ID"><span class="name">@song.Title</span> <span class="muted">@song.Artist</span></li>
+                    bool isPlaying = IsPlaying && PlayingMediaFileID == song.ID;
+                    <li @key="song.ID">
+                        <Button Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@string.Format(isPlaying ? AppTexts.LyricsEditPauseSong : AppTexts.LyricsEditPlaySong, song.Title)"
+                                title="@string.Format(isPlaying ? AppTexts.LyricsEditPauseSong : AppTexts.LyricsEditPlaySong, song.Title)" @onclick="() => OnTogglePlay.InvokeAsync(song.ID)">
+                            <MaterialIcon Icon="@(isPlaying ? "pause" : "play_arrow")" Size="var(--size-icon-sm)"/>
+                        </Button>
+                        <span class="song"><span class="name">@song.Title</span> <span class="muted">@song.Artist</span></span>
+                    </li>
                 }
             </ul>
+            @if (SongList.Count > ShownSongCount)
+            {
+                <p class="muted">@string.Format(AppTexts.LyricsEditSongsMore, SongList.Count - ShownSongCount)</p>
+            }
         }
-
-        <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" @onclick="OnLinkSongs">@AppTexts.LinkSongsMenu</Button>
-    </section>
-
-    <section class="block">
-        <h2>@AppTexts.LyricsEditTiming</h2>
-        <label class="field">
-            <span class="label">@AppTexts.LyricsEditShiftLabel</span>
-            <InputControlText aria-invalid="@(_isShiftInvalid ? "true" : null)" @bind-Value:get="_shiftText" @bind-Value:set="value => _shiftText = value ?? string.Empty"/>
-        </label>
-        @if (_isShiftInvalid)
-        {
-            <p class="error">@AppTexts.LyricsEditShiftInvalid</p>
-        }
-
-        <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" @onclick="ClickShiftHandler">@AppTexts.LyricsEditShiftApply</Button>
     </section>
 </div>
 
 @code {
+
+    // The songs that are named; the rest is counted.
+    private const int ShownSongCount = 3;
 
     [Parameter, EditorRequired]
     public required LyricsDraft Draft { get; set; }
@@ -81,6 +76,13 @@
     [Parameter]
     public IReadOnlyList<ResponseMediaFile> SongList { get; set; } = [];
 
+    // The song the temporary player has, and whether it plays.
+    [Parameter]
+    public Guid? PlayingMediaFileID { get; set; }
+
+    [Parameter]
+    public bool IsPlaying { get; set; }
+
     // A field was changed; the page draws again (the title is in its header).
     [Parameter]
     public EventCallback OnChanged { get; set; }
@@ -88,27 +90,14 @@
     [Parameter]
     public EventCallback OnLinkSongs { get; set; }
 
-    // Every time moves by this much; the page does it on the draft.
+    // The play button of a song: the page plays, pauses or resumes it.
     [Parameter]
-    public EventCallback<TimeSpan> OnShift { get; set; }
-
-    private string _shiftText = string.Empty;
-    private bool _isShiftInvalid;
+    public EventCallback<Guid> OnTogglePlay { get; set; }
 
     private async Task Set(Action change)
     {
         change();
         await OnChanged.InvokeAsync();
-    }
-
-    // A signed number of seconds with decimals; a comma may stand for the point.
-    private async Task ClickShiftHandler()
-    {
-        _isShiftInvalid = !double.TryParse(_shiftText.Trim().Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out double seconds) || !double.IsFinite(seconds) || Math.Abs(seconds) > 6000;
-        if (_isShiftInvalid) return;
-
-        await OnShift.InvokeAsync(TimeSpan.FromSeconds(seconds));
-        _shiftText = string.Empty;
     }
 
 }

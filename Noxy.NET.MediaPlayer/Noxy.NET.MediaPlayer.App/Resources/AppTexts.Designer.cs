@@ -1105,11 +1105,11 @@ namespace Noxy.NET.MediaPlayer.App.Resources {
         }
         
         /// <summary>
-        ///     Looks up a localized string similar to Back to the current line.
+        ///     Looks up a localized string similar to Resync.
         /// </summary>
-        public static string LyricsCurrentBackToLine {
+        public static string LyricsCurrentResync {
             get {
-                return ResourceManager.GetString("LyricsCurrentBackToLine", resourceCulture);
+                return ResourceManager.GetString("LyricsCurrentResync", resourceCulture);
             }
         }
         
@@ -1210,17 +1210,7 @@ namespace Noxy.NET.MediaPlayer.App.Resources {
             get {
                 return ResourceManager.GetString("LyricsEditBack", resourceCulture);
             }
-        }
-        
-        /// <summary>
-        ///     Looks up a localized string similar to Delete the line.
-        /// </summary>
-        public static string LyricsEditDelete {
-            get {
-                return ResourceManager.GetString("LyricsEditDelete", resourceCulture);
-            }
-        }
-        
+        }        
         /// <summary>
         ///     Looks up a localized string similar to Details.
         /// </summary>
@@ -1237,17 +1227,7 @@ namespace Noxy.NET.MediaPlayer.App.Resources {
             get {
                 return ResourceManager.GetString("LyricsEditDiscard", resourceCulture);
             }
-        }
-        
-        /// <summary>
-        ///     Looks up a localized string similar to Drag to move the line.
-        /// </summary>
-        public static string LyricsEditDrag {
-            get {
-                return ResourceManager.GetString("LyricsEditDrag", resourceCulture);
-            }
-        }
-        
+        }        
         /// <summary>
         ///     Looks up a localized string similar to Add a line, or paste the words..
         /// </summary>
@@ -1291,17 +1271,7 @@ namespace Noxy.NET.MediaPlayer.App.Resources {
             get {
                 return ResourceManager.GetString("LyricsEditFieldAuthor", resourceCulture);
             }
-        }
-        
-        /// <summary>
-        ///     Looks up a localized string similar to Length.
-        /// </summary>
-        public static string LyricsEditFieldLength {
-            get {
-                return ResourceManager.GetString("LyricsEditFieldLength", resourceCulture);
-            }
-        }
-        
+        }        
         /// <summary>
         ///     Looks up a localized string similar to Made by.
         /// </summary>
@@ -1438,7 +1408,7 @@ namespace Noxy.NET.MediaPlayer.App.Resources {
         }
         
         /// <summary>
-        ///     Looks up a localized string similar to Apply.
+        ///     Looks up a localized string similar to Shift.
         /// </summary>
         public static string LyricsEditShiftApply {
             get {
@@ -1456,7 +1426,7 @@ namespace Noxy.NET.MediaPlayer.App.Resources {
         }
         
         /// <summary>
-        ///     Looks up a localized string similar to Shift all times by (seconds).
+        ///     Looks up a localized string similar to Shift times by (seconds).
         /// </summary>
         public static string LyricsEditShiftLabel {
             get {
@@ -1543,26 +1513,7 @@ namespace Noxy.NET.MediaPlayer.App.Resources {
             get {
                 return ResourceManager.GetString("LyricsEditTimePlaceholder", resourceCulture);
             }
-        }
-        
-        /// <summary>
-        ///     Looks up a localized string similar to Timing.
-        /// </summary>
-        public static string LyricsEditTiming {
-            get {
-                return ResourceManager.GetString("LyricsEditTiming", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///     Looks up a localized string similar to Not saved.
-        /// </summary>
-        public static string LyricsEditUnsaved {
-            get {
-                return ResourceManager.GetString("LyricsEditUnsaved", resourceCulture);
-            }
-        }
-        
+        }        
         /// <summary>
         ///     Looks up a localized string similar to Upload a .lrc or .txt file. Songs with the same title, album and artist pick the lyrics up by themselves..
         /// </summary>
@@ -1699,7 +1650,7 @@ namespace Noxy.NET.MediaPlayer.App.Resources {
         }
         
         /// <summary>
-        ///     Looks up a localized string similar to Upload lyrics.
+        ///     Looks up a localized string similar to Upload.
         /// </summary>
         public static string LyricsUpload {
             get {
@@ -2725,7 +2676,7 @@ namespace Noxy.NET.MediaPlayer.App.Resources {
         }
         
         /// <summary>
-        ///     Looks up a localized string similar to Length.
+        ///     Looks up a localized string similar to Duration.
         /// </summary>
         public static string QueueColumnDuration {
             get {
@@ -3135,6 +3086,42 @@ namespace Noxy.NET.MediaPlayer.App.Resources {
         public static string SettingLyricsFineStepMillisecondsHelp {
             get {
                 return ResourceManager.GetString("SettingLyricsFineStepMillisecondsHelp", resourceCulture);
+            }
+        }
+        /// <summary>
+        /// <summary>
+        ///     Looks up a localized string similar to Edit lyrics.
+        /// </summary>
+        public static string LyricsCurrentEdit {
+            get {
+                return ResourceManager.GetString("LyricsCurrentEdit", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Text size.
+        /// </summary>
+        public static string LyricsCurrentTextSize {
+            get {
+                return ResourceManager.GetString("LyricsCurrentTextSize", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Lyrics text size.
+        /// </summary>
+        public static string SettingLyricsTextSize {
+            get {
+                return ResourceManager.GetString("SettingLyricsTextSize", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to How large the lines are in the lyrics view, as a percentage of the usual size..
+        /// </summary>
+        public static string SettingLyricsTextSizeHelp {
+            get {
+                return ResourceManager.GetString("SettingLyricsTextSizeHelp", resourceCulture);
             }
         }
         
@@ -3612,6 +3599,150 @@ namespace Noxy.NET.MediaPlayer.App.Resources {
         public static string UploadProgressWaiting {
             get {
                 return ResourceManager.GetString("UploadProgressWaiting", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Clear time.
+        /// </summary>
+        public static string LyricsEditClearTime {
+            get {
+                return ResourceManager.GetString("LyricsEditClearTime", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Lines: {0}.
+        /// </summary>
+        public static string LyricsEditCounts {
+            get {
+                return ResourceManager.GetString("LyricsEditCounts", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Lines: {0} · {1} selected.
+        /// </summary>
+        public static string LyricsEditCountsSelected {
+            get {
+                return ResourceManager.GetString("LyricsEditCountsSelected", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Insert line after.
+        /// </summary>
+        public static string LyricsEditInsertAfter {
+            get {
+                return ResourceManager.GetString("LyricsEditInsertAfter", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Insert line before.
+        /// </summary>
+        public static string LyricsEditInsertBefore {
+            get {
+                return ResourceManager.GetString("LyricsEditInsertBefore", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Actions for the line.
+        /// </summary>
+        public static string LyricsEditLineMenu {
+            get {
+                return ResourceManager.GetString("LyricsEditLineMenu", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Paste lines after….
+        /// </summary>
+        public static string LyricsEditPasteAfter {
+            get {
+                return ResourceManager.GetString("LyricsEditPasteAfter", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Paste lines before….
+        /// </summary>
+        public static string LyricsEditPasteBefore {
+            get {
+                return ResourceManager.GetString("LyricsEditPasteBefore", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Pause {0}.
+        /// </summary>
+        public static string LyricsEditPauseSong {
+            get {
+                return ResourceManager.GetString("LyricsEditPauseSong", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Play {0} to stamp with.
+        /// </summary>
+        public static string LyricsEditPlaySong {
+            get {
+                return ResourceManager.GetString("LyricsEditPlaySong", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Shift times….
+        /// </summary>
+        public static string LyricsEditShiftMenu {
+            get {
+                return ResourceManager.GetString("LyricsEditShiftMenu", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Shift times.
+        /// </summary>
+        public static string LyricsEditShiftTitle {
+            get {
+                return ResourceManager.GetString("LyricsEditShiftTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to … and {0} more songs.
+        /// </summary>
+        public static string LyricsEditSongsMore {
+            get {
+                return ResourceManager.GetString("LyricsEditSongsMore", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to No lyrics match the search..
+        /// </summary>
+        public static string LyricsNoMatches {
+            get {
+                return ResourceManager.GetString("LyricsNoMatches", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Search lyrics.
+        /// </summary>
+        public static string LyricsSearch {
+            get {
+                return ResourceManager.GetString("LyricsSearch", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Row actions.
+        /// </summary>
+        public static string RowMenu {
+            get {
+                return ResourceManager.GetString("RowMenu", resourceCulture);
             }
         }
     }

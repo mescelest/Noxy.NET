@@ -1,0 +1,34 @@
+/* The cell at the end of a row that is for the three dots (the table has a track for it). It is hidden, not removed, until the row it is in is hovered or has focus inside. */
+.RowMenuButton {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    opacity: 0;
+}
+
+:where(:hover, :focus-within) > .RowMenuButton {
+    opacity: 1;
+}
+
+.RowMenuButton ::deep > .dots {
+    min-width: var(--size-control-xs);
+    min-height: var(--size-control-xs);
+}
+
+/* The button's own hover is a faint wash that cannot be seen against the hovered row, so it gets a fill of its own: the stronger offset, a step above the row's. */
+.RowMenuButton ::deep > .dots:not(:disabled):hover {
+    background-color: var(--color-offset-primary-lg);
+}
+
+/* With no hover to reveal it (touch) or no room to hover over (narrow), it is always shown. */
+@container style(--layout-narrow: 1) {
+    .RowMenuButton {
+        opacity: 1;
+    }
+}
+
+@container style(--layout-touch: 1) {
+    .RowMenuButton {
+        opacity: 1;
+    }
+}

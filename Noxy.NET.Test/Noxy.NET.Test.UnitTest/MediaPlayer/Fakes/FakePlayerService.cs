@@ -36,6 +36,24 @@ public sealed class FakePlayerService : IPlayerService
 
     public bool PositionJumped { get; set; }
 
+    public bool IsTemporary => TemporaryMediaFileID is not null;
+
+    public Guid? TemporaryMediaFileID { get; private set; }
+
+    public Task PlayTemporary(Guid mediaFileID)
+    {
+        CallList.Add($"PlayTemporary {mediaFileID}");
+        TemporaryMediaFileID = mediaFileID;
+        return Task.CompletedTask;
+    }
+
+    public Task EndTemporary()
+    {
+        CallList.Add("EndTemporary");
+        TemporaryMediaFileID = null;
+        return Task.CompletedTask;
+    }
+
     // Every call in order, as the method name with its values.
     public List<string> CallList { get; } = [];
 

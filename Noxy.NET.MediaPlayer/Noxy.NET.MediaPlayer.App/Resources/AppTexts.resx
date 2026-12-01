@@ -277,7 +277,7 @@
         <comment>The column heading of the queue list.</comment>
   </data>
     <data name="QueueColumnDuration" xml:space="preserve">
-    <value>Length</value>
+    <value>Duration</value>
         <comment>The column heading of the queue list for the length of a song.</comment>
   </data>
     <data name="ServerAddressAlreadySaved" xml:space="preserve">
@@ -1218,15 +1218,15 @@ Nothing is deleted from your library on the server.</value>
         <comment>The title of the page that shows the lyrics of the playing song.</comment>
   </data>
     <data name="LyricsCounts" xml:space="preserve">
-    <value>Lyrics: {0}</value>
+    <value>{0} lyrics</value>
         <comment>Next to the title of the lyrics list: how many sets of lyrics there are.</comment>
   </data>
     <data name="LyricsCountsSelected" xml:space="preserve">
-    <value>Lyrics: {0} · {1} selected</value>
+    <value>{0} lyrics · {1} selected</value>
         <comment>Next to the title of the lyrics list while some are ticked: how many there are and how many are ticked.</comment>
   </data>
     <data name="LyricsUpload" xml:space="preserve">
-    <value>Upload lyrics</value>
+    <value>Upload</value>
         <comment>The button on the lyrics list that sends .lrc or .txt files.</comment>
   </data>
     <data name="LyricsPickerTitle" xml:space="preserve">
@@ -1349,9 +1349,9 @@ Nothing is deleted from your library on the server.</value>
     <value>{title}, {artist} and {album} are replaced by the lyrics' own. A slash makes a folder, which a zip of several sets of lyrics keeps.</value>
         <comment>The explanation under the lyrics name setting.</comment>
   </data>
-    <data name="LyricsCurrentBackToLine" xml:space="preserve">
-    <value>Back to the current line</value>
-        <comment>The button at the bottom of the lyrics view that goes back to the line being sung after the user scrolled away.</comment>
+    <data name="LyricsCurrentResync" xml:space="preserve">
+    <value>Resync</value>
+        <comment>The button at the bottom of the lyrics view that takes the view back to the line being sung, and follows the song again, after the user scrolled away.</comment>
   </data>
     <data name="LyricsReplaceTitle" xml:space="preserve">
     <value>Replace lyrics?</value>
@@ -1429,10 +1429,6 @@ Nothing is deleted from your library on the server.</value>
     <value>Save</value>
         <comment>The button of the lyrics editor that saves the lyrics.</comment>
   </data>
-    <data name="LyricsEditUnsaved" xml:space="preserve">
-    <value>Not saved</value>
-        <comment>Shown in the header of the lyrics editor while there are changes that are not saved.</comment>
-  </data>
     <data name="LyricsEditSaved" xml:space="preserve">
     <value>Lyrics saved.</value>
         <comment>The toast after the lyrics editor saved.</comment>
@@ -1448,14 +1444,6 @@ Nothing is deleted from your library on the server.</value>
     <data name="LyricsEditStampDisabled" xml:space="preserve">
     <value>Play a song to stamp a line.</value>
         <comment>The tooltip of a stamp button when no song is loaded.</comment>
-  </data>
-    <data name="LyricsEditDrag" xml:space="preserve">
-    <value>Drag to move the line</value>
-        <comment>The tooltip of the handle of a line in the lyrics editor.</comment>
-  </data>
-    <data name="LyricsEditDelete" xml:space="preserve">
-    <value>Delete the line</value>
-        <comment>The label of the button that deletes a line in the lyrics editor.</comment>
   </data>
     <data name="LyricsEditAddLine" xml:space="preserve">
     <value>Add line</value>
@@ -1521,10 +1509,6 @@ Nothing is deleted from your library on the server.</value>
     <value>Made by</value>
         <comment>The label of the made by field of the lyrics editor.</comment>
   </data>
-    <data name="LyricsEditFieldLength" xml:space="preserve">
-    <value>Length</value>
-        <comment>The label of the length field of the lyrics editor.</comment>
-  </data>
     <data name="LyricsEditFieldOffset" xml:space="preserve">
     <value>Offset (milliseconds)</value>
         <comment>The label of the offset field of the lyrics editor: how much earlier the lines are shown.</comment>
@@ -1537,16 +1521,12 @@ Nothing is deleted from your library on the server.</value>
     <value>No songs are coupled to these lyrics.</value>
         <comment>What the lyrics editor says when no song is coupled to the lyrics.</comment>
   </data>
-    <data name="LyricsEditTiming" xml:space="preserve">
-    <value>Timing</value>
-        <comment>The heading of the shift of all times in the sidebar of the lyrics editor.</comment>
-  </data>
     <data name="LyricsEditShiftLabel" xml:space="preserve">
-    <value>Shift all times by (seconds)</value>
+    <value>Shift times by (seconds)</value>
         <comment>The label of the field that says how far every time of the lyrics editor is moved.</comment>
   </data>
     <data name="LyricsEditShiftApply" xml:space="preserve">
-    <value>Apply</value>
+    <value>Shift</value>
         <comment>The button of the lyrics editor that moves every time.</comment>
   </data>
     <data name="LyricsEditShiftInvalid" xml:space="preserve">
@@ -1592,5 +1572,85 @@ Nothing is deleted from your library on the server.</value>
     <data name="LyricsEditTimePlaceholder" xml:space="preserve">
     <value>--:--.--</value>
         <comment>What the time box of a line shows while the line has no time.</comment>
+  </data>
+    <data name="LyricsEditClearTime" xml:space="preserve">
+    <value>Clear time</value>
+        <comment>A menu item of the lyrics editor: the lines become plain text.</comment>
+  </data>
+    <data name="LyricsEditCounts" xml:space="preserve">
+    <value>Lines: {0}</value>
+        <comment>The count of lines in the header of the lyrics editor.</comment>
+  </data>
+    <data name="LyricsEditCountsSelected" xml:space="preserve">
+    <value>Lines: {0} · {1} selected</value>
+        <comment>The count of lines and of selected lines in the header of the lyrics editor.</comment>
+  </data>
+    <data name="LyricsEditInsertAfter" xml:space="preserve">
+    <value>Insert line after</value>
+        <comment>A menu item of the lyrics editor: an empty line after the line.</comment>
+  </data>
+    <data name="LyricsEditInsertBefore" xml:space="preserve">
+    <value>Insert line before</value>
+        <comment>A menu item of the lyrics editor: an empty line before the line.</comment>
+  </data>
+    <data name="LyricsEditLineMenu" xml:space="preserve">
+    <value>Actions for the line</value>
+        <comment>The label of the button that opens the menu of a line of the lyrics editor.</comment>
+  </data>
+    <data name="LyricsEditPasteAfter" xml:space="preserve">
+    <value>Paste lines after…</value>
+        <comment>A menu item of the lyrics editor: pasted lines after the line.</comment>
+  </data>
+    <data name="LyricsEditPasteBefore" xml:space="preserve">
+    <value>Paste lines before…</value>
+        <comment>A menu item of the lyrics editor: pasted lines before the line.</comment>
+  </data>
+    <data name="LyricsEditPauseSong" xml:space="preserve">
+    <value>Pause {0}</value>
+        <comment>The label of the button that pauses the coupled song that plays in the lyrics editor.</comment>
+  </data>
+    <data name="LyricsEditPlaySong" xml:space="preserve">
+    <value>Play {0} to stamp with</value>
+        <comment>The label of the button that plays a coupled song in the lyrics editor.</comment>
+  </data>
+    <data name="LyricsEditShiftMenu" xml:space="preserve">
+    <value>Shift times…</value>
+        <comment>A menu item of the lyrics editor: the times of the lines move.</comment>
+  </data>
+    <data name="LyricsEditShiftTitle" xml:space="preserve">
+    <value>Shift times</value>
+        <comment>The title of the dialog that moves the times of the selected lines.</comment>
+  </data>
+    <data name="LyricsEditSongsMore" xml:space="preserve">
+    <value>… and {0} more songs</value>
+        <comment>Under the three songs the lyrics editor names, when more are coupled to the lyrics.</comment>
+  </data>
+    <data name="LyricsNoMatches" xml:space="preserve">
+    <value>No lyrics match the search.</value>
+        <comment>What the lyrics list says when the search finds nothing.</comment>
+  </data>
+    <data name="LyricsSearch" xml:space="preserve">
+    <value>Search lyrics</value>
+        <comment>The placeholder of the search box of the lyrics list.</comment>
+  </data>
+    <data name="RowMenu" xml:space="preserve">
+    <value>Row actions</value>
+        <comment>The label of the three dots of a row of a list, which open the menu of the row.</comment>
+  </data>
+    <data name="LyricsCurrentEdit" xml:space="preserve">
+    <value>Edit lyrics</value>
+        <comment>The button of the lyrics view that opens the lyrics of the playing song in the editor.</comment>
+  </data>
+    <data name="LyricsCurrentTextSize" xml:space="preserve">
+    <value>Text size</value>
+        <comment>The slider of the lyrics view that sets the size of the lines.</comment>
+  </data>
+    <data name="SettingLyricsTextSize" xml:space="preserve">
+    <value>Lyrics text size</value>
+        <comment>The label of the setting for the size of the lines of the lyrics view.</comment>
+  </data>
+    <data name="SettingLyricsTextSizeHelp" xml:space="preserve">
+    <value>How large the lines are in the lyrics view, as a percentage of the usual size.</value>
+        <comment>The explanation under the lyrics text size setting.</comment>
   </data>
 </root>

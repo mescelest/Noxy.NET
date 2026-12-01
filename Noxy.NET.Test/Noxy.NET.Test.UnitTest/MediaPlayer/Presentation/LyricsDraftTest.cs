@@ -259,26 +259,46 @@ public class LyricsDraftTest
     }
 
     [Fact]
-    public void ShiftAll_MovesOnlyTheTimedLines_AndClampsAtZero()
+    public void Shift_MovesOnlyTheTimedLinesOfTheKeys_AndClampsAtZero()
     {
-        LyricsDraft draft = LyricsDraft.FromText("[00:01.00]a\n[00:10.00]b\nplain");
+        LyricsDraft draft = LyricsDraft.FromText("[00:01.00]a\n[00:10.00]b\nplain\n[00:20.00]d");
+        List<Guid> keyList = [draft.LineList[0].Key, draft.LineList[1].Key, draft.LineList[2].Key];
 
-        draft.ShiftAll(Seconds(-2));
+        draft.Shift(keyList, Seconds(-2));
 
-        Assert.Equal([TimeSpan.Zero, Seconds(8), null], draft.LineList.Select(x => x.Time));
+        Assert.Equal([TimeSpan.Zero, Seconds(8), null, Seconds(20)], draft.LineList.Select(x => x.Time));
 
-        draft.ShiftAll(Seconds(2.5));
-        Assert.Equal([Seconds(2.5), Seconds(10.5), null], draft.LineList.Select(x => x.Time));
+        draft.Shift(keyList, Seconds(2.5));
+        Assert.Equal([Seconds(2.5), Seconds(10.5), null, Seconds(20)], draft.LineList.Select(x => x.Time));
     }
 
     [Fact]
-    public void ShiftAll_NeverChangesTheOffsetHeader()
+    public void Shift_NeverChangesTheOffsetHeader()
     {
         LyricsDraft draft = LyricsDraft.FromText("[offset:300]\n[00:05.00]a");
 
-        draft.ShiftAll(Seconds(1));
+        draft.Shift([draft.LineList[0].Key], Seconds(1));
 
         Assert.Equal(300, draft.OffsetMilliseconds);
+    }
+
+    [Fact]
+    public void ClearTime_MakesTheLinesOfTheKeysPlain()
+    {
+        LyricsDraft draft = LyricsDraft.FromText("[00:01.00]a\n[00:10.00]b");
+
+        draft.ClearTime([draft.LineList[1].Key]);
+
+        Assert.Equal([Seconds(1), null], draft.LineList.Select(x => x.Time));
+    }
+
+    [Fact]
+    public void IndexOf_IsTheIndexOfTheLine_AndMinusOneForAnUnknownKey()
+    {
+        LyricsDraft draft = LyricsDraft.FromText("a\nb");
+
+        Assert.Equal(1, draft.IndexOf(draft.LineList[1].Key));
+        Assert.Equal(-1, draft.IndexOf(Guid.NewGuid()));
     }
 
     [Fact]

@@ -1,11 +1,14 @@
+/* The line is what is dragged, so it is a grab cursor away from the controls. Its height is fixed, as every row of a list is. */
 .LyricsEditorLine {
     display: flex;
     align-items: center;
     column-gap: var(--size-gap-sm);
-    min-height: var(--size-library-row);
+    height: var(--size-library-row);
+    min-width: 0;
     padding-inline: var(--size-gap-md);
     box-sizing: border-box;
     border-inline-start: var(--size-border-width-md) solid transparent;
+    cursor: grab;
 }
 
 /* The line under the pointer lights up, as a row of a list does. */
@@ -19,19 +22,17 @@
     background: var(--color-offset-primary-sm);
 }
 
-.line-handle {
-    display: flex;
-    flex: 0 0 auto;
-    align-items: center;
-    color: var(--color-muted);
-    cursor: grab;
+.LyricsEditorLine[data-selected] {
+    background: var(--color-offset-primary-lg);
 }
 
 .text-slot {
     display: flex;
-    flex: 1 1 auto;
+    flex: 1 1 0;
     align-items: center;
+    align-self: stretch;
     min-width: 0;
+    cursor: text;
 }
 
 .text {
@@ -40,7 +41,6 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    cursor: text;
 }
 
 .text[data-empty] {
@@ -52,10 +52,36 @@
     outline: var(--size-border-width-md) solid var(--color-highlight);
 }
 
+/* The box fills the slot to the end of the line. */
+.text-slot ::deep > .TemplateInputControlTextual,
 .text-slot ::deep .text-edit {
+    flex: 1 1 auto;
     width: 100%;
+    min-width: 0;
 }
 
 .action {
     display: contents;
+}
+
+/* The menu button keeps its place at the end of the line (the text runs up to it) but shows only while the line is hovered or has focus inside, like the three dots of the other lists. */
+.LyricsEditorLine ::deep .menu {
+    opacity: 0;
+}
+
+.LyricsEditorLine:hover ::deep .menu,
+.LyricsEditorLine:focus-within ::deep .menu {
+    opacity: 1;
+}
+
+@container style(--layout-narrow: 1) {
+    .LyricsEditorLine ::deep .menu {
+        opacity: 1;
+    }
+}
+
+@container style(--layout-touch: 1) {
+    .LyricsEditorLine ::deep .menu {
+        opacity: 1;
+    }
 }

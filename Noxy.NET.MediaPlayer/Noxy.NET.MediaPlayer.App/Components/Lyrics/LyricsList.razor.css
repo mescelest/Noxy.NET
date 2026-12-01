@@ -11,7 +11,7 @@
     min-height: 0;
     overflow-y: auto;
     display: grid;
-    grid-template-columns: auto minmax(0, 3fr) minmax(0, 2fr) minmax(0, 2fr) auto auto;
+    grid-template-columns: auto minmax(0, 3fr) minmax(0, 2fr) minmax(0, 2fr) auto auto calc(var(--size-control-xs) + var(--size-gap-xxxs));
     column-gap: var(--size-gap-sm);
     align-content: start;
 }
@@ -60,4 +60,12 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+}
+
+.header-row ::deep > .sort > button {
+    color: var(--color-complementary);
+    background-color: transparent;
+    border: none;
+    padding: 0;
+    margin: 0;
 }

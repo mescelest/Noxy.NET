@@ -142,6 +142,7 @@
             SettingKey.CrossfadeSeconds => AppTexts.SettingCrossfadeSeconds,
             SettingKey.LyricsStepMilliseconds => AppTexts.SettingLyricsStepMilliseconds,
             SettingKey.LyricsFineStepMilliseconds => AppTexts.SettingLyricsFineStepMilliseconds,
+            SettingKey.LyricsTextSize => AppTexts.SettingLyricsTextSize,
             SettingKey.SongExportPattern => AppTexts.SettingSongExportPattern,
             SettingKey.LyricsExportPattern => AppTexts.SettingLyricsExportPattern,
             _ => key
@@ -153,7 +154,7 @@
     {
         return key switch
         {
-                SettingKey.UnmuteVolume or SettingKey.VolumeWheelStep => "%",
+            SettingKey.UnmuteVolume or SettingKey.VolumeWheelStep or SettingKey.LyricsTextSize => "%",
                 SettingKey.CrossfadeSeconds => "s",
                 SettingKey.LyricsStepMilliseconds or SettingKey.LyricsFineStepMilliseconds => "ms",
                 _ => null
@@ -175,6 +176,7 @@
             SettingKey.CrossfadeSeconds => AppTexts.SettingCrossfadeSecondsHelp,
             SettingKey.LyricsStepMilliseconds => AppTexts.SettingLyricsStepMillisecondsHelp,
             SettingKey.LyricsFineStepMilliseconds => AppTexts.SettingLyricsFineStepMillisecondsHelp,
+            SettingKey.LyricsTextSize => AppTexts.SettingLyricsTextSizeHelp,
             SettingKey.SongExportPattern => AppTexts.SettingSongExportPatternHelp,
             SettingKey.LyricsExportPattern => AppTexts.SettingLyricsExportPatternHelp,
             _ => null

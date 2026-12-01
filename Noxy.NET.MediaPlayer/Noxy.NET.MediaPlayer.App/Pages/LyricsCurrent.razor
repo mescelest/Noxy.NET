@@ -1,21 +1,82 @@
 @page "/lyrics/current"
 @inject NavigationManager Navigation
+@inject ISettingService ServiceSetting
+@inject IToastService ServiceToast
+@using System.Text.Json
 @inherits BaseComponentPageFluxor
 
-<div class="@CssClass @FullscreenPageClass">
+<div class="@CssClass @FullscreenPageClass" style="--lyrics-scale: @Scale">
     <PageHeader Name="@AppTexts.LyricsCurrentTitle">
         <EndContent>
-            <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" @onclick="ClickListHandler">@AppTexts.LyricsCurrentToList</Button>
+            <ButtonList>
+                <MaterialIcon Icon="format_size" Size="var(--size-icon-md)"/>
+                <InputElementRange class="text-size" Min="SettingCatalog.LyricsTextSize.Minimum" Max="SettingCatalog.LyricsTextSize.Maximum" Step="5" Value="_textSize" OnChange="PreviewTextSize" OnCommit="SaveTextSize"
+                                   aria-label="@AppTexts.LyricsCurrentTextSize" title="@AppTexts.LyricsCurrentTextSize"/>
+                @if (_lyricsID is { } id)
+                {
+                    <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" @onclick="() => Edit(id)">@AppTexts.LyricsCurrentEdit</Button>
+                }
+                <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" @onclick="ClickListHandler">@AppTexts.LyricsCurrentToList</Button>
+            </ButtonList>
         </EndContent>
     </PageHeader>
 
-    <LyricsView/>
+    <LyricsView OnLyricsChange="ChangeLyrics"/>
 </div>
 
 @code {
 
     // The player bar's lyrics button goes here.
     public const string Route = "lyrics/current";
+
+    private Guid? _lyricsID;
+    private int _textSize = SettingCatalog.LyricsTextSize.Default;
+    private int _savedTextSize = SettingCatalog.LyricsTextSize.Default;
+
+    private string Scale => (_textSize / 100d).ToString("0.##", CultureInfo.InvariantCulture);
+
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync();
+        _savedTextSize = _textSize = await ServiceSetting.GetLyricsTextSize();
+    }
+
+    private void ChangeLyrics(Guid? id)
+    {
+        _lyricsID = id;
+    }
+
+    private void Edit(Guid id) => Navigation.NavigateTo($"{LyricsOrganise.Route}/{id}/edit");
+
+    // The text follows the thumb while it is dragged.
+    private void PreviewTextSize(ChangeEventArgs args)
+    {
+        if (TextSizeOf(args) is { } size) _textSize = size;
+    }
+
+    // The size is a setting, so it is kept for the user: saved when the thumb is let go. The server's answer is what is saved, and a refusal puts the old size back.
+    private async Task SaveTextSize(ChangeEventArgs args)
+    {
+        if (TextSizeOf(args) is not { } size) return;
+
+        int previous = _savedTextSize;
+        _textSize = size;
+        try
+        {
+            await ServiceSetting.Update(SettingKey.LyricsTextSize, JsonSerializer.SerializeToElement(size));
+            _savedTextSize = size;
+        }
+        catch (Exception exception)
+        {
+            _textSize = previous;
+            ServiceToast.ShowError(exception.ToActionMessage());
+        }
+    }
+
+    private static int? TextSizeOf(ChangeEventArgs args)
+    {
+        return double.TryParse(args.Value?.ToString(), NumberStyles.Float, CultureInfo.InvariantCulture, out double value) ? (int)Math.Round(value) : null;
+    }
 
     private void ClickListHandler() => Navigation.NavigateTo(LyricsOrganise.Route);
 

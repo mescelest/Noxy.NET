@@ -26,6 +26,7 @@
             <div class="cell" role="columnheader"><strong>@AppTexts.QueueColumnArtist</strong></div>
             <div class="cell" role="columnheader"><strong>@AppTexts.QueueColumnAlbum</strong></div>
             <div class="cell" role="columnheader"><strong>@AppTexts.QueueColumnDuration</strong></div>
+            <div class="cell" role="columnheader"></div>
         </div>
 
         <Virtualize Items="Model.RowList" ItemSize="RowSize" Context="row">
@@ -58,6 +59,7 @@
                         <MetadataLink Kind="MetadataKindEnum.Album" Id="AlbumIDOf(row)" Text="@MediaOf(MediaFileIDOf(row))?.Album"/>
                     </div>
                     <div class="cell">@DurationOf(row)</div>
+                    <RowMenuButton OnClick="args => ContextMenuHandler(args, row)"/>
                 </div>
             }
         </Virtualize>
@@ -151,7 +153,7 @@
         return Task.CompletedTask;
     }
 
-    private string GridStyle => $"grid-template-columns: {Layout.ToGridTemplate()}";
+    private string GridStyle => $"grid-template-columns: {Layout.ToGridTemplateWithMenu()}";
 
     // The header cells of the columns that can be dragged carry what the script needs: the column and its limits.
     private Dictionary<string, object> ResizeAttributes(MediaFileTableColumnEnum column)

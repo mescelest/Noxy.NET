@@ -62,6 +62,7 @@
                             throw new InvalidEnumArgumentException(nameof(column), (int)column, typeof(MediaFileTableColumnEnum));
                     }
                 }
+                <TableCell class="cell"></TableCell>
             </div>
         </TableHeader>
 
@@ -139,6 +140,7 @@
                                     throw new InvalidEnumArgumentException(nameof(column), (int)column, typeof(MediaFileTableColumnEnum));
                             }
                         }
+                        <RowMenuButton OnClick="args => ContextMenuHandler(args, entry.Row)"/>
                     </TableRow>
                 </div>
                 }
@@ -491,7 +493,7 @@
         };
     }
 
-    private string GridStyle => $"grid-template-columns: {Layout.ToGridTemplate()}";
+    private string GridStyle => $"grid-template-columns: {Layout.ToGridTemplateWithMenu()}";
 
     private Guid? _dragKey;
     private Guid? _overKey;

@@ -7,6 +7,9 @@ namespace Noxy.NET.MediaPlayer.Presentation.Models;
 // Select and Title are always shown; Select, State and Title have no width to set (Title takes what is left).
 public sealed record TableLayout(IReadOnlySet<MediaFileTableColumnEnum> ShownSet, IReadOnlyDictionary<MediaFileTableColumnEnum, int> WidthMap)
 {
+    // The last track of a table whose rows have the three dots: as wide as the button and a little more (4 px).
+    public const string TrackMenu = "calc(var(--size-control-xs) + var(--size-gap-xxxs))";
+
     private const string TrackSelect = "var(--table-track-select)";
     private const string TrackState = "var(--table-track-state)";
     private const string TrackTitle = "minmax(12rem, 1fr)";
@@ -160,6 +163,9 @@ public sealed record TableLayout(IReadOnlySet<MediaFileTableColumnEnum> ShownSet
 
         return string.Join(' ', columnList.Select(column => TrackOf(column, column == columnList[^1])));
     }
+
+    // The tracks of the columns and, after them, the one of the three dots of a row.
+    public string ToGridTemplateWithMenu() => $"{ToGridTemplate()} {TrackMenu}";
 
     // The last track gets the padding of the subgrid, so the width of a column is the width of its cell (the first track, Select, has it in its own).
     private string TrackOf(MediaFileTableColumnEnum column, bool isLast)

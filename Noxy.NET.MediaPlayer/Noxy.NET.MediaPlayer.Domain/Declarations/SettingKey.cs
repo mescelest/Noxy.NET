@@ -15,6 +15,7 @@ public static class SettingKey
     public const string CrossfadeSeconds = "CrossfadeSeconds";
     public const string LyricsStepMilliseconds = "LyricsStepMilliseconds";
     public const string LyricsFineStepMilliseconds = "LyricsFineStepMilliseconds";
+    public const string LyricsTextSize = "LyricsTextSize";
     public const string SongExportPattern = "SongExportPattern";
     public const string LyricsExportPattern = "LyricsExportPattern";
 }

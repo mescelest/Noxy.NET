@@ -14,7 +14,8 @@
     width: 100%;
     max-width: calc(var(--size-column) * 2);
     margin-inline: auto;
-    padding: var(--size-gap-lg) var(--size-gap-md);
+    /* Room above the first line and below the last, so that each can be brought to the middle of the view. */
+    padding: 40vh var(--size-gap-md);
     box-sizing: border-box;
 }
 
@@ -22,6 +23,8 @@
     margin: 0;
     color: var(--color-muted);
     font: var(--font-body);
+    /* The size the user chose (the page sets the scale, 1 for the usual size). */
+    font-size: calc(var(--size-text-body) * var(--lyrics-scale, 1));
     overflow-wrap: anywhere;
 }
 

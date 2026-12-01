@@ -1,11 +1,31 @@
+/* The box is the wrapper: the minus and the plus sit inside its border, as the text of a prefix or a suffix does in the other inputs, and the input is left bare. */
 .LyricsTimeInput {
     display: inline-flex;
     flex: 0 0 auto;
-    align-items: center;
-    column-gap: var(--size-gap-tiny);
+    align-items: stretch;
+    overflow: hidden;
+    border: var(--size-border-width-sm) solid var(--color-border);
+    border-radius: var(--size-border-radius-md);
+    background-color: var(--color-input);
+    color: var(--color-on-input);
+    box-sizing: border-box;
+}
+
+.LyricsTimeInput:hover {
+    background-color: var(--color-offset-primary-sm);
+}
+
+.LyricsTimeInput:focus-within {
+    border-color: var(--color-highlight);
+    box-shadow: 0 0 0 var(--size-border-width-sm) var(--color-highlight) inset;
+}
+
+.LyricsTimeInput[data-invalid] {
+    border-color: var(--color-error);
 }
 
 .LyricsTimeInput ::deep > .step {
+    align-self: center;
     min-width: var(--size-control-xs);
     min-height: var(--size-control-xs);
 }
@@ -16,6 +36,12 @@
     text-align: center;
 }
 
-.LyricsTimeInput[data-invalid] ::deep .time {
-    border-color: var(--color-error);
+.LyricsTimeInput ::deep .time,
+.LyricsTimeInput ::deep .time:hover,
+.LyricsTimeInput ::deep .time:focus {
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    outline: none;
 }

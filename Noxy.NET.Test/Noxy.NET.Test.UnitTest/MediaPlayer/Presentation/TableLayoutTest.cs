@@ -116,6 +116,12 @@ public class TableLayoutTest
     }
 
     [Fact]
+    public void ToGridTemplateWithMenu_AddsOneTrackAfterTheColumns()
+    {
+        Assert.Equal($"{TableLayout.Default.ToGridTemplate()} calc(var(--size-control-xs) + var(--size-gap-xxxs))", TableLayout.Default.ToGridTemplateWithMenu());
+    }
+
+    [Fact]
     public void ToGridTemplate_TheLastColumn_GetsTheEdgePaddingOfTheSubgrid_WhicheverColumnIsLast()
     {
         string withoutDuration = TableLayout.Default.WithShown(MediaFileTableColumnEnum.Duration, false).ToGridTemplate();

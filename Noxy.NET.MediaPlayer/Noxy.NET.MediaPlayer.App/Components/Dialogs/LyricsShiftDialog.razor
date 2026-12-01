@@ -1,0 +1,56 @@
+@inherits BaseComponentElement
+
+@* Asks how many seconds the times of the selected lines move: a signed number with decimals (a comma may stand for the point). *@
+<Dialog @attributes="AdditionalAttributes" class="@CssClass" Open="Open" OpenChanged="HandleOpenChanged">
+    <h2>@AppTexts.LyricsEditShiftTitle</h2>
+    <label class="field">
+        <span class="label">@AppTexts.LyricsEditShiftLabel</span>
+        <InputControlText aria-invalid="@(_isInvalid ? "true" : null)" @bind-Value:get="_text" @bind-Value:set="value => _text = value ?? string.Empty"/>
+    </label>
+    @if (_isInvalid)
+    {
+        <p class="error">@AppTexts.LyricsEditShiftInvalid</p>
+    }
+
+    <div class="actions">
+        <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" @onclick="ClickCancelHandler">@AppTexts.CommonCancel</Button>
+        <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" @onclick="ClickShiftHandler">@AppTexts.LyricsEditShiftApply</Button>
+    </div>
+</Dialog>
+
+@code {
+
+    [Parameter]
+    public bool Open { get; set; }
+
+    [Parameter]
+    public EventCallback<bool> OpenChanged { get; set; }
+
+    // The shift the user asked for; the dialog closes after it.
+    [Parameter]
+    public EventCallback<TimeSpan> OnShift { get; set; }
+
+    private string _text = string.Empty;
+    private bool _isInvalid;
+
+    private Task HandleOpenChanged(bool open) => open ? Task.CompletedTask : Close();
+
+    private Task ClickCancelHandler() => Close();
+
+    private async Task ClickShiftHandler()
+    {
+        _isInvalid = !double.TryParse(_text.Trim().Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out double seconds) || !double.IsFinite(seconds) || Math.Abs(seconds) > 6000;
+        if (_isInvalid) return;
+
+        await Close();
+        await OnShift.InvokeAsync(TimeSpan.FromSeconds(seconds));
+    }
+
+    private async Task Close()
+    {
+        _text = string.Empty;
+        _isInvalid = false;
+        await OpenChanged.InvokeAsync(false);
+    }
+
+}

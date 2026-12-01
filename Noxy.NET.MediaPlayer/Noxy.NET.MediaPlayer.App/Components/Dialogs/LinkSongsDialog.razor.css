@@ -45,3 +45,24 @@ h2, p {
     justify-content: flex-end;
     gap: var(--size-gap-xs);
 }
+
+/* The search takes the whole width of the dialog. */
+.search-row {
+    display: flex;
+}
+
+.search-row ::deep > .TemplateInputControlTextual {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.search-row ::deep > .TemplateInputControlTextual > .search {
+    width: 100%;
+    min-width: 0;
+}
+
+/* A song's row is as wide as the list, not as wide as its text, so a long title or artist is cut with an ellipsis. */
+.list ::deep > label {
+    width: 100%;
+    min-width: 0;
+}

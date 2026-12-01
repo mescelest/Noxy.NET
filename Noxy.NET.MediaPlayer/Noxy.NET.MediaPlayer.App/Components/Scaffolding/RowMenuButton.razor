@@ -1,0 +1,20 @@
+@inherits BaseComponentElement
+
+@* The three dots of a row: they show while the row is hovered or has focus inside and open the same menu a right click on the row does. It is the last cell of the row. A press on them is not a press on the row. *@
+<span @attributes="AdditionalAttributes" class="@CssClass" @onclick="IgnoreClick" @onclick:stopPropagation @ondblclick="IgnoreClick" @ondblclick:stopPropagation>
+    <Button Type="@HTMLButtonTypeEnum.Button" class="dots" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@AppTexts.RowMenu" title="@AppTexts.RowMenu" aria-haspopup="menu" @onclick="ClickHandler">
+        <MaterialIcon Icon="more_horiz" Size="var(--size-icon-sm)"/>
+    </Button>
+</span>
+
+@code {
+
+    // The click, with its position: the page opens the menu there.
+    [Parameter]
+    public EventCallback<MouseEventArgs> OnClick { get; set; }
+
+    private void IgnoreClick() { }
+
+    private Task ClickHandler(MouseEventArgs args) => OnClick.InvokeAsync(args);
+
+}

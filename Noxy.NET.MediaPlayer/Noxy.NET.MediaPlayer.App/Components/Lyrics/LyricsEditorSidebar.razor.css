@@ -1,4 +1,6 @@
 .LyricsEditorSidebar {
+    min-width: 0;
+    box-sizing: border-box;
     display: flex;
     flex-flow: column;
     row-gap: var(--size-gap-lg);
@@ -28,6 +30,19 @@
     row-gap: var(--size-gap-tiny);
 }
 
+/* The boxes are as wide as the side and never wider. */
+.field ::deep input {
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+.field ::deep > div,
+.field ::deep > .TemplateInputControlTextual {
+    min-width: 0;
+}
+
 .label {
     color: var(--color-muted);
     font: var(--font-label);
@@ -42,18 +57,20 @@
     list-style: none;
 }
 
-.songs .name {
+.songs li {
+    display: flex;
+    align-items: center;
+    column-gap: var(--size-gap-xxs);
+    min-width: 0;
+}
+
+.songs .song {
+    min-width: 0;
     overflow-wrap: anywhere;
 }
 
 .muted {
     margin: 0;
     color: var(--color-muted);
-    font: var(--font-label);
-}
-
-.error {
-    margin: 0;
-    color: var(--color-error);
     font: var(--font-label);
 }

@@ -2056,4 +2056,135 @@ public class PlayerServiceTest
     }
 
     #endregion -- Volume on the device --
+
+    #region -- The temporary song --
+
+    [Fact]
+    public async Task PlayTemporary_PlaysTheSongAsCurrent_AndLeavesTheQueueAlone()
+    {
+        List<Guid> idList = await AddMedia(3);
+        await Start(idList[0]);
+        List<Guid> before = MediaOf([.. Snapshot().SourceList]);
+
+        await _player.PlayTemporary(idList[2]);
+
+        Assert.True(_player.IsTemporary);
+        Assert.Equal(idList[2], _player.Current?.MediaFileID);
+        Assert.Equal(idList[2], _player.TemporaryMediaFileID);
+        Assert.Equal(await PathOf(idList[2]), _audio.LoadedPath);
+        Assert.True(_audio.IsPlaying);
+        Assert.Equal(idList[0], _player.Queue.Current?.MediaFileID);
+        Assert.Equal(before, MediaOf([.. Snapshot().SourceList]));
+        Assert.Empty(Snapshot().HistoryList);
+    }
+
+    [Fact]
+    public async Task EndTemporary_LoadsTheOldSongPaused_AtTheOldPosition()
+    {
+        List<Guid> idList = await AddMedia(2);
+        await Start(idList[0]);
+        _audio.Position = TimeSpan.FromSeconds(42);
+
+        await _player.PlayTemporary(idList[1]);
+        await _player.EndTemporary();
+
+        Assert.False(_player.IsTemporary);
+        Assert.Equal(idList[0], _player.Current?.MediaFileID);
+        Assert.Equal(await PathOf(idList[0]), _audio.LoadedPath);
+        Assert.False(_audio.IsPlaying);
+        Assert.Equal(TimeSpan.FromSeconds(42), _audio.Position);
+    }
+
+    [Fact]
+    public async Task PlayTemporary_ASecondSong_StillRestoresTheFirstQueueItem()
+    {
+        List<Guid> idList = await AddMedia(3);
+        await Start(idList[0]);
+        _audio.Position = TimeSpan.FromSeconds(7);
+
+        await _player.PlayTemporary(idList[1]);
+        await _player.PlayTemporary(idList[2]);
+        await _player.EndTemporary();
+
+        Assert.Equal(idList[0], _player.Current?.MediaFileID);
+        Assert.Equal(TimeSpan.FromSeconds(7), _audio.Position);
+    }
+
+    [Fact]
+    public async Task EndTemporary_WithNothingCurrent_LeavesThePlayerEmpty()
+    {
+        Guid id = await AddMedia();
+
+        await _player.PlayTemporary(id);
+        await _player.EndTemporary();
+
+        Assert.False(_player.IsTemporary);
+        Assert.True(_player.IsDisabled);
+        Assert.Null(_audio.LoadedPath);
+        Assert.False(_audio.IsPlaying);
+    }
+
+    [Fact]
+    public async Task EndTemporary_WithoutATemporarySong_DoesNothing()
+    {
+        List<Guid> idList = await AddMedia(1);
+        await Start(idList[0]);
+        _audio.CallList.Clear();
+
+        await _player.EndTemporary();
+
+        Assert.Empty(_audio.CallList);
+        Assert.True(_audio.IsPlaying);
+    }
+
+    [Fact]
+    public async Task ATemporarySongThatEnds_DoesNotAdvanceTheQueue()
+    {
+        List<Guid> idList = await AddMedia(3);
+        await Start(idList[0]);
+        await _player.PlayTemporary(idList[2]);
+
+        _audio.RaiseEnded();
+        await Task.Delay(100, TestContext.Current.CancellationToken);
+
+        Assert.Equal(idList[2], _player.Current?.MediaFileID);
+        Assert.Equal(idList[0], _player.Queue.Current?.MediaFileID);
+        Assert.Empty(Snapshot().HistoryList);
+        Assert.False(_audio.IsPlaying);
+    }
+
+    [Fact]
+    public async Task NextAndPrevious_WhileTemporary_LeaveTheQueueAlone()
+    {
+        List<Guid> idList = await AddMedia(3);
+        await Start(idList[0]);
+        await _player.PlayTemporary(idList[2]);
+
+        await _player.Next();
+        await _player.Previous();
+
+        Assert.True(_player.IsTemporary);
+        Assert.Equal(idList[0], _player.Queue.Current?.MediaFileID);
+        Assert.Equal(idList[2], _player.Current?.MediaFileID);
+        Assert.Empty(Snapshot().HistoryList);
+    }
+
+    [Fact]
+    public async Task EndTemporary_WhenTheQueueMovedOn_LoadsItsCurrentItemFromTheStart()
+    {
+        List<Guid> idList = await AddMedia(2);
+        await Start(idList[0]);
+        _audio.Position = TimeSpan.FromSeconds(30);
+        await _player.PlayTemporary(idList[1]);
+
+        await _queue.Apply(new() { Edit = QueueEditEnum.Advance, Item = _player.Queue.Source is null ? null : Snapshot().SourceList.First() });
+        await _player.EndTemporary();
+
+        Assert.Equal(idList[1], _player.Queue.Current?.MediaFileID);
+        Assert.Equal(await PathOf(idList[1]), _audio.LoadedPath);
+        Assert.Equal(TimeSpan.Zero, _audio.Position);
+        Assert.False(_audio.IsPlaying);
+    }
+
+    #endregion -- The temporary song --
 }

@@ -16,9 +16,6 @@
             <Graphic>
                 <MaterialIcon Icon="lyrics" Size="var(--size-icon-xxl)"/>
             </Graphic>
-            <ChildContent>
-                <NavLink class="to-list" href="@LyricsOrganise.Route">@AppTexts.LyricsCurrentToList</NavLink>
-            </ChildContent>
         </EmptyState>
     }
     else if (_isLoading)
@@ -48,7 +45,7 @@
         </div>
         @if (_isAway && _currentIndex >= 0)
         {
-            <Button Type="@HTMLButtonTypeEnum.Button" class="back" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" @onclick="ClickBackHandler">@AppTexts.LyricsCurrentBackToLine</Button>
+            <Button Type="@HTMLButtonTypeEnum.Button" class="back" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" @onclick="ClickBackHandler">@AppTexts.LyricsCurrentResync</Button>
         }
     }
 </div>
@@ -58,6 +55,10 @@
     private const string FunctionScrollToLine = "ScrollToLine";
     private const string FunctionWatch = "Watch";
     private const string FunctionUnwatch = "Unwatch";
+
+    // Told which lyrics are shown (none when there are none), for the page's edit button.
+    [Parameter]
+    public EventCallback<Guid?> OnLyricsChange { get; set; }
 
     private ElementReference _root;
     private IJSObjectReference? _module;
@@ -140,6 +141,7 @@
         if (lyricsID is not { } id)
         {
             _isLoading = false;
+            await OnLyricsChange.InvokeAsync(null);
             return true;
         }
 
@@ -160,6 +162,8 @@
         {
             if (version == _loadVersion) _isLoading = false;
         }
+
+        if (version == _loadVersion) await OnLyricsChange.InvokeAsync(_set is null ? null : id);
 
         return true;
     }
@@ -182,7 +186,7 @@
 
             _module = module;
             _reference = DotNetObjectReference.Create(this);
-            await _module.InvokeVoidAsync(FunctionWatch, _root, _reference, nameof(UserScrolled));
+            await _module.InvokeVoidAsync(FunctionWatch, _root, _reference, nameof(UserScrolled), nameof(ScrolledBack));
         }
 
         // The current line is brought to the middle once for each line, unless the user has scrolled away from it.
@@ -206,6 +210,20 @@
         });
     }
 
+    // Called by the script when the user has scrolled back to the current line: the button goes, and the view follows the song again from there.
+    [JSInvokable]
+    public Task ScrolledBack()
+    {
+        return InvokeAsync(() =>
+        {
+            if (_disposed || !_isAway) return;
+
+            _isAway = false;
+            _scrolledIndex = _currentIndex;
+            StateHasChanged();
+        });
+    }
+
     private async Task ClickBackHandler()
     {
         _isAway = false;
@@ -220,6 +238,9 @@
     {
         if (line.StartSeconds is not { } start) return;
 
+        // A click takes the song to the line and the view follows it from there, so there is nothing to resync.
+        _isAway = false;
+        _scrolledIndex = -1;
         try
         {
             await ServiceControl.Seek(TimeSpan.FromSeconds(start));

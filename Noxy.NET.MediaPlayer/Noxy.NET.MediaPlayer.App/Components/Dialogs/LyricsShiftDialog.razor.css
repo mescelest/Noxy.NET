@@ -1,0 +1,25 @@
+h2, p {
+    margin: 0;
+}
+
+.field {
+    display: flex;
+    flex-flow: column;
+    row-gap: var(--size-gap-tiny);
+}
+
+.label {
+    color: var(--color-muted);
+    font: var(--font-label);
+}
+
+.error {
+    color: var(--color-error);
+    font: var(--font-label);
+}
+
+.actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--size-gap-xs);
+}

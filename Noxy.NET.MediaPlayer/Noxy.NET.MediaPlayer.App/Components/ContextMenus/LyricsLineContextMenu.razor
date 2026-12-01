@@ -1,0 +1,80 @@
+@inherits BaseComponentElement
+
+@* The menu of a line of the lyrics editor. A right click on a ticked line (or its menu button) acts on every ticked line, one on an unticked line on that line alone. One line can have lines put before or after it; several cannot, as the place would not be clear. *@
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    <ContextMenu @ref="_menu" ID="@MenuID" ItemList="ItemList" Side="PlacementSideEnum.Bottom" Align="PlacementAlignEnum.End" OnClose="CloseHandler"/>
+</div>
+
+@code {
+
+    // The keys of the ticked lines, and the same in the order of the list.
+    [Parameter, EditorRequired]
+    public required IReadOnlySet<Guid> SelectedSet { get; set; }
+
+    [Parameter, EditorRequired]
+    public required List<Guid> SelectedKeyList { get; set; }
+
+    // An empty line goes before (false) or after (true) the line.
+    [Parameter]
+    public EventCallback<(Guid Key, bool After)> OnInsert { get; set; }
+
+    // The paste dialog is opened for a place before (false) or after (true) the line.
+    [Parameter]
+    public EventCallback<(Guid Key, bool After)> OnPaste { get; set; }
+
+    [Parameter]
+    public EventCallback<List<Guid>> OnShift { get; set; }
+
+    [Parameter]
+    public EventCallback<List<Guid>> OnClearTime { get; set; }
+
+    [Parameter]
+    public EventCallback<List<Guid>> OnDelete { get; set; }
+
+    private const string MenuID = "lyrics-line-context-menu";
+
+    private ContextMenu? _menu;
+    private Guid? _clickedKey;
+
+    private List<ContextMenuItem> ItemList => _clickedKey is { } key ? BuildItemList(SelectionTarget.Resolve(key, SelectedSet, SelectedKeyList).KeyList) : [];
+
+    public async Task OpenAtAsync(MouseEventArgs args, Guid key)
+    {
+        if (_menu is null) return;
+
+        _clickedKey = key;
+        StateHasChanged();
+        await _menu.OpenAtAsync(args);
+    }
+
+    private Task CloseHandler()
+    {
+        _clickedKey = null;
+        return Task.CompletedTask;
+    }
+
+    private List<ContextMenuItem> BuildItemList(List<Guid> keyList)
+    {
+        List<ContextMenuItem> list = [];
+
+        if (keyList.Count == 1)
+        {
+            Guid key = keyList[0];
+            list.Add(ContextMenuItem.Item(AppTexts.LyricsEditInsertBefore, () => OnInsert.InvokeAsync((key, false)), icon: "vertical_align_top"));
+            list.Add(ContextMenuItem.Item(AppTexts.LyricsEditInsertAfter, () => OnInsert.InvokeAsync((key, true)), icon: "vertical_align_bottom"));
+            list.Add(ContextMenuItem.Item(AppTexts.LyricsEditPasteBefore, () => OnPaste.InvokeAsync((key, false)), icon: "content_paste"));
+            list.Add(ContextMenuItem.Item(AppTexts.LyricsEditPasteAfter, () => OnPaste.InvokeAsync((key, true)), icon: "content_paste_go"));
+            list.Add(ContextMenuItem.Separator());
+        }
+        else
+        {
+            list.Add(ContextMenuItem.Item(AppTexts.LyricsEditShiftMenu, () => OnShift.InvokeAsync(keyList), icon: "avg_pace"));
+        }
+
+        list.Add(ContextMenuItem.Item(AppTexts.LyricsEditClearTime, () => OnClearTime.InvokeAsync(keyList), icon: "timer_off"));
+        list.Add(ContextMenuItem.Item(AppTexts.CommonDelete, () => OnDelete.InvokeAsync(keyList), isDestructive: true, icon: "delete"));
+
+        return list;
+    }
+
+}
