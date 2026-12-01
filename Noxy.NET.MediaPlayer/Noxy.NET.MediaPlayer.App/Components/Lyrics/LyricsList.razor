@@ -20,18 +20,18 @@
                               style="@ResizeStyleOf(columnIndex)" @attributes="resizeAttributes"></span>
                     }
                 }
-            <div class="cell" role="columnheader">
-                <InputControlCheckbox Option="true" aria-label="@AppTexts.SelectAll" @bind-Value:get="@AllSelected" @bind-Value:set="ChangeAllHandler"/>
-            </div>
+                <div class="cell" role="columnheader">
+                    <InputControlCheckbox Option="true" aria-label="@AppTexts.SelectAll" @bind-Value:get="@AllSelected" @bind-Value:set="ChangeAllHandler"/>
+                </div>
                 <div class="cell" role="columnheader" title="@AppTexts.LyricsColumnType">
                     <MaterialIcon Icon="lyrics" Size="var(--size-icon-sm)"/>
+                </div>
+                <SortHeaderCell class="cell sort" role="columnheader" Direction="DirectionOf(LyricsColumnEnum.Title)" OnClick="ClickSortTitleHandler"><strong>@AppTexts.LyricsColumnTitle</strong></SortHeaderCell>
+                <SortHeaderCell class="cell sort" role="columnheader" Direction="DirectionOf(LyricsColumnEnum.Artist)" OnClick="ClickSortArtistHandler"><strong>@AppTexts.LyricsColumnArtist</strong></SortHeaderCell>
+                <SortHeaderCell class="cell sort" role="columnheader" Direction="DirectionOf(LyricsColumnEnum.Album)" OnClick="ClickSortAlbumHandler"><strong>@AppTexts.LyricsColumnAlbum</strong></SortHeaderCell>
+                <SortHeaderCell class="cell sort" role="columnheader" Direction="DirectionOf(LyricsColumnEnum.Songs)" OnClick="ClickSortSongsHandler"><strong>@AppTexts.LyricsColumnSongs</strong></SortHeaderCell>
+                <div class="cell" role="columnheader"></div>
             </div>
-            <SortHeaderCell class="cell sort" role="columnheader" Direction="DirectionOf(LyricsColumnEnum.Title)" OnClick="ClickSortTitleHandler"><strong>@AppTexts.LyricsColumnTitle</strong></SortHeaderCell>
-            <SortHeaderCell class="cell sort" role="columnheader" Direction="DirectionOf(LyricsColumnEnum.Artist)" OnClick="ClickSortArtistHandler"><strong>@AppTexts.LyricsColumnArtist</strong></SortHeaderCell>
-            <SortHeaderCell class="cell sort" role="columnheader" Direction="DirectionOf(LyricsColumnEnum.Album)" OnClick="ClickSortAlbumHandler"><strong>@AppTexts.LyricsColumnAlbum</strong></SortHeaderCell>
-            <SortHeaderCell class="cell sort" role="columnheader" Direction="DirectionOf(LyricsColumnEnum.Songs)" OnClick="ClickSortSongsHandler"><strong>@AppTexts.LyricsColumnSongs</strong></SortHeaderCell>
-            <div class="cell" role="columnheader"></div>
-        </div>
         </div>
 
         @foreach (ResponseLyrics row in RowList)
@@ -159,10 +159,9 @@
     private string GridStyle => $"grid-template-columns: {TableLayout.TrackSelect} {TableLayout.TrackState} {TableLayout.TrackTitle} {Layout.ToResizableTrack(MediaFileTableColumnEnum.Artist)} {Layout.ToResizableTrack(MediaFileTableColumnEnum.Album)} auto {TableLayout.TrackMenu}";
 
     private ContextMenu? _headerMenu;
-    private List<ContextMenuItem>? _headerItemList;
 
     // The menu of the header is the one item that puts the widths back.
-    private List<ContextMenuItem> HeaderItemList => _headerItemList ??= [ContextMenuItem.Item(AppTexts.TableColumnsReset, ResetLayout, icon: "restart_alt")];
+    private List<ContextMenuItem> HeaderItemList => field ??= [ContextMenuItem.Item(AppTexts.TableColumnsReset, ResetLayout, icon: "restart_alt")];
 
     private Task HeaderContextMenuHandler(MouseEventArgs args)
     {
@@ -182,10 +181,10 @@
 
         return new()
         {
-                ["data-resize"] = column.ToString(),
-                ["data-min"] = TableLayout.MinWidth(column),
-                ["data-max"] = TableLayout.MaxWidth(column),
-                ["data-width"] = Layout.WidthOf(column)
+            ["data-resize"] = column.ToString(),
+            ["data-min"] = TableLayout.MinWidth(column),
+            ["data-max"] = TableLayout.MaxWidth(column),
+            ["data-width"] = Layout.WidthOf(column)
         };
     }
 
@@ -193,9 +192,9 @@
     {
         return column switch
         {
-                MediaFileTableColumnEnum.Artist => AppTexts.LyricsColumnArtist,
-                MediaFileTableColumnEnum.Album => AppTexts.LyricsColumnAlbum,
-                _ => throw new InvalidEnumArgumentException(nameof(column), (int)column, typeof(MediaFileTableColumnEnum))
+            MediaFileTableColumnEnum.Artist => AppTexts.LyricsColumnArtist,
+            MediaFileTableColumnEnum.Album => AppTexts.LyricsColumnAlbum,
+            _ => throw new InvalidEnumArgumentException(nameof(column), (int)column, typeof(MediaFileTableColumnEnum))
         };
     }
 

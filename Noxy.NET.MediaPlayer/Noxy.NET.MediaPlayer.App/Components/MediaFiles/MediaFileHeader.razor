@@ -51,14 +51,10 @@
     {
         get
         {
-            string entries = TotalCount is { } total && total != EntryCount
-                    ? string.Format(AppTexts.CountsOfTotal, EntryCount, total)
-                    : $"{EntryCount} {(EntryCount == 1 ? "file" : "files")}";
-
+            string entries = TotalCount is { } total && total != EntryCount ? string.Format(AppTexts.CountsOfTotal, EntryCount, total) : $"{EntryCount} {(EntryCount == 1 ? "file" : "files")}";
             if (SelectedCount <= 0) return entries;
 
             string selected = HiddenSelectedCount > 0 ? string.Format(AppTexts.CountsSelectedHidden, SelectedCount, HiddenSelectedCount) : $"{SelectedCount} selected";
-
             return $"{entries} · {selected}";
         }
     }

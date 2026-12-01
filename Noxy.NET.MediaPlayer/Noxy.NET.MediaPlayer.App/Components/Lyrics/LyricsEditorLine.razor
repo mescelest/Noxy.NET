@@ -1,6 +1,5 @@
 @inherits BaseComponentElement
 
-@* One line of the lyrics in the editor: a checkbox, a button that stamps it, its time, its text (a click edits it, leaving the box makes it text again) and a button for its menu. The line itself is what is dragged. *@
 <div @ref="_root" @attributes="AdditionalAttributes" class="@CssClass" role="listitem" data-current="@IsCurrent" data-selected="@IsSelected"
      @oncontextmenu="ContextMenuHandler" @oncontextmenu:preventDefault>
     <InputControlCheckbox Option="true" aria-label="@SelectLabel" @bind-Value:get="@IsSelected" @bind-Value:set="ChangeSelectedHandler"/>

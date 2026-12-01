@@ -155,18 +155,18 @@
             _rowList = [.. sectionList.Flatten().Select(x => new MediaFileTableRow(x.ID, x))];
             _headingList = [.. sectionList.Select(HeadingOf).OfType<MediaFileTableHeading>()];
 
+            return;
+
             MediaFileTableHeading? HeadingOf(AlbumSection section)
             {
                 Guid firstKey = section.FileList[0].ID;
                 return section.Kind switch
                 {
-                        AlbumSectionKindEnum.Disc => hasSeveralDiscs ? new(firstKey, string.Format(AppTexts.MetadataPageAlbumDisc, section.DiscNumber)) : null,
-                        AlbumSectionKindEnum.Other => new(firstKey, AppTexts.MetadataPageAlbumOther),
-                        _ => throw new InvalidEnumArgumentException(nameof(section), (int)section.Kind, typeof(AlbumSectionKindEnum))
+                    AlbumSectionKindEnum.Disc => hasSeveralDiscs ? new(firstKey, string.Format(AppTexts.MetadataPageAlbumDisc, section.DiscNumber)) : null,
+                    AlbumSectionKindEnum.Other => new(firstKey, AppTexts.MetadataPageAlbumOther),
+                    _ => throw new InvalidEnumArgumentException(nameof(section), (int)section.Kind, typeof(AlbumSectionKindEnum))
                 };
             }
-
-            return;
         }
 
         _rowList = [.. filteredList.Sort(_sort, _descending).Select(x => new MediaFileTableRow(x.ID, x))];

@@ -1,7 +1,6 @@
 @inherits BaseComponentElement
 @implements IAsyncDisposable
 
-@* The time of a line as mm:ss.xx, typed or stepped: the minus and the plus inside the field, and the wheel over it, move it by the step of the settings (Shift: the fine step). *@
 <div @ref="_root" @attributes="AdditionalAttributes" class="@CssClass" data-invalid="@_isInvalid">
     <Button Type="@HTMLButtonTypeEnum.Button" class="step" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@AppTexts.LyricsEditTimeEarlier" title="@AppTexts.LyricsEditTimeEarlier"
             @onclick="ClickStepSubtractHandler">

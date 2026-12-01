@@ -1,9 +1,7 @@
 @inject IState<FeatureMetadataListState> StateMetadataList
 @inherits BaseComponentElement
 
-@* The side of the lyrics editor: what the file says about itself (title, artist, album and the other headers), the songs the lyrics are coupled to, and the shift of all times. *@
 <div @attributes="AdditionalAttributes" class="@CssClass">
-    @* What is done with the changes of the editor: kept or thrown away. *@
     <div class="actions">
         <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Warning" disabled="@(!CanDiscard)" @onclick="OnDiscard">
             <MaterialIcon Icon="undo" Size="var(--size-icon-sm)"/>@AppTexts.LyricsEditDiscard</Button>

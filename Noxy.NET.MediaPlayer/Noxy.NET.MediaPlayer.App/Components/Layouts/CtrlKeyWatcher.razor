@@ -40,7 +40,7 @@
     }
 
     // The listeners are stopped before the module is let go.
-    private async Task ReleaseModuleAsync(IJSObjectReference module)
+    private static async Task ReleaseModuleAsync(IJSObjectReference module)
     {
         try
         {

@@ -38,7 +38,6 @@
 
                 <LyricsEditorHeader IsAllSelected="IsAllSelected" OnToggleAll="ToggleAllHandler"/>
 
-                @* The lines and, last, the row that makes more of them: it is there with no lines too. *@
                 <LyricsEditorLines @ref="_lines">
                     @if (_draft.LineList.Count == 0)
                     {
