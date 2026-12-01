@@ -2,14 +2,14 @@
 
 <div @attributes="AdditionalAttributes" class="@CssClass">
     <InputControlSelect TOption="FilterIconShapeEnum?" OptionList="_shapeOptions" ID="@ID" Name="@Name" @bind-Value:get="_shape" @bind-Value:set="OnSelectShapeChange">
-        @(context?.ToTextString() ?? "[Default]")
+        @ShapeText(context)
     </InputControlSelect>
 
-    <InputControlSelect TOption="FilterColorNameEnum" OptionList="_colorOptions" Disabled="@(Value is null)" @bind-Value:get="_color" @bind-Value:set="OnSelectColorChange">
+    <InputControlSelect TOption="FilterColorNameEnum" OptionList="_colorOptions" Disabled="@IsDetailDisabled" @bind-Value:get="_color" @bind-Value:set="OnSelectColorChange">
         @context.ToTextString()
     </InputControlSelect>
 
-    <InputControlSelect TOption="FilterIconSizeEnum" OptionList="_sizeOptions" Disabled="@(Value is null)" @bind-Value:get="_size" @bind-Value:set="OnSelectSizeChange">
+    <InputControlSelect TOption="FilterIconSizeEnum" OptionList="_sizeOptions" Disabled="@IsDetailDisabled" @bind-Value:get="_size" @bind-Value:set="OnSelectSizeChange">
         @context.ToTextString()
     </InputControlSelect>
 </div>
@@ -23,6 +23,11 @@
     private FilterIconShapeEnum? _shape;
     private FilterColorNameEnum _color = FilterColorNameEnum.White;
     private FilterIconSizeEnum _size = FilterIconSizeEnum.Small;
+
+    // Colour and size only mean something once a shape is chosen.
+    private bool IsDetailDisabled => Value is null;
+
+    private static string ShapeText(FilterIconShapeEnum? shape) => shape?.ToTextString() ?? "[Default]";
 
     protected override void OnParametersSet()
     {

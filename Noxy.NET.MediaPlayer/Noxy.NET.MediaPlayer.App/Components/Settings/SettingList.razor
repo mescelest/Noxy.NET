@@ -1,7 +1,6 @@
 @inject ISettingService ServiceSetting
 @inject ISyncService ServiceSync
 @inherits BaseComponentElement
-@using System.Text.Json
 @implements IDisposable
 
 <div @attributes="AdditionalAttributes" class="@CssClass">
@@ -26,22 +25,23 @@
                     <InputControlCheckbox Option="true" aria-label="@LabelOf(setting.Key)" Disabled="@IsOffline" @bind-Value:get="@AsBool(setting)" @bind-Value:set="value => Save(setting, value)"/>
                     break;
                 case SettingValueTypeEnum.Integer:
-                    SettingDeclarationInteger? integer = SettingCatalog.Find(setting.Key) as SettingDeclarationInteger;
-                    if (IsSlider(setting.Key) && integer is not null)
+                    @if (IsSliderOf(setting))
                     {
                         // Saved when the thumb is let go, not at every step of the drag.
-                        <InputElementRange Min="integer.Minimum" Max="integer.Maximum" Step="1" Value="@AsInteger(setting)" OnCommit="args => CommitSlider(setting, args)" disabled="@IsOffline" aria-label="@LabelOf(setting.Key)"/>
-                        break;
+                        <InputElementRange Min="SliderMinimumOf(setting)" Max="SliderMaximumOf(setting)" Step="1" Value="@AsInteger(setting)" OnCommit="args => CommitSlider(setting, args)" disabled="@IsOffline" aria-label="@LabelOf(setting.Key)"/>
                     }
-
-                    <InputControlInteger class="integer" Size="2" Suffix="@UnitOf(setting.Key)" Min="integer?.Minimum" Max="integer?.Maximum" Value="@AsInteger(setting)" ValueChanged="value => SaveInteger(setting, value)" disabled="@IsOffline"
-                                         aria-label="@LabelOf(setting.Key)"/>
+                    else
+                    {
+                        <InputControlInteger class="integer" Size="2" Suffix="@UnitOf(setting.Key)" Min="IntegerOf(setting)?.Minimum" Max="IntegerOf(setting)?.Maximum" Value="@AsInteger(setting)" ValueChanged="value => SaveInteger(setting, value)"
+                                             disabled="@IsOffline"
+                                             aria-label="@LabelOf(setting.Key)"/>
+                    }
                     break;
                 case SettingValueTypeEnum.Text:
-                    <InputControlText Size="24" aria-label="@LabelOf(setting.Key)" disabled="@IsOffline" @bind-Value:get="@AsText(setting)" @bind-Value:set="value => Save(setting, value ?? string.Empty)"/>
+                    <InputControlText Size="24" aria-label="@LabelOf(setting.Key)" disabled="@IsOffline" @bind-Value:get="@AsText(setting)" @bind-Value:set="value => SaveText(setting, value)"/>
                     break;
                 case SettingValueTypeEnum.Enum:
-                    <InputControlSelect TOption="string" aria-label="@LabelOf(setting.Key)" disabled="@IsOffline" OptionList="[.. MemberNameList(setting.Key)]" Value="@AsText(setting)" ValueChanged="value => Save(setting, value ?? string.Empty)">
+                    <InputControlSelect TOption="string" aria-label="@LabelOf(setting.Key)" disabled="@IsOffline" OptionList="[.. MemberNameList(setting.Key)]" Value="@AsText(setting)" ValueChanged="value => SaveText(setting, value)">
                         @context
                     </InputControlSelect>
                     break;
@@ -104,6 +104,16 @@
 
         await Load();
     }
+
+    private Task SaveText(ResponseSetting setting, string? text) => Save(setting, text ?? string.Empty);
+
+    private static SettingDeclarationInteger? IntegerOf(ResponseSetting setting) => SettingCatalog.Find(setting.Key) as SettingDeclarationInteger;
+
+    private static bool IsSliderOf(ResponseSetting setting) => IsSlider(setting.Key) && IntegerOf(setting) is not null;
+
+    private static int SliderMinimumOf(ResponseSetting setting) => IntegerOf(setting)?.Minimum ?? 0;
+
+    private static int SliderMaximumOf(ResponseSetting setting) => IntegerOf(setting)?.Maximum ?? 0;
 
     // The field gives no number for text that is not one; the range is the server's to refuse.
     private Task SaveInteger(ResponseSetting setting, int? number)

@@ -1,0 +1,11 @@
+@inherits BaseComponentElementFluxor
+
+<div @attributes="AdditionalAttributes" class="@CssClass" role="list">@ChildContent</div>
+
+@code {
+
+    // The lines, which fill the column and scroll.
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+}

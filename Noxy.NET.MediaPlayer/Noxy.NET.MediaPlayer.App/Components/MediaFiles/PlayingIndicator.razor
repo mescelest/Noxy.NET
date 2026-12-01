@@ -1,7 +1,7 @@
 @inject IStateSelection<FeaturePlayerState, bool> StatePlaying
 @inherits BaseComponentElementFluxor
 
-<span @attributes="AdditionalAttributes" class="@CssClass" data-playing="@Playing" title="@(HasTitle ? Label : null)" aria-hidden="true">
+<span @attributes="AdditionalAttributes" class="@CssClass" data-playing="@Playing" title="@TitleText" aria-hidden="true">
     @if (Playing)
     {
         <span class="bar"></span>
@@ -29,6 +29,8 @@
     // Only the song that plays shows this, so there is one at a time. It reads whether the player plays itself: the bars move while it does, a pause icon shows while it is paused.
     // What hovering it says, instead of the "on this device" of the icon it takes the place of.
     private string Label => Playing ? AppTexts.FileStatusPlaying : AppTexts.FileStatusPaused;
+
+    private string? TitleText => HasTitle ? Label : null;
 
     protected override void OnInitialized()
     {

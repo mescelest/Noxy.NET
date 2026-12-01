@@ -19,9 +19,9 @@
                 <UploadMediaButton Appearance="ButtonAppearanceEnum.Outline"/>
                 @if (Current.OutdatedSet.Count > 0)
                 {
-                    <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" disabled="@(UpdateDisabledReason is not null)" title="@UpdateDisabledReason" @onclick="ClickUpdateAllHandler">
+                    <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" disabled="@IsUpdateDisabled" title="@UpdateDisabledReason" @onclick="ClickUpdateAllHandler">
                         <MaterialIcon Icon="edit_note" Size="var(--size-icon-md)"/>
-                        <span>@string.Format(AppTexts.LibraryUpdateAllFiles, Current.OutdatedSet.Count)</span>
+                        <span>@UpdateAllText</span>
                     </Button>
                 }
             </ButtonList>
@@ -69,6 +69,10 @@
     private bool IsLibraryEmpty => Current.MediaList.Count == 0;
 
     private string? UpdateDisabledReason => ServiceLibraryAction.GetDisabledReason(LibraryActionEnum.UpdateFileMetadata);
+
+    private bool IsUpdateDisabled => UpdateDisabledReason is not null;
+
+    private string UpdateAllText => string.Format(AppTexts.LibraryUpdateAllFiles, Current.OutdatedSet.Count);
 
     // Writes the metadata into every file on this device that differs from it.
     private async Task ClickUpdateAllHandler()

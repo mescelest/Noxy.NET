@@ -1,13 +1,12 @@
 @inject IJSRuntime JS
 @inherits BaseComponentElement
-@using Noxy.NET.UI.Extensions
 @implements IAsyncDisposable
 
 <div @attributes="AdditionalAttributes" class="@CssClass">
     @* Each name is a link to its page. A click on it is for the link only: not a tick, a play or a menu of the row. *@
     <span @ref="_text" class="text">@foreach ((int index, MetadataItem item) in ItemList.Index())
         {
-            <span @key="item.ID">@(index > 0 ? ", " : string.Empty)<MetadataLink Kind="Kind" Id="item.ID" Text="@item.Name" IsLinked="IsLinked" OnSelect="OnSelect"/></span>
+            <span @key="item.ID">@SeparatorOf(index)<MetadataLink Kind="Kind" Id="item.ID" Text="@item.Name" IsLinked="IsLinked" OnSelect="OnSelect"/></span>
         }</span>
 
     @if (ShowMore)
@@ -68,6 +67,8 @@
     private bool _disposed;
 
     private string Text => string.Join(", ", ItemList.Select(x => x.Name));
+
+    private static string SeparatorOf(int index) => index > 0 ? ", " : string.Empty;
 
     private bool ShowMore => _isCut && ItemList.Count >= MinNameCountForMore;
 

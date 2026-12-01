@@ -2,7 +2,7 @@
 
 <Button @attributes="AdditionalAttributes" class="@CssClass" Type="@HTMLButtonTypeEnum.Button" Status="Status" Appearance="Appearance" IsIcon="IsIcon" data-confirming="@_confirming" @onclick="Click" @onfocusout="Cancel" @onmouseleave="Cancel">
     <span class="faces">
-        <span class="face" data-active="@(!_confirming)">@ChildContent</span>
+        <span class="face" data-active="@IsIdle">@ChildContent</span>
         <span class="face" data-active="@_confirming">@ConfirmContentCurrent</span>
     </span>
 </Button>
@@ -31,6 +31,8 @@
     public EventCallback OnConfirm { get; set; }
 
     private bool _confirming;
+
+    private bool IsIdle => !_confirming;
 
     private async Task Click()
     {

@@ -1,0 +1,61 @@
+@inject ISettingService ServiceSetting
+@inject IToastService ServiceToast
+@inherits BaseComponentElementFluxor
+
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    <MaterialIcon Icon="format_size" Size="var(--size-icon-md)"/>
+    <InputElementRange Min="SettingCatalog.LyricsTextSize.Minimum" Max="SettingCatalog.LyricsTextSize.Maximum" Step="5" Value="_textSize" OnChange="PreviewTextSize" OnCommit="SaveTextSize"
+                       aria-label="@AppTexts.LyricsCurrentTextSize" title="@AppTexts.LyricsCurrentTextSize"/>
+</div>
+
+@code {
+
+    // Told the size (in percent) when it is loaded, while the thumb is dragged, and when a refused save puts the old size back.
+    [Parameter]
+    public EventCallback<int> OnSizeChange { get; set; }
+
+    private int _textSize = SettingCatalog.LyricsTextSize.Default;
+    private int _savedTextSize = SettingCatalog.LyricsTextSize.Default;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync();
+        _savedTextSize = _textSize = await ServiceSetting.GetLyricsTextSize();
+        await OnSizeChange.InvokeAsync(_textSize);
+    }
+
+    // The text follows the thumb while it is dragged.
+    private async Task PreviewTextSize(ChangeEventArgs args)
+    {
+        if (TextSizeOf(args) is not { } size) return;
+
+        _textSize = size;
+        await OnSizeChange.InvokeAsync(size);
+    }
+
+    // The size is a setting, so it is kept for the user: saved when the thumb is let go. The server's answer is what is saved, and a refusal puts the old size back.
+    private async Task SaveTextSize(ChangeEventArgs args)
+    {
+        if (TextSizeOf(args) is not { } size) return;
+
+        int previous = _savedTextSize;
+        _textSize = size;
+        try
+        {
+            await ServiceSetting.Update(SettingKey.LyricsTextSize, JsonSerializer.SerializeToElement(size));
+            _savedTextSize = size;
+        }
+        catch (Exception exception)
+        {
+            _textSize = previous;
+            ServiceToast.ShowError(exception.ToActionMessage());
+            await OnSizeChange.InvokeAsync(previous);
+        }
+    }
+
+    private static int? TextSizeOf(ChangeEventArgs args)
+    {
+        return double.TryParse(args.Value?.ToString(), NumberStyles.Float, CultureInfo.InvariantCulture, out double value) ? (int)Math.Round(value) : null;
+    }
+
+}

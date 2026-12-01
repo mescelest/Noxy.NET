@@ -3,7 +3,7 @@
 @inherits BaseComponentElementFluxor
 
 <nav class="GroupEditor">
-    <SortableTable class="table" List="GroupList" OnUpdate="OnSortableTableUpdate" KeySelector="(g, _) => g.ID" HandleClass="sortable-handle">
+    <SortableTable class="table" List="GroupList" OnUpdate="OnSortableTableUpdate" KeySelector="KeyOf" HandleClass="sortable-handle">
         <Header>
             <div role="cell"></div>
             <div role="cell">
@@ -63,6 +63,8 @@
 @code {
 
     private List<FilterGroup> GroupList => [.. GroupListSelection.Value];
+
+    private static object KeyOf(FilterGroup group, int index) => group.ID;
 
     protected override void OnInitialized()
     {

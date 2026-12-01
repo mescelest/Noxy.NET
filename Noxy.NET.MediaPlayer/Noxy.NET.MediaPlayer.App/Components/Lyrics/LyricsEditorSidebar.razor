@@ -6,15 +6,15 @@
         <h2>@AppTexts.LyricsEditDetails</h2>
         <label class="field">
             <span class="label">@AppTexts.LyricsEditFieldTitle</span>
-            <InputControlText @bind-Value:get="@(Draft.Title ?? string.Empty)" @bind-Value:set="value => Set(() => Draft.Title = value)"/>
+            <InputControlText @bind-Value:get="@TitleText" @bind-Value:set="ChangeTitle"/>
         </label>
         <label class="field">
             <span class="label">@AppTexts.LyricsEditFieldArtist</span>
-            <InputControlText @bind-Value:get="@(Draft.Artist ?? string.Empty)" @bind-Value:set="value => Set(() => Draft.Artist = value)"/>
+            <InputControlText @bind-Value:get="@ArtistText" @bind-Value:set="ChangeArtist"/>
         </label>
         <label class="field">
             <span class="label">@AppTexts.LyricsEditFieldAlbum</span>
-            <InputControlText @bind-Value:get="@(Draft.Album ?? string.Empty)" @bind-Value:set="value => Set(() => Draft.Album = value)"/>
+            <InputControlText @bind-Value:get="@AlbumText" @bind-Value:set="ChangeAlbum"/>
         </label>
     </section>
 
@@ -22,15 +22,15 @@
         <h2>@AppTexts.LyricsEditFileInfo</h2>
         <label class="field">
             <span class="label">@AppTexts.LyricsEditFieldAuthor</span>
-            <InputControlText @bind-Value:get="@(Draft.Author ?? string.Empty)" @bind-Value:set="value => Set(() => Draft.Author = value)"/>
+            <InputControlText @bind-Value:get="@AuthorText" @bind-Value:set="ChangeAuthor"/>
         </label>
         <label class="field">
             <span class="label">@AppTexts.LyricsEditFieldMadeBy</span>
-            <InputControlText @bind-Value:get="@(Draft.MadeBy ?? string.Empty)" @bind-Value:set="value => Set(() => Draft.MadeBy = value)"/>
+            <InputControlText @bind-Value:get="@MadeByText" @bind-Value:set="ChangeMadeBy"/>
         </label>
         <label class="field">
             <span class="label">@AppTexts.LyricsEditFieldOffset</span>
-            <InputControlInteger Value="Draft.OffsetMilliseconds" ValueChanged="value => Set(() => Draft.OffsetMilliseconds = value)"/>
+            <InputControlInteger Value="Draft.OffsetMilliseconds" ValueChanged="ChangeOffset"/>
         </label>
     </section>
 
@@ -46,11 +46,10 @@
             <ul class="songs">
                 @foreach (ResponseMediaFile song in SongList.Take(ShownSongCount))
                 {
-                    bool isPlaying = IsPlaying && PlayingMediaFileID == song.ID;
                     <li @key="song.ID">
-                        <Button Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@string.Format(isPlaying ? AppTexts.LyricsEditPauseSong : AppTexts.LyricsEditPlaySong, song.Title)"
-                                title="@string.Format(isPlaying ? AppTexts.LyricsEditPauseSong : AppTexts.LyricsEditPlaySong, song.Title)" @onclick="() => OnTogglePlay.InvokeAsync(song.ID)">
-                            <MaterialIcon Icon="@(isPlaying ? "pause" : "play_arrow")" Size="var(--size-icon-sm)"/>
+                        <Button Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@PlayLabelOf(song)"
+                                title="@PlayLabelOf(song)" @onclick="() => OnTogglePlay.InvokeAsync(song.ID)">
+                            <MaterialIcon Icon="@PlayIconOf(song)" Size="var(--size-icon-sm)"/>
                         </Button>
                         <span class="song"><span class="name">@song.Title</span> <span class="muted">@song.Artist</span></span>
                     </li>
@@ -58,7 +57,7 @@
             </ul>
             @if (SongList.Count > ShownSongCount)
             {
-                <p class="muted">@string.Format(AppTexts.LyricsEditSongsMore, SongList.Count - ShownSongCount)</p>
+                <p class="muted">@MoreText</p>
             }
         }
     </section>
@@ -93,6 +92,36 @@
     // The play button of a song: the page plays, pauses or resumes it.
     [Parameter]
     public EventCallback<Guid> OnTogglePlay { get; set; }
+
+    private string TitleText => Draft.Title ?? string.Empty;
+
+    private string ArtistText => Draft.Artist ?? string.Empty;
+
+    private string AlbumText => Draft.Album ?? string.Empty;
+
+    private string AuthorText => Draft.Author ?? string.Empty;
+
+    private string MadeByText => Draft.MadeBy ?? string.Empty;
+
+    private string MoreText => string.Format(AppTexts.LyricsEditSongsMore, SongList.Count - ShownSongCount);
+
+    private bool IsPlayingSong(ResponseMediaFile song) => IsPlaying && PlayingMediaFileID == song.ID;
+
+    private string PlayLabelOf(ResponseMediaFile song) => string.Format(IsPlayingSong(song) ? AppTexts.LyricsEditPauseSong : AppTexts.LyricsEditPlaySong, song.Title);
+
+    private string PlayIconOf(ResponseMediaFile song) => IsPlayingSong(song) ? "pause" : "play_arrow";
+
+    private Task ChangeTitle(string? value) => Set(() => Draft.Title = value);
+
+    private Task ChangeArtist(string? value) => Set(() => Draft.Artist = value);
+
+    private Task ChangeAlbum(string? value) => Set(() => Draft.Album = value);
+
+    private Task ChangeAuthor(string? value) => Set(() => Draft.Author = value);
+
+    private Task ChangeMadeBy(string? value) => Set(() => Draft.MadeBy = value);
+
+    private Task ChangeOffset(int? value) => Set(() => Draft.OffsetMilliseconds = value);
 
     private async Task Set(Action change)
     {

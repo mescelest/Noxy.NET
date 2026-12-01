@@ -15,9 +15,9 @@
             <InputElementRange class="color-scroll-hue" Min="0" Max="359" Step="1" @bind-Value:get="GetHueDouble()" @bind-Value:set="SetHueFromDouble"/>
 
             <div class="color-input-list">
-                <InputControlText class="color-input color-red" maxlength="3" Size="3" @bind-Value:get="@CurrentRgb.Red.ToString()" @bind-Value:set="SetRedFromString"/>
-                <InputControlText class="color-input color-green" maxlength="3" Size="3" @bind-Value:get="@CurrentRgb.Green.ToString()" @bind-Value:set="SetGreenFromString"/>
-                <InputControlText class="color-input color-blue" maxlength="3" Size="3" @bind-Value:get="@CurrentRgb.Blue.ToString()" @bind-Value:set="SetBlueFromString"/>
+                <InputControlText class="color-input color-red" maxlength="3" Size="3" @bind-Value:get="@RedString" @bind-Value:set="SetRedFromString"/>
+                <InputControlText class="color-input color-green" maxlength="3" Size="3" @bind-Value:get="@GreenString" @bind-Value:set="SetGreenFromString"/>
+                <InputControlText class="color-input color-blue" maxlength="3" Size="3" @bind-Value:get="@BlueString" @bind-Value:set="SetBlueFromString"/>
                 <InputControlText class="color-input color-alpha" maxlength="4" Size="3" @bind-Value:get="GetAlphaString()" @bind-Value:set="SetAlphaFromString"/>
             </div>
         </div>
@@ -45,6 +45,9 @@
     private HsvColor _currentColor = new(0, 0, 0);
 
     private RgbColor CurrentRgb => _currentColor.ToRgb();
+    private string RedString => CurrentRgb.Red.ToString();
+    private string GreenString => CurrentRgb.Green.ToString();
+    private string BlueString => CurrentRgb.Blue.ToString();
     private string ValueString => $"rgba({CurrentRgb.Red}, {CurrentRgb.Green}, {CurrentRgb.Blue}, {CurrentRgb.Alpha.ToString("0.00", CultureInfo.InvariantCulture)})";
 
     protected override void OnInitialized()

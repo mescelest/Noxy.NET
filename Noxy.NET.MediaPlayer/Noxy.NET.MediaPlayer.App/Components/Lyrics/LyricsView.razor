@@ -5,11 +5,9 @@
 @inject IJSRuntime JS
 @inject IToastService ServiceToast
 @inherits BaseComponentElementFluxor
-@using Noxy.NET.MediaPlayer.Presentation.Exceptions
-@using Noxy.NET.UI.Extensions
 @implements IAsyncDisposable
 
-<div @ref="_root" @attributes="AdditionalAttributes" class="@CssClass">
+<div @ref="_root" @attributes="AdditionalAttributes" class="@CssClass" style="--lyrics-scale: @Scale">
     @if (ServicePlayer.Current is null)
     {
         <EmptyState Title="@AppTexts.LyricsCurrentNothingTitle" Description="@AppTexts.LyricsCurrentNothingDescription">
@@ -39,8 +37,8 @@
             @foreach ((int index, ResponseLyricsLine line) in _set.LineList.Index())
             {
                 @* A line with a time takes the song to it when it is clicked (or Enter or Space is pressed on it); a line without one is only text. *@
-                <p class="line" role="listitem" data-line="@index" data-current="@(index == _currentIndex)" data-seekable="@(line.StartSeconds is not null)" tabindex="@(line.StartSeconds is not null ? 0 : null)"
-                   @onclick="() => SeekTo(line)" @onkeydown="args => KeyDownHandler(args, line)">@(line.Text.Length == 0 ? ((char)0xA0).ToString() : line.Text)</p>
+                <p class="line" role="listitem" data-line="@index" data-current="@IsCurrent(index)" data-seekable="@IsSeekable(line)" tabindex="@TabIndexOf(line)"
+                   @onclick="() => SeekTo(line)" @onkeydown="args => KeyDownHandler(args, line)">@TextOf(line)</p>
             }
         </div>
         @if (_isAway && _currentIndex >= 0)
@@ -59,6 +57,21 @@
     // Told which lyrics are shown (none when there are none), for the page's edit button.
     [Parameter]
     public EventCallback<Guid?> OnLyricsChange { get; set; }
+
+    // How large the text is compared to the usual size (1 for the usual size).
+    [Parameter]
+    public double TextScale { get; set; } = 1;
+
+    private string Scale => TextScale.ToString("0.##", CultureInfo.InvariantCulture);
+
+    private bool IsCurrent(int index) => index == _currentIndex;
+
+    private static bool IsSeekable(ResponseLyricsLine line) => line.StartSeconds is not null;
+
+    private static int? TabIndexOf(ResponseLyricsLine line) => IsSeekable(line) ? 0 : null;
+
+    // An empty line keeps its height with a no-break space.
+    private static string TextOf(ResponseLyricsLine line) => line.Text.Length == 0 ? ((char)0xA0).ToString() : line.Text;
 
     private ElementReference _root;
     private IJSObjectReference? _module;

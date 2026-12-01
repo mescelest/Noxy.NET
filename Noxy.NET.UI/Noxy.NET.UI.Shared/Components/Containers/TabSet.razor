@@ -17,15 +17,9 @@
     <div @ref="_listElement" role="tablist" aria-label="@Label" class="tab-list" @onkeydown="HandleKeyDown">
         @foreach (TabPage item in _pages)
         {
-            bool isSelected = item == _activePage;
-            string isSelectedAria = isSelected ? "true" : "false";
-            string tabID = $"tab-{item.ID}";
-            string panelID = $"panel-{item.ID}";
-            int tabIndex = isSelected ? 0 : -1;
-
-            <div @ref="_tabReferences[item]" class="tab" data-selected="@isSelected">
-                <button type="button" class="tab-button" id="@tabID" tabindex="@tabIndex"
-                        role="tab" aria-selected="@isSelectedAria" aria-controls="@panelID" @onclick="() => ActivatePage(item)">
+            <div @ref="_tabReferences[item]" class="tab" data-selected="@IsSelected(item)">
+                <button type="button" class="tab-button" id="@TabIDOf(item)" tabindex="@TabIndexOf(item)"
+                        role="tab" aria-selected="@AriaSelectedOf(item)" aria-controls="@PanelIDOf(item)" @onclick="() => ActivatePage(item)">
                     @item.Title
                 </button>
                 @if (!string.IsNullOrWhiteSpace(item.Link))
@@ -54,12 +48,8 @@
 
     @foreach (TabPage item in _pages)
     {
-        bool isSelected = item == _activePage;
-        string tabID = $"tab-{item.ID}";
-        string panelID = $"panel-{item.ID}";
-
-        <div class="tab-panel" id="@panelID" role="tabpanel" hidden="@IsHidden(item)" aria-labelledby="@tabID">
-            @if (isSelected)
+        <div class="tab-panel" id="@PanelIDOf(item)" role="tabpanel" hidden="@IsHidden(item)" aria-labelledby="@TabIDOf(item)">
+            @if (IsSelected(item))
             {
                 @item.ChildContent
             }
@@ -119,6 +109,17 @@
     private TabPage? _activePage;
 
     private bool IsHidden(TabPage page) => page != _activePage;
+
+    private bool IsSelected(TabPage page) => page == _activePage;
+
+    private string AriaSelectedOf(TabPage page) => IsSelected(page) ? "true" : "false";
+
+    // Only the chosen tab is in the tab order; the arrow keys move between the others.
+    private int TabIndexOf(TabPage page) => IsSelected(page) ? 0 : -1;
+
+    private static string TabIDOf(TabPage page) => $"tab-{page.ID}";
+
+    private static string PanelIDOf(TabPage page) => $"panel-{page.ID}";
 
     private readonly Dictionary<TabPage, ElementReference> _tabReferences = new();
 

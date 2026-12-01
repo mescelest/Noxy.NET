@@ -1,16 +1,15 @@
-@using Noxy.NET.UI.Extensions
 @inherits BaseComponentElement
 
 @* One line of the lyrics in the editor: a checkbox, a button that stamps it, its time, its text (a click edits it, leaving the box makes it text again) and a button for its menu. The line itself is what is dragged. *@
-<div @ref="_root" @attributes="AdditionalAttributes" class="@CssClass" role="listitem" data-active="@IsActive" data-selected="@IsSelected" data-timed="@(Line.Time is not null)" @onclick="ClickRowHandler"
-     @oncontextmenu="args => OnContextMenu.InvokeAsync(args)" @oncontextmenu:preventDefault>
+<div @ref="_root" @attributes="AdditionalAttributes" class="@CssClass" role="listitem" data-active="@IsActive" data-selected="@IsSelected" data-timed="@IsTimed" @onclick="ClickRowHandler"
+     @oncontextmenu="ContextMenuHandler" @oncontextmenu:preventDefault>
     @* A press on a control is for the control: it does not also make the line the active one (the component's own click cannot be stopped, so the span around it does). *@
     <span class="action" @onclick="IgnoreClick" @onclick:stopPropagation>
-        <InputControlCheckbox Option="true" aria-label="@string.Format(AppTexts.SelectRow, Line.Text)" @bind-Value:get="@IsSelected" @bind-Value:set="_ => OnToggleSelected.InvokeAsync()"/>
+        <InputControlCheckbox Option="true" aria-label="@SelectLabel" @bind-Value:get="@IsSelected" @bind-Value:set="ChangeSelectedHandler"/>
     </span>
     <span class="action" @onclick="IgnoreClick" @onclick:stopPropagation>
-        <Button Type="@HTMLButtonTypeEnum.Button" class="stamp" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.Highlight" disabled="@(!CanStamp)" aria-label="@AppTexts.LyricsEditStamp"
-                title="@(CanStamp ? AppTexts.LyricsEditStamp : AppTexts.LyricsEditStampDisabled)" @onclick="ClickStampHandler">
+        <Button Type="@HTMLButtonTypeEnum.Button" class="stamp" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.Highlight" disabled="@IsStampDisabled" aria-label="@AppTexts.LyricsEditStamp"
+                title="@StampTitle" @onclick="ClickStampHandler">
             <MaterialIcon Icon="schedule" Size="var(--size-icon-sm)"/>
         </Button>
     </span>
@@ -22,12 +21,12 @@
         }
         else
         {
-            <span class="text" tabindex="0" role="button" data-empty="@(Line.Text.Length == 0)" @onkeydown="KeyDownTextHandler">@(Line.Text.Length == 0 ? AppTexts.LyricsEditTextPlaceholder : Line.Text)</span>
+            <span class="text" tabindex="0" role="button" data-empty="@IsTextEmpty" @onkeydown="KeyDownTextHandler">@TextDisplay</span>
         }
     </div>
     <span class="action" @onclick="IgnoreClick" @onclick:stopPropagation>
         <Button Type="@HTMLButtonTypeEnum.Button" class="menu" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@AppTexts.LyricsEditLineMenu" aria-haspopup="menu" title="@AppTexts.LyricsEditLineMenu"
-                @onclick="args => OnContextMenu.InvokeAsync(args)">
+                @onclick="ContextMenuHandler">
             <MaterialIcon Icon="more_vert" Size="var(--size-icon-sm)"/>
         </Button>
     </span>
@@ -95,6 +94,18 @@
         _hasStartedEditing = StartEditing;
     }
 
+    private bool IsTimed => Line.Time is not null;
+
+    private bool IsStampDisabled => !CanStamp;
+
+    private string StampTitle => CanStamp ? AppTexts.LyricsEditStamp : AppTexts.LyricsEditStampDisabled;
+
+    private bool IsTextEmpty => Line.Text.Length == 0;
+
+    private string TextDisplay => IsTextEmpty ? AppTexts.LyricsEditTextPlaceholder : Line.Text;
+
+    private string SelectLabel => string.Format(AppTexts.SelectRow, Line.Text);
+
     private async Task ChangeTime(TimeSpan? time)
     {
         Line.Time = time;
@@ -106,6 +117,10 @@
     private void IgnoreClick() { }
 
     private Task ClickStampHandler() => OnStamp.InvokeAsync();
+
+    private Task ContextMenuHandler(MouseEventArgs args) => OnContextMenu.InvokeAsync(args);
+
+    private Task ChangeSelectedHandler(bool _) => OnToggleSelected.InvokeAsync();
 
     // The whole slot is the target, not only the words, so an empty or short line is as easy to hit.
     private async Task ClickTextHandler()

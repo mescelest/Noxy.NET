@@ -2,7 +2,6 @@
 @inject IDispatcher Dispatcher
 @inject IState<FeatureTableLayoutState> StateTableLayout
 @inherits BaseComponentElementFluxor
-@using Noxy.NET.UI.Extensions
 @implements IAsyncDisposable
 
 <div @ref="_root" @attributes="AdditionalAttributes" class="@CssClass" role="grid" aria-label="@AppTexts.QueueTitle">
@@ -14,8 +13,8 @@
             {
                 @if (ResizeAttributes(column) is { Count: > 0 } resizeAttributes)
                 {
-                    <span class="resize" role="separator" aria-orientation="vertical" aria-label="@string.Format(AppTexts.TableColumnResize, ColumnName(column))" title="@string.Format(AppTexts.TableColumnResize, ColumnName(column))"
-                          style="grid-column: @(columnIndex + 1) / span 1" @attributes="resizeAttributes"></span>
+                    <span class="resize" role="separator" aria-orientation="vertical" aria-label="@ResizeLabelOf(column)" title="@ResizeLabelOf(column)"
+                          style="@ResizeStyleOf(columnIndex)" @attributes="resizeAttributes"></span>
                 }
             }
             <div class="cell" role="columnheader">
@@ -361,6 +360,11 @@
     private List<MetadataItem> ArtistListOf(QueueListRow row) => MediaOf(MediaFileIDOf(row))?.ArtistIDList.ToItemList(ArtistMap) ?? [];
 
     private string SelectLabel(QueueListRow row) => string.Format(AppTexts.SelectRow, TitleOf(row));
+
+    private string ResizeLabelOf(MediaFileTableColumnEnum column) => string.Format(AppTexts.TableColumnResize, ColumnName(column));
+
+    // The handle takes the line of its column in the grid (the lines count from one).
+    private static string ResizeStyleOf(int columnIndex) => $"grid-column: {columnIndex + 1} / span 1";
 
     private string DurationOf(QueueListRow row)
     {

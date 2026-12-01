@@ -12,7 +12,7 @@
 <div class="@CssClass @FullscreenPageClass">
     @if (_gone)
     {
-        <MessageBox MessageList="@((string[])[AppTexts.PlaylistDeleted])" Status="StatusEnum.Warning"/>
+        <MessageBox MessageList="DeletedMessageList" Status="StatusEnum.Warning"/>
     }
     else if (_detail is null)
     {
@@ -85,6 +85,8 @@
     {
         _selection = _selection.Clear();
     }
+
+    private List<string> DeletedMessageList => [AppTexts.PlaylistDeleted];
 
     private bool IsPlaylistEmpty => _detail is not null && _detail.EntryList.Count == 0;
 

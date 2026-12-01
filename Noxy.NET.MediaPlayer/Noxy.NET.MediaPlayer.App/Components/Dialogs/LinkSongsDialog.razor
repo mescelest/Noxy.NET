@@ -2,7 +2,6 @@
 @inject IState<FeatureMetadataListState> StateMetadataList
 @inject ILyricsService ServiceLyrics
 @inject IToastService ServiceToast
-@using Noxy.NET.MediaPlayer.Presentation.Exceptions
 @inherits BaseComponentElementFluxor
 
 <Dialog @attributes="AdditionalAttributes" class="@CssClass" Height="DialogHeightEnum.Fixed" Open="Open" OpenChanged="HandleOpenChanged">
@@ -16,10 +15,10 @@
         <div class="search-row">
             <InputControlText class="search" Type="WebFormInputTextTypeEnum.Search" OnInputDelay="0" placeholder="@AppTexts.LinkSongsSearch" aria-label="@AppTexts.LinkSongsSearch" @bind-Value:get="_choice.Search" @bind-Value:set="ChangeSearch"/>
         </div>
-        <p class="counter">@string.Format(AppTexts.LinkSongsCounter, _choice.TickedCount, _choice.Limit)</p>
+        <p class="counter">@CounterText</p>
         @if (!_choice.CanTickMore)
         {
-            <p class="limit">@string.Format(AppTexts.LinkSongsLimit, _choice.Limit)</p>
+            <p class="limit">@LimitText</p>
         }
 
         @if (_choice.ShownList.Count == 0)
@@ -42,14 +41,14 @@
 
                 @if (_choice.HiddenCount > 0)
                 {
-                    <p class="more">@string.Format(AppTexts.LinkSongsMore, _choice.HiddenCount)</p>
+                    <p class="more">@MoreText</p>
                 }
             </div>
         }
     }
     <div class="actions">
         <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" @onclick="ClickCancelHandler">@AppTexts.CommonCancel</Button>
-        <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" disabled="@(_choice is null || _isSaving)" Loading="_isSaving" @onclick="ClickApplyHandler">@AppTexts.LinkSongsApply</Button>
+        <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" disabled="@IsApplyDisabled" Loading="_isSaving" @onclick="ClickApplyHandler">@AppTexts.LinkSongsApply</Button>
     </div>
 </Dialog>
 
@@ -73,6 +72,14 @@
     private Dictionary<Guid, string> _titleMap = [];
     private bool _wasOpen;
     private bool _isSaving;
+
+    private bool IsApplyDisabled => _choice is null || _isSaving;
+
+    private string CounterText => _choice is null ? string.Empty : string.Format(AppTexts.LinkSongsCounter, _choice.TickedCount, _choice.Limit);
+
+    private string LimitText => _choice is null ? string.Empty : string.Format(AppTexts.LinkSongsLimit, _choice.Limit);
+
+    private string MoreText => _choice is null ? string.Empty : string.Format(AppTexts.LinkSongsMore, _choice.HiddenCount);
 
     protected override async Task OnParametersSetAsync()
     {

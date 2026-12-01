@@ -1,7 +1,6 @@
 @inject IServerAddressStorage StorageServerAddress
 @inject IJSRuntime JS
 @inherits BaseComponentElement
-@using Noxy.NET.UI.Extensions
 @implements IAsyncDisposable
 
 <Dialog @attributes="AdditionalAttributes" class="@CssClass" Size="DialogSizeEnum.Medium" Open="Open" OpenChanged="HandleOpenChanged">

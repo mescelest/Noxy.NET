@@ -7,8 +7,11 @@
 
 @using System.ComponentModel
 @using System.Globalization
+@using System.Net
 @using System.Net.Http
 @using System.Net.Http.Json
+@using System.Text.Json
+@using System.Web
 
 @* First-party libraries *@
 @using Noxy.NET.MediaPlayer.App
@@ -31,6 +34,7 @@
 @using Noxy.NET.MediaPlayer.App.Models
 @using Noxy.NET.MediaPlayer.App.Pages
 
+@using Noxy.NET.MediaPlayer.Application.Requests.Lyrics
 @using Noxy.NET.MediaPlayer.Domain.Declarations
 @using Noxy.NET.MediaPlayer.Domain.Enums
 @using Noxy.NET.MediaPlayer.Domain.Models
@@ -41,9 +45,11 @@
 @using Noxy.NET.MediaPlayer.Domain.Responses.Setting
 
 @using Noxy.NET.MediaPlayer.App.Resources
+@using Noxy.NET.MediaPlayer.Presentation
 @using Noxy.NET.MediaPlayer.Presentation.Declarations
 @using Noxy.NET.MediaPlayer.Presentation.Resources
 @using Noxy.NET.MediaPlayer.Presentation.Enums
+@using Noxy.NET.MediaPlayer.Presentation.Exceptions
 @using Noxy.NET.MediaPlayer.Presentation.Extensions
 @using Noxy.NET.MediaPlayer.Presentation.Features.Library
 @using Noxy.NET.MediaPlayer.Presentation.Features.MetadataList
@@ -71,6 +77,7 @@
 @using Noxy.NET.UI.Components.Table
 @using Noxy.NET.UI.Components.Typography
 @using Noxy.NET.UI.Enums
+@using Noxy.NET.UI.Extensions
 @using Noxy.NET.UI.Interfaces
 @using Noxy.NET.UI.Models
 @using Noxy.NET.UI.Models.Abstractions

@@ -9,7 +9,7 @@
                 <InputControlText ID="@FilterByNameId" Size="24" OnInputDelay="200" @bind-Value:get="@_inputSearch" @bind-Value:set="OnInputSearchChange"/>
             </FormField>
 
-            <Button Type="@HTMLButtonTypeEnum.Button" Status="StatusEnum.Error" @onclick="OnResetBaseTypes" disabled="@(!CurrentBaseTypeList.Any())">
+            <Button Type="@HTMLButtonTypeEnum.Button" Status="StatusEnum.Error" @onclick="OnResetBaseTypes" disabled="@IsResetDisabled">
                 Reset All Selections
             </Button>
         </div>
@@ -43,6 +43,8 @@
 
     private FilterBlock Block => BlockSelection.Value;
     private HashSet<string> CurrentBaseTypeList => Block.BaseTypeList;
+
+    private bool IsResetDisabled => !CurrentBaseTypeList.Any();
 
     private string FilterByNameId => $"filter-{BlockID}";
 

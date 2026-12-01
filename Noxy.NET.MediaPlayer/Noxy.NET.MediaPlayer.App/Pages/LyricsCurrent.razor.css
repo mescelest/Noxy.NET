@@ -1,5 +1,0 @@
-/* The slider sits in the header beside its icon, wide enough to drag, and takes the theme colour like the settings' sliders. */
-div ::deep input[type="range"].text-size {
-    width: 10rem;
-    accent-color: var(--color-theme);
-}

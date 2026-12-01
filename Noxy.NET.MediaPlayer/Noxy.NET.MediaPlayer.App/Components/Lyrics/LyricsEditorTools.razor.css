@@ -1,23 +1,9 @@
-.counts {
-    color: var(--color-muted);
-    font: var(--font-label);
-}
-
 /* The buttons that add lines sit above the lines, which fill the rest of the column and scroll. */
-.tools {
+.LyricsEditorTools {
     display: flex;
     flex: none;
     flex-flow: row wrap;
     align-items: center;
     gap: var(--size-gap-xs);
     padding: var(--size-gap-xxs) var(--size-gap-md);
-}
-
-.lines {
-    display: flex;
-    flex: 1 1 auto;
-    flex-flow: column;
-    min-height: 0;
-    min-width: 0;
-    overflow-y: auto;
 }

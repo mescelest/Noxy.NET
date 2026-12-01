@@ -1,16 +1,15 @@
 @inherits BaseComponentElement
-@using Noxy.NET.UI.Extensions
 @implements IAsyncDisposable
 
 @* The time of a line as mm:ss.xx, typed or stepped: the minus and the plus inside the field, and the wheel over it, move it by the step of the settings (Shift: the fine step). *@
 <div @ref="_root" @attributes="AdditionalAttributes" class="@CssClass" data-invalid="@_isInvalid">
     <Button Type="@HTMLButtonTypeEnum.Button" class="step" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@AppTexts.LyricsEditTimeEarlier" title="@AppTexts.LyricsEditTimeEarlier"
-            @onclick="args => ClickStepHandler(-1, args.ShiftKey)">
+            @onclick="ClickStepSubtractHandler">
         <MaterialIcon Icon="remove" Size="var(--size-icon-xs)"/>
     </Button>
-    <InputControlText class="time" Size="8" placeholder="@AppTexts.LyricsEditTimePlaceholder" aria-label="@AppTexts.LyricsEditTimeLabel" aria-invalid="@(_isInvalid ? "true" : null)" @bind-Value:get="_text" @bind-Value:set="ChangeText"/>
+    <InputControlText class="time" Size="8" placeholder="@AppTexts.LyricsEditTimePlaceholder" aria-label="@AppTexts.LyricsEditTimeLabel" aria-invalid="@AriaInvalid" @bind-Value:get="_text" @bind-Value:set="ChangeText"/>
     <Button Type="@HTMLButtonTypeEnum.Button" class="step" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@AppTexts.LyricsEditTimeLater" title="@AppTexts.LyricsEditTimeLater"
-            @onclick="args => ClickStepHandler(1, args.ShiftKey)">
+            @onclick="ClickStepAddHandler">
         <MaterialIcon Icon="add" Size="var(--size-icon-xs)"/>
     </Button>
 </div>
@@ -47,6 +46,8 @@
     private bool _isInvalid;
     private TimeSpan? _shownTime;
 
+    private string? AriaInvalid => _isInvalid ? "true" : null;
+
     protected override void OnParametersSet()
     {
         // A time that came from outside (a stamp, a shift, a step) replaces what is typed; the time the box itself gave is already shown.
@@ -80,6 +81,10 @@
         _isInvalid = false;
         await Apply(time);
     }
+
+    private Task ClickStepSubtractHandler(MouseEventArgs args) => ClickStepHandler(-1, args.ShiftKey);
+
+    private Task ClickStepAddHandler(MouseEventArgs args) => ClickStepHandler(1, args.ShiftKey);
 
     private Task ClickStepHandler(int direction, bool isFine) => Step(direction, isFine);
 

@@ -11,7 +11,7 @@
                 {
                     <circle class="ring" cx="20" cy="20" r="17"/>
                 }
-                <text class="number" x="20" y="20">@(Index + 1)</text>
+                <text class="number" x="20" y="20">@Number</text>
             </svg>
         </span>
 
@@ -59,6 +59,9 @@
     public RenderFragment? ChildContent { get; set; }
 
     private int Index => Context.IndexOf(this);
+
+    // What the step is called for the eye: the steps count from one.
+    private int Number => Index + 1;
 
     private bool IsCurrent => Context.IsStepCurrent(this);
     private bool IsActive => Context.IsStepActive(this);

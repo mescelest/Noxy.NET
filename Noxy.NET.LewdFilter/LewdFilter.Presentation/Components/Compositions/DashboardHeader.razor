@@ -10,12 +10,12 @@
 
     <div class="header-actions">
 
-        <label class="btn-header btn-secondary @(State.Value.IsLoading ? "is-disabled" : "")" style="cursor: pointer;">
+        <label class="@ImportClass" style="cursor: pointer;">
             Import Group
             <InputFile OnChange="OnFileImportGroupChange" disabled="@State.Value.IsLoading" style="display: none;" accept=".json"/>
         </label>
 
-        <label class="btn-header btn-secondary @(State.Value.IsLoading ? "is-disabled" : "")" style="cursor: pointer;">
+        <label class="@ImportClass" style="cursor: pointer;">
             Import JSON
             <InputFile OnChange="OnFileImportFilterChange" disabled="@State.Value.IsLoading" style="display: none;" accept=".json"/>
         </label>
@@ -31,6 +31,8 @@
 </header>
 
 @code {
+
+    private string ImportClass => State.Value.IsLoading ? "btn-header btn-secondary is-disabled" : "btn-header btn-secondary ";
 
     private void OnButtonExportClick() => Dispatcher.Dispatch(new FilterFeatureReducers.ExportFilterAction());
     private void OnButtonCompileClick() => Dispatcher.Dispatch(new FilterFeatureReducers.SaveFilterAction());

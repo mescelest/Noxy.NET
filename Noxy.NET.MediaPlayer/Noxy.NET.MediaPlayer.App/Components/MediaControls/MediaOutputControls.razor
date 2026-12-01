@@ -4,8 +4,6 @@
 @inject IDispatcher Dispatcher
 @inject IJSRuntime JS
 @inherits BaseComponentElementFluxor
-@using System.Web
-@using Noxy.NET.UI.Extensions
 @implements IAsyncDisposable
 
 <div @attributes="AdditionalAttributes" class="@CssClass">
@@ -24,9 +22,9 @@
 
     @* The icon mutes and unmutes. The slider is in a popover above it that opens while the pointer or the focus is on the icon or the popover (both are inside this block, so the pointer moving from one to the other does not leave it). *@
     <div @ref="_volumeBlock" class="volume" @onmouseenter="PointerEnterVolumeHandler" @onmouseleave="PointerLeaveVolumeHandler" @onfocusin="FocusInVolumeHandler" @onfocusout="FocusOutVolumeHandler" @onkeydown="KeyDownVolumeHandler">
-        <Button Type="@HTMLButtonTypeEnum.Button" class="volume-button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@(IsMuted ? AppTexts.PlayerUnmute : AppTexts.PlayerMute)"
-                aria-pressed="@IsMuted.ToString().ToLowerInvariant()" @onclick="ClickMuteHandler">
-            <MaterialIcon Icon="@(IsMuted ? "volume_off" : "volume_up")" Size="var(--size-icon-md)"/>
+        <Button Type="@HTMLButtonTypeEnum.Button" class="volume-button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@MuteLabel"
+                aria-pressed="@MutedPressedValue" @onclick="ClickMuteHandler">
+            <MaterialIcon Icon="@MuteIcon" Size="var(--size-icon-md)"/>
         </Button>
 
         @* With room (a wide window) the slider is in the bar, next to the icon; in a small window it is in the popover. *@
@@ -192,6 +190,12 @@
     private int VolumeCurrent => _dragVolume ?? Display.VolumePercent;
 
     private bool IsMuted => VolumeCurrent == 0;
+
+    private string MuteLabel => IsMuted ? AppTexts.PlayerUnmute : AppTexts.PlayerMute;
+
+    private string MuteIcon => IsMuted ? "volume_off" : "volume_up";
+
+    private string MutedPressedValue => IsMuted.ToString().ToLowerInvariant();
 
     // The level the volume had before it was muted: it follows the volume while that is above zero (also when another device changes it), and stays while it is zero.
     private int _rememberedVolume;

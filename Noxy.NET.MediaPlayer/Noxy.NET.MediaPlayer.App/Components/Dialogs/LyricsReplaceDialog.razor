@@ -13,7 +13,7 @@
     </div>
     <div class="actions">
         <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" @onclick="ClickSkipHandler">@AppTexts.LyricsReplaceSkip</Button>
-        <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" disabled="@(_tickedSet.Count == 0)" @onclick="ClickReplaceHandler">@AppTexts.LyricsReplaceAccept</Button>
+        <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" disabled="@IsReplaceDisabled" @onclick="ClickReplaceHandler">@AppTexts.LyricsReplaceAccept</Button>
     </div>
 </Dialog>
 
@@ -47,6 +47,8 @@
 
         _wasOpen = Open;
     }
+
+    private bool IsReplaceDisabled => _tickedSet.Count == 0;
 
     private bool IsTicked(int index) => _tickedSet.Contains(index);
 

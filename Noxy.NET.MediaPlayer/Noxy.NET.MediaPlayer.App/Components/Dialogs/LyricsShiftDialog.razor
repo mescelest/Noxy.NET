@@ -5,7 +5,7 @@
     <h2>@AppTexts.LyricsEditShiftTitle</h2>
     <label class="field">
         <span class="label">@AppTexts.LyricsEditShiftLabel</span>
-        <InputControlText aria-invalid="@(_isInvalid ? "true" : null)" @bind-Value:get="_text" @bind-Value:set="value => _text = value ?? string.Empty"/>
+        <InputControlText aria-invalid="@AriaInvalid" @bind-Value:get="_text" @bind-Value:set="ChangeText"/>
     </label>
     @if (_isInvalid)
     {
@@ -32,6 +32,10 @@
 
     private string _text = string.Empty;
     private bool _isInvalid;
+
+    private string? AriaInvalid => _isInvalid ? "true" : null;
+
+    private void ChangeText(string? value) => _text = value ?? string.Empty;
 
     private Task HandleOpenChanged(bool open) => open ? Task.CompletedTask : Close();
 

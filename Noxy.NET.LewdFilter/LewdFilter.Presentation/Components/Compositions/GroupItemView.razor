@@ -3,7 +3,7 @@
 @inherits BaseComponentElementFluxor
 
 <div @attributes="AdditionalAttributes" class="@CssClass">
-    <Collapsible class="group" id="@($"group-{GroupID}")" @bind-Collapsed="IsCollapsed">
+    <Collapsible class="group" id="@GroupElementID" @bind-Collapsed="IsCollapsed">
         <Header>
             <div class="header">
                 <h3>@GroupName</h3>
@@ -24,6 +24,8 @@
     public Guid GroupID { get; set; }
 
     private bool IsCollapsed { get; set; }
+
+    private string GroupElementID => $"group-{GroupID}";
 
     private string GroupName => GroupNameSelection.Value ?? "Unnamed Group";
 

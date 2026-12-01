@@ -5,13 +5,12 @@
 @inject IExportService ServiceExport
 @inject IExportProgress ProgressExport
 @inject NavigationManager Navigation
-@using Noxy.NET.MediaPlayer.Presentation.Exceptions
 @inherits BaseComponentPageFluxor
 
 <div class="@CssClass @FullscreenPageClass">
     <PageHeader Name="@AppTexts.LyricsTitle">
         <ChildContent>
-            <span class="counts">@Counts</span>
+            <HeaderCounts>@Counts</HeaderCounts>
             @if (_selection.Count > 0)
             {
                 <Button Type="@HTMLButtonTypeEnum.Button" class="clear" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@AppTexts.CommonClearSelection" title="@AppTexts.CommonClearSelection" @onclick="ClearSelection">
@@ -70,7 +69,7 @@
     }
 
     <LinkSongsDialog @bind-Open="_linking" LyricsID="_linkTargetID" OnLinked="Load"/>
-    <LyricsReplaceDialog @bind-Open="_confirmingReplace" FileNameList="@(_duplicateList.Select(x => x.FileName).ToList())" OnReplace="ReplaceChosen"/>
+    <LyricsReplaceDialog @bind-Open="_confirmingReplace" FileNameList="DuplicateNameList" OnReplace="ReplaceChosen"/>
     <ConfirmActionDialog @bind-Open="_confirmingDelete" Title="@AppTexts.LyricsDeleteTitle" Message="@AppTexts.LyricsDeleteMessage" AcceptText="@AppTexts.CommonDelete" AcceptStatus="StatusEnum.Error" OnSubmit="DeleteChosen"/>
 </div>
 
@@ -94,6 +93,8 @@
 
     // The files of the last upload whose lyrics were already there, with their content, kept until the user has said which to replace.
     private List<(string FileName, byte[] Content)> _duplicateList = [];
+
+    private List<string> DuplicateNameList => [.. _duplicateList.Select(x => x.FileName)];
     private List<Guid> _deleteTargetList = [];
 
     private string Counts => _rowList is null ? string.Empty : _selection.Count > 0 ? string.Format(AppTexts.LyricsCountsSelected, _rowList.Count, _selection.Count) : string.Format(AppTexts.LyricsCounts, _rowList.Count);

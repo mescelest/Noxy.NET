@@ -7,11 +7,11 @@
             <div class="cell" role="columnheader">
                 <InputControlCheckbox Option="true" aria-label="@AppTexts.SelectAll" @bind-Value:get="@AllSelected" @bind-Value:set="ChangeAllHandler"/>
             </div>
-            <SortHeaderCell class="cell sort" role="columnheader" Direction="DirectionOf(LyricsColumnEnum.Title)" OnClick="() => OnSort.InvokeAsync(LyricsColumnEnum.Title)"><strong>@AppTexts.LyricsColumnTitle</strong></SortHeaderCell>
-            <SortHeaderCell class="cell sort" role="columnheader" Direction="DirectionOf(LyricsColumnEnum.Artist)" OnClick="() => OnSort.InvokeAsync(LyricsColumnEnum.Artist)"><strong>@AppTexts.LyricsColumnArtist</strong></SortHeaderCell>
-            <SortHeaderCell class="cell sort" role="columnheader" Direction="DirectionOf(LyricsColumnEnum.Album)" OnClick="() => OnSort.InvokeAsync(LyricsColumnEnum.Album)"><strong>@AppTexts.LyricsColumnAlbum</strong></SortHeaderCell>
-            <SortHeaderCell class="cell sort" role="columnheader" Direction="DirectionOf(LyricsColumnEnum.Type)" OnClick="() => OnSort.InvokeAsync(LyricsColumnEnum.Type)"><strong>@AppTexts.LyricsColumnType</strong></SortHeaderCell>
-            <SortHeaderCell class="cell sort" role="columnheader" Direction="DirectionOf(LyricsColumnEnum.Songs)" OnClick="() => OnSort.InvokeAsync(LyricsColumnEnum.Songs)"><strong>@AppTexts.LyricsColumnSongs</strong></SortHeaderCell>
+            <SortHeaderCell class="cell sort" role="columnheader" Direction="DirectionOf(LyricsColumnEnum.Title)" OnClick="ClickSortTitleHandler"><strong>@AppTexts.LyricsColumnTitle</strong></SortHeaderCell>
+            <SortHeaderCell class="cell sort" role="columnheader" Direction="DirectionOf(LyricsColumnEnum.Artist)" OnClick="ClickSortArtistHandler"><strong>@AppTexts.LyricsColumnArtist</strong></SortHeaderCell>
+            <SortHeaderCell class="cell sort" role="columnheader" Direction="DirectionOf(LyricsColumnEnum.Album)" OnClick="ClickSortAlbumHandler"><strong>@AppTexts.LyricsColumnAlbum</strong></SortHeaderCell>
+            <SortHeaderCell class="cell sort" role="columnheader" Direction="DirectionOf(LyricsColumnEnum.Type)" OnClick="ClickSortTypeHandler"><strong>@AppTexts.LyricsColumnType</strong></SortHeaderCell>
+            <SortHeaderCell class="cell sort" role="columnheader" Direction="DirectionOf(LyricsColumnEnum.Songs)" OnClick="ClickSortSongsHandler"><strong>@AppTexts.LyricsColumnSongs</strong></SortHeaderCell>
             <div class="cell" role="columnheader"></div>
         </div>
 
@@ -19,7 +19,7 @@
         {
             <div @key="row.ID" class="row" role="row" data-selected="@IsSelected(row)" @ondblclick="() => OnEdit.InvokeAsync(row.ID)" @oncontextmenu="args => ContextMenuHandler(args, row)" @oncontextmenu:preventDefault>
                 <div class="cell">
-                    <InputControlCheckbox Option="true" aria-label="@string.Format(AppTexts.SelectRow, row.Title)" @bind-Value:get="@IsSelected(row)" @bind-Value:set="_ => OnToggleRow.InvokeAsync(row.ID)"/>
+                    <InputControlCheckbox Option="true" aria-label="@SelectLabelOf(row)" @bind-Value:get="@IsSelected(row)" @bind-Value:set="_ => OnToggleRow.InvokeAsync(row.ID)"/>
                 </div>
                 <div class="cell text title">@row.Title</div>
                 <div class="cell text">
@@ -28,7 +28,7 @@
                 <div class="cell text">
                     <MetadataLink Kind="MetadataKindEnum.Album" Id="IdOf(MetadataKindEnum.Album, row.Album)" Text="@row.Album"/>
                 </div>
-                <div class="cell text">@(row.IsTimed ? AppTexts.LyricsTypeTimed : AppTexts.LyricsTypePlain)</div>
+                <div class="cell text">@TypeTextOf(row)</div>
                 <div class="cell text">@row.SongCount</div>
                 <RowMenuButton OnClick="args => ContextMenuHandler(args, row)"/>
             </div>
@@ -108,6 +108,20 @@
     }
 
     private bool IsSelected(ResponseLyrics row) => SelectedSet.Contains(row.ID);
+
+    private static string SelectLabelOf(ResponseLyrics row) => string.Format(AppTexts.SelectRow, row.Title);
+
+    private static string TypeTextOf(ResponseLyrics row) => row.IsTimed ? AppTexts.LyricsTypeTimed : AppTexts.LyricsTypePlain;
+
+    private Task ClickSortTitleHandler() => OnSort.InvokeAsync(LyricsColumnEnum.Title);
+
+    private Task ClickSortArtistHandler() => OnSort.InvokeAsync(LyricsColumnEnum.Artist);
+
+    private Task ClickSortAlbumHandler() => OnSort.InvokeAsync(LyricsColumnEnum.Album);
+
+    private Task ClickSortTypeHandler() => OnSort.InvokeAsync(LyricsColumnEnum.Type);
+
+    private Task ClickSortSongsHandler() => OnSort.InvokeAsync(LyricsColumnEnum.Songs);
 
     private Task ChangeAllHandler(bool _) => OnToggleAll.InvokeAsync();
 

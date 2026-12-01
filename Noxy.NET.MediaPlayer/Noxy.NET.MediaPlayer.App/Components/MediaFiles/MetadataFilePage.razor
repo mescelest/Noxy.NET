@@ -11,7 +11,7 @@
     {
         @if (IsListLoaded)
         {
-            <MessageBox MessageList="@((string[])[GoneText])" Status="StatusEnum.Warning"/>
+            <MessageBox MessageList="GoneMessageList" Status="StatusEnum.Warning"/>
         }
         else
         {
@@ -33,7 +33,7 @@
                         <MaterialIcon Icon="edit" Size="var(--size-icon-md)"/>
                         <span>@AppTexts.CommonEdit</span>
                     </Button>
-                    <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" disabled="@(_rowList.Count == 0)" aria-label="@AppTexts.CommonPlay" @onclick="ClickPlayHandler">
+                    <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" disabled="@IsRowListEmpty" aria-label="@AppTexts.CommonPlay" @onclick="ClickPlayHandler">
                         <MaterialIcon Icon="play_arrow" Size="var(--size-icon-md)"/>
                         <span>@AppTexts.CommonPlay</span>
                     </Button>
@@ -43,9 +43,9 @@
 
         <MetadataItemDialog @bind-Open="_isEditing" Kind="Kind" ItemID="Id"/>
 
-        <MediaFileTable Kind="TableKindEnum.MediaFiles" RowList="_rowList" HeadingList="_headingList" IsEmpty="_rowList.Count == 0" EmptyTitle="@AppTexts.MetadataPageEmptyTitle" EmptyDescription="@AppTexts.MetadataPageEmptyDescription"
+        <MediaFileTable Kind="TableKindEnum.MediaFiles" RowList="_rowList" HeadingList="_headingList" IsEmpty="IsRowListEmpty" EmptyTitle="@AppTexts.MetadataPageEmptyTitle" EmptyDescription="@AppTexts.MetadataPageEmptyDescription"
                         StateMap="StateLibrary.Value.StateMap" OutdatedSet="StateLibrary.Value.OutdatedSet"
-                        IsSortable="IsSortable" Sort="IsSortable ? _sort : null" Descending="_descending" OnSortChanged="ChangeSort"
+                        IsSortable="IsSortable" Sort="SortShown" Descending="_descending" OnSortChanged="ChangeSort"
                         SelectedSet="_selection.KeySet" AllSelected="IsAllSelected" OnToggleAll="ToggleAllShown" OnToggleRow="ToggleRow" OnPlay="Play" RowSelect="RowSelectEnum.Ctrl" OnContextMenu="OpenRowMenu"/>
     }
 </div>
@@ -76,6 +76,13 @@
 
     // An album has its own order (its discs, by track), so its columns do not sort.
     private bool IsSortable => Kind != MetadataKindEnum.Album;
+
+    // An album keeps the order of its discs and tracks, so no column is sorted.
+    private LibrarySortEnum? SortShown => IsSortable ? _sort : null;
+
+    private bool IsRowListEmpty => _rowList.Count == 0;
+
+    private string[] GoneMessageList => [GoneText];
 
     private void ClickEditHandler() => _isEditing = true;
 

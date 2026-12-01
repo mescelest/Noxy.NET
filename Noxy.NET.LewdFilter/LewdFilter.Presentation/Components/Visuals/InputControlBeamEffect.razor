@@ -2,10 +2,10 @@
 
 <div @attributes="AdditionalAttributes" class="@CssClass">
     <InputControlSelect TOption="FilterColorNameEnum?" OptionList="_colorOptions" ID="@ID" Name="@Name" @bind-Value:get="_color" @bind-Value:set="OnSelectColorChange">
-        @(context?.ToTextString() ?? "[Default]")
+        @ColorText(context)
     </InputControlSelect>
 
-    <InputControlCheckbox class="temporary" Option="true" Disabled="@(Value is null)" @bind-Value:get="_isTemporary" @bind-Value:set="OnCheckboxTempChange">
+    <InputControlCheckbox class="temporary" Option="true" Disabled="@IsTempDisabled" @bind-Value:get="_isTemporary" @bind-Value:set="OnCheckboxTempChange">
         Temp
     </InputControlCheckbox>
 </div>
@@ -16,6 +16,10 @@
 
     private FilterColorNameEnum? _color;
     private bool _isTemporary;
+
+    private bool IsTempDisabled => Value is null;
+
+    private static string ColorText(FilterColorNameEnum? color) => color?.ToTextString() ?? "[Default]";
 
     protected override void OnParametersSet()
     {

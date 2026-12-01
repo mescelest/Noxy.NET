@@ -13,10 +13,7 @@
             <div class="content">
                 @foreach (string type in GroupItems)
                 {
-                    bool isChecked = CurrentBaseTypeList.Contains(type);
-                    string name = $"base-type-{GroupKey}";
-
-                    <BaseTypeItem @key="type" GroupID="@GroupID" BlockID="@BlockID" Id="@GetBaseTypeID(type)" Name="@name" TypeName="@type" IsChecked="@isChecked"/>
+                    <BaseTypeItem @key="type" GroupID="@GroupID" BlockID="@BlockID" Id="@GetBaseTypeID(type)" Name="@BaseTypeName" TypeName="@type" IsChecked="@IsTypeChecked(type)"/>
                 }
             </div>
         </Content>
@@ -46,6 +43,8 @@
     private bool _collapsed = true;
 
     private FilterBlock Block => BlockSelection.Value;
+    private string BaseTypeName => $"base-type-{GroupKey}";
+    private bool IsTypeChecked(string type) => CurrentBaseTypeList.Contains(type);
     private string SelectAllId => $"select-all-{GroupKey}-{BlockID}-";
     private string GetBaseTypeID(string type) => $"{type}-{BlockID}-";
     private int SelectedCount => GroupItems.Count(type => CurrentBaseTypeList.Contains(type));

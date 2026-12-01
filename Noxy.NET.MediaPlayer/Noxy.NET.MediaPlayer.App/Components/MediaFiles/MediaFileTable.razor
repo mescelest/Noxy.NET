@@ -4,7 +4,6 @@
 @inject IDispatcher Dispatcher
 @inject IJSRuntime JS
 @inherits BaseComponentElementFluxor
-@using Noxy.NET.UI.Extensions
 @implements IAsyncDisposable
 
 <div @ref="_root" @attributes="AdditionalAttributes" class="@CssClass">
@@ -21,8 +20,8 @@
                     @if (ResizeAttributes(column) is { Count: > 0 } resizeAttributes)
                     {
                         @* The handle sits on the line between this column and the one before it. It is out of the flow of the grid, so it takes no cell, and is placed on the line of this column. *@
-                        <span class="resize" role="separator" aria-orientation="vertical" aria-label="@string.Format(AppTexts.TableColumnResize, ColumnName(column))" title="@string.Format(AppTexts.TableColumnResize, ColumnName(column))"
-                              style="grid-column: @(columnIndex + 1) / span 1" @attributes="resizeAttributes"></span>
+                        <span class="resize" role="separator" aria-orientation="vertical" aria-label="@ResizeLabelOf(column)" title="@ResizeLabelOf(column)"
+                              style="@ResizeStyleOf(columnIndex)" @attributes="resizeAttributes"></span>
                     }
 
                     @switch (column)
@@ -81,7 +80,7 @@
                 @if (item.Row.Heading is { } heading)
                 {
                     @* A heading is one row high like a row, and is nothing to click, drag, tick or play. *@
-                    <div @key="@($"heading-{item.Row.HeadingKey}")" class="heading" role="presentation">@heading</div>
+                    <div @key="HeadingKeyOf(item.Row)" class="heading" role="presentation">@heading</div>
                 }
                 else
                 {
@@ -114,7 +113,7 @@
                                     break;
                                 case MediaFileTableColumnEnum.Artist:
                                     <TableCell class="cell names">
-                                        <NameListCell Kind="MetadataKindEnum.Artist" IsLinked="ShowLinks" OnSelect="SelectOf(MetadataKindEnum.Artist)" ItemList="entry.Row.MediaFile.ArtistIDList.ToItemList(ArtistMap)"/>
+                                        <NameListCell Kind="MetadataKindEnum.Artist" IsLinked="ShowLinks" OnSelect="SelectOf(MetadataKindEnum.Artist)" ItemList="ArtistListOf(entry.Row)"/>
                                     </TableCell>
                                     break;
                                 case MediaFileTableColumnEnum.Album:
@@ -124,17 +123,17 @@
                                     break;
                                 case MediaFileTableColumnEnum.Genre:
                                     <TableCell class="cell names">
-                                        <NameListCell Kind="MetadataKindEnum.Genre" IsLinked="ShowLinks" OnSelect="SelectOf(MetadataKindEnum.Genre)" ItemList="entry.Row.MediaFile.GenreIDList.ToItemList(GenreMap)"/>
+                                        <NameListCell Kind="MetadataKindEnum.Genre" IsLinked="ShowLinks" OnSelect="SelectOf(MetadataKindEnum.Genre)" ItemList="GenreListOf(entry.Row)"/>
                                     </TableCell>
                                     break;
                                 case MediaFileTableColumnEnum.Duration:
-                                    <TableCell class="cell">@entry.Row.MediaFile.Duration.ToDurationText()</TableCell>
+                                    <TableCell class="cell">@DurationTextOf(entry.Row)</TableCell>
                                     break;
                                 case MediaFileTableColumnEnum.Year:
                                     <TableCell class="cell">@entry.Row.MediaFile.Year</TableCell>
                                     break;
                                 case MediaFileTableColumnEnum.Added:
-                                    <TableCell class="cell">@entry.Row.MediaFile.TimeCreated.ToLocalTime().ToString("d", CultureInfo.CurrentCulture)</TableCell>
+                                    <TableCell class="cell">@AddedTextOf(entry.Row)</TableCell>
                                     break;
                                 default:
                                     throw new InvalidEnumArgumentException(nameof(column), (int)column, typeof(MediaFileTableColumnEnum));
@@ -545,6 +544,21 @@
     private bool IsDragging(MediaFileTableRow row) => _dragKey == row.Key;
 
     private static string SelectLabel(MediaFileTableRow row) => string.Format(AppTexts.SelectRow, row.MediaFile.Title);
+
+    private string ResizeLabelOf(MediaFileTableColumnEnum column) => string.Format(AppTexts.TableColumnResize, ColumnName(column));
+
+    // The handle takes the line of its column in the grid (the lines count from one).
+    private static string ResizeStyleOf(int columnIndex) => $"grid-column: {columnIndex + 1} / span 1";
+
+    private static string HeadingKeyOf(TableEntry entry) => $"heading-{entry.HeadingKey}";
+
+    private List<MetadataItem> ArtistListOf(MediaFileTableRow row) => row.MediaFile.ArtistIDList.ToItemList(ArtistMap);
+
+    private List<MetadataItem> GenreListOf(MediaFileTableRow row) => row.MediaFile.GenreIDList.ToItemList(GenreMap);
+
+    private static string DurationTextOf(MediaFileTableRow row) => row.MediaFile.Duration.ToDurationText();
+
+    private static string AddedTextOf(MediaFileTableRow row) => row.MediaFile.TimeCreated.ToLocalTime().ToString("d", CultureInfo.CurrentCulture);
 
     private bool IsSelected(MediaFileTableRow row) => SelectedSet.Contains(row.Key);
 
