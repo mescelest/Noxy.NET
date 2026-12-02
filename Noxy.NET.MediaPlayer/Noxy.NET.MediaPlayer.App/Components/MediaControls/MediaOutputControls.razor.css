@@ -49,6 +49,7 @@ button.time:hover {
 /* The surface of the popovers has a width of its own (the width of a menu), too wide for a slider that stands up: this one is as wide as the slider. */
 .volume ::deep .volume-popover {
     width: auto;
+    user-select: none;
 }
 
 /* The filled part and the thumb of the slider take the theme colour, like the seek bar. The slider is a component: only the elements of this page carry its scope, so the rule starts from one of them. */
@@ -63,10 +64,31 @@ button.time:hover {
     height: var(--size-slider-length);
 }
 
+/* The level in percent, in a small popover that opens with the pointer or the focus (in a small window it is above the slider, in the popover of the slider). The digits have the same width and the box has room for "100%", so nothing moves while the slider is dragged. */
+.volume-value {
+    user-select: none;
+    min-width: 4ch;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.volume-popover-body {
+    display: flex;
+    flex-flow: column;
+    align-items: center;
+    row-gap: var(--size-gap-xxxs);
+}
+
 .volume {
     display: flex;
     flex: 0 0 auto;
     flex-flow: row;
     align-items: center;
     column-gap: var(--size-gap-xxxs);
+}
+
+.volume-slider {
+    display: flex;
+    align-items: center;
 }

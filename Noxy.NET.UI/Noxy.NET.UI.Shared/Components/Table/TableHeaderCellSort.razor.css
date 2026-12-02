@@ -20,3 +20,10 @@ button {
 .direction:empty {
     display: none;
 }
+
+/* The ring of the keyboard focus, a little away from the text and with round corners. The table scrolls, so at the very edge of it the ring can be cut off: the offset is kept small. */
+button:focus-visible {
+    border-radius: var(--size-border-radius-md, 0.25rem);
+    outline: var(--size-border-width-md, 2px) solid var(--color-border-focus, #0073EC);
+    outline-offset: var(--size-border-width-sm, 1px);
+}

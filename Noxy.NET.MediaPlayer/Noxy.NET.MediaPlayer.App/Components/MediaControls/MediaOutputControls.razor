@@ -31,12 +31,22 @@
         @if (_isCompact)
         {
             <Popover ID="@_volumePopoverID" Open="_volumeOpen" OpenChanged="VolumeOpenChangedHandler" Anchor="_volumeBlock" Side="PlacementSideEnum.Top" Align="PlacementAlignEnum.Center" class="volume-popover PopoverSurface">
-                <InputElementRange Min="0" Max="100" Step="1" Value="VolumeCurrent" OnChange="InputVolumeHandler" OnCommit="ChangeVolumeHandler" aria-label="@AppTexts.PlayerVolume"/>
+                <div class="volume-popover-body">
+                    <span class="volume-value" aria-hidden="true">@VolumeText</span>
+                    <InputElementRange Min="0" Max="100" Step="1" Value="VolumeCurrent" OnChange="InputVolumeHandler" OnCommit="ChangeVolumeHandler" aria-label="@AppTexts.PlayerVolume"/>
+                </div>
             </Popover>
         }
         else
         {
-            <InputElementRange Min="0" Max="100" Step="1" Value="VolumeCurrent" OnChange="InputVolumeHandler" OnCommit="ChangeVolumeHandler" aria-label="@AppTexts.PlayerVolume"/>
+            @* The readout is centred over the slider itself, not over the icon and the slider together. *@
+            <div @ref="_volumeSlider" class="volume-slider">
+                <InputElementRange Min="0" Max="100" Step="1" Value="VolumeCurrent" OnChange="InputVolumeHandler" OnCommit="ChangeVolumeHandler" aria-label="@AppTexts.PlayerVolume"/>
+            </div>
+
+            <Popover ID="@_volumePopoverID" Open="_volumeOpen" OpenChanged="VolumeOpenChangedHandler" Anchor="_volumeSlider" Side="PlacementSideEnum.Top" Align="PlacementAlignEnum.Center" Gap="0" class="volume-popover volume-readout PopoverSurface">
+                <span class="volume-value" aria-hidden="true">@VolumeText</span>
+            </Popover>
         }
     </div>
 
@@ -86,6 +96,7 @@
     private bool IsOnLyrics => RelativePath == LyricsCurrent.Route;
     private string LyricsPressedValue => IsOnLyrics.ToString().ToLowerInvariant();
     private int VolumeCurrent => _dragVolume ?? Display.VolumePercent;
+    private string VolumeText => $"{VolumeCurrent}%";
     private bool IsMuted => VolumeCurrent == 0;
     private string MuteLabel => IsMuted ? AppTexts.PlayerUnmute : AppTexts.PlayerMute;
     private string MuteIcon => IsMuted ? "volume_off" : "volume_up";
@@ -200,6 +211,7 @@
     private int _rememberedVolume;
 
     private ElementReference _volumeBlock;
+    private ElementReference _volumeSlider;
     private readonly string _volumePopoverID = "volume-popover-" + Guid.NewGuid().ToString("N");
     private bool _volumeOpen;
     private bool _isPointerInVolume;
@@ -208,7 +220,7 @@
     private CancellationTokenSource? _closeSource;
 
     // The popover stays this long after the pointer or the focus has left, so it does not close in the gap between the icon and the slider.
-    private const int CloseDelayMilliseconds = 300;
+    private const int CloseDelayMilliseconds = 150;
 
     protected override void OnParametersSet()
     {

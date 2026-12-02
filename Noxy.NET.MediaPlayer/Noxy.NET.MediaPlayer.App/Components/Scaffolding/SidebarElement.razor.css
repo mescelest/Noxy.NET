@@ -99,6 +99,11 @@
     background: var(--color-offset-primary-md);
 }
 
+/* The ring of the keyboard focus, as elsewhere in the app. The playlist rows light up under focus too, but that is the colour of the hover and of the open page: only a ring tells where the focus is. */
+.link-list ::deep > .link:focus-visible, .playlist-row ::deep > .link:focus-visible {
+    outline: var(--size-border-width-md) solid var(--color-highlight);
+}
+
 .link-list ::deep > .link.active {
     background: var(--color-offset-primary-lg);
 }

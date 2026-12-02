@@ -21,12 +21,10 @@
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 
-    // What the button holds after the first click, for example "Click again to delete"; without it the button looks the same.
     [Parameter]
     public RenderFragment? ConfirmContent { get; set; }
     private RenderFragment? ConfirmContentCurrent => ConfirmContent ?? ChildContent;
 
-    // Raised by the second click. The first click only arms the button, and it is disarmed again when the focus or the pointer leaves it.
     [Parameter]
     public EventCallback OnConfirm { get; set; }
 
