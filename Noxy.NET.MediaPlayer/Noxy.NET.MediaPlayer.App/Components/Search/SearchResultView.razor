@@ -13,7 +13,7 @@
 <div @attributes="AdditionalAttributes" class="@CssClass">
     @if (_result.IsEmpty)
     {
-        <p class="empty">@(SearchQuery.Parse(Query).IsBlank ? AppTexts.SearchHint : AppTexts.SearchNothingFound)</p>
+        <p class="empty">@AppTexts.SearchNothingFound</p>
     }
     else
     {
@@ -23,7 +23,8 @@
                 @foreach ((string title, List<SearchItem> itemList) in OtherGroupList)
                 {
                     <section class="group" aria-label="@title">
-                        <h2 class="group-title">@title</h2>
+                        <h2 class="group-title">@title<span class="group-count">@string.Format(AppTexts.SearchGroupCount, itemList.Count)</span></h2>
+                        <div class="card-body">
                         @foreach (SearchItem item in itemList)
                         {
                             <div @key="item.ID" class="item" @oncontextmenu="args => OpenMenu(args, item)" @oncontextmenu:preventDefault>
@@ -37,10 +38,10 @@
                                         </div>
                                     }
                                 </a>
+                                <RowMenuButton OnClick="args => OpenMenu(args, item)"/>
                                 <Button class="play" Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@PlayLabelOf(item)" title="@PlayLabelOf(item)" @onclick="() => PlayItem(item)">
                                     <MaterialIcon Icon="play_arrow" Size="var(--size-icon-sm)"/>
                                 </Button>
-                                <RowMenuButton OnClick="args => OpenMenu(args, item)"/>
                             </div>
                             @switch (item.Kind)
                             {
@@ -52,6 +53,7 @@
                                     break;
                             }
                         }
+                        </div>
                     </section>
                 }
             </div>

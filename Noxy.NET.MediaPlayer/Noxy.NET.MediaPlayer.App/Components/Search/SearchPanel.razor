@@ -1,0 +1,54 @@
+@inject IState<FeatureSearchState> StateSearch
+@inject IDispatcher Dispatcher
+@inject ISettingService ServiceSetting
+@inherits BaseComponentElementFluxor
+
+@* The panel of the selected tab: the field, and under it the results. *@
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    <InputControlText Type="WebFormInputTextTypeEnum.Search" OnInputDelay="_delay" placeholder="@AppTexts.SearchPlaceholder" aria-label="@AppTexts.SearchPlaceholder" @bind-Value:get="QueryShown" @bind-Value:set="ChangeQuery"/>
+
+    @* A tab with no query shows the opening box again, the same as no tab. *@
+    @if (SearchedTab is { } searched)
+    {
+        <SearchResultView @key="searched.ID" Query="@searched.Query"/>
+    }
+    else
+    {
+        <EmptyState class="empty" Title="@AppTexts.SearchEmptyTitle" Description="@AppTexts.SearchEmptyDescription"/>
+    }
+</div>
+
+@code {
+
+    private int _delay = SettingCatalog.SearchDelayMilliseconds.Default;
+
+    private FeatureSearchState Current => StateSearch.Value;
+
+    private SearchTab? Selected => Current.TabList.FirstOrDefault(x => x.ID == Current.SelectedTabID);
+
+    // The selected tab, when it has a query to show results for; null otherwise.
+    private SearchTab? SearchedTab => Selected is { } tab && !string.IsNullOrWhiteSpace(tab.Query) ? tab : null;
+
+    private string QueryShown => Selected?.Query ?? string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync();
+        _delay = await ServiceSetting.GetSearchDelayMilliseconds();
+    }
+
+    // With no tab, typing makes one; the field stays the same one, so it keeps the focus.
+    private void ChangeQuery(string? value)
+    {
+        string query = value ?? string.Empty;
+        if (Selected is { } tab)
+        {
+            Dispatcher.Dispatch(new ActionSearchTabQueryChanged(tab.ID, query));
+        }
+        else if (!string.IsNullOrWhiteSpace(query))
+        {
+            Dispatcher.Dispatch(new ActionSearchTabAdded(query));
+        }
+    }
+
+}

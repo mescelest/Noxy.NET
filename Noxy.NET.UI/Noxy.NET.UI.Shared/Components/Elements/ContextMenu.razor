@@ -12,6 +12,8 @@
 
 @code {
 
+    private bool ShowBack => _drillIn && Navigator.CanGoBack;
+
     [Parameter, AllowNull]
     public List<ContextMenuItem> ItemList { get => field ??= []; set; }
 
@@ -368,6 +370,8 @@
         return $"{IDCurrent}-{depth + 1}";
     }
 
+    private static bool IsDisabled(ContextMenuItem item) => !item.IsEnabled;
+
     private static string? AriaDisabled(ContextMenuItem item)
     {
         return item.IsEnabled ? null : AriaValue(true);
@@ -389,7 +393,7 @@
     }
 
     private RenderFragment RenderMenu(int depth) => @<div class="menu" role="menu" tabindex="-1" data-depth="@depth" @ref="_menuRefMap[depth]">
-                                                        @if (_drillIn && Navigator.CanGoBack)
+                                                        @if (ShowBack)
                                                         {
                                                             <button type="button" class="item back" role="menuitem" @onclick="ClickBackHandler">Back</button>
                                                         }
@@ -407,8 +411,8 @@
                                                                                           }
                                                                                           else if (item.Kind == ContextMenuItemKindEnum.Submenu)
                                                                                           {
-                                                                                              <button type="button" class="item" role="menuitem" data-index="@index" aria-haspopup="menu" aria-expanded="@AriaValue(IsOpenSubmenu(depth, index))"
-                                                                                                      aria-disabled="@AriaDisabled(item)" title="@DisabledTitle(item)"
+                                                                                              <button type="button" class="item" role="menuitem" data-index="@index" data-submenu aria-haspopup="menu" aria-expanded="@AriaValue(IsOpenSubmenu(depth, index))"
+                                                                                                      data-disabled="@IsDisabled(item)" aria-disabled="@AriaDisabled(item)" title="@DisabledTitle(item)"
                                                                                                       @ref="_itemRefMap[(depth, index)]" @onclick="() => ClickItemHandler(depth, index)" @onmouseenter="() => HoverItemHandler(depth, index)"
                                                                                                       @onmouseleave="() => LeaveItemHandler(depth, index)">
                                                                                                   @RenderContent(depth, index, item)
@@ -426,7 +430,7 @@
                                                                                           {
                                                                                               <button type="button" class="item" role="@RoleOf(item)" aria-checked="@AriaChecked(item)" data-index="@index" data-destructive="@item.IsDestructive"
                                                                                                       data-armed="@IsArmed(depth, index)"
-                                                                                                      aria-disabled="@AriaDisabled(item)"
+                                                                                                      data-disabled="@IsDisabled(item)" aria-disabled="@AriaDisabled(item)"
                                                                                                       title="@DisabledTitle(item)"
                                                                                                       @onclick="() => ClickItemHandler(depth, index)" @onmouseenter="() => HoverItemHandler(depth, index)" @onmouseleave="() => LeaveItemHandler(depth, index)">
                                                                                                   @RenderContent(depth, index, item)

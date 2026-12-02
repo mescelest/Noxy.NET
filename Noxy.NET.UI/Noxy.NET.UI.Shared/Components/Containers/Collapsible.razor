@@ -25,7 +25,7 @@
 
     <div class="content-wrapper" id="@_ariaControls" @ref="_refContentWrapper" aria-hidden="@AriaHidden">
         <div class="content">
-            @if (!UnloadContentCurrent || _renderContent)
+            @if (IsContentRendered)
             {
                 @Content
             }
@@ -34,6 +34,8 @@
 </div>
 
 @code {
+
+    private bool IsContentRendered => !UnloadContentCurrent || _renderContent;
 
     [Parameter]
     public RenderFragment? Header { get; set; }

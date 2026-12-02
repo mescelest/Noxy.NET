@@ -3,7 +3,7 @@
 @implements IAsyncDisposable
 
 <div @attributes="AdditionalAttributes" class="@CssClass" data-recording="@_isRecording" data-invalid="@HasError">
-    <button @ref="_button" type="button" class="field" id="@IDCurrent" name="@GetName()" disabled="@DisabledCurrent" aria-invalid="@(HasError ? "true" : null)" aria-describedby="@(HasError ? ErrorID : null)" @onclick="ClickHandler">
+    <button @ref="_button" type="button" class="field" id="@IDCurrent" name="@GetName()" disabled="@DisabledCurrent" aria-invalid="@AriaInvalid" aria-describedby="@ErrorDescribedBy" @onclick="ClickHandler">
         @if (_isRecording)
         {
             <span class="recording" aria-live="polite">@RecordingTextCurrent</span>
@@ -24,6 +24,11 @@
 </div>
 
 @code {
+
+    // ARIA states are the text "true"; with no error the attribute is left out.
+    private string? AriaInvalid => HasError ? "true" : null;
+
+    private string? ErrorDescribedBy => HasError ? ErrorID : null;
 
     // A refusal message from the app, shown under the field. The control checks nothing itself.
     [Parameter]

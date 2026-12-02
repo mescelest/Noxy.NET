@@ -23,7 +23,7 @@
     @* The icon mutes and unmutes. The slider is in a popover above it that opens while the pointer or the focus is on the icon or the popover (both are inside this block, so the pointer moving from one to the other does not leave it). *@
     <div @ref="_volumeBlock" class="volume" @onmouseenter="PointerEnterVolumeHandler" @onmouseleave="PointerLeaveVolumeHandler" @onfocusin="FocusInVolumeHandler" @onfocusout="FocusOutVolumeHandler" @onkeydown="KeyDownVolumeHandler">
         <Button Type="@HTMLButtonTypeEnum.Button" class="volume-button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@MuteLabel"
-                aria-pressed="@MutedPressedValue" @onclick="ClickMuteHandler">
+                data-pressed="@IsMuted" aria-pressed="@MutedPressedValue" @onclick="ClickMuteHandler">
             <MaterialIcon Icon="@MuteIcon" Size="var(--size-icon-md)"/>
         </Button>
 
@@ -40,11 +40,13 @@
         }
     </div>
 
-    <Button Type="@HTMLButtonTypeEnum.Button" class="queue" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@AppTexts.PlayerQueue" aria-pressed="@QueuePressedValue" @onclick="ClickQueueHandler">
+    <Button Type="@HTMLButtonTypeEnum.Button" class="queue" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@AppTexts.PlayerQueue" data-pressed="@IsOnQueue" aria-pressed="@QueuePressedValue"
+            @onclick="ClickQueueHandler">
         <MaterialIcon class="queue-icon" Icon="playlist_play" Size="var(--size-icon-sm)"/>
     </Button>
 
-    <Button Type="@HTMLButtonTypeEnum.Button" class="lyrics" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@AppTexts.PlayerLyrics" aria-pressed="@LyricsPressedValue" @onclick="ClickLyricsHandler">
+    <Button Type="@HTMLButtonTypeEnum.Button" class="lyrics" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@AppTexts.PlayerLyrics" data-pressed="@IsOnLyrics" aria-pressed="@LyricsPressedValue"
+            @onclick="ClickLyricsHandler">
         <MaterialIcon Icon="lyrics" Size="var(--size-icon-sm)"/>
     </Button>
 

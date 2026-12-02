@@ -3,7 +3,7 @@
 <div @attributes="AdditionalAttributes" class="@CssClass">
     <ThemeToggle class="group" TType="ThemeEnum" Label="@AppTexts.SettingsTheme">
         <Template Context="theme">
-            <button type="button" class="option" aria-pressed="@PressedValue(theme.Value, theme.Service)" aria-label="@theme.Value" title="@theme.Value" @onclick="() => theme.Service.SetTheme(theme.Value)">
+            <button type="button" class="option" data-pressed="@IsPressed(theme.Value, theme.Service)" aria-pressed="@PressedValue(theme.Value, theme.Service)" aria-label="@theme.Value" title="@theme.Value" @onclick="() => theme.Service.SetTheme(theme.Value)">
                 <MaterialIcon Icon="@IconOf(theme.Value)" Size="var(--size-icon-sm)"/>
             </button>
         </Template>
@@ -12,7 +12,9 @@
 
 @code {
 
-    private static string PressedValue(ThemeEnum theme, IThemeService<ThemeEnum> service) => (service.GetTheme() == theme).ToString().ToLowerInvariant();
+    private static bool IsPressed(ThemeEnum theme, IThemeService<ThemeEnum> service) => service.GetTheme() == theme;
+
+    private static string PressedValue(ThemeEnum theme, IThemeService<ThemeEnum> service) => IsPressed(theme, service).ToString().ToLowerInvariant();
 
     private static string IconOf(ThemeEnum theme)
     {

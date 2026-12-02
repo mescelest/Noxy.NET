@@ -1,8 +1,10 @@
 @inherits BaseComponentElement
 
-<span @attributes="AdditionalAttributes" class="@CssClass" title="@(Title ?? Text)">@Text@ChildContent</span>
+<span @attributes="AdditionalAttributes" class="@CssClass" title="@TitleCurrent">@Text@ChildContent</span>
 
 @code {
+
+    private string? TitleCurrent => Title ?? Text;
 
     // The text; it is also the tooltip, so the part that is cut off can still be read.
     [Parameter]

@@ -26,7 +26,7 @@
     color: var(--color-complementary);
 }
 
-.option[aria-pressed="true"] {
+.option[data-pressed] {
     background-color: var(--color-theme);
     color: var(--color-on-theme);
 }

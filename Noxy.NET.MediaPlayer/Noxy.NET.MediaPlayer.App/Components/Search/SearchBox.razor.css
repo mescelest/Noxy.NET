@@ -1,0 +1,4 @@
+/* The box sits near the top of the window, not in the middle: its height is fixed, so the field stays where it is while the results come and go. A modal dialog is centred by auto margins; the bottom one takes all the room that is left. */
+.SearchBox {
+    margin-block: var(--size-gap-xxxl) auto;
+}

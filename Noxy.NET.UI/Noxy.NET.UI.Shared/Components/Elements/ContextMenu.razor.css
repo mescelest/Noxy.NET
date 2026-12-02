@@ -38,7 +38,7 @@
     box-sizing: border-box;
 }
 
-.item:hover:not([aria-disabled="true"]) .checkbox {
+.item:hover:not([data-disabled]) .checkbox {
     border-color: var(--color-highlight, #0073EC);
 }
 
@@ -64,12 +64,12 @@
 }
 
 
-.item[aria-haspopup]::after {
+.item[data-submenu]::after {
     content: "›";
     margin-inline-start: auto;
 }
 
-.item[aria-disabled="true"] {
+.item[data-disabled] {
     cursor: default;
 }
 
@@ -111,15 +111,15 @@
     padding-inline-start: var(--size-gap-xxs, 0.5rem);
 }
 
-.item:hover:not([aria-disabled="true"]), .item:focus-visible {
+.item:hover:not([data-disabled]), .item:focus-visible {
     background: var(--color-offset-primary-md, #E0E0E0);
 }
 
-.item[aria-disabled="true"] {
+.item[data-disabled] {
     color: var(--color-disabled, #7F7F7F);
 }
 
-.item[data-destructive]:not([aria-disabled="true"]) {
+.item[data-destructive]:not([data-disabled]) {
     color: var(--color-error, #E42B21);
 }
 

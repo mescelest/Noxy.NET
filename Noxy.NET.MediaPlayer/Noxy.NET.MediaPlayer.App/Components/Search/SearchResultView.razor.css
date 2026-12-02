@@ -1,4 +1,5 @@
 .SearchResultView {
+    container-type: inline-size;
     display: flex;
     flex: 1 1 auto;
     flex-flow: column;
@@ -6,28 +7,70 @@
     min-height: 0;
 }
 
-/* The artists, albums and playlists sit above the songs, side by side while there is room, and scroll inside their own band so the table keeps its room. */
+/* The artists, albums and playlists are cards above the songs. By the width of the view: three side by side; the artists and the albums side by side with the playlists as a card of the full width under them; one under the other. A group with no result has no card, so the cards that are left share the row. */
 .others {
     display: grid;
-    flex: 0 1 auto;
-    grid-template-columns: repeat(auto-fit, minmax(var(--size-column), 1fr));
+    flex: 0 0 auto;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--size-gap-xs);
-    max-height: var(--size-card-height);
-    overflow-y: auto;
 }
 
+@container (width >= 41rem) {
+    .others {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    /* The last card of an odd number takes the whole row. */
+    .group:last-child:nth-child(odd) {
+        grid-column: 1 / -1;
+    }
+}
+
+@container (width >= 62rem) {
+    .others {
+        grid-auto-flow: column;
+        grid-template-columns: none;
+        grid-auto-columns: minmax(0, 1fr);
+    }
+
+    .group:last-child:nth-child(odd) {
+        grid-column: auto;
+    }
+}
+
+/* A card: edged, with its title above its rows, which show about this many lines and then scroll inside it. */
 .group {
     display: flex;
     flex-flow: column;
-    row-gap: var(--size-gap-tiny);
+    row-gap: var(--size-gap-xxs);
     min-width: 0;
+    padding: var(--size-gap-xs);
+    border: var(--size-border-width-sm) solid var(--color-offset-primary-lg);
+    border-radius: var(--size-border-radius-lg);
+    background: var(--color-offset-primary-sm);
 }
 
 .group-title {
+    display: flex;
+    align-items: baseline;
+    column-gap: var(--size-gap-xxs);
     margin: 0;
     padding: 0 var(--size-gap-xs);
-    color: var(--color-muted);
+    color: var(--color-complementary);
+    font: var(--font-button);
+}
+
+.group-count {
+    color: var(--color-faded);
     font: var(--font-label);
+}
+
+.card-body {
+    display: flex;
+    flex-flow: column;
+    row-gap: var(--size-gap-tiny);
+    max-height: calc(var(--size-card-height) - var(--size-control-sm));
+    overflow-y: auto;
 }
 
 .item {
@@ -39,6 +82,12 @@
 
 .item:hover {
     background: var(--color-offset-primary-md);
+}
+
+/* The play button is the size of the three dots next to it (RowMenuButton), so the two line up. */
+.item ::deep > .play {
+    min-width: var(--size-control-xs);
+    min-height: var(--size-control-xs);
 }
 
 .open {

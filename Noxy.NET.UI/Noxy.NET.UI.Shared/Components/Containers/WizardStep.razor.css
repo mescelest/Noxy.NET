@@ -54,7 +54,7 @@
     cursor: default;
 }
 
-.step-button:not(:disabled):not([aria-current]):hover {
+:not([data-current]) > .step-button:not(:disabled):hover {
     background-color: var(--color-offset-primary-md, #E6E6E6);
 }
 

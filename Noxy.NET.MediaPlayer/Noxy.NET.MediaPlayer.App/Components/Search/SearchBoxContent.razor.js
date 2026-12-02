@@ -1,4 +1,4 @@
-const selectorSelected = "[aria-selected='true']";
+const selectorSelected = "[data-selected]";
 const keyMenu = "ContextMenu";
 const keyF10 = "F10";
 const keyUp = "ArrowUp";

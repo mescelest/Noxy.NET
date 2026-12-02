@@ -3,10 +3,12 @@
 
 <Button @attributes="AdditionalAttributes" class="@CssClass" Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" IsIcon="true" aria-label="@AppTexts.OrganiseToggleSidebar" aria-expanded="@IsOpen"
         title="@AppTexts.OrganiseToggleSidebar" @onclick="Layout.ToggleSide">
-    <MaterialIcon Icon="@(IsOpen ? "right_panel_close" : "right_panel_open")" Size="var(--size-icon-sm)"/>
+    <MaterialIcon Icon="@ToggleIcon" Size="var(--size-icon-sm)"/>
 </Button>
 
 @code {
+
+    private string ToggleIcon => IsOpen ? "right_panel_close" : "right_panel_open";
 
     // The layout whose column this shows and hides.
     [CascadingParameter]

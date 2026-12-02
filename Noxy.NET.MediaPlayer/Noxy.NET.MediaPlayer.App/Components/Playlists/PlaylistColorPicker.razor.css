@@ -29,7 +29,7 @@
     cursor: pointer;
 }
 
-.swatch[aria-checked="true"] {
+.swatch[data-checked] {
     outline: var(--size-border-width-md) solid var(--color-on-surface);
     outline-offset: var(--size-border-width-md);
 }

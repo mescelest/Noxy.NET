@@ -2,7 +2,7 @@
 
 <PageHeader @attributes="AdditionalAttributes" class="@CssClass" Name="@Name" CenterContent="CenterContent" EndContent="EndContent">
     <span class="counts">@Counts</span>
-    @if (SelectedCountCurrent > 0 && OnClearSelection.HasDelegate)
+    @if (CanClearSelection)
     {
         <HeaderClearButton OnClick="ClickClearHandler"/>
     }
@@ -11,6 +11,8 @@
 </PageHeader>
 
 @code {
+
+    private bool CanClearSelection => SelectedCountCurrent > 0 && OnClearSelection.HasDelegate;
 
     [Parameter, EditorRequired]
     public string Name { get; set; }

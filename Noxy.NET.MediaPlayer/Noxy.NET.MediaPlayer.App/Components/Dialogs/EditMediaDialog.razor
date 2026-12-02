@@ -3,13 +3,16 @@
 
 <Dialog @attributes="AdditionalAttributes" class="@CssClass" Size="DialogSizeEnum.Wide" Open="Open" OpenChanged="HandleOpenChanged">
     <h2>@AppTexts.EditMediaTitle</h2>
-    @if (Open && Media is { } media)
+    @if (ShownMedia is { } media)
     {
         <FormEditMedia Media="media" OnSubmit="Close"/>
     }
 </Dialog>
 
 @code {
+
+    // The song is shown only while the dialog is open.
+    private ResponseMediaFile? ShownMedia => Open ? Media : null;
 
     [Parameter]
     public bool Open { get; set; }

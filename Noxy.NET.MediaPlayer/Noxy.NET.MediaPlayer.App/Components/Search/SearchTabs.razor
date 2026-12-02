@@ -1,0 +1,36 @@
+@inject IState<FeatureSearchState> StateSearch
+@inject IDispatcher Dispatcher
+@inherits BaseComponentElementFluxor
+
+<div @attributes="AdditionalAttributes" class="@CssClass" role="tablist" aria-label="@AppTexts.SearchTabsLabel">
+    @foreach (SearchTab tab in Current.TabList)
+    {
+        Guid tabID = tab.ID;
+        <div @key="tabID" class="tab" data-selected="@IsSelected(tabID)">
+            <button type="button" class="tab-select" role="tab" aria-selected="@AriaSelectedOf(tabID)" @onclick="() => Select(tabID)">
+                <Ellipsis Text="@TitleOf(tab)"/>
+            </button>
+            <button type="button" class="tab-close" aria-label="@AppTexts.SearchTabClose" title="@AppTexts.SearchTabClose" @onclick="() => Close(tabID)">
+                <MaterialIcon Icon="close" Size="var(--size-icon-xxs)"/>
+            </button>
+        </div>
+    }
+</div>
+
+@code {
+
+    private FeatureSearchState Current => StateSearch.Value;
+
+    // A bool attribute is there when true and left out when false; the styles look for the attribute, not for a value.
+    private bool IsSelected(Guid id) => id == Current.SelectedTabID;
+
+    // ARIA states are the text "true" or "false" (WCAG), unlike the bool attributes.
+    private string AriaSelectedOf(Guid id) => IsSelected(id) ? "true" : "false";
+
+    private static string TitleOf(SearchTab tab) => string.IsNullOrWhiteSpace(tab.Query) ? AppTexts.SearchTabNew : tab.Query;
+
+    private void Select(Guid id) => Dispatcher.Dispatch(new ActionSearchTabSelected(id));
+
+    private void Close(Guid id) => Dispatcher.Dispatch(new ActionSearchTabClosed(id));
+
+}

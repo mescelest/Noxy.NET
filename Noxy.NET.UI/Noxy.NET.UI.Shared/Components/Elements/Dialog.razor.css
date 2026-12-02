@@ -69,6 +69,6 @@
 }
 
 /* No close button: nothing sits in the corner, so the top does not need more room than the sides. */
-.content[data-close="none"] {
+.content[data-no-close] {
     padding: var(--size-gap-sm, 1rem);
 }

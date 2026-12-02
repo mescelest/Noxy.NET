@@ -1,0 +1,13 @@
+@inject IDispatcher Dispatcher
+@inherits BaseComponentElement
+
+<Button @attributes="AdditionalAttributes" class="@CssClass" Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" aria-label="@AppTexts.SearchTabAdd" title="@AppTexts.SearchTabAdd" @onclick="Add">
+    <MaterialIcon Icon="search" Size="var(--size-icon-sm)"/>
+    <span class="text">@AppTexts.SearchTabAdd</span>
+</Button>
+
+@code {
+
+    private void Add() => Dispatcher.Dispatch(new ActionSearchTabAdded(string.Empty));
+
+}

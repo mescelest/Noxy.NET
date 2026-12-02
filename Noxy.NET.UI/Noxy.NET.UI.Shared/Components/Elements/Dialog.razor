@@ -16,12 +16,14 @@
             }
         </Button>
     }
-    <div class="content" data-height="@HeightString" data-close="@(HasCloseButtonCurrent ? "shown" : "none")">
+    <div class="content" data-height="@HeightString" data-no-close="@HasNoCloseButton">
         @ChildContent
     </div>
 </dialog>
 
 @code {
+
+    private bool HasNoCloseButton => !HasCloseButtonCurrent;
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 

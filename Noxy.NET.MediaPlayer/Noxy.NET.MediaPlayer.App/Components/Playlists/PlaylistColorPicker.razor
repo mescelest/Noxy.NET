@@ -6,7 +6,7 @@
     <div class="choices" role="radiogroup" aria-label="@AppTexts.PlaylistColor">
         @foreach (int hue in PlaylistArtHue.ChoiceList)
         {
-            <button type="button" class="swatch" style="@HueStyle(hue)" role="radio" aria-checked="@IsChosen(hue)" aria-label="@HueLabel(hue)" title="@HueLabel(hue)" @onclick="() => ChooseHandler(hue)"></button>
+            <button type="button" class="swatch" style="@HueStyle(hue)" role="radio" data-checked="@IsChosen(hue)" aria-checked="@IsChosen(hue)" aria-label="@HueLabel(hue)" title="@HueLabel(hue)" @onclick="() => ChooseHandler(hue)"></button>
         }
     </div>
 </div>

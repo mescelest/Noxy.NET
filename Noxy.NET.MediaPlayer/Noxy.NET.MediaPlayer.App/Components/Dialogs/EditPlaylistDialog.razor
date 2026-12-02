@@ -3,13 +3,16 @@
 
 <Dialog @attributes="AdditionalAttributes" class="@CssClass" Open="Open" OpenChanged="HandleOpenChanged">
     <h2>@AppTexts.EditPlaylistTitle</h2>
-    @if (Open && Playlist is { } playlist)
+    @if (ShownPlaylist is { } playlist)
     {
         <FormEditPlaylist Playlist="playlist" OnSubmit="Close"/>
     }
 </Dialog>
 
 @code {
+
+    // The playlist is shown only while the dialog is open.
+    private ResponsePlaylist? ShownPlaylist => Open ? Playlist : null;
 
     [Parameter]
     public bool Open { get; set; }

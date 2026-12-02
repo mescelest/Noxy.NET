@@ -49,7 +49,7 @@
 }
 
 /* A button that opens a popover (a menu, a list) stays pressed while it is open; the popover component sets data-popover-open on it. A toggle button says it is on with aria-pressed="true". */
-.Button:not(:disabled):active, .Button[data-popover-open], .Button[aria-pressed="true"] {
+.Button:not(:disabled):active, .Button[data-popover-open], .Button[data-pressed] {
     background-color: color-mix(in srgb, var(--color-button, #4D4AD3) 84%, var(--color-complementary, #000000));
 }
 
@@ -104,7 +104,7 @@
 
 /* Open (a popover) or on (a toggle): the text takes the highlight colour and the fill stays out of it. */
 .Button[data-appearance="outline"][data-popover-open], .Button[data-appearance="ghost"][data-popover-open],
-.Button[data-appearance="outline"][aria-pressed="true"], .Button[data-appearance="ghost"][aria-pressed="true"] {
+.Button[data-appearance="outline"][data-pressed], .Button[data-appearance="ghost"][data-pressed] {
     background-color: transparent;
     color: var(--color-highlight, #0073EC);
 }

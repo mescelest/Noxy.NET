@@ -6,7 +6,7 @@
     <div class="tab-list" role="tablist">
         @foreach (FilterColorTypeEnum type in Enum.GetValues<FilterColorTypeEnum>())
         {
-            <button type="button" class="tab" role="tab" aria-selected="@TabAriaOf(type)" selected="@TabSelectedAttributeOf(type)" @onclick="() => OnButtonTabClick(type)">
+            <button type="button" class="tab" role="tab" aria-selected="@TabAriaOf(type)" data-selected="@IsTabSelected(type)" @onclick="() => OnButtonTabClick(type)">
                 <strong>
                     @type.ToText()
                 </strong>
@@ -63,8 +63,6 @@
     private bool IsTabSelected(FilterColorTypeEnum type) => _tab == type;
 
     private string TabAriaOf(FilterColorTypeEnum type) => IsTabSelected(type).ToString().ToLowerInvariant();
-
-    private string? TabSelectedAttributeOf(FilterColorTypeEnum type) => IsTabSelected(type) ? "selected" : null;
 
     private void OnButtonTabClick(FilterColorTypeEnum tab)
     {

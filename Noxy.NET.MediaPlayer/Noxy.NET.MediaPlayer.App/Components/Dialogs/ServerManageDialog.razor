@@ -11,7 +11,7 @@
         </Button>
     </div>
 
-    @if (_addressList.Count == 0 && !_isAdding)
+    @if (IsListEmpty)
     {
         <p class="empty">@AppTexts.ServerDialogEmpty</p>
     }
@@ -66,6 +66,8 @@
 </Dialog>
 
 @code {
+
+    private bool IsListEmpty => _addressList.Count == 0 && !_isAdding;
 
     [Parameter]
     public bool Open { get; set; }

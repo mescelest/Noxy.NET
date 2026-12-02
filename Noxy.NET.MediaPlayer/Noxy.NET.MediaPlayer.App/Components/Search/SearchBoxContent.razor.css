@@ -1,4 +1,4 @@
-/* The box is a column as tall as what is in it: the field on top, and the results below it, scrolling once they are taller than --size-dialog-list-height. */
+/* The box is a column of a fixed height: the field on top, and the results below it in a list of --size-dialog-list-height that scrolls. */
 .SearchBoxContent {
     display: flex;
     flex: 1 1 auto;
@@ -34,32 +34,25 @@
     padding-inline-start: calc(var(--bar-icon-inset) * 2 + var(--size-icon-md));
 }
 
-/* The icon sits inside the field, at its start. It does nothing: it only says, when the pointer rests on it, what the box searches. */
+/* The icon sits inside the field, at its start. It is decoration and does nothing, so the pointer passes through it to the field. */
 .hint {
     position: absolute;
     inset-inline-start: var(--bar-icon-inset);
     z-index: 1;
     display: flex;
     color: var(--color-muted);
-    cursor: help;
+    pointer-events: none;
 }
 
+/* The list has its full height whether or not there is anything in it, so the field above it never moves; it shrinks only when the window is too low for it. */
 .list {
     display: flex;
-    flex: 0 1 auto;
+    flex: 0 1 var(--size-dialog-list-height);
     flex-flow: column;
     row-gap: var(--size-gap-xxs);
     min-height: 0;
-    max-height: var(--size-dialog-list-height);
+    height: var(--size-dialog-list-height);
     overflow-y: auto;
-}
-
-.list[hidden] {
-    display: none;
-}
-
-.none {
-    margin: 0;
 }
 
 .group {
@@ -93,7 +86,7 @@
     background: var(--color-offset-primary-md);
 }
 
-.row[aria-selected="true"] {
+.row[data-selected] {
     border-inline-start-color: var(--color-highlight);
     background: var(--color-highlight-subtle);
 }

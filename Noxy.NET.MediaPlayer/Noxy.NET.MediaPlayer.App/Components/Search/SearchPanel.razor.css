@@ -1,0 +1,32 @@
+.SearchPanel {
+    display: flex;
+    flex: 1 1 auto;
+    flex-flow: column;
+    row-gap: var(--size-gap-xs);
+    min-height: 0;
+    margin-inline: var(--size-gap-md);
+    margin-bottom: var(--size-gap-md);
+    padding: var(--size-gap-xs);
+    border: var(--size-border-width-sm) solid var(--color-offset-primary-lg);
+    border-radius: 0 var(--size-border-radius-lg) var(--size-border-radius-lg) var(--size-border-radius-lg);
+    background: var(--color-primary);
+}
+
+/* The field is the main thing on the page: as tall and as large in type as the one in the search box, and rounded like a card. */
+/* The class given to the field lands on the input, not on the box around it, so the box is reached by its own class, as the search box does. The input takes the whole width of the box, which is the width of a card or more. */
+.SearchPanel ::deep > .TemplateInputControlTextual {
+    --size-control-input: var(--size-control-xl);
+
+    flex: 0 0 auto;
+}
+
+.SearchPanel ::deep > .TemplateInputControlTextual > input {
+    flex: 1 1 auto;
+    min-width: 0;
+    border-radius: var(--size-border-radius-lg);
+    font-size: var(--size-text-h5);
+}
+
+.SearchPanel ::deep > .empty {
+    flex: 1 1 auto;
+}

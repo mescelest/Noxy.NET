@@ -22,7 +22,7 @@
             @foreach (ResponseDevice device in DeviceList)
             {
                 <li>
-                    <button type="button" role="option" class="device PopoverRow" aria-selected="@device.IsActive" @onclick="() => Choose(device)">
+                    <button type="button" role="option" class="device PopoverRow" data-selected="@device.IsActive" aria-selected="@device.IsActive" @onclick="() => Choose(device)">
                         <Ellipsis class="name" Text="@NameOf(device)"/>
                         @if (device.IsActive)
                         {

@@ -3936,15 +3936,6 @@ namespace Noxy.NET.MediaPlayer.App.Resources {
         }
 
         /// <summary>
-        ///     Looks up a localized string similar to Type to search your songs, artists, albums and playlists..
-        /// </summary>
-        public static string SearchHint {
-            get {
-                return ResourceManager.GetString("SearchHint", resourceCulture);
-            }
-        }
-
-        /// <summary>
         ///     Looks up a localized string similar to Nothing matches..
         /// </summary>
         public static string SearchNoMatch {
@@ -4013,6 +4004,15 @@ namespace Noxy.NET.MediaPlayer.App.Resources {
         public static string SearchGroupPlaylists {
             get {
                 return ResourceManager.GetString("SearchGroupPlaylists", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to {0} found.
+        /// </summary>
+        public static string SearchGroupCount {
+            get {
+                return ResourceManager.GetString("SearchGroupCount", resourceCulture);
             }
         }
 

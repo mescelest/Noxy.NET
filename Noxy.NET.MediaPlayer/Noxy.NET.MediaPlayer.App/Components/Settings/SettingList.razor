@@ -4,7 +4,7 @@
 @implements IDisposable
 
 <div @attributes="AdditionalAttributes" class="@CssClass">
-    @if (IsOffline && ShowOfflineNoticeCurrent)
+    @if (IsOfflineNoticeShown)
     {
         <MessageBox MessageList="OfflineMessageList" Status="StatusEnum.None"/>
     }
@@ -54,6 +54,8 @@
 </div>
 
 @code {
+
+    private bool IsOfflineNoticeShown => IsOffline && ShowOfflineNoticeCurrent;
 
     private List<ResponseSetting> _settingList = [];
     private readonly Dictionary<string, string> _errorMap = [];
@@ -122,14 +124,15 @@
     // The recording field checks nothing: a combination the search cannot use is refused here, with the reason, and the value stays as it was.
     private Task SaveHotkey(ResponseSetting setting, string? text)
     {
-        if (SearchHotkeyRule.Check(text) is { } refusal)
+        if (SearchHotkeyRule.Check(text) is not { } refusal)
         {
-            _errorMap[setting.Key] = refusal;
-            _resetCount++;
-            return Task.CompletedTask;
+            return SaveText(setting, text);
         }
 
-        return SaveText(setting, text);
+        _errorMap[setting.Key] = refusal;
+        _resetCount++;
+        return Task.CompletedTask;
+
     }
 
     private static SettingDeclarationInteger? IntegerOf(ResponseSetting setting) => SettingCatalog.Find(setting.Key) as SettingDeclarationInteger;

@@ -1,7 +1,7 @@
 @inject NavigationManager Navigation
 @inherits BaseComponentElement
 
-@if (IsLinkedCurrent && Id is { } id)
+@if (LinkedID is { } id)
 {
     @* The link is for going to the page and nothing else: the browser's own reactions to it (a new window for a modified or middle click, its context menu) are off, and a double-click or a right-click is not the row's. A click that is only a plain one navigates; a ctrl-click goes on to the row, which ticks (or not) as it does anywhere else. *@
     <a @attributes="AdditionalAttributes" class="@CssClass" href="@Kind.ToRoute(id)" draggable="false"
@@ -16,6 +16,9 @@ else
 }
 
 @code {
+
+    // The ID the link goes to; null when the text is only text.
+    private Guid? LinkedID => IsLinkedCurrent ? Id : null;
 
     // What the link goes to: the page of this artist, album or genre.
     [Parameter, EditorRequired]

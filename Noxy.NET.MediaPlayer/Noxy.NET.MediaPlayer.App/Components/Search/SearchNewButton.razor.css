@@ -1,0 +1,10 @@
+.text {
+    margin-inline-start: var(--size-gap-xxs);
+}
+
+/* The icon says it on a narrow window. */
+@container style(--layout-narrow: 1) {
+    .text {
+        display: none;
+    }
+}

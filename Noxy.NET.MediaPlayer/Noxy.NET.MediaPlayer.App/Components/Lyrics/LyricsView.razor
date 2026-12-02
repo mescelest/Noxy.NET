@@ -41,7 +41,7 @@
                    @onclick="() => SeekTo(line)" @onkeydown="args => KeyDownHandler(args, line)">@TextOf(line)</p>
             }
         </div>
-        @if (_isAway && _currentIndex >= 0)
+        @if (IsAwayFromLine)
         {
             <Button Type="@HTMLButtonTypeEnum.Button" class="back" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" @onclick="ClickBackHandler">@AppTexts.LyricsCurrentResync</Button>
         }
@@ -49,6 +49,8 @@
 </div>
 
 @code {
+
+    private bool IsAwayFromLine => _isAway && _currentIndex >= 0;
 
     private const string FunctionScrollToLine = "ScrollToLine";
     private const string FunctionWatch = "Watch";

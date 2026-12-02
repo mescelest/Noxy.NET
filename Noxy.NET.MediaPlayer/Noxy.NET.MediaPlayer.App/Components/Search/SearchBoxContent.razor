@@ -11,16 +11,16 @@
 
 <div @ref="_root" @attributes="AdditionalAttributes" class="@CssClass">
     <div class="bar">
-        <span class="hint" title="@AppTexts.SearchHint"><MaterialIcon Icon="search" Size="var(--size-icon-md)"/></span>
+        <span class="hint" aria-hidden="true"><MaterialIcon Icon="search" Size="var(--size-icon-md)"/></span>
         <InputControlText class="field" Type="WebFormInputTextTypeEnum.Search" OnInputDelay="_delay" placeholder="@AppTexts.SearchPlaceholder" aria-label="@AppTexts.SearchTitle" role="combobox" aria-expanded="true" aria-controls="@ListID"
                           aria-activedescendant="@ActiveRowID" @onkeydown="HandleKeyDown" @onkeyup="HandleKeyUp" @bind-Value:get="_query" @bind-Value:set="ChangeQuery"/>
     </div>
 
-    @* The list is there only when it has something to show, so the dialog is as tall as its content. *@
-    <div @ref="_list" id="@ListID" class="list" role="listbox" aria-label="@AppTexts.SearchResultsLabel" hidden="@(!HasQuery)">
-        @if (HasQuery && _itemList.Count == 0)
+    @* The list always has its full height, empty until there is a query, so the dialog does not grow with the results and the field stays where it is. *@
+    <div @ref="_list" id="@ListID" class="list" role="listbox" aria-label="@AppTexts.SearchResultsLabel">
+        @if (HasNoMatch)
         {
-            <EmptyState class="none" Title="@AppTexts.SearchNoMatch" Description="@AppTexts.SearchNoMatchDescription">
+            <EmptyState Title="@AppTexts.SearchNoMatch" Description="@AppTexts.SearchNoMatchDescription">
                 <Graphic>
                     <MaterialIcon Icon="search_off" Size="var(--size-icon-xxl)"/>
                 </Graphic>
@@ -35,7 +35,7 @@
                 @foreach (SearchItem item in itemList)
                 {
                     int rowIndex = index++;
-                    <div @key="item.ID" id="@RowID(rowIndex)" class="row" role="option" aria-selected="@(rowIndex == _selected ? "true" : "false")" @onclick="() => Choose(rowIndex)" @onmousemove="() => Hover(rowIndex)"
+                    <div @key="item.ID" id="@RowID(rowIndex)" class="row" role="option" data-selected="@IsRowSelected(rowIndex)" aria-selected="@AriaSelectedOf(rowIndex)" @onclick="() => Choose(rowIndex)" @onmousemove="() => Hover(rowIndex)"
                          @oncontextmenu="args => OpenMenu(args, item)" @oncontextmenu:preventDefault @onmousedown:preventDefault>
                         @if (item.Kind is SearchItemKindEnum.Song or SearchItemKindEnum.Album)
                         {
@@ -72,7 +72,8 @@
 
         @if (HasResult)
         {
-            <div id="@RowID(_itemList.Count)" class="row show-in-page" role="option" aria-selected="@(_selected == _itemList.Count ? "true" : "false")" @onclick="ShowInPage" @onmousemove="() => Hover(_itemList.Count)" @onmousedown:preventDefault>
+            <div id="@RowID(_itemList.Count)" class="row show-in-page" role="option" data-selected="@IsRowSelected(_itemList.Count)" aria-selected="@AriaSelectedOf(_itemList.Count)" @onclick="ShowInPage" @onmousemove="() => Hover(_itemList.Count)"
+                 @onmousedown:preventDefault>
                 <span class="icon"><MaterialIcon Icon="open_in_new" Size="var(--size-icon-sm)"/></span>
                 <Ellipsis class="name" Text="@AppTexts.SearchShowInPage"/>
                 <span class="keys">(@AppTexts.SearchKeyShowInPage)</span>
@@ -85,6 +86,8 @@
 </div>
 
 @code {
+
+    private bool HasNoMatch => HasQuery && _itemList.Count == 0;
 
     // How many results of each kind the box shows; the Search page shows them all.
     private const int ResultsPerGroup = 5;
@@ -116,6 +119,7 @@
 
     private int _delay = SettingCatalog.SearchDelayMilliseconds.Default;
     private string _query = string.Empty;
+    private bool _isSearched;
     private SearchResult _result = SearchResult.Empty;
     private List<SearchItem> _itemList = [];
 
@@ -141,6 +145,11 @@
     private int RowCount => _itemList.Count + (HasResult ? 1 : 0);
 
     private string? ActiveRowID => _selected >= 0 ? RowID(_selected) : null;
+
+    private bool IsRowSelected(int index) => index == _selected;
+
+    // ARIA states are the text "true" or "false" (WCAG). They are for assistive technology only; the styles use data-selected.
+    private string AriaSelectedOf(int index) => IsRowSelected(index) ? "true" : "false";
 
     private static string RowID(int index) => $"{RowIDPrefix}{index}";
 
@@ -218,10 +227,14 @@
         await OpenMenu(new() { ClientX = point[0], ClientY = point[1] }, _itemList[_selected]);
     }
 
-    // The first result is selected whenever new results arrive.
+    // The first result is selected whenever new results arrive. The field also hands over its text when Enter is pressed, with no change: that must not take the selection back to the first result.
     private void ChangeQuery(string? query)
     {
-        _query = query ?? string.Empty;
+        string text = query ?? string.Empty;
+        if (_isSearched && text == _query) return;
+
+        _isSearched = true;
+        _query = text;
         _result = ServiceSearch.Search(_query, ResultsPerGroup);
         _itemList = _result.All;
         _selected = _itemList.Count == 0 ? -1 : 0;

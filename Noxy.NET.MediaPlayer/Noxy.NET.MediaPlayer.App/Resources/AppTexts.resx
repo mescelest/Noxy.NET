@@ -1737,10 +1737,6 @@ Nothing is deleted from your library on the server.</value>
     <value>Search songs, artists, albums and playlists</value>
         <comment>The hint in the field of the search box.</comment>
   </data>
-    <data name="SearchHint" xml:space="preserve">
-    <value>Type to search your songs, artists, albums and playlists.</value>
-        <comment>What the search box says before anything is typed.</comment>
-  </data>
     <data name="SearchNoMatch" xml:space="preserve">
     <value>Nothing matches.</value>
         <comment>What the search box says when the search finds nothing.</comment>
@@ -1772,6 +1768,10 @@ Nothing is deleted from your library on the server.</value>
     <data name="SearchGroupPlaylists" xml:space="preserve">
     <value>Playlists</value>
         <comment>The heading of the playlists found by a search.</comment>
+  </data>
+    <data name="SearchGroupCount" xml:space="preserve">
+    <value>{0} found</value>
+        <comment>The count under the heading of a group of a search; {0} is how many were found.</comment>
   </data>
     <data name="SearchNothingToPlay" xml:space="preserve">
     <value>There are no songs to play.</value>
