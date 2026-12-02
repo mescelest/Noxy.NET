@@ -1,3 +1,4 @@
+using Noxy.NET.MediaPlayer.Domain.Declarations;
 using Noxy.NET.MediaPlayer.Presentation.Enums;
 using Noxy.NET.MediaPlayer.Presentation.Models;
 
@@ -13,6 +14,15 @@ public static class HotkeyCatalog
     public static readonly Hotkey MediaStop = new("MediaStop", HotkeyActionEnum.Stop, HotkeyScopeEnum.System);
 
     public static readonly IReadOnlyList<Hotkey> HotkeyList = [Space, MediaPlayPause, MediaNext, MediaPrevious, MediaStop];
+
+    // The combo that opens the search box until the user sets another one (the setting SearchHotkey). It is not in HotkeyList: the box opens it itself, not the HotkeyService, and the user's own combo is in the setting.
+    public const string SearchDefault = SettingCatalog.SearchHotkeyDefault;
+
+    // The declared binding that the combo would take over, or null. Only a combo with no modifier can equal one today.
+    public static Hotkey? FindClash(KeyCombo combo)
+    {
+        return Find(combo.ToString());
+    }
 
     // The key is exact, as KeyboardEvent.code writes it.
     public static Hotkey? Find(string key)

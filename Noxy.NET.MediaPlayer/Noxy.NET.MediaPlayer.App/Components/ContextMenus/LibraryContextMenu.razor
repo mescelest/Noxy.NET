@@ -5,6 +5,7 @@
 @inject IPlaylistService ServicePlaylist
 @inject IToastService ServiceToast
 @inject IExportProgress ProgressExport
+@using System.Diagnostics.CodeAnalysis
 @inherits BaseComponentElementFluxor
 
 <div @attributes="AdditionalAttributes" class="@CssClass">
@@ -17,12 +18,12 @@
 
 @code {
 
-    // The keys of the ticked rows, and the same in page order with the ones the search hides last. A key is what the page tells its rows apart by.
-    [Parameter, EditorRequired]
-    public required IReadOnlySet<Guid> SelectedSet { get; set; }
+    // The keys of the ticked rows, and the same in page order with the ones the search hides last. A key is what the page tells its rows apart by. Unset, nothing is ticked: a menu that acts on the row that was clicked alone.
+    [Parameter, AllowNull]
+    public IReadOnlySet<Guid> SelectedSet { get => field ??= new HashSet<Guid>(); set; }
 
-    [Parameter, EditorRequired]
-    public required List<Guid> SelectedKeyList { get; set; }
+    [Parameter, AllowNull]
+    public List<Guid> SelectedKeyList { get => field ??= []; set; }
 
     // Turns a row key into the media file it stands for. Unset, the key is the media file's ID, as in the Library.
     [Parameter]

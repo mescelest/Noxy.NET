@@ -13,13 +13,13 @@ public class SettingCatalogTest
             [
                 SettingKey.Shuffle, SettingKey.Repeat, SettingKey.MergeOnRename, SettingKey.KeepQueuedItems, SettingKey.PrefetchCount, SettingKey.UpdateFileMetadata, SettingKey.UnmuteVolume, SettingKey.VolumeWheelStep, SettingKey.NormalizeVolume,
                 SettingKey.LoudnessTarget, SettingKey.CrossfadeSeconds, SettingKey.LyricsStepMilliseconds, SettingKey.LyricsFineStepMilliseconds, SettingKey.SongExportPattern, SettingKey.LyricsExportPattern, SettingKey.LyricsTextSize,
-                SettingKey.LyricsStampDecimals
+                SettingKey.LyricsStampDecimals, SettingKey.SearchDelayMilliseconds, SettingKey.SearchHotkey
             ],
             SettingCatalog.DeclarationList.Select(x => x.Key).ToList());
         Assert.Equal(
             [
                 "Shuffle", "Repeat", "MergeOnRename", "KeepQueuedItems", "PrefetchCount", "UpdateFileMetadata", "UnmuteVolume", "VolumeWheelStep", "NormalizeVolume", "LoudnessTarget", "CrossfadeSeconds", "LyricsStepMilliseconds", "LyricsFineStepMilliseconds",
-                "SongExportPattern", "LyricsExportPattern", "LyricsTextSize", "LyricsStampDecimals"
+                "SongExportPattern", "LyricsExportPattern", "LyricsTextSize", "LyricsStampDecimals", "SearchDelayMilliseconds", "SearchHotkey"
             ],
             SettingCatalog.DeclarationList.Select(x => x.Key).ToList());
     }
@@ -40,6 +40,22 @@ public class SettingCatalogTest
         Assert.Equal(200, SettingCatalog.SongExportPattern.MaxLength);
         Assert.Equal(200, SettingCatalog.LyricsExportPattern.MaxLength);
         Assert.Same(SettingCatalog.SongExportPattern, SettingCatalog.Find("SongExportPattern"));
+    }
+
+    [Fact]
+    public void SettingCatalog_SearchDelay_DefaultIs300InRange0To2000()
+    {
+        Assert.Equal(SettingValueTypeEnum.Integer, SettingCatalog.SearchDelayMilliseconds.ValueType);
+        Assert.Equal((300, 0, 2000), (SettingCatalog.SearchDelayMilliseconds.Default, SettingCatalog.SearchDelayMilliseconds.Minimum, SettingCatalog.SearchDelayMilliseconds.Maximum));
+    }
+
+    [Fact]
+    public void SettingCatalog_SearchHotkey_IsTextDefaultCtrlKeyK()
+    {
+        Assert.Equal(SettingValueTypeEnum.Text, SettingCatalog.SearchHotkey.ValueType);
+        Assert.Equal("Ctrl+KeyK", SettingCatalog.SearchHotkey.DefaultValue);
+        Assert.Equal(SettingCatalog.SearchHotkeyDefault, SettingCatalog.SearchHotkey.DefaultValue);
+        Assert.Equal(40, SettingCatalog.SearchHotkey.MaxLength);
     }
 
     [Fact]

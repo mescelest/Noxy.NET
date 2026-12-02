@@ -111,7 +111,11 @@
                 return StateMetadataList.Value.ItemMapOf(MetadataKindEnum.Album).GetValueOrDefault(albumID)?.Name;
             case { Kind: QueueSourceKindEnum.Genre, MetadataID: { } genreID }:
                 return StateMetadataList.Value.ItemMapOf(MetadataKindEnum.Genre).GetValueOrDefault(genreID)?.Name;
+            case { Kind: QueueSourceKindEnum.Library }:
+                // The whole library has no name of its own.
+                return null;
             default:
+                // A playlist, artist, album or genre source whose ID is missing.
                 return null;
         }
     }

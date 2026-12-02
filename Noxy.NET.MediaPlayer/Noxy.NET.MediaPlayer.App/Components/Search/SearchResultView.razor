@@ -1,0 +1,213 @@
+@inject ISearchService ServiceSearch
+@inject ISearchActionService ServiceSearchAction
+@inject IState<FeatureLibraryState> StateLibrary
+@inject IState<FeatureMetadataListState> StateMetadataList
+@inject IState<FeaturePlaylistListState> StatePlaylistList
+@inject IToastService ServiceToast
+@inject NavigationManager Navigation
+@using Noxy.NET.MediaPlayer.Domain.Responses.Metadata
+@inherits BaseComponentElementFluxor
+
+@{ EnsureResult(); }
+
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    @if (_result.IsEmpty)
+    {
+        <p class="empty">@(SearchQuery.Parse(Query).IsBlank ? AppTexts.SearchHint : AppTexts.SearchNothingFound)</p>
+    }
+    else
+    {
+        @if (OtherGroupList.Count > 0)
+        {
+            <div class="others">
+                @foreach ((string title, List<SearchItem> itemList) in OtherGroupList)
+                {
+                    <section class="group" aria-label="@title">
+                        <h2 class="group-title">@title</h2>
+                        @foreach (SearchItem item in itemList)
+                        {
+                            <div @key="item.ID" class="item" @oncontextmenu="args => OpenMenu(args, item)" @oncontextmenu:preventDefault>
+                                <a class="open" href="@item.Route">
+                                    <MaterialIcon Icon="@IconOf(item.Kind)" Size="var(--size-icon-sm)"/>
+                                    <Ellipsis class="name" Text="@item.Name"/>
+                                    @if (item.Detail is not null)
+                                    {
+                                        <div class="detail">
+                                            <Ellipsis Text="@item.Detail"/>
+                                        </div>
+                                    }
+                                </a>
+                                <Button class="play" Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@PlayLabelOf(item)" title="@PlayLabelOf(item)" @onclick="() => PlayItem(item)">
+                                    <MaterialIcon Icon="play_arrow" Size="var(--size-icon-sm)"/>
+                                </Button>
+                                <RowMenuButton OnClick="args => OpenMenu(args, item)"/>
+                            </div>
+                            @switch (item.Kind)
+                            {
+                                case SearchItemKindEnum.Playlist when PlaylistOf(item.ID) is { } playlist:
+                                    <PlaylistContextMenu @ref="_playlistMenuMap[item.ID]" Playlist="playlist" Place="@PlaylistContextMenu.PlaceSearchPage"/>
+                                    break;
+                                case SearchItemKindEnum.Artist or SearchItemKindEnum.Album:
+                                    <MetadataContextMenu @ref="_metadataMenuMap[item.ID]" Item="item" Place="@MetadataContextMenu.PlaceSearchPage" OnOpen="() => OpenItem(item)" OnPlay="() => PlayItem(item)"/>
+                                    break;
+                            }
+                        }
+                    </section>
+                }
+            </div>
+        }
+
+        @if (_rowList.Count > 0)
+        {
+            <MediaFileTable Kind="TableKindEnum.MediaFiles" RowList="_rowList" StateMap="StateLibrary.Value.StateMap" OutdatedSet="StateLibrary.Value.OutdatedSet" Sort="_sort" Descending="_descending" OnSortChanged="ChangeSort"
+                            SelectedSet="_selection.KeySet" AllSelected="IsAllSelected" OnToggleAll="ToggleAll" OnToggleRow="ToggleRow" OnPlay="PlayRow" RowSelect="RowSelectEnum.Ctrl" OnContextMenu="OpenSongMenu"/>
+
+            @* A song's menu acts on that song alone, even when other rows are ticked: the menu is given no ticked rows. *@
+            <LibraryContextMenu @ref="_songMenu"/>
+        }
+    }
+</div>
+
+@code {
+
+    // The text searched. The page gives it again whenever the tab's field changes.
+    [Parameter, EditorRequired]
+    public required string Query { get; set; }
+
+    // What the page shows is its own and forgotten with the tab's view: the sort and the ticks change nothing of the search. With no sort the songs stay in the order of the search (the best match first).
+    private LibrarySortEnum? _sort;
+    private bool _descending;
+    private RowSelection _selection = RowSelection.Empty;
+
+    private SearchResult _result = SearchResult.Empty;
+    private List<MediaFileTableRow> _rowList = [];
+
+    // What the rows were worked out from: they are worked out again when any of it is another one.
+    private string? _builtQuery;
+    private List<ResponseMediaFile>? _builtMediaList;
+    private List<ResponseArtist>? _builtArtistList;
+    private List<ResponseAlbum>? _builtAlbumList;
+    private List<ResponsePlaylist>? _builtPlaylistList;
+
+    private List<Guid> ShownKeyList => [.. _rowList.Select(x => x.Key)];
+
+    private bool IsAllSelected => _selection.IsAllSelected(ShownKeyList);
+
+    private List<(string Title, List<SearchItem> ItemList)> OtherGroupList =>
+    [
+        .. new List<(string Title, List<SearchItem> ItemList)>
+        {
+            (AppTexts.SearchGroupArtists, _result.ArtistList),
+            (AppTexts.SearchGroupAlbums, _result.AlbumList),
+            (AppTexts.SearchGroupPlaylists, _result.PlaylistList)
+        }.Where(x => x.ItemList.Count > 0)
+    ];
+
+    private static string IconOf(SearchItemKindEnum kind) => kind switch
+    {
+        SearchItemKindEnum.Artist => "person",
+        SearchItemKindEnum.Album => "album",
+        SearchItemKindEnum.Playlist => "queue_music",
+        SearchItemKindEnum.Song => throw new InvalidOperationException("The songs are shown in the table, not in a group of artists, albums and playlists."),
+        _ => throw new InvalidEnumArgumentException(nameof(kind), (int)kind, typeof(SearchItemKindEnum))
+    };
+
+    private static string PlayLabelOf(SearchItem item) => string.Format(AppTexts.SearchPlayItem, item.Name);
+
+    // The same search as the box, with no limit, so the two never differ.
+    private void EnsureResult()
+    {
+        if (_builtQuery == Query
+            && ReferenceEquals(_builtMediaList, StateLibrary.Value.MediaList)
+            && ReferenceEquals(_builtArtistList, StateMetadataList.Value.ArtistList)
+            && ReferenceEquals(_builtAlbumList, StateMetadataList.Value.AlbumList)
+            && ReferenceEquals(_builtPlaylistList, StatePlaylistList.Value.PlaylistList)) return;
+
+        Rebuild();
+    }
+
+    private void Rebuild()
+    {
+        _builtQuery = Query;
+        _builtMediaList = StateLibrary.Value.MediaList;
+        _builtArtistList = StateMetadataList.Value.ArtistList;
+        _builtAlbumList = StateMetadataList.Value.AlbumList;
+        _builtPlaylistList = StatePlaylistList.Value.PlaylistList;
+
+        _result = ServiceSearch.Search(Query, null);
+
+        Dictionary<Guid, ResponseMediaFile> fileMap = _builtMediaList.ToDictionary(x => x.ID);
+        List<ResponseMediaFile> fileList = [.. _result.SongList.Select(x => fileMap.GetValueOrDefault(x.ID)).OfType<ResponseMediaFile>()];
+        if (_sort is { } sort) fileList = fileList.Sort(sort, _descending);
+
+        _rowList = [.. fileList.Select(x => new MediaFileTableRow(x.ID, x))];
+        _selection = _selection.Keep(_rowList.Select(x => x.Key));
+    }
+
+    // A second click on the same column turns the direction round, as in the Library.
+    private void ChangeSort(LibrarySortEnum column)
+    {
+        _descending = _sort == column && !_descending;
+        _sort = column;
+        Rebuild();
+    }
+
+    private void ToggleRow(Guid key)
+    {
+        _selection = _selection.Toggle(key);
+    }
+
+    private void ToggleAll()
+    {
+        _selection = _selection.ToggleAll(ShownKeyList);
+    }
+
+    private Task PlayRow(MediaFileTableRow row)
+    {
+        return PlayItem(new(SearchItemKindEnum.Song, row.MediaFile.ID, row.MediaFile.Title, row.MediaFile.Artist));
+    }
+
+    private LibraryContextMenu? _songMenu;
+    private readonly Dictionary<Guid, PlaylistContextMenu> _playlistMenuMap = [];
+    private readonly Dictionary<Guid, MetadataContextMenu> _metadataMenuMap = [];
+
+    private ResponsePlaylist? PlaylistOf(Guid id) => StatePlaylistList.Value.PlaylistList.FirstOrDefault(x => x.ID == id);
+
+    private async Task OpenSongMenu((MouseEventArgs Args, MediaFileTableRow Row) context)
+    {
+        if (_songMenu is null) return;
+
+        await _songMenu.OpenAtAsync(context.Args, context.Row.Key);
+    }
+
+    // The menu of an artist, an album or a playlist, at the pointer.
+    private async Task OpenMenu(MouseEventArgs args, SearchItem item)
+    {
+        if (item.Kind == SearchItemKindEnum.Playlist)
+        {
+            if (_playlistMenuMap.TryGetValue(item.ID, out PlaylistContextMenu? playlistMenu)) await playlistMenu.OpenAtAsync(args);
+        }
+        else if (_metadataMenuMap.TryGetValue(item.ID, out MetadataContextMenu? metadataMenu))
+        {
+            await metadataMenu.OpenAtAsync(args);
+        }
+    }
+
+    private void OpenItem(SearchItem item)
+    {
+        if (item.Route is { } route) Navigation.NavigateTo(route);
+    }
+
+    private async Task PlayItem(SearchItem item)
+    {
+        try
+        {
+            if (!await ServiceSearchAction.Perform(item, SearchActionEnum.Play)) ServiceToast.ShowWarning(AppTexts.SearchNothingToPlay);
+        }
+        catch (Exception exception)
+        {
+            ServiceToast.ShowError(exception.ToActionMessage());
+        }
+    }
+
+}

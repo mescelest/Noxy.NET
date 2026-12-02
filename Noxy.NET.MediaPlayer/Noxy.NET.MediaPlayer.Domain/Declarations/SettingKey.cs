@@ -19,4 +19,6 @@ public static class SettingKey
     public const string LyricsStampDecimals = "LyricsStampDecimals";
     public const string SongExportPattern = "SongExportPattern";
     public const string LyricsExportPattern = "LyricsExportPattern";
+    public const string SearchDelayMilliseconds = "SearchDelayMilliseconds";
+    public const string SearchHotkey = "SearchHotkey";
 }

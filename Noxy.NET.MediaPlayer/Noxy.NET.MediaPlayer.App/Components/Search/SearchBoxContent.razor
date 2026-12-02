@@ -1,0 +1,352 @@
+@inject ISearchService ServiceSearch
+@inject ISearchActionService ServiceSearchAction
+@inject ISettingService ServiceSetting
+@inject IToastService ServiceToast
+@inject IDispatcher Dispatcher
+@inject IState<FeaturePlaylistListState> StatePlaylistList
+@inject NavigationManager Navigation
+@inject IJSRuntime JS
+@implements IAsyncDisposable
+@inherits BaseComponentElement
+
+<div @ref="_root" @attributes="AdditionalAttributes" class="@CssClass">
+    <div class="bar">
+        <span class="hint" title="@AppTexts.SearchHint"><MaterialIcon Icon="search" Size="var(--size-icon-md)"/></span>
+        <InputControlText class="field" Type="WebFormInputTextTypeEnum.Search" OnInputDelay="_delay" placeholder="@AppTexts.SearchPlaceholder" aria-label="@AppTexts.SearchTitle" role="combobox" aria-expanded="true" aria-controls="@ListID"
+                          aria-activedescendant="@ActiveRowID" @onkeydown="HandleKeyDown" @onkeyup="HandleKeyUp" @bind-Value:get="_query" @bind-Value:set="ChangeQuery"/>
+    </div>
+
+    @* The list is there only when it has something to show, so the dialog is as tall as its content. *@
+    <div @ref="_list" id="@ListID" class="list" role="listbox" aria-label="@AppTexts.SearchResultsLabel" hidden="@(!HasQuery)">
+        @if (HasQuery && _itemList.Count == 0)
+        {
+            <EmptyState class="none" Title="@AppTexts.SearchNoMatch" Description="@AppTexts.SearchNoMatchDescription">
+                <Graphic>
+                    <MaterialIcon Icon="search_off" Size="var(--size-icon-xxl)"/>
+                </Graphic>
+            </EmptyState>
+        }
+
+        @{ int index = 0; }
+        @foreach ((string title, List<SearchItem> itemList) in GroupList.Where(x => x.ItemList.Count > 0))
+        {
+            <div class="group" role="group" aria-label="@title">
+                <div class="group-title" aria-hidden="true">@title</div>
+                @foreach (SearchItem item in itemList)
+                {
+                    int rowIndex = index++;
+                    <div @key="item.ID" id="@RowID(rowIndex)" class="row" role="option" aria-selected="@(rowIndex == _selected ? "true" : "false")" @onclick="() => Choose(rowIndex)" @onmousemove="() => Hover(rowIndex)"
+                         @oncontextmenu="args => OpenMenu(args, item)" @oncontextmenu:preventDefault @onmousedown:preventDefault>
+                        @if (item.Kind is SearchItemKindEnum.Song or SearchItemKindEnum.Album)
+                        {
+                            <AlbumArt AlbumID="item.AlbumID" Size="var(--size-art-sm)"/>
+                        }
+                        else
+                        {
+                            <span class="icon"><MaterialIcon Icon="@IconOf(item.Kind)" Size="var(--size-icon-sm)"/></span>
+                        }
+                        <div class="text">
+                            <Ellipsis class="name" Text="@item.Name"/>
+                            @if (item.Detail is not null)
+                            {
+                                <div class="detail">
+                                    <Ellipsis Text="@item.Detail"/>
+                                </div>
+                            }
+                        </div>
+                    </div>
+
+                    @* The menu is next to the row, not in it: a click in the menu must not reach the row, which would play or open the result. *@
+                    @switch (item.Kind)
+                    {
+                        case SearchItemKindEnum.Playlist when PlaylistOf(item.ID) is { } playlist:
+                            <PlaylistContextMenu @ref="_playlistMenuMap[item.ID]" Playlist="playlist" Place="@PlaylistContextMenu.PlaceSearchBox"/>
+                            break;
+                        case SearchItemKindEnum.Artist or SearchItemKindEnum.Album:
+                            <MetadataContextMenu @ref="_metadataMenuMap[item.ID]" Item="item" Place="@MetadataContextMenu.PlaceSearchBox" OnOpen="() => Act(item, SearchActionEnum.Open)" OnPlay="() => Act(item, SearchActionEnum.Play)"/>
+                            break;
+                    }
+                }
+            </div>
+        }
+
+        @if (HasResult)
+        {
+            <div id="@RowID(_itemList.Count)" class="row show-in-page" role="option" aria-selected="@(_selected == _itemList.Count ? "true" : "false")" @onclick="ShowInPage" @onmousemove="() => Hover(_itemList.Count)" @onmousedown:preventDefault>
+                <span class="icon"><MaterialIcon Icon="open_in_new" Size="var(--size-icon-sm)"/></span>
+                <Ellipsis class="name" Text="@AppTexts.SearchShowInPage"/>
+                <span class="keys">(@AppTexts.SearchKeyShowInPage)</span>
+            </div>
+        }
+    </div>
+
+    @* A song's menu acts on that song alone: nothing is ticked here. *@
+    <LibraryContextMenu @ref="_songMenu"/>
+</div>
+
+@code {
+
+    // How many results of each kind the box shows; the Search page shows them all.
+    private const int ResultsPerGroup = 5;
+
+    private const string KeyArrowDown = "ArrowDown";
+    private const string KeyArrowUp = "ArrowUp";
+    private const string KeyEnter = "Enter";
+    private const string ListID = "search-box-list";
+    private const string RowIDPrefix = "search-box-row-";
+    private const string FunctionScroll = "ScrollSelectedIntoView";
+    private const string FunctionWatchKeys = "WatchKeys";
+    private const string FunctionGetRowPoint = "GetSelectedRowPoint";
+    private const string KeyContextMenu = "ContextMenu";
+    private const string KeyF10 = "F10";
+    private const string SearchPageRoute = "search";
+
+    // Called when the box should close: after a result is opened or played, not after one is queued.
+    [Parameter]
+    public EventCallback OnClose { get; set; }
+
+    private ElementReference _root;
+    private ElementReference _list;
+    private LibraryContextMenu? _songMenu;
+    private readonly Dictionary<Guid, PlaylistContextMenu> _playlistMenuMap = [];
+    private readonly Dictionary<Guid, MetadataContextMenu> _metadataMenuMap = [];
+    private IJSObjectReference? _module;
+    private bool _disposed;
+    private bool _scrollPending;
+
+    private int _delay = SettingCatalog.SearchDelayMilliseconds.Default;
+    private string _query = string.Empty;
+    private SearchResult _result = SearchResult.Empty;
+    private List<SearchItem> _itemList = [];
+
+    // The row the arrow keys are on, an index into the items in the order they are shown, or -1 when there is no result.
+    private int _selected = -1;
+
+    // The modifiers held when Enter went down. The key is acted on when it comes up, so the field has handed over what was typed by then (the search waits for a pause in typing, and Enter commits the text first).
+    private (bool Ctrl, bool Shift, bool Alt)? _enterDown;
+
+    private List<(string Title, List<SearchItem> ItemList)> GroupList =>
+    [
+        (AppTexts.SearchGroupSongs, _result.SongList),
+        (AppTexts.SearchGroupArtists, _result.ArtistList),
+        (AppTexts.SearchGroupAlbums, _result.AlbumList),
+        (AppTexts.SearchGroupPlaylists, _result.PlaylistList)
+    ];
+
+    private bool HasQuery => !SearchQuery.Parse(_query).IsBlank;
+
+    private bool HasResult => HasQuery && _itemList.Count > 0;
+
+    // The results, and the last row that keeps the search as a tab of the Search page (there is none when nothing matched).
+    private int RowCount => _itemList.Count + (HasResult ? 1 : 0);
+
+    private string? ActiveRowID => _selected >= 0 ? RowID(_selected) : null;
+
+    private static string RowID(int index) => $"{RowIDPrefix}{index}";
+
+    private static string IconOf(SearchItemKindEnum kind)
+    {
+        return kind switch
+        {
+            SearchItemKindEnum.Song => "music_note",
+            SearchItemKindEnum.Artist => "person",
+            SearchItemKindEnum.Album => "album",
+            SearchItemKindEnum.Playlist => "queue_music",
+            _ => throw new InvalidEnumArgumentException(nameof(kind), (int)kind, typeof(SearchItemKindEnum))
+        };
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync();
+        _delay = await ServiceSetting.GetSearchDelayMilliseconds();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        await base.OnAfterRenderAsync(firstRender);
+        if (_disposed || (!firstRender && !_scrollPending)) return;
+
+        _scrollPending = false;
+        try
+        {
+            IJSObjectReference module = await GetModule();
+
+            // The keys that open a menu, and the arrows that move through the results, are also the browser's own: the page stops it from showing its menu over ours and from moving the cursor in the field.
+            if (firstRender) await module.InvokeVoidAsync(FunctionWatchKeys, _root);
+
+            await module.InvokeVoidAsync(FunctionScroll, _list);
+        }
+        catch (JSDisconnectedException) { }
+    }
+
+    private async Task<IJSObjectReference> GetModule()
+    {
+        return _module ??= await JS.InvokeAsync<IJSObjectReference>("import", JS.GetComponentPath(typeof(SearchBoxContent), local: true));
+    }
+
+    private ResponsePlaylist? PlaylistOf(Guid id) => StatePlaylistList.Value.PlaylistList.FirstOrDefault(x => x.ID == id);
+
+    // The menu of the result: a song's, a playlist's, or an artist's or an album's. It opens where the pointer is.
+    private async Task OpenMenu(MouseEventArgs args, SearchItem item)
+    {
+        switch (item.Kind)
+        {
+            case SearchItemKindEnum.Song:
+                if (_songMenu is not null) await _songMenu.OpenAtAsync(args, item.ID);
+                break;
+            case SearchItemKindEnum.Playlist:
+                if (_playlistMenuMap.TryGetValue(item.ID, out PlaylistContextMenu? playlistMenu)) await playlistMenu.OpenAtAsync(args);
+                break;
+            case SearchItemKindEnum.Artist:
+            case SearchItemKindEnum.Album:
+                if (_metadataMenuMap.TryGetValue(item.ID, out MetadataContextMenu? metadataMenu)) await metadataMenu.OpenAtAsync(args);
+                break;
+            default:
+                throw new InvalidEnumArgumentException(nameof(item), (int)item.Kind, typeof(SearchItemKindEnum));
+        }
+    }
+
+    // The Menu key and Shift+F10 open the menu of the selected result, under its row.
+    private async Task OpenSelectedMenu()
+    {
+        if (_selected < 0 || _selected >= _itemList.Count) return;
+
+        double[]? point = await (await GetModule()).InvokeAsync<double[]?>(FunctionGetRowPoint, _list);
+        if (point is not { Length: 2 }) return;
+
+        await OpenMenu(new() { ClientX = point[0], ClientY = point[1] }, _itemList[_selected]);
+    }
+
+    // The first result is selected whenever new results arrive.
+    private void ChangeQuery(string? query)
+    {
+        _query = query ?? string.Empty;
+        _result = ServiceSearch.Search(_query, ResultsPerGroup);
+        _itemList = _result.All;
+        _selected = _itemList.Count == 0 ? -1 : 0;
+        _scrollPending = true;
+    }
+
+    private async Task HandleKeyDown(KeyboardEventArgs args)
+    {
+        switch (args.Key)
+        {
+            case KeyArrowDown:
+                Move(1);
+                break;
+            case KeyArrowUp:
+                Move(-1);
+                break;
+            case KeyEnter:
+                _enterDown = (args.CtrlKey, args.ShiftKey, args.AltKey);
+                break;
+            case KeyContextMenu:
+            case KeyF10 when args.ShiftKey:
+                await OpenSelectedMenu();
+                break;
+        }
+    }
+
+    private void Move(int step)
+    {
+        if (RowCount == 0) return;
+
+        _selected = _selected < 0 ? (step > 0 ? 0 : RowCount - 1) : (_selected + step + RowCount) % RowCount;
+        _scrollPending = true;
+    }
+
+    // Enter opens the page of the result; Shift+Enter plays it; Ctrl+Enter queues a song. With no result, it does nothing.
+    private async Task HandleKeyUp(KeyboardEventArgs args)
+    {
+        if (args.Key != KeyEnter || _enterDown is not { } held) return;
+
+        _enterDown = null;
+        if (held.Alt)
+        {
+            await ShowInPage();
+            return;
+        }
+
+        if (_selected < 0 || _selected >= RowCount) return;
+        if (_selected == _itemList.Count)
+        {
+            await ShowInPage();
+            return;
+        }
+
+        SearchItem item = _itemList[_selected];
+        SearchActionEnum action = held.Ctrl ? SearchActionEnum.Queue : held.Shift ? SearchActionEnum.Play : SearchActionEnum.Open;
+        await Act(item, action);
+    }
+
+    // Keeps the search as a tab of the Search page, and goes there. Alt+Enter does it from any row.
+    private async Task ShowInPage()
+    {
+        if (!HasResult) return;
+
+        Dispatcher.Dispatch(new ActionSearchTabAdded(_query));
+        await OnClose.InvokeAsync();
+        Navigation.NavigateTo(SearchPageRoute);
+    }
+
+    // The row under the pointer is the selected one, so Enter acts on what the pointer is on. It follows movement only, so a list that scrolls under a resting pointer does not take the selection back from the arrow keys.
+    private void Hover(int index)
+    {
+        if (index == _selected) return;
+
+        _selected = index;
+    }
+
+    // A click is the same as Enter.
+    private async Task Choose(int index)
+    {
+        if (index < 0 || index >= _itemList.Count) return;
+
+        _selected = index;
+        SearchItem item = _itemList[index];
+        await Act(item, SearchActionEnum.Open);
+    }
+
+    private async Task Act(SearchItem item, SearchActionEnum action)
+    {
+        bool done;
+        try
+        {
+            done = await ServiceSearchAction.Perform(item, action);
+        }
+        catch (Exception exception)
+        {
+            ServiceToast.ShowError(exception.ToActionMessage());
+            return;
+        }
+
+        if (!done)
+        {
+            ServiceToast.ShowWarning(action == SearchActionEnum.Queue ? AppTexts.SearchQueueSongsOnly : AppTexts.SearchNothingToPlay);
+            return;
+        }
+
+        if (action == SearchActionEnum.Open && item.Route is { } route) Navigation.NavigateTo(route);
+
+        // Queueing keeps the box open, so several songs can be queued one after the other.
+        if (action != SearchActionEnum.Queue) await OnClose.InvokeAsync();
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_disposed) return;
+
+        _disposed = true;
+        if (_module is not null)
+        {
+            try
+            {
+                await _module.DisposeAsync();
+            }
+            catch (JSDisconnectedException) { }
+            catch (JSException) { }
+        }
+    }
+
+}

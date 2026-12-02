@@ -1,0 +1,80 @@
+@page "/search"
+@inject IState<FeatureSearchState> StateSearch
+@inject IDispatcher Dispatcher
+@inject ISettingService ServiceSetting
+@inherits BaseComponentPageFluxor
+
+<div class="@CssClass @FullscreenPageClass">
+    <PageHeader Name="@AppTexts.SearchTitle">
+        <CenterContent>
+            <InputControlText class="search" Type="WebFormInputTextTypeEnum.Search" OnInputDelay="_delay" placeholder="@AppTexts.SearchPlaceholder" aria-label="@AppTexts.SearchPlaceholder" @bind-Value:get="QueryShown" @bind-Value:set="ChangeQuery"/>
+        </CenterContent>
+    </PageHeader>
+
+    <div class="tab-strip" role="tablist" aria-label="@AppTexts.SearchTabsLabel">
+        @foreach (SearchTab tab in Current.TabList)
+        {
+            Guid tabID = tab.ID;
+            <div @key="tabID" class="tab" data-selected="@(tabID == Current.SelectedTabID)">
+                <button type="button" class="tab-select" role="tab" aria-selected="@(tabID == Current.SelectedTabID ? "true" : "false")" @onclick="() => Select(tabID)">
+                    <Ellipsis Text="@TitleOf(tab)"/>
+                </button>
+                <Button class="tab-close" Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@AppTexts.SearchTabClose" title="@AppTexts.SearchTabClose" @onclick="() => Close(tabID)">
+                    <MaterialIcon Icon="close" Size="var(--size-icon-xs)"/>
+                </Button>
+            </div>
+        }
+        <Button class="tab-add" Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@AppTexts.SearchTabAdd" title="@AppTexts.SearchTabAdd" @onclick="Add">
+            <MaterialIcon Icon="add" Size="var(--size-icon-sm)"/>
+        </Button>
+    </div>
+
+    @if (Selected is { } selected)
+    {
+        <SearchResultView @key="selected.ID" Query="@selected.Query"/>
+    }
+    else
+    {
+        <EmptyState class="empty" Title="@AppTexts.SearchEmptyTitle" Description="@AppTexts.SearchEmptyDescription"/>
+    }
+</div>
+
+@code {
+
+    private int _delay = SettingCatalog.SearchDelayMilliseconds.Default;
+
+    private FeatureSearchState Current => StateSearch.Value;
+
+    private SearchTab? Selected => Current.TabList.FirstOrDefault(x => x.ID == Current.SelectedTabID);
+
+    private string QueryShown => Selected?.Query ?? string.Empty;
+
+    private static string TitleOf(SearchTab tab) => string.IsNullOrWhiteSpace(tab.Query) ? AppTexts.SearchTabNew : tab.Query;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync();
+        _delay = await ServiceSetting.GetSearchDelayMilliseconds();
+    }
+
+    // With no tab, typing makes one; the field stays the same one, so it keeps the focus.
+    private void ChangeQuery(string? value)
+    {
+        string query = value ?? string.Empty;
+        if (Selected is { } tab)
+        {
+            Dispatcher.Dispatch(new ActionSearchTabQueryChanged(tab.ID, query));
+        }
+        else if (!string.IsNullOrWhiteSpace(query))
+        {
+            Dispatcher.Dispatch(new ActionSearchTabAdded(query));
+        }
+    }
+
+    private void Select(Guid id) => Dispatcher.Dispatch(new ActionSearchTabSelected(id));
+
+    private void Close(Guid id) => Dispatcher.Dispatch(new ActionSearchTabClosed(id));
+
+    private void Add() => Dispatcher.Dispatch(new ActionSearchTabAdded(string.Empty));
+
+}

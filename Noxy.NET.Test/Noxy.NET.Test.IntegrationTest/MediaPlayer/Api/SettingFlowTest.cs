@@ -45,16 +45,16 @@ public class SettingFlowTest
         [
             SettingKey.Shuffle, SettingKey.Repeat, SettingKey.MergeOnRename, SettingKey.KeepQueuedItems, SettingKey.PrefetchCount, SettingKey.UpdateFileMetadata, SettingKey.UnmuteVolume, SettingKey.VolumeWheelStep, SettingKey.NormalizeVolume,
             SettingKey.LoudnessTarget, SettingKey.CrossfadeSeconds, SettingKey.LyricsStepMilliseconds, SettingKey.LyricsFineStepMilliseconds, SettingKey.SongExportPattern, SettingKey.LyricsExportPattern, SettingKey.LyricsTextSize,
-            SettingKey.LyricsStampDecimals
+            SettingKey.LyricsStampDecimals, SettingKey.SearchDelayMilliseconds, SettingKey.SearchHotkey
         ], list.Select(x => x.Key).ToList());
         Assert.Equal(
             [
                 SettingValueTypeEnum.Enum, SettingValueTypeEnum.Enum, SettingValueTypeEnum.Boolean, SettingValueTypeEnum.Boolean, SettingValueTypeEnum.Integer, SettingValueTypeEnum.Boolean, SettingValueTypeEnum.Integer, SettingValueTypeEnum.Integer,
                 SettingValueTypeEnum.Boolean, SettingValueTypeEnum.Integer, SettingValueTypeEnum.Integer, SettingValueTypeEnum.Integer, SettingValueTypeEnum.Integer, SettingValueTypeEnum.Text, SettingValueTypeEnum.Text, SettingValueTypeEnum.Integer,
-                SettingValueTypeEnum.Integer
+                SettingValueTypeEnum.Integer, SettingValueTypeEnum.Integer, SettingValueTypeEnum.Text
             ],
             list.Select(x => x.ValueType).ToList());
-        Assert.Equal(["Off", "No", "False", "False", "3", "False", "50", "5", "True", "-18", "0", "1000", "100", "{title}", "{artist} - {title}", "100", "2"], list.Select(x => Value(x).ToString()).ToList());
+        Assert.Equal(["Off", "No", "False", "False", "3", "False", "50", "5", "True", "-18", "0", "1000", "100", "{title}", "{artist} - {title}", "100", "1", "300", "Ctrl+KeyK"], list.Select(x => Value(x).ToString()).ToList());
         Assert.Contains("\"valueType\":\"Enum\"", body);
         Assert.All(list, x => Assert.Equal(DateTime.UnixEpoch, x.TimeModified));
     }
@@ -127,10 +127,15 @@ public class SettingFlowTest
         HttpResponseMessage lyricsFine = await Patch(api, user, SettingKey.LyricsFineStepMilliseconds, """{"value":20}""");
         HttpResponseMessage songPattern = await Patch(api, user, SettingKey.SongExportPattern, """{"value":"{artist}/{title}"}""");
         HttpResponseMessage lyricsPattern = await Patch(api, user, SettingKey.LyricsExportPattern, """{"value":"{title}"}""");
+        HttpResponseMessage lyricsSize = await Patch(api, user, SettingKey.LyricsTextSize, """{"value":150}""");
+        HttpResponseMessage lyricsDecimals = await Patch(api, user, SettingKey.LyricsStampDecimals, """{"value":2}""");
+        HttpResponseMessage searchDelay = await Patch(api, user, SettingKey.SearchDelayMilliseconds, """{"value":500}""");
+        HttpResponseMessage searchHotkey = await Patch(api, user, SettingKey.SearchHotkey, """{"value":"Alt+KeyF"}""");
         HttpResponseMessage listResponse = await api.GetPath(user.Token, "/Settings");
         List<ResponseSetting> list = await listResponse.ReadJson<List<ResponseSetting>>();
 
-        Assert.All([repeat, shuffle, merge, keep, prefetch, update, unmute, wheel, normalize, target, crossfade, lyricsStep, lyricsFine, songPattern, lyricsPattern], x => Assert.Equal(HttpStatusCode.OK, x.StatusCode));
+        Assert.All([repeat, shuffle, merge, keep, prefetch, update, unmute, wheel, normalize, target, crossfade, lyricsStep, lyricsFine, songPattern, lyricsPattern, lyricsSize, lyricsDecimals, searchDelay, searchHotkey],
+            x => Assert.Equal(HttpStatusCode.OK, x.StatusCode));
         Assert.Equal("SpreadArtists", Value(list.Single(x => x.Key == SettingKey.Shuffle)).GetString());
         Assert.Equal("Forever", Value(list.Single(x => x.Key == SettingKey.Repeat)).GetString());
         Assert.True(Value(list.Single(x => x.Key == SettingKey.KeepQueuedItems)).GetBoolean());
@@ -146,6 +151,10 @@ public class SettingFlowTest
         Assert.Equal(20, Value(list.Single(x => x.Key == SettingKey.LyricsFineStepMilliseconds)).GetInt32());
         Assert.Equal("{artist}/{title}", Value(list.Single(x => x.Key == SettingKey.SongExportPattern)).GetString());
         Assert.Equal("{title}", Value(list.Single(x => x.Key == SettingKey.LyricsExportPattern)).GetString());
+        Assert.Equal(150, Value(list.Single(x => x.Key == SettingKey.LyricsTextSize)).GetInt32());
+        Assert.Equal(2, Value(list.Single(x => x.Key == SettingKey.LyricsStampDecimals)).GetInt32());
+        Assert.Equal(500, Value(list.Single(x => x.Key == SettingKey.SearchDelayMilliseconds)).GetInt32());
+        Assert.Equal("Alt+KeyF", Value(list.Single(x => x.Key == SettingKey.SearchHotkey)).GetString());
         Assert.All(list, x => Assert.True(x.TimeModified > DateTime.UnixEpoch));
         Assert.NotEqual(defaultETag, listResponse.GetETag());
     }

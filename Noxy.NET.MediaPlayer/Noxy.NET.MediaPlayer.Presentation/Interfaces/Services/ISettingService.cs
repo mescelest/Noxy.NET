@@ -55,6 +55,12 @@ public interface ISettingService
 
     Task<string> GetLyricsExportPattern();
 
+    // The milliseconds the search waits after the last key (0 to 2000). A stored value of the wrong kind or outside the range counts as no value.
+    Task<int> GetSearchDelayMilliseconds();
+
+    // The hotkey that opens the search box, as the text of a KeyCombo. A stored value of the wrong kind, empty or too long counts as no value; whether the text is a usable combo is for the KeyCombo to say.
+    Task<string> GetSearchHotkey();
+
     // Sends the stored ETag unless force is set or the local list is empty. A failed network call changes nothing.
     Task SyncSettingList(bool force = false);
 

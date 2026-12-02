@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using Noxy.NET.MediaPlayer.Domain.Responses.Lyrics;
 using Noxy.NET.MediaPlayer.Presentation.Enums;
 
@@ -32,7 +33,8 @@ public sealed record LyricsListQuery(string Search, LyricsColumnEnum Sort, bool 
         LyricsColumnEnum.Album => row.Album ?? string.Empty,
         LyricsColumnEnum.Type => row.IsTimed ? 1 : 0,
         LyricsColumnEnum.Songs => row.SongCount,
-        _ => row.Title
+        LyricsColumnEnum.Title => row.Title,
+        _ => throw new InvalidEnumArgumentException(nameof(Sort), (int)Sort, typeof(LyricsColumnEnum))
     };
 
     private sealed class KeyComparer : IComparer<object>

@@ -3871,5 +3871,275 @@ namespace Noxy.NET.MediaPlayer.App.Resources {
                 return ResourceManager.GetString("SettingsThemeHelp", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Search.
+        /// </summary>
+        public static string SectionSearchTitle {
+            get {
+                return ResourceManager.GetString("SectionSearchTitle", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Search delay.
+        /// </summary>
+        public static string SettingSearchDelayMilliseconds {
+            get {
+                return ResourceManager.GetString("SettingSearchDelayMilliseconds", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to How many milliseconds the search waits after the last key before it looks, from 0 to 2000. 0 searches on every key..
+        /// </summary>
+        public static string SettingSearchDelayMillisecondsHelp {
+            get {
+                return ResourceManager.GetString("SettingSearchDelayMillisecondsHelp", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Search hotkey.
+        /// </summary>
+        public static string SettingSearchHotkey {
+            get {
+                return ResourceManager.GetString("SettingSearchHotkey", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to The keys that open the search box from any page, for example Ctrl+KeyK. It needs at least one of Ctrl, Alt, Shift or Meta..
+        /// </summary>
+        public static string SettingSearchHotkeyHelp {
+            get {
+                return ResourceManager.GetString("SettingSearchHotkeyHelp", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Search.
+        /// </summary>
+        public static string SearchTitle {
+            get {
+                return ResourceManager.GetString("SearchTitle", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Search songs, artists, albums and playlists.
+        /// </summary>
+        public static string SearchPlaceholder {
+            get {
+                return ResourceManager.GetString("SearchPlaceholder", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Type to search your songs, artists, albums and playlists..
+        /// </summary>
+        public static string SearchHint {
+            get {
+                return ResourceManager.GetString("SearchHint", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Nothing matches..
+        /// </summary>
+        public static string SearchNoMatch {
+            get {
+                return ResourceManager.GetString("SearchNoMatch", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Try another spelling, or fewer words..
+        /// </summary>
+        public static string SearchNoMatchDescription {
+            get {
+                return ResourceManager.GetString("SearchNoMatchDescription", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Alt+Enter.
+        /// </summary>
+        public static string SearchKeyShowInPage {
+            get {
+                return ResourceManager.GetString("SearchKeyShowInPage", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Search results.
+        /// </summary>
+        public static string SearchResultsLabel {
+            get {
+                return ResourceManager.GetString("SearchResultsLabel", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Songs.
+        /// </summary>
+        public static string SearchGroupSongs {
+            get {
+                return ResourceManager.GetString("SearchGroupSongs", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Artists.
+        /// </summary>
+        public static string SearchGroupArtists {
+            get {
+                return ResourceManager.GetString("SearchGroupArtists", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Albums.
+        /// </summary>
+        public static string SearchGroupAlbums {
+            get {
+                return ResourceManager.GetString("SearchGroupAlbums", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Playlists.
+        /// </summary>
+        public static string SearchGroupPlaylists {
+            get {
+                return ResourceManager.GetString("SearchGroupPlaylists", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to There are no songs to play..
+        /// </summary>
+        public static string SearchNothingToPlay {
+            get {
+                return ResourceManager.GetString("SearchNothingToPlay", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Only a song can be added to the queue..
+        /// </summary>
+        public static string SearchQueueSongsOnly {
+            get {
+                return ResourceManager.GetString("SearchQueueSongsOnly", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Search.
+        /// </summary>
+        public static string SidebarSearch {
+            get {
+                return ResourceManager.GetString("SidebarSearch", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Show results in page.
+        /// </summary>
+        public static string SearchShowInPage {
+            get {
+                return ResourceManager.GetString("SearchShowInPage", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to No searches yet.
+        /// </summary>
+        public static string SearchEmptyTitle {
+            get {
+                return ResourceManager.GetString("SearchEmptyTitle", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Type in the field above, or press the search hotkey anywhere and choose Show results in page..
+        /// </summary>
+        public static string SearchEmptyDescription {
+            get {
+                return ResourceManager.GetString("SearchEmptyDescription", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to New search.
+        /// </summary>
+        public static string SearchTabNew {
+            get {
+                return ResourceManager.GetString("SearchTabNew", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Close tab.
+        /// </summary>
+        public static string SearchTabClose {
+            get {
+                return ResourceManager.GetString("SearchTabClose", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to New search tab.
+        /// </summary>
+        public static string SearchTabAdd {
+            get {
+                return ResourceManager.GetString("SearchTabAdd", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Searches.
+        /// </summary>
+        public static string SearchTabsLabel {
+            get {
+                return ResourceManager.GetString("SearchTabsLabel", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Play {0}.
+        /// </summary>
+        public static string SearchPlayItem {
+            get {
+                return ResourceManager.GetString("SearchPlayItem", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Nothing matches your search..
+        /// </summary>
+        public static string SearchNothingFound {
+            get {
+                return ResourceManager.GetString("SearchNothingFound", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Open.
+        /// </summary>
+        public static string SearchMenuOpen {
+            get {
+                return ResourceManager.GetString("SearchMenuOpen", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Reset to default.
+        /// </summary>
+        public static string SettingSearchHotkeyReset {
+            get {
+                return ResourceManager.GetString("SettingSearchHotkeyReset", resourceCulture);
+            }
+        }
     }
 }

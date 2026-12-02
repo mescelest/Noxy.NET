@@ -50,10 +50,18 @@ public static class SettingCatalog
     // The same for an exported set of lyrics.
     public static readonly SettingDeclarationText LyricsExportPattern = new(SettingKey.LyricsExportPattern, "{artist} - {title}", 200);
 
+    // How long, in milliseconds, the search box and the fields of the Search page wait after the last key before they search; 0 searches on every key.
+    public static readonly SettingDeclarationInteger SearchDelayMilliseconds = new(SettingKey.SearchDelayMilliseconds, 300, 0, 2000);
+
+    // The hotkey that opens the search box, as the modifiers (Ctrl, Alt, Shift, Meta, in that order) and the KeyboardEvent.code joined by plus. HotkeyCatalog.SearchDefault is the same text.
+    public const string SearchHotkeyDefault = "Ctrl+KeyK";
+
+    public static readonly SettingDeclarationText SearchHotkey = new(SettingKey.SearchHotkey, SearchHotkeyDefault, 40);
+
     public static readonly IReadOnlyList<SettingDeclaration> DeclarationList =
     [
         Shuffle, Repeat, MergeOnRename, KeepQueuedItems, PrefetchCount, UpdateFileMetadata, UnmuteVolume, VolumeWheelStep, NormalizeVolume, LoudnessTarget, CrossfadeSeconds, LyricsStepMilliseconds, LyricsFineStepMilliseconds, SongExportPattern,
-        LyricsExportPattern, LyricsTextSize, LyricsStampDecimals
+        LyricsExportPattern, LyricsTextSize, LyricsStampDecimals, SearchDelayMilliseconds, SearchHotkey
     ];
 
     // Stands for the declarations themselves in the ETag of the setting list. A setting that is declared, removed or changed (its key or its kind) gives a new one, so every device that holds the list from before asks for it again, though no saved value changed.

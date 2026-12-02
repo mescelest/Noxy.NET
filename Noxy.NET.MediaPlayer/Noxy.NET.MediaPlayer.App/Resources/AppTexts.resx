@@ -1709,4 +1709,124 @@ Nothing is deleted from your library on the server.</value>
     <value>Light or dark. It is kept on this device only.</value>
         <comment>The explanation under the theme choice.</comment>
   </data>
+    <data name="SectionSearchTitle" xml:space="preserve">
+    <value>Search</value>
+        <comment>The heading of the search section of the settings.</comment>
+  </data>
+    <data name="SettingSearchDelayMilliseconds" xml:space="preserve">
+    <value>Search delay</value>
+        <comment>The label of the setting for the wait before a search.</comment>
+  </data>
+    <data name="SettingSearchDelayMillisecondsHelp" xml:space="preserve">
+    <value>How many milliseconds the search waits after the last key before it looks, from 0 to 2000. 0 searches on every key.</value>
+        <comment>The explanation under the search delay setting.</comment>
+  </data>
+    <data name="SettingSearchHotkey" xml:space="preserve">
+    <value>Search hotkey</value>
+        <comment>The label of the setting for the hotkey that opens the search box.</comment>
+  </data>
+    <data name="SettingSearchHotkeyHelp" xml:space="preserve">
+    <value>The keys that open the search box from any page, for example Ctrl+KeyK. It needs at least one of Ctrl, Alt, Shift or Meta.</value>
+        <comment>The explanation under the search hotkey setting.</comment>
+  </data>
+    <data name="SearchTitle" xml:space="preserve">
+    <value>Search</value>
+        <comment>The name of the search box, for a screen reader.</comment>
+  </data>
+    <data name="SearchPlaceholder" xml:space="preserve">
+    <value>Search songs, artists, albums and playlists</value>
+        <comment>The hint in the field of the search box.</comment>
+  </data>
+    <data name="SearchHint" xml:space="preserve">
+    <value>Type to search your songs, artists, albums and playlists.</value>
+        <comment>What the search box says before anything is typed.</comment>
+  </data>
+    <data name="SearchNoMatch" xml:space="preserve">
+    <value>Nothing matches.</value>
+        <comment>What the search box says when the search finds nothing.</comment>
+  </data>
+    <data name="SearchNoMatchDescription" xml:space="preserve">
+    <value>Try another spelling, or fewer words.</value>
+        <comment>The line under "Nothing matches." in the search box.</comment>
+  </data>
+    <data name="SearchKeyShowInPage" xml:space="preserve">
+    <value>Alt+Enter</value>
+        <comment>The keys that do the same as the last row of the search box, shown on that row.</comment>
+  </data>
+    <data name="SearchResultsLabel" xml:space="preserve">
+    <value>Search results</value>
+        <comment>The name of the list of results, for a screen reader.</comment>
+  </data>
+    <data name="SearchGroupSongs" xml:space="preserve">
+    <value>Songs</value>
+        <comment>The heading of the songs found by a search.</comment>
+  </data>
+    <data name="SearchGroupArtists" xml:space="preserve">
+    <value>Artists</value>
+        <comment>The heading of the artists found by a search.</comment>
+  </data>
+    <data name="SearchGroupAlbums" xml:space="preserve">
+    <value>Albums</value>
+        <comment>The heading of the albums found by a search.</comment>
+  </data>
+    <data name="SearchGroupPlaylists" xml:space="preserve">
+    <value>Playlists</value>
+        <comment>The heading of the playlists found by a search.</comment>
+  </data>
+    <data name="SearchNothingToPlay" xml:space="preserve">
+    <value>There are no songs to play.</value>
+        <comment>The toast when an artist or an album of a search has no songs left.</comment>
+  </data>
+    <data name="SearchQueueSongsOnly" xml:space="preserve">
+    <value>Only a song can be added to the queue.</value>
+        <comment>The toast when something that is not a song is added to the queue from the search.</comment>
+  </data>
+    <data name="SidebarSearch" xml:space="preserve">
+    <value>Search</value>
+        <comment>The link to the Search page in the sidebar.</comment>
+  </data>
+    <data name="SearchShowInPage" xml:space="preserve">
+    <value>Show results in page</value>
+        <comment>The last row of the search box: it keeps the search as a tab on the Search page.</comment>
+  </data>
+    <data name="SearchEmptyTitle" xml:space="preserve">
+    <value>No searches yet</value>
+        <comment>The title of the Search page when it has no tab.</comment>
+  </data>
+    <data name="SearchEmptyDescription" xml:space="preserve">
+    <value>Type in the field above, or press the search hotkey anywhere and choose Show results in page.</value>
+        <comment>The explanation on the Search page when it has no tab.</comment>
+  </data>
+    <data name="SearchTabNew" xml:space="preserve">
+    <value>New search</value>
+        <comment>The name of a tab of the Search page that has no text yet.</comment>
+  </data>
+    <data name="SearchTabClose" xml:space="preserve">
+    <value>Close tab</value>
+        <comment>The name of the button that closes a tab of the Search page.</comment>
+  </data>
+    <data name="SearchTabAdd" xml:space="preserve">
+    <value>New search tab</value>
+        <comment>The name of the button that adds a tab to the Search page.</comment>
+  </data>
+    <data name="SearchTabsLabel" xml:space="preserve">
+    <value>Searches</value>
+        <comment>The name of the list of tabs of the Search page, for a screen reader.</comment>
+  </data>
+    <data name="SearchPlayItem" xml:space="preserve">
+    <value>Play {0}</value>
+        <comment>The name of the play button of a search result; the name of the result is filled in.</comment>
+  </data>
+    <data name="SearchNothingFound" xml:space="preserve">
+    <value>Nothing matches your search.</value>
+        <comment>The text on the Search page when a tab finds nothing.</comment>
+  </data>
+    <data name="SearchMenuOpen" xml:space="preserve">
+    <value>Open</value>
+        <comment>The item of the menu of an artist or an album found by a search that goes to its page.</comment>
+  </data>
+    <data name="SettingSearchHotkeyReset" xml:space="preserve">
+    <value>Reset to default</value>
+        <comment>The button that sets the search hotkey back to its default.</comment>
+  </data>
 </root>

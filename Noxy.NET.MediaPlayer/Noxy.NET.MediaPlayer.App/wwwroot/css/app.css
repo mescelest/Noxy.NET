@@ -226,3 +226,9 @@ dialog[open] {
     gap: 0;
     padding: 0;
 }
+
+/* The counts text of a page header, such as how many rows there are and how many are ticked. */
+.header-counts {
+    color: var(--color-muted);
+    font: var(--font-label);
+}

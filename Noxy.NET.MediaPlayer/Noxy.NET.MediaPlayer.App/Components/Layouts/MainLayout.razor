@@ -2,44 +2,33 @@
 @inject IDispatcher Dispatcher
 @inherits BaseComponentLayoutFluxor
 
-<CascadingValue Value="Context">
-    <BreakpointWatcher Flag="--layout-narrow" OnChanged="OnNarrowChanged"/>
-    <CtrlKeyWatcher/>
-    <HotkeyWatcher/>
+<CtrlKeyWatcher/>
+<HotkeyWatcher/>
 
-    @if (!StateSession.Value.IsRestored)
-    {
-        <Loader Loading="true"/>
-    }
-    else if (!StateSession.Value.HasSession)
-    {
-        <Login/>
-    }
-    else
-    {
-        @Body
-    }
+@if (!StateSession.Value.IsRestored)
+{
+    <Loader Loading="true"/>
+}
+else if (!StateSession.Value.HasSession)
+{
+    <Login/>
+}
+else
+{
+    @Body
+    <SearchHotkeyWatcher/>
+    <SearchBox/>
+}
 
-    <ToastRenderer/>
-    <UploadNotifier/>
-</CascadingValue>
+<ToastRenderer/>
+<UploadNotifier/>
 
 @code {
-
-    private bool _isNarrow;
-
-    private AppStateEnum State => !StateSession.Value.IsRestored ? AppStateEnum.Starting : !StateSession.Value.HasSession ? AppStateEnum.SignedOut : AppStateEnum.SignedIn;
-    private AppSessionContext Context => new(State, _isNarrow);
 
     protected override void OnInitialized()
     {
         base.OnInitialized();
         Dispatcher.Dispatch(new ActionShellStarted());
-    }
-
-    private void OnNarrowChanged(bool narrow)
-    {
-        _isNarrow = narrow;
     }
 
 }

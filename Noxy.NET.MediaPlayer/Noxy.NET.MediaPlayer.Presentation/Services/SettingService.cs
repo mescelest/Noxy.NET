@@ -158,6 +158,16 @@ public class SettingService : ISettingService
         return await GetText(SettingKey.LyricsExportPattern, SettingCatalog.LyricsExportPattern);
     }
 
+    public async Task<int> GetSearchDelayMilliseconds()
+    {
+        return await GetNumber(SettingKey.SearchDelayMilliseconds, SettingCatalog.SearchDelayMilliseconds);
+    }
+
+    public async Task<string> GetSearchHotkey()
+    {
+        return await GetText(SettingKey.SearchHotkey, SettingCatalog.SearchHotkey);
+    }
+
     // A stored value of the wrong kind or outside the range counts as no value.
     private async Task<int> GetNumber(string key, SettingDeclarationInteger declaration)
     {

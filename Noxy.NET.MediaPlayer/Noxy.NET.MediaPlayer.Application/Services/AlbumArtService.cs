@@ -1,4 +1,5 @@
 using Mediator;
+using Noxy.NET.MediaPlayer.Application.Enums;
 using Noxy.NET.MediaPlayer.Application.Interfaces;
 using Noxy.NET.MediaPlayer.Application.Interfaces.Services;
 using Noxy.NET.MediaPlayer.Application.Notifications.Media;
@@ -22,7 +23,7 @@ public class AlbumArtService(
 
     public async Task<bool> Apply(Guid userID, Guid albumID, byte[] picture, CancellationToken cancellationToken = default)
     {
-        return await Store(userID, albumID, picture, false, cancellationToken) == StoreResult.Stored;
+        return await Store(userID, albumID, picture, false, cancellationToken) == AlbumArtStoreResultEnum.Stored;
     }
 
     public async Task<bool> Inherit(Guid userID, Guid fromAlbumID, Guid toAlbumID, CancellationToken cancellationToken = default)
@@ -72,22 +73,24 @@ public class AlbumArtService(
 
     public async Task Replace(Guid userID, Guid albumID, byte[] picture, CancellationToken cancellationToken = default)
     {
-        StoreResult result = await Store(userID, albumID, picture, true, cancellationToken);
+        AlbumArtStoreResultEnum result = await Store(userID, albumID, picture, true, cancellationToken);
 
         switch (result)
         {
-            case StoreResult.Stored:
+            case AlbumArtStoreResultEnum.Stored:
                 return;
-            case StoreResult.NoAlbum:
+            case AlbumArtStoreResultEnum.NoAlbum:
                 throw new MetadataItemNotFoundException();
-            case StoreResult.NotAnImage:
+            case AlbumArtStoreResultEnum.Kept:
+                throw new InvalidOperationException("A picture that is replaced is never kept.");
+            case AlbumArtStoreResultEnum.NotAnImage:
                 throw new InvalidMetadataOperationException("The picture is not an image that can be used.");
             default:
                 throw new InvalidOperationException($"The result {result} is not known.");
         }
     }
 
-    private async Task<StoreResult> Store(Guid userID, Guid albumID, byte[] picture, bool replace, CancellationToken cancellationToken)
+    private async Task<AlbumArtStoreResultEnum> Store(Guid userID, Guid albumID, byte[] picture, bool replace, CancellationToken cancellationToken)
     {
         await _gate.WaitAsync(cancellationToken);
         try
@@ -95,11 +98,11 @@ public class AlbumArtService(
             await using IUnitOfWork uow = factoryUnitOfWork.Create();
 
             EntityAlbum? album = await uow.Metadata.FindAlbum(albumID, userID, cancellationToken);
-            if (album is null) return StoreResult.NoAlbum;
-            if (!replace && album.TimeArtModified is not null) return StoreResult.Kept;
+            if (album is null) return AlbumArtStoreResultEnum.NoAlbum;
+            if (!replace && album.TimeArtModified is not null) return AlbumArtStoreResultEnum.Kept;
 
             byte[]? thumbnail = serviceThumbnail.CreateThumbnail(picture);
-            if (thumbnail is null) return StoreResult.NotAnImage;
+            if (thumbnail is null) return AlbumArtStoreResultEnum.NotAnImage;
 
             await serviceArtStorage.SaveAlbumArt(albumID, thumbnail, cancellationToken);
 
@@ -113,7 +116,7 @@ public class AlbumArtService(
 
             await publisher.Publish(new NotificationAlbumUpdated(userID, album.ToResponse(mediaList.Count)), cancellationToken);
             await PublishFiles(userID, mediaList, cancellationToken);
-            return StoreResult.Stored;
+            return AlbumArtStoreResultEnum.Stored;
         }
         finally
         {
@@ -141,13 +144,5 @@ public class AlbumArtService(
         {
             await publisher.Publish(new NotificationMediaUpdated(userID, response), cancellationToken);
         }
-    }
-
-    private enum StoreResult
-    {
-        Stored,
-        NoAlbum,
-        Kept,
-        NotAnImage
     }
 }

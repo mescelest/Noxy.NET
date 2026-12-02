@@ -11,6 +11,7 @@
         <SectionSettings Title="@AppTexts.SectionVolumeTitle" KeyList="VolumeKeyList"/>
         <SectionSettings Title="@AppTexts.SectionFilesTitle" KeyList="FilesKeyList"/>
         <SectionSettings Title="@AppTexts.SectionLyricsTitle" KeyList="LyricsKeyList"/>
+        <SectionSettings Title="@AppTexts.SectionSearchTitle" KeyList="SearchKeyList"/>
         <SectionDevice/>
     </CardGrid>
 </div>
@@ -26,5 +27,8 @@
     private static readonly string[] FilesKeyList = [SettingKey.MergeOnRename, SettingKey.UpdateFileMetadata, SettingKey.SongExportPattern, SettingKey.LyricsExportPattern];
 
     private static readonly string[] LyricsKeyList = [SettingKey.LyricsTextSize, SettingKey.LyricsStampDecimals, SettingKey.LyricsStepMilliseconds, SettingKey.LyricsFineStepMilliseconds];
+
+    // How the search box finds and how it is opened.
+    private static readonly string[] SearchKeyList = [SettingKey.SearchDelayMilliseconds, SettingKey.SearchHotkey];
 
 }

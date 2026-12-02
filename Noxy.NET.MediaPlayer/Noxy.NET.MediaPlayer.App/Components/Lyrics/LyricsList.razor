@@ -194,6 +194,7 @@
         {
             MediaFileTableColumnEnum.Artist => AppTexts.LyricsColumnArtist,
             MediaFileTableColumnEnum.Album => AppTexts.LyricsColumnAlbum,
+            MediaFileTableColumnEnum.Select or MediaFileTableColumnEnum.State or MediaFileTableColumnEnum.Title or MediaFileTableColumnEnum.Genre or MediaFileTableColumnEnum.Duration or MediaFileTableColumnEnum.Year or MediaFileTableColumnEnum.Added => throw new InvalidOperationException($"The {column} column is not one this list resizes, so it has no name here."),
             _ => throw new InvalidEnumArgumentException(nameof(column), (int)column, typeof(MediaFileTableColumnEnum))
         };
     }

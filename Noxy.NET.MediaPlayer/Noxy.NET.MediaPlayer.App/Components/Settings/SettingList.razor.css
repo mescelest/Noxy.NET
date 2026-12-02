@@ -51,3 +51,15 @@
     flex: 1 1 0;
     min-width: 0;
 }
+
+/* The recording field and the button that sets it back, side by side; the field takes what the button leaves. */
+.hotkey {
+    display: flex;
+    align-items: center;
+    column-gap: var(--size-gap-xs);
+}
+
+.hotkey ::deep > .InputControlHotkey {
+    flex: 1 1 auto;
+    min-width: 0;
+}

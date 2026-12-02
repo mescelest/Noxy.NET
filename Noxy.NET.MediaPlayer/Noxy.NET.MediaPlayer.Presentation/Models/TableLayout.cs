@@ -43,7 +43,7 @@ public sealed record TableLayout(IReadOnlySet<MediaFileTableColumnEnum> ShownSet
         },
         new Dictionary<MediaFileTableColumnEnum, int>());
 
-    // Organise shows these columns and no others (its columns cannot be hidden); only the widths are stored.
+    // Organize shows these columns and no others (its columns cannot be hidden); only the widths are stored.
     public static TableLayout OrganiseDefault { get; } = new(
         new HashSet<MediaFileTableColumnEnum>
         {
@@ -87,7 +87,7 @@ public sealed record TableLayout(IReadOnlySet<MediaFileTableColumnEnum> ShownSet
     // Only the columns of text can be dragged. A duration, a year and a date are always about as wide, so there is nothing to gain from a wider column and a narrower one cuts them (see FixedWidth).
     public static bool IsResizable(MediaFileTableColumnEnum column) => column is MediaFileTableColumnEnum.Artist or MediaFileTableColumnEnum.Album or MediaFileTableColumnEnum.Genre;
 
-    public static int DefaultWidth(MediaFileTableColumnEnum column)
+    private static int DefaultWidth(MediaFileTableColumnEnum column)
     {
         return column switch
         {
@@ -124,6 +124,8 @@ public sealed record TableLayout(IReadOnlySet<MediaFileTableColumnEnum> ShownSet
             MediaFileTableColumnEnum.Duration => 80,
             MediaFileTableColumnEnum.Year => 72,
             MediaFileTableColumnEnum.Added => 120,
+            MediaFileTableColumnEnum.Select or MediaFileTableColumnEnum.State or MediaFileTableColumnEnum.Title => throw new InvalidOperationException($"The {column} column has a track of its own, not a fixed width."),
+            MediaFileTableColumnEnum.Artist or MediaFileTableColumnEnum.Album or MediaFileTableColumnEnum.Genre => throw new InvalidOperationException($"The {column} column is resizable, so it has no fixed width."),
             _ => throw new InvalidEnumArgumentException(nameof(column), (int)column, typeof(MediaFileTableColumnEnum))
         };
     }
@@ -194,10 +196,17 @@ public sealed record TableLayout(IReadOnlySet<MediaFileTableColumnEnum> ShownSet
                 return TrackState;
             case MediaFileTableColumnEnum.Title:
                 return TrackTitle;
-            default:
+            case MediaFileTableColumnEnum.Artist:
+            case MediaFileTableColumnEnum.Album:
+            case MediaFileTableColumnEnum.Genre:
+            case MediaFileTableColumnEnum.Duration:
+            case MediaFileTableColumnEnum.Year:
+            case MediaFileTableColumnEnum.Added:
                 string width = IsResizable(column) ? $"var(--column-width-{column}, {WidthOf(column)}px)" : $"{FixedWidth(column)}px";
 
                 return isLast ? $"calc({width} + {EdgePadding})" : width;
+            default:
+                throw new InvalidEnumArgumentException(nameof(column), (int)column, typeof(MediaFileTableColumnEnum));
         }
     }
 

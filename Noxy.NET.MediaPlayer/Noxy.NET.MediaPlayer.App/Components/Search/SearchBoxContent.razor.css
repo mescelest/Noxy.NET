@@ -1,0 +1,147 @@
+/* The box is a column as tall as what is in it: the field on top, and the results below it, scrolling once they are taller than --size-dialog-list-height. */
+.SearchBoxContent {
+    display: flex;
+    flex: 1 1 auto;
+    flex-flow: column;
+    row-gap: var(--size-gap-xs);
+    min-height: 0;
+}
+
+/* The field is the main thing in the box: it takes the whole width, and is taller and larger in type than an ordinary input. */
+.bar {
+    --size-control-input: var(--size-control-xl);
+    --bar-icon-inset: var(--size-gap-xs);
+
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.bar ::deep > .TemplateInputControlTextual {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.bar ::deep > .TemplateInputControlTextual > input {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: var(--size-text-h5);
+}
+
+/* The input's own padding rules are as specific as these, the focused one included, so the room for the icon is set on the same selectors. */
+.bar ::deep > .TemplateInputControlTextual > input,
+.bar ::deep > .TemplateInputControlTextual > input:focus {
+    padding-inline-start: calc(var(--bar-icon-inset) * 2 + var(--size-icon-md));
+}
+
+/* The icon sits inside the field, at its start. It does nothing: it only says, when the pointer rests on it, what the box searches. */
+.hint {
+    position: absolute;
+    inset-inline-start: var(--bar-icon-inset);
+    z-index: 1;
+    display: flex;
+    color: var(--color-muted);
+    cursor: help;
+}
+
+.list {
+    display: flex;
+    flex: 0 1 auto;
+    flex-flow: column;
+    row-gap: var(--size-gap-xxs);
+    min-height: 0;
+    max-height: var(--size-dialog-list-height);
+    overflow-y: auto;
+}
+
+.list[hidden] {
+    display: none;
+}
+
+.none {
+    margin: 0;
+}
+
+.group {
+    display: flex;
+    flex: 0 0 auto;
+    flex-flow: column;
+    row-gap: var(--size-gap-tiny);
+}
+
+.group-title {
+    padding: 0 var(--size-gap-xs);
+    color: var(--color-muted);
+    font: var(--font-label);
+}
+
+/* The rows are those of the dialog that chooses a playlist: the same padding, a bar on the left that marks the selected row, a picture or an icon, and the name with a muted line under it. */
+.row {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    column-gap: var(--size-gap-xs);
+    padding: var(--size-gap-xxs) var(--size-gap-xs);
+    border-inline-start: var(--size-border-width-md) solid transparent;
+    border-radius: var(--size-border-radius-md);
+    color: var(--color-complementary);
+    font: var(--font-body);
+    cursor: pointer;
+}
+
+.row:hover {
+    background: var(--color-offset-primary-md);
+}
+
+.row[aria-selected="true"] {
+    border-inline-start-color: var(--color-highlight);
+    background: var(--color-highlight-subtle);
+}
+
+/* The icons take the room of a picture, so the names of all the rows line up. */
+.icon {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: var(--size-art-sm);
+}
+
+.text {
+    display: flex;
+    flex: 1 1 0;
+    flex-flow: column;
+    min-width: 0;
+}
+
+.name {
+    flex: 0 1 auto;
+}
+
+.detail {
+    flex: 0 1 auto;
+    color: var(--color-muted);
+    font: var(--font-label);
+}
+
+/* The way to the Search page is a side issue next to the results: muted, with the keys that do the same on the right. */
+.show-in-page {
+    color: var(--color-muted);
+}
+
+.show-in-page .name {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+/* The name and the keys have the same line height, so the two sit on the same centre line although the keys are smaller. The font shorthand resets the line height, so it comes after it. */
+.show-in-page .name {
+    line-height: 1.5;
+}
+
+.keys {
+    flex: 0 0 auto;
+    align-self: center;
+    font: var(--font-label);
+    line-height: 1.5;
+}

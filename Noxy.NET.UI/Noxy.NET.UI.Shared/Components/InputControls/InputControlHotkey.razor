@@ -1,0 +1,104 @@
+@inject IJSRuntime JS
+@inherits BaseInput<string>
+@implements IAsyncDisposable
+
+<div @attributes="AdditionalAttributes" class="@CssClass" data-recording="@_isRecording" data-invalid="@HasError">
+    <button @ref="_button" type="button" class="field" id="@IDCurrent" name="@GetName()" disabled="@DisabledCurrent" aria-invalid="@(HasError ? "true" : null)" aria-describedby="@(HasError ? ErrorID : null)" @onclick="ClickHandler">
+        @if (_isRecording)
+        {
+            <span class="recording" aria-live="polite">@RecordingTextCurrent</span>
+        }
+        else if (string.IsNullOrEmpty(Value))
+        {
+            <span class="placeholder">@Placeholder</span>
+        }
+        else
+        {
+            <span class="value">@Value</span>
+        }
+    </button>
+    @if (HasError)
+    {
+        <span id="@ErrorID" class="error" role="alert">@Error</span>
+    }
+</div>
+
+@code {
+
+    // A refusal message from the app, shown under the field. The control checks nothing itself.
+    [Parameter]
+    public string? Error { get; set; }
+    private bool HasError => !string.IsNullOrWhiteSpace(Error);
+    private string ErrorID => $"{IDCurrent}-error";
+
+    // Shown while there is no value.
+    [Parameter]
+    public string? Placeholder { get; set; }
+
+    // Shown while the field waits for the combination.
+    [Parameter]
+    public string? RecordingText { get; set; }
+    private string RecordingTextCurrent => RecordingText ?? DefaultRecordingText;
+
+    private const string DefaultRecordingText = "Press a key combination";
+
+    [Parameter]
+    public bool? Disabled { get; set; }
+    private bool DisabledCurrent => Disabled ?? false;
+
+    private const string FunctionStart = "Start";
+    private const string FunctionStop = "Stop";
+
+    private ElementReference _button;
+    private IJSObjectReference? _module;
+    private DotNetObjectReference<InputControlHotkey>? _reference;
+    private bool _isRecording;
+    private bool _disposed;
+
+    private async Task ClickHandler()
+    {
+        if (_isRecording || _disposed || DisabledCurrent) return;
+
+        _module ??= await JS.InvokeAsync<IJSObjectReference>("import", JS.GetComponentPath(typeof(InputControlHotkey)));
+        _reference ??= DotNetObjectReference.Create(this);
+
+        // Set before the call: a key that is already on its way finds the field recording.
+        _isRecording = true;
+        await _module.InvokeVoidAsync(FunctionStart, _button, _reference);
+    }
+
+    // The script has the combination; the app decides what it is worth.
+    [JSInvokable]
+    public async Task Recorded(string combination)
+    {
+        _isRecording = false;
+        await InvokeAsync(StateHasChanged);
+        NotifyChange(combination);
+    }
+
+    [JSInvokable]
+    public Task Cancelled()
+    {
+        _isRecording = false;
+        return InvokeAsync(StateHasChanged);
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_disposed) return;
+
+        _disposed = true;
+        _reference?.Dispose();
+        if (_module is not null)
+        {
+            try
+            {
+                await _module.InvokeVoidAsync(FunctionStop, _button);
+                await _module.DisposeAsync();
+            }
+            catch (JSDisconnectedException) { }
+            catch (JSException) { }
+        }
+    }
+
+}

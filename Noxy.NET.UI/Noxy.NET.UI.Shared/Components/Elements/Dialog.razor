@@ -3,7 +3,7 @@
 @inherits BaseComponentElement
 
 <dialog @ref="_element" @attributes="AdditionalAttributes" class="@CssClass" data-size="@SizeString">
-    @if (!IsRequiredCurrent)
+    @if (HasCloseButtonCurrent)
     {
         <Button Type="@HTMLButtonTypeEnum.Button" class="close" data-dialog-close IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@CloseLabelCurrent" @onclick="CloseHandler">
             @if (CloseContentCurrent is null)
@@ -16,7 +16,7 @@
             }
         </Button>
     }
-    <div class="content" data-height="@HeightString">
+    <div class="content" data-height="@HeightString" data-close="@(HasCloseButtonCurrent ? "shown" : "none")">
         @ChildContent
     </div>
 </dialog>
@@ -53,6 +53,11 @@
     [Parameter]
     public bool? IsRequired { get; set; }
     private bool IsRequiredCurrent => IsRequired ?? false;
+
+    // Whether the close button sits in the corner. False for a dialog that closes with Escape or a click outside it (a search box): without the button the top has no need of the room it takes, so the padding is the same all the way round. A required dialog has no button either way.
+    [Parameter]
+    public bool? HasCloseButton { get; set; }
+    private bool HasCloseButtonCurrent => !IsRequiredCurrent && (HasCloseButton ?? true);
 
     // The name an app gives a cascading RenderFragment to set what every close button holds, once, at its root.
     public const string CloseContentName = "DialogCloseContent";

@@ -256,4 +256,16 @@
     <value>Lyrics</value>
         <comment>The name of the zip that several exported sets of lyrics are saved in, without the extension.</comment>
   </data>
+    <data name="SearchHotkeyNeedsModifier" xml:space="preserve">
+    <value>The search hotkey needs Ctrl, Alt, Shift or Meta as well, or typing a letter would open the search.</value>
+        <comment>The refusal when the search hotkey has no modifier.</comment>
+  </data>
+    <data name="SearchHotkeyClash" xml:space="preserve">
+    <value>That combination is already used for {0}.</value>
+        <comment>The refusal when the search hotkey is a binding of the app; the key of the binding is filled in.</comment>
+  </data>
+    <data name="SearchHotkeyInvalid" xml:space="preserve">
+    <value>That is not a key combination.</value>
+        <comment>The refusal when the text of the search hotkey is not a combination of keys.</comment>
+  </data>
 </root>

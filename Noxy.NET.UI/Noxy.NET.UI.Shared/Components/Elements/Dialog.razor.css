@@ -67,3 +67,8 @@
     box-sizing: border-box;
     height: var(--size-dialog-fixed-height, min(40rem, calc(100dvh - 2 * var(--size-dialog-margin, var(--size-gap-xs, 0.75rem)))));
 }
+
+/* No close button: nothing sits in the corner, so the top does not need more room than the sides. */
+.content[data-close="none"] {
+    padding: var(--size-gap-sm, 1rem);
+}

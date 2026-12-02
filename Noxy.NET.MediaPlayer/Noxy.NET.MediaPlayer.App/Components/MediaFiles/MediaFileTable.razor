@@ -488,6 +488,7 @@
             MediaFileTableColumnEnum.Duration => AppTexts.LibraryColumnDuration,
             MediaFileTableColumnEnum.Year => AppTexts.LibraryColumnYear,
             MediaFileTableColumnEnum.Added => AppTexts.LibraryColumnAdded,
+            MediaFileTableColumnEnum.Select or MediaFileTableColumnEnum.Title => throw new InvalidOperationException($"The {column} column can be neither hidden nor resized, so it has no name here."),
                 _ => throw new InvalidEnumArgumentException(nameof(column), (int)column, typeof(MediaFileTableColumnEnum))
         };
     }

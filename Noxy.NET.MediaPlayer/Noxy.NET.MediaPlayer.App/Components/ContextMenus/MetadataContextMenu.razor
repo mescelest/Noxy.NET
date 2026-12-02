@@ -1,0 +1,66 @@
+@inherits BaseComponentElement
+
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    <ContextMenu @ref="_menu" ID="@MenuID(Item.ID, Place)" ItemList="ItemList"/>
+
+    <MetadataItemDialog @bind-Open="_editing" Kind="Kind" ItemID="Item.ID"/>
+</div>
+
+@code {
+
+    // The artist or the album the menu is of. A song, a playlist or a genre has no menu here.
+    [Parameter, EditorRequired]
+    public required SearchItem Item { get; set; }
+
+    // Where the menu sits on the screen: the same artist can be in the search box and on the Search page at once, and an element ID may appear only once.
+    [Parameter, EditorRequired]
+    public required string Place { get; set; }
+
+    // The host goes to the page and plays; the menu only says which one was chosen.
+    [Parameter]
+    public EventCallback OnOpen { get; set; }
+
+    [Parameter]
+    public EventCallback OnPlay { get; set; }
+
+    public const string PlaceSearchBox = "search-box";
+    public const string PlaceSearchPage = "search-page";
+
+    private const string MenuIDPrefix = "metadata-menu-";
+
+    private ContextMenu? _menu;
+    private bool _editing;
+
+    public static string MenuID(Guid itemID, string place) => $"{MenuIDPrefix}{place}-{itemID:N}";
+
+    private MetadataKindEnum Kind => Item.Kind switch
+    {
+            SearchItemKindEnum.Artist => MetadataKindEnum.Artist,
+            SearchItemKindEnum.Album => MetadataKindEnum.Album,
+            SearchItemKindEnum.Song or SearchItemKindEnum.Playlist => throw new InvalidOperationException($"A {Item.Kind} has no metadata menu: only an artist or an album has one."),
+            _ => throw new InvalidEnumArgumentException(nameof(Item), (int)Item.Kind, typeof(SearchItemKindEnum))
+    };
+
+    // Nothing here is destructive.
+    private List<ContextMenuItem> ItemList =>
+    [
+            ContextMenuItem.Item(AppTexts.SearchMenuOpen, () => OnOpen.InvokeAsync(), icon: "open_in_new"),
+            ContextMenuItem.Item(AppTexts.CommonPlay, () => OnPlay.InvokeAsync(), icon: "play_arrow"),
+            ContextMenuItem.Item(AppTexts.CommonEdit, Edit, icon: "edit")
+    ];
+
+    public async Task OpenAtAsync(MouseEventArgs args)
+    {
+        if (_menu is null) return;
+
+        await _menu.OpenAtAsync(args);
+    }
+
+    // The click is the menu's own event, so only the menu is drawn again after it; this component holds the dialog and has to ask for it.
+    private async Task Edit()
+    {
+        _editing = true;
+        await InvokeAsync(StateHasChanged);
+    }
+
+}

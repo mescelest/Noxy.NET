@@ -44,6 +44,10 @@ public sealed class FakeSettingService : ISettingService
 
     public string LyricsExportPattern { get; set; } = "{artist} - {title}";
 
+    public int SearchDelayMilliseconds { get; set; } = 300;
+
+    public string SearchHotkey { get; set; } = "Ctrl+KeyK";
+
     // Answers each Update call, or throws to script a failure. The default accepts it.
     public Func<string, JsonElement, Task> UpdateHandler { get; set; } = (_, _) => Task.CompletedTask;
 
@@ -137,6 +141,16 @@ public sealed class FakeSettingService : ISettingService
     public Task<string> GetSongExportPattern()
     {
         return Task.FromResult(SongExportPattern);
+    }
+
+    public Task<int> GetSearchDelayMilliseconds()
+    {
+        return Task.FromResult(SearchDelayMilliseconds);
+    }
+
+    public Task<string> GetSearchHotkey()
+    {
+        return Task.FromResult(SearchHotkey);
     }
 
     public Task<string> GetLyricsExportPattern()

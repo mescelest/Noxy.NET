@@ -38,6 +38,8 @@ public class PresentationRegistrationTest
         Assert.NotNull(provider.GetRequiredService<IQueueService>());
         Assert.NotNull(provider.GetRequiredService<IDeviceService>());
         Assert.NotNull(provider.GetRequiredService<IStateBridgeService>());
+        Assert.NotNull(provider.GetRequiredService<ISearchService>());
+        Assert.NotNull(provider.GetRequiredService<ISearchActionService>());
         Assert.Same(provider.GetRequiredService<IQueueService>(), provider.GetRequiredService<IQueueService>());
         Assert.NotNull(provider.GetRequiredService<IDeviceStore>());
         Assert.NotNull(provider.GetRequiredService<ILocalQueueStore>());

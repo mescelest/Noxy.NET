@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using Microsoft.Extensions.Logging;
 using Noxy.NET.MediaPlayer.Presentation.Declarations;
 using Noxy.NET.MediaPlayer.Presentation.Enums;
@@ -37,7 +38,9 @@ public class HotkeyService : IHotkeyService
             HotkeyActionEnum.Next => _serviceControl.Next(),
             HotkeyActionEnum.Previous => _serviceControl.Previous(),
             HotkeyActionEnum.Stop => Stop(),
-            _ => Task.CompletedTask
+            // The search box opens through the search box itself (see HotkeyActionEnum.Search): there is nothing for this service to do.
+            HotkeyActionEnum.Search => Task.CompletedTask,
+            _ => throw new InvalidEnumArgumentException(nameof(hotkey), (int)hotkey.Action, typeof(HotkeyActionEnum))
         };
         await action;
 

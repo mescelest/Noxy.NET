@@ -7,5 +7,8 @@ public enum HotkeyActionEnum
     Previous,
 
     // Pauses and returns to the start of the item.
-    Stop
+    Stop,
+
+    // Opens the search box. Not handled by the HotkeyService: the search box opens it, with the combo of the setting SearchHotkey.
+    Search
 }

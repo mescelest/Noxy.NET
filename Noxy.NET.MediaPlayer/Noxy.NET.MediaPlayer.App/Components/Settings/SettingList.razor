@@ -29,6 +29,14 @@
                                              disabled="@IsOffline"
                                              aria-label="@LabelOf(setting.Key)"/>
                     }
+
+                    break;
+                case SettingValueTypeEnum.Text when setting.Key == SettingKey.SearchHotkey:
+                    <div class="hotkey">
+                        <InputControlHotkey aria-label="@LabelOf(setting.Key)" Disabled="@IsOffline" @bind-Value:get="@AsText(setting)" @bind-Value:set="value => SaveHotkey(setting, value)"/>
+                        <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" disabled="@IsOffline"
+                                @onclick="() => SaveHotkey(setting, SettingCatalog.SearchHotkeyDefault)">@AppTexts.SettingSearchHotkeyReset</Button>
+                    </div>
                     break;
                 case SettingValueTypeEnum.Text:
                     <InputControlText Size="24" aria-label="@LabelOf(setting.Key)" disabled="@IsOffline" @bind-Value:get="@AsText(setting)" @bind-Value:set="value => SaveText(setting, value)"/>
@@ -63,8 +71,8 @@
 
     // Shuffle and repeat are set from the player bar, so they are not offered here.
     private List<ResponseSetting> ShownList => KeyList is null
-            ? [.. _settingList.Where(x => x.Key is not (SettingKey.Shuffle or SettingKey.Repeat))]
-            : [.. KeyList.Select(key => _settingList.FirstOrDefault(x => x.Key == key)).OfType<ResponseSetting>()];
+        ? [.. _settingList.Where(x => x.Key is not (SettingKey.Shuffle or SettingKey.Repeat))]
+        : [.. KeyList.Select(key => _settingList.FirstOrDefault(x => x.Key == key)).OfType<ResponseSetting>()];
 
     private string? OfflineReason => ServiceSync.IsOffline ? PresentationTexts.ActionMessageOffline : null;
     private bool IsOffline => OfflineReason is not null;
@@ -110,6 +118,19 @@
 
     private Task SaveText(ResponseSetting setting, string? text) => Save(setting, text ?? string.Empty);
 
+    // The recording field checks nothing: a combination the search cannot use is refused here, with the reason, and the value stays as it was.
+    private Task SaveHotkey(ResponseSetting setting, string? text)
+    {
+        if (SearchHotkeyRule.Check(text) is { } refusal)
+        {
+            _errorMap[setting.Key] = refusal;
+            _resetCount++;
+            return Task.CompletedTask;
+        }
+
+        return SaveText(setting, text);
+    }
+
     private static SettingDeclarationInteger? IntegerOf(ResponseSetting setting) => SettingCatalog.Find(setting.Key) as SettingDeclarationInteger;
 
     private static bool IsSliderOf(ResponseSetting setting) => IsSlider(setting.Key) && IntegerOf(setting) is not null;
@@ -121,14 +142,15 @@
     // The field gives no number for text that is not one; the range is the server's to refuse.
     private Task SaveInteger(ResponseSetting setting, int? number)
     {
-        if (number is null)
+        if (number is not null)
         {
-            _errorMap[setting.Key] = AppTexts.SettingWholeNumber;
-            _resetCount++;
-            return Task.CompletedTask;
+            return Save(setting, number.Value);
         }
 
-        return Save(setting, number.Value);
+        _errorMap[setting.Key] = AppTexts.SettingWholeNumber;
+        _resetCount++;
+        return Task.CompletedTask;
+
     }
 
     // A setting that is a position between two ends rather than a number to know: the user is not shown the number.
@@ -159,6 +181,8 @@
             SettingKey.LyricsStampDecimals => AppTexts.SettingLyricsStampDecimals,
             SettingKey.SongExportPattern => AppTexts.SettingSongExportPattern,
             SettingKey.LyricsExportPattern => AppTexts.SettingLyricsExportPattern,
+            SettingKey.SearchDelayMilliseconds => AppTexts.SettingSearchDelayMilliseconds,
+            SettingKey.SearchHotkey => AppTexts.SettingSearchHotkey,
             _ => key
         };
     }
@@ -169,9 +193,9 @@
         return key switch
         {
             SettingKey.UnmuteVolume or SettingKey.VolumeWheelStep or SettingKey.LyricsTextSize => "%",
-                SettingKey.CrossfadeSeconds => "s",
-                SettingKey.LyricsStepMilliseconds or SettingKey.LyricsFineStepMilliseconds => "ms",
-                _ => null
+            SettingKey.CrossfadeSeconds => "s",
+            SettingKey.LyricsStepMilliseconds or SettingKey.LyricsFineStepMilliseconds or SettingKey.SearchDelayMilliseconds => "ms",
+            _ => null
         };
     }
 
@@ -194,6 +218,8 @@
             SettingKey.LyricsStampDecimals => AppTexts.SettingLyricsStampDecimalsHelp,
             SettingKey.SongExportPattern => AppTexts.SettingSongExportPatternHelp,
             SettingKey.LyricsExportPattern => AppTexts.SettingLyricsExportPatternHelp,
+            SettingKey.SearchDelayMilliseconds => AppTexts.SettingSearchDelayMillisecondsHelp,
+            SettingKey.SearchHotkey => AppTexts.SettingSearchHotkeyHelp,
             _ => null
         };
     }

@@ -10,7 +10,7 @@
 <div class="@CssClass @FullscreenPageClass">
     <PageHeader Name="@AppTexts.LyricsTitle">
         <ChildContent>
-            <HeaderCounts>@Counts</HeaderCounts>
+            <span class="header-counts">@Counts</span>
             @if (_selection.Count > 0)
             {
                 <HeaderClearButton OnClick="ClearSelection"/>
@@ -218,9 +218,11 @@
             case LyricsUploadOutcomeEnum.Duplicate:
                 ServiceToast.ShowWarning(string.Format(AppTexts.LyricsUploadDuplicate, result.FileName));
                 break;
-            default:
+            case LyricsUploadOutcomeEnum.Empty:
                 ServiceToast.ShowWarning(string.Format(AppTexts.LyricsUploadEmpty, result.FileName));
                 break;
+            default:
+                throw new InvalidEnumArgumentException(nameof(result), (int)result.Outcome, typeof(LyricsUploadOutcomeEnum));
         }
     }
 

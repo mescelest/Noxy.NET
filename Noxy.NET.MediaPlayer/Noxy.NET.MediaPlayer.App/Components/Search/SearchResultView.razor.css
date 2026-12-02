@@ -1,0 +1,70 @@
+.SearchResultView {
+    display: flex;
+    flex: 1 1 auto;
+    flex-flow: column;
+    row-gap: var(--size-gap-xs);
+    min-height: 0;
+}
+
+/* The artists, albums and playlists sit above the songs, side by side while there is room, and scroll inside their own band so the table keeps its room. */
+.others {
+    display: grid;
+    flex: 0 1 auto;
+    grid-template-columns: repeat(auto-fit, minmax(var(--size-column), 1fr));
+    gap: var(--size-gap-xs);
+    max-height: var(--size-card-height);
+    overflow-y: auto;
+}
+
+.group {
+    display: flex;
+    flex-flow: column;
+    row-gap: var(--size-gap-tiny);
+    min-width: 0;
+}
+
+.group-title {
+    margin: 0;
+    padding: 0 var(--size-gap-xs);
+    color: var(--color-muted);
+    font: var(--font-label);
+}
+
+.item {
+    display: flex;
+    align-items: center;
+    column-gap: var(--size-gap-xxs);
+    border-radius: var(--size-border-radius-md);
+}
+
+.item:hover {
+    background: var(--color-offset-primary-md);
+}
+
+.open {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    column-gap: var(--size-gap-xs);
+    min-width: 0;
+    padding: var(--size-gap-xxs) var(--size-gap-xs);
+    color: var(--color-complementary);
+    font: var(--font-body);
+    text-decoration: none;
+}
+
+.name {
+    flex: 0 1 auto;
+}
+
+.detail {
+    flex: 1 1 0;
+    min-width: 0;
+    color: var(--color-muted);
+    font: var(--font-label);
+}
+
+.empty {
+    margin: 0;
+    color: var(--color-muted);
+}

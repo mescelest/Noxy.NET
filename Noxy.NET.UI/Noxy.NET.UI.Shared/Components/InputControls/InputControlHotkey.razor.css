@@ -1,0 +1,64 @@
+.InputControlHotkey {
+    display: flex;
+    flex-flow: column;
+    row-gap: var(--size-gap-tiny, 2px);
+}
+
+.field {
+    display: flex;
+    align-items: center;
+    min-width: 10rem;
+    height: var(--size-control-input, var(--size-control-md, 2.625rem));
+    padding-inline: var(--size-gap-xxs, 0.5rem);
+    border: var(--size-border-width-sm, 1px) solid var(--color-border, var(--color-complementary, #000000));
+    border-radius: var(--size-border-radius-md, 0.25rem);
+    background-color: var(--color-input, #FFFFFF);
+    color: var(--color-on-input, #121212);
+    font-size: inherit;
+    font-family: inherit;
+    text-align: start;
+    box-sizing: border-box;
+    cursor: pointer;
+    transition: box-shadow 100ms ease-in-out;
+}
+
+.field:hover:not(:disabled) {
+    box-shadow: 0 0 8px 2px var(--color-offset-primary-sm, color-mix(in srgb, transparent 96%, var(--color-complementary, #000000))) inset;
+}
+
+.field:focus-visible {
+    border-color: var(--color-highlight, #0073EC);
+    outline: var(--size-border-width-md, 2px) solid var(--color-highlight, #0073EC);
+    outline-offset: calc(-1 * var(--size-border-width-md, 2px));
+}
+
+.field:disabled {
+    cursor: default;
+    opacity: 0.6;
+}
+
+/* Waiting for a combination: the border says so, and the text is the prompt. */
+.InputControlHotkey[data-recording="True"] .field {
+    border-color: var(--color-highlight, #0073EC);
+    border-width: var(--size-border-width-md, 2px);
+}
+
+.placeholder,
+.recording {
+    color: var(--color-muted, color-mix(in srgb, var(--color-complementary, #000000) 62%, var(--color-primary, #FFFFFF)));
+}
+
+.InputControlHotkey[data-invalid="True"] .field {
+    border-color: var(--color-error, #E42B21);
+}
+
+.error {
+    color: var(--color-error, #E42B21);
+    font-size: var(--size-text-message, 0.875rem);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .field {
+        transition: none;
+    }
+}

@@ -436,6 +436,47 @@ public class SettingServiceTest
     }
 
     [Fact]
+    public async Task GetSearchDelayMilliseconds_NoStoredValue_Returns300()
+    {
+        Assert.Equal(300, await _service.GetSearchDelayMilliseconds());
+
+        await Seed(Setting(SettingKey.SearchDelayMilliseconds, 0, SettingValueTypeEnum.Integer));
+        Assert.Equal(0, await _service.GetSearchDelayMilliseconds());
+
+        await Seed(Setting(SettingKey.SearchDelayMilliseconds, 750, SettingValueTypeEnum.Integer));
+        Assert.Equal(750, await _service.GetSearchDelayMilliseconds());
+    }
+
+    [Fact]
+    public async Task GetSearchDelayMilliseconds_OutOfRange_Returns300()
+    {
+        await Seed(Setting(SettingKey.SearchDelayMilliseconds, 2001, SettingValueTypeEnum.Integer));
+        Assert.Equal(300, await _service.GetSearchDelayMilliseconds());
+
+        await Seed(Setting(SettingKey.SearchDelayMilliseconds, -1, SettingValueTypeEnum.Integer));
+        Assert.Equal(300, await _service.GetSearchDelayMilliseconds());
+    }
+
+    [Fact]
+    public async Task GetSearchHotkey_NoStoredValue_ReturnsCtrlKeyK()
+    {
+        Assert.Equal("Ctrl+KeyK", await _service.GetSearchHotkey());
+
+        await Seed(Setting(SettingKey.SearchHotkey, "Alt+KeyF", SettingValueTypeEnum.Text));
+        Assert.Equal("Alt+KeyF", await _service.GetSearchHotkey());
+    }
+
+    [Fact]
+    public async Task GetSearchHotkey_BlankOrTooLong_ReturnsCtrlKeyK()
+    {
+        await Seed(Setting(SettingKey.SearchHotkey, "  ", SettingValueTypeEnum.Text));
+        Assert.Equal("Ctrl+KeyK", await _service.GetSearchHotkey());
+
+        await Seed(Setting(SettingKey.SearchHotkey, new string('x', 41), SettingValueTypeEnum.Text));
+        Assert.Equal("Ctrl+KeyK", await _service.GetSearchHotkey());
+    }
+
+    [Fact]
     public async Task GetPrefetchCount_ReturnsTheStoredValueOrTheDefault()
     {
         Assert.Equal(3, await _service.GetPrefetchCount());

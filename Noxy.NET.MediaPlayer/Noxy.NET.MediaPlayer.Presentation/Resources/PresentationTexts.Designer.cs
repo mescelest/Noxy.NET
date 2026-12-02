@@ -607,5 +607,32 @@ namespace Noxy.NET.MediaPlayer.Presentation.Resources {
                 return ResourceManager.GetString("UploadRejectedOne", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///     Looks up a localized string similar to The search hotkey needs Ctrl, Alt, Shift or Meta as well, or typing a letter would open the search..
+        /// </summary>
+        public static string SearchHotkeyNeedsModifier {
+            get {
+                return ResourceManager.GetString("SearchHotkeyNeedsModifier", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to That combination is already used for {0}..
+        /// </summary>
+        public static string SearchHotkeyClash {
+            get {
+                return ResourceManager.GetString("SearchHotkeyClash", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to That is not a key combination..
+        /// </summary>
+        public static string SearchHotkeyInvalid {
+            get {
+                return ResourceManager.GetString("SearchHotkeyInvalid", resourceCulture);
+            }
+        }
     }
 }

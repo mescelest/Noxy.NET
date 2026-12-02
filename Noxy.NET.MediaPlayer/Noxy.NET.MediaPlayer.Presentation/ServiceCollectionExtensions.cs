@@ -47,6 +47,9 @@ public static class ServiceCollectionExtensions
             services.AddSingleton<IRemoteCommandHandlerService, RemoteCommandHandlerService>();
             services.AddSingleton<IPlaybackControlService, PlaybackControlService>();
             services.AddSingleton<IHotkeyService, HotkeyService>();
+            // Scoped, not singleton: they read the Fluxor state, and that lives in the scope of the app. A singleton would read the empty state of the root scope.
+            services.AddScoped<ISearchService, SearchService>();
+            services.AddScoped<ISearchActionService, SearchActionService>();
             services.AddSingleton<ILibraryActionService, LibraryActionService>();
             services.AddSingleton<IQueueActionService, QueueActionService>();
             services.AddSingleton<IPlaylistService, PlaylistService>();
