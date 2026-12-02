@@ -62,4 +62,13 @@ The box should open where the user's eye is and not jump while typing, Enter sho
 
 - How to anchor the box (CSS on `data-search-box` or a `Dialog` option).
 - The exact breakpoints, tab widths and number of visible card rows.
-- The code of the badge icon (a small component or a plain wrapper).
+- The split of the page into components (see Built below).
+
+## Built
+
+- `Pages/Search.razor` only composes components (pages have no CSS or JS of their own): `SearchNewButton` (header button), `SearchTabs` (the strip), `SearchPanel` (the field, and the results or the opening box).
+- The selected tab is `data-selected` (a bool attribute, with `aria-selected` beside it for assistive technology); the tab and the panel are one piece because the strip leaves room for the tab to cover the panel's top edge.
+- A tab with no query shows the opening box again, the same as no tab.
+- In the result view the artist, album and playlist rows have the row menu first and the play button after it, both of the same size.
+- The box's field has no tooltip. The new-search button has the plain `search` icon.
+- `EmptyState` has no margin of its own; the callers decide.
