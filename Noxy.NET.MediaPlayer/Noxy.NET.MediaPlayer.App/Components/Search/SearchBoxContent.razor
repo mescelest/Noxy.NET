@@ -12,11 +12,13 @@
 <div @ref="_root" @attributes="AdditionalAttributes" class="@CssClass">
     <div class="bar">
         <span class="hint" aria-hidden="true"><MaterialIcon Icon="search" Size="var(--size-icon-md)"/></span>
-        <InputControlText class="field" Type="WebFormInputTextTypeEnum.Search" OnInputDelay="_delay" placeholder="@AppTexts.SearchPlaceholder" aria-label="@AppTexts.SearchTitle" role="combobox" aria-expanded="true" aria-controls="@ListID"
+        <InputControlText class="field" Type="WebFormInputTextTypeEnum.Search" OnInputDelay="_delay" placeholder="@AppTexts.SearchPlaceholder" aria-label="@AppTexts.SearchTitle" role="combobox" aria-expanded="@AriaExpanded" aria-controls="@ListID"
                           aria-activedescendant="@ActiveRowID" @onkeydown="HandleKeyDown" @onkeyup="HandleKeyUp" @bind-Value:get="_query" @bind-Value:set="ChangeQuery"/>
     </div>
 
-    @* The list always has its full height, empty until there is a query, so the dialog does not grow with the results and the field stays where it is. *@
+    @* The list is there once there is a query, and the card grows with the results. The dialog around it is invisible and has its full height, so the field stays where it is. *@
+    @if (HasQuery)
+    {
     <div @ref="_list" id="@ListID" class="list" role="listbox" aria-label="@AppTexts.SearchResultsLabel">
         @if (HasNoMatch)
         {
@@ -31,7 +33,7 @@
         @foreach ((string title, List<SearchItem> itemList) in GroupList.Where(x => x.ItemList.Count > 0))
         {
             <div class="group" role="group" aria-label="@title">
-                <div class="group-title" aria-hidden="true">@title</div>
+                <Divider class="group-title" aria-hidden="true">@title</Divider>
                 @foreach (SearchItem item in itemList)
                 {
                     int rowIndex = index++;
@@ -80,6 +82,7 @@
             </div>
         }
     </div>
+    }
 
     @* A song's menu acts on that song alone: nothing is ticked here. *@
     <LibraryContextMenu @ref="_songMenu"/>
@@ -144,6 +147,9 @@
     // The results, and the last row that keeps the search as a tab of the Search page (there is none when nothing matched).
     private int RowCount => _itemList.Count + (HasResult ? 1 : 0);
 
+    // ARIA states are the text "true" or "false" (WCAG): the list the field controls is there only with a query.
+    private string AriaExpanded => HasQuery ? "true" : "false";
+
     private string? ActiveRowID => _selected >= 0 ? RowID(_selected) : null;
 
     private bool IsRowSelected(int index) => index == _selected;
@@ -184,7 +190,7 @@
             // The keys that open a menu, and the arrows that move through the results, are also the browser's own: the page stops it from showing its menu over ours and from moving the cursor in the field.
             if (firstRender) await module.InvokeVoidAsync(FunctionWatchKeys, _root);
 
-            await module.InvokeVoidAsync(FunctionScroll, _list);
+            if (HasQuery) await module.InvokeVoidAsync(FunctionScroll, _list);
         }
         catch (JSDisconnectedException) { }
     }

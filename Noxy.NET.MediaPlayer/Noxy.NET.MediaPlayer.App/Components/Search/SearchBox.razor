@@ -3,12 +3,15 @@
 @inherits BaseComponentElementFluxor
 
 @* The attribute data-search-box is what SearchHotkeyWatcher looks for: the hotkey does not open the box over another dialog, and with the box open it only focuses the field. The box has no close button: Escape and a click outside close it. *@
-<Dialog @attributes="AdditionalAttributes" class="@CssClass" data-search-box aria-label="@AppTexts.SearchTitle" Size="DialogSizeEnum.Wide" HasCloseButton="false" Open="StateSearch.Value.IsBoxOpen" OpenChanged="HandleOpenChanged">
-    @if (StateSearch.Value.IsBoxOpen)
-    {
-        <SearchBoxContent OnClose="Close"/>
-    }
-</Dialog>
+@* The div around the dialog carries this component's style scope (the dialog is the root of another component and gets none); it takes no box of its own. *@
+<div class="@CssClass">
+    <Dialog @attributes="AdditionalAttributes" data-search-box aria-label="@AppTexts.SearchTitle" Size="DialogSizeEnum.Wide" Height="DialogHeightEnum.Fixed" HasCloseButton="false" Open="StateSearch.Value.IsBoxOpen" OpenChanged="HandleOpenChanged">
+        @if (StateSearch.Value.IsBoxOpen)
+        {
+            <SearchBoxContent OnClose="Close"/>
+        }
+    </Dialog>
+</div>
 
 @code {
 

@@ -1,10 +1,14 @@
-/* The box is a column of a fixed height: the field on top, and the results below it in a list of --size-dialog-list-height that scrolls. */
+/* The card: a column with the field on top, and the results below it in a list that grows with them up to --size-dialog-list-height and then scrolls. It is as tall as it needs, at the top of the dialog around it, which is invisible. */
 .SearchBoxContent {
     display: flex;
-    flex: 1 1 auto;
+    flex: 0 1 auto;
     flex-flow: column;
     row-gap: var(--size-gap-xs);
     min-height: 0;
+    padding: var(--size-gap-sm);
+    border: var(--size-border-width-sm) solid var(--color-offset-primary-lg);
+    border-radius: var(--size-border-radius-lg);
+    background: var(--color-primary);
 }
 
 /* The field is the main thing in the box: it takes the whole width, and is taller and larger in type than an ordinary input. */
@@ -44,14 +48,14 @@
     pointer-events: none;
 }
 
-/* The list has its full height whether or not there is anything in it, so the field above it never moves; it shrinks only when the window is too low for it. */
+/* The list is as tall as its results, up to --size-dialog-list-height, and scrolls beyond that. The card sits at the top of the invisible dialog around it, so the field stays where it is while the card grows downwards. */
 .list {
     display: flex;
-    flex: 0 1 var(--size-dialog-list-height);
+    flex: 0 1 auto;
     flex-flow: column;
     row-gap: var(--size-gap-xxs);
     min-height: 0;
-    height: var(--size-dialog-list-height);
+    max-height: var(--size-dialog-list-height);
     overflow-y: auto;
 }
 
@@ -62,10 +66,15 @@
     row-gap: var(--size-gap-tiny);
 }
 
-.group-title {
+/* The title is the divider of the sign-in page, with the line after the text only: the text sits at the start, as the names of the rows do. The room under it sets it apart from the rows. */
+.group ::deep > .group-title {
+    margin-block-end: var(--size-gap-xxs);
     padding: 0 var(--size-gap-xs);
-    color: var(--color-muted);
     font: var(--font-label);
+}
+
+.group ::deep > .group-title::before {
+    display: none;
 }
 
 /* The rows are those of the dialog that chooses a playlist: the same padding, a bar on the left that marks the selected row, a picture or an icon, and the name with a muted line under it. */

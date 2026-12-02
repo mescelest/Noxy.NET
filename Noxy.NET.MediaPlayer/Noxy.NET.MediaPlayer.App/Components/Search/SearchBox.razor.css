@@ -1,4 +1,15 @@
-/* The box sits near the top of the window, not in the middle: its height is fixed, so the field stays where it is while the results come and go. A modal dialog is centred by auto margins; the bottom one takes all the room that is left. */
 .SearchBox {
-    margin-block: var(--size-gap-xxxl) auto;
+    display: contents;
+}
+
+/* The dialog is an invisible wrapper, centred in the window like any dialog, that is always as tall as the card can get: the field and the longest list. The card sits at the top of it, so the field stays where it is while the card grows downwards. */
+.SearchBox ::deep > dialog {
+    --size-dialog-fixed-height: calc(var(--size-control-xl) + var(--size-gap-xs) + var(--size-dialog-list-height) + 2 * (var(--size-gap-sm) + var(--size-border-width-sm)));
+
+    border: none;
+    background: transparent;
+}
+
+.SearchBox ::deep > dialog > .content {
+    padding: 0;
 }
