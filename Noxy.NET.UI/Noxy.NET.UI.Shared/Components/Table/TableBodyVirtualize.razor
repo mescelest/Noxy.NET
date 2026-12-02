@@ -10,10 +10,10 @@
 @code {
 
     [Parameter, EditorRequired]
-    public required IReadOnlyList<T> List { get; set; }
+    public IReadOnlyList<T> List { get; set; }
 
     [Parameter, EditorRequired]
-    public required RenderFragment<(T Row, int Index)> ChildContent { get; set; }
+    public RenderFragment<(T Row, int Index)> ChildContent { get; set; }
 
     [Parameter]
     public bool? Loading { get; set; }

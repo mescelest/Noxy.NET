@@ -1,11 +1,12 @@
 @inject IState<FeatureMetadataListState> StateMetadataList
+@using System.Diagnostics.CodeAnalysis
 @inherits BaseComponentElement
 
 <div @attributes="AdditionalAttributes" class="@CssClass">
     <div class="actions">
-        <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Warning" disabled="@(!CanDiscard)" @onclick="OnDiscard">
+        <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Warning" disabled="@(!CanDiscardCurrent)" @onclick="OnDiscard">
             <MaterialIcon Icon="undo" Size="var(--size-icon-sm)"/>@AppTexts.LyricsEditDiscard</Button>
-        <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" Loading="IsSaving" disabled="@(!CanSave)" @onclick="OnSave">
+        <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" Loading="IsSavingCurrent" disabled="@(!CanSaveCurrent)" @onclick="OnSave">
             <MaterialIcon Icon="save" Size="var(--size-icon-sm)"/>@AppTexts.LyricsEditSave</Button>
     </div>
 
@@ -85,28 +86,32 @@
     private const int ShownSongCount = 3;
 
     [Parameter, EditorRequired]
-    public required LyricsDraft Draft { get; set; }
+    public LyricsDraft Draft { get; set; }
 
     // The songs the lyrics are coupled to, as this device knows them.
-    [Parameter]
-    public IReadOnlyList<ResponseMediaFile> SongList { get; set; } = [];
+    [Parameter, AllowNull]
+    public IReadOnlyList<ResponseMediaFile> SongList { get => field ??= []; set; }
 
     // The song the temporary player has, and whether it plays.
     [Parameter]
     public Guid? PlayingMediaFileID { get; set; }
 
     [Parameter]
-    public bool IsPlaying { get; set; }
+    public bool? IsPlaying { get; set; }
+    private bool IsPlayingCurrent => IsPlaying ?? false;
 
     // Whether there is something to save or to throw away, and whether the save is under way.
     [Parameter]
-    public bool CanSave { get; set; }
+    public bool? CanSave { get; set; }
+    private bool CanSaveCurrent => CanSave ?? false;
 
     [Parameter]
-    public bool CanDiscard { get; set; }
+    public bool? CanDiscard { get; set; }
+    private bool CanDiscardCurrent => CanDiscard ?? false;
 
     [Parameter]
-    public bool IsSaving { get; set; }
+    public bool? IsSaving { get; set; }
+    private bool IsSavingCurrent => IsSaving ?? false;
 
     [Parameter]
     public EventCallback OnSave { get; set; }
@@ -149,7 +154,7 @@
         return [.. new[] { FirstArtistOf(song), song.Album }.OfType<string>().Where(x => !string.IsNullOrWhiteSpace(x))];
     }
 
-    private bool IsPlayingSong(ResponseMediaFile song) => IsPlaying && PlayingMediaFileID == song.ID;
+    private bool IsPlayingSong(ResponseMediaFile song) => IsPlayingCurrent && PlayingMediaFileID == song.ID;
 
     private string PlayLabelOf(ResponseMediaFile song) => string.Format(IsPlayingSong(song) ? AppTexts.LyricsEditPauseSong : AppTexts.LyricsEditPlaySong, song.Title);
 

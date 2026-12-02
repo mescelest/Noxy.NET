@@ -1,9 +1,9 @@
 @inherits BaseComponentElement
 
-<span @attributes="AdditionalAttributes" class="@CssClass" data-state="@State" data-outdated="@ShowOutdated" title="@Label" role="img" aria-label="@Label">
-    @switch (State)
+<span @attributes="AdditionalAttributes" class="@CssClass" data-state="@StateCurrent" data-outdated="@ShowOutdated" title="@Label" role="img" aria-label="@Label">
+    @switch (StateCurrent)
     {
-        case FileSyncStateEnum.OnDevice when IsCurrent:
+        case FileSyncStateEnum.OnDevice when IsActiveCurrent:
             <PlayingIndicator/>
             break;
         case FileSyncStateEnum.OnDevice:
@@ -19,7 +19,7 @@
             <MaterialIcon Icon="pending" Size="var(--size-icon-sm)"/>
             break;
         default:
-            throw new InvalidEnumArgumentException(nameof(State), (int)State, typeof(FileSyncStateEnum));
+            throw new InvalidEnumArgumentException(nameof(State), (int)StateCurrent, typeof(FileSyncStateEnum));
     }
     @if (ShowOutdated)
     {
@@ -32,25 +32,28 @@
 @code {
 
     [Parameter]
-    public FileSyncStateEnum State { get; set; }
+    public FileSyncStateEnum? State { get; set; }
+    private FileSyncStateEnum StateCurrent => State ?? FileSyncStateEnum.NotDownloaded;
 
     // The file is on the device but its tags differ from the metadata.
     [Parameter]
-    public bool IsOutdated { get; set; }
+    public bool? IsOutdated { get; set; }
+    private bool IsOutdatedCurrent => IsOutdated ?? false;
 
     // The song is the one that plays now: while it is on the device the icon is the equalizer (or the pause icon while it is paused) in place of the check. A song that is still downloading or failed keeps its own icon.
     [Parameter]
-    public bool IsCurrent { get; set; }
+    public bool? IsActive { get; set; }
+    private bool IsActiveCurrent => IsActive ?? false;
 
-    private bool ShowOutdated => IsOutdated && State == FileSyncStateEnum.OnDevice;
+    private bool ShowOutdated => IsOutdatedCurrent && StateCurrent == FileSyncStateEnum.OnDevice;
 
-    private string Label => State switch
+    private string Label => StateCurrent switch
     {
         FileSyncStateEnum.OnDevice => ShowOutdated ? AppTexts.FileStatusOnDeviceOutdated : AppTexts.FileStatusOnDevice,
         FileSyncStateEnum.Downloading => AppTexts.FileStatusDownloading,
         FileSyncStateEnum.Failed => AppTexts.FileStatusFailed,
         FileSyncStateEnum.NotDownloaded => AppTexts.FileStatusNotDownloaded,
-        _ => throw new InvalidEnumArgumentException(nameof(State), (int)State, typeof(FileSyncStateEnum))
+        _ => throw new InvalidEnumArgumentException(nameof(State), (int)StateCurrent, typeof(FileSyncStateEnum))
     };
 
 }

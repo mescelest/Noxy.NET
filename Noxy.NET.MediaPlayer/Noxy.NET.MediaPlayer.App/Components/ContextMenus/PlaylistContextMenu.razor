@@ -12,11 +12,11 @@
 @code {
 
     [Parameter, EditorRequired]
-    public required ResponsePlaylist Playlist { get; set; }
+    public ResponsePlaylist Playlist { get; set; }
 
     // Where the menu sits on the screen. The same playlist has a menu in the sidebar, one on its page and one in the search box and on the Search page, and an element ID may appear only once, or a trigger would open the first of them.
     [Parameter, EditorRequired]
-    public required string Place { get; set; }
+    public string Place { get; set; }
 
     public const string PlaceSidebar = "sidebar";
     public const string PlacePage = "page";

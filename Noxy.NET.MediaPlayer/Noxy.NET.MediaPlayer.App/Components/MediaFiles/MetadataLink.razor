@@ -1,7 +1,7 @@
 @inject NavigationManager Navigation
 @inherits BaseComponentElement
 
-@if (IsLinked && Id is { } id)
+@if (IsLinkedCurrent && Id is { } id)
 {
     @* The link is for going to the page and nothing else: the browser's own reactions to it (a new window for a modified or middle click, its context menu) are off, and a double-click or a right-click is not the row's. A click that is only a plain one navigates; a ctrl-click goes on to the row, which ticks (or not) as it does anywhere else. *@
     <a @attributes="AdditionalAttributes" class="@CssClass" href="@Kind.ToRoute(id)" draggable="false"
@@ -19,7 +19,7 @@ else
 
     // What the link goes to: the page of this artist, album or genre.
     [Parameter, EditorRequired]
-    public required MetadataKindEnum Kind { get; set; }
+    public MetadataKindEnum Kind { get; set; }
 
     // Without an ID the text is only text.
     [Parameter]
@@ -30,7 +30,8 @@ else
 
     // A table that does not leave its page on a click (Organise ticks rows with it) shows only the text.
     [Parameter]
-    public bool IsLinked { get; set; } = true;
+    public bool? IsLinked { get; set; }
+    private bool IsLinkedCurrent => IsLinked ?? true;
 
     // What a click does instead of going to the page (Organise filters by it). The click is then for the link only, the row does not take it.
     [Parameter]

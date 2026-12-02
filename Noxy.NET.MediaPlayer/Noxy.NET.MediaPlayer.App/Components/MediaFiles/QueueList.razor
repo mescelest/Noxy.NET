@@ -2,6 +2,7 @@
 @inject IDispatcher Dispatcher
 @inject IState<FeatureTableLayoutState> StateTableLayout
 @inherits BaseComponentElementFluxor
+@using System.Diagnostics.CodeAnalysis
 @implements IAsyncDisposable
 
 <div @ref="_root" @attributes="AdditionalAttributes" class="@CssClass" role="grid" aria-label="@AppTexts.QueueTitle">
@@ -18,7 +19,7 @@
                 }
             }
             <div class="cell" role="columnheader">
-                <InputControlCheckbox Option="true" aria-label="@AppTexts.SelectAll" @bind-Value:get="@AllSelected" @bind-Value:set="ChangeAllHandler"/>
+                <InputControlCheckbox Option="true" aria-label="@AppTexts.SelectAll" @bind-Value:get="@AllSelectedCurrent" @bind-Value:set="ChangeAllHandler"/>
             </div>
             <div class="cell" role="columnheader"></div>
             <div class="cell" role="columnheader"><strong>@AppTexts.QueueColumnTitle</strong></div>
@@ -45,7 +46,7 @@
                         </span>
                     </div>
                     <div class="cell">
-                        <FileStatusIcon State="StateOf(ItemOf(row))" IsOutdated="IsOutdated(row)" IsCurrent="IsCurrent(row)"/>
+                        <FileStatusIcon State="StateOf(ItemOf(row))" IsOutdated="IsOutdated(row)" IsActive="IsCurrent(row)"/>
                     </div>
                     <div class="cell title">
                         <AlbumArt class="art" AlbumID="AlbumIDOf(row)"/>
@@ -73,28 +74,29 @@
 @code {
 
     [Parameter, EditorRequired]
-    public required QueueListModel Model { get; set; }
+    public QueueListModel Model { get; set; }
 
     // The item IDs of the ticked rows.
-    [Parameter]
-    public IReadOnlySet<Guid> SelectedSet { get; set; } = new HashSet<Guid>();
+    [Parameter, AllowNull]
+    public IReadOnlySet<Guid> SelectedSet { get => field ??= new HashSet<Guid>(); set; }
 
     [Parameter]
-    public bool AllSelected { get; set; }
+    public bool? AllSelected { get; set; }
+    private bool AllSelectedCurrent => AllSelected ?? false;
 
     [Parameter, EditorRequired]
-    public required Func<Guid, ResponseMediaFile?> MediaOf { get; set; }
+    public Func<Guid, ResponseMediaFile?> MediaOf { get; set; }
 
     [Parameter, EditorRequired]
-    public required Func<QueueItem, FileSyncStateEnum> StateOf { get; set; }
+    public Func<QueueItem, FileSyncStateEnum> StateOf { get; set; }
 
     // The media files that are on this device with tags that differ from their metadata.
-    [Parameter]
-    public IReadOnlySet<Guid> OutdatedSet { get; set; } = new HashSet<Guid>();
+    [Parameter, AllowNull]
+    public IReadOnlySet<Guid> OutdatedSet { get => field ??= new HashSet<Guid>(); set; }
 
     // The artists by ID: the names of a song's artists, each linking to its page.
-    [Parameter]
-    public IReadOnlyDictionary<Guid, MetadataItem> ArtistMap { get; set; } = new Dictionary<Guid, MetadataItem>();
+    [Parameter, AllowNull]
+    public IReadOnlyDictionary<Guid, MetadataItem> ArtistMap { get => field ??= new Dictionary<Guid, MetadataItem>(); set; }
 
     [Parameter]
     public EventCallback OnToggleAll { get; set; }
@@ -104,9 +106,10 @@
 
     // What a click on a row, away from its tick box, does: nothing, tick it only while ctrl is held, or always. The list calls OnToggleRow for it.
     [Parameter]
-    public RowSelectEnum RowSelect { get; set; } = RowSelectEnum.CheckboxOnly;
+    public RowSelectEnum? RowSelect { get; set; }
+    private RowSelectEnum RowSelectCurrent => RowSelect ?? RowSelectEnum.CheckboxOnly;
 
-    private string RowSelectText => RowSelect.ToText();
+    private string RowSelectText => RowSelectCurrent.ToText();
 
     // A double-click on a row: the item to jump to.
     [Parameter]
@@ -381,7 +384,7 @@
 
     private Task ClickRowHandler(MouseEventArgs args, QueueListRow row)
     {
-        return RowSelect.IsToggledBy(args.CtrlKey) ? ToggleHandler(row) : Task.CompletedTask;
+        return RowSelectCurrent.IsToggledBy(args.CtrlKey) ? ToggleHandler(row) : Task.CompletedTask;
     }
 
     // The tick box has its own click: it must not also count as a click on the row, or one press would tick and untick.

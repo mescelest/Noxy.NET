@@ -6,7 +6,7 @@ namespace Noxy.NET.UI.Components.Abstractions;
 public abstract class BaseInputMultipleChoice<TOption, TValue> : BaseInput<TValue>, INotifyInputChanged where TValue : ISet<TOption>, new()
 {
     [Parameter, EditorRequired]
-    public required HashSet<TOption> OptionList { get; set; }
+    public HashSet<TOption> OptionList { get; set; }
 
     [Parameter]
     public Func<TOption, IReadOnlyDictionary<string, object>?>? InputAttributes { get; set; }

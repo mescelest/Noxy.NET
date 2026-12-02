@@ -10,11 +10,11 @@
 
     // The artist or the album the menu is of. A song, a playlist or a genre has no menu here.
     [Parameter, EditorRequired]
-    public required SearchItem Item { get; set; }
+    public SearchItem Item { get; set; }
 
     // Where the menu sits on the screen: the same artist can be in the search box and on the Search page at once, and an element ID may appear only once.
     [Parameter, EditorRequired]
-    public required string Place { get; set; }
+    public string Place { get; set; }
 
     // The host goes to the page and plays; the menu only says which one was chosen.
     [Parameter]

@@ -10,7 +10,7 @@
 
     // The layout whose column this shows and hides.
     [CascadingParameter]
-    public required OrganiseLayout Layout { get; set; }
+    public OrganiseLayout Layout { get; set; } = null!;
 
     private bool IsOpen => Layout.IsSideOpen;
 

@@ -21,11 +21,11 @@
 
     // The items to list, in the order to show them.
     [Parameter, EditorRequired]
-    public required List<MetadataItem> ItemList { get; set; }
+    public List<MetadataItem> ItemList { get; set; }
 
     // What each box shows: ticked, dashed for some, or empty.
     [Parameter, EditorRequired]
-    public required Func<Guid, MetadataCheckStateEnum> StateOf { get; set; }
+    public Func<Guid, MetadataCheckStateEnum> StateOf { get; set; }
 
     // An item was pressed anywhere on its row; the owner decides what that changes.
     [Parameter]

@@ -22,7 +22,8 @@
 
     // Whether hovering it says "playing" or "paused". A place with a tooltip of its own (a button) turns it off, so that one is the one that shows.
     [Parameter]
-    public bool HasTitle { get; set; } = true;
+    public bool? HasTitle { get; set; }
+    private bool HasTitleCurrent => HasTitle ?? true;
 
     private bool Playing => IsPlaying ?? StatePlaying.Value;
 
@@ -30,7 +31,7 @@
     // What hovering it says, instead of the "on this device" of the icon it takes the place of.
     private string Label => Playing ? AppTexts.FileStatusPlaying : AppTexts.FileStatusPaused;
 
-    private string? TitleText => HasTitle ? Label : null;
+    private string? TitleText => HasTitleCurrent ? Label : null;
 
     protected override void OnInitialized()
     {

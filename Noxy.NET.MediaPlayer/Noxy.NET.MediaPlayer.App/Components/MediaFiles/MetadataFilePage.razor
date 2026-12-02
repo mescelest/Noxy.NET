@@ -54,10 +54,10 @@
 
     // What the page is of: an artist, an album or a genre, and its ID.
     [Parameter, EditorRequired]
-    public required MetadataKindEnum Kind { get; set; }
+    public MetadataKindEnum Kind { get; set; }
 
     [Parameter, EditorRequired]
-    public required Guid Id { get; set; }
+    public Guid Id { get; set; }
 
     // What the page shows is its own and forgotten when the page is left: the sort, the search and the ticks never change the artist, the album or the genre.
     private LibrarySortEnum _sort = LibrarySortEnum.Title;

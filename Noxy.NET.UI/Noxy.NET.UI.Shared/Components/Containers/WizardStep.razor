@@ -37,7 +37,7 @@
     private const string DefaultCompletedLabel = "Completed";
 
     [CascadingParameter, EditorRequired]
-    public required WizardContext Context { get; set; }
+    public WizardContext Context { get; set; } = null!;
 
     [Parameter]
     public string? Title { get; set; }
@@ -47,7 +47,8 @@
 
     // Lets the user go to this step before the steps in front of it are completed.
     [Parameter]
-    public bool IgnoreCompletion { get; set; }
+    public bool? IgnoreCompletion { get; set; }
+    private bool IgnoreCompletionCurrent => IgnoreCompletion ?? false;
 
     // Said after a completed step for assistive technology; the colour alone says nothing.
     [Parameter]
@@ -66,7 +67,7 @@
     private bool IsCurrent => Context.IsStepCurrent(this);
     private bool IsActive => Context.IsStepActive(this);
     private bool IsCompleted => Context.IsStepCompleted(this);
-    private bool IsLocked => !IgnoreCompletion && !Context.IsStepReachable(Index);
+    private bool IsLocked => !IgnoreCompletionCurrent && !Context.IsStepReachable(Index);
 
     private string State => IsCompleted ? StateCompleted : IsActive ? StateActive : StatePending;
     private string? AriaCurrent => IsCurrent ? "step" : null;
@@ -85,7 +86,7 @@
 
     private void ClickHandler()
     {
-        Context.GoToStep(Index, IgnoreCompletion);
+        Context.GoToStep(Index, IgnoreCompletionCurrent);
     }
 
     public void Dispose()

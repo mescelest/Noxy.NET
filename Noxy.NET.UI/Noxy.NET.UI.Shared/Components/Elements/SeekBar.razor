@@ -7,20 +7,23 @@
     <div class="lane" aria-hidden="true">
         <div class="thumb"></div>
     </div>
-    <InputElementRange Min="0" Max="Max" Step="Step" Value="Value" ValueChanged="InputHandler" aria-label="@Label" OnCommit="ChangeHandler"/>
+    <InputElementRange Min="0" Max="MaxCurrent" Step="StepCurrent" Value="ValueCurrent" ValueChanged="InputHandler" aria-label="@Label" OnCommit="ChangeHandler"/>
 </div>
 
 @code {
 
     [Parameter]
-    public double Value { get; set; }
+    public double? Value { get; set; }
+    private double ValueCurrent => Value ?? 0;
 
     [Parameter]
-    public double Max { get; set; }
+    public double? Max { get; set; }
+    private double MaxCurrent => Max ?? 0;
 
     // Small enough for the bar to follow a position that is not a whole number.
     [Parameter]
-    public double Step { get; set; } = 0.01;
+    public double? Step { get; set; }
+    private double StepCurrent => Step ?? 0.01;
 
     [Parameter]
     public string? Label { get; set; }
@@ -33,7 +36,7 @@
     [Parameter]
     public EventCallback<double> OnChange { get; set; }
 
-    private string ProgressStyle => $"{ProgressPercent(Value, Max).ToString("0.##", CultureInfo.InvariantCulture)}%";
+    private string ProgressStyle => $"{ProgressPercent(ValueCurrent, MaxCurrent).ToString("0.##", CultureInfo.InvariantCulture)}%";
 
     // How far along the bar is filled. Nothing is filled without a length.
     public static double ProgressPercent(double value, double max)

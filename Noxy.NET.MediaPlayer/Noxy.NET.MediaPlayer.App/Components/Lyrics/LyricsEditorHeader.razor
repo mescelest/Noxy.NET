@@ -1,7 +1,7 @@
 @inherits BaseComponentElementFluxor
 
 <div @attributes="AdditionalAttributes" class="@CssClass" role="presentation">
-    <InputControlCheckbox Option="true" aria-label="@AppTexts.SelectAll" @bind-Value:get="@IsAllSelected" @bind-Value:set="ToggleAllHandler"/>
+    <InputControlCheckbox Option="true" aria-label="@AppTexts.SelectAll" @bind-Value:get="@IsAllSelectedCurrent" @bind-Value:set="ToggleAllHandler"/>
     <span class="time"><strong>@AppTexts.LyricsEditColumnTime</strong></span>
     <strong class="text">@AppTexts.LyricsEditColumnText</strong>
 </div>
@@ -9,7 +9,8 @@
 @code {
 
     [Parameter]
-    public bool IsAllSelected { get; set; }
+    public bool? IsAllSelected { get; set; }
+    private bool IsAllSelectedCurrent => IsAllSelected ?? false;
 
     [Parameter]
     public EventCallback OnToggleAll { get; set; }

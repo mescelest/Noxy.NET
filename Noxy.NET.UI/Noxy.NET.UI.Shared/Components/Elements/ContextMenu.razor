@@ -1,26 +1,30 @@
 @implements IAsyncDisposable
 @inject IJSRuntime JS
+@using System.Diagnostics.CodeAnalysis
 @inherits BaseComponentElement
 
 <Popover @ref="_popover" @attributes="AdditionalAttributes" ID="@IDCurrent" Open="_open" OpenChanged="OpenChangedHandler" OnOpened="OpenedHandler"
-         Anchor="Anchor" Point="_point" Side="Side" Align="Align" class="@CssClass">
+         Anchor="Anchor" Point="_point" Side="SideCurrent" Align="AlignCurrent" class="@CssClass">
     <div class="root" @onkeydown="KeyDownHandler" @onkeydown:preventDefault>
         @RenderMenu(RootDepth)
     </div>
 </Popover>
 
 @code {
-    [Parameter]
-    public List<ContextMenuItem> ItemList { get; set; } = [];
+
+    [Parameter, AllowNull]
+    public List<ContextMenuItem> ItemList { get => field ??= []; set; }
 
     [Parameter]
     public ElementReference? Anchor { get; set; }
 
     [Parameter]
-    public PlacementSideEnum Side { get; set; } = PlacementSideEnum.Bottom;
+    public PlacementSideEnum? Side { get; set; }
+    private PlacementSideEnum SideCurrent => Side ?? PlacementSideEnum.Bottom;
 
     [Parameter]
-    public PlacementAlignEnum Align { get; set; } = PlacementAlignEnum.Start;
+    public PlacementAlignEnum? Align { get; set; }
+    private PlacementAlignEnum AlignCurrent => Align ?? PlacementAlignEnum.Start;
 
     [Parameter]
     public string? ID { get; set; }

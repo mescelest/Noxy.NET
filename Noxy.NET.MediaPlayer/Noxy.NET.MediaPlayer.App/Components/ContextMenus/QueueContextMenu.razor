@@ -17,14 +17,14 @@
 
     // The item IDs of the ticked rows, and the same in the order of the list.
     [Parameter, EditorRequired]
-    public required IReadOnlySet<Guid> SelectedSet { get; set; }
+    public IReadOnlySet<Guid> SelectedSet { get; set; }
 
     [Parameter, EditorRequired]
-    public required List<Guid> SelectedKeyList { get; set; }
+    public List<Guid> SelectedKeyList { get; set; }
 
     // The row of an item, or null when it is not in the queue any more.
     [Parameter, EditorRequired]
-    public required Func<Guid, QueueListRow?> RowOf { get; set; }
+    public Func<Guid, QueueListRow?> RowOf { get; set; }
 
     private const string MenuID = "queue-context-menu";
 

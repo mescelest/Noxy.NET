@@ -8,7 +8,7 @@
 
     // The custom property of breakpoints.css to watch, for example "--layout-narrow": the window is "in" that breakpoint while it is 1.
     [Parameter, EditorRequired]
-    public required string Flag { get; set; }
+    public string Flag { get; set; }
 
     private const string FunctionIsFlagSet = "IsFlagSet";
     private const string FunctionWatch = "Watch";

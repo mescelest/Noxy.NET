@@ -5,7 +5,7 @@
         <ChildContent>
             @* The grid of the card: the second column is as wide as its widest control, up to a limit, and the text of the first column gets the rest. *@
             <div class="rows">
-                <SettingList KeyList="KeyList" ShowOfflineNotice="ShowOfflineNotice"/>
+                <SettingList KeyList="KeyList" ShowOfflineNotice="ShowOfflineNoticeCurrent"/>
             </div>
         </ChildContent>
     </Section>
@@ -14,14 +14,15 @@
 @code {
 
     [Parameter, EditorRequired]
-    public required string Title { get; set; }
+    public string Title { get; set; }
 
     // The settings of the card.
     [Parameter, EditorRequired]
-    public required IReadOnlyList<string> KeyList { get; set; }
+    public IReadOnlyList<string> KeyList { get; set; }
 
     // One card of the page says that the settings are read only while offline.
     [Parameter]
-    public bool ShowOfflineNotice { get; set; }
+    public bool? ShowOfflineNotice { get; set; }
+    private bool ShowOfflineNoticeCurrent => ShowOfflineNotice ?? false;
 
 }

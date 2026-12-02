@@ -60,9 +60,10 @@
 
     // How large the text is compared to the usual size (1 for the usual size).
     [Parameter]
-    public double TextScale { get; set; } = 1;
+    public double? TextScale { get; set; }
+    private double TextScaleCurrent => TextScale ?? 1;
 
-    private string Scale => TextScale.ToString("0.##", CultureInfo.InvariantCulture);
+    private string Scale => TextScaleCurrent.ToString("0.##", CultureInfo.InvariantCulture);
 
     private bool IsCurrent(int index) => index == _currentIndex;
 

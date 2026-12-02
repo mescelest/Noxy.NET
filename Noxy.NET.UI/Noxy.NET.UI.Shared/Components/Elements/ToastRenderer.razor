@@ -36,11 +36,13 @@
 
     // How many toasts are shown at once: the rest wait until there is room.
     [Parameter]
-    public int MaxVisible { get; set; } = 3;
+    public int? MaxVisible { get; set; }
+    private int MaxVisibleCurrent => MaxVisible ?? 3;
 
     // How long a temporary toast stays when it has no duration of its own.
     [Parameter]
-    public TimeSpan DefaultDuration { get; set; } = TimeSpan.FromSeconds(5);
+    public TimeSpan? DefaultDuration { get; set; }
+    private TimeSpan DefaultDurationCurrent => DefaultDuration ?? TimeSpan.FromSeconds(5);
 
     private const string RoleAlert = "alert";
     private const string RoleStatus = "status";
@@ -55,8 +57,8 @@
 
     protected override void OnParametersSet()
     {
-        ServiceToast.MaxVisible = MaxVisible;
-        ServiceToast.DefaultDuration = DefaultDuration;
+        ServiceToast.MaxVisible = MaxVisibleCurrent;
+        ServiceToast.DefaultDuration = DefaultDurationCurrent;
     }
 
     private void OnChanged()

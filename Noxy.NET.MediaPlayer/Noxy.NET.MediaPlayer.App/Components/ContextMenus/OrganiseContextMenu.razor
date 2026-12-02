@@ -10,10 +10,10 @@
 
     // The keys of the ticked rows, and the same in page order. On this page a key is a media file's ID.
     [Parameter, EditorRequired]
-    public required IReadOnlySet<Guid> SelectedSet { get; set; }
+    public IReadOnlySet<Guid> SelectedSet { get; set; }
 
     [Parameter, EditorRequired]
-    public required List<Guid> SelectedKeyList { get; set; }
+    public List<Guid> SelectedKeyList { get; set; }
 
     private static readonly List<MetadataKindEnum> KindList = [MetadataKindEnum.Artist, MetadataKindEnum.Album, MetadataKindEnum.Genre];
 

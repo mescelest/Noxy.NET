@@ -1,13 +1,13 @@
 @inherits BaseComponentElement
 
-<div @ref="_root" @attributes="AdditionalAttributes" class="@CssClass" role="listitem" data-current="@IsCurrent" data-selected="@IsSelected"
+<div @ref="_root" @attributes="AdditionalAttributes" class="@CssClass" role="listitem" data-current="@IsActiveCurrent" data-selected="@IsSelectedCurrent"
      @oncontextmenu="ContextMenuHandler" @oncontextmenu:preventDefault>
-    <InputControlCheckbox Option="true" aria-label="@SelectLabel" @bind-Value:get="@IsSelected" @bind-Value:set="ChangeSelectedHandler"/>
+    <InputControlCheckbox Option="true" aria-label="@SelectLabel" @bind-Value:get="@IsSelectedCurrent" @bind-Value:set="ChangeSelectedHandler"/>
     <Button Type="@HTMLButtonTypeEnum.Button" class="stamp" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" disabled="@IsStampDisabled" aria-label="@AppTexts.LyricsEditStamp"
             title="@StampTitle" @onclick="ClickStampHandler">
         <MaterialIcon Icon="timer" Size="var(--size-icon-sm)"/>
     </Button>
-    <LyricsTimeInput Time="Line.Time" StepMilliseconds="StepMilliseconds" FineStepMilliseconds="FineStepMilliseconds" TimeChanged="ChangeTime"/>
+    <LyricsTimeInput Time="Line.Time" StepMilliseconds="StepMillisecondsCurrent" FineStepMilliseconds="FineStepMillisecondsCurrent" TimeChanged="ChangeTime"/>
     <div class="text-slot" @onclick="ClickTextHandler">
         @if (_isEditing)
         {
@@ -29,29 +29,35 @@
     private const string FunctionFocusText = "FocusText";
 
     [Parameter, EditorRequired]
-    public required LyricsDraftLine Line { get; set; }
+    public LyricsDraftLine Line { get; set; }
 
     // The line the song is at, by the times of the lines.
     [Parameter]
-    public bool IsCurrent { get; set; }
+    public bool? IsActive { get; set; }
+    private bool IsActiveCurrent => IsActive ?? false;
 
     // Whether the line is ticked.
     [Parameter]
-    public bool IsSelected { get; set; }
+    public bool? IsSelected { get; set; }
+    private bool IsSelectedCurrent => IsSelected ?? false;
 
     // Whether a song is loaded, so there is a position to stamp.
     [Parameter]
-    public bool CanStamp { get; set; }
+    public bool? CanStamp { get; set; }
+    private bool CanStampCurrent => CanStamp ?? false;
 
     [Parameter]
-    public int StepMilliseconds { get; set; } = 1000;
+    public int? StepMilliseconds { get; set; }
+    private int StepMillisecondsCurrent => StepMilliseconds ?? 1000;
 
     [Parameter]
-    public int FineStepMilliseconds { get; set; } = 100;
+    public int? FineStepMilliseconds { get; set; }
+    private int FineStepMillisecondsCurrent => FineStepMilliseconds ?? 100;
 
     // True for the line that was just added: it opens for typing when it appears.
     [Parameter]
-    public bool StartEditing { get; set; }
+    public bool? StartEditing { get; set; }
+    private bool StartEditingCurrent => StartEditing ?? false;
 
     // The line was changed (its time, its text); the page draws again.
     [Parameter]
@@ -82,14 +88,14 @@
 
     protected override void OnParametersSet()
     {
-        if (StartEditing && !_hasStartedEditing) BeginEdit();
+        if (StartEditingCurrent && !_hasStartedEditing) BeginEdit();
 
-        _hasStartedEditing = StartEditing;
+        _hasStartedEditing = StartEditingCurrent;
     }
 
-    private bool IsStampDisabled => !CanStamp;
+    private bool IsStampDisabled => !CanStampCurrent;
 
-    private string StampTitle => CanStamp ? AppTexts.LyricsEditStamp : AppTexts.LyricsEditStampDisabled;
+    private string StampTitle => CanStampCurrent ? AppTexts.LyricsEditStamp : AppTexts.LyricsEditStampDisabled;
 
     private bool IsTextEmpty => Line.Text.Length == 0;
 

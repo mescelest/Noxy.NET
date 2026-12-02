@@ -71,7 +71,8 @@
 
     // Whether arrows to scroll the tabs are offered. They appear only while the tabs do not fit, and each moves one tab width.
     [Parameter]
-    public bool ShowArrows { get; set; } = true;
+    public bool? ShowArrows { get; set; }
+    private bool ShowArrowsCurrent => ShowArrows ?? true;
 
     [Parameter]
     public RenderFragment? PreviousContent { get; set; }
@@ -132,7 +133,7 @@
     private bool _isScrollToActivePending = true;
     private bool _disposed;
 
-    private bool IsArrowShown => ShowArrows && _isOverflowing;
+    private bool IsArrowShown => ShowArrowsCurrent && _isOverflowing;
     private bool IsScrollBackDisabled => !_canScrollBack;
     private bool IsScrollForwardDisabled => !_canScrollForward;
     private RenderFragment PreviousContentCurrent => PreviousContent ?? DefaultPrevious;

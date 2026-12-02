@@ -27,7 +27,7 @@
 
     // The files that have the same title, album and artist as lyrics already there, by name, in the order they were sent.
     [Parameter, EditorRequired]
-    public required IReadOnlyList<string> FileNameList { get; set; }
+    public IReadOnlyList<string> FileNameList { get; set; }
 
     // The positions in FileNameList of the files the user wants to replace the lyrics with.
     [Parameter]

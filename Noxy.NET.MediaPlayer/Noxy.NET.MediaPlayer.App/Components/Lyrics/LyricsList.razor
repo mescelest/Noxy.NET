@@ -3,6 +3,7 @@
 @inject IState<FeatureMetadataListState> StateMetadataList
 @inject IState<FeatureTableLayoutState> StateTableLayout
 @inherits BaseComponentElementFluxor
+@using System.Diagnostics.CodeAnalysis
 @implements IAsyncDisposable
 
 <div @ref="_root" @attributes="AdditionalAttributes" class="@CssClass" role="grid" aria-label="@AppTexts.LyricsTitle">
@@ -21,7 +22,7 @@
                     }
                 }
                 <div class="cell" role="columnheader">
-                    <InputControlCheckbox Option="true" aria-label="@AppTexts.SelectAll" @bind-Value:get="@AllSelected" @bind-Value:set="ChangeAllHandler"/>
+                    <InputControlCheckbox Option="true" aria-label="@AppTexts.SelectAll" @bind-Value:get="@AllSelectedCurrent" @bind-Value:set="ChangeAllHandler"/>
                 </div>
                 <div class="cell" role="columnheader" title="@AppTexts.LyricsColumnType">
                     <MaterialIcon Icon="lyrics" Size="var(--size-icon-sm)"/>
@@ -60,21 +61,24 @@
 @code {
 
     [Parameter, EditorRequired]
-    public required List<ResponseLyrics> RowList { get; set; }
+    public List<ResponseLyrics> RowList { get; set; }
 
     // The IDs of the ticked rows.
-    [Parameter]
-    public IReadOnlySet<Guid> SelectedSet { get; set; } = new HashSet<Guid>();
+    [Parameter, AllowNull]
+    public IReadOnlySet<Guid> SelectedSet { get => field ??= new HashSet<Guid>(); set; }
 
     [Parameter]
-    public bool AllSelected { get; set; }
+    public bool? AllSelected { get; set; }
+    private bool AllSelectedCurrent => AllSelected ?? false;
 
     // The column the rows are sorted by, and the way.
     [Parameter]
-    public LyricsColumnEnum Sort { get; set; } = LyricsColumnEnum.Title;
+    public LyricsColumnEnum? Sort { get; set; }
+    private LyricsColumnEnum SortCurrent => Sort ?? LyricsColumnEnum.Title;
 
     [Parameter]
-    public bool Descending { get; set; }
+    public bool? Descending { get; set; }
+    private bool DescendingCurrent => Descending ?? false;
 
     // A click on the header of a column.
     [Parameter]
@@ -95,9 +99,9 @@
 
     private SortDirectionEnum DirectionOf(LyricsColumnEnum column)
     {
-        if (Sort != column) return SortDirectionEnum.None;
+        if (SortCurrent != column) return SortDirectionEnum.None;
 
-        return Descending ? SortDirectionEnum.Descending : SortDirectionEnum.Ascending;
+        return DescendingCurrent ? SortDirectionEnum.Descending : SortDirectionEnum.Ascending;
     }
 
     // The lyrics carry the artist and the album as text, so the link goes to the library's item of that name; without one the text stays text.

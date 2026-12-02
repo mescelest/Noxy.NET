@@ -27,10 +27,12 @@
 
     // The settings: how far one step moves the time, and one with Shift held, in milliseconds.
     [Parameter]
-    public int StepMilliseconds { get; set; } = 1000;
+    public int? StepMilliseconds { get; set; }
+    private int StepMillisecondsCurrent => StepMilliseconds ?? 1000;
 
     [Parameter]
-    public int FineStepMilliseconds { get; set; } = 100;
+    public int? FineStepMilliseconds { get; set; }
+    private int FineStepMillisecondsCurrent => FineStepMilliseconds ?? 100;
 
     [Inject]
     private IJSRuntime JS { get; set; } = null!;
@@ -89,7 +91,7 @@
 
     private async Task Step(int direction, bool isFine)
     {
-        TimeSpan delta = TimeSpan.FromMilliseconds(direction * (isFine ? FineStepMilliseconds : StepMilliseconds));
+        TimeSpan delta = TimeSpan.FromMilliseconds(direction * (isFine ? FineStepMillisecondsCurrent : StepMillisecondsCurrent));
         await Apply(LyricsTime.Step(Time, delta));
     }
 

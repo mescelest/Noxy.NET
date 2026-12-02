@@ -4,7 +4,7 @@
 
 <form @attributes="AdditionalAttributes" class="@CssClass" @onsubmit="SubmitHandler" @onsubmit:preventDefault>
 
-    <fieldset disabled="@Disabled">
+    <fieldset disabled="@DisabledCurrent">
         <MessageBox MessageList="Context.GetFormErrorList()" Status="@StatusEnum.Error"/>
 
         <CascadingValue @key="Context" Value="@Context" IsFixed="true">
@@ -17,11 +17,12 @@
 @code {
 
     [Parameter, EditorRequired]
-    public required WebFormContext<T> Context { get; set; }
+    public WebFormContext<T> Context { get; set; }
 
     // Disables every field and button inside the form, for when something outside it is busy.
     [Parameter]
-    public bool Disabled { get; set; }
+    public bool? Disabled { get; set; }
+    private bool DisabledCurrent => Disabled ?? false;
 
     [Parameter]
     public bool? ResetAfterSubmit { get; set; }

@@ -15,7 +15,7 @@
         <p class="warning">@Warning</p>
     }
     <div class="actions">
-        <ButtonConfirm Status="AcceptStatus" OnConfirm="Accept">
+        <ButtonConfirm Status="AcceptStatusCurrent" OnConfirm="Accept">
             <ChildContent>@AcceptText</ChildContent>
             <ConfirmContent>@AppTexts.ConfirmActionAgain</ConfirmContent>
         </ButtonConfirm>
@@ -49,7 +49,8 @@
 
     // The colour of the accept button: red for something that cannot be undone.
     [Parameter]
-    public StatusEnum AcceptStatus { get; set; } = StatusEnum.Highlight;
+    public StatusEnum? AcceptStatus { get; set; }
+    private StatusEnum AcceptStatusCurrent => AcceptStatus ?? StatusEnum.Highlight;
 
     [Parameter]
     public EventCallback<bool> OnSubmit { get; set; }

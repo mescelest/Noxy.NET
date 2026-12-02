@@ -4,7 +4,7 @@
 @implements IDisposable
 
 <div @attributes="AdditionalAttributes" class="@CssClass">
-    @if (IsOffline && ShowOfflineNotice)
+    @if (IsOffline && ShowOfflineNoticeCurrent)
     {
         <MessageBox MessageList="OfflineMessageList" Status="StatusEnum.None"/>
     }
@@ -67,7 +67,8 @@
 
     // The notice that the settings are read only while offline: one of the cards on a page shows it, not every one.
     [Parameter]
-    public bool ShowOfflineNotice { get; set; } = true;
+    public bool? ShowOfflineNotice { get; set; }
+    private bool ShowOfflineNoticeCurrent => ShowOfflineNotice ?? true;
 
     // Shuffle and repeat are set from the player bar, so they are not offered here.
     private List<ResponseSetting> ShownList => KeyList is null

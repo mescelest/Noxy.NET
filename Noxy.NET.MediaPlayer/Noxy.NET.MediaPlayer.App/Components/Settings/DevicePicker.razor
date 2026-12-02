@@ -8,7 +8,7 @@
 <div @attributes="AdditionalAttributes" class="@CssClass">
     <Button Type="@HTMLButtonTypeEnum.Button" class="trigger" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" disabled="@IsOffline" title="@TriggerTitle" aria-label="@DeviceLabel"
             aria-haspopup="listbox" aria-expanded="@_open" popovertarget="@PopoverID">
-        @if (ShowLabel)
+        @if (ShowLabelCurrent)
         {
             <span class="label">@DeviceLabel</span>
         }
@@ -26,7 +26,7 @@
                         <Ellipsis class="name" Text="@NameOf(device)"/>
                         @if (device.IsActive)
                         {
-                            <PlayingIndicator class="active" IsPlaying="IsPlaying"/>
+                            <PlayingIndicator class="active" IsPlaying="IsPlayingCurrent"/>
                         }
                     </button>
                 </li>
@@ -44,11 +44,13 @@
 
     // Whether something plays, on this device or on the one it controls: the device in the list that has the session then shows the equalizer of the playing song (bars that move while it plays, a pause icon while it is paused).
     [Parameter]
-    public bool IsPlaying { get; set; }
+    public bool? IsPlaying { get; set; }
+    private bool IsPlayingCurrent => IsPlaying ?? false;
 
     // The name of the device beside the icon. A small window turns it off: the button is then only the icon, and the name is its tooltip.
     [Parameter]
-    public bool ShowLabel { get; set; } = true;
+    public bool? ShowLabel { get; set; }
+    private bool ShowLabelCurrent => ShowLabel ?? true;
 
     private const string PopoverIDPrefix = "device-picker-";
 
@@ -64,7 +66,7 @@
     private string? IsOfflineReason => IsOffline ? AppTexts.StatusOffline : null;
 
     // The button's tooltip: why it is off, or (when the label is not shown) the name that the label would have.
-    private string? TriggerTitle => IsOfflineReason ?? (ShowLabel ? null : DeviceLabel);
+    private string? TriggerTitle => IsOfflineReason ?? (ShowLabelCurrent ? null : DeviceLabel);
 
     private string NameOf(ResponseDevice device) => device.DeviceID == _thisID ? string.Format(AppTexts.DevicePickerThisDeviceNamed, device.Name) : device.Name;
 

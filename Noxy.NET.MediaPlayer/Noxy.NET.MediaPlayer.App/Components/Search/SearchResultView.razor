@@ -72,7 +72,7 @@
 
     // The text searched. The page gives it again whenever the tab's field changes.
     [Parameter, EditorRequired]
-    public required string Query { get; set; }
+    public string Query { get; set; }
 
     // What the page shows is its own and forgotten with the tab's view: the sort and the ticks change nothing of the search. With no sort the songs stay in the order of the search (the best match first).
     private LibrarySortEnum? _sort;

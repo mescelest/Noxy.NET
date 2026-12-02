@@ -4,6 +4,7 @@
 @inject IDispatcher Dispatcher
 @inject IJSRuntime JS
 @inherits BaseComponentElementFluxor
+@using System.Diagnostics.CodeAnalysis
 @implements IAsyncDisposable
 
 <div @ref="_root" @attributes="AdditionalAttributes" class="@CssClass">
@@ -12,7 +13,7 @@
         <ContextMenu @ref="_headerMenu" ItemList="HeaderItemList" Side="PlacementSideEnum.Bottom" Align="PlacementAlignEnum.Start"/>
     }
 
-    <Table class="table" style="@GridStyle" data-empty="@IsEmpty" RowCount="RowList.Count">
+    <Table class="table" style="@GridStyle" data-empty="@IsEmptyCurrent" RowCount="RowList.Count">
         <TableHeader class="header">
             <div class="header-row" @oncontextmenu="HeaderContextMenuHandler" @oncontextmenu:preventDefault="HasColumnMenu">
                 @foreach ((int columnIndex, MediaFileTableColumnEnum column) in ColumnCurrentList.Index())
@@ -28,7 +29,7 @@
                     {
                         case MediaFileTableColumnEnum.Select:
                             <TableCell class="cell">
-                                <InputControlCheckbox Option="true" aria-label="@AppTexts.SelectAllShown" @bind-Value:get="@AllSelected" @bind-Value:set="ChangeAllHandler"/>
+                                <InputControlCheckbox Option="true" aria-label="@AppTexts.SelectAllShown" @bind-Value:get="@AllSelectedCurrent" @bind-Value:set="ChangeAllHandler"/>
                             </TableCell>
                             break;
                         case MediaFileTableColumnEnum.State:
@@ -65,7 +66,7 @@
             </div>
         </TableHeader>
 
-        @if (IsEmpty)
+        @if (IsEmptyCurrent)
         {
             <EmptyState class="empty" Title="@EmptyTitle" Description="@EmptyDescription">
                 <Graphic>
@@ -102,7 +103,7 @@
                                     break;
                                 case MediaFileTableColumnEnum.State:
                                     <TableCell class="cell">
-                                        <FileStatusIcon State="StateOf(entry.Row)" IsOutdated="IsOutdated(entry.Row)" IsCurrent="IsCurrent(entry.Row)"/>
+                                        <FileStatusIcon State="StateOf(entry.Row)" IsOutdated="IsOutdated(entry.Row)" IsActive="IsCurrent(entry.Row)"/>
                                     </TableCell>
                                     break;
                                 case MediaFileTableColumnEnum.Title:
@@ -113,17 +114,17 @@
                                     break;
                                 case MediaFileTableColumnEnum.Artist:
                                     <TableCell class="cell names">
-                                        <NameListCell Kind="MetadataKindEnum.Artist" IsLinked="ShowLinks" OnSelect="SelectOf(MetadataKindEnum.Artist)" ItemList="ArtistListOf(entry.Row)"/>
+                                        <NameListCell Kind="MetadataKindEnum.Artist" IsLinked="ShowLinksCurrent" OnSelect="SelectOf(MetadataKindEnum.Artist)" ItemList="ArtistListOf(entry.Row)"/>
                                     </TableCell>
                                     break;
                                 case MediaFileTableColumnEnum.Album:
                                     <TableCell class="cell text">
-                                        <MetadataLink Kind="MetadataKindEnum.Album" Id="entry.Row.MediaFile.AlbumID" Text="@entry.Row.MediaFile.Album" IsLinked="ShowLinks" OnSelect="SelectOf(MetadataKindEnum.Album)"/>
+                                        <MetadataLink Kind="MetadataKindEnum.Album" Id="entry.Row.MediaFile.AlbumID" Text="@entry.Row.MediaFile.Album" IsLinked="ShowLinksCurrent" OnSelect="SelectOf(MetadataKindEnum.Album)"/>
                                     </TableCell>
                                     break;
                                 case MediaFileTableColumnEnum.Genre:
                                     <TableCell class="cell names">
-                                        <NameListCell Kind="MetadataKindEnum.Genre" IsLinked="ShowLinks" OnSelect="SelectOf(MetadataKindEnum.Genre)" ItemList="GenreListOf(entry.Row)"/>
+                                        <NameListCell Kind="MetadataKindEnum.Genre" IsLinked="ShowLinksCurrent" OnSelect="SelectOf(MetadataKindEnum.Genre)" ItemList="GenreListOf(entry.Row)"/>
                                     </TableCell>
                                     break;
                                 case MediaFileTableColumnEnum.Duration:
@@ -151,11 +152,11 @@
 @code {
 
     [Parameter, EditorRequired]
-    public required List<MediaFileTableRow> RowList { get; set; }
+    public List<MediaFileTableRow> RowList { get; set; }
 
     // Headings drawn between the rows, each in front of the row with its key (the discs of an album). The rows are still RowList: a heading is not a row to select, play or drag, and is not counted. A page without headings leaves it empty.
-    [Parameter]
-    public IReadOnlyList<MediaFileTableHeading> HeadingList { get; set; } = [];
+    [Parameter, AllowNull]
+    public IReadOnlyList<MediaFileTableHeading> HeadingList { get => field ??= []; set; }
 
     // What the virtual list holds: a row or a heading. RowIndex counts the rows only, so a heading does not move the stripes.
     private sealed record TableEntry(MediaFileTableRow? Row, int RowIndex, string? Heading, Guid HeadingKey);
@@ -187,29 +188,31 @@
     }
 
     // The state of each media file on this device, by media file ID.
-    [Parameter]
-    public Dictionary<Guid, FileSyncStateEnum> StateMap { get; set; } = [];
+    [Parameter, AllowNull]
+    public Dictionary<Guid, FileSyncStateEnum> StateMap { get => field ??= []; set; }
 
     // The media files that are on this device with tags that differ from their metadata.
-    [Parameter]
-    public IReadOnlySet<Guid> OutdatedSet { get; set; } = new HashSet<Guid>();
+    [Parameter, AllowNull]
+    public IReadOnlySet<Guid> OutdatedSet { get => field ??= new HashSet<Guid>(); set; }
 
     // The column the rows are sorted by, or none.
     [Parameter]
     public LibrarySortEnum? Sort { get; set; }
 
     [Parameter]
-    public bool Descending { get; set; }
+    public bool? Descending { get; set; }
+    private bool DescendingCurrent => Descending ?? false;
 
     [Parameter]
     public EventCallback<LibrarySortEnum> OnSortChanged { get; set; }
 
     // The keys of the ticked rows.
-    [Parameter]
-    public IReadOnlySet<Guid> SelectedSet { get; set; } = new HashSet<Guid>();
+    [Parameter, AllowNull]
+    public IReadOnlySet<Guid> SelectedSet { get => field ??= new HashSet<Guid>(); set; }
 
     [Parameter]
-    public bool AllSelected { get; set; }
+    public bool? AllSelected { get; set; }
+    private bool AllSelectedCurrent => AllSelected ?? false;
 
     [Parameter]
     public EventCallback OnToggleAll { get; set; }
@@ -223,15 +226,17 @@
 
     // What a click on a row, away from its tick box, does: nothing, tick it only while ctrl is held, or always. The table calls OnToggleRow for it.
     [Parameter]
-    public RowSelectEnum RowSelect { get; set; } = RowSelectEnum.CheckboxOnly;
+    public RowSelectEnum? RowSelect { get; set; }
+    private RowSelectEnum RowSelectCurrent => RowSelect ?? RowSelectEnum.CheckboxOnly;
 
-    private string RowSelectText => RowSelect.ToText();
+    private string RowSelectText => RowSelectCurrent.ToText();
     [Parameter]
     public EventCallback<(MouseEventArgs Args, MediaFileTableRow Row)> OnContextMenu { get; set; }
 
     // Whether a row can be dragged to another place, by any part of the row. It only makes sense when the host listens to OnMove.
     [Parameter]
-    public bool IsReorderable { get; set; }
+    public bool? IsReorderable { get; set; }
+    private bool IsReorderableCurrent => IsReorderable ?? false;
 
     // Why the rows cannot be dragged now, shown as the tooltip of a row when the host listens to OnMove and they cannot.
     [Parameter]
@@ -252,7 +257,8 @@
     public RenderFragment? EmptyContent { get; set; }
 
     [Parameter]
-    public bool IsEmpty { get; set; }
+    public bool? IsEmpty { get; set; }
+    private bool IsEmptyCurrent => IsEmpty ?? false;
 
     // The table whose layout (columns and widths, kept on this device) the table shows: the user can choose the columns and drag their widths. Unset, the table has the FixedLayout.
     [Parameter]
@@ -507,13 +513,14 @@
 
     // Whether the table marks the playing song. A view that has nothing to do with playing music (Organise) turns it off.
     [Parameter]
-    public bool ShowPlaying { get; set; } = true;
+    public bool? ShowPlaying { get; set; }
+    private bool ShowPlayingCurrent => ShowPlaying ?? true;
 
     private IReadOnlySet<Guid> PlayingSet
     {
         get
         {
-            if (!ShowPlaying) return field;
+            if (!ShowPlayingCurrent) return field;
             if (ReferenceEquals(_playingRowListUsed, RowList) && _playingKeyUsed == Playing) return field;
 
             _playingRowListUsed = RowList;
@@ -530,9 +537,9 @@
 
     private bool IsCurrent(MediaFileTableRow row) => PlayingSet.Contains(row.Key);
 
-    private string DraggableValue => IsReorderable.ToString().ToLowerInvariant();
+    private string DraggableValue => IsReorderableCurrent.ToString().ToLowerInvariant();
 
-    private string? RowTitle => OnMove.HasDelegate && !IsReorderable ? ReorderHint : null;
+    private string? RowTitle => OnMove.HasDelegate && !IsReorderableCurrent ? ReorderHint : null;
 
     // The side of the row the dragged row would land on, for the line: below it when the drag goes down, above it when it goes up. Only the row under the pointer has one.
     private string? OverSide(MediaFileTableRow row)
@@ -571,12 +578,13 @@
     {
         if (Sort != column) return SortDirectionEnum.None;
 
-        return Descending ? SortDirectionEnum.Descending : SortDirectionEnum.Ascending;
+        return DescendingCurrent ? SortDirectionEnum.Descending : SortDirectionEnum.Ascending;
     }
 
     // Whether the artists, the album and the genres of a row link to their pages. A view whose click on a row means something else (Organise ticks the row with it) turns it off.
     [Parameter]
-    public bool ShowLinks { get; set; } = true;
+    public bool? ShowLinks { get; set; }
+    private bool ShowLinksCurrent => ShowLinks ?? true;
 
     // What a click on an artist, an album or a genre does instead of going to its page (Organise filters by it). Unset, the names are links.
     [Parameter]
@@ -589,10 +597,11 @@
 
     // Whether a click on a column header sorts by it. A page whose order is its own (an album's) turns it off, and the headers are plain.
     [Parameter]
-    public bool IsSortable { get; set; } = true;
+    public bool? IsSortable { get; set; }
+    private bool IsSortableCurrent => IsSortable ?? true;
 
     private RenderFragment SortHeader(LibrarySortEnum column, string text) => @<text>
-                                                                                   @if (IsSortable)
+                                                                                   @if (IsSortableCurrent)
                                                                                    {
                                                                                        <SortHeaderCell class="cell sort" Direction="DirectionOf(column)" OnClick="() => ClickSortHandler(column)"><strong>@text</strong></SortHeaderCell>
                                                                                    }
@@ -614,7 +623,7 @@
 
     private Task ClickRowHandler(MouseEventArgs args, MediaFileTableRow row)
     {
-        return RowSelect.IsToggledBy(args.CtrlKey) ? OnToggleRow.InvokeAsync(row.Key) : Task.CompletedTask;
+        return RowSelectCurrent.IsToggledBy(args.CtrlKey) ? OnToggleRow.InvokeAsync(row.Key) : Task.CompletedTask;
     }
 
     // The tick box has its own click: it must not also count as a click on the row, or one press would tick and untick.
@@ -624,7 +633,7 @@
 
     private void DragStartHandler(MediaFileTableRow row)
     {
-        if (!IsReorderable) return;
+        if (!IsReorderableCurrent) return;
 
         _dragKey = row.Key;
     }
@@ -648,7 +657,7 @@
         Guid? dragged = _dragKey;
         _dragKey = null;
         _overKey = null;
-        if (dragged is null || dragged == target.Key || !IsReorderable) return;
+        if (dragged is null || dragged == target.Key || !IsReorderableCurrent) return;
 
         await OnMove.InvokeAsync((dragged.Value, target.Key));
     }

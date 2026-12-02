@@ -2,7 +2,7 @@
 
 <PageHeader @attributes="AdditionalAttributes" class="@CssClass" Name="@Name" CenterContent="CenterContent" EndContent="EndContent">
     <span class="counts">@Counts</span>
-    @if (SelectedCount > 0 && OnClearSelection.HasDelegate)
+    @if (SelectedCountCurrent > 0 && OnClearSelection.HasDelegate)
     {
         <HeaderClearButton OnClick="ClickClearHandler"/>
     }
@@ -13,21 +13,24 @@
 @code {
 
     [Parameter, EditorRequired]
-    public required string Name { get; set; }
+    public string Name { get; set; }
 
     [Parameter]
-    public int EntryCount { get; set; }
+    public int? EntryCount { get; set; }
+    private int EntryCountCurrent => EntryCount ?? 0;
 
     // When a search or a filter narrows the list: how many media files there are in all. The counts then read "N of M files".
     [Parameter]
     public int? TotalCount { get; set; }
 
     [Parameter]
-    public int SelectedCount { get; set; }
+    public int? SelectedCount { get; set; }
+    private int SelectedCountCurrent => SelectedCount ?? 0;
 
     // How many of the selected media files a search or a filter hides.
     [Parameter]
-    public int HiddenSelectedCount { get; set; }
+    public int? HiddenSelectedCount { get; set; }
+    private int HiddenSelectedCountCurrent => HiddenSelectedCount ?? 0;
 
     // The X next to the counts, shown while anything is ticked: the page unticks everything.
     [Parameter]
@@ -51,10 +54,10 @@
     {
         get
         {
-            string entries = TotalCount is { } total && total != EntryCount ? string.Format(AppTexts.CountsOfTotal, EntryCount, total) : $"{EntryCount} {(EntryCount == 1 ? "file" : "files")}";
-            if (SelectedCount <= 0) return entries;
+            string entries = TotalCount is { } total && total != EntryCountCurrent ? string.Format(AppTexts.CountsOfTotal, EntryCountCurrent, total) : $"{EntryCountCurrent} {(EntryCountCurrent == 1 ? "file" : "files")}";
+            if (SelectedCountCurrent <= 0) return entries;
 
-            string selected = HiddenSelectedCount > 0 ? string.Format(AppTexts.CountsSelectedHidden, SelectedCount, HiddenSelectedCount) : $"{SelectedCount} selected";
+            string selected = HiddenSelectedCountCurrent > 0 ? string.Format(AppTexts.CountsSelectedHidden, SelectedCountCurrent, HiddenSelectedCountCurrent) : $"{SelectedCountCurrent} selected";
             return $"{entries} · {selected}";
         }
     }

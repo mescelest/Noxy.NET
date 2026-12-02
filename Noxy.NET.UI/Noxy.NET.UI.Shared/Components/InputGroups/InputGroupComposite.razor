@@ -32,7 +32,7 @@
     public IEnumerable<string>? ErrorList { get; set; }
 
     [Parameter, EditorRequired]
-    public required RenderFragment ChildContent { get; set; }
+    public RenderFragment ChildContent { get; set; }
 
     private List<string> ErrorListCombined => CombineErrorList(Context, FieldNameList, ErrorList);
 

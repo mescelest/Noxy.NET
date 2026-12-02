@@ -29,10 +29,12 @@
     public PopoverPoint? Point { get; set; }
 
     [Parameter]
-    public PlacementSideEnum Side { get; set; } = PlacementSideEnum.Bottom;
+    public PlacementSideEnum? Side { get; set; }
+    private PlacementSideEnum SideCurrent => Side ?? PlacementSideEnum.Bottom;
 
     [Parameter]
-    public PlacementAlignEnum Align { get; set; } = PlacementAlignEnum.Start;
+    public PlacementAlignEnum? Align { get; set; }
+    private PlacementAlignEnum AlignCurrent => Align ?? PlacementAlignEnum.Start;
 
     // Pixels between the anchor and the panel, and between the panel and the window edge. Unset reads the CSS variables.
     [Parameter]
@@ -164,7 +166,7 @@
         if (!_shown) return;
 
         Rect anchor = Point is { } point ? new(point.X, point.Y, 0, 0) : measurement.Anchor;
-        PlacementRequest request = new(anchor, measurement.PanelWidth, measurement.PanelHeight, measurement.ViewportWidth, measurement.ViewportHeight, Side, Align, Gap ?? measurement.Gap, Margin ?? measurement.Margin);
+        PlacementRequest request = new(anchor, measurement.PanelWidth, measurement.PanelHeight, measurement.ViewportWidth, measurement.ViewportHeight, SideCurrent, AlignCurrent, Gap ?? measurement.Gap, Margin ?? measurement.Margin);
         PlacementResult result = request.Resolve();
 
         await module.InvokeVoidAsync(FunctionApply, _element, result.X, result.Y, result.MaxHeight);

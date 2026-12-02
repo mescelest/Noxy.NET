@@ -53,7 +53,7 @@
                         <SortableList T="LyricsDraftLine" HandleClass="LyricsEditorLine" FilterSelector="input" List="_draft.LineList" OnUpdate="MoveHandler" Context="entry">
                             @{ LyricsDraftLine line = entry.Item; }
                             <div @key="line.Key" class="sortable-item">
-                                <LyricsEditorLine Line="line" IsCurrent="@(line.Key == currentKey)" IsSelected="@IsSelected(line)" CanStamp="_canStamp" StepMilliseconds="_stepMilliseconds" FineStepMilliseconds="_fineStepMilliseconds"
+                                <LyricsEditorLine Line="line" IsActive="@(line.Key == currentKey)" IsSelected="@IsSelected(line)" CanStamp="_canStamp" StepMilliseconds="_stepMilliseconds" FineStepMilliseconds="_fineStepMilliseconds"
                                                   StartEditing="@IsNew(line)"
                                                   OnChanged="StateHasChangedAsync" OnEditStart="ClearNewLine" OnStamp="() => Stamp(line.Key)" OnToggleSelected="() => ToggleLine(line.Key)" OnContextMenu="args => OpenLineMenu(args, line.Key)"/>
                             </div>
