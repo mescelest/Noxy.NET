@@ -56,7 +56,6 @@
     private int FilterCount => new[] { ArtistName, AlbumName, GenreName }.Count(x => x is not null);
 
     private static string TextOf(string format, string name) => string.Format(format, name);
-
     private static string RemoveLabelOf(string format, string name) => string.Format(AppTexts.OrganiseFilterRemove, TextOf(format, name));
 
 }

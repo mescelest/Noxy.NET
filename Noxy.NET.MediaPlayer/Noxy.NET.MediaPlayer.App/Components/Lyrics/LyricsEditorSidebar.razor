@@ -131,16 +131,20 @@
     public EventCallback<Guid> OnTogglePlay { get; set; }
 
     private string TitleText => Draft.Title ?? string.Empty;
-
     private string ArtistText => Draft.Artist ?? string.Empty;
-
     private string AlbumText => Draft.Album ?? string.Empty;
-
     private string AuthorText => Draft.Author ?? string.Empty;
-
     private string MadeByText => Draft.MadeBy ?? string.Empty;
-
     private string MoreText => string.Format(AppTexts.LyricsEditSongsMore, SongList.Count - ShownSongCount);
+    private bool IsPlayingSong(ResponseMediaFile song) => IsPlayingCurrent && PlayingMediaFileID == song.ID;
+    private string PlayLabelOf(ResponseMediaFile song) => string.Format(IsPlayingSong(song) ? AppTexts.LyricsEditPauseSong : AppTexts.LyricsEditPlaySong, song.Title);
+    private string PlayIconOf(ResponseMediaFile song) => IsPlayingSong(song) ? "pause" : "play_arrow";
+    private Task ChangeTitle(string? value) => Set(() => Draft.Title = value);
+    private Task ChangeArtist(string? value) => Set(() => Draft.Artist = value);
+    private Task ChangeAlbum(string? value) => Set(() => Draft.Album = value);
+    private Task ChangeAuthor(string? value) => Set(() => Draft.Author = value);
+    private Task ChangeMadeBy(string? value) => Set(() => Draft.MadeBy = value);
+    private Task ChangeOffset(int? value) => Set(() => Draft.OffsetMilliseconds = value);
 
     // Only the first artist: a song with several would not fit the line.
     private string? FirstArtistOf(ResponseMediaFile song)
@@ -153,24 +157,6 @@
     {
         return [.. new[] { FirstArtistOf(song), song.Album }.OfType<string>().Where(x => !string.IsNullOrWhiteSpace(x))];
     }
-
-    private bool IsPlayingSong(ResponseMediaFile song) => IsPlayingCurrent && PlayingMediaFileID == song.ID;
-
-    private string PlayLabelOf(ResponseMediaFile song) => string.Format(IsPlayingSong(song) ? AppTexts.LyricsEditPauseSong : AppTexts.LyricsEditPlaySong, song.Title);
-
-    private string PlayIconOf(ResponseMediaFile song) => IsPlayingSong(song) ? "pause" : "play_arrow";
-
-    private Task ChangeTitle(string? value) => Set(() => Draft.Title = value);
-
-    private Task ChangeArtist(string? value) => Set(() => Draft.Artist = value);
-
-    private Task ChangeAlbum(string? value) => Set(() => Draft.Album = value);
-
-    private Task ChangeAuthor(string? value) => Set(() => Draft.Author = value);
-
-    private Task ChangeMadeBy(string? value) => Set(() => Draft.MadeBy = value);
-
-    private Task ChangeOffset(int? value) => Set(() => Draft.OffsetMilliseconds = value);
 
     private async Task Set(Action change)
     {

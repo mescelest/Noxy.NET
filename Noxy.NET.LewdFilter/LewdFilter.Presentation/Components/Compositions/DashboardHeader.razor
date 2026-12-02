@@ -33,7 +33,6 @@
 @code {
 
     private string ImportClass => State.Value.IsLoading ? "btn-header btn-secondary is-disabled" : "btn-header btn-secondary ";
-
     private void OnButtonExportClick() => Dispatcher.Dispatch(new FilterFeatureReducers.ExportFilterAction());
     private void OnButtonCompileClick() => Dispatcher.Dispatch(new FilterFeatureReducers.SaveFilterAction());
 

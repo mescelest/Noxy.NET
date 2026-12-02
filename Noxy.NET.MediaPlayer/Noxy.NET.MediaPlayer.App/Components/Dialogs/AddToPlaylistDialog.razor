@@ -43,15 +43,15 @@
     [Parameter]
     public EventCallback<Guid> OnChosen { get; set; }
 
+    private string _search = string.Empty;
+
     // With playlists to search through, the dialog keeps one height whatever the search finds.
     private DialogHeightEnum HeightCurrent => StatePlaylistList.Value.PlaylistList.Count > 0 ? DialogHeightEnum.Fixed : DialogHeightEnum.Auto;
 
-    private string _search = string.Empty;
-
-    private static string CountText(ResponsePlaylist playlist) => playlist.EntryCount.ToCountText(AppTexts.OrganiseItemCountOne, AppTexts.OrganiseItemCount);
-
     // All of them, in the order of the home page, narrowed by the search.
     private List<ResponsePlaylist> ShownList => StatePlaylistList.Value.PlaylistList.OrderMostRecentFirst().FilterByName(_search);
+
+    private static string CountText(ResponsePlaylist playlist) => playlist.EntryCount.ToCountText(AppTexts.OrganiseItemCountOne, AppTexts.OrganiseItemCount);
 
     private void ChangeSearch(string? search)
     {

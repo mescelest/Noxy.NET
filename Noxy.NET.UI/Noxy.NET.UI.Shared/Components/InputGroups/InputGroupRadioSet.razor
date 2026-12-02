@@ -26,13 +26,12 @@
 
     [Parameter, EditorRequired]
     public HashSet<TOption> OptionList { get; set; }
-    
+
     [Parameter, EditorRequired]
     public RenderFragment<InputElementRadioSetProperties<TOption>> ChildContent { get; set; }
 
     [Parameter]
     public RenderFragment<InputElementRadioSetProperties<TOption>>? Control { get; set; }
-
 
     private bool IsChecked(TOption option) => EqualityComparer<TOption>.Default.Equals(Value, option);
 

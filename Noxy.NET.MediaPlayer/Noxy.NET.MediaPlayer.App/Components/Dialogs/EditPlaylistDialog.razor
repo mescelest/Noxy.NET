@@ -11,9 +11,6 @@
 
 @code {
 
-    // The playlist is shown only while the dialog is open.
-    private ResponsePlaylist? ShownPlaylist => Open ? Playlist : null;
-
     [Parameter]
     public bool Open { get; set; }
 
@@ -22,6 +19,9 @@
 
     [Parameter, EditorRequired]
     public Guid PlaylistID { get; set; }
+
+    // The playlist is shown only while the dialog is open.
+    private ResponsePlaylist? ShownPlaylist => Open ? Playlist : null;
 
     private ResponsePlaylist? Playlist => StatePlaylistList.Value.PlaylistList.FirstOrDefault(x => x.ID == PlaylistID);
 

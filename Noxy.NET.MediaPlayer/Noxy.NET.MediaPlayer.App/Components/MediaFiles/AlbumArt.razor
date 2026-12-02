@@ -27,11 +27,10 @@
     [Parameter]
     public string? PreviewUri { get; set; }
 
-    private string? ShownUri => PreviewUri ?? _uri;
-
     private string? _uri;
     private Guid? _loadedFor;
 
+    private string? ShownUri => PreviewUri ?? _uri;
     private string? StyleCurrent => Size is null ? null : $"--size-album-art: {Size}";
 
     protected override void OnInitialized()

@@ -121,13 +121,6 @@
 
     private bool _disposed;
 
-    private List<Guid> ShownKeyList => _draft is null ? [] : [.. _draft.LineList.Select(x => x.Key)];
-
-    private bool IsAllSelected => _selection.IsAllSelected(ShownKeyList);
-
-    // The ticked lines in the order of the list.
-    private List<Guid> SelectedKeyList => _selection.OrderedKeyList(ShownKeyList);
-
     private string Counts
     {
         get
@@ -141,22 +134,38 @@
         }
     }
 
+    private List<Guid> ShownKeyList => _draft is null ? [] : [.. _draft.LineList.Select(x => x.Key)];
+    private bool IsAllSelected => _selection.IsAllSelected(ShownKeyList);
+
+    // The ticked lines in the order of the list.
+    private List<Guid> SelectedKeyList => _selection.OrderedKeyList(ShownKeyList);
+
     // Saving needs a title and something to save.
     private bool CanSave => _draft is { IsDirty: true } && !string.IsNullOrWhiteSpace(_draft.Title) && !_isSaving;
 
     private bool IsDiscardDisabled => _draft is not { IsDirty: true } || _isSaving;
-
     private string HeaderName => _draft?.Title ?? AppTexts.LyricsTitle;
 
     // The line the song is at, while a song is loaded to stamp against.
     private Guid? CurrentKey => _canStamp ? _draft?.CurrentKeyAt(ServicePlayer.Position) : null;
 
     private bool IsSelected(LyricsDraftLine line) => _selection.Contains(line.Key);
-
     private bool IsNew(LyricsDraftLine line) => line.Key == _newKey;
 
     // The songs the lyrics are coupled to, as this device knows them (the library list is read again after a link).
     private IReadOnlyList<ResponseMediaFile> SongList => (List<ResponseMediaFile>)[.. StateLibrary.Value.MediaList.Where(x => x.LyricsID == Id).OrderBy(x => x.Title, StringComparer.OrdinalIgnoreCase)];
+
+    // The text of a line is opened for typing: the line that was just added is a line like the others from now on.
+    private void ClearNewLine() => _newKey = null;
+
+    private int IndexOf(Guid key) => _draft!.IndexOf(key);
+    private Task OpenLineMenu(MouseEventArgs args, Guid key) => _lineMenu is null ? Task.CompletedTask : _lineMenu.OpenAtAsync(args, key);
+    private void ToggleLine(Guid key) => _selection = _selection.Toggle(key);
+    private void ToggleAllHandler() => _selection = _selection.ToggleAll(ShownKeyList);
+    private void ClearSelection() => _selection = _selection.Clear();
+    private void ClickLinkSongsHandler() => _linking = true;
+    private Task ClickSaveHandler() => Save(false);
+    private Task SaveReplacing(bool _) => Save(true);
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -242,9 +251,6 @@
         return Task.CompletedTask;
     }
 
-    // The text of a line is opened for typing: the line that was just added is a line like the others from now on.
-    private void ClearNewLine() => _newKey = null;
-
     // The line gets the time of the song as it is now.
     private Task Stamp(Guid key)
     {
@@ -278,8 +284,6 @@
 
         _draft.Move(_draft.LineList[move.IndexOld].Key, move.IndexNew);
     }
-
-    private int IndexOf(Guid key) => _draft!.IndexOf(key);
 
     // The row under the lines adds an empty line at the end, open for typing, and scrolls to it.
     private void ClickAddLineHandler()
@@ -343,16 +347,6 @@
         return Task.CompletedTask;
     }
 
-    private Task OpenLineMenu(MouseEventArgs args, Guid key) => _lineMenu is null ? Task.CompletedTask : _lineMenu.OpenAtAsync(args, key);
-
-    private void ToggleLine(Guid key) => _selection = _selection.Toggle(key);
-
-    private void ToggleAllHandler() => _selection = _selection.ToggleAll(ShownKeyList);
-
-    private void ClearSelection() => _selection = _selection.Clear();
-
-    private void ClickLinkSongsHandler() => _linking = true;
-
     private void ClickDiscardHandler()
     {
         if (_source is null) return;
@@ -361,9 +355,6 @@
         _newKey = null;
         _selection = _selection.Clear();
     }
-    private Task ClickSaveHandler() => Save(false);
-
-    private Task SaveReplacing(bool _) => Save(true);
 
     // A title, album and artist that other lyrics have is asked about: the answer is to send the save again, this time to replace them.
     private async Task Save(bool replaceExisting)

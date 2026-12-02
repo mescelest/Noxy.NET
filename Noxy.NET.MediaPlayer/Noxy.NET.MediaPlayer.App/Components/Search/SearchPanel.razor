@@ -23,7 +23,6 @@
     private int _delay = SettingCatalog.SearchDelayMilliseconds.Default;
 
     private FeatureSearchState Current => StateSearch.Value;
-
     private SearchTab? Selected => Current.TabList.FirstOrDefault(x => x.ID == Current.SelectedTabID);
 
     // The selected tab, when it has a query to show results for; null otherwise.

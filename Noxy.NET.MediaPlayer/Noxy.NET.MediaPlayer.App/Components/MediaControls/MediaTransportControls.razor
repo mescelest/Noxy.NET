@@ -50,24 +50,10 @@
     private const string IconPause = "pause";
     private const string IconPlay = "play_arrow";
 
-    private string PlayingIcon => Display.IsPlaying ? IconPause : IconPlay;
-    private string PlayingAriaLabel => Display.IsPlaying ? AppTexts.PlayerPause : AppTexts.PlayerPlay;
-
     private const string IconShuffle = "shuffle";
     private const string IconShuffleSpreadArtists = "diversity_3";
     private const string IconRepeat = "repeat";
     private const string IconRepeatOnce = "repeat_one";
-
-    // The mode is told by the icon and, as in other players, by colour: off has none, the others have the highlight.
-    private bool IsShuffleOn => Display.Shuffle != ShuffleModeEnum.Off;
-    private bool IsRepeatOn => Display.Repeat != RepeatModeEnum.No;
-
-    // The tooltip says what the mode means, and is the button's name for a screen reader.
-    private string ShuffleText => Display.Shuffle.GetText();
-    private string RepeatText => Display.Repeat.GetText();
-
-    // The shuffle icon stays; spreading the artists out adds a small badge to it.
-    private bool HasShuffleBadge => Display.Shuffle == ShuffleModeEnum.SpreadArtists;
 
     private string RepeatIcon
     {
@@ -82,8 +68,23 @@
         }
     }
 
-    private Task ClickShuffleHandler() => OnShuffle.InvokeAsync(Display.Shuffle.GetNext());
+    private string PlayingIcon => Display.IsPlaying ? IconPause : IconPlay;
+    private string PlayingAriaLabel => Display.IsPlaying ? AppTexts.PlayerPause : AppTexts.PlayerPlay;
 
+    // The mode is told by the icon and, as in other players, by colour: off has none, the others have the highlight.
+    private bool IsShuffleOn => Display.Shuffle != ShuffleModeEnum.Off;
+
+    private bool IsRepeatOn => Display.Repeat != RepeatModeEnum.No;
+
+    // The tooltip says what the mode means, and is the button's name for a screen reader.
+    private string ShuffleText => Display.Shuffle.GetText();
+
+    private string RepeatText => Display.Repeat.GetText();
+
+    // The shuffle icon stays; spreading the artists out adds a small badge to it.
+    private bool HasShuffleBadge => Display.Shuffle == ShuffleModeEnum.SpreadArtists;
+
+    private Task ClickShuffleHandler() => OnShuffle.InvokeAsync(Display.Shuffle.GetNext());
     private Task ClickRepeatHandler() => OnRepeat.InvokeAsync(Display.Repeat.GetNext());
 
 }

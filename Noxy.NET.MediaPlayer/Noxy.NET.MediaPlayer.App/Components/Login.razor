@@ -48,13 +48,9 @@
     private LoginSourceEnum _busy = LoginSourceEnum.None;
 
     private bool IsBusy => _busy != LoginSourceEnum.None;
-
     private bool IsDisabled(LoginSourceEnum source) => IsBusy && _busy != source;
-
     private bool IsGoogleBusy => _busy == LoginSourceEnum.Google;
-
     private bool IsSignInDisabled => IsDisabled(LoginSourceEnum.SignIn);
-
     private bool IsSignUpDisabled => IsDisabled(LoginSourceEnum.SignUp);
 
     private void SetSignInBusy(bool loading)

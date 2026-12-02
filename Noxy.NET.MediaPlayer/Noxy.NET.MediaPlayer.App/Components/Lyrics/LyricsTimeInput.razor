@@ -48,6 +48,11 @@
     private TimeSpan? _shownTime;
 
     private string? AriaInvalid => _isInvalid ? "true" : null;
+    private Task ClickStepSubtractHandler(MouseEventArgs args) => ClickStepHandler(-1, args.ShiftKey);
+    private Task ClickStepAddHandler(MouseEventArgs args) => ClickStepHandler(1, args.ShiftKey);
+    private Task ClickStepHandler(int direction, bool isFine) => Step(direction, isFine);
+
+    private static string TextOf(TimeSpan? time) => time is { } value ? LyricsTime.Format(value) : string.Empty;
 
     protected override void OnParametersSet()
     {
@@ -59,8 +64,6 @@
             _isInvalid = false;
         }
     }
-
-    private static string TextOf(TimeSpan? time) => time is { } value ? LyricsTime.Format(value) : string.Empty;
 
     // The box was left: an empty box is no time, a time is that time, anything else is marked and not applied.
     private async Task ChangeText(string? text)
@@ -82,12 +85,6 @@
         _isInvalid = false;
         await Apply(time);
     }
-
-    private Task ClickStepSubtractHandler(MouseEventArgs args) => ClickStepHandler(-1, args.ShiftKey);
-
-    private Task ClickStepAddHandler(MouseEventArgs args) => ClickStepHandler(1, args.ShiftKey);
-
-    private Task ClickStepHandler(int direction, bool isFine) => Step(direction, isFine);
 
     private async Task Step(int direction, bool isFine)
     {

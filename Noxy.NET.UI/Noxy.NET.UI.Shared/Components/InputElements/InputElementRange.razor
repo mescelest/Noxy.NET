@@ -27,9 +27,7 @@
     private string MinText => Min.ToString(CultureInfo.InvariantCulture);
 
     private string MaxText => Max.ToString(CultureInfo.InvariantCulture);
-
     private string? StepText => Step?.ToString(CultureInfo.InvariantCulture);
-
     private string? ValueText => Value?.ToString(CultureInfo.InvariantCulture);
 
     // Returns the task of the callback, so the event is not over until the one who listens has dealt with it: it is rendered after, in the order the events came, and an exception of the callback is not lost.

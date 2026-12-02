@@ -61,15 +61,15 @@
     [Parameter, EditorRequired]
     public Guid BlockID { get; set; }
 
+    private bool _collapsedRules = true;
+    private bool _collapsedBaseType = true;
+
     private FilterBlock Block => BlockSelection.Value;
     private int RuleCount => RuleCountSelection.Value;
     private int BaseTypeCount => BaseTypeCountSelection.Value;
     private string PreviewStyles => PreviewStylesSelection.Value;
     private string RuleTypeLabel => $"Rules ({RuleCount})";
     private string BaseTypeLabel => $"Base Type ({BaseTypeCount})";
-
-    private bool _collapsedRules = true;
-    private bool _collapsedBaseType = true;
 
     protected override void OnInitialized()
     {

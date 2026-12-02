@@ -31,7 +31,6 @@
     private const string AcceptAudio = "audio/*";
 
     private bool IsOffline => ServiceSync.IsOffline;
-
     private string HintText => ServiceUploadTarget.PlaylistID is null ? AppTexts.UploadDropHint : AppTexts.UploadDropHintPlaylist;
 
     protected override void OnInitialized()

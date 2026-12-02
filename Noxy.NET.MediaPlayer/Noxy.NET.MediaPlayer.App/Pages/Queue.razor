@@ -50,14 +50,7 @@
     private List<ResponseMediaFile>? _mediaMapSource;
 
     private int ItemCount => _rowMap.Count;
-
-    private void ClearSelection()
-    {
-        _selection = _selection.Clear();
-    }
-
     private bool IsEmpty => _rowMap.Count == 0;
-
 
     // The rows that can be ticked, by key, in the order of the list (a heading has no item).
     private List<Guid> ShownKeyList => [.. _model.RowList.Select(x => x.Item).OfType<QueueItem>().Select(x => x.ItemID)];
@@ -66,6 +59,19 @@
 
     // The ticked items in the order of the list.
     private List<Guid> SelectedKeyList => _selection.OrderedKeyList(ShownKeyList);
+
+    private QueueListRow? RowOf(Guid itemID) => _rowMap.GetValueOrDefault(itemID);
+    private Task Jump(Guid itemID) => Run(() => ServiceControl.JumpTo(itemID, true));
+
+    // The dragged item goes right after the one the list says (none: first of the upcoming items).
+    private Task Move((Guid DragKey, Guid? AfterKey) move) => Run(() => ServiceControl.MoveInQueue(move.DragKey, move.AfterKey));
+
+    private Task ClickClearHandler() => Run(ServicePlayer.Clear);
+
+    private void ClearSelection()
+    {
+        _selection = _selection.Clear();
+    }
 
     protected override void OnInitialized()
     {
@@ -119,8 +125,6 @@
                 return null;
         }
     }
-
-    private QueueListRow? RowOf(Guid itemID) => _rowMap.GetValueOrDefault(itemID);
 
     // Whether the file is on this device comes from the library state, which is loaded at start-up; the player only knows after it has played something. What failed to play is the player's to say.
     private FileSyncStateEnum StateOf(QueueItem item)
@@ -176,13 +180,6 @@
 
         await _menu.OpenAtAsync(context.Args, item.ItemID);
     }
-
-    private Task Jump(Guid itemID) => Run(() => ServiceControl.JumpTo(itemID, true));
-
-    // The dragged item goes right after the one the list says (none: first of the upcoming items).
-    private Task Move((Guid DragKey, Guid? AfterKey) move) => Run(() => ServiceControl.MoveInQueue(move.DragKey, move.AfterKey));
-
-    private Task ClickClearHandler() => Run(ServicePlayer.Clear);
 
     // A failure is raised as a toast.
     private async Task Run(Func<Task> action)

@@ -64,17 +64,15 @@
     [Parameter]
     public EventCallback OnNavigate { get; set; }
 
-    // The order the user saved; while a drop is being saved, the order the user just made, so the row does not jump back.
-    private List<ResponsePlaylist> PlaylistList => _droppedList ?? StatePlaylistList.Value.PlaylistList.OrderByPosition();
-
     private List<ResponsePlaylist>? _droppedList;
     private bool _showNewPlaylistDialog;
     private readonly Dictionary<Guid, PlaylistContextMenu> _menuMap = [];
 
+    // The order the user saved; while a drop is being saved, the order the user just made, so the row does not jump back.
+    private List<ResponsePlaylist> PlaylistList => _droppedList ?? StatePlaylistList.Value.PlaylistList.OrderByPosition();
+
     private static string HrefOf(ResponsePlaylist row) => $"playlist/{row.ID}";
-
     private static string ActionsLabelOf(ResponsePlaylist row) => string.Format(AppTexts.SidebarPlaylistActions, row.Name);
-
     private static string MenuIDOf(ResponsePlaylist row) => PlaylistContextMenu.MenuID(row.ID, PlaylistContextMenu.PlaceSidebar);
 
     // A right-click on a playlist opens the same menu as its "⋯" button, at the pointer.

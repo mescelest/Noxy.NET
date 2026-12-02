@@ -36,6 +36,10 @@
     private readonly HashSet<int> _tickedSet = [];
     private bool _wasOpen;
 
+    private bool IsReplaceDisabled => _tickedSet.Count == 0;
+    private bool IsTicked(int index) => _tickedSet.Contains(index);
+    private Task ClickSkipHandler() => OpenChanged.InvokeAsync(false);
+
     // Every file is ticked each time the dialog opens: replacing is what the user came here for, and a file is unticked to keep the lyrics that are there.
     protected override void OnParametersSet()
     {
@@ -48,16 +52,10 @@
         _wasOpen = Open;
     }
 
-    private bool IsReplaceDisabled => _tickedSet.Count == 0;
-
-    private bool IsTicked(int index) => _tickedSet.Contains(index);
-
     private void Toggle(int index)
     {
         if (!_tickedSet.Remove(index)) _tickedSet.Add(index);
     }
-
-    private Task ClickSkipHandler() => OpenChanged.InvokeAsync(false);
 
     private async Task ClickReplaceHandler()
     {

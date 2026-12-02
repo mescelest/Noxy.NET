@@ -81,6 +81,9 @@
         _ => throw new InvalidEnumArgumentException(nameof(Kind), (int)Kind, typeof(MetadataKindEnum))
     };
 
+    private MetadataCheckStateEnum ArtistStateOf(Guid artistID) => _context.Model.ArtistIDSet.Contains(artistID) ? MetadataCheckStateEnum.Checked : MetadataCheckStateEnum.Unchecked;
+    private Task Close() => OpenChanged.InvokeAsync(false);
+
     // The form is built each time the dialog opens, from the item it edits.
     protected override void OnParametersSet()
     {
@@ -114,9 +117,6 @@
         return model;
     }
 
-    private MetadataCheckStateEnum ArtistStateOf(Guid artistID) => _context.Model.ArtistIDSet.Contains(artistID) ? MetadataCheckStateEnum.Checked : MetadataCheckStateEnum.Unchecked;
-
-
     private void ToggleArtist(Guid artistID)
     {
         if (!_context.Model.ArtistIDSet.Remove(artistID)) _context.Model.ArtistIDSet.Add(artistID);
@@ -126,8 +126,6 @@
     {
         return open ? Task.CompletedTask : Close();
     }
-
-    private Task Close() => OpenChanged.InvokeAsync(false);
 
     // The picture the user chose and has not saved yet, with the address that shows it in the dialog. It goes to the server with the rest of the form.
     private PickedPicture? _picture;

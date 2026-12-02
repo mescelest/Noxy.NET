@@ -49,6 +49,11 @@
 
     private List<Toast> _toastList = [];
 
+    // A whole number: the width is written into a style, where a decimal comma would break it.
+    private static int PercentOf(double progress) => (int)Math.Round(progress * 100);
+
+    private static string RoleOf(Toast toast) => toast.Status == StatusEnum.Error ? RoleAlert : RoleStatus;
+
     protected override void OnInitialized()
     {
         ServiceToast.Changed += OnChanged;
@@ -69,11 +74,6 @@
             StateHasChanged();
         });
     }
-
-    // A whole number: the width is written into a style, where a decimal comma would break it.
-    private static int PercentOf(double progress) => (int)Math.Round(progress * 100);
-
-    private static string RoleOf(Toast toast) => toast.Status == StatusEnum.Error ? RoleAlert : RoleStatus;
 
     public void Dispose()
     {

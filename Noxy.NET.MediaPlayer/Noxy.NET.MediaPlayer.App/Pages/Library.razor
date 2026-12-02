@@ -40,8 +40,6 @@
     private LibraryContextMenu? _contextMenu;
     private List<ResponseMediaFile>? _rowSource;
 
-    private FeatureLibraryState Current => StateLibrary.Value;
-
     // The rows follow the visible list and are rebuilt only when it is another list.
     private List<MediaFileTableRow> RowList
     {
@@ -54,6 +52,12 @@
         }
     } = [];
 
+    private FeatureLibraryState Current => StateLibrary.Value;
+    private bool IsLibraryEmpty => Current.MediaList.Count == 0;
+    private string? UpdateDisabledReason => ServiceLibraryAction.GetDisabledReason(LibraryActionEnum.UpdateFileMetadata);
+    private bool IsUpdateDisabled => UpdateDisabledReason is not null;
+    private string UpdateAllText => string.Format(AppTexts.LibraryUpdateAllFiles, Current.OutdatedSet.Count);
+
     private async Task OpenRowMenu((MouseEventArgs Args, MediaFileTableRow Row) context)
     {
         if (_contextMenu is null) return;
@@ -65,14 +69,6 @@
     {
         Dispatcher.Dispatch(new ActionLibrarySelectionCleared());
     }
-
-    private bool IsLibraryEmpty => Current.MediaList.Count == 0;
-
-    private string? UpdateDisabledReason => ServiceLibraryAction.GetDisabledReason(LibraryActionEnum.UpdateFileMetadata);
-
-    private bool IsUpdateDisabled => UpdateDisabledReason is not null;
-
-    private string UpdateAllText => string.Format(AppTexts.LibraryUpdateAllFiles, Current.OutdatedSet.Count);
 
     // Writes the metadata into every file on this device that differs from it.
     private async Task ClickUpdateAllHandler()

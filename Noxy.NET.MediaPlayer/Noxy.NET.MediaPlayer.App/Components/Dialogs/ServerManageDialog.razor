@@ -67,8 +67,6 @@
 
 @code {
 
-    private bool IsListEmpty => _addressList.Count == 0 && !_isAdding;
-
     [Parameter]
     public bool Open { get; set; }
 
@@ -92,17 +90,6 @@
     // The address whose delete button was clicked once: a second click removes it.
     private string? _confirming;
 
-    private bool IsEditing(string address) => _editing == address;
-
-    private bool IsConfirming(string address) => _confirming == address;
-
-    private string DeleteLabelOf(string address) => IsConfirming(address) ? AppTexts.ServerDialogConfirmDelete : AppTexts.CommonDelete;
-
-    // The first click is a quiet cross; the second, which removes the server, is a filled check.
-    private ButtonAppearanceEnum DeleteAppearanceOf(string address) => IsConfirming(address) ? ButtonAppearanceEnum.Filled : ButtonAppearanceEnum.Ghost;
-
-    private string DeleteIconOf(string address) => IsConfirming(address) ? "check" : "close";
-
     private const string FunctionWatchOutsideClick = "WatchOutsideClick";
     private const string SelectorConfirming = "[data-confirming]";
 
@@ -111,6 +98,16 @@
     private DotNetObjectReference<ServerManageDialog>? _reference;
     private bool _watching;
     private bool _disposed;
+
+    private bool IsListEmpty => _addressList.Count == 0 && !_isAdding;
+    private bool IsEditing(string address) => _editing == address;
+    private bool IsConfirming(string address) => _confirming == address;
+    private string DeleteLabelOf(string address) => IsConfirming(address) ? AppTexts.ServerDialogConfirmDelete : AppTexts.CommonDelete;
+
+    // The first click is a quiet cross; the second, which removes the server, is a filled check.
+    private ButtonAppearanceEnum DeleteAppearanceOf(string address) => IsConfirming(address) ? ButtonAppearanceEnum.Filled : ButtonAppearanceEnum.Ghost;
+
+    private string DeleteIconOf(string address) => IsConfirming(address) ? "check" : "close";
 
     // A click outside the delete button that waits for its second click cancels it, without blocking what was clicked instead.
     protected override async Task OnAfterRenderAsync(bool firstRender)

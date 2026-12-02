@@ -68,7 +68,6 @@
     private bool IsActive => Context.IsStepActive(this);
     private bool IsCompleted => Context.IsStepCompleted(this);
     private bool IsLocked => !IgnoreCompletionCurrent && !Context.IsStepReachable(Index);
-
     private string State => IsCompleted ? StateCompleted : IsActive ? StateActive : StatePending;
     private string? AriaCurrent => IsCurrent ? "step" : null;
 

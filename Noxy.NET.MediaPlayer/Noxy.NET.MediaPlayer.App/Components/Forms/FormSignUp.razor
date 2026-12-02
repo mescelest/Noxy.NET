@@ -13,6 +13,7 @@
 
     [Parameter]
     public bool? Loading { get; set; }
+    private bool LoadingCurrent => Loading ?? _context.IsSubmitting;
 
     [Parameter]
     public bool? Disabled { get; set; }
@@ -20,7 +21,6 @@
 
     [Parameter]
     public EventCallback<bool> OnLoadingChanged { get; set; }
-    private bool LoadingCurrent => Loading ?? _context.IsSubmitting;
 
     [Parameter]
     public EventCallback<string> OnSubmit { get; set; }

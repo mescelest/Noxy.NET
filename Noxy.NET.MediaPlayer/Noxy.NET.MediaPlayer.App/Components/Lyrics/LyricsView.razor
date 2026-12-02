@@ -50,8 +50,6 @@
 
 @code {
 
-    private bool IsAwayFromLine => _isAway && _currentIndex >= 0;
-
     private const string FunctionScrollToLine = "ScrollToLine";
     private const string FunctionWatch = "Watch";
     private const string FunctionUnwatch = "Unwatch";
@@ -64,17 +62,6 @@
     [Parameter]
     public double? TextScale { get; set; }
     private double TextScaleCurrent => TextScale ?? 1;
-
-    private string Scale => TextScaleCurrent.ToString("0.##", CultureInfo.InvariantCulture);
-
-    private bool IsCurrent(int index) => index == _currentIndex;
-
-    private static bool IsSeekable(ResponseLyricsLine line) => line.StartSeconds is not null;
-
-    private static int? TabIndexOf(ResponseLyricsLine line) => IsSeekable(line) ? 0 : null;
-
-    // An empty line keeps its height with a no-break space.
-    private static string TextOf(ResponseLyricsLine line) => line.Text.Length == 0 ? ((char)0xA0).ToString() : line.Text;
 
     private ElementReference _root;
     private IJSObjectReference? _module;
@@ -94,6 +81,17 @@
     private int _currentIndex = -1;
     private int _scrolledIndex = -1;
 
+    private bool IsAwayFromLine => _isAway && _currentIndex >= 0;
+    private string Scale => TextScaleCurrent.ToString("0.##", CultureInfo.InvariantCulture);
+    private bool IsCurrent(int index) => index == _currentIndex;
+    private void OnLibraryChanged(object? sender, EventArgs args) => OnPlayerChanged();
+
+    private static bool IsSeekable(ResponseLyricsLine line) => line.StartSeconds is not null;
+    private static int? TabIndexOf(ResponseLyricsLine line) => IsSeekable(line) ? 0 : null;
+
+    // An empty line keeps its height with a no-break space.
+    private static string TextOf(ResponseLyricsLine line) => line.Text.Length == 0 ? ((char)0xA0).ToString() : line.Text;
+
     protected override async Task OnInitializedAsync()
     {
         await base.OnInitializedAsync();
@@ -101,8 +99,6 @@
         StateLibrary.StateChanged += OnLibraryChanged;
         await SyncSong();
     }
-
-    private void OnLibraryChanged(object? sender, EventArgs args) => OnPlayerChanged();
 
     private void OnPlayerChanged()
     {

@@ -80,10 +80,9 @@
     private bool _isSaving;
 
     private bool IsApplyDisabled => _choice is null || _isSaving;
-
     private string LimitText => _choice is null ? string.Empty : string.Format(AppTexts.LinkSongsLimit, _choice.Limit);
-
     private string MoreText => _choice is null ? string.Empty : string.Format(AppTexts.LinkSongsMore, _choice.HiddenCount);
+    private Task ClickCancelHandler() => Close();
 
     protected override async Task OnParametersSetAsync()
     {
@@ -141,8 +140,6 @@
         _choice = null;
         await OpenChanged.InvokeAsync(false);
     }
-
-    private Task ClickCancelHandler() => Close();
 
     private async Task ClickApplyHandler()
     {

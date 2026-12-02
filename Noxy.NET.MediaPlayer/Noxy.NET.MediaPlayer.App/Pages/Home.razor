@@ -58,6 +58,9 @@
     private HomeModel? _model;
     private bool _showNewPlaylistDialog;
 
+    // The page never starts playback by itself: only a click here does.
+    private Task Continue() => Run(() => ServiceControl.Continue());
+
     private void ClickNewPlaylistHandler()
     {
         _showNewPlaylistDialog = true;
@@ -102,9 +105,6 @@
             ServiceToast.ShowError(exception.ToActionMessage());
         }
     }
-
-    // The page never starts playback by itself: only a click here does.
-    private Task Continue() => Run(() => ServiceControl.Continue());
 
     private async Task Run(Func<Task> action)
     {

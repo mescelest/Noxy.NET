@@ -97,6 +97,34 @@
     [Parameter]
     public EventCallback<(MouseEventArgs Args, ResponseLyrics Row)> OnContextMenu { get; set; }
 
+    private bool IsSelected(ResponseLyrics row) => SelectedSet.Contains(row.ID);
+    private Task ClickSortTitleHandler() => OnSort.InvokeAsync(LyricsColumnEnum.Title);
+    private Task ClickSortArtistHandler() => OnSort.InvokeAsync(LyricsColumnEnum.Artist);
+    private Task ClickSortAlbumHandler() => OnSort.InvokeAsync(LyricsColumnEnum.Album);
+    private Task ClickSortSongsHandler() => OnSort.InvokeAsync(LyricsColumnEnum.Songs);
+    private Task ChangeAllHandler(bool _) => OnToggleAll.InvokeAsync();
+    private Task ContextMenuHandler(MouseEventArgs args, ResponseLyrics row) => OnContextMenu.InvokeAsync((args, row));
+
+    // The columns of the list are fixed and only the widths of the artist and the album are the user's (kept on this device).
+    private TableLayout Layout => TableLayout.LyricsDefault with { WidthMap = StateTableLayout.Value.LayoutOf(TableKindEnum.Lyrics).WidthMap };
+
+    // The checkbox, the icon of the type, the title (what is left), the artist and the album at the widths they have, the songs and the three dots.
+    private string GridStyle => $"grid-template-columns: {TableLayout.TrackSelect} {TableLayout.TrackState} {TableLayout.TrackTitle} {Layout.ToResizableTrack(MediaFileTableColumnEnum.Artist)} {Layout.ToResizableTrack(MediaFileTableColumnEnum.Album)} auto {TableLayout.TrackMenu}";
+
+    // The menu of the header is the one item that puts the widths back.
+    private List<ContextMenuItem> HeaderItemList => field ??= [ContextMenuItem.Item(AppTexts.TableColumnsReset, ResetLayout, icon: "restart_alt")];
+
+    private static string SelectLabelOf(ResponseLyrics row) => string.Format(AppTexts.SelectRow, row.Title);
+    private static string TypeTextOf(ResponseLyrics row) => row.IsTimed ? AppTexts.LyricsTypeTimed : AppTexts.LyricsTypePlain;
+
+    // Lines with times (they follow the song) or plain text.
+    private static string TypeIconOf(ResponseLyrics row) => row.IsTimed ? "timer" : "notes";
+
+    private static string ResizeLabelOf(MediaFileTableColumnEnum column) => string.Format(AppTexts.TableColumnResize, ColumnName(column));
+
+    // The handle takes the line of its column in the grid (the lines count from one).
+    private static string ResizeStyleOf(int columnIndex) => $"grid-column: {columnIndex + 1} / span 1";
+
     private SortDirectionEnum DirectionOf(LyricsColumnEnum column)
     {
         if (SortCurrent != column) return SortDirectionEnum.None;
@@ -132,40 +160,10 @@
         return map;
     }
 
-    private bool IsSelected(ResponseLyrics row) => SelectedSet.Contains(row.ID);
-
-    private static string SelectLabelOf(ResponseLyrics row) => string.Format(AppTexts.SelectRow, row.Title);
-
-    private static string TypeTextOf(ResponseLyrics row) => row.IsTimed ? AppTexts.LyricsTypeTimed : AppTexts.LyricsTypePlain;
-
-    // Lines with times (they follow the song) or plain text.
-    private static string TypeIconOf(ResponseLyrics row) => row.IsTimed ? "timer" : "notes";
-
-    private Task ClickSortTitleHandler() => OnSort.InvokeAsync(LyricsColumnEnum.Title);
-
-    private Task ClickSortArtistHandler() => OnSort.InvokeAsync(LyricsColumnEnum.Artist);
-
-    private Task ClickSortAlbumHandler() => OnSort.InvokeAsync(LyricsColumnEnum.Album);
-
-    private Task ClickSortSongsHandler() => OnSort.InvokeAsync(LyricsColumnEnum.Songs);
-
-    private Task ChangeAllHandler(bool _) => OnToggleAll.InvokeAsync();
-
-    private Task ContextMenuHandler(MouseEventArgs args, ResponseLyrics row) => OnContextMenu.InvokeAsync((args, row));
-
     private const string FunctionAttach = "Attach";
     private const string FunctionDetach = "Detach";
 
-    // The columns of the list are fixed and only the widths of the artist and the album are the user's (kept on this device).
-    private TableLayout Layout => TableLayout.LyricsDefault with { WidthMap = StateTableLayout.Value.LayoutOf(TableKindEnum.Lyrics).WidthMap };
-
-    // The checkbox, the icon of the type, the title (what is left), the artist and the album at the widths they have, the songs and the three dots.
-    private string GridStyle => $"grid-template-columns: {TableLayout.TrackSelect} {TableLayout.TrackState} {TableLayout.TrackTitle} {Layout.ToResizableTrack(MediaFileTableColumnEnum.Artist)} {Layout.ToResizableTrack(MediaFileTableColumnEnum.Album)} auto {TableLayout.TrackMenu}";
-
     private ContextMenu? _headerMenu;
-
-    // The menu of the header is the one item that puts the widths back.
-    private List<ContextMenuItem> HeaderItemList => field ??= [ContextMenuItem.Item(AppTexts.TableColumnsReset, ResetLayout, icon: "restart_alt")];
 
     private Task HeaderContextMenuHandler(MouseEventArgs args)
     {
@@ -202,11 +200,6 @@
             _ => throw new InvalidEnumArgumentException(nameof(column), (int)column, typeof(MediaFileTableColumnEnum))
         };
     }
-
-    private static string ResizeLabelOf(MediaFileTableColumnEnum column) => string.Format(AppTexts.TableColumnResize, ColumnName(column));
-
-    // The handle takes the line of its column in the grid (the lines count from one).
-    private static string ResizeStyleOf(int columnIndex) => $"grid-column: {columnIndex + 1} / span 1";
 
     private ElementReference _root;
     private IJSObjectReference? _moduleResize;

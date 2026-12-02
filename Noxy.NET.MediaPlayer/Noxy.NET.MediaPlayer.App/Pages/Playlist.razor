@@ -80,23 +80,29 @@
     private LibraryContextMenu? _contextMenu;
 
     private ResponsePlaylist? Summary => StatePlaylistList.Value.PlaylistList.FirstOrDefault(x => x.ID == Id);
-
-    private void ClearSelection()
-    {
-        _selection = _selection.Clear();
-    }
-
     private List<string> DeletedMessageList => [AppTexts.PlaylistDeleted];
-
     private bool IsPlaylistEmpty => _detail is not null && _detail.EntryList.Count == 0;
-
 
     // The rows shown, by key: the entries after the search and the sort.
     private List<Guid> ShownKeyList => [.. _rowList.Select(x => x.Key)];
 
     private bool IsAllSelected => _selection.IsAllSelected(ShownKeyList);
-
     private bool CanReorder => ResponsePlaylistEntryListExtension.CanReorder(_search, _sort);
+    private Task ClickPlayHandler() => Run(() => ServicePlaylist.Play(Id));
+
+    // Playback follows the playlist's own order, whatever the rows show.
+    private Task Play(MediaFileTableRow row) => Run(() => ServicePlaylist.Play(Id, row.Key));
+
+    // The ticked entries in the order of the rows, then the ones a search hides.
+    private List<Guid> SelectedKeyList => _selection.OrderedKeyList(ShownKeyList);
+
+    // An entry stands for its media file; the same media file can be two entries.
+    private Guid MediaFileIDOf(Guid entryID) => _mediaFileIDMap.GetValueOrDefault(entryID, entryID);
+
+    private void ClearSelection()
+    {
+        _selection = _selection.Clear();
+    }
 
     protected override async Task OnParametersSetAsync()
     {
@@ -175,11 +181,6 @@
         }
     }
 
-    private Task ClickPlayHandler() => Run(() => ServicePlaylist.Play(Id));
-
-    // Playback follows the playlist's own order, whatever the rows show.
-    private Task Play(MediaFileTableRow row) => Run(() => ServicePlaylist.Play(Id, row.Key));
-
     // A second click on the same column turns the direction round, as in the Library.
     private void ChangeSort(LibrarySortEnum column)
     {
@@ -210,12 +211,6 @@
     {
         _selection = _selection.ToggleAll(ShownKeyList);
     }
-
-    // The ticked entries in the order of the rows, then the ones a search hides.
-    private List<Guid> SelectedKeyList => _selection.OrderedKeyList(ShownKeyList);
-
-    // An entry stands for its media file; the same media file can be two entries.
-    private Guid MediaFileIDOf(Guid entryID) => _mediaFileIDMap.GetValueOrDefault(entryID, entryID);
 
     private async Task OpenRowMenu((MouseEventArgs Args, MediaFileTableRow Row) context)
     {

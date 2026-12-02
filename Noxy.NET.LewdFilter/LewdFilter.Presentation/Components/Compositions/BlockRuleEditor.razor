@@ -72,7 +72,6 @@
 
     private string VisibilityText => Block.IsShow ? "Show" : "Hide";
     private FilterBlock Block => BlockSelection.Value;
-
     private IReadOnlyList<FilterRule> EditableRuleList => Block.RuleList;
 
     private static object GetRowKey(FilterRule rule, int index) => rule.ID;

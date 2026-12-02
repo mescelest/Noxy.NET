@@ -19,11 +19,11 @@
     [Parameter]
     public StatusEnum? Status { get; set; }
     private StatusEnum StatusCurrent => Status ?? StatusEnum.Default;
-    private string StatusString => StatusCurrent.ToText();
 
     private const string RoleAlert = "alert";
     private const string RoleStatus = "status";
 
+    private string StatusString => StatusCurrent.ToText();
     private string RoleString => StatusCurrent == StatusEnum.Error ? RoleAlert : RoleStatus;
 
 }

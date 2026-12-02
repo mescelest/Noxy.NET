@@ -25,10 +25,6 @@
     private string? _email;
     private SignInMethodEnum? _method;
 
-    private static string TextUnknown => AppTexts.SettingsUnknown;
-
-    private string EmailText => _email ?? TextUnknown;
-
     // A session from before the way of signing in was kept has none until the next sign in: it says so.
     private string MethodText
     {
@@ -43,6 +39,10 @@
             };
         }
     }
+
+    private string EmailText => _email ?? TextUnknown;
+
+    private static string TextUnknown => AppTexts.SettingsUnknown;
 
     protected override async Task OnInitializedAsync()
     {

@@ -43,9 +43,7 @@
 
     private FilterBlock Block => BlockSelection.Value;
     private HashSet<string> CurrentBaseTypeList => Block.BaseTypeList;
-
     private bool IsResetDisabled => !CurrentBaseTypeList.Any();
-
     private string FilterByNameId => $"filter-{BlockID}";
 
     protected override void OnInitialized()
@@ -93,7 +91,6 @@
 
         return filteredList.All(x => CurrentBaseTypeList.Contains(x));
     }
-
 
     private void OnResetBaseTypes()
     {

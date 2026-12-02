@@ -22,7 +22,6 @@
     private string LabelCurrent => Label ?? AppTexts.UploadButton;
 
     private bool IsOffline => ServiceSync.IsOffline;
-
     private bool IsUploading => ServiceUpload.Progress is not null;
 
     protected override void OnInitialized()

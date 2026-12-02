@@ -35,8 +35,6 @@
 
 @code {
 
-    private bool IsContentRendered => !UnloadContentCurrent || _renderContent;
-
     [Parameter]
     public RenderFragment? Header { get; set; }
 
@@ -82,6 +80,7 @@
     private DotNetObjectReference<Collapsible>? _refDotNet;
     private ElementReference _refContentWrapper;
 
+    private bool IsContentRendered => !UnloadContentCurrent || _renderContent;
     private bool IsCollapsed => _isCollapsed && _isAnimating == null;
     private bool IsCollapsing => _isAnimating ?? _isCollapsed;
     private string AriaCollapsed => IsCollapsing ? "true" : "false";

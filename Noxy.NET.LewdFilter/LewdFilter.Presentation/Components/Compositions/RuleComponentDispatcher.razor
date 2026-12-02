@@ -54,6 +54,8 @@
     [Parameter, EditorRequired]
     public FilterRule Rule { get; set; }
 
+    private static string GetColorName(FilterColor? color) => color?.Name ?? "[Default]";
+
     protected override void OnInitialized()
     {
         base.OnInitialized();
@@ -113,6 +115,4 @@
         ImmutableDictionary<FilterColorTypeEnum, IReadOnlyList<FilterColor>> collection = ColorCollectionSelection.Value;
         return collection.TryGetValue(colorType, out IReadOnlyList<FilterColor>? list) ? [null, .. list] : [null];
     }
-
-    private static string GetColorName(FilterColor? color) => color?.Name ?? "[Default]";
 }

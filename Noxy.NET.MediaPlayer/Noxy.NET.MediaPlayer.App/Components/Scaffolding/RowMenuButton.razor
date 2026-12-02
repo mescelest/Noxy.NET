@@ -12,8 +12,8 @@
     [Parameter]
     public EventCallback<MouseEventArgs> OnClick { get; set; }
 
-    private void IgnoreClick() { }
-
     private Task ClickHandler(MouseEventArgs args) => OnClick.InvokeAsync(args);
+
+    private void IgnoreClick() { }
 
 }

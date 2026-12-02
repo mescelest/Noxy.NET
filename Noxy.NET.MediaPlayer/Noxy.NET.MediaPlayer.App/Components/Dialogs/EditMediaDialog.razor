@@ -11,9 +11,6 @@
 
 @code {
 
-    // The song is shown only while the dialog is open.
-    private ResponseMediaFile? ShownMedia => Open ? Media : null;
-
     [Parameter]
     public bool Open { get; set; }
 
@@ -22,6 +19,9 @@
 
     [Parameter, EditorRequired]
     public Guid MediaFileID { get; set; }
+
+    // The song is shown only while the dialog is open.
+    private ResponseMediaFile? ShownMedia => Open ? Media : null;
 
     private ResponseMediaFile? Media => StateLibrary.Value.MediaList.FirstOrDefault(x => x.ID == MediaFileID);
 

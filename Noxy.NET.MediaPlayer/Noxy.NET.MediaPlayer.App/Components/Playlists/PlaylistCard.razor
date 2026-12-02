@@ -23,9 +23,7 @@
     public EventCallback OnPlay { get; set; }
 
     private string Href => $"playlist/{Playlist.ID}";
-
     private string PlayLabel => string.Format(AppTexts.PlaylistCardPlay, Playlist.Name);
-
     private string EntryCountText => $"{Playlist.EntryCount} {(Playlist.EntryCount == 1 ? "file" : "files")}";
 
 }

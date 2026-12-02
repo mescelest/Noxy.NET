@@ -25,13 +25,10 @@
     public int? DefaultHue { get; set; }
 
     private int HueCurrent => Value ?? DefaultHue ?? PlaylistArtHue.Min;
-
     private bool IsChosen(int hue) => Value == hue;
+    private Task ChooseHandler(int hue) => ValueChanged.InvokeAsync(hue);
 
     private static string HueStyle(int hue) => $"--playlist-hue: {hue}";
-
     private static string HueLabel(int hue) => string.Format(AppTexts.PlaylistColorHue, hue);
-
-    private Task ChooseHandler(int hue) => ValueChanged.InvokeAsync(hue);
 
 }

@@ -63,6 +63,7 @@
 
     // Offline there is no live session to move: the button says why.
     private bool IsOffline => StateSession.Value.IsOffline || !ServiceRemote.IsOnline;
+
     private string? IsOfflineReason => IsOffline ? AppTexts.StatusOffline : null;
 
     // The button's tooltip: why it is off, or (when the label is not shown) the name that the label would have.

@@ -90,8 +90,6 @@
 
 @code {
 
-    private bool HasNoMatch => HasQuery && _itemList.Count == 0;
-
     // How many results of each kind the box shows; the Search page shows them all.
     private const int ResultsPerGroup = 5;
 
@@ -132,6 +130,8 @@
     // The modifiers held when Enter went down. The key is acted on when it comes up, so the field has handed over what was typed by then (the search waits for a pause in typing, and Enter commits the text first).
     private (bool Ctrl, bool Shift, bool Alt)? _enterDown;
 
+    private bool HasNoMatch => HasQuery && _itemList.Count == 0;
+
     private List<(string Title, List<SearchItem> ItemList)> GroupList =>
     [
         (AppTexts.SearchGroupSongs, _result.SongList),
@@ -141,7 +141,6 @@
     ];
 
     private bool HasQuery => !SearchQuery.Parse(_query).IsBlank;
-
     private bool HasResult => HasQuery && _itemList.Count > 0;
 
     // The results, and the last row that keeps the search as a tab of the Search page (there is none when nothing matched).
@@ -151,11 +150,12 @@
     private string AriaExpanded => HasQuery ? "true" : "false";
 
     private string? ActiveRowID => _selected >= 0 ? RowID(_selected) : null;
-
     private bool IsRowSelected(int index) => index == _selected;
 
     // ARIA states are the text "true" or "false" (WCAG). They are for assistive technology only; the styles use data-selected.
     private string AriaSelectedOf(int index) => IsRowSelected(index) ? "true" : "false";
+
+    private ResponsePlaylist? PlaylistOf(Guid id) => StatePlaylistList.Value.PlaylistList.FirstOrDefault(x => x.ID == id);
 
     private static string RowID(int index) => $"{RowIDPrefix}{index}";
 
@@ -199,8 +199,6 @@
     {
         return _module ??= await JS.InvokeAsync<IJSObjectReference>("import", JS.GetComponentPath(typeof(SearchBoxContent), local: true));
     }
-
-    private ResponsePlaylist? PlaylistOf(Guid id) => StatePlaylistList.Value.PlaylistList.FirstOrDefault(x => x.ID == id);
 
     // The menu of the result: a song's, a playlist's, or an artist's or an album's. It opens where the pointer is.
     private async Task OpenMenu(MouseEventArgs args, SearchItem item)

@@ -12,8 +12,6 @@
 
 @code {
 
-    private bool CanClearSelection => SelectedCountCurrent > 0 && OnClearSelection.HasDelegate;
-
     [Parameter, EditorRequired]
     public string Name { get; set; }
 
@@ -38,8 +36,6 @@
     [Parameter]
     public EventCallback OnClearSelection { get; set; }
 
-    private Task ClickClearHandler() => OnClearSelection.InvokeAsync();
-
     // Next to the counts: what can be done with the selected files.
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
@@ -63,5 +59,8 @@
             return $"{entries} · {selected}";
         }
     }
+
+    private bool CanClearSelection => SelectedCountCurrent > 0 && OnClearSelection.HasDelegate;
+    private Task ClickClearHandler() => OnClearSelection.InvokeAsync();
 
 }

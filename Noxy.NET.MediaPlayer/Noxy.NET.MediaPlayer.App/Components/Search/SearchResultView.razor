@@ -92,7 +92,6 @@
     private List<ResponsePlaylist>? _builtPlaylistList;
 
     private List<Guid> ShownKeyList => [.. _rowList.Select(x => x.Key)];
-
     private bool IsAllSelected => _selection.IsAllSelected(ShownKeyList);
 
     private List<(string Title, List<SearchItem> ItemList)> OtherGroupList =>
@@ -104,6 +103,8 @@
             (AppTexts.SearchGroupPlaylists, _result.PlaylistList)
         }.Where(x => x.ItemList.Count > 0)
     ];
+
+    private ResponsePlaylist? PlaylistOf(Guid id) => StatePlaylistList.Value.PlaylistList.FirstOrDefault(x => x.ID == id);
 
     private static string IconOf(SearchItemKindEnum kind) => kind switch
     {
@@ -172,8 +173,6 @@
     private LibraryContextMenu? _songMenu;
     private readonly Dictionary<Guid, PlaylistContextMenu> _playlistMenuMap = [];
     private readonly Dictionary<Guid, MetadataContextMenu> _metadataMenuMap = [];
-
-    private ResponsePlaylist? PlaylistOf(Guid id) => StatePlaylistList.Value.PlaylistList.FirstOrDefault(x => x.ID == id);
 
     private async Task OpenSongMenu((MouseEventArgs Args, MediaFileTableRow Row) context)
     {

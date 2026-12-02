@@ -27,11 +27,8 @@
     private bool _open;
 
     private bool IsSelectDisabled => DisabledCurrent || _addressList.Count == 0;
-
     private string CurrentOption => _current ?? PlaceholderOption;
-
     private string PlaceholderText => _addressList.Count == 0 ? AppTexts.ServerPickerNone : AppTexts.ServerPickerChoose;
-
     private string OptionText(string? option) => string.IsNullOrEmpty(option) ? PlaceholderText : option;
 
     private void OpenDialog()

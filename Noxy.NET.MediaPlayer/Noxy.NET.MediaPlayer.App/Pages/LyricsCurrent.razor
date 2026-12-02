@@ -27,9 +27,7 @@
     private double _textScale = 1;
 
     private void ChangeTextSize(int size) => _textScale = size / 100d;
-
     private void ChangeLyrics(Guid? id) => _lyricsID = id;
-
     private void Edit(Guid id) => Navigation.NavigateTo($"{LyricsOrganise.Route}/{id}/edit");
 
 }

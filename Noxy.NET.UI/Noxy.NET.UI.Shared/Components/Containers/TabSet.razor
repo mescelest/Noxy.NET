@@ -65,22 +65,21 @@
     [Parameter]
     public RenderFragment<bool>? Arrow { get; set; }
 
-    // The name of the tab list for assistive technology.
     [Parameter]
     public string? Label { get; set; }
 
-    // Whether arrows to scroll the tabs are offered. They appear only while the tabs do not fit, and each moves one tab width.
     [Parameter]
     public bool? ShowArrows { get; set; }
     private bool ShowArrowsCurrent => ShowArrows ?? true;
 
     [Parameter]
     public RenderFragment? PreviousContent { get; set; }
+    private RenderFragment PreviousContentCurrent => PreviousContent ?? DefaultPrevious;
 
     [Parameter]
     public RenderFragment? NextContent { get; set; }
+    private RenderFragment NextContentCurrent => NextContent ?? DefaultNext;
 
-    // The names of the two arrows for assistive technology; the arrow alone says nothing.
     [Parameter]
     public string? ScrollBackLabel { get; set; }
     private string ScrollBackLabelCurrent => ScrollBackLabel ?? DefaultScrollBackLabel;
@@ -109,19 +108,6 @@
     private readonly List<TabPage> _pages = [];
     private TabPage? _activePage;
 
-    private bool IsHidden(TabPage page) => page != _activePage;
-
-    private bool IsSelected(TabPage page) => page == _activePage;
-
-    private string AriaSelectedOf(TabPage page) => IsSelected(page) ? "true" : "false";
-
-    // Only the chosen tab is in the tab order; the arrow keys move between the others.
-    private int TabIndexOf(TabPage page) => IsSelected(page) ? 0 : -1;
-
-    private static string TabIDOf(TabPage page) => $"tab-{page.ID}";
-
-    private static string PanelIDOf(TabPage page) => $"panel-{page.ID}";
-
     private readonly Dictionary<TabPage, ElementReference> _tabReferences = new();
 
     private ElementReference _listElement;
@@ -133,11 +119,18 @@
     private bool _isScrollToActivePending = true;
     private bool _disposed;
 
+    private bool IsHidden(TabPage page) => page != _activePage;
+    private bool IsSelected(TabPage page) => page == _activePage;
+    private string AriaSelectedOf(TabPage page) => IsSelected(page) ? "true" : "false";
+    private int TabIndexOf(TabPage page) => IsSelected(page) ? 0 : -1;
     private bool IsArrowShown => ShowArrowsCurrent && _isOverflowing;
     private bool IsScrollBackDisabled => !_canScrollBack;
     private bool IsScrollForwardDisabled => !_canScrollForward;
-    private RenderFragment PreviousContentCurrent => PreviousContent ?? DefaultPrevious;
-    private RenderFragment NextContentCurrent => NextContent ?? DefaultNext;
+    private Task ClickScrollBackHandler() => ScrollAsync(DirectionBack);
+    private Task ClickScrollForwardHandler() => ScrollAsync(DirectionForward);
+
+    private static string TabIDOf(TabPage page) => $"tab-{page.ID}";
+    private static string PanelIDOf(TabPage page) => $"panel-{page.ID}";
 
     protected override async Task OnAfterFirstRenderAsync()
     {
@@ -180,10 +173,6 @@
 
         return InvokeAsync(StateHasChanged);
     }
-
-    private Task ClickScrollBackHandler() => ScrollAsync(DirectionBack);
-
-    private Task ClickScrollForwardHandler() => ScrollAsync(DirectionForward);
 
     private async Task ScrollAsync(int direction)
     {

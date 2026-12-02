@@ -64,8 +64,6 @@
 
 @code {
 
-    private static string TextUnknown => AppTexts.SettingsUnknown;
-
     private bool _isDeletingAllData;
     private int _mediaCount;
     private int _onDeviceCount;
@@ -74,10 +72,11 @@
     private string? OfflineReason => ServiceSync.IsOffline ? PresentationTexts.ActionMessageOffline : null;
     private bool IsOffline => OfflineReason is not null;
     private string RefreshTitle => OfflineReason ?? AppTexts.DeviceRefreshLibrary;
-
     private string OnDeviceText => $"{_onDeviceCount} of {_mediaCount}";
     private string UsedText => _estimate is null ? TextUnknown : Format(_estimate.UsedBytes);
     private string FreeText => _estimate is null ? TextUnknown : Format(_estimate.FreeBytes);
+
+    private static string TextUnknown => AppTexts.SettingsUnknown;
 
     protected override async Task OnInitializedAsync()
     {

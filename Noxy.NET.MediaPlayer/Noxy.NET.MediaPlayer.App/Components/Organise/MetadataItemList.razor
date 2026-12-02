@@ -68,9 +68,7 @@
     private MetadataItem? _menuItem;
 
     private string MenuID => $"metadata-item-menu-{Kind}";
-
     private List<MetadataItem> AllList => StateMetadataList.Value.ItemListOf(Kind);
-
     private List<MetadataItem> ShownList => AllList.FilterByName(_search);
 
     private string KindWord => Kind switch
@@ -90,18 +88,25 @@
     };
 
     private string AddText => string.Format(AppTexts.OrganiseItemAdd, KindWord);
+    private string? DeleteTitle => _deletingItem is null ? null : string.Format(AppTexts.MetadataDeleteTitle, _deletingItem.Name);
+    private string? DeleteMessage => _deletingItem is null ? null : _deletingItem.MediaFileCount.ToCountText(AppTexts.MetadataDeleteMessageOne, AppTexts.MetadataDeleteMessageMany, KindWord);
+    private bool IsFiltered(MetadataItem item) => StateOrganise.Value.FilterOf(Kind) == item.ID;
+
+    // The menu of an item: opened at the pointer by a right-click on the row or by the button of the row.
+    private List<ContextMenuItem> MenuItemList => _menuItem is not { } item
+            ? []
+            :
+            [
+                    ContextMenuItem.Item(AppTexts.MetadataMenuEdit, () => Edit(item), icon: "edit"),
+                    ContextMenuItem.Item(AppTexts.MetadataMenuMerge, () => Merge(item), isDisabled: AllList.Count < 2, icon: "call_merge"),
+                    ContextMenuItem.Item(AppTexts.MetadataMenuMergeOthers, () => MergeOthers(item), isDisabled: AllList.Count < 2, icon: "call_merge"),
+                    ContextMenuItem.Separator(),
+                    ContextMenuItem.Item(AppTexts.MetadataMenuDelete, () => Delete(item), isDestructive: true, icon: "delete")
+            ];
 
     private static string MoreText(MetadataItem item) => string.Format(AppTexts.OrganiseItemMore, item.Name);
-
     private static string FilterText(MetadataItem item) => string.Format(AppTexts.OrganiseItemFilter, item.Name);
-
     private static string CountText(MetadataItem item) => item.MediaFileCount.ToCountText(AppTexts.OrganiseItemCountOne, AppTexts.OrganiseItemCount);
-
-    private string? DeleteTitle => _deletingItem is null ? null : string.Format(AppTexts.MetadataDeleteTitle, _deletingItem.Name);
-
-    private string? DeleteMessage => _deletingItem is null ? null : _deletingItem.MediaFileCount.ToCountText(AppTexts.MetadataDeleteMessageOne, AppTexts.MetadataDeleteMessageMany, KindWord);
-
-    private bool IsFiltered(MetadataItem item) => StateOrganise.Value.FilterOf(Kind) == item.ID;
 
     private void ChangeSearch(string? search)
     {
@@ -118,18 +123,6 @@
         _editingID = null;
         _isEditing = true;
     }
-
-    // The menu of an item: opened at the pointer by a right-click on the row or by the button of the row.
-    private List<ContextMenuItem> MenuItemList => _menuItem is not { } item
-            ? []
-            :
-            [
-                    ContextMenuItem.Item(AppTexts.MetadataMenuEdit, () => Edit(item), icon: "edit"),
-                    ContextMenuItem.Item(AppTexts.MetadataMenuMerge, () => Merge(item), isDisabled: AllList.Count < 2, icon: "call_merge"),
-                    ContextMenuItem.Item(AppTexts.MetadataMenuMergeOthers, () => MergeOthers(item), isDisabled: AllList.Count < 2, icon: "call_merge"),
-                    ContextMenuItem.Separator(),
-                    ContextMenuItem.Item(AppTexts.MetadataMenuDelete, () => Delete(item), isDestructive: true, icon: "delete")
-            ];
 
     private async Task OpenRowMenu(MouseEventArgs args, MetadataItem item)
     {

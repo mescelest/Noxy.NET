@@ -72,22 +72,21 @@
 
     private const string ListSuffix = "-pages";
 
-    private string ListID => $"{IDCurrent}{ListSuffix}";
     private int _inputVersion;
 
+    private string ListID => $"{IDCurrent}{ListSuffix}";
     private int ValueCurrent => Value ?? MinPageValue;
 
     // The pages are counted from zero inside and from one on screen.
     private int PageNumber => ValueCurrent + 1;
+
     private int MinPageNumber => MinPageValue + 1;
     private int MaxPageNumber => MaxPageValue + 1;
-
     private RenderFragment FirstContent => First ?? DefaultFirst;
     private RenderFragment PreviousContent => Previous ?? DefaultPrevious;
     private RenderFragment NextContent => Next ?? DefaultNext;
     private RenderFragment LastContent => Last ?? DefaultLast;
     private int MaxPageValue => Math.Max(MinPageValue, (CountCurrent + PageSizeCurrent - 1) / PageSizeCurrent - 1);
-
     private bool FirstDisabled => DisabledCurrent || ValueCurrent == MinPageValue;
     private bool PreviousDisabled => DisabledCurrent || ValueCurrent == MinPageValue;
     private bool NextDisabled => DisabledCurrent || ValueCurrent == MaxPageValue;

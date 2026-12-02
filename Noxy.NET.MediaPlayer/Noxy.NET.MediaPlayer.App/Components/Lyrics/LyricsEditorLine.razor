@@ -86,6 +86,18 @@
     private string _editText = string.Empty;
     private bool _hasStartedEditing;
 
+    private bool IsStampDisabled => !CanStampCurrent;
+    private string StampTitle => CanStampCurrent ? AppTexts.LyricsEditStamp : AppTexts.LyricsEditStampDisabled;
+    private bool IsTextEmpty => Line.Text.Length == 0;
+    private string TextDisplay => IsTextEmpty ? AppTexts.LyricsEditTextPlaceholder : Line.Text;
+    private string SelectLabel => string.Format(AppTexts.SelectRow, Line.Text);
+    private Task ClickStampHandler() => OnStamp.InvokeAsync();
+    private Task ContextMenuHandler(MouseEventArgs args) => OnContextMenu.InvokeAsync(args);
+    private Task ChangeSelectedHandler(bool _) => OnToggleSelected.InvokeAsync();
+
+    // Leaving the box with nothing changed makes the line text again.
+    private void BlurHandler() => _isEditing = false;
+
     protected override void OnParametersSet()
     {
         if (StartEditingCurrent && !_hasStartedEditing) BeginEdit();
@@ -93,27 +105,11 @@
         _hasStartedEditing = StartEditingCurrent;
     }
 
-    private bool IsStampDisabled => !CanStampCurrent;
-
-    private string StampTitle => CanStampCurrent ? AppTexts.LyricsEditStamp : AppTexts.LyricsEditStampDisabled;
-
-    private bool IsTextEmpty => Line.Text.Length == 0;
-
-    private string TextDisplay => IsTextEmpty ? AppTexts.LyricsEditTextPlaceholder : Line.Text;
-
-    private string SelectLabel => string.Format(AppTexts.SelectRow, Line.Text);
-
     private async Task ChangeTime(TimeSpan? time)
     {
         Line.Time = time;
         await OnChanged.InvokeAsync();
     }
-
-    private Task ClickStampHandler() => OnStamp.InvokeAsync();
-
-    private Task ContextMenuHandler(MouseEventArgs args) => OnContextMenu.InvokeAsync(args);
-
-    private Task ChangeSelectedHandler(bool _) => OnToggleSelected.InvokeAsync();
 
     // The whole slot is the target, not only the words, so an empty or short line is as easy to hit.
     private async Task ClickTextHandler()
@@ -143,9 +139,6 @@
         Line.Text = text ?? string.Empty;
         await OnChanged.InvokeAsync();
     }
-
-    // Leaving the box with nothing changed makes the line text again.
-    private void BlurHandler() => _isEditing = false;
 
     // Escape puts the text back as it was.
     private void KeyDownHandler(KeyboardEventArgs args)

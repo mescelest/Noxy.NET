@@ -26,6 +26,8 @@
 
     private TOption[] _cacheList = [];
 
+    private bool IsChecked(TOption option) => EqualityComparer<TOption>.Default.Equals(Value, option);
+
     protected override void OnParametersSet()
     {
         base.OnParametersSet();
@@ -33,8 +35,6 @@
         if (_cacheList.Length == OptionList.Count && _cacheList.SequenceEqual(OptionList)) return;
         _cacheList = OptionList.ToArray();
     }
-
-    private bool IsChecked(TOption option) => EqualityComparer<TOption>.Default.Equals(Value, option);
 
     private void OnInputChange(ChangeEventArgs args)
     {

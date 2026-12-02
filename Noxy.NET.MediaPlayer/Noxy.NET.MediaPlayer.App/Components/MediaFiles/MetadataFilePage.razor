@@ -81,11 +81,8 @@
     private LibrarySortEnum? SortShown => IsSortable ? _sort : null;
 
     private bool IsRowListEmpty => _rowList.Count == 0;
-
     private string[] GoneMessageList => [GoneText];
-
     private void ClickEditHandler() => _isEditing = true;
-
     private MetadataItem? Item => StateMetadataList.Value.ItemMapOf(Kind).GetValueOrDefault(Id);
 
     // Until the lists are there the page is loading; once they are, an ID that is not in them is gone (deleted or merged).
@@ -111,8 +108,9 @@
     private List<Guid> ShownKeyList => [.. _rowList.Select(x => x.Key)];
 
     private bool IsAllSelected => _selection.IsAllSelected(ShownKeyList);
-
     private List<Guid> SelectedKeyList => _selection.OrderedKeyList(ShownKeyList);
+    private Task ClickPlayHandler() => _rowList.Count == 0 ? Task.CompletedTask : StartAt(_rowList[0].MediaFile.ID);
+    private Task Play(MediaFileTableRow row) => StartAt(row.MediaFile.ID);
 
     protected override void OnParametersSet()
     {
@@ -208,10 +206,6 @@
 
         await _contextMenu.OpenAtAsync(context.Args, context.Row.Key);
     }
-
-    private Task ClickPlayHandler() => _rowList.Count == 0 ? Task.CompletedTask : StartAt(_rowList[0].MediaFile.ID);
-
-    private Task Play(MediaFileTableRow row) => StartAt(row.MediaFile.ID);
 
     // The played list is exactly what the page shows: the same search and sort (an album plays in its own order, and the sort is then not used).
     private async Task StartAt(Guid mediaFileID)

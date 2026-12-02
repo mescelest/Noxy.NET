@@ -17,9 +17,6 @@ else
 
 @code {
 
-    // The ID the link goes to; null when the text is only text.
-    private Guid? LinkedID => IsLinkedCurrent ? Id : null;
-
     // What the link goes to: the page of this artist, album or genre.
     [Parameter, EditorRequired]
     public MetadataKindEnum Kind { get; set; }
@@ -39,6 +36,9 @@ else
     // What a click does instead of going to the page (Organise filters by it). The click is then for the link only, the row does not take it.
     [Parameter]
     public EventCallback<Guid> OnSelect { get; set; }
+
+    // The ID the link goes to; null when the text is only text.
+    private Guid? LinkedID => IsLinkedCurrent ? Id : null;
 
     private Task ClickHandler(MouseEventArgs args, Guid id)
     {

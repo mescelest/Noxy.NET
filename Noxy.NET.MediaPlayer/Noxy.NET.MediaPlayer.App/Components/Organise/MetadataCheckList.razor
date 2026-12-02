@@ -32,11 +32,9 @@
     public EventCallback<Guid> OnToggle { get; set; }
 
     private bool IsChecked(Guid itemID) => StateOf(itemID) == MetadataCheckStateEnum.Checked;
-
     private bool IsMixed(Guid itemID) => StateOf(itemID) == MetadataCheckStateEnum.Mixed;
+    private Task ToggleHandler(Guid itemID) => OnToggle.InvokeAsync(itemID);
 
     private static string CountText(MetadataItem item) => item.MediaFileCount.ToCountText(AppTexts.OrganiseItemCountOne, AppTexts.OrganiseItemCount);
-
-    private Task ToggleHandler(Guid itemID) => OnToggle.InvokeAsync(itemID);
 
 }

@@ -83,7 +83,6 @@
     // When set, the caller supplies the options for what was typed; when not, the options are filtered here.
     [Parameter]
     public EventCallback<string> OnSearch { get; set; }
-    private bool HasSearchHandler => OnSearch.HasDelegate;
 
     [Parameter]
     public Func<TOption?, string>? DisplaySelector { get; set; }
@@ -94,24 +93,21 @@
     [Parameter]
     public string? NoResultText { get; set; }
 
+    private bool HasSearchHandler => OnSearch.HasDelegate;
     private string TextCurrent => _textPreview ?? _textSearch ?? _textValue ?? string.Empty;
     private int IndexSelected => _indexPreview >= 0 ? _indexPreview : _indexCurrent;
     private bool HasMinLength => _textSearch?.Length >= MinLengthCurrent;
     private bool IsSearchingBelowMinLength => _textSearch is not null && !HasMinLength;
     private bool IsIndexValid => IndexSelected >= 0 && IndexSelected < _viewList.Count;
     private bool HasDropdownContent => LoadingCurrent || (IsSearchingBelowMinLength && !string.IsNullOrWhiteSpace(MinLengthText)) || _viewList.Count > 0;
-
     private string ListID => $"{IDCurrent}-listbox";
     private string AriaExpanded => _isDropdownOpen ? "true" : "false";
     private string? ActiveOptionID => _isDropdownOpen && IsIndexValid ? GetOptionID(IndexSelected) : null;
-
     private string GetOptionID(int index) => $"{IDCurrent}-option-{index}";
+    private bool IsSelected(int index) => index == IndexSelected;
+    private string AriaSelectedOf(int index) => AriaSelected(IsSelected(index));
 
     private static string AriaSelected(bool selected) => selected ? "true" : "false";
-
-    private bool IsSelected(int index) => index == IndexSelected;
-
-    private string AriaSelectedOf(int index) => AriaSelected(IsSelected(index));
 
     protected override async Task OnAfterFirstRenderAsync()
     {

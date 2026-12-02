@@ -13,7 +13,6 @@
 @code {
 
     private static bool IsPressed(ThemeEnum theme, IThemeService<ThemeEnum> service) => service.GetTheme() == theme;
-
     private static string PressedValue(ThemeEnum theme, IThemeService<ThemeEnum> service) => IsPressed(theme, service).ToString().ToLowerInvariant();
 
     private static string IconOf(ThemeEnum theme)

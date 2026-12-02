@@ -23,7 +23,6 @@
 
 @code {
 
-    private bool HasNoCloseButton => !HasCloseButtonCurrent;
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 
@@ -37,14 +36,11 @@
     [Parameter]
     public DialogSizeEnum? Size { get; set; }
     private DialogSizeEnum SizeCurrent => Size ?? DialogSizeEnum.Default;
-    private string SizeString => SizeCurrent.ToText();
 
     // Auto: as tall as what is in it. Fixed: the same height whatever is in it, for a dialog that holds a list that is searched, so it does not move while the list gets shorter and longer; never taller than the window leaves room for, and what is in it has to scroll inside. The height is --size-dialog-fixed-height.
     [Parameter]
     public DialogHeightEnum? Height { get; set; }
     private DialogHeightEnum HeightCurrent => Height ?? DialogHeightEnum.Auto;
-    private string HeightString => HeightCurrent.ToText();
-
 
     private const string FunctionShow = "Show";
     private const string FunctionClose = "Close";
@@ -67,10 +63,10 @@
     // What this dialog's close button holds. Before the app's own (the cascading one), and a plain cross when neither is given.
     [Parameter]
     public RenderFragment? CloseContent { get; set; }
+    private RenderFragment? CloseContentCurrent => CloseContent ?? CloseContentApp;
 
     [CascadingParameter(Name = CloseContentName)]
     public RenderFragment? CloseContentApp { get; set; }
-    private RenderFragment? CloseContentCurrent => CloseContent ?? CloseContentApp;
 
     // What the close button is called for a screen reader.
     [Parameter]
@@ -82,6 +78,10 @@
     private DotNetObjectReference<Dialog>? _reference;
     private bool _shown;
     private bool _disposed;
+
+    private bool HasNoCloseButton => !HasCloseButtonCurrent;
+    private string SizeString => SizeCurrent.ToText();
+    private string HeightString => HeightCurrent.ToText();
 
     protected override async Task OnAfterFirstRenderAsync()
     {

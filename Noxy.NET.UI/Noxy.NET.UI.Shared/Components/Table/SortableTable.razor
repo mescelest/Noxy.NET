@@ -25,12 +25,6 @@
 
 @code {
 
-    private int AriaRowCount => List.Count + 1;
-
-    private static int AriaRowIndex(int index) => index + 2;
-
-    private static bool IsStriped(int index) => index % 2 == 1;
-
     [Parameter, EditorRequired]
     public IReadOnlyList<T> List { get; set; }
 
@@ -61,6 +55,11 @@
     private const string KeyUp = "ArrowUp";
     private const string KeyDown = "ArrowDown";
     private const string KeyShortcuts = $"Alt+{KeyUp} Alt+{KeyDown}";
+
+    private int AriaRowCount => List.Count + 1;
+
+    private static int AriaRowIndex(int index) => index + 2;
+    private static bool IsStriped(int index) => index % 2 == 1;
 
     private object? GetRowKey((T Item, int Index) tuple)
     {

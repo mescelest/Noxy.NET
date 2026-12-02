@@ -49,6 +49,16 @@
 
     private string ConfirmDetail => _tickedSet.Count.ToCountText(AppTexts.MetadataMergeOthersDetailOne, AppTexts.MetadataMergeOthersDetailMany);
 
+    private string SearchText => Kind switch
+    {
+            MetadataKindEnum.Artist => AppTexts.OrganiseSearchArtist,
+            MetadataKindEnum.Album => AppTexts.OrganiseSearchAlbum,
+            MetadataKindEnum.Genre => AppTexts.OrganiseSearchGenre,
+            _ => throw new InvalidEnumArgumentException(nameof(Kind), (int)Kind, typeof(MetadataKindEnum))
+    };
+
+    private MetadataCheckStateEnum StateOf(Guid itemID) => _tickedSet.Contains(itemID) ? MetadataCheckStateEnum.Checked : MetadataCheckStateEnum.Unchecked;
+
     private string KindNameOf(int count)
     {
         return Kind switch
@@ -60,14 +70,6 @@
         };
     }
 
-    private string SearchText => Kind switch
-    {
-            MetadataKindEnum.Artist => AppTexts.OrganiseSearchArtist,
-            MetadataKindEnum.Album => AppTexts.OrganiseSearchAlbum,
-            MetadataKindEnum.Genre => AppTexts.OrganiseSearchGenre,
-            _ => throw new InvalidEnumArgumentException(nameof(Kind), (int)Kind, typeof(MetadataKindEnum))
-    };
-
     // The ticks start empty each time the dialog opens.
     protected override void OnParametersSet()
     {
@@ -76,8 +78,6 @@
 
         _wasOpen = Open;
     }
-
-    private MetadataCheckStateEnum StateOf(Guid itemID) => _tickedSet.Contains(itemID) ? MetadataCheckStateEnum.Checked : MetadataCheckStateEnum.Unchecked;
 
     private void ChangeSearch(string? search)
     {

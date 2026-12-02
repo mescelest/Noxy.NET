@@ -69,10 +69,6 @@
     // The query parameter that carries the page the user was on when the queue button took them to the queue page.
     private const string ReturnUrlParameter = nameof(ReturnUrl);
 
-    private string RelativePath => Navigation.ToBaseRelativePath(Navigation.Uri).Split('?', '#')[0].TrimEnd('/');
-
-    private bool IsOnQueue => RelativePath == Queue.Route;
-
     // Where the queue button goes back to: the page in the return url, or the start page when there is none or it points outside the app.
     private string ReturnUrl
     {
@@ -84,11 +80,22 @@
         }
     }
 
+    private string RelativePath => Navigation.ToBaseRelativePath(Navigation.Uri).Split('?', '#')[0].TrimEnd('/');
+    private bool IsOnQueue => RelativePath == Queue.Route;
     private string QueuePressedValue => IsOnQueue.ToString().ToLowerInvariant();
-
     private bool IsOnLyrics => RelativePath == LyricsCurrent.Route;
-
     private string LyricsPressedValue => IsOnLyrics.ToString().ToLowerInvariant();
+    private int VolumeCurrent => _dragVolume ?? Display.VolumePercent;
+    private bool IsMuted => VolumeCurrent == 0;
+    private string MuteLabel => IsMuted ? AppTexts.PlayerUnmute : AppTexts.PlayerMute;
+    private string MuteIcon => IsMuted ? "volume_off" : "volume_up";
+    private string MutedPressedValue => IsMuted.ToString().ToLowerInvariant();
+    private TimerDisplay TimerShown => TimerDisplay.Of(Display.Position, Display.Duration, StateTimer.Value.ShowRemaining, _isCompact);
+
+    private static double ParseDouble(object? value) => double.TryParse(value?.ToString(), NumberStyles.Float, CultureInfo.InvariantCulture, out double result) ? result : 0;
+
+    // The slider moves in whole percent; rounding, not cutting, so a value read as 69.9999 is 70.
+    private static int ParseVolume(object? value) => (int)Math.Round(ParseDouble(value));
 
     protected override void OnInitialized()
     {
@@ -189,16 +196,6 @@
     private int? _dragVolume;
     private int? _committedVolume;
 
-    private int VolumeCurrent => _dragVolume ?? Display.VolumePercent;
-
-    private bool IsMuted => VolumeCurrent == 0;
-
-    private string MuteLabel => IsMuted ? AppTexts.PlayerUnmute : AppTexts.PlayerMute;
-
-    private string MuteIcon => IsMuted ? "volume_off" : "volume_up";
-
-    private string MutedPressedValue => IsMuted.ToString().ToLowerInvariant();
-
     // The level the volume had before it was muted: it follows the volume while that is above zero (also when another device changes it), and stays while it is zero.
     private int _rememberedVolume;
 
@@ -294,8 +291,6 @@
     // Whether the window is small (the flag of breakpoints.css): the timer is then only the time left.
     private bool _isCompact;
 
-    private TimerDisplay TimerShown => TimerDisplay.Of(Display.Position, Display.Duration, StateTimer.Value.ShowRemaining, _isCompact);
-
     // What the timer shows, in words: the button also says what a press does.
     private string TimerLabel
     {
@@ -320,11 +315,6 @@
     {
         Dispatcher.Dispatch(new ActionPlayerTimerModeSet(!StateTimer.Value.ShowRemaining));
     }
-
-    private static double ParseDouble(object? value) => double.TryParse(value?.ToString(), NumberStyles.Float, CultureInfo.InvariantCulture, out double result) ? result : 0;
-
-    // The slider moves in whole percent; rounding, not cutting, so a value read as 69.9999 is 70.
-    private static int ParseVolume(object? value) => (int)Math.Round(ParseDouble(value));
 
     private Task InputVolumeHandler(ChangeEventArgs args)
     {

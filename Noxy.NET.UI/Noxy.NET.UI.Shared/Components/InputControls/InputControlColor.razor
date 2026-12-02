@@ -49,6 +49,13 @@
     private string GreenString => CurrentRgb.Green.ToString();
     private string BlueString => CurrentRgb.Blue.ToString();
     private string ValueString => $"rgba({CurrentRgb.Red}, {CurrentRgb.Green}, {CurrentRgb.Blue}, {CurrentRgb.Alpha.ToString("0.00", CultureInfo.InvariantCulture)})";
+    private double? GetHueDouble() => (double)_currentColor.Hue;
+    private string GetWindowStyle() => $"background-image: linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, transparent); background-color: hsl({_currentColor.Hue} 100% 50%);";
+    private string GetAlphaString() => CurrentRgb.Alpha.ToString("0.00", CultureInfo.InvariantCulture);
+    private void SetRedFromString(string? value) => UpdateRgbField(r: int.TryParse(value, out int r) ? Math.Clamp(r, 0, 255) : null);
+    private void SetGreenFromString(string? value) => UpdateRgbField(g: int.TryParse(value, out int g) ? Math.Clamp(g, 0, 255) : null);
+    private void SetBlueFromString(string? value) => UpdateRgbField(b: int.TryParse(value, out int b) ? Math.Clamp(b, 0, 255) : null);
+    private void SetAlphaFromString(string? value) => UpdateRgbField(a: double.TryParse(value, NumberStyles.Any, CultureInfo.InvariantCulture, out double a) ? Math.Clamp(a, 0.0, 1.0) : null);
 
     protected override void OnInitialized()
     {
@@ -80,15 +87,6 @@
         _cacheInput = CurrentRgb.ToCssString();
         await InvokeAsync(StateHasChanged);
     }
-
-    private double? GetHueDouble() => (double)_currentColor.Hue;
-    private string GetWindowStyle() => $"background-image: linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, transparent); background-color: hsl({_currentColor.Hue} 100% 50%);";
-    private string GetAlphaString() => CurrentRgb.Alpha.ToString("0.00", CultureInfo.InvariantCulture);
-
-    private void SetRedFromString(string? value) => UpdateRgbField(r: int.TryParse(value, out int r) ? Math.Clamp(r, 0, 255) : null);
-    private void SetGreenFromString(string? value) => UpdateRgbField(g: int.TryParse(value, out int g) ? Math.Clamp(g, 0, 255) : null);
-    private void SetBlueFromString(string? value) => UpdateRgbField(b: int.TryParse(value, out int b) ? Math.Clamp(b, 0, 255) : null);
-    private void SetAlphaFromString(string? value) => UpdateRgbField(a: double.TryParse(value, NumberStyles.Any, CultureInfo.InvariantCulture, out double a) ? Math.Clamp(a, 0.0, 1.0) : null);
 
     private void SetValue(string? value)
     {

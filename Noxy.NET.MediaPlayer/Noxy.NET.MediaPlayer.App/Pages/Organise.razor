@@ -50,8 +50,6 @@
     private List<ResponseMediaFile> _visibleList = [];
     private List<MediaFileTableRow> _rowList = [];
 
-    private FeatureOrganiseState Current => StateOrganise.Value;
-
     private List<ResponseMediaFile> VisibleList
     {
         get
@@ -67,6 +65,16 @@
             return _visibleList;
         }
     }
+
+    private FeatureOrganiseState Current => StateOrganise.Value;
+    private bool IsEmpty => VisibleList.Count == 0;
+    private bool IsFilterLeftEmpty => IsEmpty && Current.HasFilter && StateLibrary.Value.MediaList.Count > 0;
+    private List<Guid> VisibleIDList => [.. VisibleList.Select(x => x.ID)];
+    private bool IsAllVisibleSelected => Current.Selection.IsAllSelected(VisibleIDList);
+    private int HiddenSelectedCount => Current.Selection.HiddenCount(VisibleIDList);
+
+    // The ticked media files in the order of the table, the ones a filter hides after them.
+    private List<Guid> SelectedKeyList => Current.Selection.OrderedKeyList(VisibleIDList);
 
     // The selection and the tab do not change what is shown.
     private bool IsSameView(FeatureOrganiseState state)
@@ -88,20 +96,6 @@
             return _rowList;
         }
     }
-
-    private bool IsEmpty => VisibleList.Count == 0;
-
-    private bool IsFilterLeftEmpty => IsEmpty && Current.HasFilter && StateLibrary.Value.MediaList.Count > 0;
-
-
-    private List<Guid> VisibleIDList => [.. VisibleList.Select(x => x.ID)];
-
-    private bool IsAllVisibleSelected => Current.Selection.IsAllSelected(VisibleIDList);
-
-    private int HiddenSelectedCount => Current.Selection.HiddenCount(VisibleIDList);
-
-    // The ticked media files in the order of the table, the ones a filter hides after them.
-    private List<Guid> SelectedKeyList => Current.Selection.OrderedKeyList(VisibleIDList);
 
     // The name of the item a filter is set to, or nothing.
     private string? NameOf(MetadataKindEnum kind)

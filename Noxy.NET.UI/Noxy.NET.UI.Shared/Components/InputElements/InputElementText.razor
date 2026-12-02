@@ -8,7 +8,6 @@
     [Parameter]
     public WebFormInputTextTypeEnum? Type { get; set; }
     private WebFormInputTextTypeEnum TypeCurrent => Type ?? WebFormInputTextTypeEnum.Text;
-    private string TypeString => TypeCurrent.ToText();
 
     [Parameter]
     public WebFormInputElementTextAutocompleteEnum? Autocomplete { get; set; }
@@ -16,6 +15,8 @@
 
     [Parameter]
     public string? AutocompleteSection { get; set; }
+
+    private string TypeString => TypeCurrent.ToText();
 
     protected override string GetParsedValue(string value)
     {

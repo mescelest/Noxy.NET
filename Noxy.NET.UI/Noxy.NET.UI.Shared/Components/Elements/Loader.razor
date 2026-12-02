@@ -37,7 +37,6 @@ else
     [Parameter]
     public int? Duration { get; set; }
     private int DurationCurrent => Math.Max(Duration ?? 1000, 100);
-    private string DurationString => $"{DurationCurrent}ms";
 
     [Parameter]
     public bool? Loading { get; set; }
@@ -49,4 +48,6 @@ else
 
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
+
+    private string DurationString => $"{DurationCurrent}ms";
 }

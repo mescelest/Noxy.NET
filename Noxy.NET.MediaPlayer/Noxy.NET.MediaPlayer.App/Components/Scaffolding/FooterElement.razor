@@ -55,6 +55,10 @@
     private TimeSpan PositionCurrent => _dragPosition ?? (RemoteState is not null ? ServiceRemote.GetPosition() : ServicePlayer.Position);
 
     private string? ActiveDeviceName => ServiceRemote.DeviceList.FirstOrDefault(x => x.DeviceID == ServiceRemote.ActiveDeviceID)?.Name;
+    private Task ChangeShuffle(ShuffleModeEnum mode) => Run(() => ServiceControl.SetShuffle(mode));
+    private Task ChangeRepeat(RepeatModeEnum mode) => Run(() => ServiceControl.SetRepeat(mode));
+    private Task PreviewVolume(int volume) => Run(() => ServiceControl.PreviewVolume(volume));
+    private Task ChangeVolume(int volume) => Run(() => ServiceControl.SetVolume(volume));
 
     private ResponseMediaFile? MediaOf(Guid id)
     {
@@ -174,14 +178,6 @@
 
         return Run(() => ServiceControl.Seek(TimeSpan.FromSeconds(seconds)));
     }
-
-    private Task ChangeShuffle(ShuffleModeEnum mode) => Run(() => ServiceControl.SetShuffle(mode));
-
-    private Task ChangeRepeat(RepeatModeEnum mode) => Run(() => ServiceControl.SetRepeat(mode));
-
-    private Task PreviewVolume(int volume) => Run(() => ServiceControl.PreviewVolume(volume));
-
-    private Task ChangeVolume(int volume) => Run(() => ServiceControl.SetVolume(volume));
 
     private Task ClickPlayingHandler()
     {

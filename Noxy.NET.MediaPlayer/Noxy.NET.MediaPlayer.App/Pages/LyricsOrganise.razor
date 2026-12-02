@@ -83,10 +83,24 @@
     // The files of the last upload whose lyrics were already there, with their content, kept until the user has said which to replace.
     private List<(string FileName, byte[] Content)> _duplicateList = [];
 
-    private List<string> DuplicateNameList => [.. _duplicateList.Select(x => x.FileName)];
     private List<Guid> _deleteTargetList = [];
 
+    private List<string> DuplicateNameList => [.. _duplicateList.Select(x => x.FileName)];
     private string Counts => _rowList is null ? string.Empty : _selection.Count > 0 ? string.Format(AppTexts.LyricsCountsSelected, _rowList.Count, _selection.Count) : string.Format(AppTexts.LyricsCounts, _rowList.Count);
+
+    // The rows shown are the lyrics that match the search, in the order of the column.
+    private void Rebuild() => _shownList = _query.Apply(_rowList ?? []);
+
+    private List<Guid> ShownKeyList => [.. _shownList.Select(x => x.ID)];
+    private bool IsAllSelected => _selection.IsAllSelected(ShownKeyList);
+
+    // The ticked rows in the order of the list.
+    private List<Guid> SelectedKeyList => _selection.OrderedKeyList(ShownKeyList);
+
+    private void ClearSelection() => _selection = _selection.Clear();
+    private void ToggleRow(Guid id) => _selection = _selection.Toggle(id);
+    private void ToggleAll() => _selection = _selection.ToggleAll(ShownKeyList);
+    private void Edit(Guid id) => Navigation.NavigateTo($"{Route}/{id}/edit");
 
     private void ChangeSearch(string? search)
     {
@@ -99,16 +113,6 @@
         _query = _query.ToggleSort(column);
         Rebuild();
     }
-
-    // The rows shown are the lyrics that match the search, in the order of the column.
-    private void Rebuild() => _shownList = _query.Apply(_rowList ?? []);
-
-    private List<Guid> ShownKeyList => [.. _shownList.Select(x => x.ID)];
-
-    private bool IsAllSelected => _selection.IsAllSelected(ShownKeyList);
-
-    // The ticked rows in the order of the list.
-    private List<Guid> SelectedKeyList => _selection.OrderedKeyList(ShownKeyList);
 
     protected override async Task OnInitializedAsync()
     {
@@ -124,14 +128,6 @@
         _selection = _selection.Keep((_rowList ?? []).Select(x => x.ID));
         Rebuild();
     }
-
-    private void ClearSelection() => _selection = _selection.Clear();
-
-    private void ToggleRow(Guid id) => _selection = _selection.Toggle(id);
-
-    private void ToggleAll() => _selection = _selection.ToggleAll(ShownKeyList);
-
-    private void Edit(Guid id) => Navigation.NavigateTo($"{Route}/{id}/edit");
 
     private Task LinkSongs(Guid id)
     {

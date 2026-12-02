@@ -25,11 +25,8 @@
     private string _text = string.Empty;
 
     private bool IsPasteDisabled => string.IsNullOrWhiteSpace(_text);
-
     private void ChangeText(string? value) => _text = value ?? string.Empty;
-
     private Task HandleOpenChanged(bool open) => open ? Task.CompletedTask : Close();
-
     private Task ClickCancelHandler() => Close();
 
     private async Task ClickPasteHandler()

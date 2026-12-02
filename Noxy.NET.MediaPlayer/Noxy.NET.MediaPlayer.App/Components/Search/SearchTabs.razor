@@ -27,10 +27,9 @@
     // ARIA states are the text "true" or "false" (WCAG), unlike the bool attributes.
     private string AriaSelectedOf(Guid id) => IsSelected(id) ? "true" : "false";
 
-    private static string TitleOf(SearchTab tab) => string.IsNullOrWhiteSpace(tab.Query) ? AppTexts.SearchTabNew : tab.Query;
-
     private void Select(Guid id) => Dispatcher.Dispatch(new ActionSearchTabSelected(id));
-
     private void Close(Guid id) => Dispatcher.Dispatch(new ActionSearchTabClosed(id));
+
+    private static string TitleOf(SearchTab tab) => string.IsNullOrWhiteSpace(tab.Query) ? AppTexts.SearchTabNew : tab.Query;
 
 }

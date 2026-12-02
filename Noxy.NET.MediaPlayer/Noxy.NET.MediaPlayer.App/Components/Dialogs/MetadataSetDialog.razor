@@ -70,7 +70,6 @@
     private MetadataSetModel _model = new(MetadataKindEnum.Artist, []);
 
     private List<MetadataItem> ShownList => StateMetadataList.Value.ItemListOf(Kind).FilterByName(_search);
-
     private bool IsSaveDisabled => !_model.HasChange || ServiceMetadataAction.IsBusy;
 
     private string SearchText => Kind switch
@@ -82,7 +81,6 @@
     };
 
     private string AddText => string.Format(AppTexts.OrganiseItemAdd, KindWord);
-
     private string TitleText => string.Format(AppTexts.MetadataSetTitle, KindWord);
 
     private string KindWord => Kind switch
@@ -92,6 +90,10 @@
             MetadataKindEnum.Genre => AppTexts.OrganiseKindGenre,
             _ => throw new InvalidEnumArgumentException(nameof(Kind), (int)Kind, typeof(MetadataKindEnum))
     };
+
+    private bool IsChecked(Guid itemID) => _model.StateOf(itemID) == MetadataCheckStateEnum.Checked;
+
+    private static string CountText(MetadataItem item) => item.MediaFileCount.ToCountText(AppTexts.OrganiseItemCountOne, AppTexts.OrganiseItemCount);
 
     // The model is built each time the dialog opens, from the media files as they are then.
     protected override void OnParametersSet()
@@ -108,10 +110,6 @@
 
         return new(Kind, [.. StateLibrary.Value.MediaList.Where(x => idSet.Contains(x.ID))]);
     }
-
-    private static string CountText(MetadataItem item) => item.MediaFileCount.ToCountText(AppTexts.OrganiseItemCountOne, AppTexts.OrganiseItemCount);
-
-    private bool IsChecked(Guid itemID) => _model.StateOf(itemID) == MetadataCheckStateEnum.Checked;
 
     private void ChangeSearch(string? search)
     {

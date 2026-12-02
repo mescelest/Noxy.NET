@@ -8,12 +8,12 @@
     [Parameter]
     public bool? UseTime { get; set; }
     private bool UseTimeCurrent => UseTime ?? false;
-    private string TypeString => UseTimeCurrent ? "datetime-local" : "date";
-    private string FormatCurrent => UseTimeCurrent ? "yyyy-MM-dd'T'HH:mm" : "yyyy-MM-dd";
 
     [Parameter]
     public EventCallback<ChangeEventArgs> OnChange { get; set; }
 
+    private string TypeString => UseTimeCurrent ? "datetime-local" : "date";
+    private string FormatCurrent => UseTimeCurrent ? "yyyy-MM-dd'T'HH:mm" : "yyyy-MM-dd";
     private string? ValueCurrent => Value?.ToString(FormatCurrent, CultureInfo.InvariantCulture);
 
     private void OnInputChange(ChangeEventArgs args)

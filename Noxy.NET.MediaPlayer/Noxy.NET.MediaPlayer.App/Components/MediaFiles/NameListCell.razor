@@ -68,10 +68,9 @@
     private bool _disposed;
 
     private string Text => string.Join(", ", ItemList.Select(x => x.Name));
+    private bool ShowMore => _isCut && ItemList.Count >= MinNameCountForMore;
 
     private static string SeparatorOf(int index) => index > 0 ? ", " : string.Empty;
-
-    private bool ShowMore => _isCut && ItemList.Count >= MinNameCountForMore;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {

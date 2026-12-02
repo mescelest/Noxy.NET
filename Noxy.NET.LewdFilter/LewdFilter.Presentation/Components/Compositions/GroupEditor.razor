@@ -63,6 +63,9 @@
 @code {
 
     private List<FilterGroup> GroupList => [.. GroupListSelection.Value];
+    private void OnButtonDeleteGroupClick(Guid id) => Dispatcher.Dispatch(new FilterFeatureReducers.RemoveGroupAction(id));
+    private void OnButtonExportGroupClick(Guid id) => Dispatcher.Dispatch(new FilterFeatureReducers.ExportGroupAction(id));
+    private void OnButtonCloneGroupClick(Guid id) => Dispatcher.Dispatch(new FilterFeatureReducers.CloneGroupAction(id));
 
     private static object KeyOf(FilterGroup group, int index) => group.ID;
 
@@ -88,11 +91,5 @@
     {
         Dispatcher.Dispatch(new FilterFeatureReducers.SetGroupAction(FilterGroup.Default));
     }
-
-    private void OnButtonDeleteGroupClick(Guid id) => Dispatcher.Dispatch(new FilterFeatureReducers.RemoveGroupAction(id));
-
-    private void OnButtonExportGroupClick(Guid id) => Dispatcher.Dispatch(new FilterFeatureReducers.ExportGroupAction(id));
-
-    private void OnButtonCloneGroupClick(Guid id) => Dispatcher.Dispatch(new FilterFeatureReducers.CloneGroupAction(id));
 
 }

@@ -109,8 +109,6 @@
     public RowSelectEnum? RowSelect { get; set; }
     private RowSelectEnum RowSelectCurrent => RowSelect ?? RowSelectEnum.CheckboxOnly;
 
-    private string RowSelectText => RowSelectCurrent.ToText();
-
     // A double-click on a row: the item to jump to.
     [Parameter]
     public EventCallback<Guid> OnJump { get; set; }
@@ -135,14 +133,52 @@
     private const string FunctionAttach = "Attach";
     private const string FunctionDetach = "Detach";
 
-    // The Queue has its own widths (TableKindEnum.Queue) but the same columns for ever: only the widths are taken from what is stored.
-    private TableLayout Layout => TableLayout.QueueDefault with { WidthMap = StateTableLayout.Value.LayoutOf(TableKindEnum.Queue).WidthMap };
-
     private ContextMenu? _headerMenu;
     private List<ContextMenuItem>? _headerItemList;
 
+    private string RowSelectText => RowSelectCurrent.ToText();
+
+    // The Queue has its own widths (TableKindEnum.Queue) but the same columns for ever: only the widths are taken from what is stored.
+    private TableLayout Layout => TableLayout.QueueDefault with { WidthMap = StateTableLayout.Value.LayoutOf(TableKindEnum.Queue).WidthMap };
+
     // The columns of the queue are fixed and only their widths are the user's, so the menu of the header is the one item that puts the widths back.
     private List<ContextMenuItem> HeaderItemList => _headerItemList ??= [ContextMenuItem.Item(AppTexts.TableColumnsReset, ResetLayout, icon: "restart_alt")];
+
+    private string GridStyle => $"grid-template-columns: {Layout.ToGridTemplateWithMenu()}";
+    private bool IsAway => _isAway && Model.CurrentIndex >= 0;
+    private Guid? CurrentItemID => Model.CurrentIndex >= 0 ? Model.RowList[Model.CurrentIndex].Item?.ItemID : null;
+    private bool IsOutdated(QueueListRow row) => OutdatedSet.Contains(ItemOf(row).MediaFileID);
+    private bool IsSelected(QueueListRow row) => SelectedSet.Contains(ItemIDOf(row));
+    private bool IsStriped(QueueListRow row) => _stripedSet.Contains(ItemIDOf(row));
+
+    // The upcoming items by ID in the order of the list: the ones that can be dragged and dropped on.
+    private List<Guid> UpcomingKeyList => [.. Model.RowList.Where(x => x.Kind.IsUpcoming).Select(ItemIDOf)];
+
+    private bool IsDragging(QueueListRow row) => _dragKey is { } dragKey && dragKey == ItemIDOf(row);
+    private string DraggableValue(QueueListRow row) => row.Kind.IsUpcoming.ToString().ToLowerInvariant();
+    private string TitleOf(QueueListRow row) => MediaOf(MediaFileIDOf(row))?.Title ?? AppTexts.QueueUnknownMedia;
+    private Guid? AlbumIDOf(QueueListRow row) => MediaOf(MediaFileIDOf(row))?.AlbumID;
+    private List<MetadataItem> ArtistListOf(QueueListRow row) => MediaOf(MediaFileIDOf(row))?.ArtistIDList.ToItemList(ArtistMap) ?? [];
+    private string SelectLabel(QueueListRow row) => string.Format(AppTexts.SelectRow, TitleOf(row));
+    private string ResizeLabelOf(MediaFileTableColumnEnum column) => string.Format(AppTexts.TableColumnResize, ColumnName(column));
+
+    // The host toggles: the new value of the box is already what its state will say once it has changed.
+    private Task ChangeAllHandler(bool selected) => OnToggleAll.InvokeAsync();
+
+    private Task ToggleHandler(QueueListRow row) => OnToggleRow.InvokeAsync(ItemIDOf(row));
+
+    // Ctrl is held to tick rows, and a double-click while it is held is two ticks, not a request to jump.
+    private Task JumpHandler(MouseEventArgs args, QueueListRow row) => args.CtrlKey ? Task.CompletedTask : OnJump.InvokeAsync(ItemIDOf(row));
+
+    private Task ContextMenuHandler(MouseEventArgs args, QueueListRow row) => OnContextMenu.InvokeAsync((args, row));
+
+    private static QueueItem ItemOf(QueueListRow row) => row.Item ?? throw new InvalidOperationException("A heading row has no queue item.");
+    private static Guid ItemIDOf(QueueListRow row) => ItemOf(row).ItemID;
+    private static Guid MediaFileIDOf(QueueListRow row) => ItemOf(row).MediaFileID;
+    private static bool IsCurrent(QueueListRow row) => row.Kind == QueueRowKindEnum.Current;
+
+    // The handle takes the line of its column in the grid (the lines count from one).
+    private static string ResizeStyleOf(int columnIndex) => $"grid-column: {columnIndex + 1} / span 1";
 
     private Task HeaderContextMenuHandler(MouseEventArgs args)
     {
@@ -154,8 +190,6 @@
         Dispatcher.Dispatch(new ActionTableLayoutReset(TableKindEnum.Queue));
         return Task.CompletedTask;
     }
-
-    private string GridStyle => $"grid-template-columns: {Layout.ToGridTemplateWithMenu()}";
 
     // The header cells of the columns that can be dragged carry what the script needs: the column and its limits.
     private Dictionary<string, object> ResizeAttributes(MediaFileTableColumnEnum column)
@@ -198,8 +232,6 @@
     // The items that take the stripe: every second one, counted over the items alone so a heading does not shift the pattern, and the first is plain like in the library.
     private HashSet<Guid> _stripedSet = [];
 
-    private bool IsAway => _isAway && Model.CurrentIndex >= 0;
-
     protected override void OnParametersSet()
     {
         base.OnParametersSet();
@@ -216,8 +248,6 @@
 
         _stripedSet = stripedSet;
     }
-
-    private Guid? CurrentItemID => Model.CurrentIndex >= 0 ? Model.RowList[Model.CurrentIndex].Item?.ItemID : null;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -328,23 +358,6 @@
         }
     }
 
-    private static QueueItem ItemOf(QueueListRow row) => row.Item ?? throw new InvalidOperationException("A heading row has no queue item.");
-
-    private static Guid ItemIDOf(QueueListRow row) => ItemOf(row).ItemID;
-
-    private bool IsOutdated(QueueListRow row) => OutdatedSet.Contains(ItemOf(row).MediaFileID);
-
-    private static Guid MediaFileIDOf(QueueListRow row) => ItemOf(row).MediaFileID;
-
-    private static bool IsCurrent(QueueListRow row) => row.Kind == QueueRowKindEnum.Current;
-
-    private bool IsSelected(QueueListRow row) => SelectedSet.Contains(ItemIDOf(row));
-
-    private bool IsStriped(QueueListRow row) => _stripedSet.Contains(ItemIDOf(row));
-
-    // The upcoming items by ID in the order of the list: the ones that can be dragged and dropped on.
-    private List<Guid> UpcomingKeyList => [.. Model.RowList.Where(x => x.Kind.IsUpcoming).Select(ItemIDOf)];
-
     // The side of the row the dragged item would land on, for the line: below it when the drag goes down, above it when it goes up. Only the row under the pointer has one.
     private string? OverSide(QueueListRow row)
     {
@@ -353,34 +366,12 @@
         return RowDrop.Of(UpcomingKeyList, dragKey, ItemIDOf(row))?.Side.ToString().ToLowerInvariant();
     }
 
-    private bool IsDragging(QueueListRow row) => _dragKey is { } dragKey && dragKey == ItemIDOf(row);
-
-    private string DraggableValue(QueueListRow row) => row.Kind.IsUpcoming.ToString().ToLowerInvariant();
-
-    private string TitleOf(QueueListRow row) => MediaOf(MediaFileIDOf(row))?.Title ?? AppTexts.QueueUnknownMedia;
-
-    private Guid? AlbumIDOf(QueueListRow row) => MediaOf(MediaFileIDOf(row))?.AlbumID;
-
-    private List<MetadataItem> ArtistListOf(QueueListRow row) => MediaOf(MediaFileIDOf(row))?.ArtistIDList.ToItemList(ArtistMap) ?? [];
-
-    private string SelectLabel(QueueListRow row) => string.Format(AppTexts.SelectRow, TitleOf(row));
-
-    private string ResizeLabelOf(MediaFileTableColumnEnum column) => string.Format(AppTexts.TableColumnResize, ColumnName(column));
-
-    // The handle takes the line of its column in the grid (the lines count from one).
-    private static string ResizeStyleOf(int columnIndex) => $"grid-column: {columnIndex + 1} / span 1";
-
     private string DurationOf(QueueListRow row)
     {
         TimeSpan? duration = MediaOf(MediaFileIDOf(row))?.Duration;
 
         return duration is { } time ? $"{(int)time.TotalMinutes}:{time.Seconds:00}" : string.Empty;
     }
-
-    // The host toggles: the new value of the box is already what its state will say once it has changed.
-    private Task ChangeAllHandler(bool selected) => OnToggleAll.InvokeAsync();
-
-    private Task ToggleHandler(QueueListRow row) => OnToggleRow.InvokeAsync(ItemIDOf(row));
 
     private Task ClickRowHandler(MouseEventArgs args, QueueListRow row)
     {
@@ -389,11 +380,6 @@
 
     // The tick box has its own click: it must not also count as a click on the row, or one press would tick and untick.
     private static void IgnoreClick() { }
-
-    // Ctrl is held to tick rows, and a double-click while it is held is two ticks, not a request to jump.
-    private Task JumpHandler(MouseEventArgs args, QueueListRow row) => args.CtrlKey ? Task.CompletedTask : OnJump.InvokeAsync(ItemIDOf(row));
-
-    private Task ContextMenuHandler(MouseEventArgs args, QueueListRow row) => OnContextMenu.InvokeAsync((args, row));
 
     private void DragStartHandler(QueueListRow row)
     {

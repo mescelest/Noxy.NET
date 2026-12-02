@@ -59,10 +59,9 @@
     private FilterColorTypeEnum _tab = FilterColorTypeEnum.Text;
 
     private List<FilterColor> ColorList => [.. FilterFeatureState.SelectColorListByTab(_tab)(FilterState.Value)];
-
     private bool IsTabSelected(FilterColorTypeEnum type) => _tab == type;
-
     private string TabAriaOf(FilterColorTypeEnum type) => IsTabSelected(type).ToString().ToLowerInvariant();
+    private void OnButtonDeleteRowClick(Guid colorID) => Dispatcher.Dispatch(new FilterFeatureReducers.RemoveColorAction(_tab, colorID));
 
     private void OnButtonTabClick(FilterColorTypeEnum tab)
     {
@@ -96,8 +95,6 @@
         FilterColor freshColor = new() { Name = "", Red = 255, Green = 255, Blue = 255, Alpha = 255 };
         Dispatcher.Dispatch(new FilterFeatureReducers.SetColorAction(_tab, freshColor));
     }
-
-    private void OnButtonDeleteRowClick(Guid colorID) => Dispatcher.Dispatch(new FilterFeatureReducers.RemoveColorAction(_tab, colorID));
 
     private static BaseColor GetColor(FilterColor color)
     {

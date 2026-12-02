@@ -55,8 +55,6 @@
 
 @code {
 
-    private bool IsOfflineNoticeShown => IsOffline && ShowOfflineNoticeCurrent;
-
     private List<ResponseSetting> _settingList = [];
     private readonly Dictionary<string, string> _errorMap = [];
 
@@ -72,6 +70,8 @@
     public bool? ShowOfflineNotice { get; set; }
     private bool ShowOfflineNoticeCurrent => ShowOfflineNotice ?? true;
 
+    private bool IsOfflineNoticeShown => IsOffline && ShowOfflineNoticeCurrent;
+
     // Shuffle and repeat are set from the player bar, so they are not offered here.
     private List<ResponseSetting> ShownList => KeyList is null
         ? [.. _settingList.Where(x => x.Key is not (SettingKey.Shuffle or SettingKey.Repeat))]
@@ -80,6 +80,20 @@
     private string? OfflineReason => ServiceSync.IsOffline ? PresentationTexts.ActionMessageOffline : null;
     private bool IsOffline => OfflineReason is not null;
     private List<string> OfflineMessageList => [string.Format(AppTexts.SettingOfflineReadOnly, OfflineReason)];
+    private Task SaveText(ResponseSetting setting, string? text) => Save(setting, text ?? string.Empty);
+
+    private static SettingDeclarationInteger? IntegerOf(ResponseSetting setting) => SettingCatalog.Find(setting.Key) as SettingDeclarationInteger;
+    private static bool IsSliderOf(ResponseSetting setting) => IsSlider(setting.Key) && IntegerOf(setting) is not null;
+    private static int SliderMinimumOf(ResponseSetting setting) => IntegerOf(setting)?.Minimum ?? 0;
+    private static int SliderMaximumOf(ResponseSetting setting) => IntegerOf(setting)?.Maximum ?? 0;
+
+    // A setting that is a position between two ends rather than a number to know: the user is not shown the number.
+    private static bool IsSlider(string key) => key == SettingKey.LoudnessTarget;
+
+    private static bool AsBool(ResponseSetting setting) => setting.Value is JsonElement element ? element.ValueKind == JsonValueKind.True : setting.Value is true;
+    private static int? AsInteger(ResponseSetting setting) => int.TryParse(AsText(setting), NumberStyles.Integer, CultureInfo.InvariantCulture, out int number) ? number : null;
+    private static string AsText(ResponseSetting setting) => setting.Value is JsonElement element ? element.ToString() : setting.Value.ToString() ?? string.Empty;
+    private static IReadOnlyList<string> MemberNameList(string key) => SettingCatalog.Find(key) is SettingDeclarationEnum declaration ? declaration.MemberNameList : [];
 
     protected override async Task OnInitializedAsync()
     {
@@ -119,8 +133,6 @@
         await Load();
     }
 
-    private Task SaveText(ResponseSetting setting, string? text) => Save(setting, text ?? string.Empty);
-
     // The recording field checks nothing: a combination the search cannot use is refused here, with the reason, and the value stays as it was.
     private Task SaveHotkey(ResponseSetting setting, string? text)
     {
@@ -135,14 +147,6 @@
 
     }
 
-    private static SettingDeclarationInteger? IntegerOf(ResponseSetting setting) => SettingCatalog.Find(setting.Key) as SettingDeclarationInteger;
-
-    private static bool IsSliderOf(ResponseSetting setting) => IsSlider(setting.Key) && IntegerOf(setting) is not null;
-
-    private static int SliderMinimumOf(ResponseSetting setting) => IntegerOf(setting)?.Minimum ?? 0;
-
-    private static int SliderMaximumOf(ResponseSetting setting) => IntegerOf(setting)?.Maximum ?? 0;
-
     // The field gives no number for text that is not one; the range is the server's to refuse.
     private Task SaveInteger(ResponseSetting setting, int? number)
     {
@@ -156,9 +160,6 @@
         return Task.CompletedTask;
 
     }
-
-    // A setting that is a position between two ends rather than a number to know: the user is not shown the number.
-    private static bool IsSlider(string key) => key == SettingKey.LoudnessTarget;
 
     private Task CommitSlider(ResponseSetting setting, ChangeEventArgs args)
     {
@@ -227,14 +228,6 @@
             _ => null
         };
     }
-
-    private static bool AsBool(ResponseSetting setting) => setting.Value is JsonElement element ? element.ValueKind == JsonValueKind.True : setting.Value is true;
-
-    private static int? AsInteger(ResponseSetting setting) => int.TryParse(AsText(setting), NumberStyles.Integer, CultureInfo.InvariantCulture, out int number) ? number : null;
-
-    private static string AsText(ResponseSetting setting) => setting.Value is JsonElement element ? element.ToString() : setting.Value.ToString() ?? string.Empty;
-
-    private static IReadOnlyList<string> MemberNameList(string key) => SettingCatalog.Find(key) is SettingDeclarationEnum declaration ? declaration.MemberNameList : [];
 
     public void Dispose()
     {
