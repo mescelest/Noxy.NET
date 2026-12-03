@@ -1,0 +1,16 @@
+/* The value above the slider. The popover is a component, so its root does not carry the scope of this one: it is reached from the input it follows. The look is the default look, the app's variables with fallbacks, like the other elements. The digits have the same width and the box has room for four, so nothing moves while the slider is dragged. */
+input ~ ::deep .readout {
+    box-sizing: content-box;
+    min-width: 4ch;
+    overflow: hidden;
+    padding: var(--size-gap-xxxs, 0.25rem);
+    border: var(--size-border-width-sm, 1px) solid var(--color-offset-primary-lg, #767676);
+    border-radius: var(--size-border-radius-lg, 0.5rem);
+    background: var(--color-primary, #FFFFFF);
+    color: var(--color-complementary, #000000);
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    white-space: nowrap;
+    user-select: none;
+    pointer-events: none;
+}
