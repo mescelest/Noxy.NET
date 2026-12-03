@@ -1,6 +1,8 @@
 using System.ComponentModel;
 using Noxy.NET.MediaPlayer.Domain.Enums;
 using Noxy.NET.MediaPlayer.Domain.Responses.Media;
+using Noxy.NET.MediaPlayer.Presentation.Enums;
+using Noxy.NET.MediaPlayer.Presentation.Models;
 
 namespace Noxy.NET.MediaPlayer.Presentation.Extensions;
 
@@ -29,6 +31,28 @@ public static class ResponseMediaFileListExtension
                 .Where(x => genreID is null || x.GenreIDList.Contains(genreID.Value))
                 .ToList();
         }
+
+        // The same with a filter per kind: an item keeps the files that have it, none keeps the files that have no item of the kind, unset does not filter. Always a new list.
+        public List<ResponseMediaFile> FilterByMetadata(MetadataFilter artist, MetadataFilter album, MetadataFilter genre)
+        {
+            return mediaFileList
+                .Where(x => MatchesFilter(artist, x.ArtistIDList))
+                .Where(x => MatchesFilter(album, x.AlbumID is { } albumID ? [albumID] : []))
+                .Where(x => MatchesFilter(genre, x.GenreIDList))
+                .ToList();
+        }
+
+        // How many files have no item of the kind.
+        public int CountWithoutMetadata(MetadataKindEnum kind)
+        {
+            return kind switch
+            {
+                MetadataKindEnum.Artist => mediaFileList.Count(x => x.ArtistIDList.Count == 0),
+                MetadataKindEnum.Album => mediaFileList.Count(x => x.AlbumID is null),
+                MetadataKindEnum.Genre => mediaFileList.Count(x => x.GenreIDList.Count == 0),
+                _ => throw new InvalidEnumArgumentException(nameof(kind), (int)kind, typeof(MetadataKindEnum))
+            };
+        }
     }
 
     // The same filter for any list whose items carry a media file, such as the entries of a playlist.
@@ -52,6 +76,13 @@ public static class ResponseMediaFileListExtension
             LibrarySortEnum.TimeCreated => SortByNumber(list, x => mediaFileOf(x).TimeCreated.Ticks, descending),
             _ => throw new InvalidEnumArgumentException(nameof(sort), (int)sort, typeof(LibrarySortEnum))
         };
+    }
+
+    private static bool MatchesFilter(MetadataFilter filter, IReadOnlyCollection<Guid> itemIDList)
+    {
+        if (filter.IsNone) return itemIDList.Count == 0;
+
+        return filter.ItemID is not { } itemID || itemIDList.Contains(itemID);
     }
 
     private static bool Matches(ResponseMediaFile mediaFile, string word)

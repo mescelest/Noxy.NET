@@ -1,5 +1,6 @@
 @inject IState<FeatureMetadataListState> StateMetadataList
 @inject IState<FeatureOrganiseState> StateOrganise
+@inject IState<FeatureLibraryState> StateLibrary
 @inject IDispatcher Dispatcher
 @inject IMetadataActionService ServiceMetadataAction
 @inject IToastService ServiceToast
@@ -12,6 +13,15 @@
             <MaterialIcon Icon="add" Size="var(--size-icon-sm)"/>
         </Button>
     </div>
+
+    @if (IsNoneShown)
+    {
+        @* Not an item: it stands for the media files that have none, so it has no menu and is no target to drop on. *@
+        <div class="item" data-none data-filtered="@IsNoneFiltered">
+            <button type="button" class="name text-ellipsis" title="@NoneFilterText" @onclick="ClickNoneHandler">@NoneText</button>
+            <span class="count">@NoneCountText</span>
+        </div>
+    }
 
     @if (AllList.Count == 0)
     {
@@ -90,7 +100,15 @@
     private string AddText => string.Format(AppTexts.OrganiseItemAdd, KindWord);
     private string? DeleteTitle => _deletingItem is null ? null : string.Format(AppTexts.MetadataDeleteTitle, _deletingItem.Name);
     private string? DeleteMessage => _deletingItem is null ? null : _deletingItem.MediaFileCount.ToCountText(AppTexts.MetadataDeleteMessageOne, AppTexts.MetadataDeleteMessageMany, KindWord);
-    private bool IsFiltered(MetadataItem item) => StateOrganise.Value.FilterOf(Kind) == item.ID;
+    private bool IsFiltered(MetadataItem item) => StateOrganise.Value.FilterOf(Kind).ItemID == item.ID;
+
+    // The row for the media files without an item of the kind: shown while there are some, and while it is the filter.
+    private int NoneCount => StateLibrary.Value.MediaList.CountWithoutMetadata(Kind);
+    private bool IsNoneFiltered => StateOrganise.Value.FilterOf(Kind).IsNone;
+    private bool IsNoneShown => IsNoneFiltered || NoneCount > 0;
+    private string NoneText => string.Format(AppTexts.OrganiseItemNone, KindWord);
+    private string NoneFilterText => string.Format(AppTexts.OrganiseItemNoneFilter, KindWord);
+    private string NoneCountText => NoneCount.ToCountText(AppTexts.OrganiseItemCountOne, AppTexts.OrganiseItemCount);
 
     // The menu of an item: opened at the pointer by a right-click on the row or by the button of the row.
     private List<ContextMenuItem> MenuItemList => _menuItem is not { } item
@@ -115,7 +133,12 @@
 
     private void ClickFilterHandler(MetadataItem item)
     {
-        Dispatcher.Dispatch(new ActionOrganiseFilterToggled(Kind, item.ID));
+        Dispatcher.Dispatch(new ActionOrganiseFilterToggled(Kind, MetadataFilter.Item(item.ID)));
+    }
+
+    private void ClickNoneHandler()
+    {
+        Dispatcher.Dispatch(new ActionOrganiseFilterToggled(Kind, MetadataFilter.None));
     }
 
     private void ClickAddHandler()

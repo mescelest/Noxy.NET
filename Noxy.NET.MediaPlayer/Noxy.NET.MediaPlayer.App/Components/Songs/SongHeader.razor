@@ -1,0 +1,60 @@
+@inherits BaseComponentElement
+
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    <AlbumArt class="cover" AlbumID="CoverAlbumID" Size="@CoverSize"/>
+    <div class="text">
+        <h2 class="title">@Edit.Song.Title</h2>
+        @if (HasSubtitle)
+        {
+            <p class="subtitle">@Edit.Song.Subtitle</p>
+        }
+
+        <SongRelationRow Kind="MetadataKindEnum.Artist" Label="@AppTexts.SongArtists" IDList="IDListOf(MetadataKindEnum.Artist)" IsPending="Edit.IsPending(MetadataKindEnum.Artist)" OnEdit="() => OpenPicker(MetadataKindEnum.Artist)"/>
+        <SongRelationRow Kind="MetadataKindEnum.Album" Label="@AppTexts.SongAlbum" IDList="IDListOf(MetadataKindEnum.Album)" IsPending="Edit.IsPending(MetadataKindEnum.Album)" OnEdit="() => OpenPicker(MetadataKindEnum.Album)"/>
+        <SongRelationRow Kind="MetadataKindEnum.Genre" Label="@AppTexts.SongGenres" IDList="IDListOf(MetadataKindEnum.Genre)" IsPending="Edit.IsPending(MetadataKindEnum.Genre)" OnEdit="() => OpenPicker(MetadataKindEnum.Genre)"/>
+    </div>
+</div>
+
+<MetadataSetDialog @bind-Open="_isPicking" Kind="_pickingKind" MediaFileIDList="_pickingIDList" InitialModel="_pickingModel" OnChosen="Chosen"/>
+
+@code {
+
+    // The cover is twice the largest picture of the lists.
+    private const string CoverSize = "calc(var(--size-art-xxl) * 2)";
+
+    [Parameter, EditorRequired]
+    public SongEdit Edit { get; set; }
+
+    // The choice of artists, album or genres was changed: the page shows that there is something to save.
+    [Parameter]
+    public EventCallback OnChanged { get; set; }
+
+    private bool _isPicking;
+    private MetadataKindEnum _pickingKind;
+    private List<Guid> _pickingIDList = [];
+    private MetadataSetModel? _pickingModel;
+
+    // The picker starts from the choice made so far and hands the new one back; nothing is saved by it.
+    private void OpenPicker(MetadataKindEnum kind)
+    {
+        _pickingKind = kind;
+        _pickingIDList = [Edit.Song.ID];
+        _pickingModel = Edit.Model(kind);
+        _isPicking = true;
+    }
+
+    private Task Chosen(MetadataSetModel model)
+    {
+        Edit.SetModel(_pickingKind, model);
+
+        return OnChanged.InvokeAsync();
+    }
+
+    private bool HasSubtitle => !string.IsNullOrWhiteSpace(Edit.Song.Subtitle);
+
+    // The picture is the one of the album as it is chosen now, saved or not.
+    private Guid? CoverAlbumID => Edit.Model(MetadataKindEnum.Album).ChosenIDList().Select(x => (Guid?)x).FirstOrDefault();
+
+    private List<Guid> IDListOf(MetadataKindEnum kind) => Edit.Model(kind).ChosenIDList();
+
+}

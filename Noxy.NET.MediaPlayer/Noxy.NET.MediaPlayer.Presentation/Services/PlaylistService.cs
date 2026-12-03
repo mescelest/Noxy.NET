@@ -17,6 +17,11 @@ public class PlaylistService(IApiClient clientApi, ISyncService serviceSync, IDo
         return playlist;
     }
 
+    public async Task<List<ResponsePlaylist>> GetListByMedia(Guid mediaFileID)
+    {
+        return await clientApi.GetMediaPlaylistList(mediaFileID);
+    }
+
     public async Task Open(Guid id)
     {
         await serviceSync.SyncPlaylistDetail(id);

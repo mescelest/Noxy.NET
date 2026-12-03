@@ -1,0 +1,14 @@
+.fields {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--size-gap-sm);
+
+    /* The inputs take the width of their column instead of the width of their content. */
+    --input-flex: 1 1 auto;
+}
+
+.numbers {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: var(--size-gap-sm);
+}

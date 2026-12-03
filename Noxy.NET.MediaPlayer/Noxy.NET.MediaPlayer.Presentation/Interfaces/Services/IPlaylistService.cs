@@ -18,6 +18,9 @@ public interface IPlaylistService
 
     Task Play(Guid id, Guid? startEntryID = null);
 
+    // The playlists that hold the song, from the server (a playlist is not always held on this device). A refusal or a lost connection is thrown (ApiException, HttpRequestException).
+    Task<List<ResponsePlaylist>> GetListByMedia(Guid mediaFileID);
+
     Task Rename(Guid id, string name);
 
     Task SetAllowDuplicates(Guid id, bool allow);

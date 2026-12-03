@@ -417,21 +417,9 @@ Nothing is deleted from your library on the server.</value>
     <value>Edit…</value>
         <comment>The edit item of a song's context menu.</comment>
   </data>
-    <data name="EditMediaTitle" xml:space="preserve">
-    <value>Edit song</value>
-        <comment>The title of the edit song dialog.</comment>
-  </data>
-    <data name="EditMediaSave" xml:space="preserve">
-    <value>Save</value>
-        <comment>The button of the edit song form.</comment>
-  </data>
     <data name="MetadataDialogWeightHint" xml:space="preserve">
     <value>Higher weights come first in the list of a song. 0 to 1000.</value>
         <comment>The hint under the weight field of an artist or genre dialog.</comment>
-  </data>
-    <data name="EditMediaCreditHint" xml:space="preserve">
-    <value>Separate several with ;</value>
-        <comment>The hint under the artist, album artist and genre fields.</comment>
   </data>
     <data name="LibraryPickPlaylist" xml:space="preserve">
     <value>Pick playlist…</value>
@@ -929,6 +917,18 @@ Nothing is deleted from your library on the server.</value>
     <value>None</value>
         <comment>Next to the filters label when no filter is set.</comment>
   </data>
+    <data name="OrganiseFilterWithout" xml:space="preserve">
+    <value>[none]</value>
+        <comment>The name in the badge of a filter that keeps the media files that have no artist, album or genre, after "Artist: ".</comment>
+  </data>
+    <data name="OrganiseItemNone" xml:space="preserve">
+    <value>[No {0}]</value>
+        <comment>The pinned row at the top of a tab of the Organise page that stands for the media files without an item of the kind. {0} is artist, album or genre.</comment>
+  </data>
+    <data name="OrganiseItemNoneFilter" xml:space="preserve">
+    <value>Show media files with no {0}</value>
+        <comment>The tooltip of the pinned row that filters by the media files without an item of the kind. {0} is artist, album or genre.</comment>
+  </data>
     <data name="OrganiseFilterClearAll" xml:space="preserve">
     <value>Clear all</value>
         <comment>The button that removes every filter.</comment>
@@ -1052,6 +1052,10 @@ Nothing is deleted from your library on the server.</value>
     <data name="MetadataSetTitle" xml:space="preserve">
     <value>Set {0}</value>
         <comment>The title of the dialog that sets the artists, album or genres of media files; {0} is the kind word.</comment>
+  </data>
+    <data name="MetadataSetDone" xml:space="preserve">
+    <value>Done</value>
+        <comment>The button of the artist, album and genre picker that hands the choice back to the page that opened it, which saves it later.</comment>
   </data>
     <data name="MetadataSetSave" xml:space="preserve">
     <value>Save</value>
@@ -1187,7 +1191,7 @@ Nothing is deleted from your library on the server.</value>
   </data>
     <data name="MetadataPageLoading" xml:space="preserve">
     <value>Loading</value>
-        <comment>The name of the spinner while the page of an artist, an album or a genre loads.</comment>
+        <comment>The name of the spinner while the page of an artist, an album, a genre or a song loads.</comment>
   </data>
     <data name="MetadataPageEmptyTitle" xml:space="preserve">
     <value>No songs</value>
@@ -1589,17 +1593,17 @@ Nothing is deleted from your library on the server.</value>
     <value>Replace and save</value>
         <comment>The button of the replace dialog of the lyrics editor.</comment>
   </data>
-    <data name="LyricsEditLeaveTitle" xml:space="preserve">
-    <value>Leave without saving?</value>
-        <comment>The title of the dialog that asks before the lyrics editor is left with changes that are not saved.</comment>
+    <data name="UnsavedChangesTitle" xml:space="preserve">
+    <value>Save your changes?</value>
+        <comment>The title of the dialog that asks before a page with an editor (lyrics, song) is left with changes that are not saved.</comment>
   </data>
-    <data name="LyricsEditLeaveMessage" xml:space="preserve">
-    <value>The changes you made are not saved.</value>
-        <comment>What the leave dialog of the lyrics editor says.</comment>
+    <data name="UnsavedChangesMessage" xml:space="preserve">
+    <value>The changes you made are not saved. Save them, discard them, or stay on the page.</value>
+        <comment>What the dialog that asks before a page is left with unsaved changes says.</comment>
   </data>
-    <data name="LyricsEditLeaveAccept" xml:space="preserve">
-    <value>Leave</value>
-        <comment>The button of the leave dialog of the lyrics editor.</comment>
+    <data name="UnsavedChangesDiscard" xml:space="preserve">
+    <value>Discard</value>
+        <comment>The button of the dialog that asks before a page is left with unsaved changes: leaves without saving.</comment>
   </data>
     <data name="LyricsEditTimePlaceholder" xml:space="preserve">
     <value>--:--.--</value>
@@ -1828,5 +1832,133 @@ Nothing is deleted from your library on the server.</value>
     <data name="SettingSearchHotkeyReset" xml:space="preserve">
     <value>Reset to default</value>
         <comment>The button that sets the search hotkey back to its default.</comment>
+  </data>
+    <data name="SongGoneTitle" xml:space="preserve">
+    <value>Song not found</value>
+        <comment>The title of the empty state of the song page when the song is not in the library any more.</comment>
+  </data>
+    <data name="SongGone" xml:space="preserve">
+    <value>This song no longer exists.</value>
+        <comment>Shown on the song page when the song is not in the library any more (deleted on another device).</comment>
+  </data>
+    <data name="SongArtists" xml:space="preserve">
+    <value>Artists</value>
+        <comment>The label of the artists of a song on the song page.</comment>
+  </data>
+    <data name="SongAlbum" xml:space="preserve">
+    <value>Album</value>
+        <comment>The label of the album of a song on the song page.</comment>
+  </data>
+    <data name="SongGenres" xml:space="preserve">
+    <value>Genres</value>
+        <comment>The label of the genres of a song on the song page.</comment>
+  </data>
+    <data name="SongChoose" xml:space="preserve">
+    <value>Choose {0}</value>
+        <comment>The tooltip and label of the button that opens the picker on the song page. {0} is the label (Artists, Album, Genres).</comment>
+  </data>
+    <data name="SongPending" xml:space="preserve">
+    <value>Not saved yet</value>
+        <comment>The tooltip of the mark on a choice that is made on the song page but not saved yet.</comment>
+  </data>
+    <data name="SongSectionDetails" xml:space="preserve">
+    <value>Details</value>
+        <comment>The title of the card with the form of a song.</comment>
+  </data>
+    <data name="SongSectionFile" xml:space="preserve">
+    <value>File</value>
+        <comment>The title of the card with the file details of a song.</comment>
+  </data>
+    <data name="SongSectionLyrics" xml:space="preserve">
+    <value>Lyrics</value>
+        <comment>The title of the card of the lyrics of a song.</comment>
+  </data>
+    <data name="SongSectionPlaylists" xml:space="preserve">
+    <value>Playlists</value>
+        <comment>The title of the card with the playlists that hold a song.</comment>
+  </data>
+    <data name="SongFileDuration" xml:space="preserve">
+    <value>Duration</value>
+        <comment>A row of the file card of a song.</comment>
+  </data>
+    <data name="SongFileSize" xml:space="preserve">
+    <value>Size</value>
+        <comment>A row of the file card of a song.</comment>
+  </data>
+    <data name="SongFileType" xml:space="preserve">
+    <value>Type</value>
+        <comment>A row of the file card of a song.</comment>
+  </data>
+    <data name="SongFileAdded" xml:space="preserve">
+    <value>Added</value>
+        <comment>A row of the file card of a song: when it was added to the library.</comment>
+  </data>
+    <data name="SongFileDevice" xml:space="preserve">
+    <value>On this device</value>
+        <comment>A row of the file card of a song: whether the file is held on this device.</comment>
+  </data>
+    <data name="SongFileLoudness" xml:space="preserve">
+    <value>Loudness</value>
+        <comment>A row of the file card of a song: the measured loudness.</comment>
+  </data>
+    <data name="SongFileYes" xml:space="preserve">
+    <value>Yes</value>
+        <comment>The value of a yes row of the file card.</comment>
+  </data>
+    <data name="SongFileNo" xml:space="preserve">
+    <value>No</value>
+        <comment>The value of a no row of the file card.</comment>
+  </data>
+    <data name="SongFileLoudnessValue" xml:space="preserve">
+    <value>{0:0.0} LUFS</value>
+        <comment>The loudness of a song in LUFS.</comment>
+  </data>
+    <data name="SongLyricsNone" xml:space="preserve">
+    <value>No lyrics are linked to this song.</value>
+        <comment>Shown in the lyrics card of a song that has no lyrics.</comment>
+  </data>
+    <data name="SongLyricsEdit" xml:space="preserve">
+    <value>Edit lyrics</value>
+        <comment>The button in the lyrics card that opens the editor of the lyrics of the song.</comment>
+  </data>
+    <data name="SongPlaylistsLoading" xml:space="preserve">
+    <value>Loading…</value>
+        <comment>Shown in the playlists card while the playlists of the song are fetched.</comment>
+  </data>
+    <data name="SongPlaylistsNone" xml:space="preserve">
+    <value>No playlist holds this song.</value>
+        <comment>Shown in the playlists card of a song that is in no playlist.</comment>
+  </data>
+    <data name="SongPlaylistsFailed" xml:space="preserve">
+    <value>The playlists could not be loaded.</value>
+        <comment>Shown in the playlists card when the playlists of the song could not be fetched, for example offline.</comment>
+  </data>
+    <data name="SongSaved" xml:space="preserve">
+    <value>The song was saved.</value>
+        <comment>The toast after the song page saved everything.</comment>
+  </data>
+    <data name="SongSavePartial" xml:space="preserve">
+    <value>Not saved: {0}. Your other changes were saved.</value>
+        <comment>The toast when a part of the song page failed. {0} lists the parts that failed.</comment>
+  </data>
+    <data name="SongPartFields" xml:space="preserve">
+    <value>the details</value>
+        <comment>A part of the song page that failed to save, in the list of SongSavePartial.</comment>
+  </data>
+    <data name="SongPartArtist" xml:space="preserve">
+    <value>the artists</value>
+        <comment>A part of the song page that failed to save, in the list of SongSavePartial.</comment>
+  </data>
+    <data name="SongPartAlbum" xml:space="preserve">
+    <value>the album</value>
+        <comment>A part of the song page that failed to save, in the list of SongSavePartial.</comment>
+  </data>
+    <data name="SongPartGenre" xml:space="preserve">
+    <value>the genres</value>
+        <comment>A part of the song page that failed to save, in the list of SongSavePartial.</comment>
+  </data>
+    <data name="SongPlay" xml:space="preserve">
+    <value>Play</value>
+        <comment>The play button in the header of the song page.</comment>
   </data>
 </root>

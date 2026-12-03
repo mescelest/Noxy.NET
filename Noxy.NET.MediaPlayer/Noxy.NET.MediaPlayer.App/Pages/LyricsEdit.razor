@@ -75,7 +75,7 @@
     <LyricsShiftDialog @bind-Open="_shifting" OnShift="Shift"/>
     <LinkSongsDialog @bind-Open="_linking" LyricsID="Id"/>
     <ConfirmActionDialog @bind-Open="_confirmingReplace" Title="@AppTexts.LyricsEditReplaceTitle" Message="@AppTexts.LyricsEditReplaceMessage" AcceptText="@AppTexts.LyricsEditReplaceAccept" AcceptStatus="StatusEnum.Error" OnSubmit="SaveReplacing"/>
-    <ConfirmActionDialog @bind-Open="_confirmingLeave" Title="@AppTexts.LyricsEditLeaveTitle" Message="@AppTexts.LyricsEditLeaveMessage" AcceptText="@AppTexts.LyricsEditLeaveAccept" AcceptStatus="StatusEnum.Error" OnSubmit="LeaveAnyway"/>
+    <UnsavedChangesDialog @bind-Open="_confirmingLeave" CanSave="CanSave" OnSave="SaveAndLeave" OnDiscard="LeaveAnyway"/>
 </div>
 
 @code {
@@ -94,6 +94,9 @@
     private bool _confirmingLeave;
     private bool _isLeaving;
     private string? _leaveTarget;
+
+    // The leave dialog asked for a save: the page is left once it went through (it may first ask about replacing other lyrics).
+    private bool _isLeavingAfterSave;
 
     // The line just added, which opens for typing.
     private Guid? _newKey;
@@ -164,8 +167,34 @@
     private void ToggleAllHandler() => _selection = _selection.ToggleAll(ShownKeyList);
     private void ClearSelection() => _selection = _selection.Clear();
     private void ClickLinkSongsHandler() => _linking = true;
-    private Task ClickSaveHandler() => Save(false);
-    private Task SaveReplacing(bool _) => Save(true);
+
+    // A save the user asks for here is never followed by leaving, even when an earlier one from the leave dialog was left open at the replace question.
+    private Task ClickSaveHandler()
+    {
+        _isLeavingAfterSave = false;
+        return Save(false);
+    }
+
+    private async Task SaveReplacing(bool _)
+    {
+        bool isSaved = await Save(true);
+        LeaveWhenSaved(isSaved);
+    }
+
+    private async Task SaveAndLeave()
+    {
+        _isLeavingAfterSave = true;
+        bool isSaved = await Save(false);
+        LeaveWhenSaved(isSaved);
+    }
+
+    // After a save that went through, the wish to leave is carried out; after one that did not, it waits only while the replace question is open.
+    private void LeaveWhenSaved(bool isSaved)
+    {
+        bool isLeaving = _isLeavingAfterSave;
+        if (isSaved || !_confirmingReplace) _isLeavingAfterSave = false;
+        if (isSaved && isLeaving) LeaveAnyway();
+    }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -351,9 +380,9 @@
     }
 
     // A title, album and artist that other lyrics have is asked about: the answer is to send the save again, this time to replace them.
-    private async Task Save(bool replaceExisting)
+    private async Task<bool> Save(bool replaceExisting)
     {
-        if (_draft is null || _isSaving) return;
+        if (_draft is null || _isSaving) return false;
 
         _isSaving = true;
         try
@@ -363,14 +392,20 @@
             _source = await ServiceLyrics.GetSource(Id);
             if (replaceExisting) ServiceToast.ShowSuccess(AppTexts.LyricsEditSavedReplaced);
             else ServiceToast.ShowSuccess(AppTexts.LyricsEditSaved);
+
+            return true;
         }
         catch (ApiException exception) when (exception.Status == HttpStatusCode.Conflict && !replaceExisting)
         {
             _confirmingReplace = true;
+
+            return false;
         }
         catch (Exception exception) when (exception is ApiException or HttpRequestException)
         {
             ServiceToast.ShowError(exception.ToActionMessage());
+
+            return false;
         }
         finally
         {
@@ -389,7 +424,7 @@
         await InvokeAsync(StateHasChanged);
     }
 
-    private void LeaveAnyway(bool _)
+    private void LeaveAnyway()
     {
         _isLeaving = true;
         if (_leaveTarget is not null) Navigation.NavigateTo(_leaveTarget);

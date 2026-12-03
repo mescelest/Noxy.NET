@@ -1,0 +1,32 @@
+.note {
+    margin: 0;
+    color: var(--color-muted);
+}
+
+.list {
+    display: flex;
+    flex-flow: column;
+}
+
+.playlist {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    column-gap: var(--size-gap-sm);
+    padding: var(--size-gap-xxxs) 0;
+    border: none;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+}
+
+.playlist:hover {
+    color: var(--color-highlight);
+}
+
+.name {
+    flex: 1 1 auto;
+    min-width: 0;
+}

@@ -1,6 +1,8 @@
 using Noxy.NET.MediaPlayer.Domain.Enums;
 using Noxy.NET.MediaPlayer.Domain.Responses.Media;
+using Noxy.NET.MediaPlayer.Presentation.Enums;
 using Noxy.NET.MediaPlayer.Presentation.Extensions;
+using Noxy.NET.MediaPlayer.Presentation.Models;
 
 namespace Noxy.NET.Test.MediaPlayer.Presentation;
 
@@ -231,6 +233,47 @@ public class ResponseMediaFileListExtensionTest
         Assert.Empty(list.FilterByMetadata(null, Guid.CreateVersion7(), null));
         Assert.Empty(list.FilterByMetadata(null, null, Guid.CreateVersion7()));
         Assert.Single(list.FilterByMetadata(null, null, null));
+    }
+
+
+    [Fact]
+    public void FilterByMetadata_None_KeepsOnlyFilesWithoutAnItemOfTheKind()
+    {
+        Guid artist = Guid.CreateVersion7();
+        Guid album = Guid.CreateVersion7();
+        Guid genre = Guid.CreateVersion7();
+        List<ResponseMediaFile> list =
+        [
+            Media("nothing"),
+            Media("artistOnly", artistIDList: [artist]),
+            Media("albumOnly", albumID: album),
+            Media("genreOnly", genreIDList: [genre])
+        ];
+
+        Assert.Equal(["nothing", "albumOnly", "genreOnly"], Titles(list.FilterByMetadata(MetadataFilter.None, default, default)));
+        Assert.Equal(["nothing", "artistOnly", "genreOnly"], Titles(list.FilterByMetadata(default, MetadataFilter.None, default)));
+        Assert.Equal(["nothing", "artistOnly", "albumOnly"], Titles(list.FilterByMetadata(default, default, MetadataFilter.None)));
+        Assert.Equal(["nothing"], Titles(list.FilterByMetadata(MetadataFilter.None, MetadataFilter.None, MetadataFilter.None)));
+        Assert.Equal(4, list.FilterByMetadata(MetadataFilter.Unset, MetadataFilter.Unset, MetadataFilter.Unset).Count);
+    }
+
+    [Fact]
+    public void FilterByMetadata_NoneOfOneKindAndAnItemOfAnother_Combine()
+    {
+        Guid genre = Guid.CreateVersion7();
+        List<ResponseMediaFile> list = [Media("a", genreIDList: [genre]), Media("b", artistIDList: [Guid.CreateVersion7()], genreIDList: [genre]), Media("c")];
+
+        Assert.Equal(["a"], Titles(list.FilterByMetadata(MetadataFilter.None, default, MetadataFilter.Item(genre))));
+    }
+
+    [Fact]
+    public void CountWithoutMetadata_CountsTheFilesThatLackTheKind()
+    {
+        List<ResponseMediaFile> list = [Media("nothing"), Media("artist", artistIDList: [Guid.CreateVersion7()]), Media("album", albumID: Guid.CreateVersion7())];
+
+        Assert.Equal(2, list.CountWithoutMetadata(MetadataKindEnum.Artist));
+        Assert.Equal(2, list.CountWithoutMetadata(MetadataKindEnum.Album));
+        Assert.Equal(3, list.CountWithoutMetadata(MetadataKindEnum.Genre));
     }
 
     [Fact]

@@ -161,4 +161,57 @@ public class MetadataSetModelTest
 
         Assert.Empty(model.GetChangeList());
     }
+
+    [Fact]
+    public void Clone_KeepsTheChoices_AndIsIndependentAfterwards()
+    {
+        MetadataSetModel model = new(MetadataKindEnum.Artist, [WithArtist()]);
+        model.Toggle(ArtistA);
+
+        MetadataSetModel clone = model.Clone();
+        clone.Toggle(ArtistB);
+
+        Assert.Equal(MetadataCheckStateEnum.Checked, clone.StateOf(ArtistA));
+        Assert.Equal(MetadataCheckStateEnum.Checked, clone.StateOf(ArtistB));
+        Assert.Equal(MetadataCheckStateEnum.Unchecked, model.StateOf(ArtistB));
+    }
+
+    [Fact]
+    public void Clone_OfAnAlbumChoice_KeepsTheChoice()
+    {
+        MetadataSetModel model = new(MetadataKindEnum.Album, [WithAlbum(AlbumX)]);
+        model.Choose(AlbumY);
+
+        MetadataSetModel clone = model.Clone();
+        model.Choose(null);
+
+        Assert.Equal(MetadataCheckStateEnum.Checked, clone.StateOf(AlbumY));
+        Assert.False(clone.IsNoAlbumChosen);
+    }
+
+    [Fact]
+    public void ChosenIDList_HasTheCarriedItems_TheAddedOnes_AndNotTheRemovedOnes()
+    {
+        MetadataSetModel model = new(MetadataKindEnum.Artist, [WithArtist(ArtistA)]);
+        Assert.Equal([ArtistA], model.ChosenIDList());
+
+        model.Toggle(ArtistB);
+        Assert.Equal([ArtistA, ArtistB], model.ChosenIDList());
+
+        model.Toggle(ArtistA);
+        Assert.Equal([ArtistB], model.ChosenIDList());
+    }
+
+    [Fact]
+    public void ChosenIDList_ForAnAlbum_IsTheChosenAlbum_OrEmptyWhenNoneIsChosen()
+    {
+        MetadataSetModel model = new(MetadataKindEnum.Album, [WithAlbum(AlbumX)]);
+        Assert.Equal([AlbumX], model.ChosenIDList());
+
+        model.Choose(AlbumY);
+        Assert.Equal([AlbumY], model.ChosenIDList());
+
+        model.Choose(null);
+        Assert.Empty(model.ChosenIDList());
+    }
 }

@@ -42,7 +42,7 @@
         }
 
         <div class="actions">
-            <Button Type="@HTMLButtonTypeEnum.Button" Status="StatusEnum.Success" disabled="@IsSaveDisabled" Loading="@ServiceMetadataAction.IsBusy" @onclick="ClickSaveHandler">@AppTexts.MetadataSetSave</Button>
+            <Button Type="@HTMLButtonTypeEnum.Button" Status="StatusEnum.Success" disabled="@IsSaveDisabled" Loading="@IsSaving" @onclick="ClickSaveHandler">@SaveText</Button>
         </div>
 
         <MetadataItemDialog @bind-Open="_isCreating" Kind="Kind" OnSaved="Created"/>
@@ -64,13 +64,26 @@
     [Parameter, EditorRequired]
     public List<Guid> MediaFileIDList { get; set; } = [];
 
+    // The choice made so far on these media files, when the caller keeps one (the song page): the dialog starts from a copy of it, so closing without Done leaves the caller's choice as it was.
+    [Parameter]
+    public MetadataSetModel? InitialModel { get; set; }
+
+    // Set, the dialog does not save: Done hands the choice to the caller, who decides what happens with it. Not set, Save writes the changes, as the Organise page does.
+    [Parameter]
+    public EventCallback<MetadataSetModel> OnChosen { get; set; }
+
     private string _search = string.Empty;
     private bool _isCreating;
     private bool _wasOpen;
     private MetadataSetModel _model = new(MetadataKindEnum.Artist, []);
 
     private List<MetadataItem> ShownList => StateMetadataList.Value.ItemListOf(Kind).FilterByName(_search);
-    private bool IsSaveDisabled => !_model.HasChange || ServiceMetadataAction.IsBusy;
+
+    // Handing the choice back is always possible: putting a pending change back to what the song has is a choice too.
+    private bool IsHandingBack => OnChosen.HasDelegate;
+    private bool IsSaveDisabled => !IsHandingBack && (!_model.HasChange || ServiceMetadataAction.IsBusy);
+    private bool IsSaving => !IsHandingBack && ServiceMetadataAction.IsBusy;
+    private string SaveText => IsHandingBack ? AppTexts.MetadataSetDone : AppTexts.MetadataSetSave;
 
     private string SearchText => Kind switch
     {
@@ -99,7 +112,7 @@
     protected override void OnParametersSet()
     {
         base.OnParametersSet();
-        if (Open && !_wasOpen) _model = BuildModel();
+        if (Open && !_wasOpen) _model = InitialModel?.Clone() ?? BuildModel();
 
         _wasOpen = Open;
     }
@@ -145,6 +158,13 @@
 
     private async Task ClickSaveHandler()
     {
+        if (IsHandingBack)
+        {
+            await OnChosen.InvokeAsync(_model);
+            await Close();
+            return;
+        }
+
         try
         {
             await ServiceMetadataAction.Apply(Kind, _model.GetChangeList());

@@ -1,0 +1,30 @@
+.SongHeader {
+    display: flex;
+    flex-flow: row;
+    align-items: flex-start;
+    column-gap: var(--size-gap-md);
+}
+
+.text {
+    display: flex;
+    flex: 1 1 auto;
+    flex-flow: column;
+    min-width: 0;
+}
+
+.title, .subtitle {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.subtitle {
+    color: var(--color-muted);
+}
+
+/* The cover goes above the text when the window is narrow. */
+@container style(--layout-narrow: 1) {
+    .SongHeader {
+        flex-flow: column;
+        row-gap: var(--size-gap-md);
+    }
+}

@@ -79,3 +79,12 @@ focus**: a big cover and the song's details laid out nicely, easy to edit, with 
 - Layout details, the cover size and fallback, and the narrow-window arrangement.
 - How the unsaved-edits guard hooks into navigation (Blazor's navigation lock) and whether the window close can be guarded.
 - Whether the lyrics and playlist sections show lists or only links.
+
+## Built
+
+- Server: `GET /api/Media/{id}/PlaylistList` (`QueryMediaPlaylistList`), client `IPlaylistService.GetListByMedia`.
+- `SongEdit` (form + one pending `MetadataSetModel` per kind, `ChangedPartList`, `Rebased`) and `ISongSaveService` (no transaction: parts Fields, Artist, Album, Genre save one after the other; a failed part stays an edit and is named in the warning toast).
+- `MetadataSetDialog` hands its choice back (`InitialModel`, `OnChosen`) instead of saving when the song page opens it.
+- Page: `Pages/Song.razor` holds the state and composes `Components/Songs/*` (layout, header with cover and linked artists/album/genres, details form, file, lyrics and playlist cards). Leaving with unsaved changes asks through `UnsavedChangesDialog`.
+- The library menu's Edit item opens the song page; `EditMediaDialog` and `FormEditMedia` are gone.
+- `Int64Extension.ToSizeText` is shared with the device section.

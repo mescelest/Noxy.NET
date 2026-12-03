@@ -17,19 +17,19 @@ public record FeatureOrganiseState
     // The ticked media files, at most OrganiseSelectionLimit of them.
     public RowSelection Selection { get; init; } = RowSelection.WithLimit(PresentationConstants.OrganiseSelectionLimit);
 
-    public Guid? ArtistFilterID { get; init; }
-    public Guid? AlbumFilterID { get; init; }
-    public Guid? GenreFilterID { get; init; }
+    public MetadataFilter ArtistFilter { get; init; }
+    public MetadataFilter AlbumFilter { get; init; }
+    public MetadataFilter GenreFilter { get; init; }
 
-    public bool HasFilter => ArtistFilterID is not null || AlbumFilterID is not null || GenreFilterID is not null;
+    public bool HasFilter => ArtistFilter.IsSet || AlbumFilter.IsSet || GenreFilter.IsSet;
 
-    public Guid? FilterOf(MetadataKindEnum kind)
+    public MetadataFilter FilterOf(MetadataKindEnum kind)
     {
         return kind switch
         {
-            MetadataKindEnum.Artist => ArtistFilterID,
-            MetadataKindEnum.Album => AlbumFilterID,
-            MetadataKindEnum.Genre => GenreFilterID,
+            MetadataKindEnum.Artist => ArtistFilter,
+            MetadataKindEnum.Album => AlbumFilter,
+            MetadataKindEnum.Genre => GenreFilter,
             _ => throw new InvalidEnumArgumentException(nameof(kind), (int)kind, typeof(MetadataKindEnum))
         };
     }

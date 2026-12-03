@@ -129,3 +129,9 @@
         opacity: 1;
     }
 }
+
+/* The pinned row of the media files without an item has no button of its own, but keeps the room of one so its count lines up with the others. */
+.item[data-none]::after {
+    content: "";
+    flex: 0 0 var(--size-control-xxs);
+}

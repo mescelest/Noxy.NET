@@ -1,0 +1,96 @@
+@inject IPlaylistService ServicePlaylist
+@inject IState<FeaturePlaylistListState> StatePlaylistList
+@inject NavigationManager Navigation
+@inherits BaseComponentElementFluxor
+
+<SongCard @attributes="AdditionalAttributes" class="@CssClass" Title="@AppTexts.SongSectionPlaylists">
+    @if (_isLoading)
+    {
+        <p class="note">@AppTexts.SongPlaylistsLoading</p>
+    }
+    else if (_isFailed)
+    {
+        <p class="note">@AppTexts.SongPlaylistsFailed</p>
+    }
+    else if (_playlistList.Count == 0)
+    {
+        <p class="note">@AppTexts.SongPlaylistsNone</p>
+    }
+    else
+    {
+        <div class="list">
+            @foreach (ResponsePlaylist playlist in _playlistList)
+            {
+                Guid playlistID = playlist.ID;
+                <button @key="playlistID" type="button" class="playlist" @onclick="() => Open(playlistID)">
+                    <PlaylistArt Hue="playlist.ArtHueCurrent" Size="var(--size-art-sm)" IconSize="var(--size-icon-sm)"/>
+                    <Ellipsis class="name" Text="@playlist.Name"/>
+                </button>
+            }
+        </div>
+    }
+</SongCard>
+
+@code {
+
+    [Parameter, EditorRequired]
+    public Guid MediaFileID { get; set; }
+
+    private List<ResponsePlaylist> _playlistList = [];
+    private bool _isLoading = true;
+    private bool _isFailed;
+    private string? _loadedFor;
+
+    // What a change in the playlists looks like from here: another song, or a playlist that was added to, removed from or changed.
+    private string Signature => $"{MediaFileID}|{string.Join(',', StatePlaylistList.Value.PlaylistList.Select(x => $"{x.ID}:{x.EntryCount}:{x.TimeModified.Ticks}"))}";
+
+    protected override Task OnParametersSetAsync() => EnsureLoaded();
+
+    // A change in the playlists comes as a state change, not as a new parameter: the signature is checked after each render too.
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        await base.OnAfterRenderAsync(firstRender);
+        if (Signature == _loadedFor) return;
+
+        await EnsureLoaded();
+        StateHasChanged();
+    }
+
+    private async Task EnsureLoaded()
+    {
+        string signature = Signature;
+        if (signature == _loadedFor) return;
+
+        _loadedFor = signature;
+        await Load(signature);
+    }
+
+    // The server knows which playlists hold the song, also the ones this device does not hold. Offline or refused, the card says so and the page goes on.
+    private async Task Load(string signature)
+    {
+        _isLoading = _playlistList.Count == 0;
+        try
+        {
+            List<ResponsePlaylist> list = await ServicePlaylist.GetListByMedia(MediaFileID);
+
+            // Another song or change came while the answer was on its way: that load shows its own answer.
+            if (signature != _loadedFor) return;
+
+            _playlistList = list;
+            _isFailed = false;
+        }
+        catch (Exception)
+        {
+            if (signature != _loadedFor) return;
+
+            _isFailed = true;
+        }
+        finally
+        {
+            if (signature == _loadedFor) _isLoading = false;
+        }
+    }
+
+    private void Open(Guid playlistID) => Navigation.NavigateTo($"{Playlist.Route}/{playlistID}");
+
+}

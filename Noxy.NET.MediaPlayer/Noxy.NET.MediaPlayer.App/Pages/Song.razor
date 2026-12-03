@@ -1,8 +1,37 @@
 @page "/song/{Id:guid}"
+@inject IState<FeatureLibraryState> StateLibrary
+@inherits BaseComponentPageFluxor
+
+<div class="@CssClass @FullscreenPageClass">
+    @if (FoundSong is { } song)
+    {
+        <SongContent Song="song"/>
+    }
+    else if (IsLibraryLoaded)
+    {
+        <EmptyState Title="@AppTexts.SongGoneTitle" Description="@AppTexts.SongGone">
+            <Graphic>
+                <MaterialIcon Icon="music_off" Size="var(--size-icon-xxl)"/>
+            </Graphic>
+        </EmptyState>
+    }
+    else
+    {
+        <Loader Loading="true" Label="@AppTexts.MetadataPageLoading"/>
+    }
+</div>
 
 @code {
 
+    // The route of a song, without its ID (the song menu and the search go here).
+    public const string Route = "song";
+
     [Parameter]
     public Guid Id { get; set; }
+
+    private ResponseMediaFile? FoundSong => StateLibrary.Value.MediaList.FirstOrDefault(x => x.ID == Id);
+
+    // Until the library is there the page is loading; once it is, an ID that is not in it is gone (deleted on another device).
+    private bool IsLibraryLoaded => StateLibrary.Value.MediaList.Count > 0;
 
 }

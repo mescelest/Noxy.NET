@@ -1,0 +1,136 @@
+@inject IState<FeatureLibraryState> StateLibrary
+@inject IPlaybackControlService ServicePlaybackControl
+@inject IToastService ServiceToast
+@inherits BaseComponentElementFluxor
+
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    <MediaFileHeader Name="@Name" EntryCount="_rowList.Count" TotalCount="List.TotalCount" SelectedCount="List.Selection.Count" HiddenSelectedCount="List.HiddenSelectedCount" OnClearSelection="List.ClearSelection">
+        <ChildContent>
+            <LibraryContextMenu @ref="_contextMenu" SelectedSet="List.Selection.KeySet" SelectedKeyList="List.SelectedKeyList"/>
+        </ChildContent>
+        <CenterContent>
+            <InputControlText class="search" Type="WebFormInputTextTypeEnum.Search" OnInputDelay="0" placeholder="@SearchLabel" aria-label="@SearchLabel" @bind-Value:get="List.Search" @bind-Value:set="ChangeSearch"/>
+        </CenterContent>
+        <EndContent>
+            <ButtonList>
+                <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" @onclick="ClickEditHandler">
+                    <MaterialIcon Icon="edit" Size="var(--size-icon-md)"/>
+                    <span>@AppTexts.CommonEdit</span>
+                </Button>
+                <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" disabled="@IsRowListEmpty" aria-label="@AppTexts.CommonPlay" @onclick="ClickPlayHandler">
+                    <MaterialIcon Icon="play_arrow" Size="var(--size-icon-md)"/>
+                    <span>@AppTexts.CommonPlay</span>
+                </Button>
+            </ButtonList>
+        </EndContent>
+    </MediaFileHeader>
+
+    <MediaFileTable Kind="TableKindEnum.MediaFiles" RowList="_rowList" HeadingList="_headingList" IsEmpty="IsRowListEmpty" EmptyTitle="@AppTexts.MetadataPageEmptyTitle" EmptyDescription="@AppTexts.MetadataPageEmptyDescription"
+                    StateMap="StateLibrary.Value.StateMap" OutdatedSet="StateLibrary.Value.OutdatedSet"
+                    IsSortable="List.IsSortable" Sort="List.SortShown" Descending="List.Descending" OnSortChanged="ChangeSort"
+                    SelectedSet="List.Selection.KeySet" AllSelected="List.IsAllSelected" OnToggleAll="List.ToggleAllShown" OnToggleRow="List.ToggleRow" OnPlay="Play" RowSelect="RowSelectEnum.Ctrl" OnContextMenu="OpenRowMenu"/>
+</div>
+
+@code {
+
+    // What the page shows and what was done on it; the page owns it, so it is forgotten when the page is left.
+    [Parameter, EditorRequired]
+    public MetadataFileList List { get; set; }
+
+    // The name of the artist, the album or the genre, for the header.
+    [Parameter, EditorRequired]
+    public string Name { get; set; }
+
+    // The label of the search box, such as "Search this artist".
+    [Parameter, EditorRequired]
+    public string SearchLabel { get; set; }
+
+    // What the played list is made of (the page is of an artist, an album or a genre).
+    [Parameter, EditorRequired]
+    public QueueSourceKindEnum Source { get; set; }
+
+    [Parameter]
+    public EventCallback OnEdit { get; set; }
+
+    private List<MediaFileTableRow> _rowList = [];
+    private List<MediaFileTableHeading> _headingList = [];
+    private LibraryContextMenu? _contextMenu;
+    private bool _disposed;
+
+    private bool IsRowListEmpty => _rowList.Count == 0;
+    private Task ClickEditHandler() => OnEdit.InvokeAsync();
+    private Task ClickPlayHandler() => _rowList.Count == 0 ? Task.CompletedTask : StartAt(_rowList[0].MediaFile.ID);
+    private Task Play(MediaFileTableRow row) => StartAt(row.MediaFile.ID);
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        StateLibrary.StateChanged += LibraryChangedHandler;
+    }
+
+    protected override void OnParametersSet()
+    {
+        base.OnParametersSet();
+        Refresh();
+    }
+
+    // A change in the library (a song added, changed or removed) changes the rows.
+    private void LibraryChangedHandler(object? sender, EventArgs args)
+    {
+        _ = InvokeAsync(() =>
+        {
+            Refresh();
+            StateHasChanged();
+        });
+    }
+
+    private void Refresh()
+    {
+        List.Follow(StateLibrary.Value.MediaList);
+        _rowList = [.. List.ShownList.Select(x => new MediaFileTableRow(x.ID, x))];
+        _headingList = [.. List.HeadingList(AppTexts.MetadataPageAlbumDisc, AppTexts.MetadataPageAlbumOther).Select(x => new MediaFileTableHeading(x.BeforeKey, x.Text))];
+    }
+
+    private void ChangeSearch(string? search)
+    {
+        List.ChangeSearch(search);
+        Refresh();
+    }
+
+    private void ChangeSort(LibrarySortEnum column)
+    {
+        List.ChangeSort(column);
+        Refresh();
+    }
+
+    private async Task OpenRowMenu((MouseEventArgs Args, MediaFileTableRow Row) context)
+    {
+        if (_contextMenu is null) return;
+
+        await _contextMenu.OpenAt(context.Args, context.Row.Key);
+    }
+
+    // The played list is exactly what is shown: the same search and sort (an album plays in its own order).
+    private async Task StartAt(Guid mediaFileID)
+    {
+        try
+        {
+            await ServicePlaybackControl.StartMetadata(Source, List.ID, mediaFileID, List.Sort, List.Descending, List.Search);
+        }
+        catch (Exception exception)
+        {
+            ServiceToast.ShowError(exception.ToActionMessage());
+        }
+    }
+
+    public new async ValueTask DisposeAsync()
+    {
+        if (_disposed) return;
+
+        _disposed = true;
+        StateLibrary.StateChanged -= LibraryChangedHandler;
+
+        await base.DisposeAsync();
+    }
+
+}

@@ -1,0 +1,204 @@
+@inject ISongSaveService ServiceSongSave
+@inject IPlaybackControlService ServicePlaybackControl
+@inject IToastService ServiceToast
+@inject NavigationManager Navigation
+@inherits BaseComponentElement
+@implements IDisposable
+
+<NavigationLock OnBeforeInternalNavigation="OnLeaving"/>
+
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    <PageHeader Name="@Song.Title">
+        <EndContent>
+            <ButtonList>
+                <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" aria-label="@AppTexts.SongPlay" @onclick="ClickPlayHandler">
+                    <MaterialIcon Icon="play_arrow" Size="var(--size-icon-md)"/>
+                    <span>@AppTexts.SongPlay</span>
+                </Button>
+                <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Filled" Status="StatusEnum.Success" disabled="@IsSaveDisabled" Loading="@_isSaving" @onclick="ClickSaveHandler">@AppTexts.CommonSave</Button>
+                <RowMenuButton OnClick="OpenMenu"/>
+            </ButtonList>
+        </EndContent>
+    </PageHeader>
+
+    <LibraryContextMenu @ref="_menu"/>
+
+    <SongLayout>
+        <SongHeader Edit="_edit" OnChanged="StateHasChanged"/>
+
+        <CardGrid style="--size-column: 30rem">
+            <SongCard Title="@AppTexts.SongSectionDetails">
+                <SongDetailsForm FormContext="_formContext" OnSubmit="SubmitHandler"/>
+            </SongCard>
+            <SongFileSection Song="Song"/>
+            <SongLyricsSection LyricsID="Song.LyricsID"/>
+            <SongPlaylistSection MediaFileID="Song.ID"/>
+        </CardGrid>
+    </SongLayout>
+
+    <UnsavedChangesDialog @bind-Open="_confirmingLeave" CanSave="CanSave" OnSave="SaveAndLeave" OnDiscard="LeaveAnyway"/>
+</div>
+
+@code {
+
+    // The song as the library has it now: a newer version of it goes under what is being edited.
+    [Parameter, EditorRequired]
+    public ResponseMediaFile Song { get; set; }
+
+    // Set by the first parameters, and kept in step with the song after.
+    private SongEdit _edit = null!;
+    private WebFormContext<FormModelEditMedia> _formContext = null!;
+    private LibraryContextMenu? _menu;
+    private bool _isSaving;
+    private bool _confirmingLeave;
+    private bool _isLeaving;
+    private string? _leaveTarget;
+
+    private bool CanSave => !IsSaveDisabled;
+    private bool IsSaveDisabled => !_edit.IsDirty || _isSaving;
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        _edit = new(Song);
+        _formContext = NewFormContext(_edit);
+    }
+
+    protected override void OnParametersSet()
+    {
+        base.OnParametersSet();
+        FollowSong();
+    }
+
+    // The edit follows the song: another song starts a new edit, a newer version of the same song goes under what is being edited.
+    private void FollowSong()
+    {
+        if (_edit.Song.ID != Song.ID)
+        {
+            // Another song: what was decided about leaving the last one does not carry over.
+            _isLeaving = false;
+            _leaveTarget = null;
+        }
+
+        SetEdit(SongEdit.Follow(_edit, Song));
+    }
+
+    private void SetEdit(SongEdit edit)
+    {
+        if (ReferenceEquals(edit, _edit)) return;
+
+        _formContext.Changed -= FormChangedHandler;
+        _edit = edit;
+        _formContext = NewFormContext(edit);
+    }
+
+    private WebFormContext<FormModelEditMedia> NewFormContext(SongEdit edit)
+    {
+        WebFormContext<FormModelEditMedia> context = new(edit.Form);
+        context.Changed += FormChangedHandler;
+
+        return context;
+    }
+
+    // The save button follows what is typed.
+    private void FormChangedHandler(IWebFormContext<FormModelEditMedia> context)
+    {
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    private async Task ClickPlayHandler()
+    {
+        try
+        {
+            await ServicePlaybackControl.StartLibrary(Song.ID, LibrarySortEnum.Title, false, string.Empty);
+        }
+        catch (Exception exception)
+        {
+            ServiceToast.ShowError(exception.ToActionMessage());
+        }
+    }
+
+    private Task OpenMenu(MouseEventArgs args) => _menu is null ? Task.CompletedTask : _menu.OpenAt(args, Song.ID);
+
+    private Task ClickSaveHandler() => Save();
+    private Task SubmitHandler(WebFormContext<FormModelEditMedia> context) => Save();
+
+    // Everything that differs is saved. What went through is shown; what did not stays as an edit, and the toast says which part it was.
+    private async Task<bool> Save()
+    {
+        if (_isSaving || !_formContext.Validate()) return false;
+
+        SongEdit edit = _edit;
+        _isSaving = true;
+        try
+        {
+            List<SongSavePartEnum> changedList = edit.ChangedPartList;
+            SongSaveResult result = await ServiceSongSave.Save(edit);
+            if (result.IsSuccess)
+            {
+                // The library hands the saved song down next; until then the edit is what was saved.
+                SetEdit(new(Song));
+                ServiceToast.ShowSuccess(AppTexts.SongSaved);
+
+                return true;
+            }
+
+            List<SongSavePartEnum> savedList = [.. changedList.Except(result.FailedList)];
+            SetEdit(edit.Rebased(Song, savedList));
+            ServiceToast.ShowWarning(string.Format(AppTexts.SongSavePartial, PartListText(result.FailedList)));
+
+            return false;
+        }
+        catch (Exception exception)
+        {
+            // Something the service does not count as a failed part: what is saved so far is on the server, the edit stays as it is.
+            ServiceToast.ShowError(exception.ToActionMessage());
+
+            return false;
+        }
+        finally
+        {
+            _isSaving = false;
+        }
+    }
+
+    private static string PartListText(List<SongSavePartEnum> partList) => string.Join(", ", partList.Select(PartText));
+
+    private static string PartText(SongSavePartEnum part) => part switch
+    {
+            SongSavePartEnum.Fields => AppTexts.SongPartFields,
+            SongSavePartEnum.Artist => AppTexts.SongPartArtist,
+            SongSavePartEnum.Album => AppTexts.SongPartAlbum,
+            SongSavePartEnum.Genre => AppTexts.SongPartGenre,
+            _ => throw new InvalidEnumArgumentException(nameof(part), (int)part, typeof(SongSavePartEnum))
+    };
+
+    // Leaving with changes that are not saved asks first.
+    private async Task OnLeaving(LocationChangingContext context)
+    {
+        if (_isLeaving || !_edit.IsDirty) return;
+
+        context.PreventNavigation();
+        _leaveTarget = context.TargetLocation;
+        _confirmingLeave = true;
+        await InvokeAsync(StateHasChanged);
+    }
+
+    // Save in the dialog: the page is left once everything went through; a part that failed keeps the user here.
+    private async Task SaveAndLeave()
+    {
+        if (await Save()) LeaveAnyway();
+    }
+
+    private void LeaveAnyway()
+    {
+        _isLeaving = true;
+        if (_leaveTarget is not null) Navigation.NavigateTo(_leaveTarget);
+    }
+
+    public void Dispose()
+    {
+        _formContext.Changed -= FormChangedHandler;
+    }
+
+}

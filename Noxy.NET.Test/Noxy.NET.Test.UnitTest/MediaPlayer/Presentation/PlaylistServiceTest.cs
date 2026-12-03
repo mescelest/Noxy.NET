@@ -49,6 +49,27 @@ public class PlaylistServiceTest
     }
 
     [Fact]
+    public async Task GetListByMedia_ReturnsWhatTheApiAnswers_AndAsksForThatSong()
+    {
+        Guid song = Guid.CreateVersion7();
+        ResponsePlaylistDetail playlist = FakeApiClient.DetailFor(Guid.CreateVersion7());
+        _api.MediaPlaylistList = [playlist];
+
+        List<ResponsePlaylist> list = await _service.GetListByMedia(song);
+
+        Assert.Same(playlist, Assert.Single(list));
+        Assert.Equal(song, Assert.Single(_api.MediaPlaylistRequestList));
+    }
+
+    [Fact]
+    public async Task GetListByMedia_ThrowsTheFailureOfTheApi()
+    {
+        _api.MediaPlaylistFailure = new HttpRequestException("offline");
+
+        await Assert.ThrowsAsync<HttpRequestException>(() => _service.GetListByMedia(Guid.CreateVersion7()));
+    }
+
+    [Fact]
     public async Task Create_PostsTheName_SavesTheSummary_AndReturnsIt()
     {
         ResponsePlaylist playlist = await _service.Create("  Road trip ");

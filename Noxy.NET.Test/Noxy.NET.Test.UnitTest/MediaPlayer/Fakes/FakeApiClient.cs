@@ -34,6 +34,21 @@ public sealed class FakeApiClient : IApiClient
 
     public List<List<Guid>> LyricsDeleteCallList { get; } = [];
 
+    // What GetMediaPlaylistList answers, the song IDs asked for in order, and a failure to throw instead.
+    public List<ResponsePlaylist> MediaPlaylistList { get; set; } = [];
+
+    public List<Guid> MediaPlaylistRequestList { get; } = [];
+
+    public Exception? MediaPlaylistFailure { get; set; }
+
+    public Task<List<ResponsePlaylist>> GetMediaPlaylistList(Guid id)
+    {
+        MediaPlaylistRequestList.Add(id);
+        if (MediaPlaylistFailure is { } failure) throw failure;
+
+        return Task.FromResult(MediaPlaylistList);
+    }
+
     public Task<List<ResponseLyrics>> GetLyricsList()
     {
         return Task.FromResult(LyricsList);

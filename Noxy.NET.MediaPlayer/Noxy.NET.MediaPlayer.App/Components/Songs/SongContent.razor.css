@@ -1,0 +1,8 @@
+/* The header, the cards and the dialogs fill the page under its own header. */
+.SongContent {
+    display: flex;
+    flex: 1 1 auto;
+    flex-flow: column;
+    min-width: 0;
+    min-height: 0;
+}

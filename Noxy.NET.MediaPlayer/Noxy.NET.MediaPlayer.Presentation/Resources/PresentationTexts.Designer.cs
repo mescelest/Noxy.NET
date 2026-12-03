@@ -267,15 +267,6 @@ namespace Noxy.NET.MediaPlayer.Presentation.Resources {
         }
         
         /// <summary>
-        ///     Looks up a localized string similar to Album.
-        /// </summary>
-        public static string FieldAlbum {
-            get {
-                return ResourceManager.GetString("FieldAlbum", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///     Looks up a localized string similar to Album artist.
         /// </summary>
         public static string FieldAlbumArtist {
@@ -290,15 +281,6 @@ namespace Noxy.NET.MediaPlayer.Presentation.Resources {
         public static string FieldAllowDuplicates {
             get {
                 return ResourceManager.GetString("FieldAllowDuplicates", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///     Looks up a localized string similar to Artist.
-        /// </summary>
-        public static string FieldArtist {
-            get {
-                return ResourceManager.GetString("FieldArtist", resourceCulture);
             }
         }
         
@@ -326,15 +308,6 @@ namespace Noxy.NET.MediaPlayer.Presentation.Resources {
         public static string FieldEmail {
             get {
                 return ResourceManager.GetString("FieldEmail", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///     Looks up a localized string similar to Genre.
-        /// </summary>
-        public static string FieldGenre {
-            get {
-                return ResourceManager.GetString("FieldGenre", resourceCulture);
             }
         }
         

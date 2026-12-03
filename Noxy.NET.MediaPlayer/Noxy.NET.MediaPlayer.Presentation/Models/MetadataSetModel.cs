@@ -56,6 +56,29 @@ public class MetadataSetModel
         _chosenAlbumID = albumID;
     }
 
+    // The same media files and the same choices so far; what is changed in one afterwards does not touch the other.
+    public MetadataSetModel Clone()
+    {
+        MetadataSetModel clone = new(_kind, _mediaFileList)
+        {
+            _isAlbumChosen = _isAlbumChosen,
+            _chosenAlbumID = _chosenAlbumID
+        };
+
+        foreach ((Guid itemID, MetadataCheckStateEnum state) in _changedMap) clone._changedMap[itemID] = state;
+
+        return clone;
+    }
+
+    // The items the model shows as ticked (for an album, the one that is chosen): what the media files carry and the user kept, and what the user added.
+    public List<Guid> ChosenIDList()
+    {
+        IEnumerable<Guid> candidateList = _mediaFileList.SelectMany(CarriedIDList).Concat(_changedMap.Keys);
+        if (_chosenAlbumID is { } chosen) candidateList = candidateList.Append(chosen);
+
+        return [.. candidateList.Distinct().Where(x => StateOf(x) == MetadataCheckStateEnum.Checked)];
+    }
+
     // The requests that bring the media files to what the dialog shows. An item that is already as wanted on a media file is not sent for it.
     public List<MetadataChange> GetChangeList()
     {
@@ -110,6 +133,17 @@ public class MetadataSetModel
         if (count == 0) return MetadataCheckStateEnum.Unchecked;
 
         return count == _mediaFileList.Count ? MetadataCheckStateEnum.Checked : MetadataCheckStateEnum.Mixed;
+    }
+
+    private IEnumerable<Guid> CarriedIDList(ResponseMediaFile mediaFile)
+    {
+        return _kind switch
+        {
+            MetadataKindEnum.Artist => mediaFile.ArtistIDList,
+            MetadataKindEnum.Album => mediaFile.AlbumID is { } albumID ? [albumID] : [],
+            MetadataKindEnum.Genre => mediaFile.GenreIDList,
+            _ => throw new InvalidEnumArgumentException(nameof(_kind), (int)_kind, typeof(MetadataKindEnum))
+        };
     }
 
     private bool Carries(ResponseMediaFile mediaFile, Guid itemID)

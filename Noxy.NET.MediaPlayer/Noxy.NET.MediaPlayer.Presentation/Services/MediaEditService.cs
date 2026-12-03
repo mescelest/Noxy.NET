@@ -7,50 +7,27 @@ namespace Noxy.NET.MediaPlayer.Presentation.Services;
 
 public class MediaEditService(IApiClient clientApi, ISyncService serviceSync) : IMediaEditService
 {
+    // The artists, the album and the genres are not part of it: they are written through the metadata action service.
     public async Task Edit(ResponseMediaFile original, FormModelEditMedia model)
     {
         RequestUpdateMedia request = new();
         bool changed = false;
 
-        if (Differs(original.Title, model.Title))
+        if (FormModelEditMedia.Differs(original.Title, model.Title))
         {
-            request.Title = new(Normalize(model.Title));
+            request.Title = new(FormModelEditMedia.Normalize(model.Title));
             changed = true;
         }
 
-        if (Differs(original.Artist, model.Artist))
+        if (FormModelEditMedia.Differs(original.Subtitle, model.Subtitle))
         {
-            request.Artist = new(Normalize(model.Artist));
+            request.Subtitle = new(FormModelEditMedia.Normalize(model.Subtitle));
             changed = true;
         }
 
-        if (Differs(original.Album, model.Album))
+        if (FormModelEditMedia.Differs(original.Comment, model.Comment))
         {
-            request.Album = new(Normalize(model.Album));
-            changed = true;
-        }
-
-        if (Differs(original.AlbumArtist, model.AlbumArtist))
-        {
-            request.AlbumArtist = new(Normalize(model.AlbumArtist));
-            changed = true;
-        }
-
-        if (Differs(original.Subtitle, model.Subtitle))
-        {
-            request.Subtitle = new(Normalize(model.Subtitle));
-            changed = true;
-        }
-
-        if (Differs(original.Comment, model.Comment))
-        {
-            request.Comment = new(Normalize(model.Comment));
-            changed = true;
-        }
-
-        if (Differs(original.Genre, model.Genre))
-        {
-            request.Genre = new(Normalize(model.Genre));
+            request.Comment = new(FormModelEditMedia.Normalize(model.Comment));
             changed = true;
         }
 
@@ -76,18 +53,5 @@ public class MediaEditService(IApiClient clientApi, ISyncService serviceSync) : 
 
         ResponseMediaFile answer = await clientApi.UpdateMedia(original.ID, request);
         await serviceSync.ApplyMediaUpdated(answer);
-    }
-
-    // Spaces around a text do not count, and no text at all is the same as none: it clears the tag.
-    private static string? Normalize(string? text)
-    {
-        string? trimmed = text?.Trim();
-
-        return string.IsNullOrEmpty(trimmed) ? null : trimmed;
-    }
-
-    private static bool Differs(string? before, string? after)
-    {
-        return Normalize(before) != Normalize(after);
     }
 }

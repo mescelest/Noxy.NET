@@ -35,8 +35,10 @@
                 case SettingValueTypeEnum.Text when setting.Key == SettingKey.SearchHotkey:
                     <div class="hotkey">
                         <InputControlHotkey aria-label="@LabelOf(setting.Key)" Disabled="@IsOffline" @bind-Value:get="@AsText(setting)" @bind-Value:set="value => SaveHotkey(setting, value)"/>
-                        <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" disabled="@IsOffline"
-                                @onclick="() => SaveHotkey(setting, SettingCatalog.SearchHotkeyDefault)">@AppTexts.SettingSearchHotkeyReset</Button>
+                        <Button Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" disabled="@IsOffline" aria-label="@AppTexts.SettingSearchHotkeyReset" title="@AppTexts.SettingSearchHotkeyReset"
+                                @onclick="() => SaveHotkey(setting, SettingCatalog.SearchHotkeyDefault)">
+                            <MaterialIcon Icon="restart_alt" Size="var(--size-icon-sm)"/>
+                        </Button>
                     </div>
                     break;
                 case SettingValueTypeEnum.Text:

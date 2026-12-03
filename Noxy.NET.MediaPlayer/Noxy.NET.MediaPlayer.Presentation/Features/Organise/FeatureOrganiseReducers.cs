@@ -3,6 +3,7 @@ using Fluxor;
 using Noxy.NET.MediaPlayer.Presentation.Enums;
 using Noxy.NET.MediaPlayer.Presentation.Features.Library;
 using Noxy.NET.MediaPlayer.Presentation.Features.MetadataList;
+using Noxy.NET.MediaPlayer.Presentation.Models;
 
 namespace Noxy.NET.MediaPlayer.Presentation.Features.Organise;
 
@@ -27,11 +28,11 @@ public static class FeatureOrganiseReducers
         return state with { Sort = action.Sort, Descending = action.Sort == state.Sort && !state.Descending };
     }
 
-    // The same item again clears the filter; another item of the kind replaces it. The files shown change, so the ticks go.
+    // The same filter again clears it; another item (or none) of the kind replaces it. The files shown change, so the ticks go.
     [ReducerMethod]
     public static FeatureOrganiseState ReduceFilterToggled(FeatureOrganiseState state, ActionOrganiseFilterToggled action)
     {
-        Guid? next = state.FilterOf(action.Kind) == action.ItemID ? null : action.ItemID;
+        MetadataFilter next = state.FilterOf(action.Kind).Toggled(action.Filter);
 
         return WithFilter(state, action.Kind, next) with { Selection = state.Selection.Clear() };
     }
@@ -40,8 +41,8 @@ public static class FeatureOrganiseReducers
     public static FeatureOrganiseState ReduceFilterCleared(FeatureOrganiseState state, ActionOrganiseFilterCleared action)
     {
         FeatureOrganiseState cleared = action.Kind is null
-            ? state with { ArtistFilterID = null, AlbumFilterID = null, GenreFilterID = null }
-            : WithFilter(state, action.Kind.Value, null);
+            ? state with { ArtistFilter = default, AlbumFilter = default, GenreFilter = default }
+            : WithFilter(state, action.Kind.Value, MetadataFilter.Unset);
 
         return cleared with { Selection = state.Selection.Clear() };
     }
@@ -82,9 +83,9 @@ public static class FeatureOrganiseReducers
 
         return state with
         {
-            ArtistFilterID = state.ArtistFilterID is { } artist && artistSet.Contains(artist) ? artist : null,
-            AlbumFilterID = state.AlbumFilterID is { } album && albumSet.Contains(album) ? album : null,
-            GenreFilterID = state.GenreFilterID is { } genre && genreSet.Contains(genre) ? genre : null
+            ArtistFilter = Kept(state.ArtistFilter, artistSet),
+            AlbumFilter = Kept(state.AlbumFilter, albumSet),
+            GenreFilter = Kept(state.GenreFilter, genreSet)
         };
     }
 
@@ -95,13 +96,19 @@ public static class FeatureOrganiseReducers
         return state with { Selection = state.Selection.Keep(action.MediaList.Select(x => x.ID)) };
     }
 
-    private static FeatureOrganiseState WithFilter(FeatureOrganiseState state, MetadataKindEnum kind, Guid? itemID)
+    // "None" never refers to an item, so it stays; an item that is gone from the list goes.
+    private static MetadataFilter Kept(MetadataFilter filter, HashSet<Guid> itemSet)
+    {
+        return filter.ItemID is { } id && !itemSet.Contains(id) ? MetadataFilter.Unset : filter;
+    }
+
+    private static FeatureOrganiseState WithFilter(FeatureOrganiseState state, MetadataKindEnum kind, MetadataFilter filter)
     {
         return kind switch
         {
-            MetadataKindEnum.Artist => state with { ArtistFilterID = itemID },
-            MetadataKindEnum.Album => state with { AlbumFilterID = itemID },
-            MetadataKindEnum.Genre => state with { GenreFilterID = itemID },
+            MetadataKindEnum.Artist => state with { ArtistFilter = filter },
+            MetadataKindEnum.Album => state with { AlbumFilter = filter },
+            MetadataKindEnum.Genre => state with { GenreFilter = filter },
             _ => throw new InvalidEnumArgumentException(nameof(kind), (int)kind, typeof(MetadataKindEnum))
         };
     }

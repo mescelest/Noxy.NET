@@ -1,0 +1,68 @@
+@inject IState<FeatureMetadataListState> StateMetadataList
+@inherits BaseComponentElementFluxor
+
+<div @attributes="AdditionalAttributes" class="@CssClass" data-pending="@IsPendingCurrent">
+    <span class="label">@Label</span>
+    <span class="items">
+        @if (ItemList.Count == 0)
+        {
+            <span class="none">@NoneText</span>
+        }
+        else
+        {
+            @foreach ((MetadataItem item, bool isFirst) in ItemEntryList)
+            {
+                if (!isFirst)
+                {
+                    <span class="separator" aria-hidden="true">, </span>
+                }
+
+                <MetadataLink @key="item.ID" class="link" Kind="Kind" Id="item.ID" Text="@item.Name"/>
+            }
+        }
+    </span>
+    @if (IsPendingCurrent)
+    {
+        <MaterialIcon class="pending" Icon="fiber_manual_record" Size="var(--size-icon-xs)" title="@AppTexts.SongPending"/>
+    }
+    <Button Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@ChooseText" title="@ChooseText" @onclick="ClickEditHandler">
+        <MaterialIcon Icon="edit" Size="var(--size-icon-sm)"/>
+    </Button>
+</div>
+
+@code {
+
+    [Parameter, EditorRequired]
+    public MetadataKindEnum Kind { get; set; }
+
+    [Parameter, EditorRequired]
+    public string Label { get; set; }
+
+    // The items shown, in order: what the song has with the choice that is not saved yet.
+    [Parameter, EditorRequired]
+    public List<Guid> IDList { get; set; } = [];
+
+    // The choice waits for the save: it is marked.
+    [Parameter]
+    public bool? IsPending { get; set; }
+    private bool IsPendingCurrent => IsPending ?? false;
+
+    [Parameter]
+    public EventCallback OnEdit { get; set; }
+
+    // An ID the lists do not know (the item was deleted just now) is left out.
+    private List<MetadataItem> ItemList => [.. IDList.Select(x => StateMetadataList.Value.ItemMapOf(Kind).GetValueOrDefault(x)).OfType<MetadataItem>()];
+    private List<(MetadataItem Item, bool IsFirst)> ItemEntryList => [.. ItemList.Select((item, index) => (item, index == 0))];
+    private string ChooseText => string.Format(AppTexts.SongChoose, Label);
+
+    private string NoneText => Kind switch
+    {
+            MetadataKindEnum.Artist => string.Format(AppTexts.OrganiseItemNone, AppTexts.OrganiseKindArtist),
+            MetadataKindEnum.Album => string.Format(AppTexts.OrganiseItemNone, AppTexts.OrganiseKindAlbum),
+            MetadataKindEnum.Genre => string.Format(AppTexts.OrganiseItemNone, AppTexts.OrganiseKindGenre),
+            _ => throw new InvalidEnumArgumentException(nameof(Kind), (int)Kind, typeof(MetadataKindEnum))
+    };
+
+    private Task ClickEditHandler() => OnEdit.InvokeAsync();
+
+}

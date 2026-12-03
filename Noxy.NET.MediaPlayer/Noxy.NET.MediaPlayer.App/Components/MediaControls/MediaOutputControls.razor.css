@@ -64,10 +64,10 @@ button.time:hover {
     height: var(--size-slider-length);
 }
 
-/* The level in percent, in a small popover that opens with the pointer or the focus (in a small window it is above the slider, in the popover of the slider). The digits have the same width and the box has room for "100%", so nothing moves while the slider is dragged. */
+/* The level in percent, above the slider in the popover of a small window. The digits have the same width and the box has a fixed width with room for "100%" (the % is wider than a digit, so a minimum width would grow at 100%), so nothing moves while the slider is dragged. */
 .volume-value {
     user-select: none;
-    min-width: 4ch;
+    width: 5ch;
     font-variant-numeric: tabular-nums;
     text-align: center;
     white-space: nowrap;
@@ -78,6 +78,7 @@ button.time:hover {
     flex-flow: column;
     align-items: center;
     row-gap: var(--size-gap-xxxs);
+    padding-block: var(--size-gap-xxxs);
 }
 
 .volume {

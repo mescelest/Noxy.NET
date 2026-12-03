@@ -5,12 +5,11 @@
 @inject IPlaylistService ServicePlaylist
 @inject IToastService ServiceToast
 @inject IExportProgress ProgressExport
+@inject NavigationManager Navigation
 @inherits BaseComponentElementFluxor
 
 <div @attributes="AdditionalAttributes" class="@CssClass">
     <ContextMenu @ref="_menu" ID="@MenuID" ItemList="ItemList" Side="PlacementSideEnum.Bottom" Align="PlacementAlignEnum.End" OnClose="CloseHandler"/>
-
-    <EditMediaDialog @bind-Open="_isEditing" MediaFileID="_editingID"/>
 
     <AddToPlaylistDialog @bind-Open="_choosingPlaylist" OnChosen="AddToPlaylist"/>
 
@@ -50,8 +49,6 @@
     private Guid? _clickedKey;
     private List<Guid> _playlistTargetList = [];
     private bool _choosingPlaylist;
-    private bool _isEditing;
-    private Guid _editingID;
     private bool _isSetting;
     private MetadataKindEnum _settingKind;
     private List<Guid> _settingTargetList = [];
@@ -152,8 +149,7 @@
 
     private Task OpenEdit(Guid mediaFileID)
     {
-        _editingID = mediaFileID;
-        _isEditing = true;
+        Navigation.NavigateTo($"{Song.Route}/{mediaFileID}");
 
         return Task.CompletedTask;
     }

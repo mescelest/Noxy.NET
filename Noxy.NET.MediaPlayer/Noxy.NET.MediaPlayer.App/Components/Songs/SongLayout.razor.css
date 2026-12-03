@@ -1,0 +1,9 @@
+/* The header and the cards in a column that scrolls under the page header. */
+.SongLayout {
+    display: flex;
+    flex: 1 1 auto;
+    flex-flow: column;
+    row-gap: var(--size-gap-md);
+    min-height: 0;
+    overflow-y: auto;
+}

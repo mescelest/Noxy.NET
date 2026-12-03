@@ -14,6 +14,7 @@ using Noxy.NET.MediaPlayer.Application.Models.Media;
 using Noxy.NET.MediaPlayer.Application.Queries.Media;
 using Noxy.NET.MediaPlayer.Application.Requests.Media;
 using Noxy.NET.MediaPlayer.Domain.Responses.Media;
+using Noxy.NET.MediaPlayer.Domain.Responses.Playlist;
 
 namespace Noxy.NET.MediaPlayer.API.Controllers;
 
@@ -102,6 +103,13 @@ public class MediaController(IMediator mediator, IOptions<ConfigStorage> configS
         await mediator.Send(new CommandMediaDelete(UserID, id), cancellationToken);
 
         return NoContent();
+    }
+
+    // The playlists of the user that hold the song, for the song's page.
+    [HttpGet($"{IdRoute}/PlaylistList")]
+    public async Task<ActionResult<List<ResponsePlaylist>>> GetPlaylistList(Guid id, CancellationToken cancellationToken)
+    {
+        return await mediator.Send(new QueryMediaPlaylistList(UserID, id), cancellationToken);
     }
 
     [HttpGet($"{IdRoute}/File")]

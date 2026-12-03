@@ -1,10 +1,50 @@
 @page "/genre/{Id:guid}"
+@inject IState<FeatureMetadataListState> StateMetadataList
+@inherits BaseComponentPageFluxor
 
-<MetadataFilePage Kind="MetadataKindEnum.Genre" Id="Id"/>
+<div class="@CssClass @FullscreenPageClass">
+    @if (Item is null)
+    {
+        @if (IsListLoaded)
+        {
+            <MessageBox MessageList="GoneMessageList" Status="StatusEnum.Warning"/>
+        }
+        else
+        {
+            <Loader Loading="true" Label="@AppTexts.MetadataPageLoading"/>
+        }
+    }
+    else
+    {
+        <MetadataFileContent List="_list" Name="@Item.Name" SearchLabel="@AppTexts.GenreSearch" Source="QueueSourceKindEnum.Genre" OnEdit="ClickEditHandler"/>
+
+        <MetadataItemDialog @bind-Open="_isEditing" Kind="MetadataKindEnum.Genre" ItemID="Id"/>
+    }
+</div>
 
 @code {
 
-    [Parameter]
+    // The ID of the genre.
+    [Parameter, EditorRequired]
     public Guid Id { get; set; }
+
+    // What the page shows and what was done on it (search, ticks): its own, forgotten when the page is left.
+    private MetadataFileList _list = new(MetadataKindEnum.Genre, Guid.Empty);
+    private bool _isEditing;
+
+    private static string[] GoneMessageList => [AppTexts.GenreGone];
+    private void ClickEditHandler() => _isEditing = true;
+    private MetadataItem? Item => StateMetadataList.Value.ItemMapOf(MetadataKindEnum.Genre).GetValueOrDefault(Id);
+
+    // Until the lists are there the page is loading; once they are, an ID that is not in them is gone (deleted or merged).
+    private bool IsListLoaded => StateMetadataList.Value.ItemListOf(MetadataKindEnum.Genre).Count > 0;
+
+    protected override void OnParametersSet()
+    {
+        base.OnParametersSet();
+
+        // Another genre: nothing of the one before is kept.
+        if (_list.ID != Id) _list = new(MetadataKindEnum.Genre, Id);
+    }
 
 }

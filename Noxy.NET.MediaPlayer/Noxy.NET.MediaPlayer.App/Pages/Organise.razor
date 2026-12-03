@@ -59,7 +59,7 @@
 
             field = StateLibrary.Value.MediaList;
             _filterSource = state;
-            _visibleList = field.Filter(state.Search).FilterByMetadata(state.ArtistFilterID, state.AlbumFilterID, state.GenreFilterID).Sort(state.Sort, state.Descending);
+            _visibleList = field.Filter(state.Search).FilterByMetadata(state.ArtistFilter, state.AlbumFilter, state.GenreFilter).Sort(state.Sort, state.Descending);
             _rowList = [.. _visibleList.Select(x => new MediaFileTableRow(x.ID, x))];
 
             return _visibleList;
@@ -83,9 +83,9 @@
                && source.Search == state.Search
                && source.Sort == state.Sort
                && source.Descending == state.Descending
-               && source.ArtistFilterID == state.ArtistFilterID
-               && source.AlbumFilterID == state.AlbumFilterID
-               && source.GenreFilterID == state.GenreFilterID;
+               && source.ArtistFilter == state.ArtistFilter
+               && source.AlbumFilter == state.AlbumFilter
+               && source.GenreFilter == state.GenreFilter;
     }
 
     private List<MediaFileTableRow> RowList
@@ -97,12 +97,13 @@
         }
     }
 
-    // The name of the item a filter is set to, or nothing.
+    // The name of the item a filter is set to, "none" for the media files without one, or nothing.
     private string? NameOf(MetadataKindEnum kind)
     {
-        Guid? id = Current.FilterOf(kind);
+        MetadataFilter filter = Current.FilterOf(kind);
+        if (filter.IsNone) return AppTexts.OrganiseFilterWithout;
 
-        return id is null ? null : StateMetadataList.Value.ItemListOf(kind).FirstOrDefault(x => x.ID == id)?.Name;
+        return filter.ItemID is null ? null : StateMetadataList.Value.ItemListOf(kind).FirstOrDefault(x => x.ID == filter.ItemID)?.Name;
     }
 
     private async Task OpenRowMenu((MouseEventArgs Args, MediaFileTableRow Row) context)
@@ -151,7 +152,7 @@
     // A click on a name in the table: the same as picking it in the sidebar (the same item again clears it).
     private void FilterBy((MetadataKindEnum Kind, Guid ID) item)
     {
-        Dispatcher.Dispatch(new ActionOrganiseFilterToggled(item.Kind, item.ID));
+        Dispatcher.Dispatch(new ActionOrganiseFilterToggled(item.Kind, MetadataFilter.Item(item.ID)));
     }
 
     private void ClearFilter(MetadataKindEnum kind)

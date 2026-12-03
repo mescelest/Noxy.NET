@@ -1,0 +1,37 @@
+@inject IState<FeatureLibraryState> StateLibrary
+@inherits BaseComponentElementFluxor
+
+<SongCard @attributes="AdditionalAttributes" class="@CssClass" Title="@AppTexts.SongSectionFile">
+    <div class="rows">
+        <span class="label">@AppTexts.SongFileDuration</span>
+        <span class="value">@DurationText</span>
+        <span class="label">@AppTexts.SongFileSize</span>
+        <span class="value">@SizeText</span>
+        <span class="label">@AppTexts.SongFileType</span>
+        <span class="value">@Song.ContentType</span>
+        <span class="label">@AppTexts.SongFileAdded</span>
+        <span class="value">@AddedText</span>
+        @if (HasLoudness)
+        {
+            <span class="label">@AppTexts.SongFileLoudness</span>
+            <span class="value">@LoudnessText</span>
+        }
+        <span class="label">@AppTexts.SongFileDevice</span>
+        <span class="value">@DeviceText</span>
+    </div>
+</SongCard>
+
+@code {
+
+    [Parameter, EditorRequired]
+    public ResponseMediaFile Song { get; set; }
+
+    private string DurationText => Song.Duration.ToDurationText();
+    private string SizeText => Song.SizeBytes.ToSizeText();
+    private string AddedText => Song.TimeCreated.ToLocalTime().ToString("d", CultureInfo.CurrentCulture);
+    private bool HasLoudness => Song.LoudnessLufs is not null;
+    private string LoudnessText => string.Format(CultureInfo.CurrentCulture, AppTexts.SongFileLoudnessValue, Song.LoudnessLufs);
+    private bool IsOnDevice => StateLibrary.Value.StateMap.GetValueOrDefault(Song.ID, FileSyncStateEnum.NotDownloaded) == FileSyncStateEnum.OnDevice;
+    private string DeviceText => IsOnDevice ? AppTexts.SongFileYes : AppTexts.SongFileNo;
+
+}

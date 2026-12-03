@@ -1,10 +1,50 @@
 @page "/artist/{Id:guid}"
+@inject IState<FeatureMetadataListState> StateMetadataList
+@inherits BaseComponentPageFluxor
 
-<MetadataFilePage Kind="MetadataKindEnum.Artist" Id="Id"/>
+<div class="@CssClass @FullscreenPageClass">
+    @if (Item is null)
+    {
+        @if (IsListLoaded)
+        {
+            <MessageBox MessageList="GoneMessageList" Status="StatusEnum.Warning"/>
+        }
+        else
+        {
+            <Loader Loading="true" Label="@AppTexts.MetadataPageLoading"/>
+        }
+    }
+    else
+    {
+        <MetadataFileContent List="_list" Name="@Item.Name" SearchLabel="@AppTexts.ArtistSearch" Source="QueueSourceKindEnum.Artist" OnEdit="ClickEditHandler"/>
+
+        <MetadataItemDialog @bind-Open="_isEditing" Kind="MetadataKindEnum.Artist" ItemID="Id"/>
+    }
+</div>
 
 @code {
 
-    [Parameter]
+    // The ID of the artist.
+    [Parameter, EditorRequired]
     public Guid Id { get; set; }
+
+    // What the page shows and what was done on it (search, ticks): its own, forgotten when the page is left.
+    private MetadataFileList _list = new(MetadataKindEnum.Artist, Guid.Empty);
+    private bool _isEditing;
+
+    private static string[] GoneMessageList => [AppTexts.ArtistGone];
+    private void ClickEditHandler() => _isEditing = true;
+    private MetadataItem? Item => StateMetadataList.Value.ItemMapOf(MetadataKindEnum.Artist).GetValueOrDefault(Id);
+
+    // Until the lists are there the page is loading; once they are, an ID that is not in them is gone (deleted or merged).
+    private bool IsListLoaded => StateMetadataList.Value.ItemListOf(MetadataKindEnum.Artist).Count > 0;
+
+    protected override void OnParametersSet()
+    {
+        base.OnParametersSet();
+
+        // Another artist: nothing of the one before is kept.
+        if (_list.ID != Id) _list = new(MetadataKindEnum.Artist, Id);
+    }
 
 }

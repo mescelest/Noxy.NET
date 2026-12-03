@@ -11,6 +11,15 @@ public class FormModelEditMediaTest
         return Validator.TryValidateObject(model, new(model), [], true);
     }
 
+    private static ResponseMediaFile Media()
+    {
+        return new()
+        {
+            ID = Guid.CreateVersion7(), Title = "Title", ContentType = "audio/mpeg", SizeBytes = 1, TimeCreated = DateTime.UtcNow, TimeModified = DateTime.UtcNow,
+            Subtitle = "Sub", Comment = "Note", TrackNumber = 3, DiscNumber = 1, Year = 2021
+        };
+    }
+
     [Fact]
     public void Title_OfOnlySpaces_IsInvalid()
     {
@@ -25,22 +34,10 @@ public class FormModelEditMediaTest
     }
 
     [Fact]
-    public void Artist_Album_AlbumArtist_Subtitle_AreLimitedTo256()
+    public void Subtitle_IsLimitedTo256()
     {
-        string text = new('a', 257);
-
-        Assert.False(IsValid(new() { Title = "T", Artist = text }));
-        Assert.False(IsValid(new() { Title = "T", Album = text }));
-        Assert.False(IsValid(new() { Title = "T", AlbumArtist = text }));
-        Assert.False(IsValid(new() { Title = "T", Subtitle = text }));
-        Assert.True(IsValid(new() { Title = "T", Artist = new('a', 256) }));
-    }
-
-    [Fact]
-    public void Genre_Of128_IsValid_And129IsNot()
-    {
-        Assert.True(IsValid(new() { Title = "T", Genre = new('a', 128) }));
-        Assert.False(IsValid(new() { Title = "T", Genre = new('a', 129) }));
+        Assert.False(IsValid(new() { Title = "T", Subtitle = new('a', 257) }));
+        Assert.True(IsValid(new() { Title = "T", Subtitle = new('a', 256) }));
     }
 
     [Fact]
@@ -60,16 +57,49 @@ public class FormModelEditMediaTest
     }
 
     [Fact]
-    public void From_CopiesTheTagsOfTheMediaFile()
+    public void From_CopiesThePlainFieldsOfTheMediaFile()
     {
-        ResponseMediaFile media = new()
-        {
-            ID = Guid.CreateVersion7(), Title = "Title", ContentType = "audio/mpeg", SizeBytes = 1, TimeCreated = DateTime.UtcNow, TimeModified = DateTime.UtcNow,
-            Artist = "Artist", Album = "Album", AlbumArtist = "Album artist", Subtitle = "Sub", Comment = "Note", Genre = "Rock", TrackNumber = 3, DiscNumber = 1, Year = 2021
-        };
+        FormModelEditMedia model = FormModelEditMedia.From(Media());
 
+        Assert.Equal(("Title", "Sub", "Note", 3, 1, 2021), (model.Title, model.Subtitle, model.Comment, model.TrackNumber, model.DiscNumber, model.Year));
+    }
+
+    [Fact]
+    public void IsSameAs_IsTrueForAFreshCopy_AndFalseForAChangedField()
+    {
+        ResponseMediaFile media = Media();
+        FormModelEditMedia model = FormModelEditMedia.From(media);
+        Assert.True(model.IsSameAs(media));
+
+        model.Year = 2022;
+        Assert.False(model.IsSameAs(media));
+
+        model.Year = 2021;
+        Assert.True(model.IsSameAs(media));
+    }
+
+    [Fact]
+    public void IsSameAs_IgnoresSpacesAroundATextAndTreatsBlankAsNone()
+    {
+        ResponseMediaFile media = Media();
         FormModelEditMedia model = FormModelEditMedia.From(media);
 
-        Assert.Equal(("Title", "Artist", "Album", "Album artist", "Sub", "Note", "Rock", 3, 1, 2021), (model.Title, model.Artist, model.Album, model.AlbumArtist, model.Subtitle, model.Comment, model.Genre, model.TrackNumber, model.DiscNumber, model.Year));
+        model.Title = "  Title ";
+        model.Subtitle = "Sub  ";
+        Assert.True(model.IsSameAs(media));
+
+        model.Comment = "   ";
+        Assert.False(model.IsSameAs(media));
+    }
+
+    [Fact]
+    public void IsSameAs_ABlankTextIsTheSameAsNone()
+    {
+        ResponseMediaFile media = new() { ID = Guid.CreateVersion7(), Title = "T", ContentType = "audio/mpeg", SizeBytes = 1, TimeCreated = DateTime.UtcNow, TimeModified = DateTime.UtcNow };
+        FormModelEditMedia model = FormModelEditMedia.From(media);
+
+        model.Comment = "   ";
+
+        Assert.True(model.IsSameAs(media));
     }
 }

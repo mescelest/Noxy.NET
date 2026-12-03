@@ -1,0 +1,47 @@
+@inherits BaseComponentElement
+
+@* Asks what to do with the changes that are not saved when a page is left: save them, discard them, or stay (Cancel, Escape and a click outside). *@
+<Dialog @attributes="AdditionalAttributes" class="@CssClass" Open="Open" OpenChanged="OpenChanged">
+    <h2>@AppTexts.UnsavedChangesTitle</h2>
+    <p>@AppTexts.UnsavedChangesMessage</p>
+    <div class="actions">
+        <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" @onclick="ClickCancelHandler">@AppTexts.CommonCancel</Button>
+        <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Error" @onclick="ClickDiscardHandler">@AppTexts.UnsavedChangesDiscard</Button>
+        <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" disabled="@IsSaveDisabled" @onclick="ClickSaveHandler">@AppTexts.CommonSave</Button>
+    </div>
+</Dialog>
+
+@code {
+
+    [Parameter]
+    public bool Open { get; set; }
+
+    [Parameter]
+    public EventCallback<bool> OpenChanged { get; set; }
+
+    // Whether the lyrics can be saved as they are (they need a title).
+    [Parameter, EditorRequired]
+    public bool CanSave { get; set; }
+
+    [Parameter]
+    public EventCallback OnSave { get; set; }
+
+    [Parameter]
+    public EventCallback OnDiscard { get; set; }
+
+    private bool IsSaveDisabled => !CanSave;
+    private Task ClickCancelHandler() => OpenChanged.InvokeAsync(false);
+
+    private async Task ClickSaveHandler()
+    {
+        await OpenChanged.InvokeAsync(false);
+        await OnSave.InvokeAsync();
+    }
+
+    private async Task ClickDiscardHandler()
+    {
+        await OpenChanged.InvokeAsync(false);
+        await OnDiscard.InvokeAsync();
+    }
+
+}

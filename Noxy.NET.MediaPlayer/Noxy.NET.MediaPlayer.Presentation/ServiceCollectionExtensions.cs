@@ -56,6 +56,7 @@ public static class ServiceCollectionExtensions
             services.AddSingleton<ILyricsService, LyricsService>();
             services.AddSingleton<IExportService, ExportService>();
             services.AddSingleton<IMediaEditService, MediaEditService>();
+            services.AddSingleton<ISongSaveService, SongSaveService>();
             services.AddSingleton<IMetadataActionService, MetadataActionService>();
             services.AddSingleton<IHomeService, HomeService>();
             services.AddScoped<IStateBridgeService, StateBridgeService>();

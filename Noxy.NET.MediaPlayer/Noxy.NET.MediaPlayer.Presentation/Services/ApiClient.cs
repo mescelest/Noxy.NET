@@ -110,6 +110,11 @@ public class ApiClient(HttpClient client, ISessionService serviceSession, IServe
         return await Write<ResponseMediaFile>(HttpMethod.Patch, $"{MediaPath}/{id}", request);
     }
 
+    public async Task<List<ResponsePlaylist>> GetMediaPlaylistList(Guid id)
+    {
+        return (await Get<List<ResponsePlaylist>>($"{MediaPath}/{id}/PlaylistList", null)).Value ?? [];
+    }
+
     public async Task DeleteMedia(Guid id)
     {
         using HttpResponseMessage response = await Send(HttpMethod.Delete, $"{MediaPath}/{id}", null, null);

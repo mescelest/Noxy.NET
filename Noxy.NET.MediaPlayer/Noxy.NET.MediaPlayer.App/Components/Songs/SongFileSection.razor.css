@@ -1,0 +1,15 @@
+/* What it is on the left, its value on the right. */
+.rows {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    column-gap: var(--size-gap-md);
+    row-gap: var(--size-gap-xs);
+}
+
+.label {
+    color: var(--color-muted);
+}
+
+.value {
+    overflow-wrap: anywhere;
+}

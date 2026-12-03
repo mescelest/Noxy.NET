@@ -55,6 +55,9 @@ public interface IApiClient
     // Changes the tags of a media file (PATCH /Media/{id}); only the fields that were set change, and the answer is the media file as it is now. The server pushes the change to every device.
     Task<ResponseMediaFile> UpdateMedia(Guid id, RequestUpdateMedia request);
 
+    // GET /Media/{id}/PlaylistList: the playlists that hold the song, with their entry counts.
+    Task<List<ResponsePlaylist>> GetMediaPlaylistList(Guid id);
+
     // Deletes the media file from the library (DELETE /Media/{id}, 204). The server pushes the change to every device.
     Task DeleteMedia(Guid id);
 

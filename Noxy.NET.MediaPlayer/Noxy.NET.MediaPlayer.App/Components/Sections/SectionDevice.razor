@@ -73,8 +73,8 @@
     private bool IsOffline => OfflineReason is not null;
     private string RefreshTitle => OfflineReason ?? AppTexts.DeviceRefreshLibrary;
     private string OnDeviceText => $"{_onDeviceCount} of {_mediaCount}";
-    private string UsedText => _estimate is null ? TextUnknown : Format(_estimate.UsedBytes);
-    private string FreeText => _estimate is null ? TextUnknown : Format(_estimate.FreeBytes);
+    private string UsedText => _estimate is null ? TextUnknown : _estimate.UsedBytes.ToSizeText();
+    private string FreeText => _estimate is null ? TextUnknown : _estimate.FreeBytes.ToSizeText();
 
     private static string TextUnknown => AppTexts.SettingsUnknown;
 
@@ -148,20 +148,6 @@
         {
             ServiceToast.ShowError(exception.ToActionMessage());
         }
-    }
-
-    private static string Format(long bytes)
-    {
-        string[] unitList = ["B", "KB", "MB", "GB", "TB"];
-        double value = bytes;
-        int unit = 0;
-        while (value >= 1024 && unit < unitList.Length - 1)
-        {
-            value /= 1024;
-            unit++;
-        }
-
-        return $"{value:0.#} {unitList[unit]}";
     }
 
     public void Dispose()

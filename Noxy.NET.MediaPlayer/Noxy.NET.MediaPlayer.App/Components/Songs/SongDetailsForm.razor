@@ -1,0 +1,27 @@
+@inherits BaseComponentElement
+
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    <WebForm T="FormModelEditMedia" Context="FormContext" OnSubmit="OnSubmit">
+        <div class="fields">
+            <InputGroupText class="wide" @bind-Value="FormContext.Model.Title"/>
+            <InputGroupText class="wide" @bind-Value="FormContext.Model.Subtitle"/>
+            <div class="wide numbers">
+                <InputGroupInteger @bind-Value="FormContext.Model.Year"/>
+                <InputGroupInteger @bind-Value="FormContext.Model.TrackNumber"/>
+                <InputGroupInteger @bind-Value="FormContext.Model.DiscNumber"/>
+            </div>
+            <InputGroupTextArea class="wide" @bind-Value="FormContext.Model.Comment"/>
+        </div>
+    </WebForm>
+</div>
+
+@code {
+
+    [Parameter, EditorRequired]
+    public WebFormContext<FormModelEditMedia> FormContext { get; set; }
+
+    // Enter in a field: the page saves everything.
+    [Parameter]
+    public EventCallback<WebFormContext<FormModelEditMedia>> OnSubmit { get; set; }
+
+}

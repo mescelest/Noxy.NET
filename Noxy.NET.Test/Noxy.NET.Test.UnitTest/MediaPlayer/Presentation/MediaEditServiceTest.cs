@@ -18,19 +18,19 @@ public class MediaEditServiceTest
         _service = new(_api, _sync);
     }
 
-    private static ResponseMediaFile Media(string? artist = null, int? year = null)
+    private static ResponseMediaFile Media(string? subtitle = null, int? year = null)
     {
         return new()
         {
             ID = Guid.CreateVersion7(), Title = "Title", ContentType = "audio/mpeg", SizeBytes = 1, TimeCreated = DateTime.UtcNow, TimeModified = DateTime.UtcNow,
-            Artist = artist, Year = year
+            Subtitle = subtitle, Year = year
         };
     }
 
     [Fact]
     public async Task Edit_SendsOnlyTheChangedFields_AndAppliesTheAnswer()
     {
-        ResponseMediaFile media = Media("Artist", 2000);
+        ResponseMediaFile media = Media("Sub", 2000);
         FormModelEditMedia model = FormModelEditMedia.From(media);
         model.Title = "New title";
 
@@ -39,7 +39,7 @@ public class MediaEditServiceTest
         (Guid id, var request) = Assert.Single(_api.UpdateMediaRequestList);
         Assert.Equal(media.ID, id);
         Assert.Equal("New title", request.Title.Value);
-        Assert.False(request.Artist.HasValue);
+        Assert.False(request.Subtitle.HasValue);
         Assert.False(request.Year.HasValue);
         Assert.Equal([nameof(FakeSyncService.ApplyMediaUpdated)], _sync.CallList);
     }
@@ -47,7 +47,7 @@ public class MediaEditServiceTest
     [Fact]
     public async Task Edit_WithNothingChanged_MakesNoCall()
     {
-        ResponseMediaFile media = Media("Artist", 2000);
+        ResponseMediaFile media = Media("Sub", 2000);
 
         await _service.Edit(media, FormModelEditMedia.From(media));
 
@@ -58,16 +58,16 @@ public class MediaEditServiceTest
     [Fact]
     public async Task Edit_ABlankField_IsSentAsNull_SoTheTagIsCleared()
     {
-        ResponseMediaFile media = Media("Artist", 2000);
+        ResponseMediaFile media = Media("Sub", 2000);
         FormModelEditMedia model = FormModelEditMedia.From(media);
-        model.Artist = "";
+        model.Subtitle = "";
         model.Year = null;
 
         await _service.Edit(media, model);
 
         var request = Assert.Single(_api.UpdateMediaRequestList).Request;
-        Assert.True(request.Artist.HasValue);
-        Assert.Null(request.Artist.Value);
+        Assert.True(request.Subtitle.HasValue);
+        Assert.Null(request.Subtitle.Value);
         Assert.True(request.Year.HasValue);
         Assert.Null(request.Year.Value);
     }
@@ -75,29 +75,38 @@ public class MediaEditServiceTest
     [Fact]
     public async Task Edit_TextIsTrimmed_AndSpacesOnlyCountsAsBlank()
     {
-        ResponseMediaFile media = Media("Artist");
+        ResponseMediaFile media = Media("Sub");
         FormModelEditMedia model = FormModelEditMedia.From(media);
         model.Title = "  Spaced  ";
-        model.Artist = "   ";
+        model.Subtitle = "   ";
 
         await _service.Edit(media, model);
 
         var request = Assert.Single(_api.UpdateMediaRequestList).Request;
         Assert.Equal("Spaced", request.Title.Value);
-        Assert.Null(request.Artist.Value);
+        Assert.Null(request.Subtitle.Value);
     }
 
     [Fact]
-    public async Task Edit_AnUntouchedArtistText_IsNotSent()
+    public async Task Edit_NeverSendsArtistAlbumAlbumArtistOrGenre_TheyAreChosenFromTheLibraryNotTyped()
     {
-        ResponseMediaFile media = Media("A feat. B");
+        ResponseMediaFile media = new()
+        {
+            ID = Guid.CreateVersion7(), Title = "Title", ContentType = "audio/mpeg", SizeBytes = 1, TimeCreated = DateTime.UtcNow, TimeModified = DateTime.UtcNow,
+            Artist = "A feat. B", Album = "Album", AlbumArtist = "Album artist", Genre = "Rock"
+        };
         FormModelEditMedia model = FormModelEditMedia.From(media);
         model.Title = "New";
 
         await _service.Edit(media, model);
 
-        Assert.False(Assert.Single(_api.UpdateMediaRequestList).Request.Artist.HasValue);
+        var request = Assert.Single(_api.UpdateMediaRequestList).Request;
+        Assert.False(request.Artist.HasValue);
+        Assert.False(request.Album.HasValue);
+        Assert.False(request.AlbumArtist.HasValue);
+        Assert.False(request.Genre.HasValue);
     }
+
 
     [Fact]
     public async Task Edit_WhenTheServerRefuses_Throws_AndAppliesNothing()

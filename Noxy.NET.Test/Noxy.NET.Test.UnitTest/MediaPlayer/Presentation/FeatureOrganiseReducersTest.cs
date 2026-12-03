@@ -20,7 +20,7 @@ public class FeatureOrganiseReducersTest
     {
         FeatureOrganiseState state = new() { Selection = Ticked([Guid.CreateVersion7()]) };
 
-        state = FeatureOrganiseReducers.ReduceFilterToggled(state, new(MetadataKindEnum.Artist, Guid.CreateVersion7()));
+        state = FeatureOrganiseReducers.ReduceFilterToggled(state, new(MetadataKindEnum.Artist, MetadataFilter.Item(Guid.CreateVersion7())));
 
         Assert.Empty(state.Selection.KeySet);
     }
@@ -28,7 +28,7 @@ public class FeatureOrganiseReducersTest
     [Fact]
     public void FilterCleared_ClearsTheSelection_OfAKindAndOfAll()
     {
-        FeatureOrganiseState state = new() { ArtistFilterID = Guid.CreateVersion7(), Selection = Ticked([Guid.CreateVersion7()]) };
+        FeatureOrganiseState state = new() { ArtistFilter = MetadataFilter.Item(Guid.CreateVersion7()), Selection = Ticked([Guid.CreateVersion7()]) };
 
         Assert.Empty(FeatureOrganiseReducers.ReduceFilterCleared(state, new(MetadataKindEnum.Artist)).Selection.KeySet);
         Assert.Empty(FeatureOrganiseReducers.ReduceFilterCleared(state, new(null)).Selection.KeySet);
@@ -38,12 +38,12 @@ public class FeatureOrganiseReducersTest
     public void FilterToggled_SameItemTwice_Clears()
     {
         Guid id = Guid.CreateVersion7();
-        FeatureOrganiseState state = FeatureOrganiseReducers.ReduceFilterToggled(new(), new(MetadataKindEnum.Artist, id));
-        Assert.Equal(id, state.ArtistFilterID);
+        FeatureOrganiseState state = FeatureOrganiseReducers.ReduceFilterToggled(new(), new(MetadataKindEnum.Artist, MetadataFilter.Item(id)));
+        Assert.Equal(MetadataFilter.Item(id), state.ArtistFilter);
 
-        state = FeatureOrganiseReducers.ReduceFilterToggled(state, new(MetadataKindEnum.Artist, id));
+        state = FeatureOrganiseReducers.ReduceFilterToggled(state, new(MetadataKindEnum.Artist, MetadataFilter.Item(id)));
 
-        Assert.Null(state.ArtistFilterID);
+        Assert.False(state.ArtistFilter.IsSet);
         Assert.False(state.HasFilter);
     }
 
@@ -52,11 +52,11 @@ public class FeatureOrganiseReducersTest
     {
         Guid first = Guid.CreateVersion7();
         Guid second = Guid.CreateVersion7();
-        FeatureOrganiseState state = FeatureOrganiseReducers.ReduceFilterToggled(new(), new(MetadataKindEnum.Genre, first));
+        FeatureOrganiseState state = FeatureOrganiseReducers.ReduceFilterToggled(new(), new(MetadataKindEnum.Genre, MetadataFilter.Item(first)));
 
-        state = FeatureOrganiseReducers.ReduceFilterToggled(state, new(MetadataKindEnum.Genre, second));
+        state = FeatureOrganiseReducers.ReduceFilterToggled(state, new(MetadataKindEnum.Genre, MetadataFilter.Item(second)));
 
-        Assert.Equal(second, state.GenreFilterID);
+        Assert.Equal(MetadataFilter.Item(second), state.GenreFilter);
     }
 
     [Fact]
@@ -64,30 +64,30 @@ public class FeatureOrganiseReducersTest
     {
         Guid artist = Guid.CreateVersion7();
         Guid album = Guid.CreateVersion7();
-        FeatureOrganiseState state = FeatureOrganiseReducers.ReduceFilterToggled(new(), new(MetadataKindEnum.Artist, artist));
+        FeatureOrganiseState state = FeatureOrganiseReducers.ReduceFilterToggled(new(), new(MetadataKindEnum.Artist, MetadataFilter.Item(artist)));
 
-        state = FeatureOrganiseReducers.ReduceFilterToggled(state, new(MetadataKindEnum.Album, album));
+        state = FeatureOrganiseReducers.ReduceFilterToggled(state, new(MetadataKindEnum.Album, MetadataFilter.Item(album)));
 
-        Assert.Equal(artist, state.FilterOf(MetadataKindEnum.Artist));
-        Assert.Equal(album, state.FilterOf(MetadataKindEnum.Album));
-        Assert.Null(state.FilterOf(MetadataKindEnum.Genre));
+        Assert.Equal(MetadataFilter.Item(artist), state.FilterOf(MetadataKindEnum.Artist));
+        Assert.Equal(MetadataFilter.Item(album), state.FilterOf(MetadataKindEnum.Album));
+        Assert.False(state.FilterOf(MetadataKindEnum.Genre).IsSet);
     }
 
     [Fact]
     public void FilterCleared_OfAKind_LeavesTheOthers()
     {
-        FeatureOrganiseState state = new() { ArtistFilterID = Guid.CreateVersion7(), GenreFilterID = Guid.CreateVersion7() };
+        FeatureOrganiseState state = new() { ArtistFilter = MetadataFilter.Item(Guid.CreateVersion7()), GenreFilter = MetadataFilter.Item(Guid.CreateVersion7()) };
 
         state = FeatureOrganiseReducers.ReduceFilterCleared(state, new(MetadataKindEnum.Artist));
 
-        Assert.Null(state.ArtistFilterID);
-        Assert.NotNull(state.GenreFilterID);
+        Assert.False(state.ArtistFilter.IsSet);
+        Assert.True(state.GenreFilter.IsSet);
     }
 
     [Fact]
     public void FilterCleared_Null_ClearsAll()
     {
-        FeatureOrganiseState state = new() { ArtistFilterID = Guid.CreateVersion7(), AlbumFilterID = Guid.CreateVersion7(), GenreFilterID = Guid.CreateVersion7() };
+        FeatureOrganiseState state = new() { ArtistFilter = MetadataFilter.Item(Guid.CreateVersion7()), AlbumFilter = MetadataFilter.Item(Guid.CreateVersion7()), GenreFilter = MetadataFilter.Item(Guid.CreateVersion7()) };
 
         state = FeatureOrganiseReducers.ReduceFilterCleared(state, new(null));
 
@@ -99,13 +99,64 @@ public class FeatureOrganiseReducersTest
     {
         Guid kept = Guid.CreateVersion7();
         Guid gone = Guid.CreateVersion7();
-        FeatureOrganiseState state = new() { ArtistFilterID = kept, AlbumFilterID = gone, GenreFilterID = gone };
+        FeatureOrganiseState state = new() { ArtistFilter = MetadataFilter.Item(kept), AlbumFilter = MetadataFilter.Item(gone), GenreFilter = MetadataFilter.Item(gone) };
 
         state = FeatureOrganiseReducers.ReduceMetadataListLoaded(state, new([FakeApiClient.ArtistFor(kept, "Kept")], [], []));
 
-        Assert.Equal(kept, state.ArtistFilterID);
-        Assert.Null(state.AlbumFilterID);
-        Assert.Null(state.GenreFilterID);
+        Assert.Equal(MetadataFilter.Item(kept), state.ArtistFilter);
+        Assert.False(state.AlbumFilter.IsSet);
+        Assert.False(state.GenreFilter.IsSet);
+    }
+
+    [Fact]
+    public void FilterToggled_None_SetsItAndTheSameAgainClears()
+    {
+        FeatureOrganiseState state = FeatureOrganiseReducers.ReduceFilterToggled(new(), new(MetadataKindEnum.Artist, MetadataFilter.None));
+        Assert.True(state.ArtistFilter.IsNone);
+        Assert.True(state.HasFilter);
+
+        state = FeatureOrganiseReducers.ReduceFilterToggled(state, new(MetadataKindEnum.Artist, MetadataFilter.None));
+
+        Assert.False(state.ArtistFilter.IsSet);
+        Assert.False(state.HasFilter);
+    }
+
+    [Fact]
+    public void FilterToggled_NoneAndAnItemOfTheKind_ReplaceEachOther()
+    {
+        Guid id = Guid.CreateVersion7();
+        FeatureOrganiseState state = FeatureOrganiseReducers.ReduceFilterToggled(new(), new(MetadataKindEnum.Album, MetadataFilter.Item(id)));
+
+        state = FeatureOrganiseReducers.ReduceFilterToggled(state, new(MetadataKindEnum.Album, MetadataFilter.None));
+        Assert.True(state.AlbumFilter.IsNone);
+        Assert.Null(state.AlbumFilter.ItemID);
+
+        state = FeatureOrganiseReducers.ReduceFilterToggled(state, new(MetadataKindEnum.Album, MetadataFilter.Item(id)));
+        Assert.False(state.AlbumFilter.IsNone);
+        Assert.Equal(id, state.AlbumFilter.ItemID);
+    }
+
+    [Fact]
+    public void FilterToggled_NoneCombinesWithAnotherKind()
+    {
+        Guid genre = Guid.CreateVersion7();
+        FeatureOrganiseState state = FeatureOrganiseReducers.ReduceFilterToggled(new(), new(MetadataKindEnum.Artist, MetadataFilter.None));
+
+        state = FeatureOrganiseReducers.ReduceFilterToggled(state, new(MetadataKindEnum.Genre, MetadataFilter.Item(genre)));
+
+        Assert.True(state.ArtistFilter.IsNone);
+        Assert.Equal(genre, state.GenreFilter.ItemID);
+    }
+
+    [Fact]
+    public void MetadataListLoaded_KeepsANoneFilter()
+    {
+        FeatureOrganiseState state = new() { ArtistFilter = MetadataFilter.None, GenreFilter = MetadataFilter.None };
+
+        state = FeatureOrganiseReducers.ReduceMetadataListLoaded(state, new([], [], []));
+
+        Assert.True(state.ArtistFilter.IsNone);
+        Assert.True(state.GenreFilter.IsNone);
     }
 
     [Fact]
@@ -203,7 +254,7 @@ public class FeatureOrganiseReducersTest
         FeatureOrganiseState ticked = new() { Selection = Ticked(NewIDList(3)) };
 
         Assert.Equal(limit, new FeatureOrganiseState().Selection.Limit);
-        Assert.Equal(limit, FeatureOrganiseReducers.ReduceFilterToggled(ticked, new(MetadataKindEnum.Artist, Guid.CreateVersion7())).Selection.Limit);
+        Assert.Equal(limit, FeatureOrganiseReducers.ReduceFilterToggled(ticked, new(MetadataKindEnum.Artist, MetadataFilter.Item(Guid.CreateVersion7()))).Selection.Limit);
         Assert.Equal(limit, FeatureOrganiseReducers.ReduceFilterCleared(ticked, new(null)).Selection.Limit);
         Assert.Equal(limit, FeatureOrganiseReducers.ReduceSelectionCleared(ticked, new()).Selection.Limit);
         Assert.Equal(limit, FeatureOrganiseReducers.ReduceLibraryMediaLoaded(ticked, new([])).Selection.Limit);
@@ -223,7 +274,7 @@ public class FeatureOrganiseReducersTest
     {
         FeatureOrganiseState state = new()
         {
-            Tab = MetadataKindEnum.Genre, Search = "x", Sort = LibrarySortEnum.Artist, Descending = true, Selection = Ticked([Guid.CreateVersion7()]), ArtistFilterID = Guid.CreateVersion7()
+            Tab = MetadataKindEnum.Genre, Search = "x", Sort = LibrarySortEnum.Artist, Descending = true, Selection = Ticked([Guid.CreateVersion7()]), ArtistFilter = MetadataFilter.Item(Guid.CreateVersion7())
         };
 
         FeatureOrganiseState result = FeatureOrganiseReducers.ReduceReset(state, new());

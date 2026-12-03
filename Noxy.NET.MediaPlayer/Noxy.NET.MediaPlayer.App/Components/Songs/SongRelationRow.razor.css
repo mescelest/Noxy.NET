@@ -1,0 +1,31 @@
+.SongRelationRow {
+    display: flex;
+    flex-flow: row;
+    align-items: center;
+    column-gap: var(--size-gap-xs);
+    min-height: var(--size-control-md);
+}
+
+.label {
+    flex: 0 0 calc(var(--size-control-xl) * 2);
+    color: var(--color-muted);
+}
+
+.items {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.none {
+    color: var(--color-muted);
+}
+
+/* A choice that is not saved yet carries the accent colour, so it cannot be taken for what the song has. */
+.pending {
+    flex: 0 0 auto;
+    color: var(--color-highlight);
+}
+
+.SongRelationRow[data-pending] .items {
+    color: var(--color-highlight);
+}
