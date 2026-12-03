@@ -11,8 +11,8 @@ public interface ILyricsService
 
     Task<LyricsLineSet> Get(Guid id);
 
-    // One result per file, in order; with replace, lyrics with the same title, album and artist are overwritten instead of refused. No files, no call.
-    Task<List<ResponseLyricsUpload>> Upload(List<(string FileName, byte[] Content)> fileList, bool replace = false);
+    // One result per file, in order; with replace, lyrics with the same title, album and artist are overwritten instead of refused. No files, no call. The files go to the server in batches (it takes a limited number at once); onProgress is told how many files have an answer, of how many, before the first batch and after each.
+    Task<List<ResponseLyricsUpload>> Upload(List<(string FileName, byte[] Content)> fileList, bool replace = false, Action<int, int>? onProgress = null);
 
     // Makes the songs the exact set coupled to the lyrics, then reads the library again so this device knows which songs have lyrics. A failed read of the library does not fail the call.
     Task<ResponseLyrics> SetSongList(Guid id, List<Guid> mediaFileIDList);

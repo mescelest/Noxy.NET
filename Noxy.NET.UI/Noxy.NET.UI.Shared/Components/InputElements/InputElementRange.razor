@@ -9,7 +9,7 @@
 
 @if (ShowValueCurrent)
 {
-    <Popover ID="@_readoutID" Open="_open" OpenChanged="OpenChangedHandler" Anchor="_element" Side="PlacementSideEnum.Top" Align="PlacementAlignEnum.Center" class="readout" aria-hidden="true">@ValueDisplay</Popover>
+    <Popover ID="@_readoutID" Open="_open" OpenChanged="OpenChangedHandler" Manual="true" Anchor="_element" Side="PlacementSideEnum.Top" Align="PlacementAlignEnum.Center" class="readout" aria-hidden="true">@ValueDisplay</Popover>
 }
 
 @code {
@@ -45,10 +45,7 @@
     public EventCallback<ChangeEventArgs> OnCommit { get; set; }
 
     // The popover stays this long after the pointer or the focus has left, so a click on the slider that moves it a little does not make it blink.
-    private const int CloseDelayMilliseconds = 150;
-
-    // Values of a slider come from text and from sums of steps, so two of them are the same when they are this close.
-    private const double ValueTolerance = 1e-9;
+    private const int CloseDelayMilliseconds = 50;
 
     private readonly string _readoutID = "range-value-" + Guid.NewGuid().ToString("N");
 
@@ -141,7 +138,7 @@
 
             double current = ValueShown ?? Min;
             double value = Math.Clamp(current + notches * step, Min, Max);
-            if (value.Equals(current, ValueTolerance)) return;
+            if (value.EqualsWithin(current)) return;
 
             _liveValue = value;
             Open();
@@ -180,7 +177,7 @@
         base.OnParametersSet();
 
         // A new value from the parent is the one to show; until then the one of the last event stands.
-        if (_seenValue.Equals(Value, ValueTolerance)) return;
+        if (_seenValue.EqualsWithin(Value)) return;
 
         _seenValue = Value;
         _liveValue = null;
@@ -240,7 +237,10 @@
     // Escape closes the popover and keeps it closed until the pointer or the focus comes back.
     private void KeyDownHandler(KeyboardEventArgs args)
     {
-        if (args.Key == "Escape") _closedByEscape = true;
+        if (args.Key != "Escape") return;
+
+        _closedByEscape = true;
+        _open = false;
     }
 
     // The browser closes an open popover on a press outside it, and the slider is outside it: while the pointer or the focus is still on the slider it stays open, unless Escape closed it.

@@ -3657,7 +3657,7 @@ namespace Noxy.NET.MediaPlayer.App.Resources {
         }
         
         /// <summary>
-        ///     Looks up a localized string similar to Uploading {0} of {1}.
+        ///     Looks up a localized string similar to Uploading {0} of {1} media files.
         /// </summary>
         public static string UploadProgress {
             get {
@@ -3666,7 +3666,25 @@ namespace Noxy.NET.MediaPlayer.App.Resources {
         }
         
         /// <summary>
-        ///     Looks up a localized string similar to Uploading {0} of {1} ({2} failed).
+        ///     Looks up a localized string similar to Uploading {0} of {1} lyric files.
+        /// </summary>
+        public static string LyricsUploadProgress {
+            get {
+                return ResourceManager.GetString("LyricsUploadProgress", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Waiting for a download.
+        /// </summary>
+        public static string PlayerWaiting {
+            get {
+                return ResourceManager.GetString("PlayerWaiting", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Uploading {0} of {1} media files ({2} failed).
         /// </summary>
         public static string UploadProgressFailed {
             get {

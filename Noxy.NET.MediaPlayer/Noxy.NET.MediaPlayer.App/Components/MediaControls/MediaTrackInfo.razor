@@ -3,6 +3,18 @@
 <div @attributes="AdditionalAttributes" class="@CssClass">
     <div class="album">
         <AlbumArt AlbumID="Display.AlbumID" Size="var(--size-art-md)"/>
+        @if (Display.IsWaiting)
+        {
+            @* The wait for a download is shown on the picture: the loader with the download icon in the middle of it. The two are layers in one cell, each in a box of its own that fills the picture. *@
+            <span class="waiting" title="@AppTexts.PlayerWaiting">
+                <span class="layer">
+                    <Loader Loading="true" Size="SpinnerSize" Label="@AppTexts.PlayerWaiting"/>
+                </span>
+                <span class="layer" aria-hidden="true">
+                    <MaterialIcon Icon="downloading" Size="var(--size-icon-xs)"/>
+                </span>
+            </span>
+        }
     </div>
     <span class="name">@Display.Title</span>
     <span class="artist">@Display.Artist</span>
@@ -11,6 +23,9 @@
 </div>
 
 @code {
+
+    // The loader around the icon, in pixels: a little less than the picture (2.625rem, about 42 px).
+    private const int SpinnerSize = 36;
 
     [Parameter, EditorRequired]
     public PlaybackDisplay Display { get; set; }

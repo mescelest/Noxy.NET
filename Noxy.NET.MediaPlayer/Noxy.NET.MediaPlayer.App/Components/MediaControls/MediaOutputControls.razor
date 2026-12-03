@@ -29,7 +29,7 @@
         @* With room (a wide window) the slider is in the bar, next to the icon; in a small window it is in the popover. *@
         @if (_isCompact)
         {
-            <Popover ID="@_volumePopoverID" Open="_volumeOpen" OpenChanged="VolumeOpenChangedHandler" Anchor="_volumeBlock" Side="PlacementSideEnum.Top" Align="PlacementAlignEnum.Center" class="volume-popover PopoverSurface">
+            <Popover ID="@_volumePopoverID" Open="_volumeOpen" OpenChanged="VolumeOpenChangedHandler" Manual="true" Anchor="_volumeBlock" Side="PlacementSideEnum.Top" Align="PlacementAlignEnum.Center" class="volume-popover PopoverSurface">
                 <div class="volume-popover-body">
                     <span class="volume-value" aria-hidden="true">@VolumeText</span>
                     <InputElementRange Min="0" Max="100" Step="1" Value="VolumeCurrent" WheelStep="_wheelStep" OnChange="InputVolumeHandler" OnCommit="ChangeVolumeHandler" aria-label="@AppTexts.PlayerVolume"/>
@@ -232,7 +232,10 @@
     // Escape closes the popover and keeps it closed until the pointer or the focus comes back.
     private void KeyDownVolumeHandler(KeyboardEventArgs args)
     {
-        if (args.Key == "Escape") _closedByEscape = true;
+        if (args.Key != "Escape") return;
+
+        _closedByEscape = true;
+        _volumeOpen = false;
     }
 
     private void OpenVolume()

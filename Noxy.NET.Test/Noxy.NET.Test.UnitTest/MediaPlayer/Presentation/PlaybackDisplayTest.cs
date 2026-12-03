@@ -116,11 +116,21 @@ public class PlaybackDisplayTest
     }
 
     [Fact]
-    public void Status_OnThisDevice_IsWaitingBeforeOffline_AndEmptyOtherwise()
+    public void Status_OnThisDevice_IsOfflineWhenOffline_AndEmptyOtherwise_WaitingHasNoText()
     {
-        Assert.Equal(PresentationTexts.PlayerStatusWaiting, PlaybackDisplay.Of(Snapshot(isWaiting: true), null, TimeSpan.Zero, Library, null, true).Status);
         Assert.Equal(PresentationTexts.PlayerStatusOffline, PlaybackDisplay.Of(Snapshot(), null, TimeSpan.Zero, Library, null, true).Status);
+        Assert.Equal(PresentationTexts.PlayerStatusOffline, PlaybackDisplay.Of(Snapshot(isWaiting: true), null, TimeSpan.Zero, Library, null, true).Status);
         Assert.Equal(string.Empty, PlaybackDisplay.Of(Snapshot(), null, TimeSpan.Zero, Library, null, false).Status);
+        Assert.Equal(string.Empty, PlaybackDisplay.Of(Snapshot(isWaiting: true), null, TimeSpan.Zero, Library, null, false).Status);
+    }
+
+    // The player bar shows the wait on the album picture, not in words.
+    [Fact]
+    public void IsWaiting_OnThisDevice_FollowsTheSnapshot_AndAControllerNeverWaits()
+    {
+        Assert.True(PlaybackDisplay.Of(Snapshot(isWaiting: true), null, TimeSpan.Zero, Library, null, false).IsWaiting);
+        Assert.False(PlaybackDisplay.Of(Snapshot(), null, TimeSpan.Zero, Library, null, false).IsWaiting);
+        Assert.False(PlaybackDisplay.Of(Snapshot(isWaiting: true), Remote(), TimeSpan.Zero, Library, "Phone", false).IsWaiting);
     }
 
     [Fact]

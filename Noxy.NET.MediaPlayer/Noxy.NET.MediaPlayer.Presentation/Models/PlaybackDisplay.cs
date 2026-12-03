@@ -16,7 +16,8 @@ public sealed record PlaybackDisplay(
     string Title,
     string Artist,
     string Status,
-    Guid? AlbumID = null)
+    Guid? AlbumID = null,
+    bool IsWaiting = false)
 {
     // remote is the active device's state when this device is a controller, otherwise null. position is read by the caller, since it differs between the two and moves on every tick.
     public static PlaybackDisplay Of(PlayerSnapshot snapshot, ResponsePlayerState? remote, TimeSpan position, Func<Guid, ResponseMediaFile?> mediaOf, string? activeDeviceName, bool isOffline)
@@ -31,14 +32,10 @@ public sealed record PlaybackDisplay(
 
         ResponseMediaFile? media = snapshot.Current is { } current ? mediaOf(current.MediaFileID) : null;
 
-        return new(false, snapshot.IsPlaying, position, snapshot.Duration, (int)Math.Round(snapshot.Volume * 100), snapshot.Shuffle, snapshot.Repeat, media?.Title ?? string.Empty, media?.Artist ?? string.Empty, LocalStatus(snapshot, isOffline),
-            media?.AlbumID);
+        return new(false, snapshot.IsPlaying, position, snapshot.Duration, (int)Math.Round(snapshot.Volume * 100), snapshot.Shuffle, snapshot.Repeat, media?.Title ?? string.Empty, media?.Artist ?? string.Empty, LocalStatus(isOffline),
+            media?.AlbumID, snapshot.IsWaiting);
     }
 
-    private static string LocalStatus(PlayerSnapshot snapshot, bool isOffline)
-    {
-        if (snapshot.IsWaiting) return PresentationTexts.PlayerStatusWaiting;
-
-        return isOffline ? PresentationTexts.PlayerStatusOffline : string.Empty;
-    }
+    // A wait for a download has no words: the player bar shows it on the album picture (IsWaiting).
+    private static string LocalStatus(bool isOffline) => isOffline ? PresentationTexts.PlayerStatusOffline : string.Empty;
 }

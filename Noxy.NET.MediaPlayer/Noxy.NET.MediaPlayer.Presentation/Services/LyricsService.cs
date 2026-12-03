@@ -9,6 +9,9 @@ namespace Noxy.NET.MediaPlayer.Presentation.Services;
 
 public class LyricsService(IApiClient clientApi, ISyncService serviceSync) : ILyricsService
 {
+    // The server takes up to 50 files in a request; fewer keeps a request short, so the progress moves.
+    private const int UploadBatchSize = 10;
+
     public async Task<List<ResponseLyrics>> GetList()
     {
         return await clientApi.GetLyricsList();
@@ -19,11 +22,17 @@ public class LyricsService(IApiClient clientApi, ISyncService serviceSync) : ILy
         return new(await clientApi.GetLyrics(id));
     }
 
-    public async Task<List<ResponseLyricsUpload>> Upload(List<(string FileName, byte[] Content)> fileList, bool replace = false)
+    public async Task<List<ResponseLyricsUpload>> Upload(List<(string FileName, byte[] Content)> fileList, bool replace = false, Action<int, int>? onProgress = null)
     {
         if (fileList.Count == 0) return [];
 
-        List<ResponseLyricsUpload> resultList = await clientApi.UploadLyrics(fileList, replace);
+        List<ResponseLyricsUpload> resultList = [];
+        onProgress?.Invoke(0, fileList.Count);
+        foreach ((string FileName, byte[] Content)[] batch in fileList.Chunk(UploadBatchSize))
+        {
+            resultList.AddRange(await clientApi.UploadLyrics([.. batch], replace));
+            onProgress?.Invoke(resultList.Count, fileList.Count);
+        }
 
         // Lyrics that were stored may have been coupled to songs, and this device learns which song has lyrics from its copy of the library.
         if (resultList.Any(x => x.Outcome == LyricsUploadOutcomeEnum.Created)) await ReadLibraryAgain();

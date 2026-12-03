@@ -202,4 +202,45 @@ public class LyricsServiceTest
 
         Assert.Empty(_api.LyricsDeleteCallList);
     }
+
+    // The server takes at most 50 files in a request and a progress toast needs something to count: the files go in batches.
+    [Fact]
+    public async Task Upload_OfManyFiles_SendsBatchesOfTen_AndReturnsTheOutcomesInOrder()
+    {
+        List<int> sizeList = [];
+        _api.UploadLyricsHandler = list =>
+        {
+            sizeList.Add(list.Count);
+
+            return [.. list.Select(x => new ResponseLyricsUpload { FileName = x.FileName, Outcome = LyricsUploadOutcomeEnum.Created })];
+        };
+        List<(string FileName, byte[] Content)> fileList = [.. Enumerable.Range(0, 25).Select(x => ($"{x}.lrc", new byte[] { 1 }))];
+
+        List<ResponseLyricsUpload> result = await _service.Upload(fileList);
+
+        Assert.Equal([10, 10, 5], sizeList);
+        Assert.Equal(fileList.Select(x => x.FileName), result.Select(x => x.FileName));
+    }
+
+    [Fact]
+    public async Task Upload_ReportsHowManyFilesHaveAnAnswer_BeforeTheFirstBatchAndAfterEach()
+    {
+        _api.UploadLyricsHandler = list => [.. list.Select(x => new ResponseLyricsUpload { FileName = x.FileName, Outcome = LyricsUploadOutcomeEnum.Created })];
+        List<(string FileName, byte[] Content)> fileList = [.. Enumerable.Range(0, 25).Select(x => ($"{x}.lrc", new byte[] { 1 }))];
+        List<(int Done, int Total)> progressList = [];
+
+        await _service.Upload(fileList, false, (done, total) => progressList.Add((done, total)));
+
+        Assert.Equal([(0, 25), (10, 25), (20, 25), (25, 25)], progressList);
+    }
+
+    [Fact]
+    public async Task Upload_OfManyStoredFiles_ReadsTheLibraryOnce()
+    {
+        _api.UploadLyricsHandler = list => [.. list.Select(x => new ResponseLyricsUpload { FileName = x.FileName, Outcome = LyricsUploadOutcomeEnum.Created })];
+
+        await _service.Upload([.. Enumerable.Range(0, 25).Select(x => ($"{x}.lrc", new byte[] { 1 }))]);
+
+        Assert.Equal([nameof(ISyncService.SyncLibrary)], _sync.CallList);
+    }
 }

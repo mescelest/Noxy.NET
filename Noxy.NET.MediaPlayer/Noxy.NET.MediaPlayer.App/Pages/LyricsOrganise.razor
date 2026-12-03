@@ -167,7 +167,7 @@
             await Run(async () =>
             {
                 List<(string FileName, byte[] Content)> pickedList = await PickerLyrics.Pick();
-                List<ResponseLyricsUpload> resultList = await ServiceLyrics.Upload(pickedList);
+                List<ResponseLyricsUpload> resultList = await UploadWithProgress(pickedList, false);
 
                 // A file whose lyrics are already there is offered for replacing instead of being turned away; the others say what became of them.
                 _duplicateList = [];
@@ -195,9 +195,29 @@
 
         await Run(async () =>
         {
-            foreach (ResponseLyricsUpload result in await ServiceLyrics.Upload(chosenList, true)) Show(result);
+            foreach (ResponseLyricsUpload result in await UploadWithProgress(chosenList, true)) Show(result);
         });
         await Load();
+    }
+
+    // The files are sent in batches, and a progress toast counts how many have an answer. It is gone when the upload ends, however it ends.
+    private async Task<List<ResponseLyricsUpload>> UploadWithProgress(List<(string FileName, byte[] Content)> fileList, bool replace)
+    {
+        Toast? toast = null;
+        try
+        {
+            return await ServiceLyrics.Upload(fileList, replace, (done, total) =>
+            {
+                string message = string.Format(AppTexts.LyricsUploadProgress, done, total);
+                double fraction = total == 0 ? 0 : (double)done / total;
+                if (toast is null) toast = ServiceToast.ShowProgress(message, fraction, StatusEnum.Highlight);
+                else ServiceToast.Update(toast.ID, message, fraction);
+            });
+        }
+        finally
+        {
+            if (toast is not null) ServiceToast.Dismiss(toast.ID);
+        }
     }
 
     // Each file says what became of it: a stored one in green, one that was turned away as a duplicate or as empty as a warning.

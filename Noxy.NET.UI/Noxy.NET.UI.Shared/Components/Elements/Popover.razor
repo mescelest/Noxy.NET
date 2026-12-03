@@ -2,7 +2,7 @@
 @inject IJSRuntime JS
 @inherits BaseComponentElement
 
-<div @ref="_element" @attributes="AdditionalAttributes" id="@ID" popover="auto" class="@CssClass" data-placement="@PlacementName">
+<div @ref="_element" @attributes="AdditionalAttributes" id="@ID" popover="@Mode" class="@CssClass" data-placement="@PlacementName">
     @ChildContent
 </div>
 
@@ -46,6 +46,11 @@
     [Parameter]
     public string? ID { get; set; }
 
+    // A manual popover is opened and closed only by the parent: the browser does not close it on a press outside it or on Escape, and opening another popover does not close it. For a popover that follows the pointer or the focus (a slider readout), where two open at once would otherwise close each other. Unset, the browser closes it (an auto popover: one at a time, closed by a press outside).
+    [Parameter]
+    public bool? Manual { get; set; }
+    private bool ManualCurrent => Manual ?? false;
+
     private const string FunctionShow = "Show";
     private const string FunctionHide = "Hide";
     private const string FunctionMeasure = "Measure";
@@ -59,6 +64,7 @@
     private bool _shown;
     private bool _disposed;
 
+    private string Mode => ManualCurrent ? "manual" : "auto";
     private string? PlacementName => _placement?.ToString().ToLowerInvariant();
 
     protected override async Task OnAfterFirstRenderAsync()

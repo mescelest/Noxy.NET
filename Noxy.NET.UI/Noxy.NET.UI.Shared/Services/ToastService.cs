@@ -130,7 +130,7 @@ public sealed class ToastService(TimeProvider timeProvider) : IToastService, IDi
         {
             Toast? toast = _visibleList.Concat(_waitingList).FirstOrDefault(x => x.ID == id);
             double? clamped = progress is { } value ? Math.Clamp(value, 0, 1) : null;
-            if (toast is null || (toast.Message == message && toast.Progress.Equals(clamped, ProgressTolerance))) return;
+            if (toast is null || (toast.Message == message && toast.Progress.EqualsWithin(clamped, ProgressTolerance))) return;
 
             toast.Message = message;
             toast.Progress = clamped;

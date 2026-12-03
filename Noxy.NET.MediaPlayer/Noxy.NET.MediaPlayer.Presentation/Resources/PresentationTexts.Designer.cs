@@ -402,15 +402,6 @@ namespace Noxy.NET.MediaPlayer.Presentation.Resources {
         }
         
         /// <summary>
-        ///     Looks up a localized string similar to Waiting for a download.
-        /// </summary>
-        public static string PlayerStatusWaiting {
-            get {
-                return ResourceManager.GetString("PlayerStatusWaiting", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///     Looks up a localized string similar to Repeat: the queue forever.
         /// </summary>
         public static string RepeatForever {

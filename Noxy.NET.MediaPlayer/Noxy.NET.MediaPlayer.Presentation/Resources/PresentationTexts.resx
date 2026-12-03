@@ -100,10 +100,6 @@
     <value>another device</value>
         <comment>The name used in "Playing on ..." when the active device is not in the list.</comment>
   </data>
-    <data name="PlayerStatusWaiting" xml:space="preserve">
-    <value>Waiting for a download</value>
-        <comment>The player bar when the next file is not on this device yet.</comment>
-  </data>
     <data name="PlayerStatusOffline" xml:space="preserve">
     <value>Offline</value>
         <comment>The player bar when the server cannot be reached.</comment>

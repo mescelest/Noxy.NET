@@ -145,11 +145,19 @@
         <comment>Under the device name field; {0} is the longest a name may be.</comment>
   </data>
     <data name="UploadProgress" xml:space="preserve">
-    <value>Uploading {0} of {1}</value>
+    <value>Uploading {0} of {1} media files</value>
         <comment>The progress toast of an upload: {0} files have an answer, of {1}.</comment>
   </data>
+    <data name="LyricsUploadProgress" xml:space="preserve">
+    <value>Uploading {0} of {1} lyric files</value>
+        <comment>The progress toast of an upload of lyrics files: {0} files have an answer, of {1}.</comment>
+  </data>
+    <data name="PlayerWaiting" xml:space="preserve">
+    <value>Waiting for a download</value>
+        <comment>The name of the spinner over the album picture in the player bar while the next file is not on this device yet. It is read aloud and shown as a tooltip, not written on the bar.</comment>
+  </data>
     <data name="UploadProgressFailed" xml:space="preserve">
-    <value>Uploading {0} of {1} ({2} failed)</value>
+    <value>Uploading {0} of {1} media files ({2} failed)</value>
         <comment>The progress toast of an upload when some files failed: {0} files have an answer, of {1}, and {2} of them failed.</comment>
   </data>
     <data name="UploadProgressWaiting" xml:space="preserve">
