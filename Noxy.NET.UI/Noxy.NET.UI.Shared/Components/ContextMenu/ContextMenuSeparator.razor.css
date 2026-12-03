@@ -1,0 +1,8 @@
+.ContextMenuSeparator {
+    height: 0;
+    margin-block: var(--size-gap-xxxs, 0.25rem);
+    /* The menu has padding all round, and the line goes through it to the edge. */
+    margin-inline: calc(-1 * var(--size-gap-xxxs, 0.25rem));
+    border-top: var(--size-border-width-md, 2px) solid currentColor;
+    opacity: 0.25;
+}

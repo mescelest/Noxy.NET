@@ -284,7 +284,7 @@
     {
         if (_draft is null) return;
 
-        LyricsDraftLine line = _draft.Add(string.Empty, null);
+        LyricsDraftLine line = _draft.Add(string.Empty);
         _newKey = line.Key;
         _isScrollPending = true;
     }

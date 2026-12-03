@@ -1,0 +1,32 @@
+@inherits BaseComponentElement
+
+<div @attributes="AdditionalAttributes" class="@CssClass" role="menu" tabindex="-1" data-depth="@Depth" @ref="_element">
+    @if (ShowBackCurrent)
+    {
+        <ContextMenuEntry class="item back" Item="ItemBack" OnClick="OnBack"/>
+    }
+
+    @ChildContent
+</div>
+
+@code {
+
+    private static readonly ContextMenuItem ItemBack = ContextMenuItem.Item("Back");
+
+    [Parameter, EditorRequired]
+    public int Depth { get; set; }
+
+    [Parameter]
+    public bool? ShowBack { get; set; }
+    private bool ShowBackCurrent => ShowBack ?? false;
+
+    [Parameter]
+    public EventCallback OnBack { get; set; }
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    private ElementReference _element;
+    public ElementReference Element => _element;
+
+}

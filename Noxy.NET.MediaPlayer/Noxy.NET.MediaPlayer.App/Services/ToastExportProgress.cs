@@ -7,14 +7,15 @@ using Noxy.NET.UI.Models;
 namespace Noxy.NET.MediaPlayer.App.Services;
 
 // Shows an export of several items as a pinned toast with a bar and a button that stops it.
-public class ToastExportProgress(IToastService serviceToast) : IExportProgress
+public partial class ToastExportProgress(IToastService serviceToast) : IExportProgress
 {
     public IExportProgressSession Begin(int total)
     {
         return new Session(serviceToast, total);
     }
 
-    private sealed class Session : IExportProgressSession
+    // ReSharper disable once PartialTypeWithSinglePart
+    private sealed partial class Session : IExportProgressSession
     {
         private readonly IToastService _serviceToast;
         private readonly CancellationTokenSource _source = new();

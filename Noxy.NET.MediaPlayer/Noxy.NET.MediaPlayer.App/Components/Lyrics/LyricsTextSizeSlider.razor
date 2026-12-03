@@ -4,7 +4,7 @@
 
 <div @attributes="AdditionalAttributes" class="@CssClass">
     <MaterialIcon Icon="format_size" Size="var(--size-icon-md)"/>
-    <InputElementRange Min="SettingCatalog.LyricsTextSize.Minimum" Max="SettingCatalog.LyricsTextSize.Maximum" Step="5" Value="_textSize" OnChange="PreviewTextSize" OnCommit="SaveTextSize"
+    <InputElementRange Min="SettingCatalog.LyricsTextSize.Minimum" Max="SettingCatalog.LyricsTextSize.Maximum" Step="5" WheelStep="10" ShowValue="true" ValueFormat="FormatTextSize" Value="_textSize" OnChange="PreviewTextSize" OnCommit="SaveTextSize"
                        aria-label="@AppTexts.LyricsCurrentTextSize" title="@AppTexts.LyricsCurrentTextSize"/>
 </div>
 
@@ -33,13 +33,14 @@
         await OnSizeChange.InvokeAsync(size);
     }
 
-    // The size is a setting, so it is kept for the user: saved when the thumb is let go. The server's answer is what is saved, and a refusal puts the old size back.
+    // The size is a setting, so it is kept for the user: saved when the thumb is let go (or the wheel turns, which has no drag before it, so the text is told here). The server's answer is what is saved, and a refusal puts the old size back.
     private async Task SaveTextSize(ChangeEventArgs args)
     {
         if (TextSizeOf(args) is not { } size) return;
 
         int previous = _savedTextSize;
         _textSize = size;
+        await OnSizeChange.InvokeAsync(size);
         try
         {
             await ServiceSetting.Update(SettingKey.LyricsTextSize, JsonSerializer.SerializeToElement(size));
@@ -52,6 +53,8 @@
             await OnSizeChange.InvokeAsync(previous);
         }
     }
+
+    private static string FormatTextSize(double size) => $"{size:0}%";
 
     private static int? TextSizeOf(ChangeEventArgs args)
     {

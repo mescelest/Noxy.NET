@@ -88,7 +88,3 @@ button.time:hover {
     column-gap: var(--size-gap-xxxs);
 }
 
-.volume-slider {
-    display: flex;
-    align-items: center;
-}

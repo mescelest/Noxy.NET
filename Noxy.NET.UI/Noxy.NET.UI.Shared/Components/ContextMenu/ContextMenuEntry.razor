@@ -1,0 +1,63 @@
+@inherits BaseComponentElement
+
+<button @attributes="AdditionalAttributes" type="button" class="@CssClass" role="@Role" aria-checked="@AriaChecked" aria-haspopup="@AriaHasPopup" aria-expanded="@AriaExpanded" aria-disabled="@AriaDisabled"
+        data-index="@Index" data-submenu="@IsSubmenu" data-destructive="@Item.IsDestructive" data-armed="@IsArmedCurrent" data-disabled="@IsDisabled" title="@Title"
+        @ref="_element" @onclick="OnClick" @onmouseenter="OnHover" @onmouseleave="OnLeave">
+    <ContextMenuEntryCheckbox IsChecked="Item.IsChecked"/>
+    <ContextMenuEntryGraphic Item="Item" Icon="@IconCurrent"/>
+    <ContextMenuEntryLabel Item="Item" IsArmed="IsArmedCurrent"/>
+</button>
+
+@code {
+
+    private const string IconArmed = "check";
+
+    [Parameter, EditorRequired]
+    public ContextMenuItem Item { get; set; }
+
+    // Without an index (the back button) the item is not one of the menu's list, so the keys never land on it.
+    [Parameter]
+    public int? Index { get; set; }
+
+    // The item waits for its second activation.
+    [Parameter]
+    public bool? IsArmed { get; set; }
+    private bool IsArmedCurrent => IsArmed ?? false;
+
+    // The sub-menu of the item is open.
+    [Parameter]
+    public bool? IsOpen { get; set; }
+    private bool IsOpenCurrent => IsOpen ?? false;
+
+    [Parameter]
+    public EventCallback OnClick { get; set; }
+
+    [Parameter]
+    public EventCallback OnHover { get; set; }
+
+    [Parameter]
+    public EventCallback OnLeave { get; set; }
+
+    private ElementReference _element;
+    public ElementReference Element => _element;
+
+    private bool IsSubmenu => Item.Kind == ContextMenuItemKindEnum.Submenu;
+    private bool IsDisabled => !Item.IsEnabled;
+
+    // An item with a choice is a checkbox of the menu: the same box as the checkboxes of the rest of the UI, drawn by this component, as an input cannot be inside a button.
+    private string Role => Item.IsChecked is null ? "menuitem" : "menuitemcheckbox";
+    private string? AriaChecked => Item.IsChecked is { } isChecked ? AriaValue(isChecked) : null;
+    private string? AriaHasPopup => IsSubmenu ? "menu" : null;
+    private string? AriaExpanded => IsSubmenu ? AriaValue(IsOpenCurrent) : null;
+    private string? AriaDisabled => IsDisabled ? AriaValue(true) : null;
+    private string? Title => IsDisabled ? Item.DisabledReason : null;
+
+    // An item that waits for its second activation shows a check mark in place of its own icon.
+    private string? IconCurrent => Item.ConfirmText is not null && IsArmedCurrent ? IconArmed : Item.Icon;
+
+    private static string AriaValue(bool value)
+    {
+        return value.ToString().ToLowerInvariant();
+    }
+
+}

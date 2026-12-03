@@ -1,12 +1,11 @@
 @implements IAsyncDisposable
 @inject IJSRuntime JS
-@using System.Diagnostics.CodeAnalysis
 @inherits BaseComponentElement
 
 <Popover @ref="_popover" @attributes="AdditionalAttributes" ID="@IDCurrent" Open="_open" OpenChanged="OpenChangedHandler" OnOpened="OpenedHandler"
          Anchor="Anchor" Point="_point" Side="SideCurrent" Align="AlignCurrent" class="@CssClass">
     <div class="root" @onkeydown="KeyDownHandler" @onkeydown:preventDefault>
-        @RenderMenu(RootDepth)
+        @RenderLevel(RootDepth)
     </div>
 </Popover>
 
@@ -51,11 +50,9 @@
     private const string KeyEscape = "Escape";
     private const string KeyTab = "Tab";
 
-    private readonly string _generatedID = IDPrefix + Guid.NewGuid().ToString("N");
-
     // Blazor captures a reference once, when its element is created, and the elements stay from one open to the next: the maps are never emptied, or a sub-menu opened later would have nothing to sit next to.
-    private readonly Dictionary<int, ElementReference> _menuRefMap = [];
-    private readonly Dictionary<(int Depth, int Index), ElementReference> _itemRefMap = [];
+    private readonly Dictionary<int, ContextMenuLevel> _levelRefMap = [];
+    private readonly Dictionary<(int Depth, int Index), ContextMenuEntry> _itemRefMap = [];
 
     private Popover? _popover;
     private IJSObjectReference? _module;
@@ -71,7 +68,7 @@
     // The item that was activated once and waits for its second activation: only an item with a ConfirmText can be armed.
     private (int Depth, int Index)? _armed;
 
-    private string IDCurrent => ID ?? _generatedID;
+    private string IDCurrent { get => ID ?? field; } = IDPrefix + Guid.NewGuid().ToString("N");
 
     // Built when first needed from the items as they are then, and rebuilt in place while the owner changes them.
     private ContextMenuNavigator Navigator
@@ -122,7 +119,7 @@
         if (!_focusPending || _module is null || !_open || _disposed) return;
 
         _focusPending = false;
-        ElementReference? menu = _menuRefMap.TryGetValue(ActiveDepth, out ElementReference element) ? element : null;
+        ElementReference? menu = _levelRefMap.TryGetValue(ActiveDepth, out ContextMenuLevel? level) ? level.Element : null;
         await _module.InvokeVoidAsync(FunctionFocusItem, menu, Navigator.FocusIndex);
     }
 
@@ -370,114 +367,49 @@
         return $"{IDCurrent}-{depth + 1}";
     }
 
-    private static bool IsDisabled(ContextMenuItem item) => !item.IsEnabled;
-
-    private static string? AriaDisabled(ContextMenuItem item)
-    {
-        return item.IsEnabled ? null : AriaValue(true);
-    }
-
-    private static string? DisabledTitle(ContextMenuItem item)
-    {
-        return item.IsEnabled ? null : item.DisabledReason;
-    }
-
-    private static string AriaValue(bool value)
-    {
-        return value.ToString().ToLowerInvariant();
-    }
-
     private ElementReference ItemAnchor(int depth, int index)
     {
-        return _itemRefMap.TryGetValue((depth, index), out ElementReference element) ? element : default;
+        return _itemRefMap.TryGetValue((depth, index), out ContextMenuEntry? entry) ? entry.Element : default;
     }
 
-    private RenderFragment RenderMenu(int depth) => @<div class="menu" role="menu" tabindex="-1" data-depth="@depth" @ref="_menuRefMap[depth]">
-                                                        @if (ShowBack)
-                                                        {
-                                                            <button type="button" class="item back" role="menuitem" @onclick="ClickBackHandler">Back</button>
-                                                        }
+    private RenderFragment RenderLevel(int depth) => @<ContextMenuLevel @ref="_levelRefMap[depth]" Depth="depth" ShowBack="ShowBack" OnBack="ClickBackHandler">
+                                                         @foreach ((int index, ContextMenuItem item) in ListAt(depth).Index())
+                                                         {
+                                                             @RenderItem(depth, index, item)
+                                                         }
+                                                     </ContextMenuLevel>;
 
-                                                        @foreach ((int index, ContextMenuItem item) in ListAt(depth).Index())
-                                                        {
-                                                            @RenderItem(depth, index, item)
-                                                        }
-                                                    </div>;
-
-    private RenderFragment RenderItem(int depth, int index, ContextMenuItem item) => @<text>
-                                                                                          @if (item.Kind == ContextMenuItemKindEnum.Separator)
-                                                                                          {
-                                                                                              <div class="separator" role="separator" data-index="@index"></div>
-                                                                                          }
-                                                                                          else if (item.Kind == ContextMenuItemKindEnum.Submenu)
-                                                                                          {
-                                                                                              <button type="button" class="item" role="menuitem" data-index="@index" data-submenu aria-haspopup="menu" aria-expanded="@AriaValue(IsOpenSubmenu(depth, index))"
-                                                                                                      data-disabled="@IsDisabled(item)" aria-disabled="@AriaDisabled(item)" title="@DisabledTitle(item)"
-                                                                                                      @ref="_itemRefMap[(depth, index)]" @onclick="() => ClickItemHandler(depth, index)" @onmouseenter="() => HoverItemHandler(depth, index)"
-                                                                                                      @onmouseleave="() => LeaveItemHandler(depth, index)">
-                                                                                                  @RenderContent(depth, index, item)
-                                                                                              </button>
-
-                                                                                              @if (IsOpenSubmenu(depth, index))
-                                                                                              {
-                                                                                                  <Popover ID="@SubmenuID(depth)" Open="true" OpenChanged="() => SubmenuClosedHandler(depth)" Anchor="ItemAnchor(depth, index)" Side="PlacementSideEnum.Right"
-                                                                                                           Align="PlacementAlignEnum.Start" class="submenu">
-                                                                                                      @RenderMenu(depth + 1)
-                                                                                                  </Popover>
-                                                                                              }
-                                                                                          }
-                                                                                          else
-                                                                                          {
-                                                                                              <button type="button" class="item" role="@RoleOf(item)" aria-checked="@AriaChecked(item)" data-index="@index" data-destructive="@item.IsDestructive"
-                                                                                                      data-armed="@IsArmed(depth, index)"
-                                                                                                      data-disabled="@IsDisabled(item)" aria-disabled="@AriaDisabled(item)"
-                                                                                                      title="@DisabledTitle(item)"
-                                                                                                      @onclick="() => ClickItemHandler(depth, index)" @onmouseenter="() => HoverItemHandler(depth, index)" @onmouseleave="() => LeaveItemHandler(depth, index)">
-                                                                                                  @RenderContent(depth, index, item)
-                                                                                              </button>
-                                                                                          }
-                                                                                      </text>;
-
-    private const string IconArmed = "check";
-
-    // An item that waits for its second activation shows a check mark in place of its own icon.
-    private string? IconOf(int depth, int index, ContextMenuItem item)
+    private RenderFragment RenderItem(int depth, int index, ContextMenuItem item)
     {
-        return item.ConfirmText is not null && IsArmed(depth, index) ? IconArmed : item.Icon;
+        switch (item.Kind)
+        {
+            case ContextMenuItemKindEnum.Item:
+                return RenderEntry(depth, index, item);
+            case ContextMenuItemKindEnum.Separator:
+                return RenderSeparator(index);
+            case ContextMenuItemKindEnum.Submenu:
+                return RenderSubmenu(depth, index, item);
+            default:
+                throw new ArgumentOutOfRangeException(nameof(item), item.Kind, "A kind of item the menu has no markup for.");
+        }
     }
 
-    // An item with a choice is a checkbox of the menu: the same box as the checkboxes of the rest of the UI, drawn by this component, as an input cannot be inside a button.
-    private static string RoleOf(ContextMenuItem item) => item.IsChecked is null ? "menuitem" : "menuitemcheckbox";
+    private RenderFragment RenderSeparator(int index) => @<ContextMenuSeparator Index="index"/>;
 
-    private static string? AriaChecked(ContextMenuItem item) => item.IsChecked is { } isChecked ? AriaValue(isChecked) : null;
+    private RenderFragment RenderEntry(int depth, int index, ContextMenuItem item) => @<ContextMenuEntry @ref="_itemRefMap[(depth, index)]" class="item" Item="item" Index="index" IsArmed="IsArmed(depth, index)"
+                                                                                                         IsOpen="IsOpenSubmenu(depth, index)" OnClick="() => ClickItemHandler(depth, index)"
+                                                                                                         OnHover="() => HoverItemHandler(depth, index)" OnLeave="() => LeaveItemHandler(depth, index)"/>;
 
-    private RenderFragment RenderContent(int depth, int index, ContextMenuItem item) => @<text>
-                                                                                             @if (item.IsChecked is { } isChecked)
+    private RenderFragment RenderSubmenu(int depth, int index, ContextMenuItem item) => @<text>
+                                                                                             @RenderEntry(depth, index, item)
+                                                                                             @if (IsOpenSubmenu(depth, index))
                                                                                              {
-                                                                                                 <span class="checkbox" data-checked="@isChecked" aria-hidden="true"><span class="tick"></span></span>
+                                                                                                 <Popover ID="@SubmenuID(depth)" Open="true" OpenChanged="() => SubmenuClosedHandler(depth)" Anchor="ItemAnchor(depth, index)" Side="PlacementSideEnum.Right"
+                                                                                                          Align="PlacementAlignEnum.Start" class="submenu">
+                                                                                                     @RenderLevel(depth + 1)
+                                                                                                 </Popover>
                                                                                              }
-
-                                                                                             @if (item.Graphic is not null)
-                                                                                             {
-                                                                                                 @item.Graphic
-                                                                                             }
-                                                                                             else if (IconOf(depth, index, item) is { } icon)
-                                                                                             {
-                                                                                                 <MaterialIcon Icon="@icon" Size="var(--size-icon-sm)"/>
-                                                                                             }
-
-                                                                                             @if (item.ConfirmText is null)
-                                                                                             {
-                                                                                                 <Ellipsis Text="@item.Text"/>
-                                                                                             }
-                                                                                             else
-                                                                                             {
-                                                                                                 <span class="faces">
-                                                                               <span class="face" data-active="@(!IsArmed(depth, index))"><Ellipsis Text="@item.Text"/></span>
-                                                                               <span class="face" data-active="@IsArmed(depth, index)"><Ellipsis Text="@item.ConfirmText"/></span>
-                                                                           </span>
-                                                                                             }
-                                                                   </text>;
+                                                                                         </text>;
 
     public async ValueTask DisposeAsync()
     {

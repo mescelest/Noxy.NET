@@ -67,10 +67,10 @@ public class HandlerLyricsUpdateTest
     {
         EntityLyrics lyrics = _data.AddLyrics("Song", "[00:01.00]x");
 
-        await Update(lyrics.ID, "Song", text: "just words");
+        await Update(lyrics.ID, text: "just words");
         Assert.False(Assert.Single(_store.LyricsList).IsTimed);
 
-        await Update(lyrics.ID, "Song", text: "");
+        await Update(lyrics.ID, text: "");
         Assert.Equal(string.Empty, Assert.Single(_store.LyricsList).Text);
     }
 

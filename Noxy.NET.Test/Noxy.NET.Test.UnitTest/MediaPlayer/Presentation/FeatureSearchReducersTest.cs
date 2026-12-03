@@ -86,7 +86,7 @@ public class FeatureSearchReducersTest
     [Fact]
     public void TabClosed_NotSelected_KeepsSelection()
     {
-        FeatureSearchState state = StateOf(out List<SearchTab> tabList, 0);
+        FeatureSearchState state = StateOf(out List<SearchTab> tabList);
 
         FeatureSearchState result = FeatureSearchReducers.ReduceTabClosed(state, new(tabList[2].ID));
 

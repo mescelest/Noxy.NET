@@ -1,0 +1,25 @@
+@inherits BaseComponentElement
+
+@if (Item.ConfirmText is null)
+{
+    <Ellipsis Text="@Item.Text"/>
+}
+else
+{
+    <span @attributes="AdditionalAttributes" class="@CssClass">
+        <span class="face" data-active="@IsIdle"><Ellipsis Text="@Item.Text"/></span>
+        <span class="face" data-active="@IsArmedCurrent"><Ellipsis Text="@Item.ConfirmText"/></span>
+    </span>
+}
+
+@code {
+
+    [Parameter, EditorRequired]
+    public ContextMenuItem Item { get; set; }
+
+    [Parameter]
+    public bool? IsArmed { get; set; }
+    private bool IsArmedCurrent => IsArmed ?? false;
+    private bool IsIdle => !IsArmedCurrent;
+
+}

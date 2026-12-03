@@ -21,7 +21,8 @@
                     @if (IsSliderOf(setting))
                     {
                         // Saved when the thumb is let go, not at every step of the drag.
-                        <InputElementRange Min="SliderMinimumOf(setting)" Max="SliderMaximumOf(setting)" Step="1" Value="@AsInteger(setting)" OnCommit="args => CommitSlider(setting, args)" disabled="@IsOffline" aria-label="@LabelOf(setting.Key)"/>
+                        <InputElementRange Min="SliderMinimumOf(setting)" Max="SliderMaximumOf(setting)" Step="1" WheelStep="1" Value="@AsInteger(setting)" ShowValue="true" ValueFormat="value => FormatSliderValue(setting, value)"
+                                           OnCommit="args => CommitSlider(setting, args)" disabled="@IsOffline" aria-label="@LabelOf(setting.Key)"/>
                     }
                     else
                     {
@@ -87,7 +88,10 @@
     private static int SliderMinimumOf(ResponseSetting setting) => IntegerOf(setting)?.Minimum ?? 0;
     private static int SliderMaximumOf(ResponseSetting setting) => IntegerOf(setting)?.Maximum ?? 0;
 
-    // A setting that is a position between two ends rather than a number to know: the user is not shown the number.
+    // From nothing at the left end, whatever the setting is at that end (the target of the loudness is a negative number): the user is shown how far along the slider is.
+    private static string FormatSliderValue(ResponseSetting setting, double value) => $"{value - SliderMinimumOf(setting):0}";
+
+    // A setting that is a position between two ends rather than a number to know: the user is shown the distance from the left end, not the number.
     private static bool IsSlider(string key) => key == SettingKey.LoudnessTarget;
 
     private static bool AsBool(ResponseSetting setting) => setting.Value is JsonElement element ? element.ValueKind == JsonValueKind.True : setting.Value is true;

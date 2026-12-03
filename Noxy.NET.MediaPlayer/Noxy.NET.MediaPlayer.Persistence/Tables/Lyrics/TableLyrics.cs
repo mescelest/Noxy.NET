@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Microsoft.EntityFrameworkCore;
+using Noxy.NET.MediaPlayer.Domain.Declarations;
 using Noxy.NET.MediaPlayer.Persistence.Abstractions.Tables;
 using Noxy.NET.MediaPlayer.Persistence.Tables.Authentication;
 
@@ -31,6 +32,7 @@ public class TableLyrics : BaseTable
     public required string MatchKey { get; set; }
 
     [Required]
+    [MaxLength(LyricsLimit.MaxTextLength)]
     public required string Text { get; set; }
 
     [Required]

@@ -124,7 +124,7 @@ public class ExportServiceTest
         _setting.SongExportPattern = "{artist}/{album}/{title}";
         Guid first = await AddSong("One", "A", "X");
         Guid second = await AddSong("Two", "A", "X");
-        Guid third = await AddSong("Three", "B", null);
+        Guid third = await AddSong("Three", "B");
 
         await _service.ExportSongList([first, second, third], _progress);
 

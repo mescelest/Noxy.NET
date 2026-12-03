@@ -1,0 +1,18 @@
+.ContextMenu {
+    padding: 0;
+}
+
+/* The default look: the app's variables with fallbacks, like the other elements. */
+.ContextMenu, .submenu {
+    min-width: var(--size-column, 20rem);
+    padding: var(--size-gap-xxxs, 0.25rem);
+    border: var(--size-border-width-sm, 1px) solid var(--color-offset-primary-lg, #767676);
+    border-radius: var(--size-border-radius-lg, 0.5rem);
+    background: var(--color-primary, #FFFFFF);
+    color: var(--color-complementary, #000000);
+}
+
+/* A sub-menu opens with its top edge level with the item it belongs to, and its own border and padding sit above its first item: moved up by both, the first item is level with the item that opened it. */
+.submenu {
+    translate: 0 calc(-1 * (var(--size-gap-xxxs, 0.25rem) + var(--size-border-width-sm, 1px)));
+}

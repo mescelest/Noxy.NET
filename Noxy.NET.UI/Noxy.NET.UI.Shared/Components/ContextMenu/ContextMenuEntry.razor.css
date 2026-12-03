@@ -1,0 +1,48 @@
+/* The height of a row is that of an icon and the padding, with or without an icon or a checkbox, so adding one or ticking an item never changes it. */
+.ContextMenuEntry {
+    display: flex;
+    align-items: center;
+    gap: var(--size-gap-xxs, 0.5rem);
+    min-height: calc(var(--size-icon-sm, 1.5rem) + 2 * var(--size-gap-xxs, 0.5rem));
+    width: 100%;
+    padding: var(--size-gap-xxs, 0.5rem) var(--size-gap-xs, 0.75rem);
+    border: none;
+    border-radius: var(--size-border-radius-md, 0.25rem);
+    background: transparent;
+    color: var(--color-complementary, #000000);
+    font: var(--font-body, normal normal 400 normal, var(--size-text-body, 1rem) "Segoe UI", "Roboto", sans-serif);
+    text-align: left;
+    cursor: pointer;
+}
+
+.ContextMenuEntry ::deep > .MaterialIcon {
+    flex: none;
+    line-height: 1;
+}
+
+/* An icon has room around its shape of its own, so an item that starts with one needs less padding before it than one that starts with text. */
+.ContextMenuEntry:has(> .MaterialIcon) {
+    padding-inline-start: var(--size-gap-xxs, 0.5rem);
+}
+
+.ContextMenuEntry:hover:not([data-disabled]) ::deep .ContextMenuEntryCheckbox {
+    border-color: var(--color-highlight, #0073EC);
+}
+
+.ContextMenuEntry[data-submenu]::after {
+    content: "›";
+    margin-inline-start: auto;
+}
+
+.ContextMenuEntry:hover:not([data-disabled]), .ContextMenuEntry:focus-visible, .ContextMenuEntry[data-armed] {
+    background: var(--color-offset-primary-md, #E0E0E0);
+}
+
+.ContextMenuEntry[data-disabled] {
+    color: var(--color-disabled, #7F7F7F);
+    cursor: default;
+}
+
+.ContextMenuEntry[data-destructive]:not([data-disabled]) {
+    color: var(--color-error, #E42B21);
+}

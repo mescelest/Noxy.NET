@@ -1,0 +1,13 @@
+/* An item that asks twice holds both of its texts in the same cell, so it is as wide as the longer one and does not change size when it is armed. */
+.ContextMenuEntryLabel {
+    display: grid;
+    min-width: 0;
+}
+
+.face {
+    grid-area: 1 / 1;
+}
+
+.face:not([data-active]) {
+    visibility: hidden;
+}

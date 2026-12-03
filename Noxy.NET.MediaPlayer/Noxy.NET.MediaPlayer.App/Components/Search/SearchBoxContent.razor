@@ -310,9 +310,25 @@
     // The row under the pointer is the selected one, so Enter acts on what the pointer is on. It follows movement only, so a list that scrolls under a resting pointer does not take the selection back from the arrow keys.
     private void Hover(int index)
     {
-        if (index == _selected) return;
+        // The pointer moves all the time over the same row: with nothing changed there is nothing to draw.
+        if (index == _selected)
+        {
+            _skipRender = true;
+            return;
+        }
 
         _selected = index;
+    }
+
+    // Blazor draws the component again after every event it handles, also one that changed nothing: the hover over the row that is already selected asks not to.
+    private bool _skipRender;
+
+    protected override bool ShouldRender()
+    {
+        if (!_skipRender) return base.ShouldRender();
+
+        _skipRender = false;
+        return false;
     }
 
     // A click is the same as Enter.

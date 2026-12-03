@@ -3,6 +3,8 @@ using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.JSInterop;
+using Noxy.NET.Test.Shared.Fakes;
 using Noxy.NET.UI.Components.Elements;
 
 namespace Noxy.NET.Test.Shared;
@@ -15,7 +17,7 @@ public class SeekBarRenderTest
         CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo(culture);
         try
         {
-            await using ServiceProvider services = new ServiceCollection().AddLogging().BuildServiceProvider();
+            await using ServiceProvider services = new ServiceCollection().AddLogging().AddSingleton<IJSRuntime, FakeJSRuntime>().BuildServiceProvider();
             await using HtmlRenderer renderer = new(services, NullLoggerFactory.Instance);
 
             return await renderer.Dispatcher.InvokeAsync(async () =>

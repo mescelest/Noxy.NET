@@ -1,0 +1,13 @@
+@inherits BaseComponentElement
+
+@if (IsChecked is { } isChecked)
+{
+    <span @attributes="AdditionalAttributes" class="@CssClass" data-checked="@isChecked" aria-hidden="true"><span class="tick"></span></span>
+}
+
+@code {
+
+    [Parameter]
+    public bool? IsChecked { get; set; }
+
+}

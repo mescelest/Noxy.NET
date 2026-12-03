@@ -1,0 +1,21 @@
+@inherits BaseComponentBlazor
+
+@if (Item.Graphic is not null)
+{
+    @Item.Graphic
+}
+else if (Icon is not null)
+{
+    <MaterialIcon Icon="@Icon" Size="var(--size-icon-sm)"/>
+}
+
+@code {
+
+    [Parameter, EditorRequired]
+    public ContextMenuItem Item { get; set; }
+
+    // The icon to show when the item has no graphic of its own.
+    [Parameter]
+    public string? Icon { get; set; }
+
+}

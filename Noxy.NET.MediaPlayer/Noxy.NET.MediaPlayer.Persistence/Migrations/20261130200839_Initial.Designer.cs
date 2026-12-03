@@ -140,6 +140,7 @@ namespace Noxy.NET.MediaPlayer.Persistence.Migrations
 
                     b.Property<string>("Text")
                         .IsRequired()
+                        .HasMaxLength(524288)
                         .HasColumnType("TEXT");
 
                     b.Property<DateTime>("TimeCreated")

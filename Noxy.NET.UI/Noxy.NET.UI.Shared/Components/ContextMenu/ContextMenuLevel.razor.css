@@ -1,0 +1,9 @@
+.ContextMenuLevel {
+    display: flex;
+    flex-flow: column;
+    outline: none;
+}
+
+.back::before {
+    content: "‹";
+}

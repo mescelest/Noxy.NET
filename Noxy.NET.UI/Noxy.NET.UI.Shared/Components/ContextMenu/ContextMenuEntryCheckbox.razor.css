@@ -1,0 +1,35 @@
+/* The checkbox of an item: the box and the tick of InputControlCheckbox, as that component's styles are its own. */
+.ContextMenuEntryCheckbox {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: var(--size-control-choice, var(--size-control-xxs, 1.5rem));
+    height: var(--size-control-choice, var(--size-control-xxs, 1.5rem));
+    color: var(--color-primary, #FFFFFF);
+    border: var(--size-border-width-md, 2px) solid var(--color-border, var(--color-complementary, #000000));
+    border-radius: var(--size-border-radius-lg, 0.5rem);
+    background-color: var(--color-primary, #FFFFFF);
+    box-sizing: border-box;
+}
+
+.ContextMenuEntryCheckbox[data-checked] {
+    border-color: var(--color-theme, var(--color-highlight, #0073EC));
+    background-color: var(--color-theme, var(--color-highlight, #0073EC));
+    color: var(--color-on-theme, var(--color-on-highlight, #FFFFFF));
+}
+
+.tick {
+    width: 0.3125rem;
+    height: 0.625rem;
+    margin-top: -0.125rem;
+    border: solid currentColor;
+    border-width: 0 var(--size-border-width-md, 2px) var(--size-border-width-md, 2px) 0;
+    border-radius: 1px;
+    opacity: 0;
+    transform: rotate(45deg);
+}
+
+.ContextMenuEntryCheckbox[data-checked] .tick {
+    opacity: 0.9;
+}

@@ -127,7 +127,7 @@ namespace Noxy.NET.MediaPlayer.Persistence.Migrations
                     Artist = table.Column<string>(type: "TEXT", maxLength: 255, nullable: true),
                     Album = table.Column<string>(type: "TEXT", maxLength: 255, nullable: true),
                     MatchKey = table.Column<string>(type: "TEXT", maxLength: 800, nullable: false),
-                    Text = table.Column<string>(type: "TEXT", nullable: false),
+                    Text = table.Column<string>(type: "TEXT", maxLength: 524288, nullable: false),
                     IsTimed = table.Column<bool>(type: "INTEGER", nullable: false),
                     TimeModified = table.Column<DateTime>(type: "TEXT", nullable: false),
                     TimeCreated = table.Column<DateTime>(type: "TEXT", nullable: false)

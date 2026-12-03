@@ -14,7 +14,7 @@ public class LyricsListQueryTest
     private static readonly List<ResponseLyrics> RowList =
     [
         Row("Beta", "Zed", "Oak", true, 2),
-        Row("alpha", "Amy", null, false, 0),
+        Row("alpha", "Amy"),
         Row("Gamma", "Bob", "Pine", true, 5)
     ];
 
