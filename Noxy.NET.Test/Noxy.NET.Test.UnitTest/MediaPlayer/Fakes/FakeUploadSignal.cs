@@ -17,7 +17,7 @@ public sealed class FakeUploadSignal : IUploadSignal
     }
 
     // Blocks until Notify or cancellation, like the real signal does when nothing is pending.
-    public async Task WaitAsync(TimeSpan timeout, CancellationToken cancellationToken)
+    public async Task Wait(TimeSpan timeout, CancellationToken cancellationToken)
     {
         WaitCount++;
         LastTimeout = timeout;

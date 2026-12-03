@@ -22,7 +22,7 @@ internal static class OwnerData
     }
 
     // Sets and clears several properties of an owner in one transaction, together with the check that the owner exists, so it cannot end in between. False when it does not exist.
-    public static async Task<bool> ChangePropertiesAsync(
+    public static async Task<bool> ChangeProperties(
         EntityManagementContext context,
         TimeProvider timeProvider,
         Guid ownerID,
@@ -80,7 +80,7 @@ internal static class OwnerData
     }
 
     // Moves the properties of the owner, and the relations given with their properties, to the history. It only adds them to the context: the caller saves, so that it is all one step with whatever else ends.
-    public static async Task EndOwnedAsync(EntityManagementContext context, IReadOnlyCollection<Guid> ownerIDList, IReadOnlyList<DataRelation> relationList, Guid endedByUserID, DateTime timeEnded, CancellationToken cancellationToken)
+    public static async Task EndOwned(EntityManagementContext context, IReadOnlyCollection<Guid> ownerIDList, IReadOnlyList<DataRelation> relationList, Guid endedByUserID, DateTime timeEnded, CancellationToken cancellationToken)
     {
         List<Guid> allOwnerIDList = [.. ownerIDList, .. relationList.Select(x => x.ID)];
 

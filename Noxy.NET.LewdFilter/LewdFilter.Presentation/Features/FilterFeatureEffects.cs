@@ -20,7 +20,7 @@ public class FilterFeatureEffects(FilterCompilerService compiler, FilterStorageS
     [EffectMethod]
     public Task HandleExportGroupAction(FilterFeatureReducers.ExportGroupAction action, IDispatcher _)
     {
-        return RunSafeAsync(async () =>
+        return RunSafe(async () =>
         {
             FilterGroup targetGroup = FilterFeatureState.SelectGroup(action.GroupID)(state.Value);
             if (targetGroup == FilterGroup.Default) return new FilterFeatureReducers.ExportGroupSuccessAction();
@@ -41,7 +41,7 @@ public class FilterFeatureEffects(FilterCompilerService compiler, FilterStorageS
             FilterGroupExport package = new(targetGroup, listColor);
             string json = storage.SerializeGroupExport(package);
 
-            await DownloadAsync($"{GetFilterName()}.{GetGroupName(targetGroup)}.{JsonExtension}", json);
+            await Download($"{GetFilterName()}.{GetGroupName(targetGroup)}.{JsonExtension}", json);
             return new FilterFeatureReducers.ExportGroupSuccessAction();
         });
     }
@@ -49,7 +49,7 @@ public class FilterFeatureEffects(FilterCompilerService compiler, FilterStorageS
     [EffectMethod]
     public Task HandleImportGroupAction(FilterFeatureReducers.ImportGroupAction action, IDispatcher _)
     {
-        return RunSafeAsync(() =>
+        return RunSafe(() =>
         {
             if (string.IsNullOrWhiteSpace(action.FileContent)) return Task.FromResult<object>(new FilterFeatureReducers.ImportGroupSuccessAction());
 
@@ -64,9 +64,9 @@ public class FilterFeatureEffects(FilterCompilerService compiler, FilterStorageS
     [EffectMethod]
     public Task HandleExportFilterAction(FilterFeatureReducers.ExportFilterAction action, IDispatcher _)
     {
-        return RunSafeAsync(async () =>
+        return RunSafe(async () =>
         {
-            await DownloadAsync($"{GetFilterName()}.{JsonExtension}", storage.SaveFilterToJson(state.Value.Filter));
+            await Download($"{GetFilterName()}.{JsonExtension}", storage.SaveFilterToJson(state.Value.Filter));
             return new FilterFeatureReducers.ExportFilterSuccessAction();
         });
     }
@@ -74,7 +74,7 @@ public class FilterFeatureEffects(FilterCompilerService compiler, FilterStorageS
     [EffectMethod]
     public Task HandleImportFilterAction(FilterFeatureReducers.ImportFilterAction action, IDispatcher _)
     {
-        return RunSafeAsync(() =>
+        return RunSafe(() =>
         {
             Filter? imported = string.IsNullOrWhiteSpace(action.FileContent) ? null : storage.LoadFilterFromJson(action.FileContent);
             return Task.FromResult<object>(new FilterFeatureReducers.ImportFilterSuccessAction(imported ?? state.Value.Filter));
@@ -84,9 +84,9 @@ public class FilterFeatureEffects(FilterCompilerService compiler, FilterStorageS
     [EffectMethod]
     public Task HandleSaveFilterAction(FilterFeatureReducers.SaveFilterAction action, IDispatcher _)
     {
-        return RunSafeAsync(async () =>
+        return RunSafe(async () =>
         {
-            await DownloadAsync($"{GetFilterName()}.{FilterExtension}", compiler.Compile(state.Value.Filter));
+            await Download($"{GetFilterName()}.{FilterExtension}", compiler.Compile(state.Value.Filter));
             return new FilterFeatureReducers.SaveFilterSuccessAction();
         });
     }
@@ -101,7 +101,7 @@ public class FilterFeatureEffects(FilterCompilerService compiler, FilterStorageS
         return !string.IsNullOrWhiteSpace(group.Name) ? group.Name.SanitizeFileName() : DefaultGroupName;
     }
 
-    private async Task DownloadAsync(string fileName, string content)
+    private async Task Download(string fileName, string content)
     {
         using MemoryStream stream = new(Encoding.UTF8.GetBytes(content));
         using DotNetStreamReference streamRef = new(stream);
@@ -110,7 +110,7 @@ public class FilterFeatureEffects(FilterCompilerService compiler, FilterStorageS
         await module.InvokeVoidAsync(DownloadIdentifier, fileName, streamRef);
     }
 
-    private async Task RunSafeAsync(Func<Task<object>> process)
+    private async Task RunSafe(Func<Task<object>> process)
     {
         object? successAction = null;
         try

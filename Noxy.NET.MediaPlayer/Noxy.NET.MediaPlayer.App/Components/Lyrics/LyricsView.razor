@@ -192,7 +192,7 @@
             // The component can be disposed while the module loads: then nobody else releases it.
             if (_disposed)
             {
-                await ReleaseModuleAsync(module);
+                await ReleaseModule(module);
                 return;
             }
 
@@ -268,7 +268,7 @@
         return args.Key is "Enter" or " " ? SeekTo(line) : Task.CompletedTask;
     }
 
-    private static async Task ReleaseModuleAsync(IJSObjectReference module)
+    private static async Task ReleaseModule(IJSObjectReference module)
     {
         try
         {
@@ -294,7 +294,7 @@
             catch (JSDisconnectedException) { }
             catch (JSException) { }
 
-            await ReleaseModuleAsync(_module);
+            await ReleaseModule(_module);
         }
 
         _reference?.Dispose();

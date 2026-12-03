@@ -16,7 +16,7 @@
     public RenderFragment? ChildContent { get; set; }
 
     // Brings the last of the lines (and the row under them) into view.
-    public async Task ScrollToEndAsync()
+    public async Task ScrollToEnd()
     {
         IJSObjectReference module = await JS.InvokeAsync<IJSObjectReference>("import", JS.GetComponentPath(typeof(LyricsEditorLines), local: true));
         try

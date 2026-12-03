@@ -30,7 +30,7 @@ public class PersistenceSetupTest
         services.AddEntityManagementPersistence(options => options.UseSqlite(connectionString));
         await using ServiceProvider provider = services.BuildServiceProvider();
 
-        await provider.MigrateEntityManagementAsync();
+        await provider.MigrateEntityManagement();
 
         await using (AsyncServiceScope scope = provider.CreateAsyncScope())
         {
@@ -54,13 +54,13 @@ public class PersistenceSetupTest
         services.AddEntityManagementPersistence(options => options.UseSqlite(connectionString));
         await using ServiceProvider provider = services.BuildServiceProvider();
 
-        await provider.MigrateEntityManagementAsync();
+        await provider.MigrateEntityManagement();
         await using (AsyncServiceScope scope = provider.CreateAsyncScope())
         {
             await scope.ServiceProvider.GetRequiredService<IDataRepository>().CreateElement(new() { SchemaIdentifier = "person", CreatedByUserID = Guid.Empty });
         }
 
-        await provider.MigrateEntityManagementAsync();
+        await provider.MigrateEntityManagement();
 
         await using (AsyncServiceScope scope = provider.CreateAsyncScope())
         {

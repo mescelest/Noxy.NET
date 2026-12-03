@@ -9,7 +9,7 @@ public class PageLoadingService
 
     public event Action? StateChanged;
 
-    public Task WaitForIdleAsync() => _idleTcs.Task;
+    public Task WaitForIdle() => _idleTcs.Task;
 
     public IDisposable BeginOperation()
     {

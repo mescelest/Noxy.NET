@@ -66,7 +66,7 @@ public sealed class RelationRepository(EntityManagementContext context, TimeProv
 
     public Task<bool> ChangeRelationAttributes(Guid relationID, IReadOnlyList<DataProperty> setList, IReadOnlyList<string> clearList, Guid endedByUserID, CancellationToken cancellationToken = default)
     {
-        return OwnerData.ChangePropertiesAsync(context, timeProvider, relationID, ct => context.DataRelation.AnyAsync(x => x.ID == relationID, ct), setList, clearList, endedByUserID, cancellationToken);
+        return OwnerData.ChangeProperties(context, timeProvider, relationID, ct => context.DataRelation.AnyAsync(x => x.ID == relationID, ct), setList, clearList, endedByUserID, cancellationToken);
     }
 
     public async Task<bool> EndRelation(Guid id, Guid endedByUserID, CancellationToken cancellationToken = default)
@@ -74,7 +74,7 @@ public sealed class RelationRepository(EntityManagementContext context, TimeProv
         DataRelation? relation = await context.DataRelation.SingleOrDefaultAsync(x => x.ID == id, cancellationToken);
         if (relation is null) return false;
 
-        await OwnerData.EndOwnedAsync(context, [], [relation], endedByUserID, timeProvider.GetUtcNow().UtcDateTime, cancellationToken);
+        await OwnerData.EndOwned(context, [], [relation], endedByUserID, timeProvider.GetUtcNow().UtcDateTime, cancellationToken);
 
         await context.SaveChangesAsync(cancellationToken);
         return true;

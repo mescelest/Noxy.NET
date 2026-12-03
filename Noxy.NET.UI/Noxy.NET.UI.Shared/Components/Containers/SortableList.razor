@@ -73,8 +73,8 @@
         // Disposed while the scripts loaded (a refresh of the page, or a list that went away at once): nothing is left to set up, and nobody else releases what was loaded.
         if (_disposed)
         {
-            await TryAsync(async () => await module.DisposeAsync());
-            await TryAsync(async () => await library.DisposeAsync());
+            await Try(async () => await module.DisposeAsync());
+            await Try(async () => await library.DisposeAsync());
             return;
         }
 
@@ -95,7 +95,7 @@
         _componentModule = module;
         _refDotNet = DotNetObjectReference.Create(this);
         _refInstance = await _componentModule.InvokeAsync<IJSObjectReference>("initSortable", _refElement, _refDotNet, options);
-        await TryAsync(async () => await library.DisposeAsync());
+        await Try(async () => await library.DisposeAsync());
     }
 
     [JSInvokable]
@@ -114,7 +114,7 @@
 
         if (_refInstance is not null)
         {
-            await TryAsync(async () =>
+            await Try(async () =>
             {
                 await _refInstance.InvokeVoidAsync("destroy");
                 await _refInstance.DisposeAsync();
@@ -123,13 +123,13 @@
 
         if (_componentModule is not null)
         {
-            await TryAsync(async () => await _componentModule.DisposeAsync());
+            await Try(async () => await _componentModule.DisposeAsync());
         }
 
         _refDotNet?.Dispose();
     }
 
-    private static async Task TryAsync(Func<Task> action)
+    private static async Task Try(Func<Task> action)
     {
         try
         {
@@ -139,4 +139,4 @@
         catch (JSException) { }
     }
 
-}
+}

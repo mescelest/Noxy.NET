@@ -101,7 +101,7 @@
         IJSObjectReference module = await JS.InvokeAsync<IJSObjectReference>("import", JS.GetComponentPath(typeof(ContextMenu)));
         if (_disposed)
         {
-            await DisposeModuleAsync(module);
+            await DisposeModule(module);
             return;
         }
 
@@ -116,7 +116,7 @@
         if (_replacePending && _popover is not null && !_disposed)
         {
             _replacePending = false;
-            await _popover.ReplaceAsync();
+            await _popover.Replace();
         }
 
         if (!_focusPending || _module is null || !_open || _disposed) return;
@@ -136,12 +136,12 @@
         _navigatorSource = ItemList;
     }
 
-    public Task OpenAtAsync(MouseEventArgs args)
+    public Task OpenAt(MouseEventArgs args)
     {
-        return OpenAtAsync(args.ClientX, args.ClientY);
+        return OpenAt(args.ClientX, args.ClientY);
     }
 
-    public Task OpenAtAsync(double x, double y)
+    public Task OpenAt(double x, double y)
     {
         _point = new(x, y);
 
@@ -160,17 +160,17 @@
         return Task.CompletedTask;
     }
 
-    public async Task CloseAsync()
+    public async Task Close()
     {
         if (_popover is null) return;
 
-        await _popover.HideAsync();
+        await _popover.Hide();
     }
 
     private Task OpenChangedHandler(bool open)
     {
         _open = open;
-        return open ? Task.CompletedTask : ClosedAsync();
+        return open ? Task.CompletedTask : Closed();
     }
 
     private void OpenedHandler()
@@ -178,7 +178,7 @@
         _focusPending = true;
     }
 
-    private async Task ClosedAsync()
+    private async Task Closed()
     {
         ElementReference? trigger = Anchor;
         _armed = null;
@@ -209,7 +209,7 @@
         return Navigator.LevelList[depth];
     }
 
-    private async Task ChooseAsync(ContextMenuItem item, int depth, int index)
+    private async Task Choose(ContextMenuItem item, int depth, int index)
     {
         // The first activation of an item that asks twice only arms it, and the menu stays open; the second one does it.
         if (item.ConfirmText is not null && _armed != (depth, index))
@@ -221,7 +221,7 @@
         _armed = null;
         if (item.ClosesMenu)
         {
-            await CloseAsync();
+            await Close();
         }
 
         if (item.Run is { } run)
@@ -243,7 +243,7 @@
             return;
         }
 
-        await ChooseAsync(item, depth, index);
+        await Choose(item, depth, index);
     }
 
     // The mouse over an item focuses it and closes what was open below it; over a sub-menu item it opens that too, unless the
@@ -305,17 +305,17 @@
             case KeyEscape:
                 if (!Navigator.Close())
                 {
-                    await CloseAsync();
+                    await Close();
                     return;
                 }
 
                 break;
             case KeyTab:
-                await CloseAsync();
+                await Close();
                 return;
             case KeyEnter:
             case KeySpace:
-                await ActivateFocusedAsync();
+                await ActivateFocused();
                 break;
             default:
                 if (IsLetter(args))
@@ -329,7 +329,7 @@
         RequestFocus();
     }
 
-    private async Task ActivateFocusedAsync()
+    private async Task ActivateFocused()
     {
         if (Navigator.FocusIndex is not { } index) return;
 
@@ -341,7 +341,7 @@
 
         if (Navigator.Choose() is { } item)
         {
-            await ChooseAsync(item, ActiveDepth, index);
+            await Choose(item, ActiveDepth, index);
         }
     }
 
@@ -486,11 +486,11 @@
         _disposed = true;
         if (_module is not null)
         {
-            await DisposeModuleAsync(_module);
+            await DisposeModule(_module);
         }
     }
 
-    private static async Task DisposeModuleAsync(IJSObjectReference module)
+    private static async Task DisposeModule(IJSObjectReference module)
     {
         try
         {

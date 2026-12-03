@@ -38,13 +38,13 @@
 
     private List<ContextMenuItem> ItemList => _clickedKey is { } key ? BuildItemList(SelectionTarget.Resolve(key, SelectedSet, SelectedKeyList).KeyList) : [];
 
-    public async Task OpenAtAsync(MouseEventArgs args, Guid key)
+    public async Task OpenAt(MouseEventArgs args, Guid key)
     {
         if (_menu is null) return;
 
         _clickedKey = key;
         StateHasChanged();
-        await _menu.OpenAtAsync(args);
+        await _menu.OpenAt(args);
     }
 
     private Task CloseHandler()

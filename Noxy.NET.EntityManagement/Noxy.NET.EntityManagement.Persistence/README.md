@@ -6,7 +6,7 @@ Stores the data of an entity management system with Entity Framework Core, and k
 builder.Services.AddEntityManagementPersistence(options => options.UseSqlite(connectionString));
 
 // at startup, so the tables exist:
-await app.Services.MigrateEntityManagementAsync();
+await app.Services.MigrateEntityManagement();
 ```
 
 `IDataRepository` (elements and their properties) and `ITextRepository` (the values of the text parameters, one for each text and culture) are then available. The culture is compared without regard to case, in the database too. The migrations that create the

@@ -75,7 +75,7 @@ public sealed class DataRepository(EntityManagementContext context, TimeProvider
 
         // The element, its values, and the relations it is part of (either way) with their values: one step, so no relation is left pointing at an element that has ended.
         List<DataRelation> relationList = await context.DataRelation.Where(x => x.FromElementID == id || x.ToElementID == id).ToListAsync(cancellationToken);
-        await OwnerData.EndOwnedAsync(context, [id], relationList, endedByUserID, timeEnded, cancellationToken);
+        await OwnerData.EndOwned(context, [id], relationList, endedByUserID, timeEnded, cancellationToken);
 
         context.Add(element.ToHistory(endedByUserID, timeEnded));
         context.Remove(element);
@@ -105,7 +105,7 @@ public sealed class DataRepository(EntityManagementContext context, TimeProvider
     public Task<bool> ChangeElementProperties(Guid elementID, IReadOnlyList<DataProperty> setList, IReadOnlyList<string> clearList, Guid endedByUserID, CancellationToken cancellationToken = default)
     {
         // The check that the element exists and the changes are one transaction, so the element cannot end in between.
-        return OwnerData.ChangePropertiesAsync(context, timeProvider, elementID, ct => context.DataElement.AnyAsync(x => x.ID == elementID, ct), setList, clearList, endedByUserID, cancellationToken);
+        return OwnerData.ChangeProperties(context, timeProvider, elementID, ct => context.DataElement.AnyAsync(x => x.ID == elementID, ct), setList, clearList, endedByUserID, cancellationToken);
     }
 
     public async Task<TProperty> SetProperty<TProperty>(TProperty property, CancellationToken cancellationToken = default) where TProperty : DataProperty

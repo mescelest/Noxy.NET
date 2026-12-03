@@ -41,14 +41,14 @@ public class FileStorageService : IFileStorageService
         }
     }
 
-    public Task<StoredFile> StageAsync(Stream content, string extension, CancellationToken cancellationToken = default)
+    public Task<StoredFile> Stage(Stream content, string extension, CancellationToken cancellationToken = default)
     {
-        return WriteAsync(_staging, content, extension, _maxSizeBytes, cancellationToken);
+        return Write(_staging, content, extension, _maxSizeBytes, cancellationToken);
     }
 
-    public Task<StoredFile> StageAsync(Stream content, string extension, long maxBytes, CancellationToken cancellationToken = default)
+    public Task<StoredFile> Stage(Stream content, string extension, long maxBytes, CancellationToken cancellationToken = default)
     {
-        return WriteAsync(_staging, content, extension, Math.Min(_maxSizeBytes, maxBytes), cancellationToken);
+        return Write(_staging, content, extension, Math.Min(_maxSizeBytes, maxBytes), cancellationToken);
     }
 
     public void Promote(string fileName)
@@ -106,7 +106,7 @@ public class FileStorageService : IFileStorageService
         File.Delete(ResolveTemporaryPath(path));
     }
 
-    private async Task<StoredFile> WriteAsync(string directory, Stream content, string extension, long maxBytes, CancellationToken cancellationToken)
+    private async Task<StoredFile> Write(string directory, Stream content, string extension, long maxBytes, CancellationToken cancellationToken)
     {
         string normalized = extension.TrimStart('.').ToLowerInvariant();
         if (normalized.Length == 0 || !normalized.All(char.IsAsciiLetterOrDigit))

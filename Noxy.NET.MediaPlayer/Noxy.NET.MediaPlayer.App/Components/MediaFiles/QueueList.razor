@@ -182,7 +182,7 @@
 
     private Task HeaderContextMenuHandler(MouseEventArgs args)
     {
-        return _headerMenu is null ? Task.CompletedTask : _headerMenu.OpenAtAsync(args);
+        return _headerMenu is null ? Task.CompletedTask : _headerMenu.OpenAt(args);
     }
 
     private Task ResetLayout()
@@ -261,7 +261,7 @@
             // The component can be disposed while the module loads: then nobody else releases it.
             if (_disposed)
             {
-                await ReleaseModuleAsync(module);
+                await ReleaseModule(module);
                 return;
             }
 
@@ -273,7 +273,7 @@
             IJSObjectReference moduleResize = await JS.InvokeAsync<IJSObjectReference>("import", JS.GetComponentPath(typeof(MediaFileTable), local: true));
             if (_disposed)
             {
-                await ReleaseModuleAsync(moduleResize);
+                await ReleaseModule(moduleResize);
                 return;
             }
 
@@ -282,11 +282,11 @@
             await _moduleResize.InvokeVoidAsync(FunctionAttach, _root, _referenceResize, nameof(ColumnResized));
         }
 
-        await FollowCurrentAsync();
+        await FollowCurrent();
     }
 
     // The list goes to the song that is playing when it opens and when the song changes, unless the user has scrolled away from it.
-    private async Task FollowCurrentAsync()
+    private async Task FollowCurrent()
     {
         if (_module is null) return;
 
@@ -302,10 +302,10 @@
         _followedID = currentID;
         if (currentID is null || _isAway) return;
 
-        await ScrollToCurrentAsync();
+        await ScrollToCurrent();
     }
 
-    private async Task ScrollToCurrentAsync()
+    private async Task ScrollToCurrent()
     {
         if (_module is null || Model.CurrentIndex < 0) return;
 
@@ -335,7 +335,7 @@
     private async Task ClickBackHandler()
     {
         _isAway = false;
-        await ScrollToCurrentAsync();
+        await ScrollToCurrent();
     }
 
     private string DividerText(QueueListRow row)
@@ -426,7 +426,7 @@
             catch (JSDisconnectedException) { }
             catch (JSException) { }
 
-            await ReleaseModuleAsync(_moduleResize);
+            await ReleaseModule(_moduleResize);
         }
 
         _referenceResize?.Dispose();
@@ -439,14 +439,14 @@
             catch (JSDisconnectedException) { }
             catch (JSException) { }
 
-            await ReleaseModuleAsync(_module);
+            await ReleaseModule(_module);
         }
 
         _reference?.Dispose();
         await base.DisposeAsync();
     }
 
-    private static async Task ReleaseModuleAsync(IJSObjectReference module)
+    private static async Task ReleaseModule(IJSObjectReference module)
     {
         try
         {

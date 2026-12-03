@@ -43,10 +43,10 @@
     {
         if (_loadedFor == AlbumID) return;
 
-        await LoadAsync();
+        await Load();
     }
 
-    private async Task LoadAsync()
+    private async Task Load()
     {
         _loadedFor = AlbumID;
         _uri = AlbumID is { } id ? await ServiceArt.GetAlbumArtUri(id) : null;
@@ -54,12 +54,12 @@
 
     private void ChangedHandler()
     {
-        _ = InvokeAsync(ReloadAsync);
+        _ = InvokeAsync(Reload);
     }
 
-    private async Task ReloadAsync()
+    private async Task Reload()
     {
-        await LoadAsync();
+        await Load();
         StateHasChanged();
     }
 

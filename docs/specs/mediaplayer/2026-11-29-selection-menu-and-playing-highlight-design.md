@@ -10,7 +10,7 @@ Working with the Windows client showed that a right-click on a row ignores what 
     - Right-click a ticked row: the menu acts on every ticked row.
     - Right-click an unticked row: the menu acts on that row only, and the ticks stay as they are.
     - Edit is offered only when the menu acts on exactly one song.
-    - Applies to the Library, Organise, a playlist and the Queue (they share the same pattern, in `LibraryContextMenu`, `OrganiseContextMenu` and `QueueContextMenu`).
+    - Applies to the Library, Organise, a playlist and the Queue (they share the same pattern, in `LibraryContextMenu` and `QueueContextMenu`).
 2. **The three-dots button is removed; an X clears the selection.** `MediaFileHeader` shows a clear-selection X next to the "N selected" count while anything is ticked. Each page clears its own selection.
 3. **"Update all outdated files" moves out of the menu.** It becomes a button beside the Upload button on the Library page, visible only while files are outdated, labelled with the count. It uses the existing `UpdateAllFiles()`; the menu item and its helpers
    (`HasUpdateAll`, `IsTriggerDisabled`, the nothing-ticked branch) go. The per-song "Update file metadata" action, the outdated icon and the startup auto-update setting stay as they are.

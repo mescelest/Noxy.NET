@@ -14,6 +14,8 @@
     <EditMediaDialog @bind-Open="_isEditing" MediaFileID="_editingID"/>
 
     <AddToPlaylistDialog @bind-Open="_choosingPlaylist" OnChosen="AddToPlaylist"/>
+
+    <MetadataSetDialog @bind-Open="_isSetting" Kind="_settingKind" MediaFileIDList="_settingTargetList"/>
 </div>
 
 @code {
@@ -25,13 +27,14 @@
     [Parameter, AllowNull]
     public List<Guid> SelectedKeyList { get => field ??= []; set; }
 
-    // Turns a row key into the media file it stands for. Unset, the key is the media file's ID, as in the Library.
-    [Parameter]
-    public Func<Guid, Guid>? MediaFileIDOf { get; set; }
+    // Row key to the media file it stands for, for a page whose keys are not media file IDs. A key it does not hold is the media file's ID, as in the Library.
+    [Parameter, AllowNull]
+    public IReadOnlyDictionary<Guid, Guid> MediaFileIDMap { get => field ??= new Dictionary<Guid, Guid>(); set; }
 
-    // Items a page adds after "Add to playlist". It gets the media file IDs the menu acts on. Unset, the menu is the Library's own.
+    // Adds the entries that set the artist, album or genre of the media files the menu acts on, ahead of the rest. Unset, the menu is the Library's own.
     [Parameter]
-    public Func<List<Guid>, List<ContextMenuItem>>? ExtraItemFactory { get; set; }
+    public bool? CanSetMetadata { get; set; }
+    private bool CanSetMetadataCurrent => CanSetMetadata ?? false;
 
     // Set on a playlist's page: the keys are then entry IDs, and the last item removes entries from this playlist instead of deleting from the library.
     [Parameter]
@@ -42,24 +45,29 @@
 
     private const string MenuID = "library-context-menu";
 
+    private static readonly List<MetadataKindEnum> MetadataKindList = [MetadataKindEnum.Artist, MetadataKindEnum.Album, MetadataKindEnum.Genre];
+
     private ContextMenu? _menu;
     private Guid? _clickedKey;
     private List<Guid> _playlistTargetList = [];
     private bool _choosingPlaylist;
     private bool _isEditing;
     private Guid _editingID;
+    private bool _isSetting;
+    private MetadataKindEnum _settingKind;
+    private List<Guid> _settingTargetList = [];
 
     // A right-click on a ticked row acts on every ticked row, one on an unticked row on that row alone.
     private List<ContextMenuItem> ItemList => _clickedKey is { } key ? BuildItemList(SelectionTarget.Resolve(key, SelectedSet, SelectedKeyList)) : [];
 
     // Opens at the pointer for the row that was clicked.
-    public async Task OpenAtAsync(MouseEventArgs args, Guid rowKey)
+    public async Task OpenAt(MouseEventArgs args, Guid rowKey)
     {
         if (_menu is null) return;
 
         _clickedKey = rowKey;
         StateHasChanged();
-        await _menu.OpenAtAsync(args);
+        await _menu.OpenAt(args);
     }
 
     private Task CloseHandler()
@@ -77,7 +85,7 @@
         bool anyMissing = idList.Any(x => !IsOnDevice(x));
 
         // What a page adds comes first, then a line, then the media file actions.
-        List<ContextMenuItem> list = ExtraItemFactory is null ? [] : [.. ExtraItemFactory(idList)];
+        List<ContextMenuItem> list = CanSetMetadataCurrent ? BuildMetadataItemList(idList) : [];
         if (list.Count > 0)
         {
             list.Add(ContextMenuItem.Separator());
@@ -153,7 +161,46 @@
 
     private List<Guid> MediaFileIDListOf(List<Guid> keyList)
     {
-        return MediaFileIDOf is { } map ? [.. keyList.Select(map)] : keyList;
+        return [.. keyList.Select(x => MediaFileIDMap.GetValueOrDefault(x, x))];
+    }
+
+    // One entry for each kind: each opens the dialog that sets it.
+    private List<ContextMenuItem> BuildMetadataItemList(List<Guid> mediaFileIDList)
+    {
+        return [.. MetadataKindList.Select(kind => ContextMenuItem.Item(MetadataTextOf(kind), () => OpenMetadataDialog(kind, mediaFileIDList), icon: MetadataIconOf(kind)))];
+    }
+
+    private static string MetadataTextOf(MetadataKindEnum kind)
+    {
+        return kind switch
+        {
+            MetadataKindEnum.Artist => AppTexts.MetadataMenuSetArtist,
+            MetadataKindEnum.Album => AppTexts.MetadataMenuSetAlbum,
+            MetadataKindEnum.Genre => AppTexts.MetadataMenuSetGenre,
+            _ => throw new InvalidEnumArgumentException(nameof(kind), (int)kind, typeof(MetadataKindEnum))
+        };
+    }
+
+    private static string MetadataIconOf(MetadataKindEnum kind)
+    {
+        return kind switch
+        {
+            MetadataKindEnum.Artist => "person",
+            MetadataKindEnum.Album => "album",
+            MetadataKindEnum.Genre => "category",
+            _ => throw new InvalidEnumArgumentException(nameof(kind), (int)kind, typeof(MetadataKindEnum))
+        };
+    }
+
+    // The menu runs this from its own event, so this component is not drawn again unless it asks to be.
+    private Task OpenMetadataDialog(MetadataKindEnum kind, List<Guid> mediaFileIDList)
+    {
+        _settingKind = kind;
+        _settingTargetList = mediaFileIDList;
+        _isSetting = true;
+        StateHasChanged();
+
+        return Task.CompletedTask;
     }
 
     // The keys are entry IDs here: the entries that were ticked leave, not the rows at the same places of the stored order.

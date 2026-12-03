@@ -9,7 +9,7 @@ namespace Noxy.NET.Test.Shared;
 
 public class SeekBarRenderTest
 {
-    private static async Task<string> RenderAsync(double value, double max, string culture)
+    private static async Task<string> Render(double value, double max, string culture)
     {
         CultureInfo previous = CultureInfo.CurrentCulture;
         CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo(culture);
@@ -42,7 +42,7 @@ public class SeekBarRenderTest
     [InlineData("nl-NL")]
     public async Task TheRangeInput_GetsTheLengthAndThePosition_WithADotWhateverTheCulture(string culture)
     {
-        string html = await RenderAsync(12.5, 215.3, culture);
+        string html = await Render(12.5, 215.3, culture);
 
         Assert.Contains("max=\"215.3\"", html);
         Assert.Contains("value=\"12.5\"", html);

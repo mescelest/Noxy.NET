@@ -113,10 +113,10 @@
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         await base.OnAfterRenderAsync(firstRender);
-        await SyncWatchAsync();
+        await SyncWatch();
     }
 
-    private async Task SyncWatchAsync()
+    private async Task SyncWatch()
     {
         if (_disposed || Open == _watching) return;
 
@@ -129,11 +129,11 @@
         }
         else if (_watch is not null)
         {
-            await StopWatchAsync();
+            await StopWatch();
         }
     }
 
-    private async Task StopWatchAsync()
+    private async Task StopWatch()
     {
         IJSObjectReference? watch = _watch;
         _watch = null;
@@ -162,7 +162,7 @@
         if (_disposed) return;
 
         _disposed = true;
-        await StopWatchAsync();
+        await StopWatch();
         try
         {
             if (_module is not null)

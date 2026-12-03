@@ -33,13 +33,13 @@
     // A right-click on a ticked row acts on every ticked row, one on an unticked row on that row alone.
     private List<ContextMenuItem> ItemList => _clickedKey is { } key ? BuildItemList(SelectionTarget.Resolve(key, SelectedSet, SelectedKeyList).KeyList) : [];
 
-    public async Task OpenAtAsync(MouseEventArgs args, Guid lyricsID)
+    public async Task OpenAt(MouseEventArgs args, Guid lyricsID)
     {
         if (_menu is null) return;
 
         _clickedKey = lyricsID;
         StateHasChanged();
-        await _menu.OpenAtAsync(args);
+        await _menu.OpenAt(args);
     }
 
     private Task CloseHandler()

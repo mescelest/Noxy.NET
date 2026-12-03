@@ -58,7 +58,7 @@ public sealed class ApiSeeder(ApiFactory factory)
 
         if (withStagedFile)
         {
-            StoredFile stored = await factory.Services.GetRequiredService<IFileStorageService>().StageAsync(new MemoryStream(content), "mp3", TestContext.Current.CancellationToken);
+            StoredFile stored = await factory.Services.GetRequiredService<IFileStorageService>().Stage(new MemoryStream(content), "mp3", TestContext.Current.CancellationToken);
             stagedName = stored.FileName;
         }
 

@@ -23,7 +23,7 @@
         <MediaFileHeader Name="@_detail.Name" EntryCount="_detail.EntryList.Count" SelectedCount="_selection.Count" OnClearSelection="ClearSelection">
             <ChildContent>
                 <LibraryContextMenu @ref="_contextMenu" PlaylistID="Id" SelectedSet="_selection.KeySet" SelectedKeyList="SelectedKeyList"
-                                    MediaFileIDOf="MediaFileIDOf" OnPlaylistChanged="Load"/>
+                                    MediaFileIDMap="_mediaFileIDMap" OnPlaylistChanged="Load"/>
             </ChildContent>
             <CenterContent>
                 <InputControlText class="search" Type="WebFormInputTextTypeEnum.Search" OnInputDelay="0" placeholder="@AppTexts.PlaylistSearch" aria-label="@AppTexts.PlaylistSearch" @bind-Value:get="_search" @bind-Value:set="ChangeSearch"/>
@@ -95,9 +95,6 @@
 
     // The ticked entries in the order of the rows, then the ones a search hides.
     private List<Guid> SelectedKeyList => _selection.OrderedKeyList(ShownKeyList);
-
-    // An entry stands for its media file; the same media file can be two entries.
-    private Guid MediaFileIDOf(Guid entryID) => _mediaFileIDMap.GetValueOrDefault(entryID, entryID);
 
     private void ClearSelection()
     {
@@ -216,7 +213,7 @@
     {
         if (_contextMenu is null) return;
 
-        await _contextMenu.OpenAtAsync(context.Args, context.Row.Key);
+        await _contextMenu.OpenAt(context.Args, context.Row.Key);
     }
 
     // The dragged entry goes to the stored position of the one it is dropped on.

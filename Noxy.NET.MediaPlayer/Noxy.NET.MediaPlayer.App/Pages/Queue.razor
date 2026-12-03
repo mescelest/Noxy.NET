@@ -178,7 +178,7 @@
     {
         if (_menu is null || context.Row.Item is not { } item) return;
 
-        await _menu.OpenAtAsync(context.Args, item.ItemID);
+        await _menu.OpenAt(context.Args, item.ItemID);
     }
 
     // A failure is raised as a toast.

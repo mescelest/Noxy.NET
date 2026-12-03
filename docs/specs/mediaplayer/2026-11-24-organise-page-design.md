@@ -61,7 +61,7 @@ Artists, albums and genres are real items on the server (rename, delete, merge, 
 - **The visible list:** the files that match the table's search, then the filters (a file is shown when it has the chosen artist, has the chosen album and has the chosen genre; kinds with no filter do not count). "Select all" ticks only what is shown, and ticked files that a filter hides stay ticked, like the Library search today; the count says how many are hidden.
 - **Right column (`OrganiseSidebar` and one list component per tab, or one list component given the kind; the builder decides):** `TabSet` with the three kinds, a search field and the + button, the list with counts, the highlight on the filtered item, edit and delete icons.
 - **Dialogs:** create and edit an item (a name; an album also has a picture and picks its artists), confirm delete (names the item and the number of files), the merge dialogs, and the Set dialog for the context menu.
-- **Context menu:** `OrganiseContextMenu` builds on `LibraryContextMenu` through its `ExtraItemFactory` parameter: the three Set entries first, then a line, then the Library items. The Library page itself does not change behaviour.
+- **Context menu:** `LibraryContextMenu` adds the three Set entries first when its `CanSetMetadata` parameter is set (the Organise page sets it), then a line, then the Library items. The Library page itself does not change behaviour.
 - **Client calls and service:** the API client gets the write calls the server already has (create, rename or update, delete, assign a list of files, remove a list of files, for each of the three kinds); a service on top of them (for example `IMetadataActionService`) is what the page and menu use, raises a toast on failure like the other services, and does not apply changes itself: the hub events and the sync already update the lists and files.
 
 ### What the user sees
@@ -111,7 +111,7 @@ Names of the new classes and files, the exact shape of the state, how the column
 
 ## Implementation notes
 
-- **Extra items.** `LibraryContextMenu` has an optional `ExtraItemFactory` parameter; `OrganiseContextMenu` fills it with three entries, "Set artist…", "Set album…" and "Set genre…", which come first, then a line, then the media file actions. The Library page is unchanged.
+- **Extra items.** `LibraryContextMenu` has an optional `CanSetMetadata` parameter that adds three entries, "Set artist…", "Set album…" and "Set genre…", which come first, then a line, then the media file actions. The Library page is unchanged.
 - **Set dialogs.** Each entry opens `MetadataSetDialog` for the target media files: artists and genres are a searchable list of checkboxes (ticked when every media file has the item, a dash when only some do), an album is a list of cards with its picture and a "[No album]" card. Nothing is sent until Save, and then only the difference (`MetadataSetModel`, sent through `MetadataActionService.Apply`). A plus button next to the search makes a new item and ticks it.
 - `MetadataItemDialog` (create and edit) shows the album's picture and a "Change picture" button; for that the server got `PUT /Album/{id}/Art`. The artists of an album use the same `MetadataCheckList` as the Set dialog.
 - `MetadataItemDialog.OnSaved` carries the ID of the saved item (`EventCallback<Guid>`).

@@ -8,7 +8,7 @@
 @inherits BaseComponentPageFluxor
 @implements IAsyncDisposable
 
-<NavigationLock OnBeforeInternalNavigation="OnLeavingAsync"/>
+<NavigationLock OnBeforeInternalNavigation="OnLeaving"/>
 
 <div class="@CssClass @FullscreenPageClass">
     @if (_draft is null)
@@ -55,7 +55,7 @@
                             <div @key="line.Key" class="sortable-item">
                                 <LyricsEditorLine Line="line" IsActive="@(line.Key == currentKey)" IsSelected="@IsSelected(line)" CanStamp="_canStamp" StepMilliseconds="_stepMilliseconds" FineStepMilliseconds="_fineStepMilliseconds"
                                                   StartEditing="@IsNew(line)"
-                                                  OnChanged="StateHasChangedAsync" OnEditStart="ClearNewLine" OnStamp="() => Stamp(line.Key)" OnToggleSelected="() => ToggleLine(line.Key)" OnContextMenu="args => OpenLineMenu(args, line.Key)"/>
+                                                  OnChanged="StateHasChanged" OnEditStart="ClearNewLine" OnStamp="() => Stamp(line.Key)" OnToggleSelected="() => ToggleLine(line.Key)" OnContextMenu="args => OpenLineMenu(args, line.Key)"/>
                             </div>
                         </SortableList>
                     }
@@ -64,7 +64,7 @@
             </ChildContent>
             <SideContent>
                 <LyricsEditorSidebar Draft="_draft" SongList="SongList" PlayingMediaFileID="ServicePlayer.TemporaryMediaFileID" IsPlaying="ServicePlayer.IsPlaying" IsSaving="_isSaving" CanSave="CanSave" CanDiscard="!IsDiscardDisabled"
-                                     OnChanged="StateHasChangedAsync" OnSave="ClickSaveHandler"
+                                     OnChanged="StateHasChanged" OnSave="ClickSaveHandler"
                                      OnDiscard="ClickDiscardHandler" OnLinkSongs="ClickLinkSongsHandler" OnTogglePlay="TogglePlay"/>
             </SideContent>
         </OrganiseLayout>
@@ -159,7 +159,7 @@
     private void ClearNewLine() => _newKey = null;
 
     private int IndexOf(Guid key) => _draft!.IndexOf(key);
-    private Task OpenLineMenu(MouseEventArgs args, Guid key) => _lineMenu is null ? Task.CompletedTask : _lineMenu.OpenAtAsync(args, key);
+    private Task OpenLineMenu(MouseEventArgs args, Guid key) => _lineMenu is null ? Task.CompletedTask : _lineMenu.OpenAt(args, key);
     private void ToggleLine(Guid key) => _selection = _selection.Toggle(key);
     private void ToggleAllHandler() => _selection = _selection.ToggleAll(ShownKeyList);
     private void ClearSelection() => _selection = _selection.Clear();
@@ -173,7 +173,7 @@
         if (!_isScrollPending || _lines is null) return;
 
         _isScrollPending = false;
-        await _lines.ScrollToEndAsync();
+        await _lines.ScrollToEnd();
     }
 
     protected override async Task OnInitializedAsync()
@@ -243,12 +243,6 @@
         {
             ServiceToast.ShowError(exception.ToActionMessage());
         }
-    }
-
-    private Task StateHasChangedAsync()
-    {
-        StateHasChanged();
-        return Task.CompletedTask;
     }
 
     // The line gets the time of the song as it is now.
@@ -385,7 +379,7 @@
     }
 
     // Leaving with changes that are not saved asks first.
-    private async Task OnLeavingAsync(LocationChangingContext context)
+    private async Task OnLeaving(LocationChangingContext context)
     {
         if (_isLeaving || _draft is not { IsDirty: true }) return;
 

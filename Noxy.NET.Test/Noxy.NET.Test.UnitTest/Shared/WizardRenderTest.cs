@@ -29,7 +29,7 @@ public class WizardRenderTest
         builder.CloseComponent();
     }
 
-    private static async Task<string> RenderAsync(WizardContext context, Action? between = null)
+    private static async Task<string> Render(WizardContext context, Action? between = null)
     {
         await using ServiceProvider services = new ServiceCollection().AddLogging().BuildServiceProvider();
         await using HtmlRenderer renderer = new(services, NullLoggerFactory.Instance);
@@ -53,7 +53,7 @@ public class WizardRenderTest
     [Fact]
     public async Task TheStepsAreAListOfButtons_AndOnlyTheCurrentStepsContentIsShown()
     {
-        string html = await RenderAsync(new());
+        string html = await Render(new());
 
         Assert.Contains("<ol class=\"steps\" aria-label=\"Setup\"", html);
         Assert.Equal(3, html.Split("<li ").Length - 1);
@@ -66,7 +66,7 @@ public class WizardRenderTest
     [Fact]
     public async Task TheFirstStepIsActiveAndCurrent_AndTheOthersAreLocked()
     {
-        string html = await RenderAsync(new());
+        string html = await Render(new());
 
         Assert.Single(html.Split("aria-current=\"step\"").Skip(1));
         Assert.Contains("data-state=\"active\"", html);
@@ -79,7 +79,7 @@ public class WizardRenderTest
     {
         WizardContext context = new();
 
-        string html = await RenderAsync(context, context.CompleteStep);
+        string html = await Render(context, context.CompleteStep);
 
         Assert.Contains("data-state=\"completed\"", html);
         Assert.Contains("Completed</span>", html);

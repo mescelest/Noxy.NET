@@ -53,8 +53,11 @@
 
     private async Task SelectedHandler(List<IBrowserFile> fileList)
     {
+        // The server enforces the size limit, so each stream is opened without one of its own.
+        List<UploadFile> uploadList = [.. fileList.Select(file => new UploadFile(file.Name, file.ContentType, () => file.OpenReadStream(long.MaxValue)))];
+
         // Where the files go is decided when they arrive, not when the upload ends.
-        await ServiceUpload.Upload(fileList.ToUploadFileList(), ServiceUploadTarget.PlaylistID);
+        await ServiceUpload.Upload(uploadList, ServiceUploadTarget.PlaylistID);
     }
 
     private void RejectedHandler(List<IBrowserFile> fileList)

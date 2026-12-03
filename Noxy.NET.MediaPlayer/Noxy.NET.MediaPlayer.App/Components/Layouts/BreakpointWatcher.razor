@@ -30,7 +30,7 @@
         // The component can be disposed while the module loads: then nobody else releases it.
         if (_disposed)
         {
-            await ReleaseModuleAsync(module);
+            await ReleaseModule(module);
             return;
         }
 
@@ -53,14 +53,14 @@
         _disposed = true;
         if (_module is not null)
         {
-            await ReleaseModuleAsync(_module);
+            await ReleaseModule(_module);
         }
 
         _reference?.Dispose();
     }
 
     // The listener is stopped before the module is let go, so nothing calls into the reference afterwards.
-    private async Task ReleaseModuleAsync(IJSObjectReference module)
+    private async Task ReleaseModule(IJSObjectReference module)
     {
         try
         {

@@ -20,7 +20,7 @@ public sealed class FakeFileStorageService : IFileStorageService
     public Exception? DeleteFailure { get; set; }
     public Exception? OpenTemporaryFailure { get; set; }
 
-    public async Task<StoredFile> StageAsync(Stream content, string extension, CancellationToken cancellationToken = default)
+    public async Task<StoredFile> Stage(Stream content, string extension, CancellationToken cancellationToken = default)
     {
         if (StageFailure is not null) throw StageFailure;
 
@@ -30,7 +30,7 @@ public sealed class FakeFileStorageService : IFileStorageService
         return Describe(fileName, bytes);
     }
 
-    public async Task<StoredFile> StageAsync(Stream content, string extension, long maxBytes, CancellationToken cancellationToken = default)
+    public async Task<StoredFile> Stage(Stream content, string extension, long maxBytes, CancellationToken cancellationToken = default)
     {
         if (StageFailure is not null) throw StageFailure;
 

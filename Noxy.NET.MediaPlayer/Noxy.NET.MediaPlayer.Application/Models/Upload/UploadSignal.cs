@@ -18,7 +18,7 @@ public sealed class UploadSignal : IUploadSignal
         }
     }
 
-    public async Task WaitAsync(TimeSpan timeout, CancellationToken cancellationToken)
+    public async Task Wait(TimeSpan timeout, CancellationToken cancellationToken)
     {
         await _semaphore.WaitAsync(timeout, cancellationToken);
     }

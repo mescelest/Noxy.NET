@@ -49,7 +49,7 @@ public class FileStorageServiceTest : IDisposable
     // Files reach the library by being staged and then promoted.
     private static async Task<string> AddToLibrary(FileStorageService service, byte[] content)
     {
-        StoredFile stored = await service.StageAsync(new MemoryStream(content), "mp3", TestContext.Current.CancellationToken);
+        StoredFile stored = await service.Stage(new MemoryStream(content), "mp3", TestContext.Current.CancellationToken);
         service.Promote(stored.FileName);
         return stored.FileName;
     }
@@ -69,7 +69,7 @@ public class FileStorageServiceTest : IDisposable
     {
         FileStorageService service = Create();
 
-        string fileName = (await service.StageAsync(new MemoryStream([1, 2, 3]), ".MP3", TestContext.Current.CancellationToken)).FileName;
+        string fileName = (await service.Stage(new MemoryStream([1, 2, 3]), ".MP3", TestContext.Current.CancellationToken)).FileName;
 
         Assert.EndsWith(".mp3", fileName);
         Assert.True(Guid.TryParse(Path.GetFileNameWithoutExtension(fileName), out _));
@@ -81,7 +81,7 @@ public class FileStorageServiceTest : IDisposable
     {
         FileStorageService service = Create();
 
-        StoredFile stored = await service.StageAsync(new MemoryStream([1, 2, 3]), "mp3", TestContext.Current.CancellationToken);
+        StoredFile stored = await service.Stage(new MemoryStream([1, 2, 3]), "mp3", TestContext.Current.CancellationToken);
 
         Assert.True(File.Exists(StagingPath(stored.FileName)));
         Assert.False(File.Exists(LibraryPath(stored.FileName)));
@@ -92,7 +92,7 @@ public class FileStorageServiceTest : IDisposable
     {
         byte[] content = [1, 2, 3, 4, 5];
 
-        StoredFile stored = await Create().StageAsync(new MemoryStream(content), "mp3", TestContext.Current.CancellationToken);
+        StoredFile stored = await Create().Stage(new MemoryStream(content), "mp3", TestContext.Current.CancellationToken);
 
         Assert.Equal(5, stored.SizeBytes);
         Assert.Equal(Convert.ToHexStringLower(SHA256.HashData(content)), stored.ContentHash);
@@ -104,7 +104,7 @@ public class FileStorageServiceTest : IDisposable
         byte[] content = new byte[300_000];
         Random.Shared.NextBytes(content);
 
-        StoredFile stored = await Create(1_000_000).StageAsync(new MemoryStream(content), "mp3", TestContext.Current.CancellationToken);
+        StoredFile stored = await Create(1_000_000).Stage(new MemoryStream(content), "mp3", TestContext.Current.CancellationToken);
 
         byte[] onDisk = await File.ReadAllBytesAsync(StagingPath(stored.FileName), TestContext.Current.CancellationToken);
         Assert.Equal(Convert.ToHexStringLower(SHA256.HashData(onDisk)), stored.ContentHash);
@@ -115,8 +115,8 @@ public class FileStorageServiceTest : IDisposable
     {
         FileStorageService service = Create();
 
-        string first = (await service.StageAsync(Bytes(1), "mp3", TestContext.Current.CancellationToken)).FileName;
-        string second = (await service.StageAsync(Bytes(1), "mp3", TestContext.Current.CancellationToken)).FileName;
+        string first = (await service.Stage(Bytes(1), "mp3", TestContext.Current.CancellationToken)).FileName;
+        string second = (await service.Stage(Bytes(1), "mp3", TestContext.Current.CancellationToken)).FileName;
 
         Assert.NotEqual(first, second);
     }
@@ -126,7 +126,7 @@ public class FileStorageServiceTest : IDisposable
     {
         FileStorageService service = Create(100);
 
-        string fileName = (await service.StageAsync(Bytes(100), "mp3", TestContext.Current.CancellationToken)).FileName;
+        string fileName = (await service.Stage(Bytes(100), "mp3", TestContext.Current.CancellationToken)).FileName;
 
         Assert.True(File.Exists(StagingPath(fileName)));
     }
@@ -136,7 +136,7 @@ public class FileStorageServiceTest : IDisposable
     {
         FileStorageService service = Create(100);
 
-        await Assert.ThrowsAsync<FileTooLargeException>(() => service.StageAsync(Bytes(101), "mp3", TestContext.Current.CancellationToken));
+        await Assert.ThrowsAsync<FileTooLargeException>(() => service.Stage(Bytes(101), "mp3", TestContext.Current.CancellationToken));
 
         Assert.Empty(service.GetStagedFileNameList());
     }
@@ -150,7 +150,7 @@ public class FileStorageServiceTest : IDisposable
     {
         FileStorageService service = Create();
 
-        await Assert.ThrowsAsync<ArgumentException>(() => service.StageAsync(Bytes(1), extension, TestContext.Current.CancellationToken));
+        await Assert.ThrowsAsync<ArgumentException>(() => service.Stage(Bytes(1), extension, TestContext.Current.CancellationToken));
     }
 
     [Fact]
@@ -158,7 +158,7 @@ public class FileStorageServiceTest : IDisposable
     {
         FileStorageService service = Create(1000);
 
-        await Assert.ThrowsAsync<FileTooLargeException>(() => service.StageAsync(Bytes(51), "mp3", 50, TestContext.Current.CancellationToken));
+        await Assert.ThrowsAsync<FileTooLargeException>(() => service.Stage(Bytes(51), "mp3", 50, TestContext.Current.CancellationToken));
 
         Assert.Empty(service.GetStagedFileNameList());
     }
@@ -166,7 +166,7 @@ public class FileStorageServiceTest : IDisposable
     [Fact]
     public async Task Stage_WithATighterLimit_AcceptsAFileExactlyAtIt()
     {
-        StoredFile stored = await Create(1000).StageAsync(Bytes(50), "mp3", 50, TestContext.Current.CancellationToken);
+        StoredFile stored = await Create(1000).Stage(Bytes(50), "mp3", 50, TestContext.Current.CancellationToken);
 
         Assert.Equal(50, stored.SizeBytes);
     }
@@ -176,7 +176,7 @@ public class FileStorageServiceTest : IDisposable
     {
         FileStorageService service = Create(100);
 
-        await Assert.ThrowsAsync<FileTooLargeException>(() => service.StageAsync(Bytes(101), "mp3", 5000, TestContext.Current.CancellationToken));
+        await Assert.ThrowsAsync<FileTooLargeException>(() => service.Stage(Bytes(101), "mp3", 5000, TestContext.Current.CancellationToken));
 
         Assert.Empty(service.GetStagedFileNameList());
     }
@@ -185,7 +185,7 @@ public class FileStorageServiceTest : IDisposable
     public async Task Promote_MovesTheFileIntoTheLibraryUnderTheSameName()
     {
         FileStorageService service = Create();
-        StoredFile stored = await service.StageAsync(new MemoryStream([9, 8, 7]), "mp3", TestContext.Current.CancellationToken);
+        StoredFile stored = await service.Stage(new MemoryStream([9, 8, 7]), "mp3", TestContext.Current.CancellationToken);
 
         service.Promote(stored.FileName);
 
@@ -200,7 +200,7 @@ public class FileStorageServiceTest : IDisposable
     public async Task Promote_CalledTwice_IsANoOpTheSecondTime()
     {
         FileStorageService service = Create();
-        StoredFile stored = await service.StageAsync(Bytes(3), "mp3", TestContext.Current.CancellationToken);
+        StoredFile stored = await service.Stage(Bytes(3), "mp3", TestContext.Current.CancellationToken);
 
         service.Promote(stored.FileName);
         service.Promote(stored.FileName);
@@ -235,7 +235,7 @@ public class FileStorageServiceTest : IDisposable
     public async Task DeleteStaged_RemovesTheStagedFile()
     {
         FileStorageService service = Create();
-        StoredFile stored = await service.StageAsync(Bytes(3), "mp3", TestContext.Current.CancellationToken);
+        StoredFile stored = await service.Stage(Bytes(3), "mp3", TestContext.Current.CancellationToken);
 
         service.DeleteStaged(stored.FileName);
 
@@ -252,8 +252,8 @@ public class FileStorageServiceTest : IDisposable
     public async Task GetStagedFileNameList_ReturnsOnlyStagedNames()
     {
         FileStorageService service = Create();
-        StoredFile first = await service.StageAsync(Bytes(3), "mp3", TestContext.Current.CancellationToken);
-        StoredFile second = await service.StageAsync(Bytes(3), "mp3", TestContext.Current.CancellationToken);
+        StoredFile first = await service.Stage(Bytes(3), "mp3", TestContext.Current.CancellationToken);
+        StoredFile second = await service.Stage(Bytes(3), "mp3", TestContext.Current.CancellationToken);
         await AddToLibrary(service, [1]);
 
         Assert.Equal(new[] { first.FileName, second.FileName }.Order(), service.GetStagedFileNameList().Order());
@@ -376,7 +376,7 @@ public class FileStorageServiceTest : IDisposable
         _config.TemporaryFolderName = "scratch";
         FileStorageService service = Create();
 
-        StoredFile stored = await service.StageAsync(new MemoryStream([1, 2, 3]), "mp3", TestContext.Current.CancellationToken);
+        StoredFile stored = await service.Stage(new MemoryStream([1, 2, 3]), "mp3", TestContext.Current.CancellationToken);
         Assert.True(File.Exists(Path.Combine(_root, "incoming", stored.FileName)));
 
         service.Promote(stored.FileName);

@@ -167,7 +167,7 @@
 
     private Task HeaderContextMenuHandler(MouseEventArgs args)
     {
-        return _headerMenu is null ? Task.CompletedTask : _headerMenu.OpenAtAsync(args);
+        return _headerMenu is null ? Task.CompletedTask : _headerMenu.OpenAt(args);
     }
 
     private Task ResetLayout()
@@ -217,7 +217,7 @@
         // The component can be disposed while the module loads: then nobody else releases it.
         if (_disposed)
         {
-            await ReleaseModuleAsync(moduleResize);
+            await ReleaseModule(moduleResize);
             return;
         }
 
@@ -250,14 +250,14 @@
             catch (JSDisconnectedException) { }
             catch (JSException) { }
 
-            await ReleaseModuleAsync(_moduleResize);
+            await ReleaseModule(_moduleResize);
         }
 
         _referenceResize?.Dispose();
         await base.DisposeAsync();
     }
 
-    private static async Task ReleaseModuleAsync(IJSObjectReference module)
+    private static async Task ReleaseModule(IJSObjectReference module)
     {
         try
         {

@@ -6,5 +6,5 @@ public interface IUploadSignal
     void Notify();
 
     // Returns when notified or when the timeout passes, and throws OperationCanceledException when cancelled.
-    Task WaitAsync(TimeSpan timeout, CancellationToken cancellationToken);
+    Task Wait(TimeSpan timeout, CancellationToken cancellationToken);
 }

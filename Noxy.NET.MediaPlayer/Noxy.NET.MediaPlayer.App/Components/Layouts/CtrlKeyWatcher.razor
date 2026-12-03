@@ -20,7 +20,7 @@
         // The component can be disposed while the module loads: then nobody else releases it.
         if (_disposed)
         {
-            await ReleaseModuleAsync(module);
+            await ReleaseModule(module);
             return;
         }
 
@@ -35,12 +35,12 @@
         _disposed = true;
         if (_module is not null)
         {
-            await ReleaseModuleAsync(_module);
+            await ReleaseModule(_module);
         }
     }
 
     // The listeners are stopped before the module is let go.
-    private static async Task ReleaseModuleAsync(IJSObjectReference module)
+    private static async Task ReleaseModule(IJSObjectReference module)
     {
         try
         {

@@ -67,11 +67,11 @@ public class HandlerMediaUpload(
     // Stages the file, stopping it as soon as it would pass what the user has left, so it never takes more disk than that.
     private async Task<StoredFile> Stage(Stream content, string extension, long? remainingBytes, CancellationToken cancellationToken)
     {
-        if (remainingBytes is not { } remaining) return await serviceFileStorage.StageAsync(content, extension, cancellationToken);
+        if (remainingBytes is not { } remaining) return await serviceFileStorage.Stage(content, extension, cancellationToken);
 
         try
         {
-            return await serviceFileStorage.StageAsync(content, extension, remaining, cancellationToken);
+            return await serviceFileStorage.Stage(content, extension, remaining, cancellationToken);
         }
         catch (FileTooLargeException) when (remaining < configStorage.Value.MaxSizeBytes)
         {

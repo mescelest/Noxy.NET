@@ -10,7 +10,7 @@ namespace Noxy.NET.Test.Shared;
 
 public class DialogRenderTest
 {
-    private static async Task<string> RenderAsync(Dictionary<string, object?> parameterMap)
+    private static async Task<string> Render(Dictionary<string, object?> parameterMap)
     {
         await using ServiceProvider services = new ServiceCollection().AddLogging().AddSingleton<IJSRuntime, FakeJSRuntime>().BuildServiceProvider();
         await using HtmlRenderer renderer = new(services, NullLoggerFactory.Instance);
@@ -29,7 +29,7 @@ public class DialogRenderTest
     [InlineData(false)]
     public async Task ADialogThatIsNotRequired_HasACloseButton_AheadOfItsContent(bool? isRequired)
     {
-        string html = await RenderAsync(new() { [nameof(Dialog.IsRequired)] = isRequired });
+        string html = await Render(new() { [nameof(Dialog.IsRequired)] = isRequired });
 
         Assert.Contains("aria-label=\"Close\"", html);
         Assert.Contains("data-dialog-close", html);
@@ -39,7 +39,7 @@ public class DialogRenderTest
     [Fact]
     public async Task ARequiredDialog_HasNoCloseButton_ButStillShowsItsContent()
     {
-        string html = await RenderAsync(new() { [nameof(Dialog.IsRequired)] = true });
+        string html = await Render(new() { [nameof(Dialog.IsRequired)] = true });
 
         Assert.DoesNotContain("aria-label=\"Close\"", html);
         Assert.DoesNotContain("<button", html);
@@ -81,7 +81,7 @@ public class DialogRenderTest
     [Fact]
     public async Task TheCloseButton_CanBeNamedAndFilledByTheOwner()
     {
-        string html = await RenderAsync(new()
+        string html = await Render(new()
         {
             [nameof(Dialog.CloseLabel)] = "Sluiten",
             [nameof(Dialog.CloseContent)] = (RenderFragment)(builder => builder.AddMarkupContent(0, "<i>x-icon</i>"))

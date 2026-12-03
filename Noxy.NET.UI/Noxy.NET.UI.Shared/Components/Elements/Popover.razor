@@ -72,7 +72,7 @@
         // The component can be disposed while the module loads: then nobody else releases it.
         if (_disposed)
         {
-            await DisposeModuleAsync(module);
+            await DisposeModule(module);
             return;
         }
 
@@ -80,15 +80,15 @@
         _reference = DotNetObjectReference.Create(this);
         await _module.InvokeVoidAsync(FunctionWatch, _element, _reference, nameof(Opened), nameof(Closed));
 
-        await SyncOpenStateAsync();
+        await SyncOpenState();
     }
 
     protected override async Task OnParametersSetAsync()
     {
-        await SyncOpenStateAsync();
+        await SyncOpenState();
     }
 
-    public async Task ShowAsync()
+    public async Task Show()
     {
         if (_disposed || _module is null) return;
 
@@ -96,21 +96,21 @@
     }
 
     // Places an open panel again, at the Point or next to the anchor as they are now.
-    public async Task ReplaceAsync()
+    public async Task Replace()
     {
         if (_disposed || _module is null || !_shown) return;
 
-        await PlaceAsync(_module);
+        await Place(_module);
     }
 
-    public async Task HideAsync()
+    public async Task Hide()
     {
         if (_disposed || _module is null) return;
 
         await _module.InvokeVoidAsync(FunctionHide, _element);
     }
 
-    private async Task SyncOpenStateAsync()
+    private async Task SyncOpenState()
     {
         if (_disposed || _module is null || Open == _shown) return;
 
@@ -135,7 +135,7 @@
         bool isNew = !_shown;
         _shown = true;
 
-        await PlaceAsync(_module);
+        await Place(_module);
 
         // The trigger's popovertarget opens the panel without the parent asking, so the parent is told.
         if (isNew)
@@ -156,7 +156,7 @@
         await OpenChanged.InvokeAsync(false);
     }
 
-    private async Task PlaceAsync(IJSObjectReference module)
+    private async Task Place(IJSObjectReference module)
     {
         // A reference the parent has not captured yet has no ID; the script then falls back to the trigger.
         ElementReference? anchorElement = Anchor is { Id: not null } ? Anchor : null;
@@ -181,13 +181,13 @@
         _disposed = true;
         if (_module is not null)
         {
-            await DisposeModuleAsync(_module);
+            await DisposeModule(_module);
         }
 
         _reference?.Dispose();
     }
 
-    private static async Task DisposeModuleAsync(IJSObjectReference module)
+    private static async Task DisposeModule(IJSObjectReference module)
     {
         try
         {

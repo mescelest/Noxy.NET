@@ -119,7 +119,7 @@
         IJSObjectReference module = await JS.InvokeAsync<IJSObjectReference>("import", JS.GetComponentPath(typeof(LyricsTimeInput), local: true));
         if (_disposed)
         {
-            await ReleaseAsync(module);
+            await Release(module);
             return;
         }
 
@@ -128,7 +128,7 @@
         await _module.InvokeVoidAsync(FunctionWatch, _root, _reference, nameof(Wheel));
     }
 
-    private static async Task ReleaseAsync(IJSObjectReference module)
+    private static async Task Release(IJSObjectReference module)
     {
         try
         {
@@ -152,7 +152,7 @@
             catch (JSDisconnectedException) { }
             catch (JSException) { }
 
-            await ReleaseAsync(_module);
+            await Release(_module);
         }
 
         _reference?.Dispose();

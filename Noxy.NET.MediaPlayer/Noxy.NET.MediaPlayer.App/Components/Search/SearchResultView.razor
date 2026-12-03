@@ -178,7 +178,7 @@
     {
         if (_songMenu is null) return;
 
-        await _songMenu.OpenAtAsync(context.Args, context.Row.Key);
+        await _songMenu.OpenAt(context.Args, context.Row.Key);
     }
 
     // The menu of an artist, an album or a playlist, at the pointer.
@@ -186,11 +186,11 @@
     {
         if (item.Kind == SearchItemKindEnum.Playlist)
         {
-            if (_playlistMenuMap.TryGetValue(item.ID, out PlaylistContextMenu? playlistMenu)) await playlistMenu.OpenAtAsync(args);
+            if (_playlistMenuMap.TryGetValue(item.ID, out PlaylistContextMenu? playlistMenu)) await playlistMenu.OpenAt(args);
         }
         else if (_metadataMenuMap.TryGetValue(item.ID, out MetadataContextMenu? metadataMenu))
         {
-            await metadataMenu.OpenAtAsync(args);
+            await metadataMenu.OpenAt(args);
         }
     }
 

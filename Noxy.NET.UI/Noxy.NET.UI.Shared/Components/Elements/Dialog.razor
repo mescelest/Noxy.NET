@@ -94,7 +94,7 @@
         // The component can be disposed while the module loads: then nobody else releases it.
         if (_disposed)
         {
-            await DisposeModuleAsync(module);
+            await DisposeModule(module);
             return;
         }
 
@@ -102,17 +102,17 @@
         _reference = DotNetObjectReference.Create(this);
         await _module.InvokeVoidAsync(FunctionWatch, _element, _reference, nameof(Closed));
 
-        await SyncBackdropCloseAsync();
-        await SyncOpenStateAsync();
+        await SyncBackdropClose();
+        await SyncOpenState();
     }
 
     protected override async Task OnParametersSetAsync()
     {
-        await SyncBackdropCloseAsync();
-        await SyncOpenStateAsync();
+        await SyncBackdropClose();
+        await SyncOpenState();
     }
 
-    private async Task SyncBackdropCloseAsync()
+    private async Task SyncBackdropClose()
     {
         if (_disposed || _module is null) return;
 
@@ -133,7 +133,7 @@
         await _module.InvokeVoidAsync(FunctionClose, _element);
     }
 
-    private async Task SyncOpenStateAsync()
+    private async Task SyncOpenState()
     {
         if (_disposed || _module is null || Open == _shown) return;
 
@@ -166,13 +166,13 @@
         _disposed = true;
         if (_module is not null)
         {
-            await DisposeModuleAsync(_module);
+            await DisposeModule(_module);
         }
 
         _reference?.Dispose();
     }
 
-    private static async Task DisposeModuleAsync(IJSObjectReference module)
+    private static async Task DisposeModule(IJSObjectReference module)
     {
         try
         {

@@ -206,14 +206,14 @@
         switch (item.Kind)
         {
             case SearchItemKindEnum.Song:
-                if (_songMenu is not null) await _songMenu.OpenAtAsync(args, item.ID);
+                if (_songMenu is not null) await _songMenu.OpenAt(args, item.ID);
                 break;
             case SearchItemKindEnum.Playlist:
-                if (_playlistMenuMap.TryGetValue(item.ID, out PlaylistContextMenu? playlistMenu)) await playlistMenu.OpenAtAsync(args);
+                if (_playlistMenuMap.TryGetValue(item.ID, out PlaylistContextMenu? playlistMenu)) await playlistMenu.OpenAt(args);
                 break;
             case SearchItemKindEnum.Artist:
             case SearchItemKindEnum.Album:
-                if (_metadataMenuMap.TryGetValue(item.ID, out MetadataContextMenu? metadataMenu)) await metadataMenu.OpenAtAsync(args);
+                if (_metadataMenuMap.TryGetValue(item.ID, out MetadataContextMenu? metadataMenu)) await metadataMenu.OpenAt(args);
                 break;
             default:
                 throw new InvalidEnumArgumentException(nameof(item), (int)item.Kind, typeof(SearchItemKindEnum));

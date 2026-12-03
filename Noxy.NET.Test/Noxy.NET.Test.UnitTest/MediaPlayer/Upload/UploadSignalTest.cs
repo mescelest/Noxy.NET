@@ -15,7 +15,7 @@ public class UploadSignalTest
         _signal.Notify();
         Stopwatch watch = Stopwatch.StartNew();
 
-        await _signal.WaitAsync(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken);
+        await _signal.Wait(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken);
 
         Assert.True(watch.Elapsed < TimeSpan.FromSeconds(10));
     }
@@ -25,7 +25,7 @@ public class UploadSignalTest
     {
         Stopwatch watch = Stopwatch.StartNew();
 
-        await _signal.WaitAsync(Short, TestContext.Current.CancellationToken);
+        await _signal.Wait(Short, TestContext.Current.CancellationToken);
 
         Assert.True(watch.Elapsed >= Short - TimeSpan.FromMilliseconds(30));
     }
@@ -36,10 +36,10 @@ public class UploadSignalTest
         _signal.Notify();
         _signal.Notify();
         _signal.Notify();
-        await _signal.WaitAsync(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken);
+        await _signal.Wait(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken);
         Stopwatch watch = Stopwatch.StartNew();
 
-        await _signal.WaitAsync(Short, TestContext.Current.CancellationToken);
+        await _signal.Wait(Short, TestContext.Current.CancellationToken);
 
         Assert.True(watch.Elapsed >= Short - TimeSpan.FromMilliseconds(30));
     }
@@ -50,6 +50,6 @@ public class UploadSignalTest
         using CancellationTokenSource cts = new();
         await cts.CancelAsync();
 
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => _signal.WaitAsync(TimeSpan.FromSeconds(30), cts.Token));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => _signal.Wait(TimeSpan.FromSeconds(30), cts.Token));
     }
 }

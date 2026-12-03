@@ -23,7 +23,7 @@ public static class ServiceCollectionExtensions
     }
 
     // Creates the tables, or brings them up to date. Call it once at startup.
-    public static async Task MigrateEntityManagementAsync(this IServiceProvider services, CancellationToken cancellationToken = default)
+    public static async Task MigrateEntityManagement(this IServiceProvider services, CancellationToken cancellationToken = default)
     {
         await using AsyncServiceScope scope = services.CreateAsyncScope();
         EntityManagementContext context = scope.ServiceProvider.GetRequiredService<EntityManagementContext>();

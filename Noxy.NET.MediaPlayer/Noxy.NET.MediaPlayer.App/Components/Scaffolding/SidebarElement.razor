@@ -80,7 +80,7 @@
     {
         if (_menuMap.TryGetValue(playlistID, out PlaylistContextMenu? menu))
         {
-            await menu.OpenAtAsync(args);
+            await menu.OpenAt(args);
         }
     }
 

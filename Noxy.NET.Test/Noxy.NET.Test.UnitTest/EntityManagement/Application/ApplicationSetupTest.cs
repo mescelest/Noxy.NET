@@ -46,7 +46,7 @@ public class ApplicationSetupTest
     {
         using SqliteConnection keepAlive = KeepAlive(out string connectionString);
         await using ServiceProvider provider = Build(connectionString, options => options.AddDefinition<CaseworkDefinition>().AddTexts<CaseworkEnglishTexts>());
-        await provider.MigrateEntityManagementAsync();
+        await provider.MigrateEntityManagement();
 
         await using (AsyncServiceScope scope = provider.CreateAsyncScope())
         {
@@ -70,7 +70,7 @@ public class ApplicationSetupTest
     {
         using SqliteConnection keepAlive = KeepAlive(out string connectionString);
         await using ServiceProvider provider = Build(connectionString, options => options.AddDefinition<CaseworkDefinition>().AddTexts<CaseworkEnglishTexts>());
-        await provider.MigrateEntityManagementAsync();
+        await provider.MigrateEntityManagement();
 
         Guid id;
         await using (AsyncServiceScope scope = provider.CreateAsyncScope())
@@ -101,7 +101,7 @@ public class ApplicationSetupTest
     {
         using SqliteConnection keepAlive = KeepAlive(out string connectionString);
         await using ServiceProvider provider = Build(connectionString, options => options.AddDefinition<CaseworkDefinition>().AddTexts<CaseworkEnglishTexts>());
-        await provider.MigrateEntityManagementAsync();
+        await provider.MigrateEntityManagement();
 
         Guid personID;
         Guid caseID;
@@ -200,7 +200,7 @@ public class ApplicationSetupTest
             options.FallbackCulture = "da";
             options.AddDefinition(definition).AddTexts(danish);
         });
-        await provider.MigrateEntityManagementAsync();
+        await provider.MigrateEntityManagement();
 
         await using AsyncServiceScope scope = provider.CreateAsyncScope();
         Assert.Equal("Goddag", await scope.ServiceProvider.GetRequiredService<ITextService>().GetText("greeting", "sv"));
@@ -220,7 +220,7 @@ public class ApplicationSetupTest
         await using ServiceProvider provider = Build(connectionString, options => options
             .AddDefinition<CaseworkDefinition>().AddDefinition(project)
             .AddTexts<CaseworkEnglishTexts>().AddTexts(texts));
-        await provider.MigrateEntityManagementAsync();
+        await provider.MigrateEntityManagement();
 
         await using AsyncServiceScope scope = provider.CreateAsyncScope();
         ITextService service = scope.ServiceProvider.GetRequiredService<ITextService>();

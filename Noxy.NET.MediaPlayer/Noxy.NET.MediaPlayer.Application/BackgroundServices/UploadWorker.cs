@@ -37,7 +37,7 @@ public class UploadWorker(IUploadProcessor processorUpload, IUploadSignal signal
                 // Work through everything that is pending, then sleep until woken or the poll interval passes.
                 if (await processorUpload.ProcessNext(stoppingToken)) continue;
 
-                await signalUpload.WaitAsync(poll, stoppingToken);
+                await signalUpload.Wait(poll, stoppingToken);
             }
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
             {

@@ -126,8 +126,8 @@
     private bool IsArrowShown => ShowArrowsCurrent && _isOverflowing;
     private bool IsScrollBackDisabled => !_canScrollBack;
     private bool IsScrollForwardDisabled => !_canScrollForward;
-    private Task ClickScrollBackHandler() => ScrollAsync(DirectionBack);
-    private Task ClickScrollForwardHandler() => ScrollAsync(DirectionForward);
+    private Task ClickScrollBackHandler() => Scroll(DirectionBack);
+    private Task ClickScrollForwardHandler() => Scroll(DirectionForward);
 
     private static string TabIDOf(TabPage page) => $"tab-{page.ID}";
     private static string PanelIDOf(TabPage page) => $"panel-{page.ID}";
@@ -143,7 +143,7 @@
         // The component can be disposed while the module loads: then nobody else releases it.
         if (_disposed)
         {
-            await ReleaseModuleAsync(module);
+            await ReleaseModule(module);
             return;
         }
 
@@ -174,7 +174,7 @@
         return InvokeAsync(StateHasChanged);
     }
 
-    private async Task ScrollAsync(int direction)
+    private async Task Scroll(int direction)
     {
         if (_module is null || _disposed) return;
 
@@ -264,14 +264,14 @@
         _tabReferences.Clear();
         if (_module is not null)
         {
-            await ReleaseModuleAsync(_module);
+            await ReleaseModule(_module);
         }
 
         _reference?.Dispose();
     }
 
     // The watching is stopped before the module is let go, so nothing calls into the reference afterwards.
-    private async Task ReleaseModuleAsync(IJSObjectReference module)
+    private async Task ReleaseModule(IJSObjectReference module)
     {
         try
         {
@@ -282,4 +282,4 @@
         catch (JSException) { }
     }
 
-}
+}

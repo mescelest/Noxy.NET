@@ -41,11 +41,11 @@
             ContextMenuItem.Item(AppTexts.PlaylistDelete, Delete, isDestructive: true, icon: "delete", confirmText: AppTexts.ConfirmActionAgain)
     ];
 
-    public async Task OpenAtAsync(MouseEventArgs args)
+    public async Task OpenAt(MouseEventArgs args)
     {
         if (_menu is null) return;
 
-        await _menu.OpenAtAsync(args);
+        await _menu.OpenAt(args);
     }
 
     // The click is the menu's own event, so only the menu is drawn again after it; this component holds the dialog and has to ask for it.

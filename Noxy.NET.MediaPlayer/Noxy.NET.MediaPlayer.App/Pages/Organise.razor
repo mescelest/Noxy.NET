@@ -12,7 +12,7 @@
         <ChildContent>
             <MediaFileHeader Name="@AppTexts.OrganiseTitle" EntryCount="VisibleList.Count" TotalCount="StateLibrary.Value.MediaList.Count" SelectedCount="Current.Selection.Count" HiddenSelectedCount="HiddenSelectedCount" OnClearSelection="ClearSelection">
                 <ChildContent>
-                    <OrganiseContextMenu @ref="_contextMenu" SelectedSet="Current.Selection.KeySet" SelectedKeyList="SelectedKeyList"/>
+                    <LibraryContextMenu @ref="_contextMenu" SelectedSet="Current.Selection.KeySet" SelectedKeyList="SelectedKeyList" CanSetMetadata="true"/>
                 </ChildContent>
                 <CenterContent>
                     <InputControlText class="search" Type="WebFormInputTextTypeEnum.Search" OnInputDelay="0" placeholder="@AppTexts.OrganiseSearch" aria-label="@AppTexts.OrganiseSearch" @bind-Value:get="Current.Search" @bind-Value:set="ChangeSearch"/>
@@ -43,7 +43,7 @@
 
 @code {
 
-    private OrganiseContextMenu? _contextMenu;
+    private LibraryContextMenu? _contextMenu;
 
     // The visible list and its rows are rebuilt only when what they come from changed.
     private FeatureOrganiseState? _filterSource;
@@ -109,7 +109,7 @@
     {
         if (_contextMenu is null) return;
 
-        await _contextMenu.OpenAtAsync(context.Args, context.Row.Key);
+        await _contextMenu.OpenAt(context.Args, context.Row.Key);
     }
 
     // Select all ticks what is shown and fits; the rest stays unticked and the user is told.
