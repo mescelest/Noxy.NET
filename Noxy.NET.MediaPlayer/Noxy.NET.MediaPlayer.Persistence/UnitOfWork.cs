@@ -6,6 +6,7 @@ using Noxy.NET.MediaPlayer.Domain.Entities;
 using Noxy.NET.MediaPlayer.Domain.Exceptions;
 using Noxy.NET.MediaPlayer.Persistence.Interfaces.Mappers;
 using Noxy.NET.MediaPlayer.Persistence.Repositories;
+using Noxy.NET.MediaPlayer.Persistence.Tables.Authentication;
 using Noxy.NET.MediaPlayer.Persistence.Tables.Setting;
 
 namespace Noxy.NET.MediaPlayer.Persistence;
@@ -16,6 +17,7 @@ public sealed class UnitOfWork(DataContext context, IEntityToTableMapper mapperE
     private const string ForeignKeyMessage = "FOREIGN KEY";
 
     public IAuthenticationRepository Authentication { get; } = new AuthenticationRepository(context, mapperE2T, mapperT2E);
+    public IAdminRepository Admin { get; } = new AdminRepository(context, mapperE2T, mapperT2E);
     public IMediaRepository Media { get; } = new MediaRepository(context, mapperE2T, mapperT2E);
     public IPlaylistRepository Playlist { get; } = new PlaylistRepository(context, mapperE2T, mapperT2E);
     public ILyricsRepository Lyrics { get; } = new LyricsRepository(context, mapperE2T, mapperT2E);
@@ -27,6 +29,10 @@ public sealed class UnitOfWork(DataContext context, IEntityToTableMapper mapperE
         try
         {
             await context.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException exception) when (IsRoleNameConflict(exception))
+        {
+            throw new RoleNameInUseException();
         }
         catch (DbUpdateException exception) when (IsMetadataKeyConflict(exception))
         {
@@ -47,6 +53,12 @@ public sealed class UnitOfWork(DataContext context, IEntityToTableMapper mapperE
     private static bool IsMissingReference(DbUpdateException exception)
     {
         return exception.InnerException is SqliteException { SqliteErrorCode: SqliteConstraintErrorCode } inner && inner.Message.Contains(ForeignKeyMessage, StringComparison.OrdinalIgnoreCase);
+    }
+
+    // The unique index on the role name was hit: another request made a role with that name first. Checked before the metadata keys, which share the column name NameKey.
+    private static bool IsRoleNameConflict(DbUpdateException exception)
+    {
+        return exception.InnerException is SqliteException { SqliteErrorCode: SqliteConstraintErrorCode } inner && inner.Message.Contains($"{TableRole.TableName}.{nameof(TableRole.NameKey)}", StringComparison.Ordinal);
     }
 
     // A unique index on an item's per-user key was hit: another request created the same item first.

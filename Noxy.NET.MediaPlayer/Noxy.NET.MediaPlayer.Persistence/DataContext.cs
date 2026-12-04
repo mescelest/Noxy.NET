@@ -13,6 +13,9 @@ public class DataContext(DbContextOptions<DataContext> options) : DbContext(opti
     public DbSet<TableUser> User { get; set; } = null!;
     public DbSet<TableExternalLogin> ExternalLogin { get; set; } = null!;
     public DbSet<TableRefreshToken> RefreshToken { get; set; } = null!;
+    public DbSet<TableRole> Role { get; set; } = null!;
+    public DbSet<TableInvite> Invite { get; set; } = null!;
+    public DbSet<TableServerSetting> ServerSetting { get; set; } = null!;
     public DbSet<TableMediaFile> MediaFile { get; set; } = null!;
     public DbSet<TableMediaFileMetadata> MediaFileMetadata { get; set; } = null!;
     public DbSet<TableMediaUploadJob> MediaUploadJob { get; set; } = null!;

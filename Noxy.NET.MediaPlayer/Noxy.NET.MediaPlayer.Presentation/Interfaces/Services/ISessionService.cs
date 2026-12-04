@@ -12,7 +12,7 @@ public interface ISessionService
     // Raised when the user becomes signed in or signed out, not on a silent refresh.
     event Action? Changed;
 
-    Task SignUp(string email, string password);
+    Task SignUp(string email, string password, string? inviteCode = null, string? setupKey = null);
 
     Task SignIn(string email, string password);
 

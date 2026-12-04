@@ -15,14 +15,16 @@ public class HandlerAuthenticationSignInGoogleTest
     private readonly FakeTimeProvider _time = new();
     private readonly HandlerAuthenticationSignUp _signUp;
     private readonly HandlerAuthenticationSignInGoogle _handler;
+    private readonly TestRegistration _registration;
 
     public HandlerAuthenticationSignInGoogleTest()
     {
         FakeUnitOfWorkFactory factory = new(_store);
         FakeTokenService serviceToken = new(_time);
 
-        _signUp = new(factory, new FakePasswordHashService(), serviceToken);
-        _handler = new(factory, _google, serviceToken);
+        _registration = new(_store, _time);
+        _signUp = new(factory, new FakePasswordHashService(), serviceToken, _registration.Gate, _time);
+        _handler = new(factory, _google, serviceToken, _registration.Gate, _time);
     }
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;

@@ -25,9 +25,9 @@ public class SessionService(IAuthApiClient clientAuthApi, IGoogleSignInService s
 
     public event Action? Changed;
 
-    public async Task SignUp(string email, string password)
+    public async Task SignUp(string email, string password, string? inviteCode = null, string? setupKey = null)
     {
-        await Apply(await clientAuthApi.SignUp(email, password), true, SignInMethodEnum.Password);
+        await Apply(await clientAuthApi.SignUp(email, password, inviteCode, setupKey), true, SignInMethodEnum.Password);
     }
 
     public async Task SignIn(string email, string password)

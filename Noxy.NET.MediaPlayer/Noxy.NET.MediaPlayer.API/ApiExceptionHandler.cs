@@ -17,6 +17,19 @@ public class ApiExceptionHandler(IProblemDetailsService serviceProblemDetails) :
         {
             EmailAlreadyInUseException => new(StatusCodes.Status409Conflict, "The email is already in use."),
             AuthenticationFailedException => new(StatusCodes.Status401Unauthorized, "Invalid credentials."),
+            InviteRequiredException => new(StatusCodes.Status403Forbidden, "An invite is needed to sign up.", ApiConstants.ErrorCodeInviteRequired),
+            InvalidInviteException => new(StatusCodes.Status403Forbidden, "The invite is not valid.", ApiConstants.ErrorCodeInviteInvalid),
+            RegistrationClosedException => new(StatusCodes.Status403Forbidden, "Registration is closed.", ApiConstants.ErrorCodeRegistrationClosed),
+            AccountBannedException => new(StatusCodes.Status403Forbidden, "This account cannot be used.", ApiConstants.ErrorCodeAccountBanned),
+            SetupKeyRequiredException => new(StatusCodes.Status403Forbidden, "The setup key is missing or wrong.", ApiConstants.ErrorCodeSetupKeyInvalid),
+            ForbiddenException forbidden => new(StatusCodes.Status403Forbidden, forbidden.Message),
+            RoleNotFoundException => new(StatusCodes.Status404NotFound, "The role was not found."),
+            UserNotFoundException => new(StatusCodes.Status404NotFound, "The user was not found."),
+            InviteNotFoundException => new(StatusCodes.Status404NotFound, "The invite was not found."),
+            RoleInUseException => new(StatusCodes.Status409Conflict, "The role is in use."),
+            RoleNameInUseException => new(StatusCodes.Status409Conflict, "A role with that name already exists."),
+            InvalidRoleOperationException invalidRole => new(StatusCodes.Status400BadRequest, invalidRole.Message),
+            InvalidInviteExpiryException => new(StatusCodes.Status400BadRequest, "The expiry is not one of the allowed choices."),
             GoogleLoginNotConfiguredException => new(StatusCodes.Status503ServiceUnavailable, "Google login is not configured."),
             UnsupportedMediaTypeException => new(StatusCodes.Status415UnsupportedMediaType, "The file type is not supported."),
             UploadQueueFullException => new(StatusCodes.Status429TooManyRequests, "The upload queue is full."),
@@ -67,6 +80,7 @@ public class ApiExceptionHandler(IProblemDetailsService serviceProblemDetails) :
     {
         ProblemDetails details = new() { Status = mapped.Status, Title = mapped.Title };
         if (exception is NameAlreadyInUseException nameInUse) details.Extensions[ExistingIDKey] = nameInUse.ExistingID;
+        if (mapped.Code is not null) details.Extensions[ApiConstants.ErrorCodeKey] = mapped.Code;
 
         return details;
     }

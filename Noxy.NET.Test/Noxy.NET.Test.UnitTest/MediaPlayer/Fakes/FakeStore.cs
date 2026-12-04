@@ -16,6 +16,9 @@ public sealed class FakeStore
     public List<EntityGenre> GenreList { get; } = [];
     public List<EntityAlbum> AlbumList { get; } = [];
     public List<EntityUserSetting> UserSettingList { get; } = [];
+    public List<EntityRole> RoleList { get; } = [];
+    public List<EntityInvite> InviteList { get; } = [];
+    public EntityServerSetting ServerSetting { get; } = new();
 
     // How many commits still fail because something they refer to was deleted meanwhile.
     public int ItemChangedCommitCount { get; set; }
@@ -34,6 +37,9 @@ public sealed class FakeStore
     public bool LoseJobClaim { get; set; }
     public int RevokeAllCount { get; set; }
     public bool LoseRevokeRace { get; set; }
+
+    // When set, consuming an invite loses to another sign-up that used it first.
+    public bool LoseInviteRace { get; set; }
 
     // A copy shaped like the database hands a media file back for a response: links in position order, each with its item, and the album with its artists.
     public EntityMediaFile CopyMediaFile(EntityMediaFile file)

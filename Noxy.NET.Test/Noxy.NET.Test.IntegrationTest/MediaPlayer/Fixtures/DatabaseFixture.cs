@@ -5,6 +5,7 @@ using Noxy.NET.MediaPlayer.Application.Configurations;
 using Noxy.NET.MediaPlayer.Application.Handlers.Authentication;
 using Noxy.NET.MediaPlayer.Application.Interfaces;
 using Noxy.NET.MediaPlayer.Application.Services;
+using Noxy.NET.MediaPlayer.Domain.Enums;
 using Noxy.NET.MediaPlayer.Persistence;
 using Noxy.NET.MediaPlayer.Persistence.Mappers;
 using Noxy.NET.Test.MediaPlayer.Fakes;
@@ -40,12 +41,24 @@ public sealed class DatabaseFixture : IDisposable
         UoWFactory = new UnitOfWorkFactory(new ContextFactory(_options), new EntityToTableMapper(), new TableToEntityMapper());
         TokenService = new(Options.Create(config), Time);
         PasswordHashService servicePasswordHash = new();
-        SignUp = new(UoWFactory, servicePasswordHash, TokenService);
+        RegistrationConfig = new(new() { SuperAdminEmailList = [OwnerEmail], SetupKey = SetupKey });
+        InviteCodes = new();
+        Registration = new(RegistrationConfig, InviteCodes, Time);
+        SignUp = new(UoWFactory, servicePasswordHash, TokenService, Registration, Time);
         SignIn = new(UoWFactory, servicePasswordHash, TokenService);
-        SignInGoogle = new(UoWFactory, GoogleTokenService, TokenService);
+        SignInGoogle = new(UoWFactory, GoogleTokenService, TokenService, Registration, Time);
+
+        // Most tests are about something other than the gate, so the server starts open.
+        SetRegistrationMode(RegistrationModeEnum.Open);
         Refresh = new(UoWFactory, TokenService, Time);
     }
 
+    public const string OwnerEmail = "server-owner@example.com";
+    public const string SetupKey = "the-setup-key";
+
+    public FakeOptionsMonitor<ConfigRegistration> RegistrationConfig { get; }
+    public InviteCodeService InviteCodes { get; }
+    public RegistrationGateService Registration { get; }
     public FakeTimeProvider Time { get; }
     public FakeGoogleTokenService GoogleTokenService { get; }
     public IUnitOfWorkFactory UoWFactory { get; }
@@ -54,6 +67,19 @@ public sealed class DatabaseFixture : IDisposable
     public HandlerAuthenticationSignIn SignIn { get; }
     public HandlerAuthenticationSignInGoogle SignInGoogle { get; }
     public HandlerAuthenticationRefresh Refresh { get; }
+
+    public void SetRegistrationMode(RegistrationModeEnum mode)
+    {
+        IUnitOfWork uow = UoWFactory.Create();
+        try
+        {
+            uow.Admin.SetRegistrationMode(mode).GetAwaiter().GetResult();
+        }
+        finally
+        {
+            uow.DisposeAsync().AsTask().GetAwaiter().GetResult();
+        }
+    }
 
     // A separate context, for looking at the tables directly.
     public DataContext CreateContext()

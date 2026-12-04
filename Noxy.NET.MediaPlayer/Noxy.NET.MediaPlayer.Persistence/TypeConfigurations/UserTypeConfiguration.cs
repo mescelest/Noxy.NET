@@ -14,5 +14,11 @@ public class UserTypeConfiguration : IEntityTypeConfiguration<TableUser>
             .WithOne(e => e.User)
             .HasForeignKey(x => x.UserID)
             .OnDelete(DeleteBehavior.Cascade);
+
+        // A role that people hold cannot be deleted.
+        builder.HasOne(e => e.Role)
+            .WithMany()
+            .HasForeignKey(x => x.RoleID)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }

@@ -3,6 +3,7 @@ using Noxy.NET.MediaPlayer.Application.Handlers.Abstractions;
 using Noxy.NET.MediaPlayer.Application.Interfaces;
 using Noxy.NET.MediaPlayer.Application.Interfaces.Services;
 using Noxy.NET.MediaPlayer.Domain.Entities;
+using Noxy.NET.MediaPlayer.Domain.Enums;
 using Noxy.NET.MediaPlayer.Domain.Exceptions;
 using Noxy.NET.MediaPlayer.Domain.Responses.Authentication;
 
@@ -40,6 +41,7 @@ public class HandlerAuthenticationRefresh(IUnitOfWorkFactory factoryUnitOfWork, 
         }
 
         EntityUser user = await uow.Authentication.FindUserByID(stored.UserID, cancellationToken) ?? throw new AuthenticationFailedException();
+        if (user.State != UserStateEnum.Active) throw new AuthenticationFailedException();
         ResponseAuthentication response = CreateTokenResponse(uow, user);
 
         await uow.Commit(cancellationToken);

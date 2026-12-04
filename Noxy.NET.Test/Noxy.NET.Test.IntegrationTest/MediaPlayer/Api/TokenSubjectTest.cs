@@ -5,6 +5,9 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
+using Noxy.NET.MediaPlayer.Application.Interfaces;
+using Noxy.NET.MediaPlayer.Domain.Entities;
+using Noxy.NET.MediaPlayer.Domain.Enums;
 using Noxy.NET.Test.MediaPlayer.Fixtures;
 
 namespace Noxy.NET.Test.MediaPlayer.Api;
@@ -46,10 +49,37 @@ public class TokenSubjectTest : IDisposable
         return response.StatusCode;
     }
 
+    private async Task<Guid> AddUser(UserStateEnum state = UserStateEnum.Active)
+    {
+        EntityUser user = new() { Email = $"{Guid.CreateVersion7()}@example.com", State = state };
+        await using IUnitOfWork uow = _factory.Services.GetRequiredService<IUnitOfWorkFactory>().Create();
+        uow.Authentication.AddUser(user);
+        await uow.Commit(TestContext.Current.CancellationToken);
+        return user.ID;
+    }
+
     [Fact]
     public async Task ATokenWithAUserID_IsAccepted()
     {
-        Assert.Equal(HttpStatusCode.OK, await GetLibrary(CreateToken(new Claim(JwtRegisteredClaimNames.Sub, Guid.CreateVersion7().ToString()))));
+        Guid userID = await AddUser();
+
+        Assert.Equal(HttpStatusCode.OK, await GetLibrary(CreateToken(new Claim(JwtRegisteredClaimNames.Sub, userID.ToString()))));
+    }
+
+    [Fact]
+    public async Task ATokenForAUserThatDoesNotExist_Returns401()
+    {
+        Assert.Equal(HttpStatusCode.Unauthorized, await GetLibrary(CreateToken(new Claim(JwtRegisteredClaimNames.Sub, Guid.CreateVersion7().ToString()))));
+    }
+
+    [Theory]
+    [InlineData(UserStateEnum.SoftRemoved)]
+    [InlineData(UserStateEnum.HardRemoved)]
+    public async Task AStillValidTokenOfARemovedUser_Returns401(UserStateEnum state)
+    {
+        Guid userID = await AddUser(state);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, await GetLibrary(CreateToken(new Claim(JwtRegisteredClaimNames.Sub, userID.ToString()))));
     }
 
     [Fact]

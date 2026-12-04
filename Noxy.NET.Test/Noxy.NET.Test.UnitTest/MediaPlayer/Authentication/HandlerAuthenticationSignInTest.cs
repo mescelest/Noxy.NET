@@ -21,7 +21,7 @@ public class HandlerAuthenticationSignInTest
         FakeUnitOfWorkFactory factory = new(_store);
         FakeTokenService serviceToken = new(_time);
 
-        _signUp = new(factory, _passwords, serviceToken);
+        _signUp = new(factory, _passwords, serviceToken, new TestRegistration(_store, _time).Gate, _time);
         _handler = new(factory, _passwords, serviceToken);
     }
 

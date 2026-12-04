@@ -3,6 +3,7 @@ using Noxy.NET.MediaPlayer.Application.Handlers.Abstractions;
 using Noxy.NET.MediaPlayer.Application.Interfaces;
 using Noxy.NET.MediaPlayer.Application.Interfaces.Services;
 using Noxy.NET.MediaPlayer.Domain.Entities;
+using Noxy.NET.MediaPlayer.Domain.Enums;
 using Noxy.NET.MediaPlayer.Domain.Exceptions;
 using Noxy.NET.MediaPlayer.Domain.Responses.Authentication;
 
@@ -19,6 +20,9 @@ public class HandlerAuthenticationSignIn(IUnitOfWorkFactory factoryUnitOfWork, I
         // Verify even when there is no user, so an unknown email takes as long as a wrong password.
         bool isPasswordValid = servicePasswordHash.Verify(command.Password, user?.PasswordHash);
         if (user is null || !isPasswordValid) throw new AuthenticationFailedException();
+
+        // A removed account looks like a wrong password, so nothing says that the account exists.
+        if (user.State != UserStateEnum.Active) throw new AuthenticationFailedException();
 
         ResponseAuthentication response = CreateTokenResponse(uow, user);
 

@@ -12,8 +12,10 @@ public sealed class FakeUnitOfWork(FakeStore store) : IUnitOfWork
     private readonly FakeLyricsRepository _lyrics = new(store);
     private readonly FakeMetadataRepository _metadata = new(store);
     private readonly FakeSettingRepository _setting = new(store);
+    private readonly FakeAdminRepository _admin = new(store);
 
     public IAuthenticationRepository Authentication => _repository;
+    public IAdminRepository Admin => _admin;
     public IMediaRepository Media => _media;
     public IPlaylistRepository Playlist => _playlist;
     public ILyricsRepository Lyrics => _lyrics;
@@ -50,6 +52,7 @@ public sealed class FakeUnitOfWork(FakeStore store) : IUnitOfWork
         _lyrics.Flush();
         _metadata.Flush();
         _setting.Flush();
+        _admin.Flush();
         store.CommitCount++;
         return Task.CompletedTask;
     }

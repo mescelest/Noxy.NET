@@ -10,8 +10,12 @@ public class RequestSignInGoogle
     [MaxLength(4096)]
     public string IdToken { get; set; } = string.Empty;
 
+    // Needed when the sign-in would create an account in Invite-only mode.
+    [MaxLength(128)]
+    public string? InviteCode { get; set; }
+
     public CommandAuthenticationSignInGoogle ToCommand()
     {
-        return new(IdToken);
+        return new(IdToken, InviteCode);
     }
 }

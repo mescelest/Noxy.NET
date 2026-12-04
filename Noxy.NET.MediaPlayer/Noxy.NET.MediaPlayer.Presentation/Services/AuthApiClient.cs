@@ -16,9 +16,9 @@ public class AuthApiClient(HttpClient client, IServerAddressStorage storageServe
     private const string GooglePath = "/Auth/Google";
     private const string RefreshPath = "/Auth/Refresh";
 
-    public async Task<ResponseAuthentication> SignUp(string email, string password)
+    public async Task<ResponseAuthentication> SignUp(string email, string password, string? inviteCode = null, string? setupKey = null)
     {
-        return await Post(SignUpPath, new RequestSignUp { Email = email, Password = password });
+        return await Post(SignUpPath, new RequestSignUp { Email = email, Password = password, InviteCode = inviteCode, SetupKey = setupKey });
     }
 
     public async Task<ResponseAuthentication> SignIn(string email, string password)
@@ -26,9 +26,9 @@ public class AuthApiClient(HttpClient client, IServerAddressStorage storageServe
         return await Post(SignInPath, new RequestSignIn { Email = email, Password = password });
     }
 
-    public async Task<ResponseAuthentication> SignInGoogle(string idToken)
+    public async Task<ResponseAuthentication> SignInGoogle(string idToken, string? inviteCode = null)
     {
-        return await Post(GooglePath, new RequestSignInGoogle { IdToken = idToken });
+        return await Post(GooglePath, new RequestSignInGoogle { IdToken = idToken, InviteCode = inviteCode });
     }
 
     public async Task<ResponseAuthentication> Refresh(string refreshToken)

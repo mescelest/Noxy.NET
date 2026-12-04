@@ -48,7 +48,7 @@ public sealed class FakeSessionService : ISessionService
         return Task.FromResult(RefreshSucceeds);
     }
 
-    public Task SignUp(string email, string password)
+    public Task SignUp(string email, string password, string? inviteCode = null, string? setupKey = null)
     {
         throw new NotSupportedException();
     }

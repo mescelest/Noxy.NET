@@ -299,7 +299,7 @@ public sealed class MediaApiClient(ApiFactory factory)
         if (token is not null) request.Headers.Authorization = new(JwtBearerDefaults.AuthenticationScheme, token);
     }
 
-    private static Guid ReadSubject(string token)
+    public static Guid ReadSubject(string token)
     {
         string payload = token.Split('.')[1];
         using JsonDocument document = JsonDocument.Parse(Base64Url.DecodeFromChars(payload));

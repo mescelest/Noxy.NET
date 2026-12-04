@@ -47,6 +47,7 @@
         <Compile Include="..\Noxy.NET.Test.UnitTest\MediaPlayer\Fakes\FakeServerAddressStorage.cs" Link="MediaPlayer\Fakes\FakeServerAddressStorage.cs"/>
         <Compile Include="..\Noxy.NET.Test.UnitTest\MediaPlayer\Fakes\FakeGoogleSignInService.cs" Link="MediaPlayer\Fakes\FakeGoogleSignInService.cs"/>
         <Compile Include="..\Noxy.NET.Test.UnitTest\MediaPlayer\Fakes\FakeAudioPlayer.cs" Link="MediaPlayer\Fakes\FakeAudioPlayer.cs"/>
+        <Compile Include="..\Noxy.NET.Test.UnitTest\MediaPlayer\Fakes\FakeOptionsMonitor.cs" Link="MediaPlayer\Fakes\FakeOptionsMonitor.cs"/>
         <Compile Include="..\Noxy.NET.Test.UnitTest\MediaPlayer\Fakes\FakeDevicePreferenceStorage.cs" Link="MediaPlayer\Fakes\FakeDevicePreferenceStorage.cs"/>
         <Compile Include="..\Noxy.NET.Test.UnitTest\MediaPlayer\Fakes\FakeFileSaver.cs" Link="MediaPlayer\Fakes\FakeFileSaver.cs"/>
         <Compile Include="..\Noxy.NET.Test.UnitTest\MediaPlayer\Fakes\FakeFolderOpener.cs" Link="MediaPlayer\Fakes\FakeFolderOpener.cs"/>

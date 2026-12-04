@@ -13,6 +13,12 @@ public sealed class FakeAuthApiClient(TimeProvider time) : IAuthApiClient
     // What was called, in order, for example "SignIn:a@example.com" or "Refresh:refresh-1".
     public List<string> CallList { get; } = [];
 
+    // The invite code and setup key of each sign-up, in order.
+    public List<(string? InviteCode, string? SetupKey)> SignUpExtraList { get; } = [];
+
+    // The invite code of each Google sign-in, in order.
+    public List<string?> GoogleInviteCodeList { get; } = [];
+
     public int RefreshCount { get; private set; }
 
     // The access token of the most recent answer, or null before any.
@@ -32,8 +38,9 @@ public sealed class FakeAuthApiClient(TimeProvider time) : IAuthApiClient
         return new(status, "Invalid credentials.");
     }
 
-    public Task<ResponseAuthentication> SignUp(string email, string password)
+    public Task<ResponseAuthentication> SignUp(string email, string password, string? inviteCode = null, string? setupKey = null)
     {
+        SignUpExtraList.Add((inviteCode, setupKey));
         return Respond($"SignUp:{email}");
     }
 
@@ -42,8 +49,9 @@ public sealed class FakeAuthApiClient(TimeProvider time) : IAuthApiClient
         return Respond($"SignIn:{email}");
     }
 
-    public Task<ResponseAuthentication> SignInGoogle(string idToken)
+    public Task<ResponseAuthentication> SignInGoogle(string idToken, string? inviteCode = null)
     {
+        GoogleInviteCodeList.Add(inviteCode);
         return Respond($"SignInGoogle:{idToken}");
     }
 

@@ -15,6 +15,8 @@ public interface IEntityToTableMapper
     TableExternalLogin Map(EntityExternalLogin entity);
     TableRefreshToken Map(EntityRefreshToken entity);
     TableUser Map(EntityUser entity);
+    TableRole Map(EntityRole entity);
+    TableInvite Map(EntityInvite entity);
 
     #endregion -- Authentication --
 

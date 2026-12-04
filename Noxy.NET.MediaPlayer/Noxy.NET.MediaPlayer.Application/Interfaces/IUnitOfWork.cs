@@ -5,6 +5,7 @@ namespace Noxy.NET.MediaPlayer.Application.Interfaces;
 public interface IUnitOfWork : IAsyncDisposable
 {
     IAuthenticationRepository Authentication { get; }
+    IAdminRepository Admin { get; }
     IMediaRepository Media { get; }
     IPlaylistRepository Playlist { get; }
     ILyricsRepository Lyrics { get; }

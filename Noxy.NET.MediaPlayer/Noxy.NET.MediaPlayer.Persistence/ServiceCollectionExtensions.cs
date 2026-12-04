@@ -22,6 +22,7 @@ public static class ServiceCollectionExtensions
             services.AddSingleton<IUnitOfWorkFactory, UnitOfWorkFactory>();
             services.AddSingleton<IFileStorageService, FileStorageService>();
             services.AddSingleton<IArtStorageService, ArtStorageService>();
+            services.AddSingleton<IUserDataRemovalService, UserDataRemovalService>();
 
             return services;
         }

@@ -28,6 +28,11 @@ public static class ServiceCollectionExtensions
                 .ValidateDataAnnotations()
                 .ValidateOnStart();
 
+            services.AddOptions<ConfigRegistration>()
+                .BindConfiguration(ConfigRegistration.SectionName)
+                .ValidateDataAnnotations()
+                .ValidateOnStart();
+
             services.AddOptions<ConfigStorage>()
                 .BindConfiguration(ConfigStorage.SectionName)
                 .ValidateDataAnnotations()
@@ -92,8 +97,12 @@ public static class ServiceCollectionExtensions
             services.AddSingleton<IDeviceRegistryService, DeviceRegistryService>();
             services.AddSingleton<ILiveSessionService, LiveSessionService>();
             services.AddSingleton<ITokenService, TokenService>();
+            services.AddSingleton<IRightsService, RightsService>();
+            services.AddSingleton<IInviteCodeService, InviteCodeService>();
+            services.AddSingleton<IRegistrationGateService, RegistrationGateService>();
             services.AddSingleton<IGoogleTokenService, GoogleTokenService>();
             services.AddHostedService<CleanupService>();
+            services.AddHostedService<SoftRemoveService>();
             services.AddHostedService<UploadWorker>();
         }
     }

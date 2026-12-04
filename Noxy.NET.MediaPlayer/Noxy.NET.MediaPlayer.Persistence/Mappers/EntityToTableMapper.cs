@@ -47,7 +47,38 @@ public class EntityToTableMapper : IEntityToTableMapper
             Email = entity.Email,
             IsEmailVerified = entity.IsEmailVerified,
             PasswordHash = entity.PasswordHash,
-            ExternalLoginList = [.. entity.ExternalLoginList.Select(Map)]
+            ExternalLoginList = [.. entity.ExternalLoginList.Select(Map)],
+            RoleID = entity.RoleID,
+            State = entity.State,
+            TimeRemoved = entity.TimeRemoved,
+            InviteID = entity.InviteID
+        };
+    }
+
+    public TableRole Map(EntityRole entity)
+    {
+        return new()
+        {
+            ID = entity.ID,
+            TimeCreated = entity.TimeCreated,
+            Name = entity.Name,
+            NameKey = entity.Name.Trim().ToLowerInvariant(),
+            Rights = entity.Rights
+        };
+    }
+
+    public TableInvite Map(EntityInvite entity)
+    {
+        return new()
+        {
+            ID = entity.ID,
+            TimeCreated = entity.TimeCreated,
+            EmailBound = entity.EmailBound,
+            CodeHash = entity.CodeHash,
+            CreatedByUserID = entity.CreatedByUserID,
+            TimeExpires = entity.TimeExpires,
+            UsedByUserID = entity.UsedByUserID,
+            TimeRevoked = entity.TimeRevoked
         };
     }
 

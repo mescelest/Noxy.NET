@@ -6,12 +6,17 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
 using Noxy.NET.MediaPlayer.API.Configurations;
 using Noxy.NET.MediaPlayer.Application.Configurations;
+using Noxy.NET.MediaPlayer.Domain.Enums;
 using Noxy.NET.MediaPlayer.Persistence;
+using Noxy.NET.MediaPlayer.Persistence.Tables.Authentication;
 
 namespace Noxy.NET.Test.MediaPlayer.Fixtures;
 
 public sealed class ApiFactory : WebApplicationFactory<Program>
 {
+    public const string OwnerEmail = "server-owner@example.com";
+    public const string SetupKey = "the-setup-key";
+
     private readonly string _directory = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString());
     private readonly Dictionary<string, string?> _settings;
 
@@ -26,7 +31,11 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
             [ConfigurationPath.Combine(ConfigJwt.SectionName, nameof(ConfigJwt.Secret))] = new('s', 48),
             [ConfigurationPath.Combine(ConfigStorage.SectionName, nameof(ConfigStorage.RootPath))] = StorageRoot,
             [ConfigurationPath.Combine(ConfigStorage.SectionName, nameof(ConfigStorage.MaxSizeBytes))] = "100000",
-            [ConfigurationPath.Combine(ConfigUpload.SectionName, nameof(ConfigUpload.PollSeconds))] = "3600"
+            [ConfigurationPath.Combine(ConfigUpload.SectionName, nameof(ConfigUpload.PollSeconds))] = "3600",
+
+            // The server has an owner (otherwise it stays closed) and is open, so tests can sign accounts up as they always did. A test of the gate changes the mode.
+            [ConfigurationPath.Combine(ConfigRegistration.SectionName, nameof(ConfigRegistration.SuperAdminEmailList), "0")] = OwnerEmail,
+            [ConfigurationPath.Combine(ConfigRegistration.SectionName, nameof(ConfigRegistration.SetupKey))] = SetupKey
         };
         foreach ((string key, string? value) in overrides ?? [])
         {
@@ -37,6 +46,8 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
         DbContextOptions<DataContext> options = new DbContextOptionsBuilder<DataContext>().UseSqlite(connectionString).Options;
         using DataContext context = new(options);
         context.Database.Migrate();
+        context.ServerSetting.Add(new() { ID = TableServerSetting.SingleID, TimeCreated = DateTime.UtcNow, RegistrationMode = RegistrationModeEnum.Open });
+        context.SaveChanges();
     }
 
     // The folder names the host runs with: the tests set none of them, so they are the defaults.

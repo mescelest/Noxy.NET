@@ -98,6 +98,22 @@ public class SessionServiceTest
     }
 
     [Fact]
+    public async Task SignUp_PassesTheInviteCodeAndSetupKeyOn()
+    {
+        await _service.SignUp("a@example.com", "a-long-enough-password", "the-code", "the-key");
+
+        Assert.Equal(("the-code", "the-key"), Assert.Single(_clientAuthApi.SignUpExtraList));
+    }
+
+    [Fact]
+    public async Task SignUp_WithoutThem_PassesNone()
+    {
+        await _service.SignUp("a@example.com", "a-long-enough-password");
+
+        Assert.Equal(((string?)null, (string?)null), Assert.Single(_clientAuthApi.SignUpExtraList));
+    }
+
+    [Fact]
     public async Task SignIn_AndSignUp_RememberThatTheUserSignedInWithAPassword()
     {
         await _service.SignIn("a@example.com", "pw");

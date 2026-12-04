@@ -47,6 +47,34 @@ public class AuthApiClientTest
     }
 
     [Fact]
+    public async Task SignUp_SendsTheInviteCodeAndSetupKey_WhenGiven()
+    {
+        await _client.SignUp("a@example.com", "a-long-enough-password", "the-code", "the-key");
+
+        JsonElement body = Body(Single());
+        Assert.Equal("the-code", body.GetProperty("inviteCode").GetString());
+        Assert.Equal("the-key", body.GetProperty("setupKey").GetString());
+    }
+
+    [Fact]
+    public async Task SignUp_SendsNoInviteCodeOrSetupKey_WhenNoneIsGiven()
+    {
+        await _client.SignUp("a@example.com", "a-long-enough-password");
+
+        JsonElement body = Body(Single());
+        Assert.Equal(JsonValueKind.Null, body.GetProperty("inviteCode").ValueKind);
+        Assert.Equal(JsonValueKind.Null, body.GetProperty("setupKey").ValueKind);
+    }
+
+    [Fact]
+    public async Task SignInGoogle_SendsTheInviteCode_WhenGiven()
+    {
+        await _client.SignInGoogle("id-token", "the-code");
+
+        Assert.Equal("the-code", Body(Single()).GetProperty("inviteCode").GetString());
+    }
+
+    [Fact]
     public async Task SignIn_PostsToSignIn()
     {
         await _client.SignIn("a@example.com", "pw");
