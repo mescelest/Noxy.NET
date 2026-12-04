@@ -1,0 +1,33 @@
+h2 {
+    margin: 0;
+}
+
+.form {
+    --input-flex: 1 1 auto;
+    display: contents;
+}
+
+.form ::deep > .WebForm {
+    row-gap: var(--size-gap-sm);
+}
+
+.rights {
+    display: flex;
+    flex-flow: column;
+    row-gap: var(--size-gap-xxs);
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: none;
+}
+
+.rights legend {
+    padding: 0;
+    margin-bottom: var(--size-gap-xxs);
+    font-weight: 500;
+}
+
+.actions {
+    display: flex;
+    justify-content: flex-end;
+}

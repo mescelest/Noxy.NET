@@ -6,6 +6,7 @@ namespace Noxy.NET.MediaPlayer.Presentation.Extensions;
 public static class HttpResponseMessageExtension
 {
     private const string TitleProperty = "title";
+    private const string CodeProperty = "code";
 
     // The Retry-After header, as a number of seconds or as a date; null when there is none or it is already past.
     private static TimeSpan? RetryAfterOf(HttpResponseMessage response)
@@ -23,6 +24,7 @@ public static class HttpResponseMessageExtension
         public async Task<ApiException> ToApiException(CancellationToken cancellationToken = default)
         {
             string? title = null;
+            string? code = null;
             try
             {
                 await using Stream body = await response.Content.ReadAsStreamAsync(cancellationToken);
@@ -31,13 +33,18 @@ public static class HttpResponseMessageExtension
                 {
                     title = element.GetString();
                 }
+
+                if (problem.RootElement.ValueKind == JsonValueKind.Object && problem.RootElement.TryGetProperty(CodeProperty, out JsonElement codeElement) && codeElement.ValueKind == JsonValueKind.String)
+                {
+                    code = codeElement.GetString();
+                }
             }
             catch (JsonException)
             {
                 // Not problem details: the generic title below is used.
             }
 
-            return new(response.StatusCode, string.IsNullOrWhiteSpace(title) ? $"The request failed ({(int)response.StatusCode})." : title, RetryAfterOf(response));
+            return new(response.StatusCode, string.IsNullOrWhiteSpace(title) ? $"The request failed ({(int)response.StatusCode})." : title, RetryAfterOf(response), code);
         }
     }
 }

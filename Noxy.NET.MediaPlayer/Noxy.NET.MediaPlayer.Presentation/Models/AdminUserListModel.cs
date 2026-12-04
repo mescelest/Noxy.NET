@@ -1,0 +1,48 @@
+using System.ComponentModel;
+using System.Globalization;
+using Noxy.NET.MediaPlayer.Domain.Enums;
+using Noxy.NET.MediaPlayer.Domain.Responses.Admin;
+
+namespace Noxy.NET.MediaPlayer.Presentation.Models;
+
+// What the users list of the admin page shows and allows, from what the server sent. The server enforces all of it.
+public static class AdminUserListModel
+{
+    // The roles the caller may give: the ones whose rights are all within the caller's own. A super admin holds every right.
+    public static List<ResponseRole> RoleChoicesFor(RightSet callerRights, List<ResponseRole> roleList)
+    {
+        return [.. roleList.Where(x => callerRights.Has((RightEnum)x.Rights))];
+    }
+
+    // The choices of a role select: no role first, then the roles the caller may give. The role the row has now is kept in the list even when the caller could not give it, so the select shows what is true.
+    public static List<(Guid? ID, string Name)> RoleOptionListFor(Guid? currentRoleID, List<ResponseRole> allRoleList, List<ResponseRole> choiceList)
+    {
+        List<(Guid? ID, string Name)> list = [(null, PresentationTexts.UserNoRole), .. choiceList.Select(x => ((Guid?)x.ID, x.Name))];
+        if (currentRoleID is { } id && list.All(x => x.ID != id) && allRoleList.FirstOrDefault(x => x.ID == id) is { } current) list.Add((id, current.Name));
+
+        return list;
+    }
+
+    // The row of the signed-in user. The rights answer has the email and no ID, and an email is unique.
+    public static bool IsCaller(ResponseUser user, string callerEmail)
+    {
+        return string.Equals(user.Email, callerEmail, StringComparison.OrdinalIgnoreCase);
+    }
+
+    // The role of a row can be changed unless it is the caller's own, a super admin's (whose role is ignored) or an account that is hard removed.
+    public static bool CanEditRole(ResponseUser user, string callerEmail)
+    {
+        return !IsCaller(user, callerEmail) && !user.IsSuperAdmin && user.State != UserStateEnum.HardRemoved;
+    }
+
+    public static string StateTextOf(ResponseUser user)
+    {
+        return user.State switch
+        {
+            UserStateEnum.Active => PresentationTexts.UserStateActive,
+            UserStateEnum.SoftRemoved => user.TimeSoftRemoveEnds is { } ends ? string.Format(PresentationTexts.UserStateSoftRemoved, ends.ToLocalTime().ToString("d", CultureInfo.CurrentCulture)) : PresentationTexts.UserStateSoftRemovedNoDate,
+            UserStateEnum.HardRemoved => PresentationTexts.UserStateHardRemoved,
+            _ => throw new InvalidEnumArgumentException(nameof(user), (int)user.State, typeof(UserStateEnum))
+        };
+    }
+}

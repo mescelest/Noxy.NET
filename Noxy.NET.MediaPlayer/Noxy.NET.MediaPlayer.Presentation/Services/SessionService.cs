@@ -19,6 +19,9 @@ public class SessionService(IAuthApiClient clientAuthApi, IGoogleSignInService s
     // A refresh token is stored and the last restore could not reach the server.
     private bool _hasOfflineSession;
 
+    // The Google ID token of an attempt that the server answered with "invite needed", so a retry with a code does not open the Google account picker again. Memory only.
+    private string? _pendingGoogleToken;
+
     public bool IsSignedIn => _accessToken is not null;
 
     public bool HasSession => IsSignedIn || _hasOfflineSession;
@@ -35,13 +38,30 @@ public class SessionService(IAuthApiClient clientAuthApi, IGoogleSignInService s
         await Apply(await clientAuthApi.SignIn(email, password), true, SignInMethodEnum.Password);
     }
 
-    public async Task<bool> SignInWithGoogle(CancellationToken cancellationToken = default)
+    public async Task<bool> SignInWithGoogle(string? inviteCode = null, CancellationToken cancellationToken = default)
     {
-        string? idToken = await serviceGoogleSignIn.GetIdToken(cancellationToken);
+        // Only a try with a code reuses the token: a new sign-in always lets the user pick the account.
+        string? idToken = inviteCode is not null ? _pendingGoogleToken : null;
+        _pendingGoogleToken = null;
+        idToken ??= await serviceGoogleSignIn.GetIdToken(cancellationToken);
         if (idToken is null) return false;
 
-        await Apply(await clientAuthApi.SignInGoogle(idToken), true, SignInMethodEnum.Google);
-        return true;
+        try
+        {
+            await Apply(await clientAuthApi.SignInGoogle(idToken, inviteCode), true, SignInMethodEnum.Google);
+            return true;
+        }
+        catch (ApiException exception) when (exception.IsInviteRequired || exception.IsInviteInvalid)
+        {
+            // The server wants a code (or another one) for the same account: the next try uses this token again.
+            _pendingGoogleToken = idToken;
+            throw;
+        }
+    }
+
+    public void DiscardGoogleSignIn()
+    {
+        _pendingGoogleToken = null;
     }
 
     public async Task<RestoreResultEnum> TryRestore()

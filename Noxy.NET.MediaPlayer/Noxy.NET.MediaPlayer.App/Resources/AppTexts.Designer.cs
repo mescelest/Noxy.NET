@@ -4457,5 +4457,599 @@ namespace Noxy.NET.MediaPlayer.App.Resources {
             }
         }
         
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Enter your invite.
+        /// </summary>
+        public static string InviteCodeTitle {
+            get {
+                return ResourceManager.GetString("InviteCodeTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Invite code.
+        /// </summary>
+        public static string InviteCodeLabel {
+            get {
+                return ResourceManager.GetString("InviteCodeLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Enter the setup key.
+        /// </summary>
+        public static string SetupKeyTitle {
+            get {
+                return ResourceManager.GetString("SetupKeyTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Setup key.
+        /// </summary>
+        public static string SetupKeyLabel {
+            get {
+                return ResourceManager.GetString("SetupKeyLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Continue.
+        /// </summary>
+        public static string InviteCodeSubmit {
+            get {
+                return ResourceManager.GetString("InviteCodeSubmit", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to The invite is not valid..
+        /// </summary>
+        public static string InviteCodeInvalid {
+            get {
+                return ResourceManager.GetString("InviteCodeInvalid", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to The setup key is not right..
+        /// </summary>
+        public static string SetupKeyInvalid {
+            get {
+                return ResourceManager.GetString("SetupKeyInvalid", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Registration is closed..
+        /// </summary>
+        public static string SignUpClosed {
+            get {
+                return ResourceManager.GetString("SignUpClosed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to This account cannot be used..
+        /// </summary>
+        public static string SignUpBanned {
+            get {
+                return ResourceManager.GetString("SignUpBanned", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Sign-in cancelled..
+        /// </summary>
+        public static string SignInCancelled {
+            get {
+                return ResourceManager.GetString("SignInCancelled", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Admin panel.
+        /// </summary>
+        public static string HeaderAdminPanel {
+            get {
+                return ResourceManager.GetString("HeaderAdminPanel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Invite someone.
+        /// </summary>
+        public static string HeaderInvite {
+            get {
+                return ResourceManager.GetString("HeaderInvite", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Invites.
+        /// </summary>
+        public static string InviteDialogTitle {
+            get {
+                return ResourceManager.GetString("InviteDialogTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Create invite.
+        /// </summary>
+        public static string InviteDialogAdd {
+            get {
+                return ResourceManager.GetString("InviteDialogAdd", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Revoke.
+        /// </summary>
+        public static string InviteDialogRevoke {
+            get {
+                return ResourceManager.GetString("InviteDialogRevoke", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to No invites yet..
+        /// </summary>
+        public static string InviteDialogEmpty {
+            get {
+                return ResourceManager.GetString("InviteDialogEmpty", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Loading invites.
+        /// </summary>
+        public static string InviteDialogLoading {
+            get {
+                return ResourceManager.GetString("InviteDialogLoading", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Invite code for {0}.
+        /// </summary>
+        public static string InviteDialogCodeTitle {
+            get {
+                return ResourceManager.GetString("InviteDialogCodeTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Copy it now: it is shown only once. It works for this email only, until {0}..
+        /// </summary>
+        public static string InviteDialogCodeHint {
+            get {
+                return ResourceManager.GetString("InviteDialogCodeHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Copy.
+        /// </summary>
+        public static string InviteDialogCopy {
+            get {
+                return ResourceManager.GetString("InviteDialogCopy", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Invite code copied..
+        /// </summary>
+        public static string InviteDialogCopied {
+            get {
+                return ResourceManager.GetString("InviteDialogCopied", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Admin.
+        /// </summary>
+        public static string AdminTitle {
+            get {
+                return ResourceManager.GetString("AdminTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Admin menu.
+        /// </summary>
+        public static string AdminSidebarLabel {
+            get {
+                return ResourceManager.GetString("AdminSidebarLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Users.
+        /// </summary>
+        public static string AdminSectionUsers {
+            get {
+                return ResourceManager.GetString("AdminSectionUsers", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Roles.
+        /// </summary>
+        public static string AdminSectionRoles {
+            get {
+                return ResourceManager.GetString("AdminSectionRoles", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Registration.
+        /// </summary>
+        public static string AdminSectionRegistration {
+            get {
+                return ResourceManager.GetString("AdminSectionRegistration", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Super admin.
+        /// </summary>
+        public static string AdminUserInfoSuperAdmin {
+            get {
+                return ResourceManager.GetString("AdminUserInfoSuperAdmin", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to No role.
+        /// </summary>
+        public static string AdminUserInfoNoRole {
+            get {
+                return ResourceManager.GetString("AdminUserInfoNoRole", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Loading users.
+        /// </summary>
+        public static string AdminUsersLoading {
+            get {
+                return ResourceManager.GetString("AdminUsersLoading", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Email.
+        /// </summary>
+        public static string AdminUsersEmail {
+            get {
+                return ResourceManager.GetString("AdminUsersEmail", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Role.
+        /// </summary>
+        public static string AdminUsersRole {
+            get {
+                return ResourceManager.GetString("AdminUsersRole", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to State.
+        /// </summary>
+        public static string AdminUsersState {
+            get {
+                return ResourceManager.GetString("AdminUsersState", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Invited by.
+        /// </summary>
+        public static string AdminUsersInvitedBy {
+            get {
+                return ResourceManager.GetString("AdminUsersInvitedBy", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to There are no users..
+        /// </summary>
+        public static string AdminUsersEmpty {
+            get {
+                return ResourceManager.GetString("AdminUsersEmpty", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Remove.
+        /// </summary>
+        public static string AdminUsersSoftRemove {
+            get {
+                return ResourceManager.GetString("AdminUsersSoftRemove", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Restore.
+        /// </summary>
+        public static string AdminUsersRestore {
+            get {
+                return ResourceManager.GetString("AdminUsersRestore", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Delete now.
+        /// </summary>
+        public static string AdminUsersHardRemove {
+            get {
+                return ResourceManager.GetString("AdminUsersHardRemove", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Remove {0}?.
+        /// </summary>
+        public static string AdminUsersSoftRemoveTitle {
+            get {
+                return ResourceManager.GetString("AdminUsersSoftRemoveTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to They are signed out and cannot sign in. Their data is kept until the grace period ends, and until then you can restore them..
+        /// </summary>
+        public static string AdminUsersSoftRemoveMessage {
+            get {
+                return ResourceManager.GetString("AdminUsersSoftRemoveMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Remove.
+        /// </summary>
+        public static string AdminUsersSoftRemoveConfirm {
+            get {
+                return ResourceManager.GetString("AdminUsersSoftRemoveConfirm", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Delete {0} now?.
+        /// </summary>
+        public static string AdminUsersHardRemoveTitle {
+            get {
+                return ResourceManager.GetString("AdminUsersHardRemoveTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Their songs, playlists and everything else of theirs are deleted at once. They can never sign up again with this email..
+        /// </summary>
+        public static string AdminUsersHardRemoveMessage {
+            get {
+                return ResourceManager.GetString("AdminUsersHardRemoveMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to This cannot be undone..
+        /// </summary>
+        public static string AdminUsersHardRemoveWarning {
+            get {
+                return ResourceManager.GetString("AdminUsersHardRemoveWarning", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Delete now.
+        /// </summary>
+        public static string AdminUsersHardRemoveConfirm {
+            get {
+                return ResourceManager.GetString("AdminUsersHardRemoveConfirm", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Role for new accounts.
+        /// </summary>
+        public static string AdminDefaultRoleLabel {
+            get {
+                return ResourceManager.GetString("AdminDefaultRoleLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Everyone who signs up from now on gets this role. Accounts that exist keep theirs..
+        /// </summary>
+        public static string AdminDefaultRoleHint {
+            get {
+                return ResourceManager.GetString("AdminDefaultRoleHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Loading roles.
+        /// </summary>
+        public static string AdminRolesLoading {
+            get {
+                return ResourceManager.GetString("AdminRolesLoading", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to New role.
+        /// </summary>
+        public static string AdminRolesAdd {
+            get {
+                return ResourceManager.GetString("AdminRolesAdd", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to There are no roles yet..
+        /// </summary>
+        public static string AdminRolesEmpty {
+            get {
+                return ResourceManager.GetString("AdminRolesEmpty", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Edit.
+        /// </summary>
+        public static string AdminRolesEdit {
+            get {
+                return ResourceManager.GetString("AdminRolesEdit", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Delete.
+        /// </summary>
+        public static string AdminRolesDelete {
+            get {
+                return ResourceManager.GetString("AdminRolesDelete", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to {0} user.
+        /// </summary>
+        public static string AdminRolesUserCountOne {
+            get {
+                return ResourceManager.GetString("AdminRolesUserCountOne", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to {0} users.
+        /// </summary>
+        public static string AdminRolesUserCount {
+            get {
+                return ResourceManager.GetString("AdminRolesUserCount", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to No rights.
+        /// </summary>
+        public static string AdminRolesNoRights {
+            get {
+                return ResourceManager.GetString("AdminRolesNoRights", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to You cannot change your own role..
+        /// </summary>
+        public static string AdminRolesEditOwn {
+            get {
+                return ResourceManager.GetString("AdminRolesEditOwn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Users still have this role. Move them to another role first..
+        /// </summary>
+        public static string AdminRolesDeleteInUse {
+            get {
+                return ResourceManager.GetString("AdminRolesDeleteInUse", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to New accounts get this role. Choose another default role first..
+        /// </summary>
+        public static string AdminRolesDeleteDefault {
+            get {
+                return ResourceManager.GetString("AdminRolesDeleteDefault", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to You cannot delete your own role..
+        /// </summary>
+        public static string AdminRolesDeleteOwn {
+            get {
+                return ResourceManager.GetString("AdminRolesDeleteOwn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Delete {0}?.
+        /// </summary>
+        public static string AdminRolesDeleteTitle {
+            get {
+                return ResourceManager.GetString("AdminRolesDeleteTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to The role is deleted. Nobody has it, so no account loses any right..
+        /// </summary>
+        public static string AdminRolesDeleteMessage {
+            get {
+                return ResourceManager.GetString("AdminRolesDeleteMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to New role.
+        /// </summary>
+        public static string AdminRoleDialogNew {
+            get {
+                return ResourceManager.GetString("AdminRoleDialogNew", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Edit role.
+        /// </summary>
+        public static string AdminRoleDialogEdit {
+            get {
+                return ResourceManager.GetString("AdminRoleDialogEdit", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Save.
+        /// </summary>
+        public static string AdminRoleDialogSave {
+            get {
+                return ResourceManager.GetString("AdminRoleDialogSave", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Who can sign up.
+        /// </summary>
+        public static string AdminRegistrationTitle {
+            get {
+                return ResourceManager.GetString("AdminRegistrationTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to The admin page could not be opened.
+        /// </summary>
+        public static string AdminLoadFailedTitle {
+            get {
+                return ResourceManager.GetString("AdminLoadFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Try again.
+        /// </summary>
+        public static string AdminLoadFailedRetry {
+            get {
+                return ResourceManager.GetString("AdminLoadFailedRetry", resourceCulture);
+            }
+        }
     }
 }

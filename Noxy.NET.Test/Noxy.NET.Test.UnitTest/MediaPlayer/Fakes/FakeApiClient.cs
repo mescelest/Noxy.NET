@@ -4,6 +4,8 @@ using Noxy.NET.MediaPlayer.Application.Requests.Lyrics;
 using Noxy.NET.MediaPlayer.Application.Requests.Media;
 using Noxy.NET.MediaPlayer.Application.Requests.Metadata;
 using Noxy.NET.MediaPlayer.Application.Requests.Playlist;
+using Noxy.NET.MediaPlayer.Domain.Enums;
+using Noxy.NET.MediaPlayer.Domain.Responses.Admin;
 using Noxy.NET.MediaPlayer.Domain.Responses.Lyrics;
 using Noxy.NET.MediaPlayer.Domain.Responses.Media;
 using Noxy.NET.MediaPlayer.Domain.Responses.Metadata;
@@ -614,4 +616,124 @@ public sealed class FakeApiClient : IApiClient
 
         return Task.FromResult(RemoveGenreMediaFileListHandler(id, request));
     }
+
+    #region -- Admin --
+
+    // What the admin calls were, in order, for example "RevokeInvite:<id>"; and a failure to throw from every admin call.
+    public List<string> AdminCallList { get; } = [];
+
+    public Exception? AdminFailure { get; set; }
+
+    public ResponseMyRights MyRights { get; set; } = new() { Rights = 0, IsSuperAdmin = false, Email = "me@example.com" };
+
+    public ResponseInviteOptions InviteOptions { get; set; } = new() { ExpiryMinutesList = [10, 60, 1440, 10080], DefaultMinutes = 1440 };
+
+    public List<ResponseInvite> InviteList { get; set; } = [];
+
+    public ResponseInviteCreated InviteCreated { get; set; } = new() { ID = Guid.CreateVersion7(), Code = "the-code", TimeExpires = DateTime.UtcNow.AddDays(1) };
+
+    public List<ResponseUser> UserList { get; set; } = [];
+
+    public List<ResponseRole> RoleList { get; set; } = [];
+
+    public Guid? DefaultRoleID { get; set; }
+
+    private Task AdminCall(string call)
+    {
+        AdminCallList.Add(call);
+        return AdminFailure is null ? Task.CompletedTask : Task.FromException(AdminFailure);
+    }
+
+    private async Task<T> AdminCall<T>(string call, T result)
+    {
+        await AdminCall(call);
+        return result;
+    }
+
+    public Task<ResponseMyRights> GetMyRights()
+    {
+        return AdminCall("GetMyRights", MyRights);
+    }
+
+    public Task<ResponseInviteOptions> GetInviteOptions()
+    {
+        return AdminCall("GetInviteOptions", InviteOptions);
+    }
+
+    public Task<List<ResponseInvite>> GetInviteList()
+    {
+        return AdminCall("GetInviteList", InviteList);
+    }
+
+    public Task<ResponseInviteCreated> CreateInvite(string email, int expiryMinutes)
+    {
+        return AdminCall($"CreateInvite:{email}:{expiryMinutes}", InviteCreated);
+    }
+
+    public Task RevokeInvite(Guid id)
+    {
+        return AdminCall($"RevokeInvite:{id}");
+    }
+
+    public Task<List<ResponseUser>> GetUserList()
+    {
+        return AdminCall("GetUserList", UserList);
+    }
+
+    public Task SetUserRole(Guid userID, Guid? roleID)
+    {
+        return AdminCall($"SetUserRole:{userID}:{roleID}");
+    }
+
+    public Task<List<ResponseRole>> GetRoleList()
+    {
+        return AdminCall("GetRoleList", RoleList);
+    }
+
+    public Task<ResponseRole> CreateRole(string name, RightEnum rights)
+    {
+        return AdminCall($"CreateRole:{name}:{(int)rights}", new ResponseRole { ID = Guid.CreateVersion7(), Name = name, Rights = (int)rights, UserCount = 0 });
+    }
+
+    public Task<ResponseRole> UpdateRole(Guid id, string name, RightEnum rights)
+    {
+        return AdminCall($"UpdateRole:{id}:{name}:{(int)rights}", new ResponseRole { ID = id, Name = name, Rights = (int)rights, UserCount = 0 });
+    }
+
+    public Task DeleteRole(Guid id)
+    {
+        return AdminCall($"DeleteRole:{id}");
+    }
+
+    public Task<Guid?> GetDefaultRole()
+    {
+        return AdminCall("GetDefaultRole", DefaultRoleID);
+    }
+
+    public Task SetDefaultRole(Guid? roleID)
+    {
+        return AdminCall($"SetDefaultRole:{roleID}");
+    }
+
+    public Task SetRegistrationMode(RegistrationModeEnum mode)
+    {
+        return AdminCall($"SetRegistrationMode:{mode}");
+    }
+
+    public Task SoftRemoveUser(Guid id)
+    {
+        return AdminCall($"SoftRemoveUser:{id}");
+    }
+
+    public Task RestoreUser(Guid id)
+    {
+        return AdminCall($"RestoreUser:{id}");
+    }
+
+    public Task HardRemoveUser(Guid id)
+    {
+        return AdminCall($"HardRemoveUser:{id}");
+    }
+
+    #endregion -- Admin --
 }

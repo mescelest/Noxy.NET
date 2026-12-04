@@ -1,4 +1,6 @@
 @inject ISessionService ServiceSession
+@inject IAdminService ServiceAdmin
+@inject IToastService ServiceToast
 @inherits BaseComponentElement
 
 <div @attributes="AdditionalAttributes" class="@CssClass">
@@ -7,6 +9,8 @@
         <InputGroupPassword @bind-Value="_context.Model.Password"/>
         <Button Type="@HTMLButtonTypeEnum.Submit" Status="StatusEnum.Highlight" Loading="@LoadingCurrent">@AppTexts.AuthSignUp</Button>
     </WebForm>
+
+    <InviteCodeDialog Open="_dialogOpen" OpenChanged="HandleDialogOpenChanged" Title="@DialogTitle" Label="@DialogLabel" Message="@_dialogMessage" OnSubmit="SubmitCode"/>
 </div>
 
 @code {
@@ -27,18 +31,137 @@
 
     private readonly WebFormContext<FormModelSignUp> _context = new(new());
 
+    // What the dialog asks for: the invite, or the setup key of the server.
+    private bool _dialogOpen;
+    private SignUpFailureEnum _dialogKind = SignUpFailureEnum.NeedsInvite;
+    private string? _dialogMessage;
+
+    // The entered account, kept while the dialog is open: the form can be edited behind it.
+    private string _email = string.Empty;
+    private string _password = string.Empty;
+    private string? _inviteCode;
+    private string? _setupKey;
+
+    private string DialogTitle => _dialogKind == SignUpFailureEnum.NeedsSetupKey ? AppTexts.SetupKeyTitle : AppTexts.InviteCodeTitle;
+    private string DialogLabel => _dialogKind == SignUpFailureEnum.NeedsSetupKey ? AppTexts.SetupKeyLabel : AppTexts.InviteCodeLabel;
+
     private async Task Submit(WebFormContext<FormModelSignUp> context)
     {
+        _email = context.Model.Email;
+        _password = context.Model.Password;
+        _inviteCode = null;
+        _setupKey = null;
+
         await OnLoadingChanged.InvokeAsync(true);
         try
         {
-            await ServiceSession.SignUp(context.Model.Email, context.Model.Password);
-            await OnSubmit.InvokeAsync();
+            // Invite-only asks for the code first. Open and Closed send the sign-up as it is: the server answers a closed server with its message, and an owner's email with the request for the setup key.
+            if (await ServiceAdmin.GetRegistrationMode() == RegistrationModeEnum.InviteOnly)
+            {
+                OpenDialog(SignUpFailureEnum.NeedsInvite, null);
+                return;
+            }
+
+            await SignUp();
+        }
+        catch (Exception exception)
+        {
+            ServiceToast.ShowError(exception.ToSignInMessage());
         }
         finally
         {
             await OnLoadingChanged.InvokeAsync(false);
         }
+    }
+
+    private async Task SubmitCode(string code)
+    {
+        if (_dialogKind == SignUpFailureEnum.NeedsSetupKey) _setupKey = code;
+        else _inviteCode = code;
+
+        await OnLoadingChanged.InvokeAsync(true);
+        try
+        {
+            await SignUp();
+        }
+        catch (Exception exception)
+        {
+            CloseDialog();
+            ServiceToast.ShowError(exception.ToSignInMessage());
+        }
+        finally
+        {
+            await OnLoadingChanged.InvokeAsync(false);
+        }
+    }
+
+    // Signs up with what is known. A server that wants more asks for it: the dialog opens (or stays open with its message), and the user's answer comes back to SubmitCode.
+    private async Task SignUp()
+    {
+        try
+        {
+            await ServiceSession.SignUp(_email, _password, _inviteCode, _setupKey);
+        }
+        catch (ApiException exception)
+        {
+            Handle(exception);
+            return;
+        }
+
+        CloseDialog();
+        await OnSubmit.InvokeAsync();
+    }
+
+    private void Handle(ApiException exception)
+    {
+        SignUpFailureEnum failure = SignUpFailure.From(exception);
+        switch (failure)
+        {
+            case SignUpFailureEnum.NeedsInvite:
+                _inviteCode = null;
+                OpenDialog(failure, null);
+                break;
+            case SignUpFailureEnum.InviteInvalid:
+                OpenDialog(SignUpFailureEnum.NeedsInvite, AppTexts.InviteCodeInvalid);
+                break;
+            case SignUpFailureEnum.NeedsSetupKey:
+                // The first ask has no key yet, so there is nothing wrong to say.
+                OpenDialog(failure, _setupKey is null ? null : AppTexts.SetupKeyInvalid);
+                break;
+            case SignUpFailureEnum.Closed:
+                CloseDialog();
+                ServiceToast.ShowError(AppTexts.SignUpClosed);
+                break;
+            case SignUpFailureEnum.Banned:
+                CloseDialog();
+                ServiceToast.ShowError(AppTexts.SignUpBanned);
+                break;
+            case SignUpFailureEnum.Other:
+                CloseDialog();
+                ServiceToast.ShowError(exception.ToSignInMessage());
+                break;
+            default:
+                throw new InvalidEnumArgumentException(nameof(failure), (int)failure, typeof(SignUpFailureEnum));
+        }
+    }
+
+    private void OpenDialog(SignUpFailureEnum kind, string? message)
+    {
+        _dialogKind = kind;
+        _dialogMessage = message;
+        _dialogOpen = true;
+    }
+
+    private void CloseDialog()
+    {
+        _dialogOpen = false;
+        _dialogMessage = null;
+    }
+
+    // The user closed the dialog without a code: nothing was sent, nothing is created.
+    private void HandleDialogOpenChanged(bool open)
+    {
+        if (!open) CloseDialog();
     }
 
 }

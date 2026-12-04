@@ -37,19 +37,23 @@
     }
     else if (_rowList.Count == 0)
     {
-        <EmptyState Title="@AppTexts.LyricsEmptyTitle" Description="@AppTexts.LyricsEmptyDescription">
-            <Graphic>
-                <MaterialIcon Icon="lyrics" Size="var(--size-icon-xxl)"/>
-            </Graphic>
-        </EmptyState>
+        <PageContent>
+            <EmptyState Title="@AppTexts.LyricsEmptyTitle" Description="@AppTexts.LyricsEmptyDescription">
+                <Graphic>
+                    <MaterialIcon Icon="lyrics" Size="var(--size-icon-xxl)"/>
+                </Graphic>
+            </EmptyState>
+        </PageContent>
     }
     else if (_shownList.Count == 0)
     {
-        <EmptyState Title="@AppTexts.LyricsNoMatches">
-            <Graphic>
-                <MaterialIcon Icon="search_off" Size="var(--size-icon-xxl)"/>
-            </Graphic>
-        </EmptyState>
+        <PageContent>
+            <EmptyState Title="@AppTexts.LyricsNoMatches">
+                <Graphic>
+                    <MaterialIcon Icon="search_off" Size="var(--size-icon-xxl)"/>
+                </Graphic>
+            </EmptyState>
+        </PageContent>
     }
     else
     {

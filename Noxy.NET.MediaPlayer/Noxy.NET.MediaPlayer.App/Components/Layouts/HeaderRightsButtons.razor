@@ -1,0 +1,40 @@
+@inject IState<FeatureRightsState> StateRights
+@inject NavigationManager Navigation
+@inherits BaseComponentElementFluxor
+
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    @if (StateRights.Value.ShowAdminButton)
+    {
+        <Button IsIcon="true" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" title="@AppTexts.HeaderAdminPanel" aria-label="@AppTexts.HeaderAdminPanel" @onclick="OpenAdmin">
+            <MaterialIcon Icon="admin_panel_settings" Size="var(--size-icon-sm)"/>
+        </Button>
+    }
+    @if (StateRights.Value.ShowInviteButton)
+    {
+        <Button IsIcon="true" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" title="@AppTexts.HeaderInvite" aria-label="@AppTexts.HeaderInvite" @onclick="OpenInvite">
+            <MaterialIcon Icon="person_add" Size="var(--size-icon-sm)"/>
+        </Button>
+        <InviteDialog Open="_inviteOpen" OpenChanged="HandleInviteOpenChanged"/>
+    }
+</div>
+
+@code {
+
+    private bool _inviteOpen;
+
+    private void OpenAdmin()
+    {
+        Navigation.NavigateTo(AppConstants.AdminRoute);
+    }
+
+    private void OpenInvite()
+    {
+        _inviteOpen = true;
+    }
+
+    private void HandleInviteOpenChanged(bool open)
+    {
+        _inviteOpen = open;
+    }
+
+}

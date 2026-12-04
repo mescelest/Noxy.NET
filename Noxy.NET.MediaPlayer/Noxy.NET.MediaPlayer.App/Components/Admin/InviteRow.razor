@@ -1,0 +1,31 @@
+@inherits BaseComponentElement
+
+<div @attributes="AdditionalAttributes" class="@CssClass" data-waiting="@IsWaiting">
+    <div class="text">
+        <Ellipsis class="email" Text="@Invite.Email"/>
+        <Ellipsis class="detail" Text="@DetailText"/>
+    </div>
+    <span class="status">@StatusText</span>
+    <div class="revoke">
+        @if (IsWaiting)
+        {
+            <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Error" @onclick="ClickRevokeHandler">@AppTexts.InviteDialogRevoke</Button>
+        }
+    </div>
+</div>
+
+@code {
+
+    [Parameter, EditorRequired]
+    public ResponseInvite Invite { get; set; }
+
+    // The invite to take back; only a waiting one has a button for it.
+    [Parameter]
+    public EventCallback<Guid> OnRevoke { get; set; }
+
+    private bool IsWaiting => Invite.Status == InviteStatusEnum.Waiting;
+    private string StatusText => InviteListModel.StatusTextOf(Invite);
+    private string DetailText => InviteListModel.DetailTextOf(Invite);
+    private Task ClickRevokeHandler() => OnRevoke.InvokeAsync(Invite.ID);
+
+}

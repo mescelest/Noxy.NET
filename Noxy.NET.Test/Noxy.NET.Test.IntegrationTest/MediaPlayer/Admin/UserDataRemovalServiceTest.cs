@@ -17,7 +17,6 @@ public class UserDataRemovalServiceTest : IDisposable
     private readonly string _root = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString());
     private readonly ConfigStorage _config;
     private readonly DatabaseFixture _fixture = new();
-    private readonly FileStorageService _files;
     private readonly ArtStorageService _art;
     private readonly UserDataRemovalService _service;
 
@@ -25,9 +24,9 @@ public class UserDataRemovalServiceTest : IDisposable
     {
         _config = new() { RootPath = _root };
         IOptions<ConfigStorage> options = Options.Create(_config);
-        _files = new(options);
+        FileStorageService files = new(options);
         _art = new(options);
-        _service = new(new ContextFactory(_fixture), _files, _art);
+        _service = new(new ContextFactory(_fixture), files, _art);
     }
 
     public void Dispose()

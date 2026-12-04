@@ -1,0 +1,14 @@
+@inject IState<FeatureRightsState> StateRights
+@inherits BaseComponentElementFluxor
+
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    <Ellipsis class="email" Text="@StateRights.Value.Email"/>
+    <Ellipsis class="role" Text="@RoleText"/>
+</div>
+
+@code {
+
+    // A super admin is no role's member whatever role the account has; a user with no role says so.
+    private string RoleText => StateRights.Value.IsSuperAdmin ? AppTexts.AdminUserInfoSuperAdmin : StateRights.Value.RoleName ?? AppTexts.AdminUserInfoNoRole;
+
+}

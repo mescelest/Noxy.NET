@@ -1,0 +1,147 @@
+@inject IAdminService ServiceAdmin
+@inject IState<FeatureRightsState> StateRights
+@inject IToastService ServiceToast
+@inherits BaseComponentElementFluxor
+
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    <MessageBox MessageList="LoadMessageList" Status="StatusEnum.Error"/>
+    @if (IsLoading)
+    {
+        <Loader Loading="true" Label="@AppTexts.AdminUsersLoading"/>
+    }
+    @if (_isLoaded)
+    {
+        @if (CanManageUsers)
+        {
+            <AdminDefaultRole OptionList="DefaultOptionList" DefaultRoleID="_defaultRoleID" OnChanged="SetDefaultRole"/>
+        }
+
+        <div class="table" role="table">
+            <div class="header" role="row">
+                <span>@AppTexts.AdminUsersEmail</span>
+                <span>@AppTexts.AdminUsersRole</span>
+                <span>@AppTexts.AdminUsersState</span>
+                <span>@AppTexts.AdminUsersInvitedBy</span>
+                <span></span>
+            </div>
+            @foreach (ResponseUser user in _userList)
+            {
+                <AdminUserRow @key="user.ID" User="user" CanEditRole="CanEditRoleOf(user)" RoleOptionList="RoleOptionListOf(user)" ActionList="ActionListOf(user)" OnRoleChanged="ChangeRole" OnAction="AskAction"/>
+            }
+            @if (_userList.Count == 0)
+            {
+                <p class="empty">@AppTexts.AdminUsersEmpty</p>
+            }
+        </div>
+    }
+
+    <ConfirmActionDialog Open="_confirmOpen" OpenChanged="HandleConfirmOpenChanged" Title="@ConfirmTitle" Message="@ConfirmMessage" Warning="@ConfirmWarning" AcceptText="@ConfirmAcceptText" AcceptStatus="StatusEnum.Error"
+                         OnSubmit="Confirm"/>
+</div>
+
+@code {
+
+    private List<ResponseUser> _userList = [];
+    private List<ResponseRole> _roleList = [];
+    private Guid? _defaultRoleID;
+    private string? _loadMessage;
+    private bool _isLoaded;
+
+    // The removal that waits for the answer of the dialog.
+    private ResponseUser? _confirmUser;
+    private UserRemovalActionEnum _confirmAction;
+    private bool _confirmOpen;
+
+    private RightSet Rights => StateRights.Value.Rights;
+    private string CallerEmail => StateRights.Value.Email;
+    private bool CanManageUsers => Rights.Has(RightEnum.ManageUsers);
+    private bool IsLoading => !_isLoaded && _loadMessage is null;
+    private List<string> LoadMessageList => _loadMessage is null ? [] : [_loadMessage];
+
+    // The roles the caller may give; the role list itself is only read by those who manage users.
+    private List<ResponseRole> ChoiceList => AdminUserListModel.RoleChoicesFor(Rights, _roleList);
+    private List<(Guid? ID, string Name)> DefaultOptionList => AdminUserListModel.RoleOptionListFor(_defaultRoleID, _roleList, ChoiceList);
+
+    private bool CanEditRoleOf(ResponseUser user) => CanManageUsers && AdminUserListModel.CanEditRole(user, CallerEmail);
+    private List<(Guid? ID, string Name)> RoleOptionListOf(ResponseUser user) => AdminUserListModel.RoleOptionListFor(user.RoleID, _roleList, ChoiceList);
+    private List<UserRemovalActionEnum> ActionListOf(ResponseUser user) => UserRemovalModel.ActionsFor(user, CallerEmail, Rights);
+
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync();
+        await Load();
+    }
+
+    private async Task Load()
+    {
+        try
+        {
+            _userList = await ServiceAdmin.GetUserList();
+            if (CanManageUsers)
+            {
+                _roleList = await ServiceAdmin.GetRoleList();
+                _defaultRoleID = await ServiceAdmin.GetDefaultRole();
+            }
+
+            _loadMessage = null;
+            _isLoaded = true;
+        }
+        catch (Exception exception) when (exception is ApiException or HttpRequestException or ServerAddressMissingException)
+        {
+            _loadMessage = exception.ToActionMessage();
+        }
+    }
+
+    // After a change the list is read again; a call that failed says why, and the read puts the select back to what is true.
+    private async Task Change(Func<Task> change)
+    {
+        try
+        {
+            await change();
+        }
+        catch (Exception exception) when (exception is ApiException or HttpRequestException or ServerAddressMissingException)
+        {
+            ServiceToast.ShowError(exception.ToActionMessage());
+        }
+
+        await Load();
+    }
+
+    private Task ChangeRole((Guid UserID, Guid? RoleID) change) => Change(() => ServiceAdmin.SetUserRole(change.UserID, change.RoleID));
+    private Task SetDefaultRole(Guid? roleID) => Change(() => ServiceAdmin.SetDefaultRole(roleID));
+
+    // Restoring needs no question: it undoes. Removing does.
+    private async Task AskAction((ResponseUser User, UserRemovalActionEnum Action) request)
+    {
+        if (request.Action == UserRemovalActionEnum.Restore)
+        {
+            await Change(() => ServiceAdmin.RestoreUser(request.User.ID));
+            return;
+        }
+
+        _confirmUser = request.User;
+        _confirmAction = request.Action;
+        _confirmOpen = true;
+    }
+
+    private async Task Confirm(bool accepted)
+    {
+        if (_confirmUser is not { } user) return;
+
+        Guid id = user.ID;
+        await Change(() => _confirmAction == UserRemovalActionEnum.HardRemove ? ServiceAdmin.HardRemoveUser(id) : ServiceAdmin.SoftRemoveUser(id));
+    }
+
+    private void HandleConfirmOpenChanged(bool open)
+    {
+        _confirmOpen = open;
+    }
+
+    private bool IsHardRemove => _confirmAction == UserRemovalActionEnum.HardRemove;
+    private string ConfirmEmail => _confirmUser?.Email ?? string.Empty;
+    private string ConfirmTitle => string.Format(IsHardRemove ? AppTexts.AdminUsersHardRemoveTitle : AppTexts.AdminUsersSoftRemoveTitle, ConfirmEmail);
+    private string ConfirmMessage => IsHardRemove ? AppTexts.AdminUsersHardRemoveMessage : AppTexts.AdminUsersSoftRemoveMessage;
+    private string? ConfirmWarning => IsHardRemove ? AppTexts.AdminUsersHardRemoveWarning : null;
+    private string ConfirmAcceptText => IsHardRemove ? AppTexts.AdminUsersHardRemoveConfirm : AppTexts.AdminUsersSoftRemoveConfirm;
+
+}

@@ -5,14 +5,12 @@ using System.Security.Claims;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Cors.Infrastructure;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
-using Microsoft.Net.Http.Headers;
 using Noxy.NET.MediaPlayer.API;
 using Noxy.NET.MediaPlayer.API.Authorization;
 using Noxy.NET.MediaPlayer.API.Configurations;
@@ -31,22 +29,6 @@ public static class ServiceCollectionExtensions
 
     extension(IServiceCollection services)
     {
-        public void AddApiCors()
-        {
-            services.AddOptions<ConfigCors>().BindConfiguration(ConfigCors.SectionName).ValidateDataAnnotations().ValidateOnStart();
-
-            services.AddCors();
-            services.AddOptions<CorsOptions>().Configure<IOptions<ConfigCors>>((cors, settings) =>
-                cors.AddPolicy(ApiConstants.CorsPolicyName, policy => policy
-                    .WithOrigins(settings.Value.OriginList)
-                    .AllowAnyHeader()
-                    .AllowAnyMethod()
-                    .AllowCredentials()
-                    .WithExposedHeaders(HeaderNames.ETag, HeaderNames.ContentRange, HeaderNames.AcceptRanges, HeaderNames.ContentDisposition)
-                )
-            );
-        }
-
         // Only the proxies that are listed may say who the client is, so the rate limits count the real address behind them. With none listed the headers are not used (see UseApiForwardedHeaders).
         public void AddApiForwardedHeaders()
         {

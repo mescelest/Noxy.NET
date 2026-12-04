@@ -9,11 +9,13 @@
     }
     else if (IsLibraryLoaded)
     {
-        <EmptyState Title="@AppTexts.SongGoneTitle" Description="@AppTexts.SongGone">
-            <Graphic>
-                <MaterialIcon Icon="music_off" Size="var(--size-icon-xxl)"/>
-            </Graphic>
-        </EmptyState>
+        <PageContent>
+            <EmptyState Title="@AppTexts.SongGoneTitle" Description="@AppTexts.SongGone">
+                <Graphic>
+                    <MaterialIcon Icon="music_off" Size="var(--size-icon-xxl)"/>
+                </Graphic>
+            </EmptyState>
+        </PageContent>
     }
     else
     {

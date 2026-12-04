@@ -17,7 +17,11 @@ public interface ISessionService
     Task SignIn(string email, string password);
 
     // False when the user closed the sign-in or denied access: nothing has changed then.
-    Task<bool> SignInWithGoogle(CancellationToken cancellationToken = default);
+    // With an invite code, the Google ID token of the previous attempt is used again, so the user does not pick the Google account twice. The token is kept in memory only, and dropped when the sign-in succeeds, fails for another reason, or is discarded.
+    Task<bool> SignInWithGoogle(string? inviteCode = null, CancellationToken cancellationToken = default);
+
+    // Drops the Google ID token kept for an invite code: the user closed the code dialog, so no account is created.
+    void DiscardGoogleSignIn();
 
     // Signs in silently from the stored refresh token. NoSession when there is none, Rejected when the server refused it (it is then cleared), Offline when the server could not be reached (it is then kept and HasSession is true).
     Task<RestoreResultEnum> TryRestore();

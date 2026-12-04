@@ -1,0 +1,89 @@
+@page "/admin"
+@page "/admin/{Section}"
+@inject IState<FeatureRightsState> StateRights
+@inject IDispatcher Dispatcher
+@inject NavigationManager Navigation
+@inherits BaseComponentPageFluxor
+
+<div class="@CssClass @FullscreenPageClass">
+    @if (HasFailed)
+    {
+        <EmptyState Title="@AppTexts.AdminLoadFailedTitle" Description="@StateRights.Value.LoadMessage">
+            <Graphic>
+                <MaterialIcon Icon="error" Size="var(--size-icon-xxl)"/>
+            </Graphic>
+            <ChildContent>
+                <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" @onclick="Retry">@AppTexts.AdminLoadFailedRetry</Button>
+            </ChildContent>
+        </EmptyState>
+    }
+    else if (IsLoading)
+    {
+        <Loader Loading="true" Label="@AppTexts.AdminTitle"/>
+    }
+    else if (IsNotFound)
+    {
+        <h1>@AppTexts.NotFoundTitle</h1>
+        <p>@AppTexts.NotFoundMessage</p>
+    }
+    else if (Requested is { } section)
+    {
+        <AdminLayout>
+            <SideContent>
+                <AdminSidebar SectionList="SectionList"/>
+            </SideContent>
+            <ChildContent>
+                <AdminSectionHost Section="section"/>
+            </ChildContent>
+        </AdminLayout>
+    }
+</div>
+
+@code {
+
+    // The menu point of the address; none opens the first one the user holds.
+    [Parameter]
+    public string? Section { get; set; }
+
+    private List<AdminSectionEnum> SectionList => AdminSection.ListFor(StateRights.Value.Rights);
+
+    // The point to show: the one named by the address, when the user holds it.
+    private AdminSectionEnum? Requested => AdminSection.FromSegment(Section) is { } named && SectionList.Contains(named) ? named : null;
+
+    private bool IsLoading => !StateRights.Value.IsLoaded;
+
+    // The rights could not be read and there is nothing from an earlier read to show.
+    private bool HasFailed => IsLoading && StateRights.Value.LoadMessage is not null;
+
+    private void Retry()
+    {
+        Dispatcher.Dispatch(new ActionRightsLoad());
+    }
+
+    // A point the address names that does not exist or that the user has no right for.
+    private bool IsNotFound => Section is not null && Requested is null && SectionList.Count > 0;
+
+    // The rights are read again when the page opens, so a role changed while it was closed is respected.
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        Dispatcher.Dispatch(new ActionRightsLoad());
+    }
+
+    // After every render, so the rights that arrive later are acted on too. Both redirects replace the address: the way back does not return to a page that only sends on.
+    protected override void OnAfterRender(bool firstRender)
+    {
+        base.OnAfterRender(firstRender);
+        if (IsLoading) return;
+
+        if (SectionList.Count == 0)
+        {
+            Navigation.NavigateTo(string.Empty, replace: true);
+        }
+        else if (Section is null)
+        {
+            Navigation.NavigateTo($"{AppConstants.AdminRoute}/{AdminSection.SegmentOf(SectionList[0])}", replace: true);
+        }
+    }
+
+}

@@ -27,7 +27,6 @@ builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<ApiExceptionHandler>();
 
 builder.Services.AddApiForwardedHeaders();
-builder.Services.AddApiCors();
 builder.Services.AddApiRateLimiting();
 builder.Services.AddApiAuthentication();
 builder.Services.AddApiSignalR();
@@ -41,7 +40,6 @@ if (app.Services.GetRequiredService<IOptions<ConfigForwardedHeaders>>().Value.Kn
 
 app.UseExceptionHandler();
 app.UseResponseCompression();
-app.UseCors(ApiConstants.CorsPolicyName);
 app.UseRateLimiter();
 
 if (app.Environment.IsDevelopment())

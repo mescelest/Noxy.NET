@@ -1,0 +1,35 @@
+/* The menu runs the full height of the page, beside the content, with one line between them. */
+.AdminLayout {
+    display: grid;
+    flex: 1 1 auto;
+    grid-template-columns: var(--size-column) minmax(0, 1fr);
+    min-height: 0;
+}
+
+.main, .side {
+    display: flex;
+    flex-flow: column;
+    min-width: 0;
+    min-height: 0;
+}
+
+.side {
+    border-inline-end: var(--size-border-width-sm) solid var(--color-offset-primary-md);
+}
+
+.main {
+    overflow-y: auto;
+}
+
+/* In a narrow window the menu comes above the content. */
+@container style(--layout-narrow: 1) {
+    .AdminLayout {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto minmax(0, 1fr);
+    }
+
+    .side {
+        border-inline-end: none;
+        border-block-end: var(--size-border-width-sm) solid var(--color-offset-primary-md);
+    }
+}

@@ -252,4 +252,128 @@
     <value>That is not a key combination.</value>
         <comment>The refusal when the text of the search hotkey is not a combination of keys.</comment>
   </data>
+    <data name="FieldCode" xml:space="preserve">
+    <value>Code</value>
+        <comment>The label of the field of the dialog that asks for an invite code or a setup key.</comment>
+  </data>
+    <data name="InviteExpiryMinuteOne" xml:space="preserve">
+    <value>{0} minute</value>
+        <comment>An invite expiry of exactly one minute; {0} is the number.</comment>
+  </data>
+    <data name="InviteExpiryMinuteMany" xml:space="preserve">
+    <value>{0} minutes</value>
+        <comment>An invite expiry in minutes; {0} is the number.</comment>
+  </data>
+    <data name="InviteExpiryHourOne" xml:space="preserve">
+    <value>{0} hour</value>
+        <comment>An invite expiry of exactly one hour; {0} is the number.</comment>
+  </data>
+    <data name="InviteExpiryHourMany" xml:space="preserve">
+    <value>{0} hours</value>
+        <comment>An invite expiry in whole hours; {0} is the number.</comment>
+  </data>
+    <data name="InviteExpiryDayOne" xml:space="preserve">
+    <value>{0} day</value>
+        <comment>An invite expiry of exactly one day; {0} is the number.</comment>
+  </data>
+    <data name="InviteExpiryDayMany" xml:space="preserve">
+    <value>{0} days</value>
+        <comment>An invite expiry in whole days; {0} is the number.</comment>
+  </data>
+    <data name="InviteStatusWaiting" xml:space="preserve">
+    <value>Waiting</value>
+        <comment>The status of an invite that has not been used and has not expired.</comment>
+  </data>
+    <data name="InviteStatusUsed" xml:space="preserve">
+    <value>Used</value>
+        <comment>The status of an invite that was used to sign up.</comment>
+  </data>
+    <data name="InviteStatusExpired" xml:space="preserve">
+    <value>Expired</value>
+        <comment>The status of an invite whose time ran out.</comment>
+  </data>
+    <data name="InviteStatusRevoked" xml:space="preserve">
+    <value>Revoked</value>
+        <comment>The status of an invite that was taken back.</comment>
+  </data>
+    <data name="FieldExpiry" xml:space="preserve">
+    <value>Expires after</value>
+        <comment>The label of the field that sets how long an invite works.</comment>
+  </data>
+    <data name="InviteDetailCreatedBy" xml:space="preserve">
+    <value>Invited by {0}</value>
+        <comment>A line of an invite row: who made the invite; {0} is their email.</comment>
+  </data>
+    <data name="InviteDetailUsedBy" xml:space="preserve">
+    <value>Used by {0}</value>
+        <comment>A line of an invite row: who signed up with the invite; {0} is their email.</comment>
+  </data>
+    <data name="UserStateActive" xml:space="preserve">
+    <value>Active</value>
+        <comment>The state of an account that can be used.</comment>
+  </data>
+    <data name="UserStateSoftRemoved" xml:space="preserve">
+    <value>Removed, deleted {0}</value>
+        <comment>The state of an account that was removed and is deleted for good on a date; {0} is the date.</comment>
+  </data>
+    <data name="UserStateSoftRemovedNoDate" xml:space="preserve">
+    <value>Removed</value>
+        <comment>The state of an account that was removed, when the date it is deleted is not known.</comment>
+  </data>
+    <data name="UserStateHardRemoved" xml:space="preserve">
+    <value>Hard removed</value>
+        <comment>The state of an account whose data was deleted; it cannot be restored.</comment>
+  </data>
+    <data name="UserNoRole" xml:space="preserve">
+    <value>No role</value>
+        <comment>The choice of a role list that gives no role.</comment>
+  </data>
+    <data name="UserSuperAdmin" xml:space="preserve">
+    <value>Super admin</value>
+        <comment>What the role column says for a super admin, who holds every right whatever role the account has.</comment>
+  </data>
+    <data name="RightManageInvites" xml:space="preserve">
+    <value>Manage invites</value>
+        <comment>The right to create and revoke invites.</comment>
+  </data>
+    <data name="RightManageUsers" xml:space="preserve">
+    <value>Manage users</value>
+        <comment>The right to see users, change their roles and set the default role.</comment>
+  </data>
+    <data name="RightManageRoles" xml:space="preserve">
+    <value>Manage roles</value>
+        <comment>The right to create, change and delete roles.</comment>
+  </data>
+    <data name="RightRemoveUsers" xml:space="preserve">
+    <value>Remove users</value>
+        <comment>The right to remove, restore and delete users.</comment>
+  </data>
+    <data name="FieldRoleRights" xml:space="preserve">
+    <value>Rights</value>
+        <comment>The label of the group of rights of a role.</comment>
+  </data>
+    <data name="RegistrationModeClosedTitle" xml:space="preserve">
+    <value>Closed</value>
+        <comment>The title of the registration mode where nobody can sign up.</comment>
+  </data>
+    <data name="RegistrationModeClosedDescription" xml:space="preserve">
+    <value>Nobody can sign up. Accounts that exist keep working.</value>
+        <comment>The description of the Closed registration mode.</comment>
+  </data>
+    <data name="RegistrationModeInviteOnlyTitle" xml:space="preserve">
+    <value>Invite only</value>
+        <comment>The title of the registration mode where an invite is needed to sign up.</comment>
+  </data>
+    <data name="RegistrationModeInviteOnlyDescription" xml:space="preserve">
+    <value>A valid invite is needed to sign up.</value>
+        <comment>The description of the Invite only registration mode.</comment>
+  </data>
+    <data name="RegistrationModeOpenTitle" xml:space="preserve">
+    <value>Open</value>
+        <comment>The title of the registration mode where anyone can sign up.</comment>
+  </data>
+    <data name="RegistrationModeOpenDescription" xml:space="preserve">
+    <value>Anyone who can reach the server can sign up.</value>
+        <comment>The description of the Open registration mode.</comment>
+  </data>
 </root>

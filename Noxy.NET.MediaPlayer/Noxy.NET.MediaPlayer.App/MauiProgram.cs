@@ -41,6 +41,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<ILyricsPicker, LyricsPicker>();
         builder.Services.AddScoped<IExportProgress, ToastExportProgress>();
         builder.Services.AddSingleton<IFolderOpener, FolderOpener>();
+        builder.Services.AddSingleton<IClipboardService, ClipboardService>();
         builder.Services.AddNoxyNETUICommonServices();
         builder.Services.AddNoxyNETCommonServices();
 #if WINDOWS

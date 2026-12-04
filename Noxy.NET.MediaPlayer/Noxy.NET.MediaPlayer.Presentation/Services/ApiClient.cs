@@ -3,10 +3,13 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Noxy.NET.MediaPlayer.Application;
+using Noxy.NET.MediaPlayer.Application.Requests.Admin;
 using Noxy.NET.MediaPlayer.Application.Requests.Lyrics;
 using Noxy.NET.MediaPlayer.Application.Requests.Media;
 using Noxy.NET.MediaPlayer.Application.Requests.Metadata;
 using Noxy.NET.MediaPlayer.Application.Requests.Playlist;
+using Noxy.NET.MediaPlayer.Domain.Enums;
+using Noxy.NET.MediaPlayer.Domain.Responses.Admin;
 using Noxy.NET.MediaPlayer.Domain.Responses.Lyrics;
 using Noxy.NET.MediaPlayer.Domain.Responses.Media;
 using Noxy.NET.MediaPlayer.Domain.Responses.Metadata;
@@ -32,6 +35,7 @@ public class ApiClient(HttpClient client, ISessionService serviceSession, IServe
     private const string LyricsPath = "/Lyrics";
     private const string LyricsFileField = "files";
     private const string SettingPath = "/Settings";
+    private const string AdminPath = "/Admin";
     private const string ArtistPath = "/Artist";
     private const string AlbumPath = "/Album";
     private const string GenrePath = "/Genre";
@@ -345,6 +349,107 @@ public class ApiClient(HttpClient client, ISessionService serviceSession, IServe
     public async Task MarkPlaylistPlayed(Guid id)
     {
         using HttpResponseMessage response = await Send(HttpMethod.Post, $"{PlaylistPath}/{id}/{PlayedSegment}", null, null);
+        await EnsureSuccess(response);
+    }
+
+    #region -- Admin --
+
+    public async Task<ResponseMyRights> GetMyRights()
+    {
+        return await Read<ResponseMyRights>($"{AdminPath}/Rights/Mine");
+    }
+
+    public async Task<ResponseInviteOptions> GetInviteOptions()
+    {
+        return await Read<ResponseInviteOptions>($"{AdminPath}/Invites/Options");
+    }
+
+    public async Task<List<ResponseInvite>> GetInviteList()
+    {
+        return await Read<List<ResponseInvite>>($"{AdminPath}/Invites");
+    }
+
+    public async Task<ResponseInviteCreated> CreateInvite(string email, int expiryMinutes)
+    {
+        return await Write<ResponseInviteCreated>(HttpMethod.Post, $"{AdminPath}/Invites", new RequestInviteCreate { Email = email, ExpiryMinutes = expiryMinutes });
+    }
+
+    public async Task RevokeInvite(Guid id)
+    {
+        await WriteNoContent(HttpMethod.Post, $"{AdminPath}/Invites/{id}/Revoke", null);
+    }
+
+    public async Task<List<ResponseUser>> GetUserList()
+    {
+        return await Read<List<ResponseUser>>($"{AdminPath}/Users");
+    }
+
+    public async Task SetUserRole(Guid userID, Guid? roleID)
+    {
+        await WriteNoContent(HttpMethod.Put, $"{AdminPath}/Users/{userID}/Role", new RequestRoleSet { RoleID = roleID });
+    }
+
+    public async Task<List<ResponseRole>> GetRoleList()
+    {
+        return await Read<List<ResponseRole>>($"{AdminPath}/Roles");
+    }
+
+    public async Task<ResponseRole> CreateRole(string name, RightEnum rights)
+    {
+        return await Write<ResponseRole>(HttpMethod.Post, $"{AdminPath}/Roles", new RequestRoleSave { Name = name, Rights = (int)rights });
+    }
+
+    public async Task<ResponseRole> UpdateRole(Guid id, string name, RightEnum rights)
+    {
+        return await Write<ResponseRole>(HttpMethod.Put, $"{AdminPath}/Roles/{id}", new RequestRoleSave { Name = name, Rights = (int)rights });
+    }
+
+    public async Task DeleteRole(Guid id)
+    {
+        await WriteNoContent(HttpMethod.Delete, $"{AdminPath}/Roles/{id}", null);
+    }
+
+    public async Task<Guid?> GetDefaultRole()
+    {
+        return (await Read<ResponseDefaultRole>($"{AdminPath}/Registration/DefaultRole")).RoleID;
+    }
+
+    public async Task SetDefaultRole(Guid? roleID)
+    {
+        await WriteNoContent(HttpMethod.Put, $"{AdminPath}/Registration/DefaultRole", new RequestRoleSet { RoleID = roleID });
+    }
+
+    public async Task SetRegistrationMode(RegistrationModeEnum mode)
+    {
+        await WriteNoContent(HttpMethod.Put, $"{AdminPath}/Registration/Mode", new RequestRegistrationModeSet { Mode = mode });
+    }
+
+    public async Task SoftRemoveUser(Guid id)
+    {
+        await WriteNoContent(HttpMethod.Post, $"{AdminPath}/Users/{id}/SoftRemove", null);
+    }
+
+    public async Task RestoreUser(Guid id)
+    {
+        await WriteNoContent(HttpMethod.Post, $"{AdminPath}/Users/{id}/Restore", null);
+    }
+
+    public async Task HardRemoveUser(Guid id)
+    {
+        await WriteNoContent(HttpMethod.Post, $"{AdminPath}/Users/{id}/HardRemove", null);
+    }
+
+    #endregion -- Admin --
+
+    // A read whose answer has to be there.
+    private async Task<T> Read<T>(string path)
+    {
+        return (await Get<T>(path, null)).Value ?? throw new ApiException(HttpStatusCode.BadGateway, "The server sent an answer the app cannot read.");
+    }
+
+    private async Task WriteNoContent(HttpMethod method, string path, object? body)
+    {
+        using HttpResponseMessage response = await Send(method, path, body, null);
         await EnsureSuccess(response);
     }
 

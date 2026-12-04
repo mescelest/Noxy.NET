@@ -1,0 +1,70 @@
+@inherits BaseComponentElement
+
+<div @attributes="AdditionalAttributes" class="@CssClass" role="row">
+    <Ellipsis class="name" Text="@Role.Name"/>
+    <div class="right-list">
+        @foreach (string text in RightTextList)
+        {
+            <span @key="text" class="right">@text</span>
+        }
+        @if (RightTextList.Count == 0)
+        {
+            <span class="none">@AppTexts.AdminRolesNoRights</span>
+        }
+    </div>
+    <span class="count">@CountText</span>
+    <div class="actions">
+        <Button Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" disabled="@IsEditDisabled" title="@EditTitle" aria-label="@AppTexts.AdminRolesEdit" @onclick="ClickEditHandler">
+            <MaterialIcon Icon="edit" Size="var(--size-icon-sm)"/>
+        </Button>
+        <Button Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.Error" disabled="@IsDeleteDisabled" title="@DeleteTitle" aria-label="@AppTexts.AdminRolesDelete" @onclick="ClickDeleteHandler">
+            <MaterialIcon Icon="delete" Size="var(--size-icon-sm)"/>
+        </Button>
+    </div>
+</div>
+
+@code {
+
+    [Parameter, EditorRequired]
+    public ResponseRole Role { get; set; }
+
+    // False for the role the user holds.
+    [Parameter]
+    public bool? CanEdit { get; set; }
+    private bool CanEditCurrent => CanEdit ?? true;
+
+    // Why the role cannot be deleted; null when it can.
+    [Parameter]
+    public RoleDeleteBlockEnum? DeleteBlock { get; set; }
+
+    [Parameter]
+    public EventCallback<ResponseRole> OnEdit { get; set; }
+
+    [Parameter]
+    public EventCallback<ResponseRole> OnDelete { get; set; }
+
+    private List<string> RightTextList => AdminRoleModel.RightTextList(Role);
+    private string CountText => Role.UserCount.ToCountText(AppTexts.AdminRolesUserCountOne, AppTexts.AdminRolesUserCount);
+    private bool IsEditDisabled => !CanEditCurrent;
+    private bool IsDeleteDisabled => DeleteBlock is not null;
+    private string EditTitle => CanEditCurrent ? AppTexts.AdminRolesEdit : AppTexts.AdminRolesEditOwn;
+    private Task ClickEditHandler() => OnEdit.InvokeAsync(Role);
+    private Task ClickDeleteHandler() => OnDelete.InvokeAsync(Role);
+
+    // The reason a disabled delete button gives; the plain name when it can be used.
+    private string DeleteTitle
+    {
+        get
+        {
+            return DeleteBlock switch
+            {
+                    null => AppTexts.AdminRolesDelete,
+                    RoleDeleteBlockEnum.InUse => AppTexts.AdminRolesDeleteInUse,
+                    RoleDeleteBlockEnum.IsDefault => AppTexts.AdminRolesDeleteDefault,
+                    RoleDeleteBlockEnum.IsOwn => AppTexts.AdminRolesDeleteOwn,
+                    _ => throw new InvalidEnumArgumentException(nameof(DeleteBlock), (int)DeleteBlock.Value, typeof(RoleDeleteBlockEnum))
+            };
+        }
+    }
+
+}

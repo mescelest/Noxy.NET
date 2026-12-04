@@ -1,0 +1,34 @@
+.AdminUserRow {
+    display: grid;
+    flex: 0 0 auto;
+    grid-template-columns: var(--admin-user-columns);
+    align-items: center;
+    column-gap: var(--size-gap-xs);
+    height: var(--size-control-lg);
+    padding: 0 var(--size-gap-xs);
+    border-radius: var(--size-border-radius-md);
+}
+
+.AdminUserRow:hover {
+    background: var(--color-offset-primary-md);
+}
+
+/* An account that is removed is dimmed. */
+.AdminUserRow[data-removed] {
+    color: var(--color-muted);
+}
+
+.role {
+    display: flex;
+    min-width: 0;
+}
+
+.role ::deep > * {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.menu {
+    display: flex;
+    justify-content: flex-end;
+}

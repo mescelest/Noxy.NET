@@ -150,6 +150,7 @@
 /* With no rows the box spans every column and fills what is left of the window. */
 .MediaFileTable ::deep > .table > .empty {
     grid-column: 1 / -1;
+    margin: var(--size-gap-md);
 }
 
 

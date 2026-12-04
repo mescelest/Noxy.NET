@@ -43,7 +43,7 @@ public sealed class FakeAdminRepository(FakeStore store) : IAdminRepository
 
     public Task<List<EntityRole>> GetRoleList(CancellationToken cancellationToken = default)
     {
-        return Task.FromResult(store.RoleList.OrderBy(x => x.Name.ToLowerInvariant()).ToList());
+        return Task.FromResult(store.RoleList.OrderBy(x => x.Name.ToLowerInvariant(), StringComparer.Ordinal).ToList());
     }
 
     public Task<EntityRole?> FindRole(Guid id, CancellationToken cancellationToken = default)
@@ -89,7 +89,7 @@ public sealed class FakeAdminRepository(FakeStore store) : IAdminRepository
 
     public Task<List<EntityUser>> GetUserList(CancellationToken cancellationToken = default)
     {
-        return Task.FromResult(store.UserList.OrderBy(x => x.Email).ToList());
+        return Task.FromResult(store.UserList.OrderBy(x => x.Email, StringComparer.Ordinal).ToList());
     }
 
     public Task SetUserRole(Guid userID, Guid? roleID, CancellationToken cancellationToken = default)

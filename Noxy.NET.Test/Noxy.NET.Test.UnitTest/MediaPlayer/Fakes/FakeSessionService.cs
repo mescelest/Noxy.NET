@@ -58,10 +58,12 @@ public sealed class FakeSessionService : ISessionService
         throw new NotSupportedException();
     }
 
-    public Task<bool> SignInWithGoogle(CancellationToken cancellationToken = default)
+    public Task<bool> SignInWithGoogle(string? inviteCode = null, CancellationToken cancellationToken = default)
     {
         throw new NotSupportedException();
     }
+
+    public void DiscardGoogleSignIn() { }
 
     // What TryRestore answers when set; otherwise SignedIn when RestoreSucceeds, else NoSession.
     public RestoreResultEnum? RestoreResult { get; set; }

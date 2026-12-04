@@ -1,0 +1,82 @@
+@inherits BaseComponentElement
+
+<div @attributes="AdditionalAttributes" class="@CssClass" role="row" data-removed="@IsRemoved">
+    <Ellipsis class="email" Text="@User.Email"/>
+    <div class="role">
+        @if (CanEditRoleCurrent)
+        {
+            <InputControlSelect TOption="Guid?" OptionList="OptionIDSet" aria-label="@AppTexts.AdminUsersRole" @bind-Value:get="User.RoleID" @bind-Value:set="ChangeRoleHandler">
+                <ChildContent Context="roleID">@NameOf(roleID)</ChildContent>
+            </InputControlSelect>
+        }
+        else
+        {
+            <Ellipsis Text="@RoleText"/>
+        }
+    </div>
+    <Ellipsis class="state" Text="@StateText"/>
+    <Ellipsis class="invited-by" Text="@InvitedByText"/>
+    <div class="menu">
+        @if (HasMenu)
+        {
+            <RowMenuButton OnClick="OpenMenu"/>
+            <ContextMenu @ref="_menu" ItemList="MenuItemList" Side="PlacementSideEnum.Bottom" Align="PlacementAlignEnum.End"/>
+        }
+    </div>
+</div>
+
+@code {
+
+    [Parameter, EditorRequired]
+    public ResponseUser User { get; set; }
+
+    // Whether the role cell is a select; otherwise it is the name of the role.
+    [Parameter]
+    public bool? CanEditRole { get; set; }
+    private bool CanEditRoleCurrent => CanEditRole ?? false;
+
+    // The roles the select offers, with no role first. Only read when the role can be edited.
+    [Parameter]
+    [AllowNull]
+    public List<(Guid? ID, string Name)> RoleOptionList { get => field ??= []; set; }
+
+    // The removals the row menu offers; none means no menu.
+    [Parameter]
+    [AllowNull]
+    public List<UserRemovalActionEnum> ActionList { get => field ??= []; set; }
+
+    [Parameter]
+    public EventCallback<(Guid UserID, Guid? RoleID)> OnRoleChanged { get; set; }
+
+    [Parameter]
+    public EventCallback<(ResponseUser User, UserRemovalActionEnum Action)> OnAction { get; set; }
+
+    private ContextMenu? _menu;
+
+    private bool IsRemoved => User.State != UserStateEnum.Active;
+    private bool HasMenu => ActionList.Count > 0;
+    private HashSet<Guid?> OptionIDSet => [.. RoleOptionList.Select(x => x.ID)];
+    private string NameOf(Guid? roleID) => RoleOptionList.FirstOrDefault(x => x.ID == roleID).Name ?? string.Empty;
+    private string StateText => AdminUserListModel.StateTextOf(User);
+    private string InvitedByText => User.InvitedByEmail ?? string.Empty;
+
+    // A super admin's role is ignored, so the cell says what counts; otherwise the name the server sent.
+    private string RoleText => User.IsSuperAdmin ? PresentationTexts.UserSuperAdmin : User.RoleName ?? PresentationTexts.UserNoRole;
+
+    private Task ChangeRoleHandler(Guid? roleID) => OnRoleChanged.InvokeAsync((User.ID, roleID));
+    private Task OpenMenu(MouseEventArgs args) => _menu is null ? Task.CompletedTask : _menu.OpenAt(args);
+
+    private List<ContextMenuItem> MenuItemList => [.. ActionList.Select(ItemOf)];
+
+    private ContextMenuItem ItemOf(UserRemovalActionEnum action)
+    {
+        return action switch
+        {
+                UserRemovalActionEnum.SoftRemove => ContextMenuItem.Item(AppTexts.AdminUsersSoftRemove, () => OnAction.InvokeAsync((User, action)), isDestructive: true, icon: "person_remove"),
+                UserRemovalActionEnum.Restore => ContextMenuItem.Item(AppTexts.AdminUsersRestore, () => OnAction.InvokeAsync((User, action)), icon: "restore"),
+                UserRemovalActionEnum.HardRemove => ContextMenuItem.Item(AppTexts.AdminUsersHardRemove, () => OnAction.InvokeAsync((User, action)), isDestructive: true, icon: "delete_forever"),
+                _ => throw new InvalidEnumArgumentException(nameof(action), (int)action, typeof(UserRemovalActionEnum))
+        };
+    }
+
+}

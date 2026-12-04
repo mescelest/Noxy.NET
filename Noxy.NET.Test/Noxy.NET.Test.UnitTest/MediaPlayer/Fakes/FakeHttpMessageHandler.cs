@@ -25,6 +25,11 @@ public sealed class FakeHttpMessageHandler : HttpMessageHandler
         return new(status) { Content = new StringContent($"{{\"title\":\"{title}\",\"status\":{(int)status}}}", Encoding.UTF8, "application/problem+json") };
     }
 
+    public static HttpResponseMessage Problem(HttpStatusCode status, string title, string code)
+    {
+        return new(status) { Content = new StringContent($"{{\"title\":\"{title}\",\"status\":{(int)status},\"code\":\"{code}\"}}", Encoding.UTF8, "application/problem+json") };
+    }
+
     protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
     {
         string? body = request.Content is null ? null : await request.Content.ReadAsStringAsync(cancellationToken);

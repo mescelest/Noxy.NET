@@ -3,6 +3,8 @@ using Noxy.NET.MediaPlayer.Application.Requests.Lyrics;
 using Noxy.NET.MediaPlayer.Application.Requests.Media;
 using Noxy.NET.MediaPlayer.Application.Requests.Metadata;
 using Noxy.NET.MediaPlayer.Application.Requests.Playlist;
+using Noxy.NET.MediaPlayer.Domain.Enums;
+using Noxy.NET.MediaPlayer.Domain.Responses.Admin;
 using Noxy.NET.MediaPlayer.Domain.Responses.Lyrics;
 using Noxy.NET.MediaPlayer.Domain.Responses.Media;
 using Noxy.NET.MediaPlayer.Domain.Responses.Metadata;
@@ -142,4 +144,48 @@ public interface IApiClient
     Task<ResponseGenre> AddGenreMediaFileList(Guid id, RequestAddMediaFileList request);
 
     Task<ResponseGenre> RemoveGenreMediaFileList(Guid id, RequestRemoveMediaFileList request);
+
+    #region -- Admin --
+
+    // What the signed-in user may do (GET /Admin/Rights/Mine); any signed-in user can ask.
+    Task<ResponseMyRights> GetMyRights();
+
+    // The expiry choices and the preselected one (GET /Admin/Invites/Options).
+    Task<ResponseInviteOptions> GetInviteOptions();
+
+    Task<List<ResponseInvite>> GetInviteList();
+
+    // The answer holds the code, which is never shown again (POST /Admin/Invites).
+    Task<ResponseInviteCreated> CreateInvite(string email, int expiryMinutes);
+
+    Task RevokeInvite(Guid id);
+
+    Task<List<ResponseUser>> GetUserList();
+
+    // PUT /Admin/Users/{id}/Role; a null role takes the role away.
+    Task SetUserRole(Guid userID, Guid? roleID);
+
+    Task<List<ResponseRole>> GetRoleList();
+
+    Task<ResponseRole> CreateRole(string name, RightEnum rights);
+
+    Task<ResponseRole> UpdateRole(Guid id, string name, RightEnum rights);
+
+    Task DeleteRole(Guid id);
+
+    // Null when no default role is set.
+    Task<Guid?> GetDefaultRole();
+
+    Task SetDefaultRole(Guid? roleID);
+
+    // Super admin only.
+    Task SetRegistrationMode(RegistrationModeEnum mode);
+
+    Task SoftRemoveUser(Guid id);
+
+    Task RestoreUser(Guid id);
+
+    Task HardRemoveUser(Guid id);
+
+    #endregion -- Admin --
 }

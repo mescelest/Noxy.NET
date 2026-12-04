@@ -1,4 +1,5 @@
 using System.Net;
+using Noxy.NET.MediaPlayer.Domain.Enums;
 using Noxy.NET.MediaPlayer.Domain.Responses.Authentication;
 using Noxy.NET.MediaPlayer.Presentation.Exceptions;
 using Noxy.NET.MediaPlayer.Presentation.Interfaces.Services;
@@ -18,6 +19,12 @@ public sealed class FakeAuthApiClient(TimeProvider time) : IAuthApiClient
 
     // The invite code of each Google sign-in, in order.
     public List<string?> GoogleInviteCodeList { get; } = [];
+
+    // What GetRegistrationMode answers.
+    public RegistrationModeEnum Mode { get; set; } = RegistrationModeEnum.Open;
+
+    // Failures for the next calls, one each, before Failure applies.
+    public Queue<Exception> FailureQueue { get; } = [];
 
     public int RefreshCount { get; private set; }
 
@@ -55,6 +62,12 @@ public sealed class FakeAuthApiClient(TimeProvider time) : IAuthApiClient
         return Respond($"SignInGoogle:{idToken}");
     }
 
+    public Task<RegistrationModeEnum> GetRegistrationMode()
+    {
+        CallList.Add("GetRegistrationMode");
+        return Failure is not null ? Task.FromException<RegistrationModeEnum>(Failure) : Task.FromResult(Mode);
+    }
+
     public async Task<ResponseAuthentication> Refresh(string refreshToken)
     {
         RefreshCount++;
@@ -66,6 +79,7 @@ public sealed class FakeAuthApiClient(TimeProvider time) : IAuthApiClient
     private Task<ResponseAuthentication> Respond(string call)
     {
         CallList.Add(call);
+        if (FailureQueue.TryDequeue(out Exception? queued)) return Task.FromException<ResponseAuthentication>(queued);
         if (Failure is not null) return Task.FromException<ResponseAuthentication>(Failure);
 
         _serial++;

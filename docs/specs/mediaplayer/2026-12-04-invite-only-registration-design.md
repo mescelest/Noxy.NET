@@ -243,3 +243,31 @@ The app learns its own rights from a "my rights" endpoint (not from the token, s
 - The "invite tree" is now an "invited by" column in the Users list.
 - No permanent code per user. Each invite is its own code with a creator, and the account stores the invite it used, which answers "who invited whom".
 - The invite button shows only in Invite-only mode (your decision), and creating invites through the server is not blocked by the mode, so invites made earlier or in another mode still work once the mode returns to Invite only.
+
+## Built
+
+Status: built on 2026-12-04, server first and then the app. The unit suite (4313 tests) and the integration suite (776) pass, and the App compiles without warnings; the screens below have not been driven by hand yet (there is no way to run the MAUI GUI from
+the command line).
+
+Server: see the design above; nothing differs except that `ResponseMyRights` carries the email and the role name but no user ID, so the app tells the signed-in user's row and role apart by email and by role name.
+
+App:
+
+- **Calls.** `IAdminService` (over `IApiClient` and `IAuthApiClient`) holds every admin call; `ApiException.Code` carries the error code of the server, and `SignUpFailure` turns it into what the screen does.
+- **Rights.** `FeatureRightsState` (rights, email, role name, registration mode) is read after sign-in, when the admin page opens and after the mode is changed; it is cleared on sign-out and kept while only offline. `ShowAdminButton` and `ShowInviteButton`
+  come from it.
+- **Invite step.** `InviteCodeDialog` serves the invite and the setup key. Invite-only asks for the code before sending. Open and Closed send the sign-up as it is (a fresh server is Closed and the owner must still be able to sign up with the setup key; the
+  server answers `registration-closed` for anyone else). Google signs in first and opens the dialog only on `invite-required`, then retries with the same ID token (`ISessionService.SignInWithGoogle(inviteCode)`); closing the dialog calls
+  `DiscardGoogleSignIn()` and shows "Sign-in cancelled".
+- **Header.** `HeaderRightsButtons`: admin panel button (`ManageUsers`, `ManageRoles`, `RemoveUsers` or super admin) and invite button (`ManageInvites` or super admin, Invite-only mode only). `InviteDialog` lists the invites (`InviteRow`) with a row to add
+  one; the new code is shown once with a copy button (`IClipboardService`).
+- **Admin page.** `/admin` and `/admin/{section}` with `AdminLayout`, `AdminSidebar` (user info on top), `AdminSectionHost`. The menu follows `AdminSection.ListFor`; `/admin` opens on the first point the user holds, an unknown or unheld point shows not found,
+  and a user with no point is sent home. In a narrow window the menu stacks above the content (no toggle).
+- **Users.** Table with role select (callers with `ManageUsers`), state, invited by and a row menu (soft remove, restore, hard remove; confirmation for the two removals). The default role select sits above it. Roles and the default role are only read for
+  callers with `ManageUsers`; a caller with only `RemoveUsers` sees the role names from the user list.
+- **Roles.** List with rights as chips and the user count; create and edit in `AdminRoleDialog`, delete with confirmation; a right the caller does not hold is shown disabled; the caller's own role, a role with users and the default role cannot be edited or
+  deleted as the rules say, with the reason as the button's tooltip.
+- **Registration.** Radio group Closed, Invite only, Open (super admin only), saved on change.
+
+Known edges: a second super-admin email that signs up by password while the mode is Invite-only is first asked for an invite code it does not have (Google sign-in, or the setup key after a rejected code, are the ways around it). The users list shows a hard
+removed account as "Hard removed".

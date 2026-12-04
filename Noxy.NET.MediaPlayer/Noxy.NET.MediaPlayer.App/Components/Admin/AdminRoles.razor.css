@@ -1,0 +1,26 @@
+.AdminRoles {
+    display: flex;
+    flex: 1 1 auto;
+    flex-flow: column;
+    row-gap: var(--size-gap-sm);
+    min-height: 0;
+}
+
+.toolbar {
+    display: flex;
+    flex: 0 0 auto;
+    justify-content: flex-start;
+}
+
+.list {
+    display: flex;
+    flex: 0 1 auto;
+    flex-flow: column;
+    row-gap: var(--size-gap-tiny);
+    min-height: 0;
+}
+
+.empty {
+    margin: 0;
+    color: var(--color-muted);
+}

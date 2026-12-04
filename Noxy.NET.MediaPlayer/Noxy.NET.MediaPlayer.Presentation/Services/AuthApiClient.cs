@@ -1,6 +1,8 @@
 using System.Net;
 using System.Net.Http.Json;
 using Noxy.NET.MediaPlayer.Application.Requests.Authentication;
+using Noxy.NET.MediaPlayer.Domain.Enums;
+using Noxy.NET.MediaPlayer.Domain.Responses.Admin;
 using Noxy.NET.MediaPlayer.Domain.Responses.Authentication;
 using Noxy.NET.MediaPlayer.Presentation.Exceptions;
 using Noxy.NET.MediaPlayer.Presentation.Extensions;
@@ -15,6 +17,7 @@ public class AuthApiClient(HttpClient client, IServerAddressStorage storageServe
     private const string SignInPath = "/Auth/SignIn";
     private const string GooglePath = "/Auth/Google";
     private const string RefreshPath = "/Auth/Refresh";
+    private const string RegistrationModePath = "/Auth/RegistrationMode";
 
     public async Task<ResponseAuthentication> SignUp(string email, string password, string? inviteCode = null, string? setupKey = null)
     {
@@ -34,6 +37,16 @@ public class AuthApiClient(HttpClient client, IServerAddressStorage storageServe
     public async Task<ResponseAuthentication> Refresh(string refreshToken)
     {
         return await Post(RefreshPath, new RequestRefresh { RefreshToken = refreshToken });
+    }
+
+    public async Task<RegistrationModeEnum> GetRegistrationMode()
+    {
+        string address = await storageServerAddress.GetAddress() ?? throw new ServerAddressMissingException();
+
+        using HttpResponseMessage response = await client.GetAsync($"{address}{RegistrationModePath}");
+        if (!response.IsSuccessStatusCode) throw await response.ToApiException();
+
+        return (await response.Content.ReadFromJsonAsync<ResponseRegistrationMode>() ?? throw new ApiException(HttpStatusCode.BadGateway, "The server sent an answer the app cannot read.")).Mode;
     }
 
     // The address is read for every call, so a changed address applies to the next one. No bearer token is sent.

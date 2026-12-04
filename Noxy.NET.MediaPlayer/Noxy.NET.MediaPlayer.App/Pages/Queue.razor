@@ -24,11 +24,13 @@
 
     @if (IsEmpty)
     {
-        <EmptyState Title="@AppTexts.QueueEmptyTitle" Description="@AppTexts.QueueEmptyDescription">
-            <Graphic>
-                <MaterialIcon Icon="playlist_play" Size="var(--size-icon-xxl)"/>
-            </Graphic>
-        </EmptyState>
+        <PageContent>
+            <EmptyState Title="@AppTexts.QueueEmptyTitle" Description="@AppTexts.QueueEmptyDescription">
+                <Graphic>
+                    <MaterialIcon Icon="playlist_play" Size="var(--size-icon-xxl)"/>
+                </Graphic>
+            </EmptyState>
+        </PageContent>
     }
     else
     {

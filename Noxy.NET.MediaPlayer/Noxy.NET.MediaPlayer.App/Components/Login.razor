@@ -40,6 +40,8 @@
             </TabPage>
         </TabSet>
     </div>
+
+    <InviteCodeDialog Open="_googleDialogOpen" OpenChanged="HandleGoogleDialogOpenChanged" Title="@AppTexts.InviteCodeTitle" Label="@AppTexts.InviteCodeLabel" Message="@_googleDialogMessage" OnSubmit="SubmitGoogleCode"/>
 </div>
 
 @code {
@@ -68,16 +70,20 @@
         _busy = loading ? source : LoginSourceEnum.None;
     }
 
+    // Google has one button for signing in and signing up. It asks for an invite only when the server answers that this sign-in would create an account in Invite-only mode.
+    private bool _googleDialogOpen;
+    private string? _googleDialogMessage;
+
     private async Task SignInGoogle()
     {
         SetBusy(LoginSourceEnum.Google, true);
         try
         {
-            await ServiceSession.SignInWithGoogle();
-            await CompleteSignIn();
+            await TryGoogle(null);
         }
         catch (Exception exception)
         {
+            CloseGoogleDialog();
             ServiceToast.ShowError(exception.ToSignInMessage());
         }
         finally
@@ -85,6 +91,98 @@
             SetBusy(LoginSourceEnum.Google, false);
         }
     }
+
+    private async Task SubmitGoogleCode(string code)
+    {
+        SetBusy(LoginSourceEnum.Google, true);
+        try
+        {
+            await TryGoogle(code);
+        }
+        catch (Exception exception)
+        {
+            CloseGoogleDialog();
+            ServiceToast.ShowError(exception.ToSignInMessage());
+        }
+        finally
+        {
+            SetBusy(LoginSourceEnum.Google, false);
+        }
+    }
+
+    private async Task TryGoogle(string? inviteCode)
+    {
+        try
+        {
+            if (await ServiceSession.SignInWithGoogle(inviteCode))
+            {
+                CloseGoogleDialog();
+                await CompleteSignIn();
+                return;
+            }
+
+            // The user closed the Google window: nothing to do, as before.
+            CloseGoogleDialog();
+        }
+        catch (Exception exception)
+        {
+            HandleGoogleFailure(exception);
+        }
+    }
+
+    private void HandleGoogleFailure(Exception exception)
+    {
+        SignUpFailureEnum failure = SignUpFailure.From(exception);
+        switch (failure)
+        {
+            case SignUpFailureEnum.NeedsInvite:
+                OpenGoogleDialog(null);
+                break;
+            case SignUpFailureEnum.InviteInvalid:
+                OpenGoogleDialog(AppTexts.InviteCodeInvalid);
+                break;
+            case SignUpFailureEnum.NeedsSetupKey:
+                // Google has verified the address, so the server never asks a Google sign-in for the setup key.
+                throw exception;
+            case SignUpFailureEnum.Closed:
+                CloseGoogleDialog();
+                ServiceToast.ShowError(AppTexts.SignUpClosed);
+                break;
+            case SignUpFailureEnum.Banned:
+                CloseGoogleDialog();
+                ServiceToast.ShowError(AppTexts.SignUpBanned);
+                break;
+            case SignUpFailureEnum.Other:
+                CloseGoogleDialog();
+                ServiceToast.ShowError(exception.ToSignInMessage());
+                break;
+            default:
+                throw new InvalidEnumArgumentException(nameof(failure), (int)failure, typeof(SignUpFailureEnum));
+        }
+    }
+
+    // The user closed the dialog without a working code: the login is rejected, the kept Google token is dropped and nothing is created.
+    private void HandleGoogleDialogOpenChanged(bool open)
+    {
+        if (open) return;
+
+        ServiceSession.DiscardGoogleSignIn();
+        CloseGoogleDialog();
+        ServiceToast.ShowInfo(AppTexts.SignInCancelled);
+    }
+
+    private void OpenGoogleDialog(string? message)
+    {
+        _googleDialogMessage = message;
+        _googleDialogOpen = true;
+    }
+
+    private void CloseGoogleDialog()
+    {
+        _googleDialogOpen = false;
+        _googleDialogMessage = null;
+    }
+
 
     private async Task SubmitSignInHandler()
     {

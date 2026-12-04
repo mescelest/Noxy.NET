@@ -78,9 +78,9 @@ public class InviteHandlerTest
         EntityUser invitee = new() { Email = "invitee@example.com" };
         _store.UserList.Add(invitee);
         await Create("a@example.com", 10);
-        await Create("b@example.com", 60);
-        await Create("c@example.com", 60);
-        await Create("d@example.com", 60);
+        await Create("b@example.com");
+        await Create("c@example.com");
+        await Create("d@example.com");
         EntityInvite used = _store.InviteList.Single(x => x.EmailBound == "b@example.com");
         used.UsedByUserID = invitee.ID;
         _store.InviteList.Single(x => x.EmailBound == "c@example.com").TimeRevoked = _time.Now.UtcDateTime;

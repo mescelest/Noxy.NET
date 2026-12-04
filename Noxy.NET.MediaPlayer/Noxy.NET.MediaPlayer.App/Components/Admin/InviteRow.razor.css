@@ -1,0 +1,44 @@
+.InviteRow {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    column-gap: var(--size-gap-xs);
+    height: var(--size-control-xl);
+    padding: 0 var(--size-gap-xs);
+    border-radius: var(--size-border-radius-md);
+}
+
+.InviteRow:hover {
+    background: var(--color-offset-primary-md);
+}
+
+.text {
+    display: flex;
+    flex: 1 1 auto;
+    flex-flow: column;
+    row-gap: var(--size-gap-tiny);
+    min-width: 0;
+}
+
+.detail {
+    color: var(--color-muted);
+    font: var(--font-label);
+}
+
+.status {
+    flex: 0 0 auto;
+    color: var(--color-muted);
+    font: var(--font-label);
+}
+
+.InviteRow[data-waiting] .status {
+    color: var(--color-success);
+}
+
+/* The slot keeps its width whether or not there is a button, so the status does not move from row to row. */
+.revoke {
+    display: flex;
+    flex: 0 0 auto;
+    justify-content: flex-end;
+    width: calc(var(--size-control-xl) * 2);
+}

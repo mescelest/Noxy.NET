@@ -11,6 +11,11 @@
     background: var(--color-primary);
 }
 
+/* With no match the empty state is the frame: the box around it would be a second border. */
+.SearchBoxContent[data-no-match] {
+    border: none;
+}
+
 /* The field is the main thing in the box: it takes the whole width, and is taller and larger in type than an ordinary input. */
 .bar {
     --size-control-input: var(--size-control-xl);

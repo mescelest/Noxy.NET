@@ -15,4 +15,7 @@ public static class AppConstants
     public const string TokenEndpoint = "https://oauth2.googleapis.com/token";
 
     public const string Scope = "openid email";
+
+    // The admin page, as a path inside the app.
+    public const string AdminRoute = "admin";
 }

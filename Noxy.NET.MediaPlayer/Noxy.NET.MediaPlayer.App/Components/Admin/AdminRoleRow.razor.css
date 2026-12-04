@@ -1,0 +1,48 @@
+.AdminRoleRow {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    column-gap: var(--size-gap-xs);
+    height: var(--size-control-lg);
+    padding: 0 var(--size-gap-xs);
+    border-radius: var(--size-border-radius-md);
+}
+
+.AdminRoleRow:hover {
+    background: var(--color-offset-primary-md);
+}
+
+.name {
+    flex: 0 0 auto;
+    width: calc(var(--size-column) / 2);
+    font-weight: 500;
+}
+
+/* The rights as chips; a role with many does not grow the row, the chips that do not fit are cut. */
+.right-list {
+    display: flex;
+    flex: 1 1 auto;
+    column-gap: var(--size-gap-xxs);
+    min-width: 0;
+    overflow: hidden;
+}
+
+.right {
+    flex: 0 0 auto;
+    padding: 0 var(--size-gap-xs);
+    border: var(--size-border-width-sm) solid var(--color-offset-primary-lg);
+    border-radius: var(--size-border-radius-md);
+    font: var(--font-label);
+    white-space: nowrap;
+}
+
+.none, .count {
+    color: var(--color-muted);
+    font: var(--font-label);
+    white-space: nowrap;
+}
+
+.actions {
+    display: flex;
+    flex: 0 0 auto;
+}

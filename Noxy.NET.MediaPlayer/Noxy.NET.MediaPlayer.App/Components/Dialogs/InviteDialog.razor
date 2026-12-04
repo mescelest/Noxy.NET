@@ -1,0 +1,181 @@
+@inject IAdminService ServiceAdmin
+@inject IClipboardService ServiceClipboard
+@inject IToastService ServiceToast
+@inherits BaseComponentElement
+
+<Dialog @attributes="AdditionalAttributes" class="@CssClass" Size="DialogSizeEnum.Wide" Height="DialogHeightEnum.Fixed" Open="Open" OpenChanged="HandleOpenChanged">
+    <h2>@AppTexts.InviteDialogTitle</h2>
+    @if (Open)
+    {
+        <MessageBox MessageList="LoadMessageList" Status="StatusEnum.Error"/>
+        @if (IsLoading)
+        {
+            <Loader Loading="true" Label="@AppTexts.InviteDialogLoading"/>
+        }
+
+        @if (IsLoaded)
+        {
+            <WebForm T="FormModelInvite" Context="_context" OnSubmit="Add">
+                <div class="add-row">
+                    <InputGroupText class="email" @bind-Value="_context.Model.Email"/>
+                    <InputGroupSelect class="expiry" TOption="int" OptionList="_expirySet" @bind-Value="_context.Model.ExpiryMinutes">
+                        <ChildContent Context="minutes">@InviteListModel.ExpiryTextOf(minutes)</ChildContent>
+                    </InputGroupSelect>
+                    <Button Type="@HTMLButtonTypeEnum.Submit" Status="StatusEnum.Success" Loading="@_context.IsSubmitting">@AppTexts.InviteDialogAdd</Button>
+                </div>
+            </WebForm>
+
+            @if (_created is not null)
+            {
+                <div class="created">
+                    <p class="created-title">@CreatedTitle</p>
+                    <div class="code-row">
+                        <code class="code">@_created.Code</code>
+                        <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" @onclick="Copy">@AppTexts.InviteDialogCopy</Button>
+                    </div>
+                    <p class="created-hint">@CreatedHint</p>
+                </div>
+            }
+
+            <div class="list">
+                @foreach (ResponseInvite invite in _inviteList)
+                {
+                    <InviteRow @key="invite.ID" Invite="invite" OnRevoke="Revoke"/>
+                }
+                @if (_inviteList.Count == 0)
+                {
+                    <p class="empty">@AppTexts.InviteDialogEmpty</p>
+                }
+            </div>
+        }
+    }
+</Dialog>
+
+@code {
+
+    [Parameter]
+    public bool Open { get; set; }
+
+    [Parameter]
+    public EventCallback<bool> OpenChanged { get; set; }
+
+    private WebFormContext<FormModelInvite> _context = new(new());
+    private HashSet<int> _expirySet = [];
+    private List<ResponseInvite> _inviteList = [];
+    private ResponseInviteCreated? _created;
+    private string _createdEmail = string.Empty;
+    private string? _loadMessage;
+    private bool _isLoaded;
+    private bool _wasOpen;
+
+    private bool IsLoaded => _isLoaded;
+    private bool IsLoading => !_isLoaded && _loadMessage is null;
+    private List<string> LoadMessageList => _loadMessage is null ? [] : [_loadMessage];
+    private string CreatedTitle => string.Format(AppTexts.InviteDialogCodeTitle, _createdEmail);
+    private string CreatedHint => string.Format(AppTexts.InviteDialogCodeHint, _created?.TimeExpires.ToLocalTime().ToString("g", CultureInfo.CurrentCulture));
+    private Task Close() => OpenChanged.InvokeAsync(false);
+
+    protected override async Task OnParametersSetAsync()
+    {
+        bool opened = Open && !_wasOpen;
+        bool closed = !Open && _wasOpen;
+        _wasOpen = Open;
+        if (closed) Forget();
+        if (opened) await Load();
+    }
+
+    // The code is shown once: it goes when the dialog closes, like the list.
+    private void Forget()
+    {
+        _created = null;
+        _isLoaded = false;
+        _loadMessage = null;
+        _inviteList = [];
+    }
+
+    private async Task Load()
+    {
+        Forget();
+        try
+        {
+            ResponseInviteOptions options = await ServiceAdmin.GetInviteOptions();
+            _inviteList = await ServiceAdmin.GetInviteList();
+            _expirySet = [.. InviteListModel.ExpiryChoiceList(options).Select(x => x.Minutes)];
+            _context = new(new() { ExpiryMinutes = InviteListModel.DefaultMinutesOf(options) });
+            _isLoaded = true;
+        }
+        catch (Exception exception) when (exception is ApiException or HttpRequestException or ServerAddressMissingException)
+        {
+            _loadMessage = exception.ToActionMessage();
+        }
+    }
+
+    // Read after a change that worked. A list that cannot be read says so in the dialog; it is not reported as a failed change.
+    private async Task RefreshList()
+    {
+        try
+        {
+            _inviteList = await ServiceAdmin.GetInviteList();
+            _loadMessage = null;
+        }
+        catch (Exception exception) when (exception is ApiException or HttpRequestException or ServerAddressMissingException)
+        {
+            _loadMessage = exception.ToActionMessage();
+        }
+    }
+
+    private async Task Add(WebFormContext<FormModelInvite> context)
+    {
+        _created = null;
+        string email = context.Model.Email.Trim();
+        try
+        {
+            _created = await ServiceAdmin.CreateInvite(email, context.Model.ExpiryMinutes);
+            _createdEmail = email;
+            context.Model.Email = string.Empty;
+        }
+        catch (Exception exception) when (exception is ApiException or HttpRequestException or ServerAddressMissingException)
+        {
+            ServiceToast.ShowError(exception.ToActionMessage());
+            return;
+        }
+
+        await RefreshList();
+    }
+
+    private async Task Revoke(Guid id)
+    {
+        try
+        {
+            await ServiceAdmin.RevokeInvite(id);
+        }
+        catch (Exception exception) when (exception is ApiException or HttpRequestException or ServerAddressMissingException)
+        {
+            ServiceToast.ShowError(exception.ToActionMessage());
+            return;
+        }
+
+        await RefreshList();
+    }
+
+    private async Task Copy()
+    {
+        if (_created is null) return;
+
+        try
+        {
+            await ServiceClipboard.SetText(_created.Code);
+            ServiceToast.ShowSuccess(AppTexts.InviteDialogCopied);
+        }
+        catch (IOException exception)
+        {
+            ServiceToast.ShowError(exception.ToActionMessage());
+        }
+    }
+
+    private Task HandleOpenChanged(bool open)
+    {
+        return open ? Task.CompletedTask : Close();
+    }
+
+}

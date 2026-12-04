@@ -1,0 +1,46 @@
+@inherits BaseComponentElement
+
+<nav @attributes="AdditionalAttributes" class="@CssClass" aria-label="@AppTexts.AdminSidebarLabel">
+    <AdminUserInfo/>
+    <div class="link-list">
+        @foreach (AdminSectionEnum section in SectionList)
+        {
+            <NavLink @key="section" class="link" href="@HrefOf(section)">
+                <MaterialIcon Icon="@IconOf(section)" Size="var(--size-icon-sm)"/>
+                <Ellipsis Text="@TextOf(section)"/>
+            </NavLink>
+        }
+    </div>
+</nav>
+
+@code {
+
+    // The menu points the user may see, in menu order.
+    [Parameter, EditorRequired]
+    public List<AdminSectionEnum> SectionList { get; set; }
+
+    private static string HrefOf(AdminSectionEnum section) => $"{AppConstants.AdminRoute}/{AdminSection.SegmentOf(section)}";
+
+    private static string IconOf(AdminSectionEnum section)
+    {
+        return section switch
+        {
+                AdminSectionEnum.Users => "group",
+                AdminSectionEnum.Roles => "badge",
+                AdminSectionEnum.Registration => "how_to_reg",
+                _ => throw new InvalidEnumArgumentException(nameof(section), (int)section, typeof(AdminSectionEnum))
+        };
+    }
+
+    public static string TextOf(AdminSectionEnum section)
+    {
+        return section switch
+        {
+                AdminSectionEnum.Users => AppTexts.AdminSectionUsers,
+                AdminSectionEnum.Roles => AppTexts.AdminSectionRoles,
+                AdminSectionEnum.Registration => AppTexts.AdminSectionRegistration,
+                _ => throw new InvalidEnumArgumentException(nameof(section), (int)section, typeof(AdminSectionEnum))
+        };
+    }
+
+}

@@ -1,4 +1,5 @@
 using System.Net;
+using Noxy.NET.MediaPlayer.Presentation.Declarations;
 using Noxy.NET.MediaPlayer.Presentation.Enums;
 using Noxy.NET.MediaPlayer.Presentation.Exceptions;
 using Noxy.NET.MediaPlayer.Presentation.Services;
@@ -64,7 +65,7 @@ public class SessionServiceTest
     {
         _serviceGoogleSignIn.IdToken = "google-token";
 
-        bool signedIn = await _service.SignInWithGoogle(TestContext.Current.CancellationToken);
+        bool signedIn = await _service.SignInWithGoogle(cancellationToken: TestContext.Current.CancellationToken);
 
         Assert.True(signedIn);
         Assert.Equal(["SignInGoogle:google-token"], _clientAuthApi.CallList);
@@ -77,7 +78,7 @@ public class SessionServiceTest
     {
         _serviceGoogleSignIn.IdToken = null;
 
-        bool signedIn = await _service.SignInWithGoogle(TestContext.Current.CancellationToken);
+        bool signedIn = await _service.SignInWithGoogle(cancellationToken: TestContext.Current.CancellationToken);
 
         Assert.False(signedIn);
         Assert.False(_service.IsSignedIn);
@@ -91,7 +92,7 @@ public class SessionServiceTest
     {
         _clientAuthApi.Failure = FakeAuthApiClient.Rejected();
 
-        await Assert.ThrowsAsync<ApiException>(() => _service.SignInWithGoogle(TestContext.Current.CancellationToken));
+        await Assert.ThrowsAsync<ApiException>(() => _service.SignInWithGoogle(cancellationToken: TestContext.Current.CancellationToken));
 
         Assert.False(_service.IsSignedIn);
         Assert.Null(_storageSession.RefreshToken);
@@ -129,7 +130,7 @@ public class SessionServiceTest
     {
         _serviceGoogleSignIn.IdToken = "google-token";
 
-        await _service.SignInWithGoogle(TestContext.Current.CancellationToken);
+        await _service.SignInWithGoogle(cancellationToken: TestContext.Current.CancellationToken);
 
         Assert.Equal(SignInMethodEnum.Google, await _service.GetSignInMethod());
     }
@@ -426,5 +427,105 @@ public class SessionServiceTest
         ApiException exception = await Assert.ThrowsAsync<ApiException>(() => _service.SignIn("a@example.com", "hunter2-password"));
 
         Assert.DoesNotContain("hunter2-password", exception.Message);
+    }
+
+    private static ApiException InviteRequired()
+    {
+        return new(HttpStatusCode.Forbidden, "An invite is needed to sign up.", null, ApiErrorCodes.InviteRequired);
+    }
+
+    private static ApiException InviteInvalid()
+    {
+        return new(HttpStatusCode.Forbidden, "The invite is not valid.", null, ApiErrorCodes.InviteInvalid);
+    }
+
+    [Fact]
+    public async Task SignUp_PassesTheInviteCodeAndSetupKey()
+    {
+        await _service.SignUp("a@example.com", "a-long-enough-password", "the-code", "the-key");
+
+        Assert.Equal([("the-code", "the-key")], _clientAuthApi.SignUpExtraList);
+    }
+
+    [Fact]
+    public async Task SignInWithGoogle_WithCode_ReusesTheTokenOfTheFirstAttempt_WithoutAskingGoogleAgain()
+    {
+        _serviceGoogleSignIn.IdToken = "google-token";
+        _clientAuthApi.FailureQueue.Enqueue(InviteRequired());
+        await Assert.ThrowsAsync<ApiException>(() => _service.SignInWithGoogle(cancellationToken: TestContext.Current.CancellationToken));
+
+        bool signedIn = await _service.SignInWithGoogle("the-code", TestContext.Current.CancellationToken);
+
+        Assert.True(signedIn);
+        Assert.Equal(1, _serviceGoogleSignIn.CallCount);
+        Assert.Equal(["SignInGoogle:google-token", "SignInGoogle:google-token"], _clientAuthApi.CallList);
+        Assert.Equal([null, "the-code"], _clientAuthApi.GoogleInviteCodeList);
+    }
+
+    [Fact]
+    public async Task SignInWithGoogle_ForgetsTheToken_AfterSuccess()
+    {
+        await _service.SignInWithGoogle(cancellationToken: TestContext.Current.CancellationToken);
+        await _service.SignOut();
+
+        await _service.SignInWithGoogle("the-code", TestContext.Current.CancellationToken);
+
+        Assert.Equal(2, _serviceGoogleSignIn.CallCount);
+    }
+
+    [Fact]
+    public async Task SignInWithGoogle_ForgetsTheToken_AfterAnotherFailure()
+    {
+        _clientAuthApi.FailureQueue.Enqueue(new ApiException(HttpStatusCode.InternalServerError, "Broken."));
+        await Assert.ThrowsAsync<ApiException>(() => _service.SignInWithGoogle(cancellationToken: TestContext.Current.CancellationToken));
+
+        await _service.SignInWithGoogle("the-code", TestContext.Current.CancellationToken);
+
+        Assert.Equal(2, _serviceGoogleSignIn.CallCount);
+    }
+
+    [Fact]
+    public async Task SignInWithGoogle_Cancelled_ReturnsFalse_AndForgetsTheToken()
+    {
+        _clientAuthApi.FailureQueue.Enqueue(InviteRequired());
+        await Assert.ThrowsAsync<ApiException>(() => _service.SignInWithGoogle(cancellationToken: TestContext.Current.CancellationToken));
+        _serviceGoogleSignIn.IdToken = null;
+        _service.DiscardGoogleSignIn();
+
+        bool signedIn = await _service.SignInWithGoogle("the-code", TestContext.Current.CancellationToken);
+
+        Assert.False(signedIn);
+        Assert.Equal(2, _serviceGoogleSignIn.CallCount);
+        Assert.Single(_clientAuthApi.CallList);
+    }
+
+    [Fact]
+    public async Task DiscardGoogleSignIn_DropsTheToken_AndCreatesNothing()
+    {
+        _clientAuthApi.FailureQueue.Enqueue(InviteRequired());
+        await Assert.ThrowsAsync<ApiException>(() => _service.SignInWithGoogle(cancellationToken: TestContext.Current.CancellationToken));
+
+        _service.DiscardGoogleSignIn();
+
+        Assert.False(_service.IsSignedIn);
+        Assert.Null(_storageSession.RefreshToken);
+        Assert.Single(_clientAuthApi.CallList);
+        await _service.SignInWithGoogle("the-code", TestContext.Current.CancellationToken);
+        Assert.Equal(2, _serviceGoogleSignIn.CallCount);
+    }
+
+    [Fact]
+    public async Task SignInWithGoogle_ThenWrongCode_ThenRightCode_SignsIn()
+    {
+        _clientAuthApi.FailureQueue.Enqueue(InviteRequired());
+        _clientAuthApi.FailureQueue.Enqueue(InviteInvalid());
+        await Assert.ThrowsAsync<ApiException>(() => _service.SignInWithGoogle(cancellationToken: TestContext.Current.CancellationToken));
+        await Assert.ThrowsAsync<ApiException>(() => _service.SignInWithGoogle("wrong", TestContext.Current.CancellationToken));
+
+        bool signedIn = await _service.SignInWithGoogle("right", TestContext.Current.CancellationToken);
+
+        Assert.True(signedIn);
+        Assert.Equal(1, _serviceGoogleSignIn.CallCount);
+        Assert.Equal([null, "wrong", "right"], _clientAuthApi.GoogleInviteCodeList);
     }
 }

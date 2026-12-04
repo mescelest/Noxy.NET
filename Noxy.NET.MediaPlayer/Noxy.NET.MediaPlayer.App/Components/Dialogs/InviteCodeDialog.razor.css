@@ -1,0 +1,11 @@
+.form {
+    display: flex;
+    flex-flow: column;
+    gap: var(--size-gap-xs);
+}
+
+.actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--size-gap-xs);
+}

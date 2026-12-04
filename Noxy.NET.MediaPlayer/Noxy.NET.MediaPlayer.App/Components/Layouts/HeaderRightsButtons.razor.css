@@ -1,0 +1,6 @@
+.HeaderRightsButtons {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    column-gap: var(--size-gap-xs);
+}

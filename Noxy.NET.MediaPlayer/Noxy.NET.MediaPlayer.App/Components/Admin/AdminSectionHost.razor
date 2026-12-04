@@ -1,0 +1,25 @@
+@inherits BaseComponentElement
+
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    @switch (Section)
+    {
+        case AdminSectionEnum.Users:
+            <AdminUsers/>
+            break;
+        case AdminSectionEnum.Roles:
+            <AdminRoles/>
+            break;
+        case AdminSectionEnum.Registration:
+            <AdminRegistration/>
+            break;
+        default:
+            throw new InvalidEnumArgumentException(nameof(Section), (int)Section, typeof(AdminSectionEnum));
+    }
+</div>
+
+@code {
+
+    [Parameter, EditorRequired]
+    public AdminSectionEnum Section { get; set; }
+
+}

@@ -1,0 +1,33 @@
+.AdminUsers {
+    display: flex;
+    flex: 1 1 auto;
+    flex-flow: column;
+    row-gap: var(--size-gap-sm);
+    min-height: 0;
+}
+
+/* The columns of the header and of every row, in one place so they line up; the rows read it from here. */
+.table {
+    --admin-user-columns: minmax(0, 2fr) minmax(0, 1.5fr) minmax(0, 1.5fr) minmax(0, 1.5fr) var(--size-control-md);
+    display: flex;
+    flex: 0 1 auto;
+    flex-flow: column;
+    row-gap: var(--size-gap-tiny);
+    min-height: 0;
+}
+
+.header {
+    display: grid;
+    grid-template-columns: var(--admin-user-columns);
+    column-gap: var(--size-gap-xs);
+    padding: var(--size-gap-xxs) var(--size-gap-xs);
+    border-bottom: var(--size-border-width-sm) solid var(--color-offset-primary-lg);
+    color: var(--color-muted);
+    font: var(--font-label);
+    text-transform: uppercase;
+}
+
+.empty {
+    margin: 0;
+    color: var(--color-muted);
+}

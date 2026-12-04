@@ -14,12 +14,11 @@ public class HandlerAuthenticationSignUpTest
     private readonly FakeStore _store = new();
     private readonly FakeTimeProvider _time = new();
     private readonly HandlerAuthenticationSignUp _handler;
-    private readonly TestRegistration _registration;
 
     public HandlerAuthenticationSignUpTest()
     {
-        _registration = new(_store, _time);
-        _handler = new(new FakeUnitOfWorkFactory(_store), new FakePasswordHashService(), new FakeTokenService(_time), _registration.Gate, _time);
+        TestRegistration registration = new(_store, _time);
+        _handler = new(new FakeUnitOfWorkFactory(_store), new FakePasswordHashService(), new FakeTokenService(_time), registration.Gate, _time);
     }
 
     private Task<ResponseAuthentication> SignUp(string email = "user@example.com")

@@ -1,0 +1,29 @@
+@inherits BaseComponentElement
+
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    <label class="label" for="@SelectID">@AppTexts.AdminDefaultRoleLabel</label>
+    <InputControlSelect TOption="Guid?" ID="@SelectID" OptionList="OptionIDSet" @bind-Value:get="DefaultRoleID" @bind-Value:set="ChangeHandler">
+        <ChildContent Context="roleID">@NameOf(roleID)</ChildContent>
+    </InputControlSelect>
+    <p class="hint">@AppTexts.AdminDefaultRoleHint</p>
+</div>
+
+@code {
+
+    private const string SelectID = "admin-default-role";
+
+    // The roles the caller may give; the default role that is set now is added when it is not one of them.
+    [Parameter, EditorRequired]
+    public List<(Guid? ID, string Name)> OptionList { get; set; }
+
+    [Parameter]
+    public Guid? DefaultRoleID { get; set; }
+
+    [Parameter]
+    public EventCallback<Guid?> OnChanged { get; set; }
+
+    private HashSet<Guid?> OptionIDSet => [.. OptionList.Select(x => x.ID)];
+    private string NameOf(Guid? roleID) => OptionList.FirstOrDefault(x => x.ID == roleID).Name ?? string.Empty;
+    private Task ChangeHandler(Guid? roleID) => OnChanged.InvokeAsync(roleID);
+
+}

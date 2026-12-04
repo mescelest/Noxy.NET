@@ -1,0 +1,62 @@
+h2, p {
+    margin: 0;
+}
+
+.add-row {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: flex-end;
+    column-gap: var(--size-gap-xs);
+}
+
+.add-row ::deep .email {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.add-row ::deep .expiry {
+    flex: 0 0 auto;
+}
+
+/* The one place the code is ever shown. */
+.created {
+    display: flex;
+    flex: 0 0 auto;
+    flex-flow: column;
+    row-gap: var(--size-gap-xxs);
+    padding: var(--size-gap-xs);
+    border: var(--size-border-width-sm) solid var(--color-highlight);
+    border-radius: var(--size-border-radius-md);
+    background: var(--color-offset-primary-sm);
+}
+
+.code-row {
+    display: flex;
+    align-items: center;
+    column-gap: var(--size-gap-xs);
+}
+
+.code {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    user-select: all;
+}
+
+.created-hint {
+    color: var(--color-muted);
+    font: var(--font-label);
+}
+
+.list {
+    display: flex;
+    flex: 1 1 auto;
+    flex-flow: column;
+    row-gap: var(--size-gap-tiny);
+    min-height: 0;
+    overflow-y: auto;
+}
+
+.empty {
+    color: var(--color-muted);
+}

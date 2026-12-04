@@ -1,0 +1,22 @@
+@inherits BaseComponentElement
+
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    <div class="side">
+        @SideContent
+    </div>
+    <div class="main">
+        @ChildContent
+    </div>
+</div>
+
+@code {
+
+    // The content of the chosen menu point.
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    // The menu: the user's info and the menu points. In a narrow window it comes above the content.
+    [Parameter]
+    public RenderFragment? SideContent { get; set; }
+
+}

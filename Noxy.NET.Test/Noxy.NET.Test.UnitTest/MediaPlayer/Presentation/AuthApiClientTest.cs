@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text.Json;
+using Noxy.NET.MediaPlayer.Domain.Enums;
 using Noxy.NET.MediaPlayer.Domain.Responses.Authentication;
 using Noxy.NET.MediaPlayer.Presentation.Exceptions;
 using Noxy.NET.MediaPlayer.Presentation.Services;
@@ -151,5 +152,22 @@ public class AuthApiClientTest
         ApiException exception = await Assert.ThrowsAsync<ApiException>(() => _client.Refresh("secret-refresh-token"));
 
         Assert.DoesNotContain("secret-refresh-token", exception.Message);
+    }
+
+    [Theory]
+    [InlineData("Closed", RegistrationModeEnum.Closed)]
+    [InlineData("InviteOnly", RegistrationModeEnum.InviteOnly)]
+    [InlineData("Open", RegistrationModeEnum.Open)]
+    public async Task GetRegistrationMode_ReadsTheModeAnonymously(string json, RegistrationModeEnum expected)
+    {
+        _handler.Respond = _ => FakeHttpMessageHandler.Json(HttpStatusCode.OK, $"{{\"mode\":\"{json}\"}}");
+
+        RegistrationModeEnum mode = await _client.GetRegistrationMode();
+
+        FakeHttpMessageHandler.RecordedRequest request = Single();
+        Assert.Equal(HttpMethod.Get, request.Method);
+        Assert.Equal("https://server.example/Auth/RegistrationMode", request.Uri?.ToString());
+        Assert.Null(request.Authorization);
+        Assert.Equal(expected, mode);
     }
 }

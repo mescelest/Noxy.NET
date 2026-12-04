@@ -1,0 +1,38 @@
+.AdminSidebar {
+    display: flex;
+    flex: 1 1 auto;
+    flex-flow: column;
+    min-height: 0;
+}
+
+.link-list {
+    display: flex;
+    flex: 0 0 auto;
+    flex-flow: column;
+    row-gap: var(--size-gap-tiny);
+    padding: var(--size-gap-sm);
+}
+
+.link-list ::deep > .link {
+    display: flex;
+    align-items: center;
+    column-gap: var(--size-gap-xs);
+    min-height: var(--size-control-sm);
+    padding: var(--size-gap-xxs) var(--size-gap-xs);
+    border-radius: var(--size-border-radius-md);
+    color: var(--color-complementary);
+    text-decoration: none;
+    overflow: hidden;
+}
+
+.link-list ::deep > .link:hover {
+    background: var(--color-offset-primary-md);
+}
+
+.link-list ::deep > .link:focus-visible {
+    outline: var(--size-border-width-md) solid var(--color-highlight);
+}
+
+.link-list ::deep > .link.active {
+    background: var(--color-offset-primary-lg);
+}

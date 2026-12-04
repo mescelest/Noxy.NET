@@ -1,0 +1,67 @@
+@inherits BaseComponentElement
+
+@* Asks for one code: an invite at sign-up, or the setup key of the server. The owner decides what the code means and closes the dialog; it stays open while the owner shows a message. *@
+<Dialog @attributes="AdditionalAttributes" class="@CssClass" Open="Open" OpenChanged="OpenChanged">
+    <h2>@Title</h2>
+    @if (Open)
+    {
+        <div class="form">
+            <WebForm T="FormModelInviteCode" Context="_context" OnSubmit="Submit">
+                <MessageBox MessageList="MessageList" Status="StatusEnum.Error"/>
+                <InputGroupText DisplayName="@Label" @bind-Value="_context.Model.Code"/>
+                <div class="actions">
+                    <Button Type="@HTMLButtonTypeEnum.Submit" Status="StatusEnum.Highlight" Loading="@_context.IsSubmitting">@AppTexts.InviteCodeSubmit</Button>
+                </div>
+            </WebForm>
+        </div>
+    }
+</Dialog>
+
+@code {
+
+    [Parameter]
+    public bool Open { get; set; }
+
+    [Parameter]
+    public EventCallback<bool> OpenChanged { get; set; }
+
+    [Parameter, EditorRequired]
+    public string Title { get; set; } = string.Empty;
+
+    [Parameter, EditorRequired]
+    public string Label { get; set; } = string.Empty;
+
+    // Why the last code did not work. Generic on purpose: it never says whether a code was wrong, expired or used.
+    [Parameter]
+    public string? Message { get; set; }
+    private List<string> MessageList => string.IsNullOrEmpty(Message) ? [] : [Message];
+
+    // The entered code. The dialog does not close itself: the owner does when the code worked.
+    [Parameter]
+    public EventCallback<string> OnSubmit { get; set; }
+
+    private WebFormContext<FormModelInviteCode> _context = new(new());
+    private bool _wasOpen;
+    private string _lastLabel = string.Empty;
+
+    // A dialog that opens again starts with an empty field.
+    protected override void OnParametersSet()
+    {
+        base.OnParametersSet();
+        // Also when the dialog asks for something else (the invite, then the setup key): the old text is not the answer to the new question.
+        if (Open && (!_wasOpen || Label != _lastLabel)) _context = new(new());
+
+        _lastLabel = Label;
+
+        _wasOpen = Open;
+    }
+
+    private async Task Submit(WebFormContext<FormModelInviteCode> context)
+    {
+        string code = context.Model.Code.Trim();
+        // A code the owner turned down is not kept: the next try starts with an empty field.
+        context.Model.Code = string.Empty;
+        await OnSubmit.InvokeAsync(code);
+    }
+
+}

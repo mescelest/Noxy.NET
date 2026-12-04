@@ -56,3 +56,8 @@
     flex: none;
     background-color: var(--color-primary);
 }
+
+/* The box has no margin of its own: the room around it is set here. */
+.LyricsView ::deep > .EmptyState {
+    margin: var(--size-gap-md);
+}

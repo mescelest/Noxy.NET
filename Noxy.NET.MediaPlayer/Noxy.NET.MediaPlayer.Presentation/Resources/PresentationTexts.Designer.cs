@@ -598,5 +598,284 @@ namespace Noxy.NET.MediaPlayer.Presentation.Resources {
                 return ResourceManager.GetString("SearchHotkeyInvalid", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Code.
+        /// </summary>
+        public static string FieldCode {
+            get {
+                return ResourceManager.GetString("FieldCode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to {0} minute.
+        /// </summary>
+        public static string InviteExpiryMinuteOne {
+            get {
+                return ResourceManager.GetString("InviteExpiryMinuteOne", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to {0} minutes.
+        /// </summary>
+        public static string InviteExpiryMinuteMany {
+            get {
+                return ResourceManager.GetString("InviteExpiryMinuteMany", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to {0} hour.
+        /// </summary>
+        public static string InviteExpiryHourOne {
+            get {
+                return ResourceManager.GetString("InviteExpiryHourOne", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to {0} hours.
+        /// </summary>
+        public static string InviteExpiryHourMany {
+            get {
+                return ResourceManager.GetString("InviteExpiryHourMany", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to {0} day.
+        /// </summary>
+        public static string InviteExpiryDayOne {
+            get {
+                return ResourceManager.GetString("InviteExpiryDayOne", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to {0} days.
+        /// </summary>
+        public static string InviteExpiryDayMany {
+            get {
+                return ResourceManager.GetString("InviteExpiryDayMany", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Waiting.
+        /// </summary>
+        public static string InviteStatusWaiting {
+            get {
+                return ResourceManager.GetString("InviteStatusWaiting", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Used.
+        /// </summary>
+        public static string InviteStatusUsed {
+            get {
+                return ResourceManager.GetString("InviteStatusUsed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Expired.
+        /// </summary>
+        public static string InviteStatusExpired {
+            get {
+                return ResourceManager.GetString("InviteStatusExpired", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Revoked.
+        /// </summary>
+        public static string InviteStatusRevoked {
+            get {
+                return ResourceManager.GetString("InviteStatusRevoked", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Expires after.
+        /// </summary>
+        public static string FieldExpiry {
+            get {
+                return ResourceManager.GetString("FieldExpiry", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Invited by {0}.
+        /// </summary>
+        public static string InviteDetailCreatedBy {
+            get {
+                return ResourceManager.GetString("InviteDetailCreatedBy", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Used by {0}.
+        /// </summary>
+        public static string InviteDetailUsedBy {
+            get {
+                return ResourceManager.GetString("InviteDetailUsedBy", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Active.
+        /// </summary>
+        public static string UserStateActive {
+            get {
+                return ResourceManager.GetString("UserStateActive", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Removed, deleted {0}.
+        /// </summary>
+        public static string UserStateSoftRemoved {
+            get {
+                return ResourceManager.GetString("UserStateSoftRemoved", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Removed.
+        /// </summary>
+        public static string UserStateSoftRemovedNoDate {
+            get {
+                return ResourceManager.GetString("UserStateSoftRemovedNoDate", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Hard removed.
+        /// </summary>
+        public static string UserStateHardRemoved {
+            get {
+                return ResourceManager.GetString("UserStateHardRemoved", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to No role.
+        /// </summary>
+        public static string UserNoRole {
+            get {
+                return ResourceManager.GetString("UserNoRole", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Super admin.
+        /// </summary>
+        public static string UserSuperAdmin {
+            get {
+                return ResourceManager.GetString("UserSuperAdmin", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Manage invites.
+        /// </summary>
+        public static string RightManageInvites {
+            get {
+                return ResourceManager.GetString("RightManageInvites", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Manage users.
+        /// </summary>
+        public static string RightManageUsers {
+            get {
+                return ResourceManager.GetString("RightManageUsers", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Manage roles.
+        /// </summary>
+        public static string RightManageRoles {
+            get {
+                return ResourceManager.GetString("RightManageRoles", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Remove users.
+        /// </summary>
+        public static string RightRemoveUsers {
+            get {
+                return ResourceManager.GetString("RightRemoveUsers", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Rights.
+        /// </summary>
+        public static string FieldRoleRights {
+            get {
+                return ResourceManager.GetString("FieldRoleRights", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Closed.
+        /// </summary>
+        public static string RegistrationModeClosedTitle {
+            get {
+                return ResourceManager.GetString("RegistrationModeClosedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Nobody can sign up. Accounts that exist keep working..
+        /// </summary>
+        public static string RegistrationModeClosedDescription {
+            get {
+                return ResourceManager.GetString("RegistrationModeClosedDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Invite only.
+        /// </summary>
+        public static string RegistrationModeInviteOnlyTitle {
+            get {
+                return ResourceManager.GetString("RegistrationModeInviteOnlyTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to A valid invite is needed to sign up..
+        /// </summary>
+        public static string RegistrationModeInviteOnlyDescription {
+            get {
+                return ResourceManager.GetString("RegistrationModeInviteOnlyDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Open.
+        /// </summary>
+        public static string RegistrationModeOpenTitle {
+            get {
+                return ResourceManager.GetString("RegistrationModeOpenTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Anyone who can reach the server can sign up..
+        /// </summary>
+        public static string RegistrationModeOpenDescription {
+            get {
+                return ResourceManager.GetString("RegistrationModeOpenDescription", resourceCulture);
+            }
+        }
     }
 }

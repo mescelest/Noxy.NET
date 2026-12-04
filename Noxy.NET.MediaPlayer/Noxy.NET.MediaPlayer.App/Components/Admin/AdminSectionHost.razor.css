@@ -1,0 +1,7 @@
+.AdminSectionHost {
+    display: flex;
+    flex: 1 1 auto;
+    flex-flow: column;
+    min-height: 0;
+    padding: var(--size-gap-sm);
+}

@@ -1,0 +1,125 @@
+@inject IAdminService ServiceAdmin
+@inject IState<FeatureRightsState> StateRights
+@inject IToastService ServiceToast
+@inherits BaseComponentElementFluxor
+
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    <MessageBox MessageList="LoadMessageList" Status="StatusEnum.Error"/>
+    @if (IsLoading)
+    {
+        <Loader Loading="true" Label="@AppTexts.AdminRolesLoading"/>
+    }
+    @if (_isLoaded)
+    {
+        <div class="toolbar">
+            <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Success" @onclick="ClickAddHandler">
+                <MaterialIcon Icon="add" Size="var(--size-icon-sm)"/>
+                <span>@AppTexts.AdminRolesAdd</span>
+            </Button>
+        </div>
+
+        <div class="list" role="table">
+            @foreach (ResponseRole role in _roleList)
+            {
+                <AdminRoleRow @key="role.ID" Role="role" CanEdit="CanEdit(role)" DeleteBlock="DeleteBlockOf(role)" OnEdit="Edit" OnDelete="AskDelete"/>
+            }
+            @if (_roleList.Count == 0)
+            {
+                <p class="empty">@AppTexts.AdminRolesEmpty</p>
+            }
+        </div>
+    }
+
+    <AdminRoleDialog Open="_dialogOpen" OpenChanged="HandleDialogOpenChanged" Role="_dialogRole" OnSaved="Load"/>
+    <ConfirmActionDialog Open="_deleteOpen" OpenChanged="HandleDeleteOpenChanged" Title="@DeleteTitle" Message="@AppTexts.AdminRolesDeleteMessage" AcceptText="@AppTexts.AdminRolesDelete" AcceptStatus="StatusEnum.Error" OnSubmit="ConfirmDelete"/>
+</div>
+
+@code {
+
+    private List<ResponseRole> _roleList = [];
+    private Guid? _defaultRoleID;
+    private string? _loadMessage;
+    private bool _isLoaded;
+
+    private bool _dialogOpen;
+    private ResponseRole? _dialogRole;
+
+    private ResponseRole? _deleteRole;
+    private bool _deleteOpen;
+
+    // A super admin's role is ignored by the server, so it protects nothing here either.
+    private string? CallerRoleName => StateRights.Value.IsSuperAdmin ? null : StateRights.Value.RoleName;
+    private bool IsLoading => !_isLoaded && _loadMessage is null;
+    private List<string> LoadMessageList => _loadMessage is null ? [] : [_loadMessage];
+    private string DeleteTitle => string.Format(AppTexts.AdminRolesDeleteTitle, _deleteRole?.Name ?? string.Empty);
+
+    private bool CanEdit(ResponseRole role) => AdminRoleModel.CanEdit(role, CallerRoleName);
+    private RoleDeleteBlockEnum? DeleteBlockOf(ResponseRole role) => AdminRoleModel.DeleteBlockOf(role, _defaultRoleID, CallerRoleName);
+
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync();
+        await Load();
+    }
+
+    private async Task Load()
+    {
+        try
+        {
+            _roleList = await ServiceAdmin.GetRoleList();
+            // Whether a role is the default decides if it can be deleted. Only those who manage users may read it: for the rest the server answers a refusal, and it then simply blocks nothing here.
+            _defaultRoleID = StateRights.Value.Rights.Has(RightEnum.ManageUsers) ? await ServiceAdmin.GetDefaultRole() : null;
+            _loadMessage = null;
+            _isLoaded = true;
+        }
+        catch (Exception exception) when (exception is ApiException or HttpRequestException or ServerAddressMissingException)
+        {
+            _loadMessage = exception.ToActionMessage();
+        }
+    }
+
+    private void ClickAddHandler()
+    {
+        _dialogRole = null;
+        _dialogOpen = true;
+    }
+
+    private void Edit(ResponseRole role)
+    {
+        _dialogRole = role;
+        _dialogOpen = true;
+    }
+
+    private void HandleDialogOpenChanged(bool open)
+    {
+        _dialogOpen = open;
+    }
+
+    private void AskDelete(ResponseRole role)
+    {
+        _deleteRole = role;
+        _deleteOpen = true;
+    }
+
+    private void HandleDeleteOpenChanged(bool open)
+    {
+        _deleteOpen = open;
+    }
+
+    private async Task ConfirmDelete(bool accepted)
+    {
+        if (_deleteRole is not { } role) return;
+
+        try
+        {
+            await ServiceAdmin.DeleteRole(role.ID);
+        }
+        catch (Exception exception) when (exception is ApiException or HttpRequestException or ServerAddressMissingException)
+        {
+            ServiceToast.ShowError(exception.ToActionMessage());
+        }
+
+        await Load();
+    }
+
+}

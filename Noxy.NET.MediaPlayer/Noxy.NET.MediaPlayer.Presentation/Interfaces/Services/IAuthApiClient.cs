@@ -1,3 +1,4 @@
+using Noxy.NET.MediaPlayer.Domain.Enums;
 using Noxy.NET.MediaPlayer.Domain.Responses.Authentication;
 
 namespace Noxy.NET.MediaPlayer.Presentation.Interfaces.Services;
@@ -14,4 +15,7 @@ public interface IAuthApiClient
     Task<ResponseAuthentication> SignInGoogle(string idToken, string? inviteCode = null);
 
     Task<ResponseAuthentication> Refresh(string refreshToken);
+
+    // Who may sign up (GET /Auth/RegistrationMode). Needs no sign-in.
+    Task<RegistrationModeEnum> GetRegistrationMode();
 }

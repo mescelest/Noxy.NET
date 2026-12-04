@@ -1969,4 +1969,268 @@ Nothing is deleted from your library on the server.</value>
     <value>Play</value>
         <comment>The play button in the header of the song page.</comment>
   </data>
+    <data name="InviteCodeTitle" xml:space="preserve">
+    <value>Enter your invite</value>
+        <comment>The title of the dialog that asks for the invite code at sign-up.</comment>
+  </data>
+    <data name="InviteCodeLabel" xml:space="preserve">
+    <value>Invite code</value>
+        <comment>The label of the field of the invite code at sign-up.</comment>
+  </data>
+    <data name="SetupKeyTitle" xml:space="preserve">
+    <value>Enter the setup key</value>
+        <comment>The title of the dialog that asks for the setup key of the server, shown to the owner at sign-up.</comment>
+  </data>
+    <data name="SetupKeyLabel" xml:space="preserve">
+    <value>Setup key</value>
+        <comment>The label of the field of the setup key.</comment>
+  </data>
+    <data name="InviteCodeSubmit" xml:space="preserve">
+    <value>Continue</value>
+        <comment>The button of the dialog that asks for an invite code or the setup key.</comment>
+  </data>
+    <data name="InviteCodeInvalid" xml:space="preserve">
+    <value>The invite is not valid.</value>
+        <comment>Shown in the invite code dialog when the code is wrong, used, expired, revoked or for another email; it never says which.</comment>
+  </data>
+    <data name="SetupKeyInvalid" xml:space="preserve">
+    <value>The setup key is not right.</value>
+        <comment>Shown in the setup key dialog when the key is missing or wrong.</comment>
+  </data>
+    <data name="SignUpClosed" xml:space="preserve">
+    <value>Registration is closed.</value>
+        <comment>The toast when nobody can sign up.</comment>
+  </data>
+    <data name="SignUpBanned" xml:space="preserve">
+    <value>This account cannot be used.</value>
+        <comment>The toast when the account was removed and cannot sign up again.</comment>
+  </data>
+    <data name="SignInCancelled" xml:space="preserve">
+    <value>Sign-in cancelled.</value>
+        <comment>The toast when the user closed the invite dialog of a Google sign-in, so no account was created.</comment>
+  </data>
+    <data name="HeaderAdminPanel" xml:space="preserve">
+    <value>Admin panel</value>
+        <comment>The tooltip and name of the header button that opens the admin panel.</comment>
+  </data>
+    <data name="HeaderInvite" xml:space="preserve">
+    <value>Invite someone</value>
+        <comment>The tooltip and name of the header button that opens the invite dialog.</comment>
+  </data>
+    <data name="InviteDialogTitle" xml:space="preserve">
+    <value>Invites</value>
+        <comment>The title of the invite dialog.</comment>
+  </data>
+    <data name="InviteDialogAdd" xml:space="preserve">
+    <value>Create invite</value>
+        <comment>The button that creates an invite for the email.</comment>
+  </data>
+    <data name="InviteDialogRevoke" xml:space="preserve">
+    <value>Revoke</value>
+        <comment>The button that takes a waiting invite back.</comment>
+  </data>
+    <data name="InviteDialogEmpty" xml:space="preserve">
+    <value>No invites yet.</value>
+        <comment>Shown in the invite dialog when there are no invites.</comment>
+  </data>
+    <data name="InviteDialogLoading" xml:space="preserve">
+    <value>Loading invites</value>
+        <comment>The label of the loader of the invite dialog.</comment>
+  </data>
+    <data name="InviteDialogCodeTitle" xml:space="preserve">
+    <value>Invite code for {0}</value>
+        <comment>The heading above the code of a new invite; {0} is the email it is for.</comment>
+  </data>
+    <data name="InviteDialogCodeHint" xml:space="preserve">
+    <value>Copy it now: it is shown only once. It works for this email only, until {0}.</value>
+        <comment>The note under the code of a new invite; {0} is when it expires.</comment>
+  </data>
+    <data name="InviteDialogCopy" xml:space="preserve">
+    <value>Copy</value>
+        <comment>The button that copies the new invite code.</comment>
+  </data>
+    <data name="InviteDialogCopied" xml:space="preserve">
+    <value>Invite code copied.</value>
+        <comment>The toast after the invite code was copied.</comment>
+  </data>
+    <data name="AdminTitle" xml:space="preserve">
+    <value>Admin</value>
+        <comment>The name of the admin page, for a screen reader.</comment>
+  </data>
+    <data name="AdminSidebarLabel" xml:space="preserve">
+    <value>Admin menu</value>
+        <comment>The name of the menu of the admin page, for a screen reader.</comment>
+  </data>
+    <data name="AdminSectionUsers" xml:space="preserve">
+    <value>Users</value>
+        <comment>The menu point of the admin page that lists the users.</comment>
+  </data>
+    <data name="AdminSectionRoles" xml:space="preserve">
+    <value>Roles</value>
+        <comment>The menu point of the admin page that lists the roles.</comment>
+  </data>
+    <data name="AdminSectionRegistration" xml:space="preserve">
+    <value>Registration</value>
+        <comment>The menu point of the admin page where the super admin chooses who may sign up.</comment>
+  </data>
+    <data name="AdminUserInfoSuperAdmin" xml:space="preserve">
+    <value>Super admin</value>
+        <comment>What the user info of the admin page says instead of a role, for a super admin.</comment>
+  </data>
+    <data name="AdminUserInfoNoRole" xml:space="preserve">
+    <value>No role</value>
+        <comment>What the user info of the admin page says when the user has no role.</comment>
+  </data>
+    <data name="AdminUsersLoading" xml:space="preserve">
+    <value>Loading users</value>
+        <comment>The label of the loader of the users list.</comment>
+  </data>
+    <data name="AdminUsersEmail" xml:space="preserve">
+    <value>Email</value>
+        <comment>The heading of the email column of the users list.</comment>
+  </data>
+    <data name="AdminUsersRole" xml:space="preserve">
+    <value>Role</value>
+        <comment>The heading of the role column of the users list.</comment>
+  </data>
+    <data name="AdminUsersState" xml:space="preserve">
+    <value>State</value>
+        <comment>The heading of the state column of the users list.</comment>
+  </data>
+    <data name="AdminUsersInvitedBy" xml:space="preserve">
+    <value>Invited by</value>
+        <comment>The heading of the column that says who invited the user.</comment>
+  </data>
+    <data name="AdminUsersEmpty" xml:space="preserve">
+    <value>There are no users.</value>
+        <comment>Shown when the users list is empty.</comment>
+  </data>
+    <data name="AdminUsersSoftRemove" xml:space="preserve">
+    <value>Remove</value>
+        <comment>The row menu entry that removes a user for the grace period.</comment>
+  </data>
+    <data name="AdminUsersRestore" xml:space="preserve">
+    <value>Restore</value>
+        <comment>The row menu entry that makes a removed user active again.</comment>
+  </data>
+    <data name="AdminUsersHardRemove" xml:space="preserve">
+    <value>Delete now</value>
+        <comment>The row menu entry that deletes a user's data at once.</comment>
+  </data>
+    <data name="AdminUsersSoftRemoveTitle" xml:space="preserve">
+    <value>Remove {0}?</value>
+        <comment>The title of the dialog that asks to remove a user; {0} is their email.</comment>
+  </data>
+    <data name="AdminUsersSoftRemoveMessage" xml:space="preserve">
+    <value>They are signed out and cannot sign in. Their data is kept until the grace period ends, and until then you can restore them.</value>
+        <comment>The text of the dialog that asks to remove a user.</comment>
+  </data>
+    <data name="AdminUsersSoftRemoveConfirm" xml:space="preserve">
+    <value>Remove</value>
+        <comment>The button that removes a user.</comment>
+  </data>
+    <data name="AdminUsersHardRemoveTitle" xml:space="preserve">
+    <value>Delete {0} now?</value>
+        <comment>The title of the dialog that asks to delete a user for good; {0} is their email.</comment>
+  </data>
+    <data name="AdminUsersHardRemoveMessage" xml:space="preserve">
+    <value>Their songs, playlists and everything else of theirs are deleted at once. They can never sign up again with this email.</value>
+        <comment>The text of the dialog that asks to delete a user for good.</comment>
+  </data>
+    <data name="AdminUsersHardRemoveWarning" xml:space="preserve">
+    <value>This cannot be undone.</value>
+        <comment>The warning of the dialog that asks to delete a user for good.</comment>
+  </data>
+    <data name="AdminUsersHardRemoveConfirm" xml:space="preserve">
+    <value>Delete now</value>
+        <comment>The button that deletes a user for good.</comment>
+  </data>
+    <data name="AdminDefaultRoleLabel" xml:space="preserve">
+    <value>Role for new accounts</value>
+        <comment>The label of the select that sets the role every new account gets.</comment>
+  </data>
+    <data name="AdminDefaultRoleHint" xml:space="preserve">
+    <value>Everyone who signs up from now on gets this role. Accounts that exist keep theirs.</value>
+        <comment>The note under the select of the default role.</comment>
+  </data>
+    <data name="AdminRolesLoading" xml:space="preserve">
+    <value>Loading roles</value>
+        <comment>The label of the loader of the roles list.</comment>
+  </data>
+    <data name="AdminRolesAdd" xml:space="preserve">
+    <value>New role</value>
+        <comment>The button that opens the dialog to create a role.</comment>
+  </data>
+    <data name="AdminRolesEmpty" xml:space="preserve">
+    <value>There are no roles yet.</value>
+        <comment>Shown when there are no roles.</comment>
+  </data>
+    <data name="AdminRolesEdit" xml:space="preserve">
+    <value>Edit</value>
+        <comment>The button that edits a role.</comment>
+  </data>
+    <data name="AdminRolesDelete" xml:space="preserve">
+    <value>Delete</value>
+        <comment>The button that deletes a role.</comment>
+  </data>
+    <data name="AdminRolesUserCountOne" xml:space="preserve">
+    <value>{0} user</value>
+        <comment>How many users have a role, for exactly one.</comment>
+  </data>
+    <data name="AdminRolesUserCount" xml:space="preserve">
+    <value>{0} users</value>
+        <comment>How many users have a role; {0} is the number.</comment>
+  </data>
+    <data name="AdminRolesNoRights" xml:space="preserve">
+    <value>No rights</value>
+        <comment>Shown in a role row when the role holds no rights.</comment>
+  </data>
+    <data name="AdminRolesEditOwn" xml:space="preserve">
+    <value>You cannot change your own role.</value>
+        <comment>The hint of the disabled edit button of the role the user holds.</comment>
+  </data>
+    <data name="AdminRolesDeleteInUse" xml:space="preserve">
+    <value>Users still have this role. Move them to another role first.</value>
+        <comment>The hint of the disabled delete button of a role that users have.</comment>
+  </data>
+    <data name="AdminRolesDeleteDefault" xml:space="preserve">
+    <value>New accounts get this role. Choose another default role first.</value>
+        <comment>The hint of the disabled delete button of the default role.</comment>
+  </data>
+    <data name="AdminRolesDeleteOwn" xml:space="preserve">
+    <value>You cannot delete your own role.</value>
+        <comment>The hint of the disabled delete button of the role the user holds.</comment>
+  </data>
+    <data name="AdminRolesDeleteTitle" xml:space="preserve">
+    <value>Delete {0}?</value>
+        <comment>The title of the dialog that asks to delete a role; {0} is its name.</comment>
+  </data>
+    <data name="AdminRolesDeleteMessage" xml:space="preserve">
+    <value>The role is deleted. Nobody has it, so no account loses any right.</value>
+        <comment>The text of the dialog that asks to delete a role.</comment>
+  </data>
+    <data name="AdminRoleDialogNew" xml:space="preserve">
+    <value>New role</value>
+        <comment>The title of the dialog that creates a role.</comment>
+  </data>
+    <data name="AdminRoleDialogEdit" xml:space="preserve">
+    <value>Edit role</value>
+        <comment>The title of the dialog that edits a role.</comment>
+  </data>
+    <data name="AdminRoleDialogSave" xml:space="preserve">
+    <value>Save</value>
+        <comment>The button that saves a role.</comment>
+  </data>
+    <data name="AdminRegistrationTitle" xml:space="preserve">
+    <value>Who can sign up</value>
+        <comment>The heading of the registration section of the admin page.</comment>
+  </data>
+    <data name="AdminLoadFailedTitle" xml:space="preserve">
+    <value>The admin page could not be opened</value>
+        <comment>The title of the error page of the admin page when the rights could not be read.</comment>
+  </data>
+    <data name="AdminLoadFailedRetry" xml:space="preserve">
+    <value>Try again</value>
+        <comment>The button of the error page of the admin page that reads the rights again.</comment>
+  </data>
 </root>

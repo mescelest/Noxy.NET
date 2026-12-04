@@ -17,6 +17,8 @@
     </div>
 
     <div class="group right">
+        <HeaderRightsButtons/>
+
         <div class="connection-status" data-offline="@StateSession.Value.IsOffline">
             <div class="connection-message" role="status">
                 @if (StateSession.Value.IsOffline)
