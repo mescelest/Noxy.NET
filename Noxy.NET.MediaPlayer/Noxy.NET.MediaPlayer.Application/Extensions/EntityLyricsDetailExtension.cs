@@ -4,7 +4,6 @@ using Noxy.NET.MediaPlayer.Domain.Responses.Lyrics;
 
 namespace Noxy.NET.MediaPlayer.Application.Extensions;
 
-// Here and not with the other response extensions, because the lines come from the LRC parser.
 public static class EntityLyricsDetailExtension
 {
     extension(EntityLyrics lyrics)

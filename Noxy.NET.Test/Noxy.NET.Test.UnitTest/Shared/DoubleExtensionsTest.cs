@@ -19,8 +19,8 @@ public class DoubleExtensionsTest
     [Fact]
     public void Equals_WithinTheTolerance_IsTrue()
     {
-        Assert.True(0.1.EqualsWithin(0.1 + 1e-12, 1e-9));
-        Assert.True(0.30000000000000004.EqualsWithin(0.3, 1e-9));
+        Assert.True(0.1.EqualsWithin(0.1 + 1e-12));
+        Assert.True(0.30000000000000004.EqualsWithin(0.3));
     }
 
     [Fact]

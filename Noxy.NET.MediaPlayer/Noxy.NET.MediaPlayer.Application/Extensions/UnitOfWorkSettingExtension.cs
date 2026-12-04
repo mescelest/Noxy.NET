@@ -7,7 +7,6 @@ public static class UnitOfWorkSettingExtension
 {
     extension(IUnitOfWork uow)
     {
-        // The saved value of the user, or the default when there is no row or it is no longer valid.
         public async Task<bool> GetBoolean(Guid userID, SettingDeclarationBoolean declaration, CancellationToken cancellationToken = default)
         {
             return (bool)declaration.ReadValue(await uow.Setting.FindSetting(userID, declaration.Key, cancellationToken));

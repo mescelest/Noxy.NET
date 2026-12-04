@@ -13,8 +13,6 @@ public class ConfigStorage : IValidatableObject
     [Required]
     public string RootPath { get; set; } = string.Empty;
 
-    // The folders inside the root. The defaults are also in appsettings.json.
-
     // Where the media files of the library are kept.
     [Required]
     [RegularExpression(FolderNamePattern)]
@@ -38,15 +36,12 @@ public class ConfigStorage : IValidatableObject
     [Range(1, long.MaxValue)]
     public long MaxSizeBytes { get; set; } = 100L * 1024 * 1024;
 
-    // Listed in configuration only, because the binder appends to a default array instead of replacing it.
     [MinLength(1)]
     public string[] AllowedExtensionList { get; set; } = [];
 
-    // Per user. Keeps the library list that every device downloads at a known size.
     [Range(1, int.MaxValue)]
     public int MaxFilesPerUser { get; set; } = 5000;
 
-    // Per user. Zero means no limit.
     [Range(0, long.MaxValue)]
     public long MaxBytesPerUser { get; set; }
 

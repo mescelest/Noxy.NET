@@ -10,7 +10,6 @@ public static class UnitOfWorkExtension
 {
     extension(IUnitOfWork uow)
     {
-        // The entries are in position order, which is the order everything that reads or changes a playlist works on.
         public async Task<EntityPlaylist> LoadPlaylistWithEntries(Guid userID, Guid id, CancellationToken cancellationToken)
         {
             EntityPlaylist playlist = await uow.Playlist.FindPlaylistWithEntries(id, userID, cancellationToken) ?? throw new PlaylistNotFoundException();
@@ -18,7 +17,6 @@ public static class UnitOfWorkExtension
             return playlist;
         }
 
-        // Makes the artists of the file exactly desiredList, in that order. Does nothing and returns false when they already are. The file's own list is updated too, so a response built from it afterwards is right.
         public bool SetArtistList(EntityMediaFile file, List<EntityArtist> desiredList)
         {
             if (file.ArtistLinkList.OrderBy(x => x.Position).Select(x => x.ArtistID).SequenceEqual(desiredList.Select(x => x.ID))) return false;
@@ -55,7 +53,6 @@ public static class UnitOfWorkExtension
             return true;
         }
 
-        // Puts into the change set the items the file joined or left with their new file counts, so devices learn of new items and changed counts. The count is the committed one, which does not include this change yet, and an item that is new has none. Call it before the commit. The artists of an album the file has now are included, since one may be new and without any file.
         public async Task AddItemCountList(MetadataChangeSet changeSet, Guid userID, EntityMediaFile file, MediaFileItemSet before, CancellationToken cancellationToken)
         {
             MediaFileItemSet after = MediaFileItemSet.Of(file);

@@ -4,7 +4,6 @@ using Noxy.NET.MediaPlayer.Domain.Responses.Media;
 
 namespace Noxy.NET.MediaPlayer.Application.Commands.Media;
 
-// A member left at its default was not sent, which is different from a member sent as null. For each of artist, album, album artist and genre either the text or the IDs may be sent, never both.
 public record CommandMediaUpdate(
     Guid UserID,
     Guid ID,
@@ -21,4 +20,5 @@ public record CommandMediaUpdate(
     Optional<List<Guid>?> ArtistIDList = default,
     Optional<Guid?> AlbumID = default,
     Optional<List<Guid>?> AlbumArtistIDList = default,
-    Optional<List<Guid>?> GenreIDList = default) : ICommand<ResponseMediaFile>;
+    Optional<List<Guid>?> GenreIDList = default
+) : ICommand<ResponseMediaFile>;

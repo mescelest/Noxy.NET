@@ -6,7 +6,6 @@ namespace Noxy.NET.MediaPlayer.Application.Converters;
 
 public class OptionalJsonConverter<T> : JsonConverter<Optional<T>>
 {
-    // A JSON null is a value too ("clear this field"), so it must reach Read.
     public override bool HandleNull => true;
 
     public override Optional<T> Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
