@@ -11,7 +11,7 @@ using Noxy.NET.MediaPlayer.Persistence;
 namespace Noxy.NET.MediaPlayer.Persistence.Migrations
 {
     [DbContext(typeof(DataContext))]
-    [Migration("20261130200839_Initial")]
+    [Migration("20261204135302_Initial")]
     partial class Initial
     {
         /// <inheritdoc />
@@ -53,6 +53,48 @@ namespace Noxy.NET.MediaPlayer.Persistence.Migrations
                     b.ToTable("ExternalLogin");
                 });
 
+            modelBuilder.Entity("Noxy.NET.MediaPlayer.Persistence.Tables.Authentication.TableInvite", b =>
+                {
+                    b.Property<Guid>("ID")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("CodeHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("CreatedByUserID")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("EmailBound")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("TimeCreated")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("TimeExpires")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("TimeRevoked")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid?>("UsedByUserID")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("ID");
+
+                    b.HasIndex("CodeHash")
+                        .IsUnique();
+
+                    b.HasIndex("CreatedByUserID");
+
+                    b.HasIndex("TimeCreated");
+
+                    b.ToTable("Invite");
+                });
+
             modelBuilder.Entity("Noxy.NET.MediaPlayer.Persistence.Tables.Authentication.TableRefreshToken", b =>
                 {
                     b.Property<Guid>("ID")
@@ -87,6 +129,60 @@ namespace Noxy.NET.MediaPlayer.Persistence.Migrations
                     b.ToTable("RefreshToken");
                 });
 
+            modelBuilder.Entity("Noxy.NET.MediaPlayer.Persistence.Tables.Authentication.TableRole", b =>
+                {
+                    b.Property<Guid>("ID")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("NameKey")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Rights")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("TimeCreated")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("ID");
+
+                    b.HasIndex("NameKey")
+                        .IsUnique();
+
+                    b.HasIndex("TimeCreated");
+
+                    b.ToTable("Role");
+                });
+
+            modelBuilder.Entity("Noxy.NET.MediaPlayer.Persistence.Tables.Authentication.TableServerSetting", b =>
+                {
+                    b.Property<Guid>("ID")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid?>("DefaultRoleID")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("RegistrationMode")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("TimeCreated")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("ID");
+
+                    b.HasIndex("DefaultRoleID");
+
+                    b.HasIndex("TimeCreated");
+
+                    b.ToTable("ServerSetting");
+                });
+
             modelBuilder.Entity("Noxy.NET.MediaPlayer.Persistence.Tables.Authentication.TableUser", b =>
                 {
                     b.Property<Guid>("ID")
@@ -97,6 +193,9 @@ namespace Noxy.NET.MediaPlayer.Persistence.Migrations
                         .HasMaxLength(256)
                         .HasColumnType("TEXT");
 
+                    b.Property<Guid?>("InviteID")
+                        .HasColumnType("TEXT");
+
                     b.Property<bool>("IsEmailVerified")
                         .HasColumnType("INTEGER");
 
@@ -104,13 +203,26 @@ namespace Noxy.NET.MediaPlayer.Persistence.Migrations
                         .HasMaxLength(512)
                         .HasColumnType("TEXT");
 
+                    b.Property<Guid?>("RoleID")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("State")
+                        .HasColumnType("INTEGER");
+
                     b.Property<DateTime>("TimeCreated")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("TimeRemoved")
                         .HasColumnType("TEXT");
 
                     b.HasKey("ID");
 
                     b.HasIndex("Email")
                         .IsUnique();
+
+                    b.HasIndex("RoleID");
+
+                    b.HasIndex("State");
 
                     b.HasIndex("TimeCreated");
 
@@ -679,6 +791,17 @@ namespace Noxy.NET.MediaPlayer.Persistence.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("Noxy.NET.MediaPlayer.Persistence.Tables.Authentication.TableInvite", b =>
+                {
+                    b.HasOne("Noxy.NET.MediaPlayer.Persistence.Tables.Authentication.TableUser", "CreatedByUser")
+                        .WithMany()
+                        .HasForeignKey("CreatedByUserID")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("CreatedByUser");
+                });
+
             modelBuilder.Entity("Noxy.NET.MediaPlayer.Persistence.Tables.Authentication.TableRefreshToken", b =>
                 {
                     b.HasOne("Noxy.NET.MediaPlayer.Persistence.Tables.Authentication.TableUser", "User")
@@ -688,6 +811,26 @@ namespace Noxy.NET.MediaPlayer.Persistence.Migrations
                         .IsRequired();
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Noxy.NET.MediaPlayer.Persistence.Tables.Authentication.TableServerSetting", b =>
+                {
+                    b.HasOne("Noxy.NET.MediaPlayer.Persistence.Tables.Authentication.TableRole", "DefaultRole")
+                        .WithMany()
+                        .HasForeignKey("DefaultRoleID")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("DefaultRole");
+                });
+
+            modelBuilder.Entity("Noxy.NET.MediaPlayer.Persistence.Tables.Authentication.TableUser", b =>
+                {
+                    b.HasOne("Noxy.NET.MediaPlayer.Persistence.Tables.Authentication.TableRole", "Role")
+                        .WithMany()
+                        .HasForeignKey("RoleID")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Role");
                 });
 
             modelBuilder.Entity("Noxy.NET.MediaPlayer.Persistence.Tables.Lyrics.TableLyrics", b =>

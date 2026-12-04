@@ -29,13 +29,8 @@
     </ItemGroup>
 
     <ItemGroup>
-        <Folder Include="Migrations\"/>
-    </ItemGroup>
-
-    <ItemGroup>
         <Compile Remove="Migrations\20261130141323_AddLoudnessLufs.Designer.cs"/>
         <Compile Remove="Migrations\20261130141323_AddLoudnessLufs.cs"/>
-        <Compile Remove="Migrations\DataContextModelSnapshot.cs"/>
     </ItemGroup>
 
 </Project>
