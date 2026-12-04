@@ -10,7 +10,7 @@
     {
         <BadgeListCell class="cell" TextList="RightTextList"/>
     }
-    <div class="cell count">@Role.UserCount</div>
+    <div class="cell">@Role.UserCount</div>
     @* The three dots are a child of the row, so they show while the row is hovered. *@
     <RowMenuButton OnClick="OpenMenu"/>
     <ContextMenu @ref="_menu" ItemList="MenuItemList" Side="PlacementSideEnum.Bottom" Align="PlacementAlignEnum.End"/>

@@ -44,7 +44,7 @@
 
                     @foreach (ResponseUser user in ShownList)
                     {
-                        <AdminUserRow @key="user.ID" User="user" CanEditRole="CanEditRoleOf(user)" RoleOptionList="RoleOptionListOf(user)" ActionList="ActionListOf(user)" OnRoleChanged="ChangeRole" OnAction="AskAction"/>
+                        <AdminUserRow @key="user.ID" User="user" CanEditRole="CanEditRoleOf(user)" RoleOptionList="RoleOptionListOf(user)" ActionList="ActionListOf(user)" Block="BlockOf(user)" OnRoleChanged="ChangeRole" OnAction="AskAction"/>
                     }
                 </div>
             </ResizableGrid>
@@ -83,12 +83,16 @@
 
     private bool CanEditRoleOf(ResponseUser user) => CanManageUsers && AdminUserListModel.CanEditRole(user, CallerEmail);
     private List<(Guid? ID, string Name)> RoleOptionListOf(ResponseUser user) => AdminUserListModel.RoleOptionListFor(user.RoleID, _roleList, ChoiceList);
-    private List<UserRemovalActionEnum> ActionListOf(ResponseUser user) => UserRemovalModel.ActionsFor(user, CallerEmail, Rights);
+    private List<UserRemovalActionEnum> ActionListOf(ResponseUser user) => UserRemovalModel.ActionsFor(user, Rights);
+    private UserRemovalBlockEnum? BlockOf(ResponseUser user) => UserRemovalModel.BlockOf(user, CallerEmail);
 
-    // The email takes what is left; the role and the inviter are the widths of the user, the state and the three dots are as wide as they need to be.
+    // The state is not resized, so it has a width of its own: its longest word and its header with the arrow, and room after it for the three dots, whatever the state is.
+    private const string StateTrack = "7rem";
+
+    // The email takes what is left; the role and the inviter are the widths of the user, the three dots are as wide as the button.
     private static string GridStyleOf(TableLayout layout)
     {
-        return $"grid-template-columns: {TableLayout.TrackTitle} {layout.ToResizableTrack(MediaFileTableColumnEnum.Role)} {layout.ToResizableTrack(MediaFileTableColumnEnum.InvitedBy)} auto {TableLayout.TrackMenu}";
+        return $"grid-template-columns: {TableLayout.TrackTitle} {layout.ToResizableTrack(MediaFileTableColumnEnum.Role)} {layout.ToResizableTrack(MediaFileTableColumnEnum.InvitedBy)} {StateTrack} {TableLayout.TrackMenu}";
     }
 
     private void ClickSortHandler(AdminUserSortEnum column)

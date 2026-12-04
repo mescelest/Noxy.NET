@@ -4782,11 +4782,38 @@ namespace Noxy.NET.MediaPlayer.App.Resources {
         }
         
         /// <summary>
-        ///     Looks up a localized string similar to Remove.
+        ///     Looks up a localized string similar to Remove access.
         /// </summary>
         public static string AdminUsersSoftRemove {
             get {
                 return ResourceManager.GetString("AdminUsersSoftRemove", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to This account is deleted already..
+        /// </summary>
+        public static string AdminUsersRemoveDeleted {
+            get {
+                return ResourceManager.GetString("AdminUsersRemoveDeleted", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to You cannot remove your own account..
+        /// </summary>
+        public static string AdminUsersRemoveOwn {
+            get {
+                return ResourceManager.GetString("AdminUsersRemoveOwn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to A super admin cannot be removed..
+        /// </summary>
+        public static string AdminUsersRemoveSuperAdmin {
+            get {
+                return ResourceManager.GetString("AdminUsersRemoveSuperAdmin", resourceCulture);
             }
         }
         
@@ -4800,7 +4827,7 @@ namespace Noxy.NET.MediaPlayer.App.Resources {
         }
         
         /// <summary>
-        ///     Looks up a localized string similar to Delete now.
+        ///     Looks up a localized string similar to Delete account.
         /// </summary>
         public static string AdminUsersHardRemove {
             get {

@@ -36,7 +36,20 @@ public static class AdminUserListModel
         return !IsCaller(user, callerEmail) && !user.IsSuperAdmin && user.State != UserStateEnum.HardRemoved;
     }
 
+    // The state in one word, for the cell of the table; StateDetailOf has the rest.
     public static string StateTextOf(ResponseUser user)
+    {
+        return user.State switch
+        {
+            UserStateEnum.Active => PresentationTexts.UserStateActive,
+            UserStateEnum.SoftRemoved => PresentationTexts.UserStateSoftRemovedShort,
+            UserStateEnum.HardRemoved => PresentationTexts.UserStateHardRemovedShort,
+            _ => throw new InvalidEnumArgumentException(nameof(user), (int)user.State, typeof(UserStateEnum))
+        };
+    }
+
+    // The state as it is said in full, for the tooltip of the cell: a removed account says when it is deleted for good.
+    public static string StateDetailOf(ResponseUser user)
     {
         return user.State switch
         {

@@ -43,10 +43,6 @@
     min-width: 0;
 }
 
-.count {
-    padding-inline-end: var(--size-gap-xs);
-}
-
 .header-row ::deep > .sort > button {
     color: var(--color-complementary);
     background-color: transparent;

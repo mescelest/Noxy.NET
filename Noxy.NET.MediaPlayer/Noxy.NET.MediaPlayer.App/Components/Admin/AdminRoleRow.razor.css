@@ -34,8 +34,3 @@
     color: var(--color-muted);
     font: var(--font-label);
 }
-
-/* The column of the number of users is a little wider than its header and numbers need: the header shares the track and has the same room. */
-.count {
-    padding-inline-end: var(--size-gap-xs);
-}

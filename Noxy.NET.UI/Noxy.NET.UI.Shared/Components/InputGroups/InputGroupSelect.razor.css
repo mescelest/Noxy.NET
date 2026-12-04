@@ -13,12 +13,18 @@
     align-self: flex-start;
 }
 
+/* The arrow of the select of the other forms (InputControlSelect): the same chevron, turned down, in the same place and size. */
 .InputGroupSelect ::deep > .TemplateInputGroup > .wrapper > .control::after {
-    content: "▼" / "";
+    content: "❯" / "";
+    display: flex;
+    align-items: center;
     position: absolute;
-    right: var(--size-gap-xxs, 0.5rem);
+    right: 0.75rem;
     top: 50%;
-    transform: translateY(-50%);
+    height: var(--size-control-icon, var(--size-icon-sm, 1.5rem));
+    color: var(--color-complementary, inherit);
+    font-size: 0.875rem;
+    transform: translateY(-50%) rotate(90deg);
     pointer-events: none;
 }
 

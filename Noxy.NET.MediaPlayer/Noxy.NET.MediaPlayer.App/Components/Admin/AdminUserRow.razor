@@ -15,7 +15,7 @@
         }
     </div>
     <Ellipsis class="cell" Text="@InvitedByText"/>
-    <Ellipsis class="cell" Text="@StateText"/>
+    <Ellipsis class="cell" Text="@StateText" Title="@StateDetail" data-removing="@IsRemoving" data-deleted="@IsDeleted"/>
     @* The three dots are a child of the row, so they show while the row is hovered; a row with no removal to offer has an empty cell in their place. *@
     @if (HasMenu)
     {
@@ -43,10 +43,14 @@
     [AllowNull]
     public List<(Guid? ID, string Name)> RoleOptionList { get => field ??= []; set; }
 
-    // The removals the row menu offers; none means no menu.
+    // The removals the row menu offers; none means no menu (the caller has not the right).
     [Parameter]
     [AllowNull]
     public List<UserRemovalActionEnum> ActionList { get => field ??= []; set; }
+
+    // Why the removals are off for this row: they are still in the menu, and the menu says why. Null when they can be used.
+    [Parameter]
+    public UserRemovalBlockEnum? Block { get; set; }
 
     [Parameter]
     public EventCallback<(Guid UserID, Guid? RoleID)> OnRoleChanged { get; set; }
@@ -57,10 +61,15 @@
     private ContextMenu? _menu;
 
     private bool IsRemoved => User.State != UserStateEnum.Active;
+
+    // The state cell has the colour of what happened: the grace period of a removal is a warning, a deletion is an error.
+    private bool IsRemoving => User.State == UserStateEnum.SoftRemoved;
+    private bool IsDeleted => User.State == UserStateEnum.HardRemoved;
     private bool HasMenu => ActionList.Count > 0;
     private HashSet<Guid?> OptionIDSet => [.. RoleOptionList.Select(x => x.ID)];
     private string NameOf(Guid? roleID) => RoleOptionList.FirstOrDefault(x => x.ID == roleID).Name ?? string.Empty;
     private string StateText => AdminUserListModel.StateTextOf(User);
+    private string StateDetail => AdminUserListModel.StateDetailOf(User);
     private string InvitedByText => AdminUserListModel.InvitedByTextOf(User);
 
     private string RoleText => AdminUserListModel.RoleTextOf(User);
@@ -68,15 +77,32 @@
     private Task ChangeRoleHandler(Guid? roleID) => OnRoleChanged.InvokeAsync((User.ID, roleID));
     private Task OpenMenu(MouseEventArgs args) => _menu is null ? Task.CompletedTask : _menu.OpenAt(args);
 
+    // The removals are in the menu whoever the row is; one that cannot be used says why.
     private List<ContextMenuItem> MenuItemList => [.. ActionList.Select(ItemOf)];
+
+    // The reason the removals that cannot be used give; null when they can.
+    private string? BlockReason
+    {
+        get
+        {
+            return Block switch
+            {
+                    null => null,
+                    UserRemovalBlockEnum.IsOwn => AppTexts.AdminUsersRemoveOwn,
+                    UserRemovalBlockEnum.IsSuperAdmin => AppTexts.AdminUsersRemoveSuperAdmin,
+                    UserRemovalBlockEnum.IsDeleted => AppTexts.AdminUsersRemoveDeleted,
+                    _ => throw new InvalidEnumArgumentException(nameof(Block), (int)Block.Value, typeof(UserRemovalBlockEnum))
+            };
+        }
+    }
 
     private ContextMenuItem ItemOf(UserRemovalActionEnum action)
     {
         return action switch
         {
-                UserRemovalActionEnum.SoftRemove => ContextMenuItem.Item(AppTexts.AdminUsersSoftRemove, () => OnAction.InvokeAsync((User, action)), isDestructive: true, icon: "person_remove"),
-                UserRemovalActionEnum.Restore => ContextMenuItem.Item(AppTexts.AdminUsersRestore, () => OnAction.InvokeAsync((User, action)), icon: "restore"),
-                UserRemovalActionEnum.HardRemove => ContextMenuItem.Item(AppTexts.AdminUsersHardRemove, () => OnAction.InvokeAsync((User, action)), isDestructive: true, icon: "delete_forever"),
+                UserRemovalActionEnum.SoftRemove => ContextMenuItem.Item(AppTexts.AdminUsersSoftRemove, () => OnAction.InvokeAsync((User, action)), isDisabled: Block is not null, disabledReason: BlockReason, isDestructive: true, icon: "person_remove"),
+                UserRemovalActionEnum.Restore => ContextMenuItem.Item(AppTexts.AdminUsersRestore, () => OnAction.InvokeAsync((User, action)), isDisabled: Block is not null, disabledReason: BlockReason, icon: "restore"),
+                UserRemovalActionEnum.HardRemove => ContextMenuItem.Item(AppTexts.AdminUsersHardRemove, () => OnAction.InvokeAsync((User, action)), isDisabled: Block is not null, disabledReason: BlockReason, isDestructive: true, icon: "delete_forever"),
                 _ => throw new InvalidEnumArgumentException(nameof(action), (int)action, typeof(UserRemovalActionEnum))
         };
     }

@@ -305,16 +305,24 @@
         <comment>The state of an account that can be used.</comment>
   </data>
     <data name="UserStateSoftRemoved" xml:space="preserve">
-    <value>Removed, deleted {0}</value>
+    <value>Removed: cannot sign in. Can be restored until {0}, then deleted for good.</value>
         <comment>The state of an account that was removed and is deleted for good on a date; {0} is the date.</comment>
   </data>
     <data name="UserStateSoftRemovedNoDate" xml:space="preserve">
-    <value>Removed</value>
+    <value>Removed: cannot sign in. Can be restored until the grace period ends, then deleted for good.</value>
         <comment>The state of an account that was removed, when the date it is deleted is not known.</comment>
   </data>
     <data name="UserStateHardRemoved" xml:space="preserve">
-    <value>Hard removed</value>
+    <value>Deleted: their data is gone and the account cannot be restored.</value>
         <comment>The state of an account whose data was deleted; it cannot be restored.</comment>
+  </data>
+    <data name="UserStateSoftRemovedShort" xml:space="preserve">
+    <value>Removed</value>
+        <comment>The state of an account that was removed and is deleted for good later, in one word (the cell of the table; the tooltip has the date).</comment>
+  </data>
+    <data name="UserStateHardRemovedShort" xml:space="preserve">
+    <value>Deleted</value>
+        <comment>The state of an account whose data was deleted, in one word (the cell of the table).</comment>
   </data>
     <data name="UserNoRole" xml:space="preserve">
     <value>No role</value>

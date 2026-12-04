@@ -52,14 +52,27 @@ public class AdminUserListModelTest
     }
 
     [Fact]
-    public void StateText_PerState()
+    public void StateText_PerState_IsOneWord()
     {
         DateTime ends = new(2026, 12, 31, 12, 0, 0, DateTimeKind.Utc);
 
         Assert.Equal(PresentationTexts.UserStateActive, AdminUserListModel.StateTextOf(User()));
-        Assert.Equal(string.Format(PresentationTexts.UserStateSoftRemoved, ends.ToLocalTime().ToString("d", CultureInfo.CurrentCulture)), AdminUserListModel.StateTextOf(User(UserStateEnum.SoftRemoved, softRemoveEnds: ends)));
-        Assert.Equal(PresentationTexts.UserStateSoftRemovedNoDate, AdminUserListModel.StateTextOf(User(UserStateEnum.SoftRemoved)));
-        Assert.Equal(PresentationTexts.UserStateHardRemoved, AdminUserListModel.StateTextOf(User(UserStateEnum.HardRemoved)));
+        Assert.Equal(PresentationTexts.UserStateSoftRemovedShort, AdminUserListModel.StateTextOf(User(UserStateEnum.SoftRemoved, softRemoveEnds: ends)));
+        Assert.Equal(PresentationTexts.UserStateSoftRemovedShort, AdminUserListModel.StateTextOf(User(UserStateEnum.SoftRemoved)));
+        Assert.Equal(PresentationTexts.UserStateHardRemovedShort, AdminUserListModel.StateTextOf(User(UserStateEnum.HardRemoved)));
+        Assert.DoesNotContain(' ', AdminUserListModel.StateTextOf(User(UserStateEnum.SoftRemoved, softRemoveEnds: ends)));
+        Assert.DoesNotContain(' ', AdminUserListModel.StateTextOf(User(UserStateEnum.HardRemoved)));
+    }
+
+    [Fact]
+    public void StateDetail_PerState_SaysWhenTheRemovedAccountIsDeleted()
+    {
+        DateTime ends = new(2026, 12, 31, 12, 0, 0, DateTimeKind.Utc);
+
+        Assert.Equal(PresentationTexts.UserStateActive, AdminUserListModel.StateDetailOf(User()));
+        Assert.Equal(string.Format(PresentationTexts.UserStateSoftRemoved, ends.ToLocalTime().ToString("d", CultureInfo.CurrentCulture)), AdminUserListModel.StateDetailOf(User(UserStateEnum.SoftRemoved, softRemoveEnds: ends)));
+        Assert.Equal(PresentationTexts.UserStateSoftRemovedNoDate, AdminUserListModel.StateDetailOf(User(UserStateEnum.SoftRemoved)));
+        Assert.Equal(PresentationTexts.UserStateHardRemoved, AdminUserListModel.StateDetailOf(User(UserStateEnum.HardRemoved)));
     }
 
     [Fact]

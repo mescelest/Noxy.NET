@@ -29,3 +29,12 @@
     flex: 1 1 auto;
     min-width: 0;
 }
+
+/* The state of a removed account has the colour of what happened to it, over the dimming of the row: the grace period is a warning, the deletion an error. */
+.cell[data-removing] {
+    color: var(--color-warning);
+}
+
+.cell[data-deleted] {
+    color: var(--color-error);
+}

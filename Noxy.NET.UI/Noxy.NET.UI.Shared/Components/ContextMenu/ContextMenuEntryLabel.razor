@@ -2,13 +2,13 @@
 
 @if (Item.ConfirmText is null)
 {
-    <Ellipsis Text="@Item.Text"/>
+    <Ellipsis Text="@Item.Text" Title="@TitleCurrent"/>
 }
 else
 {
     <span @attributes="AdditionalAttributes" class="@CssClass">
-        <span class="face" data-active="@IsIdle"><Ellipsis Text="@Item.Text"/></span>
-        <span class="face" data-active="@IsArmedCurrent"><Ellipsis Text="@Item.ConfirmText"/></span>
+        <span class="face" data-active="@IsIdle"><Ellipsis Text="@Item.Text" Title="@TitleCurrent"/></span>
+        <span class="face" data-active="@IsArmedCurrent"><Ellipsis Text="@Item.ConfirmText" Title="@TitleCurrent"/></span>
     </span>
 }
 
@@ -21,5 +21,8 @@ else
     public bool? IsArmed { get; set; }
     private bool IsArmedCurrent => IsArmed ?? false;
     private bool IsIdle => !IsArmedCurrent;
+
+    // The text is a tooltip of its own (the text, so what is cut off can be read), and over it the tooltip of the button does not show: a disabled item says why over its text as well as over the rest of the button.
+    private string? TitleCurrent => !Item.IsEnabled ? Item.DisabledReason : null;
 
 }

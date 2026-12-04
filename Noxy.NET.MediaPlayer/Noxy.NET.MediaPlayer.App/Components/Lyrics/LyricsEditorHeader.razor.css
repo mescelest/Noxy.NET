@@ -1,23 +1,20 @@
-/* A line is a checkbox, a stamp button, the time and the text: the header has the same padding and gap, and the same bar width on its left. */
+/* The header of the tables of the song lists (the shared TableHeader): the same padding, the tint, and the line under it, and bold text in the font of the page. A line is a checkbox, a stamp button, the time and the text: the header has the same gap, and the same bar width on its left, so its columns are over theirs. Its height is that of the other headers: the padding and a checkbox. */
 .LyricsEditorHeader {
     display: flex;
     flex: none;
     align-items: center;
     column-gap: var(--size-gap-sm);
-    min-height: var(--size-control-md);
-    padding-inline: var(--size-gap-md);
+    padding: var(--size-gap-sm) var(--size-gap-md);
     border-inline-start: var(--size-border-width-md) solid transparent;
     border-bottom: var(--size-border-width-md) solid var(--color-offset-primary-lg);
+    background: linear-gradient(var(--color-offset-primary-sm), var(--color-offset-primary-sm)), var(--color-primary);
     box-sizing: border-box;
-    color: var(--color-muted);
-    font: var(--font-label);
 }
 
-/* Over the stamp button and the box of the time together, indented a little so the word is not on the edge of the button: the width of the button, the gap of the line and the width of the box (see LyricsTimeInput). The width of the box is in digits of the text, so the cell has the font of the text and its word the font of the header. */
+/* Over the stamp button and the box of the time together, indented a little so the word is not on the edge of the button: the width of the button, the gap of the line and the width of the box (see LyricsTimeInput). The width of the box is in digits of the text, so the cell has the font of the text, which the header has too. */
 .time {
     flex: 0 0 auto;
     width: calc(var(--size-control-md) + var(--size-gap-sm) + 2 * var(--size-control-xs) + 8ch + 2 * var(--size-gap-xxs) + 2 * var(--size-border-width-sm));
-    font: var(--font-body);
     padding-inline-start: var(--size-gap-xxs);
     box-sizing: border-box;
 }
@@ -25,8 +22,4 @@
 .text {
     flex: 1 1 0;
     min-width: 0;
-}
-
-.time strong {
-    font: var(--font-label);
 }

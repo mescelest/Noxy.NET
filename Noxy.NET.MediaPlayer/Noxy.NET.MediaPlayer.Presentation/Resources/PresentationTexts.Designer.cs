@@ -717,7 +717,7 @@ namespace Noxy.NET.MediaPlayer.Presentation.Resources {
         }
         
         /// <summary>
-        ///     Looks up a localized string similar to Removed, deleted {0}.
+        ///     Looks up a localized string similar to Removed: cannot sign in. Can be restored until {0}, then deleted for good..
         /// </summary>
         public static string UserStateSoftRemoved {
             get {
@@ -726,7 +726,7 @@ namespace Noxy.NET.MediaPlayer.Presentation.Resources {
         }
         
         /// <summary>
-        ///     Looks up a localized string similar to Removed.
+        ///     Looks up a localized string similar to Removed: cannot sign in. Can be restored until the grace period ends, then deleted for good..
         /// </summary>
         public static string UserStateSoftRemovedNoDate {
             get {
@@ -735,11 +735,29 @@ namespace Noxy.NET.MediaPlayer.Presentation.Resources {
         }
         
         /// <summary>
-        ///     Looks up a localized string similar to Hard removed.
+        ///     Looks up a localized string similar to Deleted: their data is gone and the account cannot be restored..
         /// </summary>
         public static string UserStateHardRemoved {
             get {
                 return ResourceManager.GetString("UserStateHardRemoved", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Deleted..
+        /// </summary>
+        public static string UserStateHardRemovedShort {
+            get {
+                return ResourceManager.GetString("UserStateHardRemovedShort", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Removed..
+        /// </summary>
+        public static string UserStateSoftRemovedShort {
+            get {
+                return ResourceManager.GetString("UserStateSoftRemovedShort", resourceCulture);
             }
         }
         

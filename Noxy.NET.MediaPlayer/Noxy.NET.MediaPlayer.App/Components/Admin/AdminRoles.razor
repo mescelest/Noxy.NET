@@ -40,7 +40,7 @@
                             <ColumnResizeHandle Column="MediaFileTableColumnEnum.Rights" Layout="grid.Layout" Name="@AppTexts.AdminRolesRights" GridColumn="2"/>
                             <SortHeaderCell class="cell sort" Direction="DirectionOf(AdminRoleSortEnum.Name)" OnClick="() => ClickSortHandler(AdminRoleSortEnum.Name)"><strong>@AppTexts.AdminRolesName</strong></SortHeaderCell>
                             <SortHeaderCell class="cell sort" Direction="DirectionOf(AdminRoleSortEnum.Rights)" OnClick="() => ClickSortHandler(AdminRoleSortEnum.Rights)"><strong>@AppTexts.AdminRolesRights</strong></SortHeaderCell>
-                            <SortHeaderCell class="cell count sort" Direction="DirectionOf(AdminRoleSortEnum.Users)" OnClick="() => ClickSortHandler(AdminRoleSortEnum.Users)"><strong>@AppTexts.AdminRolesUsers</strong></SortHeaderCell>
+                            <SortHeaderCell class="cell sort" Direction="DirectionOf(AdminRoleSortEnum.Users)" OnClick="() => ClickSortHandler(AdminRoleSortEnum.Users)"><strong>@AppTexts.AdminRolesUsers</strong></SortHeaderCell>
                             <div class="cell" role="columnheader"></div>
                         </div>
                     </div>
@@ -85,9 +85,12 @@
     // The name takes what is left, and is narrower than the title of the other tables: the room is for the rights, which are the width of the user. The number of users and the three dots are as wide as they need to be.
     private const string NameTrack = "minmax(8rem, 1fr)";
 
+    // The number of users is not resized, so it has a width of its own: its header with the arrow, and room after it for the three dots, whatever the numbers are.
+    private const string UserCountTrack = "6rem";
+
     private static string GridStyleOf(TableLayout layout)
     {
-        return $"grid-template-columns: {NameTrack} {layout.ToResizableTrack(MediaFileTableColumnEnum.Rights)} auto {TableLayout.TrackMenu}";
+        return $"grid-template-columns: {NameTrack} {layout.ToResizableTrack(MediaFileTableColumnEnum.Rights)} {UserCountTrack} {TableLayout.TrackMenu}";
     }
 
     private bool CanEdit(ResponseRole role) => AdminRoleModel.CanEdit(role, CallerRoleName);

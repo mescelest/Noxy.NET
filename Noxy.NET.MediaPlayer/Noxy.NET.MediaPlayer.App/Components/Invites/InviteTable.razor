@@ -66,8 +66,10 @@
 
     private List<ResponseInvite> ShownList => _query.Apply(InviteList);
 
-    // The email takes what is left; the status and the two times are as wide as they need to be, the three dots as wide as the button.
-    private static string GridStyle => $"grid-template-columns: {TableLayout.TrackTitle} auto auto auto {TableLayout.TrackMenu}";
+    // The table has no resizing, so the expiry has a width of its own: a date and time, and room after it for the three dots, whatever the date is. The email takes what is left; the status and the invited time are as wide as they need to be, the three dots as wide as the button.
+    private const string ExpiresTrack = "10rem";
+
+    private static string GridStyle => $"grid-template-columns: {TableLayout.TrackTitle} auto auto {ExpiresTrack} {TableLayout.TrackMenu}";
 
     private string? CodeOf(ResponseInvite invite) => ServiceAdmin.InviteCodeOf(invite.ID);
 

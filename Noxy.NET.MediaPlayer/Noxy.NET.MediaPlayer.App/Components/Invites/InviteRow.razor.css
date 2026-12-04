@@ -24,8 +24,3 @@
 .status {
     color: var(--color-muted);
 }
-
-/* Room between the time and the three dots, which touch it otherwise. */
-.expires {
-    padding-inline-end: var(--size-gap-xs);
-}
