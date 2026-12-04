@@ -1,48 +1,41 @@
+/* Every row is one row high, as in the song lists; it takes over the columns of the table (subgrid). */
 .AdminRoleRow {
-    display: flex;
-    flex: 0 0 auto;
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: subgrid;
     align-items: center;
-    column-gap: var(--size-gap-xs);
-    height: var(--size-control-lg);
-    padding: 0 var(--size-gap-xs);
-    border-radius: var(--size-border-radius-md);
+    height: var(--size-library-row);
+    padding-inline: var(--size-gap-md);
+    box-sizing: border-box;
+    user-select: none;
 }
 
 .AdminRoleRow:hover {
     background: var(--color-offset-primary-md);
 }
 
+
+.cell {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+}
+
+.cell ::deep > * {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
 .name {
-    flex: 0 0 auto;
-    width: calc(var(--size-column) / 2);
     font-weight: 500;
 }
 
-/* The rights as chips; a role with many does not grow the row, the chips that do not fit are cut. */
-.right-list {
-    display: flex;
-    flex: 1 1 auto;
-    column-gap: var(--size-gap-xxs);
-    min-width: 0;
-    overflow: hidden;
-}
-
-.right {
-    flex: 0 0 auto;
-    padding: 0 var(--size-gap-xs);
-    border: var(--size-border-width-sm) solid var(--color-offset-primary-lg);
-    border-radius: var(--size-border-radius-md);
-    font: var(--font-label);
-    white-space: nowrap;
-}
-
-.none, .count {
+.none {
     color: var(--color-muted);
     font: var(--font-label);
-    white-space: nowrap;
 }
 
-.actions {
-    display: flex;
-    flex: 0 0 auto;
+/* The column of the number of users is a little wider than its header and numbers need: the header shares the track and has the same room. */
+.count {
+    padding-inline-end: var(--size-gap-xs);
 }

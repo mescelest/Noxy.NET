@@ -1,0 +1,86 @@
+@inject IAdminService ServiceAdmin
+@inherits BaseComponentElement
+
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    <PageHeader Name="@AppTexts.InvitesTitle">
+        <CenterContent>
+            <InputControlText class="search" Type="WebFormInputTextTypeEnum.Search" OnInputDelay="0" placeholder="@AppTexts.InvitesSearch" aria-label="@AppTexts.InvitesSearch" @bind-Value:get="_query.Search" @bind-Value:set="ChangeSearch"/>
+        </CenterContent>
+        <EndContent>
+            <OrganiseSideToggle/>
+        </EndContent>
+    </PageHeader>
+
+    @if (InviteList.Count == 0)
+    {
+        <EmptyState Title="@AppTexts.InvitesEmpty">
+            <Graphic>
+                <MaterialIcon Icon="mail" Size="var(--size-icon-xxl)"/>
+            </Graphic>
+        </EmptyState>
+    }
+    else if (ShownList.Count == 0)
+    {
+        <EmptyState Title="@AppTexts.InvitesNoMatchTitle">
+            <Graphic>
+                <MaterialIcon Icon="search_off" Size="var(--size-icon-xxl)"/>
+            </Graphic>
+        </EmptyState>
+    }
+    else
+    {
+        <div class="scroller" style="@GridStyle" role="table" aria-label="@AppTexts.InvitesTitle">
+            <div class="header">
+                <div class="header-row" role="row">
+                    <SortHeaderCell class="cell sort" Direction="DirectionOf(InviteSortEnum.Email)" OnClick="() => ClickSortHandler(InviteSortEnum.Email)"><strong>@AppTexts.InvitesColumnEmail</strong></SortHeaderCell>
+                    <SortHeaderCell class="cell sort" Direction="DirectionOf(InviteSortEnum.Status)" OnClick="() => ClickSortHandler(InviteSortEnum.Status)"><strong>@AppTexts.InvitesColumnStatus</strong></SortHeaderCell>
+                    <SortHeaderCell class="cell sort" Direction="DirectionOf(InviteSortEnum.Invited)" OnClick="() => ClickSortHandler(InviteSortEnum.Invited)"><strong>@AppTexts.InvitesColumnInvited</strong></SortHeaderCell>
+                    <SortHeaderCell class="cell sort" Direction="DirectionOf(InviteSortEnum.Expires)" OnClick="() => ClickSortHandler(InviteSortEnum.Expires)"><strong>@AppTexts.InvitesColumnExpires</strong></SortHeaderCell>
+                    <div class="cell" role="columnheader"></div>
+                </div>
+            </div>
+
+            @foreach (ResponseInvite invite in ShownList)
+            {
+                <InviteRow @key="invite.ID" Invite="invite" Code="@CodeOf(invite)" OnCopy="OnCopy" OnRevoke="OnRevoke"/>
+            }
+        </div>
+    }
+</div>
+
+@code {
+
+    // Every invite of the user, in the order the server sent them; what is shown follows from the search and the sort.
+    [Parameter, EditorRequired]
+    [AllowNull]
+    public List<ResponseInvite> InviteList { get => field ??= []; set; }
+
+    [Parameter]
+    public EventCallback<string> OnCopy { get; set; }
+
+    [Parameter]
+    public EventCallback<Guid> OnRevoke { get; set; }
+
+    // Kept here, not in the list: the list is read again after a change and the search and the sort stay as they were.
+    private InviteListQuery _query = InviteListQuery.Default;
+
+    private List<ResponseInvite> ShownList => _query.Apply(InviteList);
+
+    // The email takes what is left; the status and the two times are as wide as they need to be, the three dots as wide as the button.
+    private static string GridStyle => $"grid-template-columns: {TableLayout.TrackTitle} auto auto auto {TableLayout.TrackMenu}";
+
+    private string? CodeOf(ResponseInvite invite) => ServiceAdmin.InviteCodeOf(invite.ID);
+
+    private SortDirectionEnum DirectionOf(InviteSortEnum sort) => TableSortDirection.Of(_query.Sort, sort);
+
+    private void ChangeSearch(string? search)
+    {
+        _query = _query.WithSearch(search);
+    }
+
+    private void ClickSortHandler(InviteSortEnum sort)
+    {
+        _query = _query.WithSortClicked(sort);
+    }
+
+}

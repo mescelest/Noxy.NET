@@ -10,7 +10,8 @@
     column-gap: var(--size-gap-sm);
     row-gap: var(--size-gap-xxs);
     padding: var(--header-padding-start) var(--size-gap-md) var(--header-padding-end);
-    min-height: calc(var(--size-control-md) + var(--header-padding-start) + var(--header-padding-end));
+    border-bottom: var(--size-border-width-md) solid var(--color-offset-primary-lg);
+    min-height: calc(var(--size-control-md) + var(--header-padding-start) + var(--header-padding-end) + var(--size-border-width-md));
 }
 
 /* Without a center the name and what is next to it are items of the row itself. */

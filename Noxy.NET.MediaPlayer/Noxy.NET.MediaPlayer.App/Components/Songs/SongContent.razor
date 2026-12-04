@@ -11,17 +11,18 @@
     <PageHeader Name="@Song.Title">
         <EndContent>
             <ButtonList>
-                <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" aria-label="@AppTexts.SongPlay" @onclick="ClickPlayHandler">
-                    <MaterialIcon Icon="play_arrow" Size="var(--size-icon-md)"/>
-                    <span>@AppTexts.SongPlay</span>
+                <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Warning" disabled="@IsSaveDisabled" @onclick="ClickDiscardHandler">
+                    <MaterialIcon Icon="undo" Size="var(--size-icon-sm)"/>@AppTexts.UnsavedChangesDiscard</Button>
+                <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" Loading="@_isSaving" disabled="@IsSaveDisabled" @onclick="ClickSaveHandler">
+                    <MaterialIcon Icon="save" Size="var(--size-icon-sm)"/>@AppTexts.CommonSave</Button>
+                <Button Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" aria-label="@AppTexts.RowMenu" title="@AppTexts.RowMenu" aria-haspopup="menu" @onclick="OpenMenu">
+                    <MaterialIcon Icon="more_horiz" Size="var(--size-icon-sm)"/>
                 </Button>
-                <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Filled" Status="StatusEnum.Success" disabled="@IsSaveDisabled" Loading="@_isSaving" @onclick="ClickSaveHandler">@AppTexts.CommonSave</Button>
-                <RowMenuButton OnClick="OpenMenu"/>
             </ButtonList>
         </EndContent>
     </PageHeader>
 
-    <LibraryContextMenu @ref="_menu"/>
+    <LibraryContextMenu @ref="_menu" LeadingItemList="MenuLeadingItemList"/>
 
     <SongLayout>
         <SongHeader Edit="_edit" OnChanged="StateHasChanged"/>
@@ -30,8 +31,6 @@
             <SongCard Title="@AppTexts.SongSectionDetails">
                 <SongDetailsForm FormContext="_formContext" OnSubmit="SubmitHandler"/>
             </SongCard>
-            <SongFileSection Song="Song"/>
-            <SongLyricsSection LyricsID="Song.LyricsID"/>
             <SongPlaylistSection MediaFileID="Song.ID"/>
         </CardGrid>
     </SongLayout>
@@ -55,7 +54,8 @@
     private string? _leaveTarget;
 
     private bool CanSave => !IsSaveDisabled;
-    private bool IsSaveDisabled => !_edit.IsDirty || _isSaving;
+    // Typing counts as soon as it starts: the value reaches the edit when the user leaves the field, which a click on these buttons does first.
+    private bool IsSaveDisabled => !(_edit.IsDirty || _formContext.HasPendingInput) || _isSaving;
 
     protected override void OnInitialized()
     {
@@ -119,6 +119,15 @@
     }
 
     private Task OpenMenu(MouseEventArgs args) => _menu is null ? Task.CompletedTask : _menu.OpenAt(args, Song.ID);
+
+    // Play is in the menu, which keeps the header to what is done with the edit.
+    private List<ContextMenuItem> MenuLeadingItemList => [ContextMenuItem.Item(AppTexts.SongPlay, ClickPlayHandler, icon: "play_arrow")];
+
+    // The edit goes back to what the library has; nothing was written.
+    private void ClickDiscardHandler()
+    {
+        SetEdit(new(Song));
+    }
 
     private Task ClickSaveHandler() => Save();
     private Task SubmitHandler(WebFormContext<FormModelEditMedia> context) => Save();

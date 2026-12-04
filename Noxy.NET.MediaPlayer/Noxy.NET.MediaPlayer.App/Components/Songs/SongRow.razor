@@ -1,0 +1,39 @@
+@inherits BaseComponentElement
+
+@* One line of the header of the song page: the label, what the song has, and the pencil after it (what it opens is the caller's). *@
+<div @attributes="AdditionalAttributes" class="@CssClass" data-pending="@IsPendingCurrent">
+    <span class="label">@Label:</span>
+    <span class="items">@ChildContent</span>
+    <Button Type="@HTMLButtonTypeEnum.Button" class="edit" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@EditText" title="@EditText" @onclick="ClickEditHandler">
+        <MaterialIcon class="pencil" Icon="edit" Size="var(--size-icon-xs)"/>
+    </Button>
+    @if (IsPendingCurrent)
+    {
+        <MaterialIcon class="pending" Icon="fiber_manual_record" Size="var(--size-icon-xs)" title="@AppTexts.SongPending"/>
+    }
+</div>
+
+@code {
+
+    [Parameter, EditorRequired]
+    public string Label { get; set; }
+
+    // The tooltip and label of the pencil.
+    [Parameter, EditorRequired]
+    public string EditText { get; set; }
+
+    // What the song has, drawn beside the button.
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    // The value waits for the save: it is marked.
+    [Parameter]
+    public bool? IsPending { get; set; }
+    private bool IsPendingCurrent => IsPending ?? false;
+
+    [Parameter]
+    public EventCallback OnEdit { get; set; }
+
+    private Task ClickEditHandler() => OnEdit.InvokeAsync();
+
+}

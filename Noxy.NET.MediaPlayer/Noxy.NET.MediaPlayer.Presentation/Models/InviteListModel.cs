@@ -1,14 +1,14 @@
 using System.ComponentModel;
+using System.Globalization;
 using Noxy.NET.MediaPlayer.Domain.Enums;
 using Noxy.NET.MediaPlayer.Domain.Responses.Admin;
 using Noxy.NET.MediaPlayer.Presentation.Extensions;
 
 namespace Noxy.NET.MediaPlayer.Presentation.Models;
 
-// What the invite dialog shows of the invites and of the expiry choices of the server. The list itself stays in the order the server sent it.
+// What the invites page shows of the invites and of the expiry choices of the server. The list itself stays in the order the server sent it.
 public static class InviteListModel
 {
-    private const string DetailSeparator = " · ";
     private const int MinutesPerHour = 60;
     private const int MinutesPerDay = 24 * MinutesPerHour;
 
@@ -36,14 +36,16 @@ public static class InviteListModel
         return options.ExpiryMinutesList.Contains(options.DefaultMinutes) ? options.DefaultMinutes : options.ExpiryMinutesList.FirstOrDefault();
     }
 
-    // Who made the invite and who used it, on one line; empty when neither is known (a removed account has no email).
-    public static string DetailTextOf(ResponseInvite invite)
+    // When the invite was made, as the local time of the user.
+    public static string InvitedTextOf(ResponseInvite invite)
     {
-        List<string> partList = [];
-        if (!string.IsNullOrWhiteSpace(invite.CreatedByEmail)) partList.Add(string.Format(PresentationTexts.InviteDetailCreatedBy, invite.CreatedByEmail));
-        if (!string.IsNullOrWhiteSpace(invite.UsedByEmail)) partList.Add(string.Format(PresentationTexts.InviteDetailUsedBy, invite.UsedByEmail));
+        return invite.TimeCreated.ToLocalTime().ToString("g", CultureInfo.CurrentCulture);
+    }
 
-        return string.Join(DetailSeparator, partList);
+    // When the invite stops working, as the local time of the user.
+    public static string ExpiresTextOf(ResponseInvite invite)
+    {
+        return invite.TimeExpires.ToLocalTime().ToString("g", CultureInfo.CurrentCulture);
     }
 
     public static string ExpiryTextOf(int minutes)

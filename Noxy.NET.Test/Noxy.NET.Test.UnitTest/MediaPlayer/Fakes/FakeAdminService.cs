@@ -67,6 +67,13 @@ public sealed class FakeAdminService : IAdminService
         return Call($"CreateInvite:{email}:{expiryMinutes}", InviteCreated);
     }
 
+    public Dictionary<Guid, string> InviteCodeMap { get; } = [];
+
+    public string? InviteCodeOf(Guid id)
+    {
+        return InviteCodeMap.GetValueOrDefault(id);
+    }
+
     public Task RevokeInvite(Guid id)
     {
         return Call($"RevokeInvite:{id}");

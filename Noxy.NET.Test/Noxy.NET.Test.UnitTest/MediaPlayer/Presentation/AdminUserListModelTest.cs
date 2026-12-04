@@ -1,6 +1,7 @@
 using System.Globalization;
 using Noxy.NET.MediaPlayer.Domain.Enums;
 using Noxy.NET.MediaPlayer.Domain.Responses.Admin;
+using Noxy.NET.MediaPlayer.Presentation.Enums;
 using Noxy.NET.MediaPlayer.Presentation.Models;
 
 namespace Noxy.NET.Test.MediaPlayer.Presentation;
@@ -14,9 +15,9 @@ public class AdminUserListModelTest
         return new() { ID = Guid.CreateVersion7(), Name = name, Rights = (int)rights, UserCount = 0 };
     }
 
-    private static ResponseUser User(UserStateEnum state = UserStateEnum.Active, bool isSuperAdmin = false, bool isCaller = false, DateTime? softRemoveEnds = null)
+    private static ResponseUser User(UserStateEnum state = UserStateEnum.Active, bool isSuperAdmin = false, bool isCaller = false, DateTime? softRemoveEnds = null, string? invitedBy = null)
     {
-        return new() { ID = Guid.CreateVersion7(), Email = isCaller ? "ME@example.com" : "a@example.com", State = state, IsSuperAdmin = isSuperAdmin, TimeSoftRemoveEnds = softRemoveEnds };
+        return new() { ID = Guid.CreateVersion7(), Email = isCaller ? "ME@example.com" : "a@example.com", State = state, IsSuperAdmin = isSuperAdmin, TimeSoftRemoveEnds = softRemoveEnds, InvitedByEmail = invitedBy };
     }
 
     [Fact]
@@ -81,5 +82,62 @@ public class AdminUserListModelTest
 
         Assert.Contains((big.ID, "Big"), list);
         Assert.Equal(3, list.Count);
+    }
+
+
+    [Fact]
+    public void InvitedByTextOf_IsTheInviter_AndSystemWhenNobodyInvited()
+    {
+        Assert.Equal("boss@example.com", AdminUserListModel.InvitedByTextOf(User(invitedBy: "boss@example.com")));
+        Assert.Equal(PresentationTexts.UserInvitedBySystem, AdminUserListModel.InvitedByTextOf(User()));
+        Assert.Equal(PresentationTexts.UserInvitedBySystem, AdminUserListModel.InvitedByTextOf(User(invitedBy: "  ")));
+    }
+
+    private static ResponseUser Named(string email, string? role = null, UserStateEnum state = UserStateEnum.Active, bool isSuperAdmin = false, string? invitedBy = null)
+    {
+        return new() { ID = Guid.CreateVersion7(), Email = email, RoleName = role, State = state, IsSuperAdmin = isSuperAdmin, InvitedByEmail = invitedBy };
+    }
+
+    private static List<string> EmailsOf(List<ResponseUser> list) => [.. list.Select(x => x.Email)];
+
+    [Fact]
+    public void Sorted_ByEmail_IgnoresCase()
+    {
+        List<ResponseUser> list = [Named("b@x.com"), Named("A@x.com"), Named("c@x.com")];
+
+        Assert.Equal(["A@x.com", "b@x.com", "c@x.com"], EmailsOf(AdminUserListModel.Sorted(list, TableSort<AdminUserSortEnum>.Of(AdminUserSortEnum.Email, false))));
+    }
+
+    [Fact]
+    public void Sorted_ByRole_UsesTheTextTheCellShows()
+    {
+        // A super admin's cell says "Administrator" whatever the role is, and no role says "No role".
+        List<ResponseUser> list = [Named("none"), Named("admin", role: "Zed", isSuperAdmin: true), Named("helper", role: "Helper")];
+
+        Assert.Equal(["admin", "helper", "none"], EmailsOf(AdminUserListModel.Sorted(list, TableSort<AdminUserSortEnum>.Of(AdminUserSortEnum.Role, false))));
+    }
+
+    [Fact]
+    public void Sorted_ByInvitedBy_UsesTheTextTheCellShows()
+    {
+        List<ResponseUser> list = [Named("one", invitedBy: "zoe@x.com"), Named("two"), Named("three", invitedBy: "ann@x.com")];
+
+        Assert.Equal(["three", "two", "one"], EmailsOf(AdminUserListModel.Sorted(list, TableSort<AdminUserSortEnum>.Of(AdminUserSortEnum.InvitedBy, false))));
+    }
+
+    [Fact]
+    public void Sorted_ByState_IsActiveThenSoftRemovedThenHardRemoved()
+    {
+        List<ResponseUser> list = [Named("hard", state: UserStateEnum.HardRemoved), Named("active"), Named("soft", state: UserStateEnum.SoftRemoved)];
+
+        Assert.Equal(["active", "soft", "hard"], EmailsOf(AdminUserListModel.Sorted(list, TableSort<AdminUserSortEnum>.Of(AdminUserSortEnum.State, false))));
+    }
+
+    [Fact]
+    public void Sorted_WithNoSort_KeepsTheServerOrder()
+    {
+        List<ResponseUser> list = [Named("c"), Named("a"), Named("b")];
+
+        Assert.Equal(["c", "a", "b"], EmailsOf(AdminUserListModel.Sorted(list, TableSort<AdminUserSortEnum>.None)));
     }
 }

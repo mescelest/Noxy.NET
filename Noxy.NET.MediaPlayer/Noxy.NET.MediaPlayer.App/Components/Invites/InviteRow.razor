@@ -1,0 +1,54 @@
+@inherits BaseComponentElement
+
+<div @attributes="AdditionalAttributes" class="@CssClass" role="row" @oncontextmenu="OpenMenu" @oncontextmenu:preventDefault>
+    <Ellipsis class="cell" Text="@Invite.Email"/>
+    <Ellipsis class="cell status" Text="@StatusText"/>
+    <Ellipsis class="cell" Text="@InvitedText"/>
+    <Ellipsis class="cell expires" Text="@ExpiresText"/>
+    @* The three dots are a child of the row, so they show while the row is hovered; an invite that cannot be copied or revoked any more has an empty cell in their place. *@
+    @if (HasMenu)
+    {
+        <RowMenuButton OnClick="OpenMenu"/>
+        <ContextMenu @ref="_menu" ItemList="MenuItemList" Side="PlacementSideEnum.Bottom" Align="PlacementAlignEnum.End"/>
+    }
+    else
+    {
+        <span></span>
+    }
+</div>
+
+@code {
+
+    [Parameter, EditorRequired]
+    public ResponseInvite Invite { get; set; }
+
+    // The code, when this run of the app made the invite; without it the Copy entry is disabled.
+    [Parameter]
+    public string? Code { get; set; }
+
+    [Parameter]
+    public EventCallback<string> OnCopy { get; set; }
+
+    [Parameter]
+    public EventCallback<Guid> OnRevoke { get; set; }
+
+    private ContextMenu? _menu;
+
+    // Only a waiting invite can still be used, so it is the only one with something to do.
+    private bool HasMenu => Invite.Status == InviteStatusEnum.Waiting;
+    private bool IsCopyDisabled => Code is null;
+    private string? CopyDisabledReason => IsCopyDisabled ? AppTexts.InvitesCopyUnavailable : null;
+    private string StatusText => InviteListModel.StatusTextOf(Invite);
+    private string InvitedText => InviteListModel.InvitedTextOf(Invite);
+    private string ExpiresText => InviteListModel.ExpiresTextOf(Invite);
+    private Task OpenMenu(MouseEventArgs args) => _menu is null ? Task.CompletedTask : _menu.OpenAt(args);
+    private Task Revoke() => OnRevoke.InvokeAsync(Invite.ID);
+    private Task Copy() => Code is null ? Task.CompletedTask : OnCopy.InvokeAsync(Code);
+
+    private List<ContextMenuItem> MenuItemList =>
+    [
+            ContextMenuItem.Item(AppTexts.InvitesCopy, Copy, isDisabled: IsCopyDisabled, disabledReason: CopyDisabledReason, icon: "content_copy"),
+            ContextMenuItem.Item(AppTexts.InvitesRevoke, Revoke, isDestructive: true, icon: "block", confirmText: AppTexts.ConfirmActionAgain)
+    ];
+
+}

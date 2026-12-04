@@ -5,5 +5,5 @@ public enum AdminSectionEnum
 {
     Users,
     Roles,
-    Registration
+    Settings
 }

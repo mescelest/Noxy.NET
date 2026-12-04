@@ -18,12 +18,10 @@ public class HandlerInviteList(IUnitOfWorkFactory factoryUnitOfWork, TimeProvide
 
         return
         [
-            .. inviteList.Select(x => new ResponseInvite
+            .. inviteList.Where(x => x.CreatedByUserID == query.UserID).Select(x => new ResponseInvite
             {
                 ID = x.ID,
                 Email = x.EmailBound,
-                CreatedByUserID = x.CreatedByUserID,
-                CreatedByEmail = emailMap.GetValueOrDefault(x.CreatedByUserID),
                 TimeCreated = x.TimeCreated,
                 TimeExpires = x.TimeExpires,
                 Status = x.StatusAt(now),

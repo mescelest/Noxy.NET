@@ -1029,14 +1029,6 @@ Nothing is deleted from your library on the server.</value>
     <value>Save</value>
         <comment>The button that saves the dialog.</comment>
   </data>
-    <data name="MetadataDeleteTitle" xml:space="preserve">
-    <value>Delete {0}</value>
-        <comment>The title of the delete confirmation; {0} is the name.</comment>
-  </data>
-    <data name="MetadataDeleteAccept" xml:space="preserve">
-    <value>Delete</value>
-        <comment>The button that deletes an item.</comment>
-  </data>
     <data name="MetadataPickerNoMatch" xml:space="preserve">
     <value>Nothing matches your search.</value>
         <comment>The text of the picker when the search leaves nothing.</comment>
@@ -1076,14 +1068,6 @@ Nothing is deleted from your library on the server.</value>
     <data name="OrganiseItemCountOne" xml:space="preserve">
     <value>{0} file</value>
         <comment>The number of media files an item has, for exactly one.</comment>
-  </data>
-    <data name="MetadataDeleteMessageOne" xml:space="preserve">
-    <value>The {1} is taken off {0} media file. The media file stays.</value>
-        <comment>The delete confirmation for an item that has one media file; {0} is the number, {1} the kind word.</comment>
-  </data>
-    <data name="MetadataDeleteMessageMany" xml:space="preserve">
-    <value>The {1} is taken off {0} media files. The media files stay.</value>
-        <comment>The delete confirmation for an item that has another number of media files; {0} is the number, {1} the kind word.</comment>
   </data>
     <data name="MetadataSetSavedOne" xml:space="preserve">
     <value>Updated {0} media file.</value>
@@ -1686,7 +1670,7 @@ Nothing is deleted from your library on the server.</value>
         <comment>The label of the three dots of a row of a list, which open the menu of the row.</comment>
   </data>
     <data name="LyricsCurrentEdit" xml:space="preserve">
-    <value>Edit lyrics</value>
+    <value>Go to the lyrics page</value>
         <comment>The button of the lyrics view that opens the lyrics of the playing song in the editor.</comment>
   </data>
     <data name="LyricsCurrentTextSize" xml:space="preserve">
@@ -1873,13 +1857,9 @@ Nothing is deleted from your library on the server.</value>
     <value>Details</value>
         <comment>The title of the card with the form of a song.</comment>
   </data>
-    <data name="SongSectionFile" xml:space="preserve">
-    <value>File</value>
-        <comment>The title of the card with the file details of a song.</comment>
-  </data>
-    <data name="SongSectionLyrics" xml:space="preserve">
+    <data name="SongLyrics" xml:space="preserve">
     <value>Lyrics</value>
-        <comment>The title of the card of the lyrics of a song.</comment>
+        <comment>The label of the lyrics line of a song on the song page.</comment>
   </data>
     <data name="SongSectionPlaylists" xml:space="preserve">
     <value>Playlists</value>
@@ -1902,7 +1882,7 @@ Nothing is deleted from your library on the server.</value>
         <comment>A row of the file card of a song: when it was added to the library.</comment>
   </data>
     <data name="SongFileDevice" xml:space="preserve">
-    <value>On this device</value>
+    <value>Downloaded</value>
         <comment>A row of the file card of a song: whether the file is held on this device.</comment>
   </data>
     <data name="SongFileLoudness" xml:space="preserve">
@@ -1922,12 +1902,16 @@ Nothing is deleted from your library on the server.</value>
         <comment>The loudness of a song in LUFS.</comment>
   </data>
     <data name="SongLyricsNone" xml:space="preserve">
-    <value>No lyrics are linked to this song.</value>
-        <comment>Shown in the lyrics card of a song that has no lyrics.</comment>
+    <value>No lyrics</value>
+        <comment>Shown on the lyrics line of a song that has no lyrics.</comment>
   </data>
-    <data name="SongLyricsEdit" xml:space="preserve">
+    <data name="SongLyricsOpen" xml:space="preserve">
+    <value>Go to the lyrics page</value>
+        <comment>The tooltip of the pencil of the lyrics line, which opens the lyrics page.</comment>
+  </data>
+    <data name="SongLyricsEditor" xml:space="preserve">
     <value>Edit lyrics</value>
-        <comment>The button in the lyrics card that opens the editor of the lyrics of the song.</comment>
+        <comment>What the lyrics line of a song says as the link to the editor while the title of the lyrics is not known.</comment>
   </data>
     <data name="SongPlaylistsLoading" xml:space="preserve">
     <value>Loading…</value>
@@ -2015,43 +1999,67 @@ Nothing is deleted from your library on the server.</value>
   </data>
     <data name="HeaderInvite" xml:space="preserve">
     <value>Invite someone</value>
-        <comment>The tooltip and name of the header button that opens the invite dialog.</comment>
+        <comment>The tooltip and name of the header button that opens the invites page.</comment>
   </data>
-    <data name="InviteDialogTitle" xml:space="preserve">
+    <data name="InvitesTitle" xml:space="preserve">
     <value>Invites</value>
-        <comment>The title of the invite dialog.</comment>
+        <comment>The title of the invites page.</comment>
   </data>
-    <data name="InviteDialogAdd" xml:space="preserve">
-    <value>Create invite</value>
+    <data name="InvitesAdd" xml:space="preserve">
+    <value>Invite</value>
         <comment>The button that creates an invite for the email.</comment>
   </data>
-    <data name="InviteDialogRevoke" xml:space="preserve">
+    <data name="InvitesRevoke" xml:space="preserve">
     <value>Revoke</value>
         <comment>The button that takes a waiting invite back.</comment>
   </data>
-    <data name="InviteDialogEmpty" xml:space="preserve">
+    <data name="InvitesEmpty" xml:space="preserve">
     <value>No invites yet.</value>
-        <comment>Shown in the invite dialog when there are no invites.</comment>
+        <comment>Shown in the invites table when there are no invites.</comment>
   </data>
-    <data name="InviteDialogLoading" xml:space="preserve">
+    <data name="InvitesLoading" xml:space="preserve">
     <value>Loading invites</value>
-        <comment>The label of the loader of the invite dialog.</comment>
+        <comment>The label of the loader of the invites page.</comment>
   </data>
-    <data name="InviteDialogCodeTitle" xml:space="preserve">
-    <value>Invite code for {0}</value>
-        <comment>The heading above the code of a new invite; {0} is the email it is for.</comment>
-  </data>
-    <data name="InviteDialogCodeHint" xml:space="preserve">
-    <value>Copy it now: it is shown only once. It works for this email only, until {0}.</value>
-        <comment>The note under the code of a new invite; {0} is when it expires.</comment>
-  </data>
-    <data name="InviteDialogCopy" xml:space="preserve">
+    <data name="InvitesCopy" xml:space="preserve">
     <value>Copy</value>
-        <comment>The button that copies the new invite code.</comment>
+        <comment>The button of a waiting invite that copies its code.</comment>
   </data>
-    <data name="InviteDialogCopied" xml:space="preserve">
+    <data name="InvitesCopied" xml:space="preserve">
     <value>Invite code copied.</value>
         <comment>The toast after the invite code was copied.</comment>
+  </data>
+    <data name="InvitesSearch" xml:space="preserve">
+    <value>Search by email</value>
+        <comment>The placeholder and name of the search box of the invites page.</comment>
+  </data>
+    <data name="InvitesColumnEmail" xml:space="preserve">
+    <value>Email</value>
+        <comment>The header of the email column of the invites table.</comment>
+  </data>
+    <data name="InvitesColumnStatus" xml:space="preserve">
+    <value>Status</value>
+        <comment>The header of the status column of the invites table.</comment>
+  </data>
+    <data name="InvitesColumnInvited" xml:space="preserve">
+    <value>Invited at</value>
+        <comment>The header of the column of the invites table that says when an invite was made.</comment>
+  </data>
+    <data name="InvitesColumnExpires" xml:space="preserve">
+    <value>Expires</value>
+        <comment>The header of the column of the invites table that says when an invite stops working.</comment>
+  </data>
+    <data name="InvitesNoMatchTitle" xml:space="preserve">
+    <value>No invites match your search</value>
+        <comment>Shown in the invites table when the search finds no invite.</comment>
+  </data>
+    <data name="InvitesFormTitle" xml:space="preserve">
+    <value>Send an invite</value>
+        <comment>The heading of the form beside the invites table, where an invite is made.</comment>
+  </data>
+    <data name="InvitesCopyUnavailable" xml:space="preserve">
+    <value>The code is only kept while the app that made the invite stays open, so this one cannot be copied any more.</value>
+        <comment>The reason shown on the disabled Copy entry of an invite whose code this app no longer has.</comment>
   </data>
     <data name="AdminTitle" xml:space="preserve">
     <value>Admin</value>
@@ -2069,17 +2077,17 @@ Nothing is deleted from your library on the server.</value>
     <value>Roles</value>
         <comment>The menu point of the admin page that lists the roles.</comment>
   </data>
-    <data name="AdminSectionRegistration" xml:space="preserve">
-    <value>Registration</value>
-        <comment>The menu point of the admin page where the super admin chooses who may sign up.</comment>
-  </data>
     <data name="AdminUserInfoSuperAdmin" xml:space="preserve">
-    <value>Super admin</value>
+    <value>Administrator</value>
         <comment>What the user info of the admin page says instead of a role, for a super admin.</comment>
   </data>
     <data name="AdminUserInfoNoRole" xml:space="preserve">
     <value>No role</value>
         <comment>What the user info of the admin page says when the user has no role.</comment>
+  </data>
+    <data name="AdminUserInfoRole" xml:space="preserve">
+    <value>Role: {0}</value>
+        <comment>The top line of the admin menu. {0} is the role of the user, or what stands in for it.</comment>
   </data>
     <data name="AdminUsersLoading" xml:space="preserve">
     <value>Loading users</value>
@@ -2158,7 +2166,7 @@ Nothing is deleted from your library on the server.</value>
         <comment>The label of the loader of the roles list.</comment>
   </data>
     <data name="AdminRolesAdd" xml:space="preserve">
-    <value>New role</value>
+    <value>Add role</value>
         <comment>The button that opens the dialog to create a role.</comment>
   </data>
     <data name="AdminRolesEmpty" xml:space="preserve">
@@ -2172,14 +2180,6 @@ Nothing is deleted from your library on the server.</value>
     <data name="AdminRolesDelete" xml:space="preserve">
     <value>Delete</value>
         <comment>The button that deletes a role.</comment>
-  </data>
-    <data name="AdminRolesUserCountOne" xml:space="preserve">
-    <value>{0} user</value>
-        <comment>How many users have a role, for exactly one.</comment>
-  </data>
-    <data name="AdminRolesUserCount" xml:space="preserve">
-    <value>{0} users</value>
-        <comment>How many users have a role; {0} is the number.</comment>
   </data>
     <data name="AdminRolesNoRights" xml:space="preserve">
     <value>No rights</value>
@@ -2221,10 +2221,6 @@ Nothing is deleted from your library on the server.</value>
     <value>Save</value>
         <comment>The button that saves a role.</comment>
   </data>
-    <data name="AdminRegistrationTitle" xml:space="preserve">
-    <value>Who can sign up</value>
-        <comment>The heading of the registration section of the admin page.</comment>
-  </data>
     <data name="AdminLoadFailedTitle" xml:space="preserve">
     <value>The admin page could not be opened</value>
         <comment>The title of the error page of the admin page when the rights could not be read.</comment>
@@ -2232,5 +2228,25 @@ Nothing is deleted from your library on the server.</value>
     <data name="AdminLoadFailedRetry" xml:space="preserve">
     <value>Try again</value>
         <comment>The button of the error page of the admin page that reads the rights again.</comment>
+  </data>
+    <data name="AdminSectionSettings" xml:space="preserve">
+    <value>Settings</value>
+        <comment>The menu point of the admin page with the settings of the server's accounts (the role new accounts get, who may sign up).</comment>
+  </data>
+    <data name="AdminRolesName" xml:space="preserve">
+    <value>Name</value>
+        <comment>The header of the column with the names of the roles.</comment>
+  </data>
+    <data name="AdminRolesRights" xml:space="preserve">
+    <value>Rights</value>
+        <comment>The header of the column with the rights of the roles.</comment>
+  </data>
+    <data name="AdminRolesUsers" xml:space="preserve">
+    <value>Users</value>
+        <comment>The header of the column with the number of users of each role.</comment>
+  </data>
+    <data name="AdminSettingsRegistrationLabel" xml:space="preserve">
+    <value>Who can sign up</value>
+        <comment>The label of the setting that chooses how new accounts are made.</comment>
   </data>
 </root>

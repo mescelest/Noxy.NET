@@ -41,9 +41,13 @@ public abstract class BaseInputTextual<TValue> : BaseInput<TValue>, IBaseInputTe
 
     protected virtual void OnValueInput(ChangeEventArgs args)
     {
+        string value = GetChangeEventArgsValue(args);
+
+        // The value is written when the user leaves the field; until then the form is told that the text differs from it, which writes nothing to the model.
+        SetPending(value != GetCurrentValue());
+
         if (!OnInputDelay.HasValue) return;
 
-        string value = GetChangeEventArgsValue(args);
         if (OnInputDelay.Value > 0)
         {
             DebouncerService.Debounce(() => HandleChange(value), new(OnInputDelay.Value, true, UUIDString));

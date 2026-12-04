@@ -56,7 +56,7 @@ in the server log was considered and dropped as more moving parts.
 - `SetupKey`: a secret that proves ownership when a super admin registers with a password.
 - `SoftRemoveGracePeriod`: how long a soft removed account is kept before it is hard removed.
 - `InviteExpiryMinutes`: the expiry choices an inviter can pick from, as a list of minutes. Default: 10, 60, 1440 and 10080 (10 minutes, 1 hour, 1 day, 7 days).
-- `InviteExpiryDefaultMinutes`: which of those the invite dialog preselects. Default: 1440. It must be in the list.
+- `InviteExpiryDefaultMinutes`: which of those the invite form preselects. Default: 1440. It must be in the list.
 
 ### Registration mode (database)
 
@@ -166,25 +166,26 @@ Every invite stores its creator, and an account created with an invite stores wh
 Accounts created in Open mode, by a super admin, or before this feature have no inviter.
 
 A permanent code per user was considered and rejected: codes are stored hashed and shown once, so a user's code could never be shown again; a leaked code could not be revoked without breaking all future invites from that user; and per-invite expiry and bound
-email would need a second mechanism. Tracking works per user anyway, because every invite knows its creator. The invite dialog lists each invite with its email, status (waiting, used, expired, revoked) and the account that used it.
+email would need a second mechanism. Tracking works per user anyway, because every invite knows its creator. The invites page lists each invite of the user with its email, status (waiting, used, expired, revoked) and when it expires.
 
 ### Admin panel and invite button (app part)
 
-Two icon buttons in the header, next to the online status. The admin panel button goes to a page (a sidebar with one menu point selected); the invite button opens a dialog and leaves the page where it is.
+Two icon buttons in the header, next to the online status. The admin panel button goes to a page (a sidebar with one menu point selected); the invite button goes to the invites page (see `2026-12-04-invites-page-design.md`), and a press there goes back.
 
-- **Admin panel button.** Visible only to users who hold at least one right that has a page in the panel (`ManageUsers`, `RemoveUsers` or `ManageRoles`; always for super admins). `ManageInvites` is not a right inside the panel (invites live in a dialog,
+- **Admin panel button.** Visible only to users who hold at least one right that has a page in the panel (`ManageUsers`, `RemoveUsers` or `ManageRoles`; always for super admins). `ManageInvites` is not a right inside the panel (invites have a page of their
+  own,
   below), so it never shows the panel; only a right with a menu point in the panel does. Clicking the button goes to the admin page. The page has a sidebar, in the style of the Organise page, with the user's info at the top (who they are and their role, or
   "super admin") and below it a list of menu points. The menu points follow the rights the user holds, and a point the user has no right for is not shown. The page opens on the first menu point, in the right list order, that the user holds.
   - **Users** (`ManageUsers` or `RemoveUsers`): the users, their roles and their state (active, soft removed with the date it will be deleted, or hard removed). `ManageUsers` adds changing the role of another user and the default role. `RemoveUsers` adds soft
     remove, restore and hard remove.
   - **Roles** (`ManageRoles`): the roles; create and delete a role; choose which rights a role may use.
   - **Registration** (super admins only): the registration mode.
-- **Invite button.** Visible only to users who hold `ManageInvites`, and only while the registration mode is Invite only (hidden in Open and Closed, where no code is needed or accepted). It opens the invite dialog. Invites have no menu point in the admin
+- **Invite button.** Visible only to users who hold `ManageInvites`, and only while the registration mode is Invite only (hidden in Open and Closed, where no code is needed or accepted). It opens the invites page. Invites have no menu point in the admin
   panel; the button is the only way in.
 
-**Invite dialog.** Built like the create-album dialog with its artists: a list of the invites with a row to add one. Adding an invite means entering an email and choosing an expiry from the server's choices (shown as 10 minutes, 1 hour, 1 day, 7 days and so
-on, with the server's default preselected), and the new code is then shown once with a copy button (it cannot be shown again). Each row shows the email, status (waiting, used, expired, revoked) and who used it, and a waiting invite can be revoked. Users with
-`ManageInvites` see all invites, with who created each.
+**Invites page.** `/invites`, described in `2026-12-04-invites-page-design.md`: a table of the invites of the user (email, status, expires; search by email and sort) with a context menu per row (Copy, Revoke), and the invite form in the column beside it.
+Adding an invite means entering an email and choosing an expiry from the server's choices (shown as 10 minutes, 1 hour, 1 day, 7 days and so on, with the server's default preselected). The server keeps only the hash of the code, so the app keeps the codes of
+the invites made in this run in memory and offers Copy for those; for any other invite Copy is disabled. A waiting invite can be revoked. The page lists only the invites of the user.
 
 The app learns its own rights from a "my rights" endpoint (not from the token, see Rights) and re-reads it after sign-in and when rights may have changed. The server enforces every right regardless of what the app shows.
 
@@ -205,7 +206,7 @@ The app learns its own rights from a "my rights" endpoint (not from the token, s
 ## Build order
 
 1. **Server:** config, rights, the shared gate, invites, admin endpoints, tests. This closes the open door and is built first.
-2. **App:** the invite step (code dialog) at sign-up (with the server part, since sign-up breaks without it), then the header buttons, the invite dialog and the admin panel with its sections.
+2. **App:** the invite step (code dialog) at sign-up (with the server part, since sign-up breaks without it), then the header buttons, the invites page and the admin panel with its sections.
 
 ## Left to the builder
 
@@ -239,7 +240,7 @@ The app learns its own rights from a "my rights" endpoint (not from the token, s
 - Invites are for one email, once, with an expiry chosen at creation from the server's configured choices (10 minutes, 1 hour, 1 day, 7 days by default, with 1 day preselected). The preselected default is a second config value, which you did not state. No use
   limits and no open codes.
 - `ManageInvites` is not a panel right: it gives the invite button only, never the admin panel, and invites have no menu point in the panel (your decision).
-- Invite creation in the dialog is limited to the Invite-only mode in the app only; the server does not enforce it.
+- Invite creation on the invites page is limited to the Invite-only mode in the app only; the server does not enforce it.
 - The "invite tree" is now an "invited by" column in the Users list.
 - No permanent code per user. Each invite is its own code with a creator, and the account stores the invite it used, which answers "who invited whom".
 - The invite button shows only in Invite-only mode (your decision), and creating invites through the server is not blocked by the mode, so invites made earlier or in another mode still work once the mode returns to Invite only.
@@ -259,15 +260,23 @@ App:
 - **Invite step.** `InviteCodeDialog` serves the invite and the setup key. Invite-only asks for the code before sending. Open and Closed send the sign-up as it is (a fresh server is Closed and the owner must still be able to sign up with the setup key; the
   server answers `registration-closed` for anyone else). Google signs in first and opens the dialog only on `invite-required`, then retries with the same ID token (`ISessionService.SignInWithGoogle(inviteCode)`); closing the dialog calls
   `DiscardGoogleSignIn()` and shows "Sign-in cancelled".
-- **Header.** `HeaderRightsButtons`: admin panel button (`ManageUsers`, `ManageRoles`, `RemoveUsers` or super admin) and invite button (`ManageInvites` or super admin, Invite-only mode only). `InviteDialog` lists the invites (`InviteRow`) with a row to add
-  one; the new code is shown once with a copy button (`IClipboardService`).
-- **Admin page.** `/admin` and `/admin/{section}` with `AdminLayout`, `AdminSidebar` (user info on top), `AdminSectionHost`. The menu follows `AdminSection.ListFor`; `/admin` opens on the first point the user holds, an unknown or unheld point shows not found,
-  and a user with no point is sent home. In a narrow window the menu stacks above the content (no toggle).
-- **Users.** Table with role select (callers with `ManageUsers`), state, invited by and a row menu (soft remove, restore, hard remove; confirmation for the two removals). The default role select sits above it. Roles and the default role are only read for
+- **Header.** `HeaderRightsButtons`: admin panel button (`ManageUsers`, `ManageRoles`, `RemoveUsers` or super admin) and invite button (`ManageInvites` or super admin, Invite-only mode only). The invite button opens the invites page (`/invites`, see
+  `2026-12-04-invites-page-design.md`); it was a dialog (`InviteDialog`) at first.
+- **Admin page.** `/admin` and `/admin/{section}` in the `OrganiseLayout` of the organiser (menu on the right, hidden with `OrganiseSideToggle`; in a compact window only one of it and the app sidebar is open), `AdminSidebar` (the role of the user, small, on
+  top; not the email), `AdminSectionHost`. The menu follows `AdminSection.ListFor`; `/admin` opens on the first point the user holds, an unknown or unheld point shows not found,
+  and a user with no point is sent home. In a narrow window the menu comes below the content, as in the organiser.
+- **Users.** Table like the other tables (`ResizableGrid` with `ColumnResizeHandle`; the widths of the role and the inviter are the user's, kept per device as `TableKindEnum.AdminUsers`, with the menu of the header putting them back): email, role (a select for
+  callers with `ManageUsers`), state, invited by, state, and a row menu on a right click or the three dots (shown while the row is hovered) (soft remove, restore, hard remove; confirmation for the two removals). Roles are only read for
   callers with `ManageUsers`; a caller with only `RemoveUsers` sees the role names from the user list.
-- **Roles.** List with rights as chips and the user count; create and edit in `AdminRoleDialog`, delete with confirmation; a right the caller does not hold is shown disabled; the caller's own role, a role with users and the default role cannot be edited or
-  deleted as the rules say, with the reason as the button's tooltip.
-- **Registration.** Radio group Closed, Invite only, Open (super admin only), saved on change.
+- **Sortable admin tables.** The users table sorts by email, role, inviter and state, and the roles table by name, rights (how many the role holds) and users, with the sort headers of the song tables. A click sorts ascending, then descending, then back to the
+  server's order (`TableSort<TColumn>`, shared with the invites table; `AdminUserListModel.Sorted`, `AdminRoleModel.Sorted`). Role and inviter sort as the text the cell shows. The sort is kept while the page is open and is not saved; both tables start in the
+  order the server sends.
+- **Roles.** The same kind of table (`TableKindEnum.AdminRoles`: name, the rights as badges that are cut at the end of the column with a button that lists them all (`BadgeListCell`), the number of users) with a row menu: edit and delete, each disabled with its
+  reason (the caller's own role cannot be edited, a role with users, the default role and the caller's own role cannot be deleted). A double click edits. "Add role" is a highlighted button in the header, as Upload is on the lyrics page; create and edit are in
+  `AdminRoleDialog`, delete asks first.
+- **Settings.** For callers with `ManageUsers`: the default role for new accounts, and for the administrator the registration mode (Closed, Invite only, Open) as a select that explains the chosen mode; both are saved on change, and a failed save toasts and
+  puts the select back. Each point has its own `PageHeader` (with the toggle of the menu).
 
-Known edges: a second super-admin email that signs up by password while the mode is Invite-only is first asked for an invite code it does not have (Google sign-in, or the setup key after a rejected code, are the ways around it). The users list shows a hard
+The word for a super admin on screen is "Administrator". Known edges: a second super-admin email that signs up by password while the mode is Invite-only is first asked for an invite code it does not have (Google sign-in, or the setup key after a rejected code,
+are the ways around it). The users list shows a hard
 removed account as "Hard removed".

@@ -81,3 +81,9 @@
     background: var(--color-highlight);
     color: var(--color-on-highlight);
 }
+
+/* The dialog is as tall as its content, and no taller than the fixed height the dialogs with a searched list have: the list of artists scrolls inside what is left. */
+.MetadataItemDialog ::deep .content {
+    box-sizing: border-box;
+    max-height: var(--size-dialog-fixed-height);
+}

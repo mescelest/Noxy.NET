@@ -9,13 +9,6 @@
     padding: var(--size-gap-md);
 }
 
-.actions {
-    display: flex;
-    flex-flow: row wrap;
-    gap: var(--size-gap-xs);
-    justify-content: flex-end;
-}
-
 .block {
     display: flex;
     flex-flow: column;

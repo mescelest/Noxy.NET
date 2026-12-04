@@ -1,0 +1,54 @@
+.BadgeListCell {
+    display: flex;
+    flex-flow: row;
+    align-items: center;
+    flex: 1 1 auto;
+    min-width: 0;
+    column-gap: var(--size-gap-xxs);
+}
+
+/* The badges are in one row and what does not fit is cut: the script measures this element. */
+.badges {
+    display: flex;
+    flex: 1 1 auto;
+    column-gap: var(--size-gap-xxs);
+    min-width: 0;
+    overflow: hidden;
+}
+
+.badge {
+    flex: 0 0 auto;
+    padding: var(--size-gap-tiny) var(--size-gap-xs);
+    border: var(--size-border-width-sm) solid var(--color-offset-primary-lg);
+    border-radius: var(--size-border-radius-md);
+    font: var(--font-message);
+    white-space: nowrap;
+}
+
+.more {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    padding: 0;
+    margin: 0;
+    border: none;
+    background-color: transparent;
+    color: inherit;
+    cursor: pointer;
+}
+
+.more:hover {
+    color: var(--color-highlight);
+}
+
+/* The popover sits inside a row that can be dragged and whose text is not for selecting: the list is plain text, here to be read. */
+.all {
+    cursor: default;
+    user-select: text;
+}
+
+.all ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}

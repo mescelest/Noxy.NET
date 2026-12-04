@@ -32,7 +32,13 @@
                         }
                     </ChildContent>
                     <EndContent>
-                        <OrganiseSideToggle/>
+                        <ButtonList>
+                            <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Warning" disabled="@IsDiscardDisabled" @onclick="ClickDiscardHandler">
+                                <MaterialIcon Icon="undo" Size="var(--size-icon-sm)"/>@AppTexts.LyricsEditDiscard</Button>
+                            <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" Loading="_isSaving" disabled="@(!CanSave)" @onclick="ClickSaveHandler">
+                                <MaterialIcon Icon="save" Size="var(--size-icon-sm)"/>@AppTexts.LyricsEditSave</Button>
+                            <OrganiseSideToggle/>
+                        </ButtonList>
                     </EndContent>
                 </PageHeader>
 
@@ -63,9 +69,9 @@
                 </LyricsEditorLines>
             </ChildContent>
             <SideContent>
-                <LyricsEditorSidebar Draft="_draft" SongList="SongList" PlayingMediaFileID="ServicePlayer.TemporaryMediaFileID" IsPlaying="ServicePlayer.IsPlaying" IsSaving="_isSaving" CanSave="CanSave" CanDiscard="!IsDiscardDisabled"
-                                     OnChanged="StateHasChanged" OnSave="ClickSaveHandler"
-                                     OnDiscard="ClickDiscardHandler" OnLinkSongs="ClickLinkSongsHandler" OnTogglePlay="TogglePlay"/>
+                <LyricsEditorSidebar Draft="_draft" SongList="SongList" PlayingMediaFileID="ServicePlayer.TemporaryMediaFileID" IsPlaying="ServicePlayer.IsPlaying"
+                                     OnChanged="StateHasChanged"
+                                     OnLinkSongs="ClickLinkSongsHandler" OnTogglePlay="TogglePlay"/>
             </SideContent>
         </OrganiseLayout>
     }

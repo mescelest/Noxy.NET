@@ -11,5 +11,9 @@ public enum TableKindEnum
     Organise,
 
     // The lyrics list: its columns are fixed; only the widths of the artist and the album are the user's.
-    Lyrics
+    Lyrics,
+
+    // The users and the roles of the admin page: their columns are fixed; only the widths of the role, the inviter and the rights are the user's.
+    AdminUsers,
+    AdminRoles
 }

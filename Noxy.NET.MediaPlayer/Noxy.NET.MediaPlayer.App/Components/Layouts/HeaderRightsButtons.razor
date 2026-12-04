@@ -1,40 +1,83 @@
 @inject IState<FeatureRightsState> StateRights
 @inject NavigationManager Navigation
 @inherits BaseComponentElementFluxor
+@implements IAsyncDisposable
 
 <div @attributes="AdditionalAttributes" class="@CssClass">
-    @if (StateRights.Value.ShowAdminButton)
-    {
-        <Button IsIcon="true" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" title="@AppTexts.HeaderAdminPanel" aria-label="@AppTexts.HeaderAdminPanel" @onclick="OpenAdmin">
-            <MaterialIcon Icon="admin_panel_settings" Size="var(--size-icon-sm)"/>
-        </Button>
-    }
     @if (StateRights.Value.ShowInviteButton)
     {
-        <Button IsIcon="true" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" title="@AppTexts.HeaderInvite" aria-label="@AppTexts.HeaderInvite" @onclick="OpenInvite">
+        <Button Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" title="@AppTexts.HeaderInvite" aria-label="@AppTexts.HeaderInvite" data-pressed="@IsOnInvites" aria-pressed="@InvitesPressedValue"
+                @onclick="ClickInviteHandler">
             <MaterialIcon Icon="person_add" Size="var(--size-icon-sm)"/>
         </Button>
-        <InviteDialog Open="_inviteOpen" OpenChanged="HandleInviteOpenChanged"/>
+    }
+    @if (StateRights.Value.ShowAdminButton)
+    {
+        @* Like the queue button: pressed while the admin page is open, and a press then goes back to where the user was. *@
+        <Button Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" title="@AppTexts.HeaderAdminPanel" aria-label="@AppTexts.HeaderAdminPanel" data-pressed="@IsOnAdmin"
+                aria-pressed="@AdminPressedValue"
+                @onclick="ClickAdminHandler">
+            <MaterialIcon Icon="admin_panel_settings" Size="var(--size-icon-sm)"/>
+        </Button>
     }
 </div>
 
 @code {
 
-    private bool _inviteOpen;
+    // The page the user was on when the button took them to the admin page. It is kept here, not in the address, because the menu points of the admin page change the address.
+    private string? _returnUrl;
 
-    private void OpenAdmin()
+    // The same for the invites page.
+    private string? _returnInvitesUrl;
+
+    private string RelativePath => Navigation.ToBaseRelativePath(Navigation.Uri).Split('?', '#')[0].TrimEnd('/');
+    private bool IsOnAdmin => RelativePath == AppConstants.AdminRoute || RelativePath.StartsWith(AppConstants.AdminRoute + "/", StringComparison.Ordinal);
+    private string AdminPressedValue => IsOnAdmin.ToString().ToLowerInvariant();
+    private bool IsOnInvites => RelativePath == AppConstants.InvitesRoute;
+    private string InvitesPressedValue => IsOnInvites.ToString().ToLowerInvariant();
+
+    protected override void OnInitialized()
     {
+        base.OnInitialized();
+        Navigation.LocationChanged += LocationChangedHandler;
+    }
+
+    private void LocationChangedHandler(object? sender, LocationChangedEventArgs args)
+    {
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    // On the admin page the button goes back (to the start page when the page was opened by its address); anywhere else it opens the admin page and remembers where it was.
+    private void ClickAdminHandler()
+    {
+        if (IsOnAdmin)
+        {
+            Navigation.NavigateTo(_returnUrl ?? string.Empty);
+            return;
+        }
+
+        _returnUrl = Navigation.Uri;
         Navigation.NavigateTo(AppConstants.AdminRoute);
     }
 
-    private void OpenInvite()
+    // On the invites page the button goes back, as the admin button does; anywhere else it opens the page and remembers where it was.
+    private void ClickInviteHandler()
     {
-        _inviteOpen = true;
+        if (IsOnInvites)
+        {
+            Navigation.NavigateTo(_returnInvitesUrl ?? string.Empty);
+            return;
+        }
+
+        _returnInvitesUrl = Navigation.Uri;
+        Navigation.NavigateTo(AppConstants.InvitesRoute);
     }
 
-    private void HandleInviteOpenChanged(bool open)
+    // A component that follows state is let go through DisposeAsync: the base must be told, or it keeps its subscriptions.
+    public new async ValueTask DisposeAsync()
     {
-        _inviteOpen = open;
+        Navigation.LocationChanged -= LocationChangedHandler;
+        await base.DisposeAsync();
     }
 
 }

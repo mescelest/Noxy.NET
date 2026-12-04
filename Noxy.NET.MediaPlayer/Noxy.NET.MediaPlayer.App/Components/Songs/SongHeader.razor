@@ -9,10 +9,14 @@
             <p class="subtitle">@Edit.Song.Subtitle</p>
         }
 
-        <SongRelationRow Kind="MetadataKindEnum.Artist" Label="@AppTexts.SongArtists" IDList="IDListOf(MetadataKindEnum.Artist)" IsPending="Edit.IsPending(MetadataKindEnum.Artist)" OnEdit="() => OpenPicker(MetadataKindEnum.Artist)"/>
-        <SongRelationRow Kind="MetadataKindEnum.Album" Label="@AppTexts.SongAlbum" IDList="IDListOf(MetadataKindEnum.Album)" IsPending="Edit.IsPending(MetadataKindEnum.Album)" OnEdit="() => OpenPicker(MetadataKindEnum.Album)"/>
-        <SongRelationRow Kind="MetadataKindEnum.Genre" Label="@AppTexts.SongGenres" IDList="IDListOf(MetadataKindEnum.Genre)" IsPending="Edit.IsPending(MetadataKindEnum.Genre)" OnEdit="() => OpenPicker(MetadataKindEnum.Genre)"/>
+        <div class="relations">
+            <SongRelationRow Kind="MetadataKindEnum.Artist" Label="@AppTexts.SongArtists" IDList="IDListOf(MetadataKindEnum.Artist)" IsPending="Edit.IsPending(MetadataKindEnum.Artist)" OnEdit="() => OpenPicker(MetadataKindEnum.Artist)"/>
+            <SongRelationRow Kind="MetadataKindEnum.Album" Label="@AppTexts.SongAlbum" IDList="IDListOf(MetadataKindEnum.Album)" IsPending="Edit.IsPending(MetadataKindEnum.Album)" OnEdit="() => OpenPicker(MetadataKindEnum.Album)"/>
+            <SongRelationRow Kind="MetadataKindEnum.Genre" Label="@AppTexts.SongGenres" IDList="IDListOf(MetadataKindEnum.Genre)" IsPending="Edit.IsPending(MetadataKindEnum.Genre)" OnEdit="() => OpenPicker(MetadataKindEnum.Genre)"/>
+            <SongLyricsRow LyricsID="Edit.Song.LyricsID"/>
+        </div>
     </div>
+    <SongFileSection class="file" Song="Edit.Song"/>
 </div>
 
 <MetadataSetDialog @bind-Open="_isPicking" Kind="_pickingKind" MediaFileIDList="_pickingIDList" InitialModel="_pickingModel" OnChosen="Chosen"/>

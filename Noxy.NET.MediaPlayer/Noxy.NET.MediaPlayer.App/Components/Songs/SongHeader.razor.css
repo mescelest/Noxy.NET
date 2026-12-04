@@ -1,14 +1,18 @@
 .SongHeader {
     display: flex;
     flex-flow: row;
-    align-items: flex-start;
+    align-items: stretch;
     column-gap: var(--size-gap-md);
+    /* The inset of the cards below it, which the card grid gives them. */
+    padding: var(--size-gap-md) var(--size-gap-md) 0;
 }
 
 .text {
     display: flex;
     flex: 1 1 auto;
     flex-flow: column;
+    justify-content: center;
+    row-gap: var(--size-gap-xs);
     min-width: 0;
 }
 
@@ -28,3 +32,10 @@
         row-gap: var(--size-gap-md);
     }
 }
+
+
+/* The file details are the third column, as wide as they need to be. */
+.file {
+    flex: 0 0 auto;
+}
+

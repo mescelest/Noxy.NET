@@ -14,12 +14,16 @@ public interface IWebFormContext
     bool HasAnyError { get; }
     bool HasAnyChanges { get; }
 
+    // A field is being edited and its text is not committed yet (the user is typing): the model still has the old value.
+    bool HasPendingInput { get; }
+
     IReadOnlySet<string> FieldNameList { get; }
 
     void RegisterField(string name);
     bool TryRegisterField(string name);
 
     public void NotifyFieldChanged(string name);
+    public void SetFieldPending(string name, bool isPending);
     public string GetFieldDisplayName(string name);
     public bool TryGetFieldDisplayName(string name, out string? value);
     public string GetFieldDescription(string name);

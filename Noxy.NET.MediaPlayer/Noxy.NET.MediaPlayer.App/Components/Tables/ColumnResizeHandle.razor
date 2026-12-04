@@ -1,0 +1,29 @@
+@inherits BaseComponentElement
+
+@* The handle of a column that can be dragged. It sits on the line between the column and the one before it, in the gap between the columns, so it never covers a header or its text; the script reads what it carries (the column, its width now and its limits). *@
+<span @attributes="AdditionalAttributes" class="@CssClass" role="separator" aria-orientation="vertical" aria-label="@Label" title="@Label" style="@StyleText" data-resize="@Column" data-min="@Min" data-max="@Max" data-width="@Width"></span>
+
+@code {
+
+    [Parameter, EditorRequired]
+    public MediaFileTableColumnEnum Column { get; set; }
+
+    // The layout the width and the limits come from.
+    [Parameter, EditorRequired]
+    public TableLayout Layout { get; set; }
+
+    // The name of the column, for the label of the handle.
+    [Parameter, EditorRequired]
+    public string Name { get; set; }
+
+    // The line of the grid the column is on (the lines count from one).
+    [Parameter, EditorRequired]
+    public int GridColumn { get; set; }
+
+    private string Label => string.Format(AppTexts.TableColumnResize, Name);
+    private string StyleText => $"grid-column: {GridColumn} / span 1";
+    private int Min => TableLayout.MinWidth(Column);
+    private int Max => TableLayout.MaxWidth(Column);
+    private int Width => Layout.WidthOf(Column);
+
+}

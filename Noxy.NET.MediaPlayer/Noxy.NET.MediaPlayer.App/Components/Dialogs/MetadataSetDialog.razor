@@ -10,7 +10,7 @@
     {
         <div class="tool-row">
             <InputControlText class="search" Type="WebFormInputTextTypeEnum.Search" OnInputDelay="0" placeholder="@SearchText" aria-label="@SearchText" @bind-Value:get="_search" @bind-Value:set="ChangeSearch"/>
-            <Button Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.Success" aria-label="@AddText" title="@AddText" @onclick="ClickNewHandler">
+            <Button Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@AddText" title="@AddText" @onclick="ClickNewHandler">
                 <MaterialIcon Icon="add" Size="var(--size-icon-sm)"/>
             </Button>
         </div>
@@ -42,7 +42,7 @@
         }
 
         <div class="actions">
-            <Button Type="@HTMLButtonTypeEnum.Button" Status="StatusEnum.Success" disabled="@IsSaveDisabled" Loading="@IsSaving" @onclick="ClickSaveHandler">@SaveText</Button>
+            <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" disabled="@IsSaveDisabled" Loading="@IsSaving" @onclick="ClickSaveHandler">@SaveText</Button>
         </div>
 
         <MetadataItemDialog @bind-Open="_isCreating" Kind="Kind" OnSaved="Created"/>

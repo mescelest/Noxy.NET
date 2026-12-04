@@ -1,25 +1,24 @@
 @inject IState<FeatureLibraryState> StateLibrary
 @inherits BaseComponentElementFluxor
 
-<SongCard @attributes="AdditionalAttributes" class="@CssClass" Title="@AppTexts.SongSectionFile">
-    <div class="rows">
-        <span class="label">@AppTexts.SongFileDuration</span>
-        <span class="value">@DurationText</span>
-        <span class="label">@AppTexts.SongFileSize</span>
-        <span class="value">@SizeText</span>
-        <span class="label">@AppTexts.SongFileType</span>
-        <span class="value">@Song.ContentType</span>
-        <span class="label">@AppTexts.SongFileAdded</span>
-        <span class="value">@AddedText</span>
-        @if (HasLoudness)
-        {
-            <span class="label">@AppTexts.SongFileLoudness</span>
-            <span class="value">@LoudnessText</span>
-        }
-        <span class="label">@AppTexts.SongFileDevice</span>
-        <span class="value">@DeviceText</span>
-    </div>
-</SongCard>
+@* The file details of the song, in the header of its page: no card and no title, only the rows. *@
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    <span class="label">@AppTexts.SongFileDuration:</span>
+    <span class="value">@DurationText</span>
+    <span class="label">@AppTexts.SongFileSize:</span>
+    <span class="value">@SizeText</span>
+    <span class="label">@AppTexts.SongFileType:</span>
+    <span class="value">@Song.ContentType</span>
+    <span class="label">@AppTexts.SongFileAdded:</span>
+    <span class="value">@AddedText</span>
+    @if (HasLoudness)
+    {
+        <span class="label">@AppTexts.SongFileLoudness:</span>
+        <span class="value">@LoudnessText</span>
+    }
+    <span class="label">@AppTexts.SongFileDevice:</span>
+    <span class="value">@DeviceText</span>
+</div>
 
 @code {
 

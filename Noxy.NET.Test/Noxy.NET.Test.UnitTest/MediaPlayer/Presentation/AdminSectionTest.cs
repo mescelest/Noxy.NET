@@ -12,7 +12,7 @@ public class AdminSectionTest
     [InlineData(RightEnum.ManageUsers | RightEnum.RemoveUsers)]
     public void ListFor_UsersWhenManageUsersOrRemoveUsers(RightEnum rights)
     {
-        Assert.Equal([AdminSectionEnum.Users], AdminSection.ListFor(new(rights, false)));
+        Assert.Contains(AdminSectionEnum.Users, AdminSection.ListFor(new(rights, false)));
     }
 
     [Fact]
@@ -22,11 +22,13 @@ public class AdminSectionTest
         Assert.DoesNotContain(AdminSectionEnum.Roles, AdminSection.ListFor(new(RightEnum.ManageUsers | RightEnum.RemoveUsers, false)));
     }
 
+    // The settings hold the default role (who manages users) and the registration mode (the administrator, which holds every right).
     [Fact]
-    public void ListFor_RegistrationOnlyForSuperAdmin()
+    public void ListFor_SettingsOnlyWithManageUsers()
     {
-        Assert.DoesNotContain(AdminSectionEnum.Registration, AdminSection.ListFor(new(RightEnum.ManageUsers | RightEnum.ManageRoles | RightEnum.RemoveUsers | RightEnum.ManageInvites, false)));
-        Assert.Contains(AdminSectionEnum.Registration, AdminSection.ListFor(new(RightEnum.None, true)));
+        Assert.Equal([AdminSectionEnum.Users, AdminSectionEnum.Settings], AdminSection.ListFor(new(RightEnum.ManageUsers, false)));
+        Assert.DoesNotContain(AdminSectionEnum.Settings, AdminSection.ListFor(new(RightEnum.ManageRoles | RightEnum.RemoveUsers | RightEnum.ManageInvites, false)));
+        Assert.Contains(AdminSectionEnum.Settings, AdminSection.ListFor(new(RightEnum.None, true)));
     }
 
     [Fact]
@@ -45,9 +47,9 @@ public class AdminSectionTest
     }
 
     [Fact]
-    public void ListFor_SuperAdmin_HasAllThree()
+    public void ListFor_Administrator_HasAllThree()
     {
-        Assert.Equal([AdminSectionEnum.Users, AdminSectionEnum.Roles, AdminSectionEnum.Registration], AdminSection.ListFor(new(RightEnum.None, true)));
+        Assert.Equal([AdminSectionEnum.Users, AdminSectionEnum.Roles, AdminSectionEnum.Settings], AdminSection.ListFor(new(RightEnum.None, true)));
     }
 
     [Fact]

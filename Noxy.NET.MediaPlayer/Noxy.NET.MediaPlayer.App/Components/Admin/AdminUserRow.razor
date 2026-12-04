@@ -1,8 +1,8 @@
 @inherits BaseComponentElement
 
-<div @attributes="AdditionalAttributes" class="@CssClass" role="row" data-removed="@IsRemoved">
-    <Ellipsis class="email" Text="@User.Email"/>
-    <div class="role">
+<div @attributes="AdditionalAttributes" class="@CssClass" role="row" data-removed="@IsRemoved" @oncontextmenu="OpenMenu" @oncontextmenu:preventDefault>
+    <Ellipsis class="cell" Text="@User.Email"/>
+    <div class="cell">
         @if (CanEditRoleCurrent)
         {
             <InputControlSelect TOption="Guid?" OptionList="OptionIDSet" aria-label="@AppTexts.AdminUsersRole" @bind-Value:get="User.RoleID" @bind-Value:set="ChangeRoleHandler">
@@ -14,15 +14,18 @@
             <Ellipsis Text="@RoleText"/>
         }
     </div>
-    <Ellipsis class="state" Text="@StateText"/>
-    <Ellipsis class="invited-by" Text="@InvitedByText"/>
-    <div class="menu">
-        @if (HasMenu)
-        {
-            <RowMenuButton OnClick="OpenMenu"/>
-            <ContextMenu @ref="_menu" ItemList="MenuItemList" Side="PlacementSideEnum.Bottom" Align="PlacementAlignEnum.End"/>
-        }
-    </div>
+    <Ellipsis class="cell" Text="@InvitedByText"/>
+    <Ellipsis class="cell" Text="@StateText"/>
+    @* The three dots are a child of the row, so they show while the row is hovered; a row with no removal to offer has an empty cell in their place. *@
+    @if (HasMenu)
+    {
+        <RowMenuButton OnClick="OpenMenu"/>
+        <ContextMenu @ref="_menu" ItemList="MenuItemList" Side="PlacementSideEnum.Bottom" Align="PlacementAlignEnum.End"/>
+    }
+    else
+    {
+        <span></span>
+    }
 </div>
 
 @code {
@@ -58,10 +61,9 @@
     private HashSet<Guid?> OptionIDSet => [.. RoleOptionList.Select(x => x.ID)];
     private string NameOf(Guid? roleID) => RoleOptionList.FirstOrDefault(x => x.ID == roleID).Name ?? string.Empty;
     private string StateText => AdminUserListModel.StateTextOf(User);
-    private string InvitedByText => User.InvitedByEmail ?? string.Empty;
+    private string InvitedByText => AdminUserListModel.InvitedByTextOf(User);
 
-    // A super admin's role is ignored, so the cell says what counts; otherwise the name the server sent.
-    private string RoleText => User.IsSuperAdmin ? PresentationTexts.UserSuperAdmin : User.RoleName ?? PresentationTexts.UserNoRole;
+    private string RoleText => AdminUserListModel.RoleTextOf(User);
 
     private Task ChangeRoleHandler(Guid? roleID) => OnRoleChanged.InvokeAsync((User.ID, roleID));
     private Task OpenMenu(MouseEventArgs args) => _menu is null ? Task.CompletedTask : _menu.OpenAt(args);

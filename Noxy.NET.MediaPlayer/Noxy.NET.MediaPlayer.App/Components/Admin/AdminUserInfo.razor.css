@@ -1,13 +1,6 @@
 .AdminUserInfo {
-    display: flex;
-    flex-flow: column;
-    row-gap: var(--size-gap-tiny);
-    padding: var(--size-gap-xs);
+    padding: var(--size-gap-xs) var(--size-gap-sm);
     border-bottom: var(--size-border-width-sm) solid var(--color-offset-primary-lg);
-}
-
-.email {
-    font-weight: 500;
 }
 
 .role {

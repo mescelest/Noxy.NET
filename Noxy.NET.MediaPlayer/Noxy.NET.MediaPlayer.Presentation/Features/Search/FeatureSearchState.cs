@@ -10,9 +10,16 @@ public record FeatureSearchState
     // Whether the search box is on screen.
     public bool IsBoxOpen { get; init; }
 
-    // The searches the user sent to the Search page, in the order of the tab strip.
-    public List<SearchTab> TabList { get; init; } = [];
+    // The searches the user sent to the Search page, in the order of the tab strip. There is always at least one: a blank tab to type in.
+    public List<SearchTab> TabList { get; init; }
 
-    // The tab that is shown, or null when there is none.
+    // The tab that is shown.
     public Guid? SelectedTabID { get; init; }
+
+    public FeatureSearchState()
+    {
+        SearchTab blank = SearchTab.Blank();
+        TabList = [blank];
+        SelectedTabID = blank.ID;
+    }
 }

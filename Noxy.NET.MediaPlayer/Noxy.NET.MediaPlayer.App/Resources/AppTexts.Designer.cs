@@ -1687,42 +1687,6 @@ namespace Noxy.NET.MediaPlayer.App.Resources {
         }
         
         /// <summary>
-        ///     Looks up a localized string similar to Delete.
-        /// </summary>
-        public static string MetadataDeleteAccept {
-            get {
-                return ResourceManager.GetString("MetadataDeleteAccept", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///     Looks up a localized string similar to The {1} is taken off {0} media files. The media files stay..
-        /// </summary>
-        public static string MetadataDeleteMessageMany {
-            get {
-                return ResourceManager.GetString("MetadataDeleteMessageMany", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///     Looks up a localized string similar to The {1} is taken off {0} media file. The media file stays..
-        /// </summary>
-        public static string MetadataDeleteMessageOne {
-            get {
-                return ResourceManager.GetString("MetadataDeleteMessageOne", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///     Looks up a localized string similar to Delete {0}.
-        /// </summary>
-        public static string MetadataDeleteTitle {
-            get {
-                return ResourceManager.GetString("MetadataDeleteTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///     Looks up a localized string similar to Artists.
         /// </summary>
         public static string MetadataDialogArtists {
@@ -4240,22 +4204,12 @@ namespace Noxy.NET.MediaPlayer.App.Resources {
                 return ResourceManager.GetString("SongSectionDetails", resourceCulture);
             }
         }
-        
-        /// <summary>
-        ///     Looks up a localized string similar to File.
-        /// </summary>
-        public static string SongSectionFile {
-            get {
-                return ResourceManager.GetString("SongSectionFile", resourceCulture);
-            }
-        }
-        
         /// <summary>
         ///     Looks up a localized string similar to Lyrics.
         /// </summary>
-        public static string SongSectionLyrics {
+        public static string SongLyrics {
             get {
-                return ResourceManager.GetString("SongSectionLyrics", resourceCulture);
+                return ResourceManager.GetString("SongLyrics", resourceCulture);
             }
         }
         
@@ -4305,7 +4259,7 @@ namespace Noxy.NET.MediaPlayer.App.Resources {
         }
         
         /// <summary>
-        ///     Looks up a localized string similar to On this device.
+        ///     Looks up a localized string similar to Downloaded.
         /// </summary>
         public static string SongFileDevice {
             get {
@@ -4359,11 +4313,20 @@ namespace Noxy.NET.MediaPlayer.App.Resources {
         }
         
         /// <summary>
+        ///     Looks up a localized string similar to Go to the lyrics page.
+        /// </summary>
+        public static string SongLyricsOpen {
+            get {
+                return ResourceManager.GetString("SongLyricsOpen", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///     Looks up a localized string similar to Edit lyrics.
         /// </summary>
-        public static string SongLyricsEdit {
+        public static string SongLyricsEditor {
             get {
-                return ResourceManager.GetString("SongLyricsEdit", resourceCulture);
+                return ResourceManager.GetString("SongLyricsEditor", resourceCulture);
             }
         }
         
@@ -4569,81 +4532,135 @@ namespace Noxy.NET.MediaPlayer.App.Resources {
         /// <summary>
         ///     Looks up a localized string similar to Invites.
         /// </summary>
-        public static string InviteDialogTitle {
+        public static string InvitesTitle {
             get {
-                return ResourceManager.GetString("InviteDialogTitle", resourceCulture);
+                return ResourceManager.GetString("InvitesTitle", resourceCulture);
             }
         }
         
         /// <summary>
-        ///     Looks up a localized string similar to Create invite.
+        ///     Looks up a localized string similar to Invite.
         /// </summary>
-        public static string InviteDialogAdd {
+        public static string InvitesAdd {
             get {
-                return ResourceManager.GetString("InviteDialogAdd", resourceCulture);
+                return ResourceManager.GetString("InvitesAdd", resourceCulture);
             }
         }
         
         /// <summary>
         ///     Looks up a localized string similar to Revoke.
         /// </summary>
-        public static string InviteDialogRevoke {
+        public static string InvitesRevoke {
             get {
-                return ResourceManager.GetString("InviteDialogRevoke", resourceCulture);
+                return ResourceManager.GetString("InvitesRevoke", resourceCulture);
             }
         }
         
         /// <summary>
         ///     Looks up a localized string similar to No invites yet..
         /// </summary>
-        public static string InviteDialogEmpty {
+        public static string InvitesEmpty {
             get {
-                return ResourceManager.GetString("InviteDialogEmpty", resourceCulture);
+                return ResourceManager.GetString("InvitesEmpty", resourceCulture);
             }
         }
         
         /// <summary>
         ///     Looks up a localized string similar to Loading invites.
         /// </summary>
-        public static string InviteDialogLoading {
+        public static string InvitesLoading {
             get {
-                return ResourceManager.GetString("InviteDialogLoading", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///     Looks up a localized string similar to Invite code for {0}.
-        /// </summary>
-        public static string InviteDialogCodeTitle {
-            get {
-                return ResourceManager.GetString("InviteDialogCodeTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///     Looks up a localized string similar to Copy it now: it is shown only once. It works for this email only, until {0}..
-        /// </summary>
-        public static string InviteDialogCodeHint {
-            get {
-                return ResourceManager.GetString("InviteDialogCodeHint", resourceCulture);
+                return ResourceManager.GetString("InvitesLoading", resourceCulture);
             }
         }
         
         /// <summary>
         ///     Looks up a localized string similar to Copy.
         /// </summary>
-        public static string InviteDialogCopy {
+        public static string InvitesCopy {
             get {
-                return ResourceManager.GetString("InviteDialogCopy", resourceCulture);
+                return ResourceManager.GetString("InvitesCopy", resourceCulture);
             }
         }
         
         /// <summary>
         ///     Looks up a localized string similar to Invite code copied..
         /// </summary>
-        public static string InviteDialogCopied {
+        public static string InvitesCopied {
             get {
-                return ResourceManager.GetString("InviteDialogCopied", resourceCulture);
+                return ResourceManager.GetString("InvitesCopied", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Search by email.
+        /// </summary>
+        public static string InvitesSearch {
+            get {
+                return ResourceManager.GetString("InvitesSearch", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Email.
+        /// </summary>
+        public static string InvitesColumnEmail {
+            get {
+                return ResourceManager.GetString("InvitesColumnEmail", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Status.
+        /// </summary>
+        public static string InvitesColumnStatus {
+            get {
+                return ResourceManager.GetString("InvitesColumnStatus", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Invited at.
+        /// </summary>
+        public static string InvitesColumnInvited {
+            get {
+                return ResourceManager.GetString("InvitesColumnInvited", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Expires.
+        /// </summary>
+        public static string InvitesColumnExpires {
+            get {
+                return ResourceManager.GetString("InvitesColumnExpires", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to No invites match your search.
+        /// </summary>
+        public static string InvitesNoMatchTitle {
+            get {
+                return ResourceManager.GetString("InvitesNoMatchTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Send an invite.
+        /// </summary>
+        public static string InvitesFormTitle {
+            get {
+                return ResourceManager.GetString("InvitesFormTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to The code is only kept while the app that made the invite stays open, so this one cannot be copied any more..
+        /// </summary>
+        public static string InvitesCopyUnavailable {
+            get {
+                return ResourceManager.GetString("InvitesCopyUnavailable", resourceCulture);
             }
         }
         
@@ -4684,16 +4701,7 @@ namespace Noxy.NET.MediaPlayer.App.Resources {
         }
         
         /// <summary>
-        ///     Looks up a localized string similar to Registration.
-        /// </summary>
-        public static string AdminSectionRegistration {
-            get {
-                return ResourceManager.GetString("AdminSectionRegistration", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///     Looks up a localized string similar to Super admin.
+        ///     Looks up a localized string similar to Administrator.
         /// </summary>
         public static string AdminUserInfoSuperAdmin {
             get {
@@ -4707,6 +4715,15 @@ namespace Noxy.NET.MediaPlayer.App.Resources {
         public static string AdminUserInfoNoRole {
             get {
                 return ResourceManager.GetString("AdminUserInfoNoRole", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Role: {0}.
+        /// </summary>
+        public static string AdminUserInfoRole {
+            get {
+                return ResourceManager.GetString("AdminUserInfoRole", resourceCulture);
             }
         }
         
@@ -4882,7 +4899,7 @@ namespace Noxy.NET.MediaPlayer.App.Resources {
         }
         
         /// <summary>
-        ///     Looks up a localized string similar to New role.
+        ///     Looks up a localized string similar to Add role.
         /// </summary>
         public static string AdminRolesAdd {
             get {
@@ -4914,24 +4931,6 @@ namespace Noxy.NET.MediaPlayer.App.Resources {
         public static string AdminRolesDelete {
             get {
                 return ResourceManager.GetString("AdminRolesDelete", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///     Looks up a localized string similar to {0} user.
-        /// </summary>
-        public static string AdminRolesUserCountOne {
-            get {
-                return ResourceManager.GetString("AdminRolesUserCountOne", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///     Looks up a localized string similar to {0} users.
-        /// </summary>
-        public static string AdminRolesUserCount {
-            get {
-                return ResourceManager.GetString("AdminRolesUserCount", resourceCulture);
             }
         }
         
@@ -4999,7 +4998,7 @@ namespace Noxy.NET.MediaPlayer.App.Resources {
         }
         
         /// <summary>
-        ///     Looks up a localized string similar to New role.
+        ///     Looks up a localized string similar to Add role.
         /// </summary>
         public static string AdminRoleDialogNew {
             get {
@@ -5026,15 +5025,6 @@ namespace Noxy.NET.MediaPlayer.App.Resources {
         }
         
         /// <summary>
-        ///     Looks up a localized string similar to Who can sign up.
-        /// </summary>
-        public static string AdminRegistrationTitle {
-            get {
-                return ResourceManager.GetString("AdminRegistrationTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///     Looks up a localized string similar to The admin page could not be opened.
         /// </summary>
         public static string AdminLoadFailedTitle {
@@ -5049,6 +5039,51 @@ namespace Noxy.NET.MediaPlayer.App.Resources {
         public static string AdminLoadFailedRetry {
             get {
                 return ResourceManager.GetString("AdminLoadFailedRetry", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Settings.
+        /// </summary>
+        public static string AdminSectionSettings {
+            get {
+                return ResourceManager.GetString("AdminSectionSettings", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Name.
+        /// </summary>
+        public static string AdminRolesName {
+            get {
+                return ResourceManager.GetString("AdminRolesName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Rights.
+        /// </summary>
+        public static string AdminRolesRights {
+            get {
+                return ResourceManager.GetString("AdminRolesRights", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Users.
+        /// </summary>
+        public static string AdminRolesUsers {
+            get {
+                return ResourceManager.GetString("AdminRolesUsers", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Who can sign up.
+        /// </summary>
+        public static string AdminSettingsRegistrationLabel {
+            get {
+                return ResourceManager.GetString("AdminSettingsRegistrationLabel", resourceCulture);
             }
         }
     }

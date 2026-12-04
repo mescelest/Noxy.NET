@@ -22,6 +22,9 @@
     --size-border-width-sm: 1px;
     --size-border-width-md: 2px;
     --size-border-width-lg: 3px;
+    --size-offset-sm: 1px;
+    --size-offset-md: 2px;
+    --size-offset-lg: 4px;
     --size-border-radius-sm: 0.125rem;
     --size-border-radius-md: 0.25rem;
     --size-border-radius-lg: 0.5rem;

@@ -38,10 +38,20 @@ public abstract class BaseInput<TValue> : BaseInput, IBaseInput<TValue>
     [Parameter]
     public Expression<Func<TValue?>>? ValueExpression { get; set; }
 
+    // The model is written by ValueChanged (@bind-Value), and the form compares the model with the value the field started with, so the form is told after the value is written: told before, it sees the old value and hears of nothing until the next edit.
     protected void NotifyChange(TValue? value)
     {
-        Context?.NotifyFieldChanged(GetName());
         ValueChanged.InvokeAsync(value);
+        Context?.NotifyFieldChanged(GetName());
+
+        // What was typed or dragged is the value now.
+        SetPending(false);
+    }
+
+    // The user is partway through changing the field and the value is not written yet.
+    protected void SetPending(bool isPending)
+    {
+        Context?.SetFieldPending(GetName(), isPending);
     }
 
     protected string GetName()

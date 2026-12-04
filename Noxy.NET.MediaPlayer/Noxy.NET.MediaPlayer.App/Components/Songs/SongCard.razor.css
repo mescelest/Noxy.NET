@@ -2,14 +2,16 @@
 .SongCard {
     container-type: inline-size;
     padding: var(--size-gap-md);
+    /* The line under the header is as far below its text as the top of the card is above it. */
+    padding-block-start: var(--size-gap-xs);
     border: var(--size-border-width-sm) solid var(--color-offset-primary-lg);
     border-radius: var(--size-border-radius-lg);
 }
 
 .SongCard ::deep > .Section > .head {
     box-sizing: content-box;
-    min-height: var(--size-control-md);
-    padding-bottom: var(--size-gap-sm);
+    min-height: var(--size-control-sm);
+    padding-bottom: var(--size-gap-xs);
     margin-bottom: var(--size-gap-sm);
     border-bottom: var(--size-border-width-md) solid var(--color-offset-primary-lg);
 }

@@ -708,24 +708,6 @@ namespace Noxy.NET.MediaPlayer.Presentation.Resources {
         }
         
         /// <summary>
-        ///     Looks up a localized string similar to Invited by {0}.
-        /// </summary>
-        public static string InviteDetailCreatedBy {
-            get {
-                return ResourceManager.GetString("InviteDetailCreatedBy", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///     Looks up a localized string similar to Used by {0}.
-        /// </summary>
-        public static string InviteDetailUsedBy {
-            get {
-                return ResourceManager.GetString("InviteDetailUsedBy", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///     Looks up a localized string similar to Active.
         /// </summary>
         public static string UserStateActive {
@@ -771,7 +753,7 @@ namespace Noxy.NET.MediaPlayer.Presentation.Resources {
         }
         
         /// <summary>
-        ///     Looks up a localized string similar to Super admin.
+        ///     Looks up a localized string similar to Administrator.
         /// </summary>
         public static string UserSuperAdmin {
             get {
@@ -875,6 +857,15 @@ namespace Noxy.NET.MediaPlayer.Presentation.Resources {
         public static string RegistrationModeOpenDescription {
             get {
                 return ResourceManager.GetString("RegistrationModeOpenDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to System.
+        /// </summary>
+        public static string UserInvitedBySystem {
+            get {
+                return ResourceManager.GetString("UserInvitedBySystem", resourceCulture);
             }
         }
     }

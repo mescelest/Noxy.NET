@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Globalization;
 using Noxy.NET.MediaPlayer.Domain.Enums;
 using Noxy.NET.MediaPlayer.Domain.Responses.Admin;
+using Noxy.NET.MediaPlayer.Presentation.Enums;
 
 namespace Noxy.NET.MediaPlayer.Presentation.Models;
 
@@ -44,5 +45,35 @@ public static class AdminUserListModel
             UserStateEnum.HardRemoved => PresentationTexts.UserStateHardRemoved,
             _ => throw new InvalidEnumArgumentException(nameof(user), (int)user.State, typeof(UserStateEnum))
         };
+    }
+
+    // A super admin's role is ignored, so the cell says what counts; otherwise the name the server sent.
+    public static string RoleTextOf(ResponseUser user)
+    {
+        return user.IsSuperAdmin ? PresentationTexts.UserSuperAdmin : user.RoleName ?? PresentationTexts.UserNoRole;
+    }
+
+    // The users in the order of the sort. Role and inviter sort as the text of the cell, so what is on the screen is in order.
+    public static List<ResponseUser> Sorted(IEnumerable<ResponseUser> userList, TableSort<AdminUserSortEnum> sort)
+    {
+        return [.. sort.Apply(userList, ComparerOf)];
+    }
+
+    private static IComparer<ResponseUser> ComparerOf(AdminUserSortEnum column)
+    {
+        return column switch
+        {
+            AdminUserSortEnum.Email => SortKey.Of<ResponseUser>(x => x.Email),
+            AdminUserSortEnum.Role => SortKey.Of<ResponseUser>(RoleTextOf),
+            AdminUserSortEnum.InvitedBy => SortKey.Of<ResponseUser>(InvitedByTextOf),
+            AdminUserSortEnum.State => SortKey.Of<ResponseUser, int>(x => (int)x.State, Comparer<int>.Default),
+            _ => throw new InvalidEnumArgumentException(nameof(column), (int)column, typeof(AdminUserSortEnum))
+        };
+    }
+
+    // Who invited the account; an account nobody invited (the administrator's own, one made while sign-up was open, one from before invites) says it came from the system.
+    public static string InvitedByTextOf(ResponseUser user)
+    {
+        return string.IsNullOrWhiteSpace(user.InvitedByEmail) ? PresentationTexts.UserInvitedBySystem : user.InvitedByEmail;
     }
 }

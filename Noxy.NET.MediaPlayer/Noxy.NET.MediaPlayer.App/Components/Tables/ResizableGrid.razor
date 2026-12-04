@@ -1,0 +1,113 @@
+@inject IJSRuntime JS
+@inject IDispatcher Dispatcher
+@inject IState<FeatureTableLayoutState> StateTableLayout
+@inherits BaseComponentElementFluxor
+@implements IAsyncDisposable
+
+@* The frame of a table whose widths the user drags (the same script as the media file table): it holds the pointer for the drag and the menu of the header that puts the widths back. What is inside it is the table. *@
+<div @ref="_root" @attributes="AdditionalAttributes" class="@CssClass" role="grid" aria-label="@Label">
+    <ContextMenu @ref="_headerMenu" ItemList="HeaderItemList" Side="PlacementSideEnum.Bottom" Align="PlacementAlignEnum.Start"/>
+    @ChildContent(this)
+</div>
+
+@code {
+
+    // The table whose layout this is; the widths are kept per table, on this device.
+    [Parameter, EditorRequired]
+    public TableKindEnum Kind { get; set; }
+
+    [Parameter, EditorRequired]
+    public string Label { get; set; }
+
+    // The table; it gets the grid to ask for the layout and to open the menu of the header.
+    [Parameter, EditorRequired]
+    public RenderFragment<ResizableGrid> ChildContent { get; set; }
+
+    // The columns of the table with the widths the user chose.
+    public TableLayout Layout => StateTableLayout.Value.LayoutOf(Kind);
+
+    // The menu of the header is the one item that puts the widths back.
+    private List<ContextMenuItem> HeaderItemList => field ??= [ContextMenuItem.Item(AppTexts.TableColumnsReset, ResetLayout, icon: "restart_alt")];
+
+    private const string FunctionAttach = "Attach";
+    private const string FunctionDetach = "Detach";
+
+    private ContextMenu? _headerMenu;
+    private ElementReference _root;
+    private IJSObjectReference? _moduleResize;
+    private DotNetObjectReference<ResizableGrid>? _referenceResize;
+    private bool _disposed;
+
+    public Task OpenHeaderMenu(MouseEventArgs args)
+    {
+        return _headerMenu is null ? Task.CompletedTask : _headerMenu.OpenAt(args);
+    }
+
+    private Task ResetLayout()
+    {
+        Dispatcher.Dispatch(new ActionTableLayoutReset(Kind));
+        return Task.CompletedTask;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        await base.OnAfterRenderAsync(firstRender);
+        if (!firstRender || _disposed) return;
+
+        // The widths are dragged by the script of the media file table: the handles carry the same attributes.
+        IJSObjectReference moduleResize = await JS.InvokeAsync<IJSObjectReference>("import", JS.GetComponentPath(typeof(MediaFileTable), local: true));
+
+        // The component can be disposed while the module loads: then nobody else releases it.
+        if (_disposed)
+        {
+            await ReleaseModule(moduleResize);
+            return;
+        }
+
+        _moduleResize = moduleResize;
+        _referenceResize = DotNetObjectReference.Create(this);
+        await _moduleResize.InvokeVoidAsync(FunctionAttach, _root, _referenceResize, nameof(ColumnResized));
+    }
+
+    // Raised by the script when a drag ends: the width is stored, and the table is drawn with it.
+    [JSInvokable]
+    public Task ColumnResized(string column, int widthPixel)
+    {
+        if (!Enum.TryParse(column, out MediaFileTableColumnEnum parsed)) return Task.CompletedTask;
+
+        Dispatcher.Dispatch(new ActionTableLayoutChanged(Kind, Layout.WithWidth(parsed, widthPixel)));
+        return Task.CompletedTask;
+    }
+
+    public new async ValueTask DisposeAsync()
+    {
+        if (_disposed) return;
+
+        _disposed = true;
+        if (_moduleResize is not null)
+        {
+            try
+            {
+                await _moduleResize.InvokeVoidAsync(FunctionDetach, _root);
+            }
+            catch (JSDisconnectedException) { }
+            catch (JSException) { }
+
+            await ReleaseModule(_moduleResize);
+        }
+
+        _referenceResize?.Dispose();
+        await base.DisposeAsync();
+    }
+
+    private static async Task ReleaseModule(IJSObjectReference module)
+    {
+        try
+        {
+            await module.DisposeAsync();
+        }
+        catch (JSDisconnectedException) { }
+        catch (JSException) { }
+    }
+
+}

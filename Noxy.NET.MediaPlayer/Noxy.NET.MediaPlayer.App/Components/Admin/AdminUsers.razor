@@ -4,6 +4,12 @@
 @inherits BaseComponentElementFluxor
 
 <div @attributes="AdditionalAttributes" class="@CssClass">
+    <PageHeader Name="@AppTexts.AdminSectionUsers">
+        <EndContent>
+            <OrganiseSideToggle/>
+        </EndContent>
+    </PageHeader>
+
     <MessageBox MessageList="LoadMessageList" Status="StatusEnum.Error"/>
     @if (IsLoading)
     {
@@ -11,28 +17,38 @@
     }
     @if (_isLoaded)
     {
-        @if (CanManageUsers)
+        @if (_userList.Count == 0)
         {
-            <AdminDefaultRole OptionList="DefaultOptionList" DefaultRoleID="_defaultRoleID" OnChanged="SetDefaultRole"/>
+            <EmptyState Title="@AppTexts.AdminUsersEmpty">
+                <Graphic>
+                    <MaterialIcon Icon="group" Size="var(--size-icon-xxl)"/>
+                </Graphic>
+            </EmptyState>
         }
+        else
+        {
+            <ResizableGrid Kind="TableKindEnum.AdminUsers" Label="@AppTexts.AdminSectionUsers" Context="grid">
+                <div class="scroller" style="@GridStyleOf(grid.Layout)">
+                    @* As the header of the other tables: the header is the padded, tinted bar that sticks, and the row inside it is what the handles are laid out against. *@
+                    <div class="header">
+                        <div class="header-row" role="row" @oncontextmenu="grid.OpenHeaderMenu" @oncontextmenu:preventDefault>
+                            <ColumnResizeHandle Column="MediaFileTableColumnEnum.Role" Layout="grid.Layout" Name="@AppTexts.AdminUsersRole" GridColumn="2"/>
+                            <ColumnResizeHandle Column="MediaFileTableColumnEnum.InvitedBy" Layout="grid.Layout" Name="@AppTexts.AdminUsersInvitedBy" GridColumn="3"/>
+                            <SortHeaderCell class="cell sort" Direction="DirectionOf(AdminUserSortEnum.Email)" OnClick="() => ClickSortHandler(AdminUserSortEnum.Email)"><strong>@AppTexts.AdminUsersEmail</strong></SortHeaderCell>
+                            <SortHeaderCell class="cell sort" Direction="DirectionOf(AdminUserSortEnum.Role)" OnClick="() => ClickSortHandler(AdminUserSortEnum.Role)"><strong>@AppTexts.AdminUsersRole</strong></SortHeaderCell>
+                            <SortHeaderCell class="cell sort" Direction="DirectionOf(AdminUserSortEnum.InvitedBy)" OnClick="() => ClickSortHandler(AdminUserSortEnum.InvitedBy)"><strong>@AppTexts.AdminUsersInvitedBy</strong></SortHeaderCell>
+                            <SortHeaderCell class="cell sort" Direction="DirectionOf(AdminUserSortEnum.State)" OnClick="() => ClickSortHandler(AdminUserSortEnum.State)"><strong>@AppTexts.AdminUsersState</strong></SortHeaderCell>
+                            <div class="cell" role="columnheader"></div>
+                        </div>
+                    </div>
 
-        <div class="table" role="table">
-            <div class="header" role="row">
-                <span>@AppTexts.AdminUsersEmail</span>
-                <span>@AppTexts.AdminUsersRole</span>
-                <span>@AppTexts.AdminUsersState</span>
-                <span>@AppTexts.AdminUsersInvitedBy</span>
-                <span></span>
-            </div>
-            @foreach (ResponseUser user in _userList)
-            {
-                <AdminUserRow @key="user.ID" User="user" CanEditRole="CanEditRoleOf(user)" RoleOptionList="RoleOptionListOf(user)" ActionList="ActionListOf(user)" OnRoleChanged="ChangeRole" OnAction="AskAction"/>
-            }
-            @if (_userList.Count == 0)
-            {
-                <p class="empty">@AppTexts.AdminUsersEmpty</p>
-            }
-        </div>
+                    @foreach (ResponseUser user in ShownList)
+                    {
+                        <AdminUserRow @key="user.ID" User="user" CanEditRole="CanEditRoleOf(user)" RoleOptionList="RoleOptionListOf(user)" ActionList="ActionListOf(user)" OnRoleChanged="ChangeRole" OnAction="AskAction"/>
+                    }
+                </div>
+            </ResizableGrid>
+        }
     }
 
     <ConfirmActionDialog Open="_confirmOpen" OpenChanged="HandleConfirmOpenChanged" Title="@ConfirmTitle" Message="@ConfirmMessage" Warning="@ConfirmWarning" AcceptText="@ConfirmAcceptText" AcceptStatus="StatusEnum.Error"
@@ -42,8 +58,10 @@
 @code {
 
     private List<ResponseUser> _userList = [];
+
+    // Kept here, not in the list: the list is read again after every change and the sort stays as the user set it.
+    private TableSort<AdminUserSortEnum> _sort = TableSort<AdminUserSortEnum>.None;
     private List<ResponseRole> _roleList = [];
-    private Guid? _defaultRoleID;
     private string? _loadMessage;
     private bool _isLoaded;
 
@@ -56,15 +74,27 @@
     private string CallerEmail => StateRights.Value.Email;
     private bool CanManageUsers => Rights.Has(RightEnum.ManageUsers);
     private bool IsLoading => !_isLoaded && _loadMessage is null;
+    private List<ResponseUser> ShownList => AdminUserListModel.Sorted(_userList, _sort);
+    private SortDirectionEnum DirectionOf(AdminUserSortEnum column) => TableSortDirection.Of(_sort, column);
     private List<string> LoadMessageList => _loadMessage is null ? [] : [_loadMessage];
 
     // The roles the caller may give; the role list itself is only read by those who manage users.
     private List<ResponseRole> ChoiceList => AdminUserListModel.RoleChoicesFor(Rights, _roleList);
-    private List<(Guid? ID, string Name)> DefaultOptionList => AdminUserListModel.RoleOptionListFor(_defaultRoleID, _roleList, ChoiceList);
 
     private bool CanEditRoleOf(ResponseUser user) => CanManageUsers && AdminUserListModel.CanEditRole(user, CallerEmail);
     private List<(Guid? ID, string Name)> RoleOptionListOf(ResponseUser user) => AdminUserListModel.RoleOptionListFor(user.RoleID, _roleList, ChoiceList);
     private List<UserRemovalActionEnum> ActionListOf(ResponseUser user) => UserRemovalModel.ActionsFor(user, CallerEmail, Rights);
+
+    // The email takes what is left; the role and the inviter are the widths of the user, the state and the three dots are as wide as they need to be.
+    private static string GridStyleOf(TableLayout layout)
+    {
+        return $"grid-template-columns: {TableLayout.TrackTitle} {layout.ToResizableTrack(MediaFileTableColumnEnum.Role)} {layout.ToResizableTrack(MediaFileTableColumnEnum.InvitedBy)} auto {TableLayout.TrackMenu}";
+    }
+
+    private void ClickSortHandler(AdminUserSortEnum column)
+    {
+        _sort = _sort.Clicked(column);
+    }
 
     protected override async Task OnInitializedAsync()
     {
@@ -77,11 +107,7 @@
         try
         {
             _userList = await ServiceAdmin.GetUserList();
-            if (CanManageUsers)
-            {
-                _roleList = await ServiceAdmin.GetRoleList();
-                _defaultRoleID = await ServiceAdmin.GetDefaultRole();
-            }
+            if (CanManageUsers) _roleList = await ServiceAdmin.GetRoleList();
 
             _loadMessage = null;
             _isLoaded = true;
@@ -108,7 +134,6 @@
     }
 
     private Task ChangeRole((Guid UserID, Guid? RoleID) change) => Change(() => ServiceAdmin.SetUserRole(change.UserID, change.RoleID));
-    private Task SetDefaultRole(Guid? roleID) => Change(() => ServiceAdmin.SetDefaultRole(roleID));
 
     // Restoring needs no question: it undoes. Removing does.
     private async Task AskAction((ResponseUser User, UserRemovalActionEnum Action) request)

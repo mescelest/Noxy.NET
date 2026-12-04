@@ -1,0 +1,51 @@
+@inject ILyricsService ServiceLyrics
+@inject NavigationManager Navigation
+@inherits BaseComponentElement
+
+<SongRow @attributes="AdditionalAttributes" class="@CssClass" Label="@AppTexts.SongLyrics" EditText="@AppTexts.SongLyricsOpen" OnEdit="OpenLyricsPage">
+    @if (LyricsID is { } id)
+    {
+        <button type="button" class="link" @onclick="() => OpenEditor(id)">
+            <Ellipsis Text="@TitleText"/>
+        </button>
+    }
+    else
+    {
+        <span class="none">@AppTexts.SongLyricsNone</span>
+    }
+</SongRow>
+
+@code {
+
+    // The lyrics coupled to the song, or none.
+    [Parameter]
+    public Guid? LyricsID { get; set; }
+
+    private string? _title;
+    private Guid? _titleFor;
+
+    // The title of the lyrics; until it is known (or when the list cannot be read) the text says where the link goes.
+    private string TitleText => _title ?? AppTexts.SongLyricsEditor;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (LyricsID is not { } id || _titleFor == id) return;
+
+        _titleFor = id;
+        _title = null;
+        try
+        {
+            List<ResponseLyrics> list = await ServiceLyrics.GetList();
+            if (_titleFor == id) _title = list.FirstOrDefault(x => x.ID == id)?.Title;
+        }
+        catch (Exception exception) when (exception is ApiException or HttpRequestException or ServerAddressMissingException)
+        {
+            _title = null;
+        }
+    }
+
+    private void OpenLyricsPage() => Navigation.NavigateTo(LyricsOrganise.Route);
+
+    private void OpenEditor(Guid id) => Navigation.NavigateTo($"{LyricsOrganise.Route}/{id}/edit");
+
+}

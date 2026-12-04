@@ -1,0 +1,129 @@
+@inject IAdminService ServiceAdmin
+@inject IState<FeatureRightsState> StateRights
+@inject IDispatcher Dispatcher
+@inject IToastService ServiceToast
+@inherits BaseComponentElementFluxor
+
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    <PageHeader Name="@AppTexts.AdminSectionSettings">
+        <EndContent>
+            <OrganiseSideToggle/>
+        </EndContent>
+    </PageHeader>
+
+    @* The rows are laid out as those of the settings page: the explanation under the label, the field in a column of its own. *@
+    <div class="body">
+        <MessageBox MessageList="LoadMessageList" Status="StatusEnum.Error"/>
+        @if (IsLoading)
+        {
+            <Loader Loading="true" Label="@AppTexts.AdminSectionSettings"/>
+        }
+        @if (_isLoaded)
+        {
+            <div class="rows">
+                @if (CanManageUsers)
+                {
+                    <div class="setting">
+                        <SettingText Label="@AppTexts.AdminDefaultRoleLabel" Help="@AppTexts.AdminDefaultRoleHint"/>
+                        @* A new key rebuilds the select when a save failed, so it shows what is still true. *@
+                        <InputControlSelect @key="_defaultRevision" TOption="Guid?" aria-label="@AppTexts.AdminDefaultRoleLabel" OptionList="DefaultOptionIDSet" @bind-Value:get="_defaultRoleID" @bind-Value:set="ChangeDefaultRole">
+                            <ChildContent Context="roleID">@DefaultNameOf(roleID)</ChildContent>
+                        </InputControlSelect>
+                    </div>
+                }
+                @if (IsAdministrator)
+                {
+                    <div class="setting">
+                        <SettingText Label="@AppTexts.AdminSettingsRegistrationLabel" Help="@ModeDescription"/>
+                        <InputControlSelect @key="_modeRevision" TOption="RegistrationModeEnum" aria-label="@AppTexts.AdminSettingsRegistrationLabel" OptionList="ModeSet" @bind-Value:get="StateRights.Value.Mode" @bind-Value:set="ChangeMode">
+                            <ChildContent Context="mode">@ModeTitleOf(mode)</ChildContent>
+                        </InputControlSelect>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+
+    private List<ResponseRole> _roleList = [];
+    private Guid? _defaultRoleID;
+    private string? _loadMessage;
+    private bool _isLoaded;
+    private int _defaultRevision;
+    private int _modeRevision;
+
+    private RightSet Rights => StateRights.Value.Rights;
+    private bool CanManageUsers => Rights.Has(RightEnum.ManageUsers);
+    private bool IsAdministrator => StateRights.Value.IsSuperAdmin;
+    private bool IsLoading => !_isLoaded && _loadMessage is null;
+    private List<string> LoadMessageList => _loadMessage is null ? [] : [_loadMessage];
+
+    // The roles the caller may give; the default role that is set now is added when it is not one of them.
+    private List<(Guid? ID, string Name)> DefaultOptionList => AdminUserListModel.RoleOptionListFor(_defaultRoleID, _roleList, AdminUserListModel.RoleChoicesFor(Rights, _roleList));
+    private HashSet<Guid?> DefaultOptionIDSet => [.. DefaultOptionList.Select(x => x.ID)];
+    private string DefaultNameOf(Guid? roleID) => DefaultOptionList.FirstOrDefault(x => x.ID == roleID).Name ?? string.Empty;
+
+    private static HashSet<RegistrationModeEnum> ModeSet => [.. RegistrationModeChoice.ListAll().Select(x => x.Mode)];
+    private static string ModeTitleOf(RegistrationModeEnum mode) => RegistrationModeChoice.ListAll().First(x => x.Mode == mode).Title;
+
+    // The words under the label say what the chosen mode means.
+    private string ModeDescription => RegistrationModeChoice.ListAll().First(x => x.Mode == StateRights.Value.Mode).Description;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync();
+        await Load();
+    }
+
+    private async Task Load()
+    {
+        try
+        {
+            if (CanManageUsers)
+            {
+                _roleList = await ServiceAdmin.GetRoleList();
+                _defaultRoleID = await ServiceAdmin.GetDefaultRole();
+            }
+
+            _loadMessage = null;
+            _isLoaded = true;
+        }
+        catch (Exception exception) when (exception is ApiException or HttpRequestException or ServerAddressMissingException)
+        {
+            _loadMessage = exception.ToActionMessage();
+        }
+    }
+
+    // Saved at once on change. A save that failed says why, and the select goes back to what is still true.
+    private async Task ChangeDefaultRole(Guid? roleID)
+    {
+        try
+        {
+            await ServiceAdmin.SetDefaultRole(roleID);
+            _defaultRoleID = roleID;
+        }
+        catch (Exception exception) when (exception is ApiException or HttpRequestException or ServerAddressMissingException)
+        {
+            ServiceToast.ShowError(exception.ToActionMessage());
+            _defaultRevision++;
+        }
+    }
+
+    // The state takes the new mode, so the invite button of the header follows without another read.
+    private async Task ChangeMode(RegistrationModeEnum mode)
+    {
+        try
+        {
+            await ServiceAdmin.SetRegistrationMode(mode);
+            Dispatcher.Dispatch(new ActionRightsModeChanged(mode));
+        }
+        catch (Exception exception) when (exception is ApiException or HttpRequestException or ServerAddressMissingException)
+        {
+            ServiceToast.ShowError(exception.ToActionMessage());
+            _modeRevision++;
+        }
+    }
+
+}

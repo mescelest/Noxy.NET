@@ -6,4 +6,6 @@ h2, p {
     display: flex;
     justify-content: flex-end;
     gap: var(--size-gap-xs);
+    /* Room between the text and the buttons, on top of what the dialog puts between its children. */
+    margin-block-start: var(--size-gap-xs);
 }

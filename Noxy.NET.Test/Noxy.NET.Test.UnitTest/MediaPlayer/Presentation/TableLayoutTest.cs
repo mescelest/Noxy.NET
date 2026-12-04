@@ -194,4 +194,48 @@ public class TableLayoutTest
         Assert.Equal([MediaFileTableColumnEnum.Select, MediaFileTableColumnEnum.Title, MediaFileTableColumnEnum.Artist], parsed.ColumnList());
         Assert.Equal(120, parsed.WidthOf(MediaFileTableColumnEnum.Artist));
     }
+
+    #region -- The admin tables --
+
+    [Fact]
+    public void DefaultOf_GivesTheAdminTablesTheirOwnDefault()
+    {
+        Assert.Same(TableLayout.AdminUsersDefault, TableLayout.DefaultOf(TableKindEnum.AdminUsers));
+        Assert.Same(TableLayout.AdminRolesDefault, TableLayout.DefaultOf(TableKindEnum.AdminRoles));
+    }
+
+    [Theory]
+    [InlineData(MediaFileTableColumnEnum.Role, 200)]
+    [InlineData(MediaFileTableColumnEnum.InvitedBy, 220)]
+    [InlineData(MediaFileTableColumnEnum.Rights, 520)]
+    public void TheAdminColumns_AreResizable_WithTheirDefaultWidth(MediaFileTableColumnEnum column, int width)
+    {
+        Assert.True(TableLayout.IsResizable(column));
+        Assert.Equal(width, TableLayout.AdminUsersDefault.WidthOf(column));
+        Assert.Equal(width, TableLayout.AdminUsersDefault.WithWidth(column, 99999).WithWidth(column, width).WidthOf(column));
+    }
+
+    [Theory]
+    [InlineData(MediaFileTableColumnEnum.Role)]
+    [InlineData(MediaFileTableColumnEnum.InvitedBy)]
+    [InlineData(MediaFileTableColumnEnum.Rights)]
+    public void TheAdminColumns_AreNeverOfferedForTheLibrary(MediaFileTableColumnEnum column)
+    {
+        Assert.False(TableLayout.IsHideable(column));
+        Assert.DoesNotContain(column, TableLayout.Default.ColumnList());
+        Assert.DoesNotContain(column, TableLayout.QueueDefault.ColumnList());
+        Assert.DoesNotContain(column, TableLayout.OrganiseDefault.ColumnList());
+        Assert.DoesNotContain(column, TableLayout.LyricsDefault.ColumnList());
+    }
+
+    [Fact]
+    public void TheAdminTables_ShowTheirOwnColumns()
+    {
+        Assert.Contains(MediaFileTableColumnEnum.Role, TableLayout.AdminUsersDefault.ColumnList());
+        Assert.Contains(MediaFileTableColumnEnum.InvitedBy, TableLayout.AdminUsersDefault.ColumnList());
+        Assert.Contains(MediaFileTableColumnEnum.Rights, TableLayout.AdminRolesDefault.ColumnList());
+        Assert.DoesNotContain(MediaFileTableColumnEnum.Rights, TableLayout.AdminUsersDefault.ColumnList());
+    }
+
+    #endregion -- The admin tables --
 }

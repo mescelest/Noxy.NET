@@ -4,6 +4,18 @@
 @inherits BaseComponentElementFluxor
 
 <div @attributes="AdditionalAttributes" class="@CssClass">
+    <PageHeader Name="@AppTexts.AdminSectionRoles">
+        <EndContent>
+            <ButtonList>
+                <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" @onclick="ClickAddHandler">
+                    <MaterialIcon Icon="add" Size="var(--size-icon-md)"/>
+                    <span>@AppTexts.AdminRolesAdd</span>
+                </Button>
+                <OrganiseSideToggle/>
+            </ButtonList>
+        </EndContent>
+    </PageHeader>
+
     <MessageBox MessageList="LoadMessageList" Status="StatusEnum.Error"/>
     @if (IsLoading)
     {
@@ -11,23 +23,35 @@
     }
     @if (_isLoaded)
     {
-        <div class="toolbar">
-            <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Success" @onclick="ClickAddHandler">
-                <MaterialIcon Icon="add" Size="var(--size-icon-sm)"/>
-                <span>@AppTexts.AdminRolesAdd</span>
-            </Button>
-        </div>
+        @if (_roleList.Count == 0)
+        {
+            <EmptyState Title="@AppTexts.AdminRolesEmpty">
+                <Graphic>
+                    <MaterialIcon Icon="badge" Size="var(--size-icon-xxl)"/>
+                </Graphic>
+            </EmptyState>
+        }
+        else
+        {
+            <ResizableGrid Kind="TableKindEnum.AdminRoles" Label="@AppTexts.AdminSectionRoles" Context="grid">
+                <div class="scroller" style="@GridStyleOf(grid.Layout)">
+                    <div class="header">
+                        <div class="header-row" role="row" @oncontextmenu="grid.OpenHeaderMenu" @oncontextmenu:preventDefault>
+                            <ColumnResizeHandle Column="MediaFileTableColumnEnum.Rights" Layout="grid.Layout" Name="@AppTexts.AdminRolesRights" GridColumn="2"/>
+                            <SortHeaderCell class="cell sort" Direction="DirectionOf(AdminRoleSortEnum.Name)" OnClick="() => ClickSortHandler(AdminRoleSortEnum.Name)"><strong>@AppTexts.AdminRolesName</strong></SortHeaderCell>
+                            <SortHeaderCell class="cell sort" Direction="DirectionOf(AdminRoleSortEnum.Rights)" OnClick="() => ClickSortHandler(AdminRoleSortEnum.Rights)"><strong>@AppTexts.AdminRolesRights</strong></SortHeaderCell>
+                            <SortHeaderCell class="cell count sort" Direction="DirectionOf(AdminRoleSortEnum.Users)" OnClick="() => ClickSortHandler(AdminRoleSortEnum.Users)"><strong>@AppTexts.AdminRolesUsers</strong></SortHeaderCell>
+                            <div class="cell" role="columnheader"></div>
+                        </div>
+                    </div>
 
-        <div class="list" role="table">
-            @foreach (ResponseRole role in _roleList)
-            {
-                <AdminRoleRow @key="role.ID" Role="role" CanEdit="CanEdit(role)" DeleteBlock="DeleteBlockOf(role)" OnEdit="Edit" OnDelete="AskDelete"/>
-            }
-            @if (_roleList.Count == 0)
-            {
-                <p class="empty">@AppTexts.AdminRolesEmpty</p>
-            }
-        </div>
+                    @foreach (ResponseRole role in ShownList)
+                    {
+                        <AdminRoleRow @key="role.ID" Role="role" CanEdit="CanEdit(role)" DeleteBlock="DeleteBlockOf(role)" OnEdit="Edit" OnDelete="AskDelete"/>
+                    }
+                </div>
+            </ResizableGrid>
+        }
     }
 
     <AdminRoleDialog Open="_dialogOpen" OpenChanged="HandleDialogOpenChanged" Role="_dialogRole" OnSaved="Load"/>
@@ -37,6 +61,9 @@
 @code {
 
     private List<ResponseRole> _roleList = [];
+
+    // Kept here, not in the list: the list is read again after every change and the sort stays as the user set it.
+    private TableSort<AdminRoleSortEnum> _sort = TableSort<AdminRoleSortEnum>.None;
     private Guid? _defaultRoleID;
     private string? _loadMessage;
     private bool _isLoaded;
@@ -50,11 +77,26 @@
     // A super admin's role is ignored by the server, so it protects nothing here either.
     private string? CallerRoleName => StateRights.Value.IsSuperAdmin ? null : StateRights.Value.RoleName;
     private bool IsLoading => !_isLoaded && _loadMessage is null;
+    private List<ResponseRole> ShownList => AdminRoleModel.Sorted(_roleList, _sort);
+    private SortDirectionEnum DirectionOf(AdminRoleSortEnum column) => TableSortDirection.Of(_sort, column);
     private List<string> LoadMessageList => _loadMessage is null ? [] : [_loadMessage];
     private string DeleteTitle => string.Format(AppTexts.AdminRolesDeleteTitle, _deleteRole?.Name ?? string.Empty);
 
+    // The name takes what is left, and is narrower than the title of the other tables: the room is for the rights, which are the width of the user. The number of users and the three dots are as wide as they need to be.
+    private const string NameTrack = "minmax(8rem, 1fr)";
+
+    private static string GridStyleOf(TableLayout layout)
+    {
+        return $"grid-template-columns: {NameTrack} {layout.ToResizableTrack(MediaFileTableColumnEnum.Rights)} auto {TableLayout.TrackMenu}";
+    }
+
     private bool CanEdit(ResponseRole role) => AdminRoleModel.CanEdit(role, CallerRoleName);
     private RoleDeleteBlockEnum? DeleteBlockOf(ResponseRole role) => AdminRoleModel.DeleteBlockOf(role, _defaultRoleID, CallerRoleName);
+
+    private void ClickSortHandler(AdminRoleSortEnum column)
+    {
+        _sort = _sort.Clicked(column);
+    }
 
     protected override async Task OnInitializedAsync()
     {

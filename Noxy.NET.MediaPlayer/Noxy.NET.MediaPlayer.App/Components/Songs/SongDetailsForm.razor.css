@@ -12,3 +12,8 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
     column-gap: var(--size-gap-sm);
 }
+
+/* Three lines, and the size is not the user's to change: the card is as high as its content. */
+.fields ::deep > .InputGroupTextArea > .TemplateInputGroup > .wrapper > .control > .InputElementTextArea {
+    resize: none;
+}

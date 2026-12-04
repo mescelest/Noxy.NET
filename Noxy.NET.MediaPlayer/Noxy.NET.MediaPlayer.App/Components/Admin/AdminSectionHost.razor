@@ -9,8 +9,8 @@
         case AdminSectionEnum.Roles:
             <AdminRoles/>
             break;
-        case AdminSectionEnum.Registration:
-            <AdminRegistration/>
+        case AdminSectionEnum.Settings:
+            <AdminSettings/>
             break;
         default:
             throw new InvalidEnumArgumentException(nameof(Section), (int)Section, typeof(AdminSectionEnum));

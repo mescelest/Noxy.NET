@@ -1,0 +1,39 @@
+.SongRow {
+    display: flex;
+    flex-flow: row;
+    align-items: center;
+    column-gap: var(--size-gap-xxs);
+    min-height: var(--size-control-xs);
+}
+
+/* The label is as wide in every line, so the values line up. */
+.label {
+    flex: 0 0 var(--size-control-xl);
+    color: var(--color-muted);
+}
+
+.SongRow ::deep > .edit {
+    flex: 0 0 auto;
+    min-width: var(--size-control-xxs);
+    min-height: var(--size-control-xxs);
+}
+
+.items {
+    flex: 0 1 auto;
+    min-width: 0;
+}
+
+/* A choice that is not saved yet carries the accent colour, so it cannot be taken for what the song has. */
+.pending {
+    flex: 0 0 auto;
+    color: var(--color-highlight);
+}
+
+.SongRow[data-pending] .items {
+    color: var(--color-highlight);
+}
+
+/* The pencil glyph is drawn high in its box, so it is moved down a hair to look centred against the text. */
+.pencil {
+    transform: translateY(var(--size-offset-sm));
+}

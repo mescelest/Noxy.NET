@@ -73,14 +73,48 @@ public class FeatureSearchReducersTest
     }
 
     [Fact]
-    public void TabClosed_LastTab_LeavesNoSelection()
+    public void NewState_StartsWithOneBlankSelectedTab()
+    {
+        FeatureSearchState state = new();
+
+        SearchTab tab = Assert.Single(state.TabList);
+        Assert.Equal(string.Empty, tab.Query);
+        Assert.Equal(tab.ID, state.SelectedTabID);
+    }
+
+    [Fact]
+    public void TabClosed_LastTab_LeavesAFreshBlankSelectedTab()
     {
         SearchTab only = new(Guid.CreateVersion7(), "a");
 
         FeatureSearchState result = FeatureSearchReducers.ReduceTabClosed(new() { TabList = [only], SelectedTabID = only.ID }, new(only.ID));
 
-        Assert.Empty(result.TabList);
-        Assert.Null(result.SelectedTabID);
+        SearchTab tab = Assert.Single(result.TabList);
+        Assert.NotEqual(only.ID, tab.ID);
+        Assert.Equal(string.Empty, tab.Query);
+        Assert.Equal(tab.ID, result.SelectedTabID);
+    }
+
+    [Fact]
+    public void TabAdded_WithAQuery_ReusesALoneBlankTab()
+    {
+        SearchTab blank = new(Guid.CreateVersion7(), "");
+
+        FeatureSearchState result = FeatureSearchReducers.ReduceTabAdded(new() { TabList = [blank], SelectedTabID = blank.ID }, new("moon"));
+
+        Assert.Equal([blank with { Query = "moon" }], result.TabList);
+        Assert.Equal(blank.ID, result.SelectedTabID);
+    }
+
+    [Fact]
+    public void TabAdded_Blank_AddsAnotherBlankTab()
+    {
+        SearchTab blank = new(Guid.CreateVersion7(), "");
+
+        FeatureSearchState result = FeatureSearchReducers.ReduceTabAdded(new() { TabList = [blank], SelectedTabID = blank.ID }, new(string.Empty));
+
+        Assert.Equal(2, result.TabList.Count);
+        Assert.Equal(result.TabList[1].ID, result.SelectedTabID);
     }
 
     [Fact]

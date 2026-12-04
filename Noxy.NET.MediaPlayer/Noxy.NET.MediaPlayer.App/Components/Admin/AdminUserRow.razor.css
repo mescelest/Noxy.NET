@@ -1,12 +1,13 @@
+/* Every row is one row high, as in the song lists; it takes over the columns of the table (subgrid). */
 .AdminUserRow {
+    grid-column: 1 / -1;
     display: grid;
-    flex: 0 0 auto;
-    grid-template-columns: var(--admin-user-columns);
+    grid-template-columns: subgrid;
     align-items: center;
-    column-gap: var(--size-gap-xs);
-    height: var(--size-control-lg);
-    padding: 0 var(--size-gap-xs);
-    border-radius: var(--size-border-radius-md);
+    height: var(--size-library-row);
+    padding-inline: var(--size-gap-md);
+    box-sizing: border-box;
+    user-select: none;
 }
 
 .AdminUserRow:hover {
@@ -18,17 +19,13 @@
     color: var(--color-muted);
 }
 
-.role {
+.cell {
     display: flex;
+    align-items: center;
     min-width: 0;
 }
 
-.role ::deep > * {
+.cell ::deep > * {
     flex: 1 1 auto;
     min-width: 0;
-}
-
-.menu {
-    display: flex;
-    justify-content: flex-end;
 }

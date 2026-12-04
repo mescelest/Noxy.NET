@@ -1,0 +1,31 @@
+/* Every row is one row high, as in the song lists; it takes over the columns of the table (subgrid). */
+.InviteRow {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: subgrid;
+    align-items: center;
+    height: var(--size-library-row);
+    padding-inline: var(--size-gap-md);
+    box-sizing: border-box;
+    user-select: none;
+}
+
+.InviteRow:hover {
+    background: var(--color-offset-primary-md);
+}
+
+.cell {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+}
+
+/* How it stands is the weak grey, whatever the status. */
+.status {
+    color: var(--color-muted);
+}
+
+/* Room between the time and the three dots, which touch it otherwise. */
+.expires {
+    padding-inline-end: var(--size-gap-xs);
+}

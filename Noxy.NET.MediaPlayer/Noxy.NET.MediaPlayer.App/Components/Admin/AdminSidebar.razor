@@ -27,7 +27,7 @@
         {
                 AdminSectionEnum.Users => "group",
                 AdminSectionEnum.Roles => "badge",
-                AdminSectionEnum.Registration => "how_to_reg",
+                AdminSectionEnum.Settings => "settings",
                 _ => throw new InvalidEnumArgumentException(nameof(section), (int)section, typeof(AdminSectionEnum))
         };
     }
@@ -38,7 +38,7 @@
         {
                 AdminSectionEnum.Users => AppTexts.AdminSectionUsers,
                 AdminSectionEnum.Roles => AppTexts.AdminSectionRoles,
-                AdminSectionEnum.Registration => AppTexts.AdminSectionRegistration,
+                AdminSectionEnum.Settings => AppTexts.AdminSectionSettings,
                 _ => throw new InvalidEnumArgumentException(nameof(section), (int)section, typeof(AdminSectionEnum))
         };
     }

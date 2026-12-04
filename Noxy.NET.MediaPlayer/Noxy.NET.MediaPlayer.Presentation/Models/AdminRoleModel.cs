@@ -18,6 +18,23 @@ public static class AdminRoleModel
     }
 
     // The names of the rights the role holds, in the order of the menu.
+    // The roles in the order of the sort. The rights sort by how many rights the role holds, since the cell is a list of badges.
+    public static List<ResponseRole> Sorted(IEnumerable<ResponseRole> roleList, TableSort<AdminRoleSortEnum> sort)
+    {
+        return [.. sort.Apply(roleList, ComparerOf)];
+    }
+
+    private static IComparer<ResponseRole> ComparerOf(AdminRoleSortEnum column)
+    {
+        return column switch
+        {
+            AdminRoleSortEnum.Name => SortKey.Of<ResponseRole>(x => x.Name),
+            AdminRoleSortEnum.Rights => SortKey.Of<ResponseRole, int>(x => RightTextList(x).Count, Comparer<int>.Default),
+            AdminRoleSortEnum.Users => SortKey.Of<ResponseRole, int>(x => x.UserCount, Comparer<int>.Default),
+            _ => throw new InvalidEnumArgumentException(nameof(column), (int)column, typeof(AdminRoleSortEnum))
+        };
+    }
+
     public static List<string> RightTextList(ResponseRole role)
     {
         return [.. RightList.Where(x => ((RightEnum)role.Rights).HasFlag(x)).Select(RightTextOf)];

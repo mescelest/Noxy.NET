@@ -19,14 +19,14 @@ public static class RepeatModeEnumExtension
             };
         }
 
-        // The mode a click on the repeat button switches to.
+        // The mode a click on the repeat button switches to: from off to forever, then once, then off.
         public RepeatModeEnum GetNext()
         {
             return value switch
             {
-                RepeatModeEnum.No => RepeatModeEnum.Once,
-                RepeatModeEnum.Once => RepeatModeEnum.Forever,
-                RepeatModeEnum.Forever => RepeatModeEnum.No,
+                RepeatModeEnum.No => RepeatModeEnum.Forever,
+                RepeatModeEnum.Forever => RepeatModeEnum.Once,
+                RepeatModeEnum.Once => RepeatModeEnum.No,
                 _ => throw new InvalidEnumArgumentException(nameof(value), (int)value, typeof(RepeatModeEnum))
             };
         }

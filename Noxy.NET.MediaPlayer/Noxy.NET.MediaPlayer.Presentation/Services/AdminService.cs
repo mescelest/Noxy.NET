@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using Noxy.NET.MediaPlayer.Domain.Enums;
 using Noxy.NET.MediaPlayer.Domain.Responses.Admin;
 using Noxy.NET.MediaPlayer.Presentation.Interfaces.Services;
@@ -6,6 +7,9 @@ namespace Noxy.NET.MediaPlayer.Presentation.Services;
 
 public class AdminService(IApiClient clientApi, IAuthApiClient clientAuthApi) : IAdminService
 {
+    // The codes of the invites made since the app started. Only in memory: the server keeps a hash, and nothing is written to disk.
+    private readonly ConcurrentDictionary<Guid, string> _inviteCodeMap = new();
+
     public async Task<ResponseMyRights> GetMyRights()
     {
         return await clientApi.GetMyRights();
@@ -28,7 +32,15 @@ public class AdminService(IApiClient clientApi, IAuthApiClient clientAuthApi) : 
 
     public async Task<ResponseInviteCreated> CreateInvite(string email, int expiryMinutes)
     {
-        return await clientApi.CreateInvite(email, expiryMinutes);
+        ResponseInviteCreated created = await clientApi.CreateInvite(email, expiryMinutes);
+        _inviteCodeMap[created.ID] = created.Code;
+
+        return created;
+    }
+
+    public string? InviteCodeOf(Guid id)
+    {
+        return _inviteCodeMap.GetValueOrDefault(id);
     }
 
     public async Task RevokeInvite(Guid id)

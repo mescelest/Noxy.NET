@@ -4,7 +4,7 @@
 @inject IPicturePicker ServicePicturePicker
 @inherits BaseComponentElementFluxor
 
-<Dialog @attributes="AdditionalAttributes" class="@CssClass" Height="HeightCurrent" Open="Open" OpenChanged="HandleOpenChanged">
+<Dialog @attributes="AdditionalAttributes" class="@CssClass" Open="Open" OpenChanged="HandleOpenChanged">
     <h2>@TitleText</h2>
     @if (Open)
     {
@@ -32,7 +32,7 @@
                     <InputGroupInteger @bind-Value="_context.Model.Weight" Description="@AppTexts.MetadataDialogWeightHint"/>
                 }
                 <div class="actions">
-                    <Button Type="@HTMLButtonTypeEnum.Submit" Status="StatusEnum.Success" Loading="@_context.IsSubmitting">@AppTexts.MetadataDialogSave</Button>
+                    <Button Type="@HTMLButtonTypeEnum.Submit" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" Loading="@_context.IsSubmitting">@AppTexts.MetadataDialogSave</Button>
                 </div>
             </WebForm>
         </div>
@@ -67,9 +67,6 @@
     private Dictionary<string, object> ArtistSearchAttributeMap => new() { ["placeholder"] = AppTexts.OrganiseSearchArtist, ["aria-label"] = AppTexts.OrganiseSearchArtist, ["OnInputDelay"] = 0 };
 
     private List<MetadataItem> ShownArtistList => StateMetadataList.Value.ItemListOf(MetadataKindEnum.Artist).FilterByName(_artistSearch);
-
-    // An album has artists to search through, and its dialog keeps one height whatever the search finds.
-    private DialogHeightEnum HeightCurrent => Kind == MetadataKindEnum.Album ? DialogHeightEnum.Fixed : DialogHeightEnum.Auto;
 
     private string TitleText => string.Format(ItemID is null ? AppTexts.MetadataDialogNew : AppTexts.MetadataDialogEdit, KindWord);
 

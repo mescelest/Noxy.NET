@@ -1,0 +1,122 @@
+@inject IAdminService ServiceAdmin
+@inject IClipboardService ServiceClipboard
+@inject IState<FeatureRightsState> StateRights
+@inject IDispatcher Dispatcher
+@inject IToastService ServiceToast
+@inherits BaseComponentElementFluxor
+
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    @if (IsLoadingRights)
+    {
+        <Loader Loading="true" Label="@AppTexts.InvitesLoading"/>
+    }
+    else if (!CanInvite)
+    {
+        <h1>@AppTexts.NotFoundTitle</h1>
+        <p>@AppTexts.NotFoundMessage</p>
+    }
+    else
+    {
+        @* The same layout as the admin pages: the table, and the form beside it that the toggle in the header hides. *@
+        <OrganiseLayout>
+            <ChildContent>
+                <MessageBox MessageList="LoadMessageList" Status="StatusEnum.Error"/>
+                @if (IsLoadingList)
+                {
+                    <Loader Loading="true" Label="@AppTexts.InvitesLoading"/>
+                }
+                @if (_isLoaded)
+                {
+                    <InviteTable InviteList="_inviteList" OnCopy="Copy" OnRevoke="Revoke"/>
+                }
+            </ChildContent>
+            <SideContent>
+                @if (_options is not null)
+                {
+                    <InviteForm Options="_options" OnCreated="Refresh"/>
+                }
+            </SideContent>
+        </OrganiseLayout>
+    }
+</div>
+
+@code {
+
+    private List<ResponseInvite> _inviteList = [];
+    private ResponseInviteOptions? _options;
+    private string? _loadMessage;
+    private bool _isLoaded;
+
+    private bool IsLoadingRights => !StateRights.Value.IsLoaded;
+    private bool CanInvite => StateRights.Value.Rights.CanInvite;
+    private bool IsLoadingList => !_isLoaded && _loadMessage is null;
+    private List<string> LoadMessageList => _loadMessage is null ? [] : [_loadMessage];
+
+    // The rights are read again when the page opens, so a role changed while it was closed is respected.
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync();
+        Dispatcher.Dispatch(new ActionRightsLoad());
+        await Load();
+    }
+
+    // The choices of the form come with the first read of the list, so the form and the table are there together.
+    private async Task Load()
+    {
+        try
+        {
+            _options = await ServiceAdmin.GetInviteOptions();
+        }
+        catch (Exception exception) when (exception is ApiException or HttpRequestException or ServerAddressMissingException)
+        {
+            _loadMessage = exception.ToActionMessage();
+            return;
+        }
+
+        await Refresh();
+    }
+
+    // A list that cannot be read says so; the one that was read before stays.
+    private async Task Refresh()
+    {
+        try
+        {
+            _inviteList = await ServiceAdmin.GetInviteList();
+            _loadMessage = null;
+            _isLoaded = true;
+        }
+        catch (Exception exception) when (exception is ApiException or HttpRequestException or ServerAddressMissingException)
+        {
+            _loadMessage = exception.ToActionMessage();
+        }
+    }
+
+    private async Task Revoke(Guid id)
+    {
+        try
+        {
+            await ServiceAdmin.RevokeInvite(id);
+        }
+        catch (Exception exception) when (exception is ApiException or HttpRequestException or ServerAddressMissingException)
+        {
+            ServiceToast.ShowError(exception.ToActionMessage());
+            return;
+        }
+
+        await Refresh();
+    }
+
+    private async Task Copy(string code)
+    {
+        try
+        {
+            await ServiceClipboard.SetText(code);
+            ServiceToast.ShowSuccess(AppTexts.InvitesCopied);
+        }
+        catch (IOException exception)
+        {
+            ServiceToast.ShowError(exception.ToActionMessage());
+        }
+    }
+
+}

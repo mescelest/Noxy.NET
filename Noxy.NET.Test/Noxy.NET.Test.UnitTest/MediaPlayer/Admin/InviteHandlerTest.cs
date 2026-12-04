@@ -34,7 +34,7 @@ public class InviteHandlerTest
 
     private Task<List<ResponseInvite>> List()
     {
-        return new HandlerInviteList(_factory, _time).Handle(new(), Token).AsTask();
+        return new HandlerInviteList(_factory, _time).Handle(new(_creator.ID), Token).AsTask();
     }
 
     [Fact]
@@ -73,7 +73,7 @@ public class InviteHandlerTest
     }
 
     [Fact]
-    public async Task List_ShowsTheStatusFromTheClock_AndWhoMadeAndUsedEach()
+    public async Task List_ShowsTheStatusFromTheClock_AndWhoUsedEach()
     {
         EntityUser invitee = new() { Email = "invitee@example.com" };
         _store.UserList.Add(invitee);
@@ -93,7 +93,6 @@ public class InviteHandlerTest
         Assert.Equal("invitee@example.com", byEmail["b@example.com"].UsedByEmail);
         Assert.Equal(InviteStatusEnum.Revoked, byEmail["c@example.com"].Status);
         Assert.Equal(InviteStatusEnum.Waiting, byEmail["d@example.com"].Status);
-        Assert.All(byEmail.Values, x => Assert.Equal("creator@example.com", x.CreatedByEmail));
     }
 
     [Fact]

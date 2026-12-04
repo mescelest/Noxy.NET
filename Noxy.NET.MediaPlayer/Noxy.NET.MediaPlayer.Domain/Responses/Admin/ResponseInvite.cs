@@ -8,8 +8,6 @@ public class ResponseInvite : BaseResponse
 {
     public required Guid ID { get; init; }
     public required string Email { get; init; }
-    public required Guid CreatedByUserID { get; init; }
-    public string? CreatedByEmail { get; init; }
     public required DateTime TimeCreated { get; init; }
     public required DateTime TimeExpires { get; init; }
 

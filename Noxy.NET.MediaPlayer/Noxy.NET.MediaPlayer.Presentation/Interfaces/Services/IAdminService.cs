@@ -15,8 +15,11 @@ public interface IAdminService
 
     Task<List<ResponseInvite>> GetInviteList();
 
-    // The answer holds the code, which exists nowhere else.
+    // The answer holds the code, which the server does not keep: the app keeps it in memory until it closes (see InviteCodeOf).
     Task<ResponseInviteCreated> CreateInvite(string email, int expiryMinutes);
+
+    // The code of an invite made in this run of the app; null for any other, since the server stores only a hash.
+    string? InviteCodeOf(Guid id);
 
     Task RevokeInvite(Guid id);
 

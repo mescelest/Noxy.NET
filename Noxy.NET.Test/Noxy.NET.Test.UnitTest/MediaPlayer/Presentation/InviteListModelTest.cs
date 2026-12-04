@@ -1,3 +1,4 @@
+using System.Globalization;
 using Noxy.NET.MediaPlayer.Domain.Enums;
 using Noxy.NET.MediaPlayer.Domain.Responses.Admin;
 using Noxy.NET.MediaPlayer.Presentation.Models;
@@ -13,7 +14,7 @@ public class InviteListModelTest
 
     private static ResponseInvite Invite(InviteStatusEnum status)
     {
-        return new() { ID = Guid.CreateVersion7(), Email = "a@example.com", CreatedByUserID = Guid.CreateVersion7(), TimeCreated = DateTime.UtcNow, TimeExpires = DateTime.UtcNow, Status = status };
+        return new() { ID = Guid.CreateVersion7(), Email = "a@example.com", TimeCreated = DateTime.UtcNow, TimeExpires = DateTime.UtcNow, Status = status };
     }
 
     [Fact]
@@ -63,20 +64,18 @@ public class InviteListModelTest
     }
 
     [Fact]
-    public void DetailText_ListsWhoMadeItAndWhoUsedIt()
+    public void ExpiresText_IsTheLocalTimeInTheShortFormat()
     {
-        ResponseInvite invite = new()
-        {
-            ID = Guid.CreateVersion7(), Email = "a@example.com", CreatedByUserID = Guid.CreateVersion7(), CreatedByEmail = "boss@example.com", TimeCreated = DateTime.UtcNow, TimeExpires = DateTime.UtcNow,
-            Status = InviteStatusEnum.Used, UsedByUserID = Guid.CreateVersion7(), UsedByEmail = "a@example.com"
-        };
+        ResponseInvite invite = Invite(InviteStatusEnum.Waiting);
 
-        Assert.Equal("Invited by boss@example.com · Used by a@example.com", InviteListModel.DetailTextOf(invite));
+        Assert.Equal(invite.TimeExpires.ToLocalTime().ToString("g", CultureInfo.CurrentCulture), InviteListModel.ExpiresTextOf(invite));
     }
 
     [Fact]
-    public void DetailText_LeavesOutWhatIsNotKnown()
+    public void InvitedText_IsTheLocalTimeInTheShortFormat()
     {
-        Assert.Equal(string.Empty, InviteListModel.DetailTextOf(Invite(InviteStatusEnum.Waiting)));
+        ResponseInvite invite = Invite(InviteStatusEnum.Waiting);
+
+        Assert.Equal(invite.TimeCreated.ToLocalTime().ToString("g", CultureInfo.CurrentCulture), InviteListModel.InvitedTextOf(invite));
     }
 }

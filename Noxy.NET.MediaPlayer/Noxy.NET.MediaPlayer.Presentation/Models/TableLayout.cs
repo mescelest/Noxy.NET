@@ -67,6 +67,25 @@ public sealed record TableLayout(IReadOnlySet<MediaFileTableColumnEnum> ShownSet
         },
         new Dictionary<MediaFileTableColumnEnum, int>());
 
+    // The users of the admin page: the email (what is left), the role, the state and who invited them. Its select, state and menu are not part of the layout.
+    public static TableLayout AdminUsersDefault { get; } = new(
+        new HashSet<MediaFileTableColumnEnum>
+        {
+            MediaFileTableColumnEnum.Title,
+            MediaFileTableColumnEnum.Role,
+            MediaFileTableColumnEnum.InvitedBy
+        },
+        new Dictionary<MediaFileTableColumnEnum, int>());
+
+    // The roles of the admin page: the name (what is left) and the rights.
+    public static TableLayout AdminRolesDefault { get; } = new(
+        new HashSet<MediaFileTableColumnEnum>
+        {
+            MediaFileTableColumnEnum.Title,
+            MediaFileTableColumnEnum.Rights
+        },
+        new Dictionary<MediaFileTableColumnEnum, int>());
+
     // The layout of a table the user has not changed.
     public static TableLayout DefaultOf(TableKindEnum kind)
     {
@@ -76,16 +95,20 @@ public sealed record TableLayout(IReadOnlySet<MediaFileTableColumnEnum> ShownSet
             TableKindEnum.Queue => QueueDefault,
             TableKindEnum.Organise => OrganiseDefault,
             TableKindEnum.Lyrics => LyricsDefault,
+            TableKindEnum.AdminUsers => AdminUsersDefault,
+            TableKindEnum.AdminRoles => AdminRolesDefault,
             _ => throw new InvalidEnumArgumentException(nameof(kind), (int)kind, typeof(TableKindEnum))
         };
     }
 
     #region -- What each column allows --
 
-    public static bool IsHideable(MediaFileTableColumnEnum column) => column is not (MediaFileTableColumnEnum.Select or MediaFileTableColumnEnum.Title);
+    // The admin columns are never offered: only the admin tables show them, and they cannot hide them.
+    public static bool IsHideable(MediaFileTableColumnEnum column) => column is not (MediaFileTableColumnEnum.Select or MediaFileTableColumnEnum.Title or MediaFileTableColumnEnum.Role or MediaFileTableColumnEnum.InvitedBy or MediaFileTableColumnEnum.Rights);
 
     // Only the columns of text can be dragged. A duration, a year and a date are always about as wide, so there is nothing to gain from a wider column and a narrower one cuts them (see FixedWidth).
-    public static bool IsResizable(MediaFileTableColumnEnum column) => column is MediaFileTableColumnEnum.Artist or MediaFileTableColumnEnum.Album or MediaFileTableColumnEnum.Genre;
+    public static bool IsResizable(MediaFileTableColumnEnum column) =>
+        column is MediaFileTableColumnEnum.Artist or MediaFileTableColumnEnum.Album or MediaFileTableColumnEnum.Genre or MediaFileTableColumnEnum.Role or MediaFileTableColumnEnum.InvitedBy or MediaFileTableColumnEnum.Rights;
 
     private static int DefaultWidth(MediaFileTableColumnEnum column)
     {
@@ -93,6 +116,9 @@ public sealed record TableLayout(IReadOnlySet<MediaFileTableColumnEnum> ShownSet
         {
             MediaFileTableColumnEnum.Artist or MediaFileTableColumnEnum.Album => 200,
             MediaFileTableColumnEnum.Genre => 160,
+            MediaFileTableColumnEnum.Role => 200,
+            MediaFileTableColumnEnum.InvitedBy => 220,
+            MediaFileTableColumnEnum.Rights => 520,
             _ => throw NotResizable(column)
         };
     }
@@ -102,7 +128,7 @@ public sealed record TableLayout(IReadOnlySet<MediaFileTableColumnEnum> ShownSet
     {
         return column switch
         {
-            MediaFileTableColumnEnum.Artist or MediaFileTableColumnEnum.Album or MediaFileTableColumnEnum.Genre => 96,
+            MediaFileTableColumnEnum.Artist or MediaFileTableColumnEnum.Album or MediaFileTableColumnEnum.Genre or MediaFileTableColumnEnum.Role or MediaFileTableColumnEnum.InvitedBy or MediaFileTableColumnEnum.Rights => 96,
             _ => throw NotResizable(column)
         };
     }
@@ -111,7 +137,7 @@ public sealed record TableLayout(IReadOnlySet<MediaFileTableColumnEnum> ShownSet
     {
         return column switch
         {
-            MediaFileTableColumnEnum.Artist or MediaFileTableColumnEnum.Album or MediaFileTableColumnEnum.Genre => 800,
+            MediaFileTableColumnEnum.Artist or MediaFileTableColumnEnum.Album or MediaFileTableColumnEnum.Genre or MediaFileTableColumnEnum.Role or MediaFileTableColumnEnum.InvitedBy or MediaFileTableColumnEnum.Rights => 800,
             _ => throw NotResizable(column)
         };
     }
@@ -125,17 +151,18 @@ public sealed record TableLayout(IReadOnlySet<MediaFileTableColumnEnum> ShownSet
             MediaFileTableColumnEnum.Year => 72,
             MediaFileTableColumnEnum.Added => 120,
             MediaFileTableColumnEnum.Select or MediaFileTableColumnEnum.State or MediaFileTableColumnEnum.Title => throw new InvalidOperationException($"The {column} column has a track of its own, not a fixed width."),
-            MediaFileTableColumnEnum.Artist or MediaFileTableColumnEnum.Album or MediaFileTableColumnEnum.Genre => throw new InvalidOperationException($"The {column} column is resizable, so it has no fixed width."),
+            MediaFileTableColumnEnum.Artist or MediaFileTableColumnEnum.Album or MediaFileTableColumnEnum.Genre or MediaFileTableColumnEnum.Role or MediaFileTableColumnEnum.InvitedBy or MediaFileTableColumnEnum.Rights => throw new InvalidOperationException(
+                $"The {column} column is resizable, so it has no fixed width."),
             _ => throw new InvalidEnumArgumentException(nameof(column), (int)column, typeof(MediaFileTableColumnEnum))
         };
     }
 
     #endregion -- What each column allows --
 
-    // The shown columns in the order of the enum. Select and Title are shown even when the set lacks them.
+    // The shown columns in the order of the enum. Select and Title are shown even when the set lacks them; every other column only when the set has it.
     public List<MediaFileTableColumnEnum> ColumnList()
     {
-        return [.. Enum.GetValues<MediaFileTableColumnEnum>().Where(x => !IsHideable(x) || ShownSet.Contains(x))];
+        return [.. Enum.GetValues<MediaFileTableColumnEnum>().Where(x => x is MediaFileTableColumnEnum.Select or MediaFileTableColumnEnum.Title || ShownSet.Contains(x))];
     }
 
     // The width of a resizable column in pixels: the stored one kept inside the limits of the column, or its default.
@@ -202,6 +229,9 @@ public sealed record TableLayout(IReadOnlySet<MediaFileTableColumnEnum> ShownSet
             case MediaFileTableColumnEnum.Duration:
             case MediaFileTableColumnEnum.Year:
             case MediaFileTableColumnEnum.Added:
+            case MediaFileTableColumnEnum.Role:
+            case MediaFileTableColumnEnum.InvitedBy:
+            case MediaFileTableColumnEnum.Rights:
                 string width = IsResizable(column) ? $"var(--column-width-{column}, {WidthOf(column)}px)" : $"{FixedWidth(column)}px";
 
                 return isLast ? $"calc({width} + {EdgePadding})" : width;

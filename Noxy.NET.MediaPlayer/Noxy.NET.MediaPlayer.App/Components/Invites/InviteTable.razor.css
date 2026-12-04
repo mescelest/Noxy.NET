@@ -1,0 +1,50 @@
+.InviteTable {
+    display: flex;
+    flex: 1 1 auto;
+    flex-flow: column;
+    min-height: 0;
+}
+
+/* The scroller is the grid (its columns are set on it). The header and the rows are its rows and take over its columns (subgrid), so a column is as wide as the widest of what is shown and they line up. */
+.scroller {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    display: grid;
+    column-gap: var(--size-gap-sm);
+    align-content: start;
+}
+
+/* The header is the bar that sticks, with the padding, the line under it and the tint of the header of the song lists. */
+.header {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: subgrid;
+    padding: var(--size-gap-sm) var(--size-gap-md);
+    border-bottom: var(--size-border-width-md) solid var(--color-offset-primary-lg);
+    background: linear-gradient(var(--color-offset-primary-sm), var(--color-offset-primary-sm)), var(--color-primary);
+}
+
+.header-row {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: subgrid;
+    align-items: center;
+}
+
+.cell {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+}
+
+.header-row ::deep > .sort > button {
+    color: var(--color-complementary);
+    background-color: transparent;
+    border: none;
+    padding: 0;
+    margin: 0;
+}

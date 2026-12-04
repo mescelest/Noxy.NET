@@ -9,15 +9,15 @@ public static class AdminSection
 {
     private const string UsersSegment = "users";
     private const string RolesSegment = "roles";
-    private const string RegistrationSegment = "registration";
+    private const string SettingsSegment = "settings";
 
-    // In the order of the menu. A point never shows without its right: Users for managing or removing users, Roles for managing roles, Registration for the super admin alone.
+    // In the order of the menu. A point never shows without its right: Users for managing or removing users, Roles for managing roles, Settings for managing users (the default role) and for the administrator (the registration mode).
     public static List<AdminSectionEnum> ListFor(RightSet rights)
     {
         List<AdminSectionEnum> list = [];
         if (rights.Has(RightEnum.ManageUsers) || rights.Has(RightEnum.RemoveUsers)) list.Add(AdminSectionEnum.Users);
         if (rights.Has(RightEnum.ManageRoles)) list.Add(AdminSectionEnum.Roles);
-        if (rights.IsSuperAdmin) list.Add(AdminSectionEnum.Registration);
+        if (rights.Has(RightEnum.ManageUsers)) list.Add(AdminSectionEnum.Settings);
 
         return list;
     }
@@ -36,7 +36,7 @@ public static class AdminSection
         {
             AdminSectionEnum.Users => UsersSegment,
             AdminSectionEnum.Roles => RolesSegment,
-            AdminSectionEnum.Registration => RegistrationSegment,
+            AdminSectionEnum.Settings => SettingsSegment,
             _ => throw new InvalidEnumArgumentException(nameof(section), (int)section, typeof(AdminSectionEnum))
         };
     }
@@ -48,7 +48,7 @@ public static class AdminSection
         {
             UsersSegment => AdminSectionEnum.Users,
             RolesSegment => AdminSectionEnum.Roles,
-            RegistrationSegment => AdminSectionEnum.Registration,
+            SettingsSegment => AdminSectionEnum.Settings,
             _ => null
         };
     }

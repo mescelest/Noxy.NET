@@ -1,0 +1,39 @@
+.AdminSettings {
+    display: flex;
+    flex: 1 1 auto;
+    flex-flow: column;
+    min-height: 0;
+}
+
+/* The settings are in a column in the page, no wider than a card of the settings page, and scroll when the window is low. The help of a label is sized against this (see SettingText). */
+.body {
+    display: flex;
+    flex: 1 1 auto;
+    flex-flow: column;
+    row-gap: var(--size-gap-sm);
+    min-height: 0;
+    padding: var(--size-gap-md);
+    overflow-y: auto;
+    container-type: inline-size;
+}
+
+.rows {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--size-setting-value);
+    column-gap: var(--size-gap-md);
+    row-gap: var(--size-gap-sm);
+    align-items: center;
+}
+
+.setting {
+    display: grid;
+    grid-template-columns: subgrid;
+    grid-column: 1 / -1;
+    align-items: center;
+    /* Every row is as high as a control, with its help or without it. */
+    min-height: var(--size-control-md);
+}
+
+.setting > :last-child {
+    min-width: 0;
+}

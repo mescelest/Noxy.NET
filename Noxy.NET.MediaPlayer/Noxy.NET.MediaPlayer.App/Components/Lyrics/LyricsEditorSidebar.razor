@@ -2,13 +2,6 @@
 @inherits BaseComponentElement
 
 <div @attributes="AdditionalAttributes" class="@CssClass">
-    <div class="actions">
-        <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Warning" disabled="@(!CanDiscardCurrent)" @onclick="OnDiscard">
-            <MaterialIcon Icon="undo" Size="var(--size-icon-sm)"/>@AppTexts.LyricsEditDiscard</Button>
-        <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" Loading="IsSavingCurrent" disabled="@(!CanSaveCurrent)" @onclick="OnSave">
-            <MaterialIcon Icon="save" Size="var(--size-icon-sm)"/>@AppTexts.LyricsEditSave</Button>
-    </div>
-
     <section class="block">
         <h2>@AppTexts.LyricsEditDetails</h2>
         <label class="field">
@@ -98,25 +91,6 @@
     [Parameter]
     public bool? IsPlaying { get; set; }
     private bool IsPlayingCurrent => IsPlaying ?? false;
-
-    // Whether there is something to save or to throw away, and whether the save is under way.
-    [Parameter]
-    public bool? CanSave { get; set; }
-    private bool CanSaveCurrent => CanSave ?? false;
-
-    [Parameter]
-    public bool? CanDiscard { get; set; }
-    private bool CanDiscardCurrent => CanDiscard ?? false;
-
-    [Parameter]
-    public bool? IsSaving { get; set; }
-    private bool IsSavingCurrent => IsSaving ?? false;
-
-    [Parameter]
-    public EventCallback OnSave { get; set; }
-
-    [Parameter]
-    public EventCallback OnDiscard { get; set; }
 
     // A field was changed; the page draws again (the title is in its header).
     [Parameter]

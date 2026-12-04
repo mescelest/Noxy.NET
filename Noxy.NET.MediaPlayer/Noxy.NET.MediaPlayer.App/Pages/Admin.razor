@@ -28,14 +28,15 @@
     }
     else if (Requested is { } section)
     {
-        <AdminLayout>
-            <SideContent>
-                <AdminSidebar SectionList="SectionList"/>
-            </SideContent>
+        @* The same layout as the organiser: the menu beside the content on the right, hidden with the toggle (which is in the header of each point), and in a compact window only one of it and the sidebar of the app is open. *@
+        <OrganiseLayout>
             <ChildContent>
                 <AdminSectionHost Section="section"/>
             </ChildContent>
-        </AdminLayout>
+            <SideContent>
+                <AdminSidebar SectionList="SectionList"/>
+            </SideContent>
+        </OrganiseLayout>
     }
 </div>
 

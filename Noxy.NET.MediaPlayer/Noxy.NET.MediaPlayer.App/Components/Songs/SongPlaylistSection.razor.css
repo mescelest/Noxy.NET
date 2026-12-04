@@ -6,24 +6,35 @@
 .list {
     display: flex;
     flex-flow: column;
+    row-gap: var(--size-gap-tiny);
+    /* The rows are padded, so the art lines up with the title of the card (sideways) while the light under the pointer reaches past it, and the list is pulled up and down a little so the padding of the first and last row does not add to the space around it. */
+    margin: calc(-1 * var(--size-gap-xxs)) calc(-1 * var(--size-gap-xs));
 }
 
+/* A row as the playlists of the sidebar are: the art and the name, lit under the pointer and the focus. */
 .playlist {
     display: flex;
     flex: 0 0 auto;
     align-items: center;
-    column-gap: var(--size-gap-sm);
-    padding: var(--size-gap-xxxs) 0;
+    column-gap: var(--size-gap-xs);
+    min-height: var(--size-control-sm);
+    padding: var(--size-gap-xxs) var(--size-gap-xs);
     border: none;
+    border-radius: var(--size-border-radius-md);
     background: transparent;
-    color: inherit;
+    color: var(--color-complementary);
     font: inherit;
     text-align: start;
     cursor: pointer;
+    overflow: hidden;
 }
 
 .playlist:hover {
-    color: var(--color-highlight);
+    background: var(--color-offset-primary-md);
+}
+
+.playlist:focus-visible {
+    outline: var(--size-border-width-md) solid var(--color-highlight);
 }
 
 .name {

@@ -1,26 +1,19 @@
 @inherits BaseComponentElement
 
-<div @attributes="AdditionalAttributes" class="@CssClass" role="row">
-    <Ellipsis class="name" Text="@Role.Name"/>
-    <div class="right-list">
-        @foreach (string text in RightTextList)
-        {
-            <span @key="text" class="right">@text</span>
-        }
-        @if (RightTextList.Count == 0)
-        {
-            <span class="none">@AppTexts.AdminRolesNoRights</span>
-        }
-    </div>
-    <span class="count">@CountText</span>
-    <div class="actions">
-        <Button Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" disabled="@IsEditDisabled" title="@EditTitle" aria-label="@AppTexts.AdminRolesEdit" @onclick="ClickEditHandler">
-            <MaterialIcon Icon="edit" Size="var(--size-icon-sm)"/>
-        </Button>
-        <Button Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.Error" disabled="@IsDeleteDisabled" title="@DeleteTitle" aria-label="@AppTexts.AdminRolesDelete" @onclick="ClickDeleteHandler">
-            <MaterialIcon Icon="delete" Size="var(--size-icon-sm)"/>
-        </Button>
-    </div>
+<div @attributes="AdditionalAttributes" class="@CssClass" role="row" @ondblclick="DoubleClickHandler" @oncontextmenu="OpenMenu" @oncontextmenu:preventDefault>
+    <Ellipsis class="cell name" Text="@Role.Name"/>
+    @if (RightTextList.Count == 0)
+    {
+        <span class="cell none">@AppTexts.AdminRolesNoRights</span>
+    }
+    else
+    {
+        <BadgeListCell class="cell" TextList="RightTextList"/>
+    }
+    <div class="cell count">@Role.UserCount</div>
+    @* The three dots are a child of the row, so they show while the row is hovered. *@
+    <RowMenuButton OnClick="OpenMenu"/>
+    <ContextMenu @ref="_menu" ItemList="MenuItemList" Side="PlacementSideEnum.Bottom" Align="PlacementAlignEnum.End"/>
 </div>
 
 @code {
@@ -43,22 +36,28 @@
     [Parameter]
     public EventCallback<ResponseRole> OnDelete { get; set; }
 
-    private List<string> RightTextList => AdminRoleModel.RightTextList(Role);
-    private string CountText => Role.UserCount.ToCountText(AppTexts.AdminRolesUserCountOne, AppTexts.AdminRolesUserCount);
-    private bool IsEditDisabled => !CanEditCurrent;
-    private bool IsDeleteDisabled => DeleteBlock is not null;
-    private string EditTitle => CanEditCurrent ? AppTexts.AdminRolesEdit : AppTexts.AdminRolesEditOwn;
-    private Task ClickEditHandler() => OnEdit.InvokeAsync(Role);
-    private Task ClickDeleteHandler() => OnDelete.InvokeAsync(Role);
+    private ContextMenu? _menu;
 
-    // The reason a disabled delete button gives; the plain name when it can be used.
-    private string DeleteTitle
+    private List<string> RightTextList => AdminRoleModel.RightTextList(Role);
+
+    private Task OpenMenu(MouseEventArgs args) => _menu is null ? Task.CompletedTask : _menu.OpenAt(args);
+    private Task DoubleClickHandler() => CanEditCurrent ? OnEdit.InvokeAsync(Role) : Task.CompletedTask;
+
+    // Edit and delete are always in the menu; one that cannot be used says why.
+    private List<ContextMenuItem> MenuItemList =>
+    [
+            ContextMenuItem.Item(AppTexts.AdminRolesEdit, () => OnEdit.InvokeAsync(Role), isDisabled: !CanEditCurrent, disabledReason: CanEditCurrent ? null : AppTexts.AdminRolesEditOwn, icon: "edit"),
+            ContextMenuItem.Item(AppTexts.AdminRolesDelete, () => OnDelete.InvokeAsync(Role), isDisabled: DeleteBlock is not null, disabledReason: DeleteReason, isDestructive: true, icon: "delete")
+    ];
+
+    // The reason a delete that cannot be used gives; null when it can.
+    private string? DeleteReason
     {
         get
         {
             return DeleteBlock switch
             {
-                    null => AppTexts.AdminRolesDelete,
+                    null => null,
                     RoleDeleteBlockEnum.InUse => AppTexts.AdminRolesDeleteInUse,
                     RoleDeleteBlockEnum.IsDefault => AppTexts.AdminRolesDeleteDefault,
                     RoleDeleteBlockEnum.IsOwn => AppTexts.AdminRolesDeleteOwn,

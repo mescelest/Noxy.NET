@@ -20,12 +20,18 @@ public static class FeatureSearchReducers
     [ReducerMethod]
     public static FeatureSearchState ReduceTabAdded(FeatureSearchState state, ActionSearchTabAdded action)
     {
+        // A search sent to a page that only has its blank tab fills that tab, so no empty one is left beside it.
+        if (state.TabList is [{ IsBlank: true } blank] && !string.IsNullOrWhiteSpace(action.Query))
+        {
+            return state with { TabList = [blank with { Query = action.Query }], SelectedTabID = blank.ID };
+        }
+
         SearchTab tab = new(Guid.CreateVersion7(), action.Query);
 
         return state with { TabList = [.. state.TabList, tab], SelectedTabID = tab.ID };
     }
 
-    // The selected tab that is closed gives the selection to the next tab, or the previous one when it was the last; a tab that is not selected leaves the selection alone.
+    // The selected tab that is closed gives the selection to the next tab, or the previous one when it was the last; a tab that is not selected leaves the selection alone. Closing the last tab leaves a new blank one.
     [ReducerMethod]
     public static FeatureSearchState ReduceTabClosed(FeatureSearchState state, ActionSearchTabClosed action)
     {
@@ -34,7 +40,13 @@ public static class FeatureSearchReducers
 
         List<SearchTab> tabList = [.. state.TabList.Where(x => x.ID != action.ID)];
         Guid? selected = state.SelectedTabID;
-        if (selected == action.ID) selected = tabList.Count == 0 ? null : tabList[Math.Min(index, tabList.Count - 1)].ID;
+        if (tabList.Count == 0)
+        {
+            SearchTab blank = SearchTab.Blank();
+            return state with { TabList = [blank], SelectedTabID = blank.ID };
+        }
+
+        if (selected == action.ID) selected = tabList[Math.Min(index, tabList.Count - 1)].ID;
 
         return state with { TabList = tabList, SelectedTabID = selected };
     }

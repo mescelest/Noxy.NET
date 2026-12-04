@@ -300,14 +300,6 @@
     <value>Expires after</value>
         <comment>The label of the field that sets how long an invite works.</comment>
   </data>
-    <data name="InviteDetailCreatedBy" xml:space="preserve">
-    <value>Invited by {0}</value>
-        <comment>A line of an invite row: who made the invite; {0} is their email.</comment>
-  </data>
-    <data name="InviteDetailUsedBy" xml:space="preserve">
-    <value>Used by {0}</value>
-        <comment>A line of an invite row: who signed up with the invite; {0} is their email.</comment>
-  </data>
     <data name="UserStateActive" xml:space="preserve">
     <value>Active</value>
         <comment>The state of an account that can be used.</comment>
@@ -329,7 +321,7 @@
         <comment>The choice of a role list that gives no role.</comment>
   </data>
     <data name="UserSuperAdmin" xml:space="preserve">
-    <value>Super admin</value>
+    <value>Administrator</value>
         <comment>What the role column says for a super admin, who holds every right whatever role the account has.</comment>
   </data>
     <data name="RightManageInvites" xml:space="preserve">
@@ -375,5 +367,9 @@
     <data name="RegistrationModeOpenDescription" xml:space="preserve">
     <value>Anyone who can reach the server can sign up.</value>
         <comment>The description of the Open registration mode.</comment>
+  </data>
+    <data name="UserInvitedBySystem" xml:space="preserve">
+    <value>System</value>
+        <comment>What the invited by column says for an account nobody invited: the administrator's own, one made while sign-up was open, or one from before invites.</comment>
   </data>
 </root>

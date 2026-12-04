@@ -11,12 +11,14 @@ public class WebFormContext<TModel> : IWebFormContext<TModel>, IDisposable where
     public bool HasChanged { get; private set; }
     public bool HasAnyError => HasError || AnyFieldHasError;
     public bool HasAnyChanges => HasChanged || AnyFieldHasChanged;
+    public bool HasPendingInput => _pendingFieldSet.Count > 0;
     public bool IsSubmitting { get; private set; }
     public IReadOnlySet<string> FieldNameList { get; }
 
     protected Dictionary<string, WebFormFieldContext> WebFormFieldContextCollection { get; } = [];
     protected List<string> ErrorList { get; } = [];
 
+    private readonly HashSet<string> _pendingFieldSet = [];
     private bool _batchChanged;
     private int _batchCount;
 
@@ -59,6 +61,16 @@ public class WebFormContext<TModel> : IWebFormContext<TModel>, IDisposable where
         {
             field.NotifyChange();
         }
+    }
+
+    // A field the user is typing in whose text is not committed yet: the model is written when the user leaves the field, so this is how the form knows that something is being edited before that.
+    public void SetFieldPending(string name, bool isPending)
+    {
+        bool before = HasPendingInput;
+        if (isPending) _pendingFieldSet.Add(name);
+        else _pendingFieldSet.Remove(name);
+
+        if (before != HasPendingInput) NotifyChanged();
     }
 
     public string GetFieldDisplayName(string name)
@@ -215,6 +227,7 @@ public class WebFormContext<TModel> : IWebFormContext<TModel>, IDisposable where
         {
             HasError = false;
             HasChanged = false;
+            _pendingFieldSet.Clear();
             ErrorList.Clear();
 
             foreach (KeyValuePair<string, WebFormFieldContext> item in WebFormFieldContextCollection)

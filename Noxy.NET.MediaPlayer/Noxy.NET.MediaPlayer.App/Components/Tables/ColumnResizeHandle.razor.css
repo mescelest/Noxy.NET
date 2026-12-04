@@ -1,0 +1,26 @@
+/* Out of the flow of the grid, in the area of its column, as high as the header row (which holds it, and is the place it is laid out against). The script marks it while it is dragged. */
+.ColumnResizeHandle {
+    position: absolute;
+    grid-row: 1;
+    inset-block: 0;
+    inset-inline-start: 0;
+    z-index: 1;
+    display: flex;
+    justify-content: center;
+    width: var(--size-gap-sm);
+    margin-inline-start: calc(-1 * var(--size-gap-sm));
+    cursor: ew-resize;
+    touch-action: none;
+}
+
+.ColumnResizeHandle::before {
+    content: "";
+    align-self: stretch;
+    border-inline-start: var(--size-border-width-md) solid var(--color-offset-primary-lg);
+    border-radius: var(--size-border-radius-md);
+}
+
+.ColumnResizeHandle:hover::before,
+.ColumnResizeHandle[data-active]::before {
+    border-inline-start-color: var(--color-highlight);
+}

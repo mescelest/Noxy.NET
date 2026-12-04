@@ -5,6 +5,8 @@
     align-items: flex-end;
     column-gap: var(--size-gap-tiny);
     padding-inline: var(--size-gap-md);
+    /* Room between the line under the header of the page and the tabs, which now touch it otherwise. */
+    padding-top: var(--size-gap-md);
     overflow-x: auto;
     /* A strip that scrolls clips what sticks out of it, so the selected tab, which is drawn over the panel's top edge, would be cut off at the strip's bottom and leave the edge showing. The strip has room for it below the tabs, and gives that room back by overlapping the panel. */
     padding-bottom: var(--size-border-width-sm);

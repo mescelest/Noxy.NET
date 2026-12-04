@@ -1,0 +1,40 @@
+.InviteForm {
+    display: flex;
+    flex: 0 0 auto;
+    flex-flow: column;
+}
+
+.header {
+    display: flex;
+    align-items: center;
+    min-height: calc(var(--size-control-md) + 2 * var(--size-gap-sm) + var(--size-border-width-md));
+    padding: var(--size-gap-sm) var(--size-gap-md);
+    border-bottom: var(--size-border-width-md) solid var(--color-offset-primary-lg);
+}
+
+h2 {
+    font-size: var(--size-text-h1);
+}
+
+.body {
+    display: flex;
+    flex-flow: column;
+    padding: var(--size-gap-sm) var(--size-gap-md);
+    --input-flex: 1 1 auto;
+}
+
+.actions {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.body ::deep > .WebForm > fieldset > .expiry > .TemplateInputGroup > .wrapper > .control {
+    align-self: stretch;
+    width: 100%;
+    max-width: none;
+}
+
+.body ::deep > .WebForm > fieldset > .expiry > .TemplateInputGroup > .wrapper > .control > .InputElementSelect {
+    flex: 1 1 auto;
+    min-width: 0;
+}

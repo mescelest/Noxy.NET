@@ -10,5 +10,10 @@ public enum MediaFileTableColumnEnum
     Genre,
     Duration,
     Year,
-    Added
+    Added,
+
+    // The columns of the admin tables. They are not offered for the library: only the admin tables show them.
+    Role,
+    InvitedBy,
+    Rights
 }

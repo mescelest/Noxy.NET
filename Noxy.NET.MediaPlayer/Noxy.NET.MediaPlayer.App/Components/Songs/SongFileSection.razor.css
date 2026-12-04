@@ -1,9 +1,14 @@
-/* What it is on the left, its value on the right. */
-.rows {
+/* What it is on the left, its value on the right, spread over the height of the cover. */
+.SongFileSection {
+    /* A card without a header, as the cards below it. */
+    padding: var(--size-gap-xs) var(--size-gap-md);
+    border: var(--size-border-width-sm) solid var(--color-offset-primary-lg);
+    border-radius: var(--size-border-radius-lg);
     display: grid;
     grid-template-columns: max-content minmax(0, 1fr);
-    column-gap: var(--size-gap-md);
-    row-gap: var(--size-gap-xs);
+    column-gap: var(--size-gap-sm);
+    row-gap: 0;
+    align-content: space-between;
 }
 
 .label {

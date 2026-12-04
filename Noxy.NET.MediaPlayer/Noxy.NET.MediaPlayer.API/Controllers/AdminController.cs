@@ -33,7 +33,7 @@ public class AdminController(IMediator mediator) : UserControllerBase
     [HttpGet("Invites")]
     public async Task<ActionResult<List<ResponseInvite>>> GetInviteList(CancellationToken cancellationToken)
     {
-        return await mediator.Send(new QueryInviteList(), cancellationToken);
+        return await mediator.Send(new QueryInviteList(UserID), cancellationToken);
     }
 
     [Authorize(Policy = PolicyNames.ManageInvites)]

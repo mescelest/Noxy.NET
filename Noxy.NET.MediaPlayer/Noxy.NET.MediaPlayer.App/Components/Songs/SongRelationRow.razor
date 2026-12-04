@@ -1,34 +1,24 @@
 @inject IState<FeatureMetadataListState> StateMetadataList
 @inherits BaseComponentElementFluxor
 
-<div @attributes="AdditionalAttributes" class="@CssClass" data-pending="@IsPendingCurrent">
-    <span class="label">@Label</span>
-    <span class="items">
-        @if (ItemList.Count == 0)
-        {
-            <span class="none">@NoneText</span>
-        }
-        else
-        {
-            @foreach ((MetadataItem item, bool isFirst) in ItemEntryList)
-            {
-                if (!isFirst)
-                {
-                    <span class="separator" aria-hidden="true">, </span>
-                }
-
-                <MetadataLink @key="item.ID" class="link" Kind="Kind" Id="item.ID" Text="@item.Name"/>
-            }
-        }
-    </span>
-    @if (IsPendingCurrent)
+<SongRow @attributes="AdditionalAttributes" class="@CssClass" Label="@Label" EditText="@ChooseText" IsPending="IsPending" OnEdit="OnEdit">
+    @if (ItemList.Count == 0)
     {
-        <MaterialIcon class="pending" Icon="fiber_manual_record" Size="var(--size-icon-xs)" title="@AppTexts.SongPending"/>
+        <span class="none">@NoneText</span>
     }
-    <Button Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@ChooseText" title="@ChooseText" @onclick="ClickEditHandler">
-        <MaterialIcon Icon="edit" Size="var(--size-icon-sm)"/>
-    </Button>
-</div>
+    else
+    {
+        @foreach ((MetadataItem item, bool isFirst) in ItemEntryList)
+        {
+            if (!isFirst)
+            {
+                <span class="separator" aria-hidden="true">, </span>
+            }
+
+            <MetadataLink @key="item.ID" class="link" Kind="Kind" Id="item.ID" Text="@item.Name"/>
+        }
+    }
+</SongRow>
 
 @code {
 
@@ -45,7 +35,6 @@
     // The choice waits for the save: it is marked.
     [Parameter]
     public bool? IsPending { get; set; }
-    private bool IsPendingCurrent => IsPending ?? false;
 
     [Parameter]
     public EventCallback OnEdit { get; set; }
@@ -62,7 +51,5 @@
             MetadataKindEnum.Genre => string.Format(AppTexts.OrganiseItemNone, AppTexts.OrganiseKindGenre),
             _ => throw new InvalidEnumArgumentException(nameof(Kind), (int)Kind, typeof(MetadataKindEnum))
     };
-
-    private Task ClickEditHandler() => OnEdit.InvokeAsync();
 
 }

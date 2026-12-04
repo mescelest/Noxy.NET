@@ -16,9 +16,9 @@ public class PlaybackModeEnumExtensionTest
     }
 
     [Theory]
-    [InlineData(RepeatModeEnum.No, RepeatModeEnum.Once)]
-    [InlineData(RepeatModeEnum.Once, RepeatModeEnum.Forever)]
-    [InlineData(RepeatModeEnum.Forever, RepeatModeEnum.No)]
+    [InlineData(RepeatModeEnum.No, RepeatModeEnum.Forever)]
+    [InlineData(RepeatModeEnum.Forever, RepeatModeEnum.Once)]
+    [InlineData(RepeatModeEnum.Once, RepeatModeEnum.No)]
     public void RepeatGetNext_CyclesThroughTheModes(RepeatModeEnum mode, RepeatModeEnum expected)
     {
         Assert.Equal(expected, mode.GetNext());

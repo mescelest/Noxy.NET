@@ -1,7 +1,7 @@
 ﻿@inherits BaseInput<string?>
 @implements INotifyInputChanged
 
-<input @attributes="AdditionalAttributes" class="@CssClass" id="@IDCurrent" name="@GetName()" type="color" alpha="@Alpha" value="@Value" @onchange="OnInputChange"/>
+<input @attributes="AdditionalAttributes" class="@CssClass" id="@IDCurrent" name="@GetName()" type="color" alpha="@Alpha" value="@Value" @onchange="OnInputChange" @oninput="OnColorInput"/>
 
 @code {
 
@@ -11,10 +11,16 @@
     [Parameter]
     public EventCallback<ChangeEventArgs> OnChange { get; set; }
 
-    private void OnInputChange(ChangeEventArgs args)
+    protected void OnInputChange(ChangeEventArgs args)
     {
         OnChange.InvokeAsync(args);
         NotifyChange(GetEventValue(args));
+    }
+
+    // While the colour is dragged in the picker the browser sends input, and change only when the picker is closed: the value is written then, and the form is told meanwhile that the colour differs from it.
+    protected void OnColorInput(ChangeEventArgs args)
+    {
+        SetPending(GetEventValue(args) != Value);
     }
 
     private static string GetEventValue(ChangeEventArgs args)

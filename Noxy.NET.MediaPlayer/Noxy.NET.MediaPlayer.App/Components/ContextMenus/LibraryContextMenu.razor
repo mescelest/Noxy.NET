@@ -34,6 +34,10 @@
     public bool? CanSetMetadata { get; set; }
     private bool CanSetMetadataCurrent => CanSetMetadata ?? false;
 
+    // Entries a page puts first, ahead of everything else (the song page puts Play there). Unset, there are none.
+    [Parameter, AllowNull]
+    public List<ContextMenuItem> LeadingItemList { get => field ??= []; set; }
+
     // Set on a playlist's page: the keys are then entry IDs, and the last item removes entries from this playlist instead of deleting from the library.
     [Parameter]
     public Guid? PlaylistID { get; set; }
@@ -81,7 +85,8 @@
         bool anyMissing = idList.Any(x => !IsOnDevice(x));
 
         // What a page adds comes first, then a line, then the media file actions.
-        List<ContextMenuItem> list = CanSetMetadataCurrent ? BuildMetadataItemList(idList) : [];
+        List<ContextMenuItem> list = [.. LeadingItemList];
+        if (CanSetMetadataCurrent) list.AddRange(BuildMetadataItemList(idList));
         if (list.Count > 0)
         {
             list.Add(ContextMenuItem.Separator());

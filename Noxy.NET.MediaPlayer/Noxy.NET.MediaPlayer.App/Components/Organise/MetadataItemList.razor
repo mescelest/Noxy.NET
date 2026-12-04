@@ -9,7 +9,7 @@
 <div @attributes="AdditionalAttributes" class="@CssClass">
     <div class="tool-row">
         <InputControlText class="search" Type="WebFormInputTextTypeEnum.Search" OnInputDelay="0" placeholder="@SearchText" aria-label="@SearchText" @bind-Value:get="_search" @bind-Value:set="ChangeSearch"/>
-        <Button Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.Success" aria-label="@AddText" title="@AddText" @onclick="ClickAddHandler">
+        <Button Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@AddText" title="@AddText" @onclick="ClickAddHandler">
             <MaterialIcon Icon="add" Size="var(--size-icon-sm)"/>
         </Button>
     </div>
@@ -56,8 +56,6 @@
     <MetadataMergeDialog @bind-Open="_isMerging" Kind="Kind" SourceID="_mergingID"/>
 
     <MetadataMergeOthersDialog @bind-Open="_isMergingOthers" Kind="Kind" TargetID="_mergingOthersID"/>
-
-    <ConfirmActionDialog @bind-Open="_isDeleting" Title="@DeleteTitle" Message="@DeleteMessage" AcceptText="@AppTexts.MetadataDeleteAccept" AcceptStatus="StatusEnum.Error" OnSubmit="DeleteConfirmed"/>
 </div>
 
 @code {
@@ -68,8 +66,6 @@
     private string _search = string.Empty;
     private bool _isEditing;
     private Guid? _editingID;
-    private bool _isDeleting;
-    private MetadataItem? _deletingItem;
     private bool _isMerging;
     private Guid? _mergingID;
     private bool _isMergingOthers;
@@ -98,8 +94,6 @@
     };
 
     private string AddText => string.Format(AppTexts.OrganiseItemAdd, KindWord);
-    private string? DeleteTitle => _deletingItem is null ? null : string.Format(AppTexts.MetadataDeleteTitle, _deletingItem.Name);
-    private string? DeleteMessage => _deletingItem is null ? null : _deletingItem.MediaFileCount.ToCountText(AppTexts.MetadataDeleteMessageOne, AppTexts.MetadataDeleteMessageMany, KindWord);
     private bool IsFiltered(MetadataItem item) => StateOrganise.Value.FilterOf(Kind).ItemID == item.ID;
 
     // The row for the media files without an item of the kind: shown while there are some, and while it is the filter.
@@ -119,7 +113,7 @@
                     ContextMenuItem.Item(AppTexts.MetadataMenuMerge, () => Merge(item), isDisabled: AllList.Count < 2, icon: "call_merge"),
                     ContextMenuItem.Item(AppTexts.MetadataMenuMergeOthers, () => MergeOthers(item), isDisabled: AllList.Count < 2, icon: "call_merge"),
                     ContextMenuItem.Separator(),
-                    ContextMenuItem.Item(AppTexts.MetadataMenuDelete, () => Delete(item), isDestructive: true, icon: "delete")
+                    ContextMenuItem.Item(AppTexts.MetadataMenuDelete, () => Delete(item), isDestructive: true, icon: "delete", confirmText: AppTexts.ConfirmActionAgain)
             ];
 
     private static string MoreText(MetadataItem item) => string.Format(AppTexts.OrganiseItemMore, item.Name);
@@ -190,20 +184,9 @@
         return Task.CompletedTask;
     }
 
-    private Task Delete(MetadataItem item)
+    // The menu entry asks to be pressed twice. The media files stay, the tag leaves them; the lists and the filter follow from the hub event.
+    private async Task Delete(MetadataItem item)
     {
-        _deletingItem = item;
-        _isDeleting = true;
-        StateHasChanged();
-
-        return Task.CompletedTask;
-    }
-
-    // The media files stay, the tag leaves them; the lists and the filter follow from the hub event.
-    private async Task DeleteConfirmed(bool accepted)
-    {
-        if (_deletingItem is not { } item) return;
-
         try
         {
             await ServiceMetadataAction.Delete(Kind, item.ID);

@@ -18,4 +18,7 @@ public static class AppConstants
 
     // The admin page, as a path inside the app.
     public const string AdminRoute = "admin";
+
+    // The page of the invites of the user.
+    public const string InvitesRoute = "invites";
 }

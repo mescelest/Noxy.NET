@@ -87,4 +87,39 @@ public class AdminRoleModelTest
         Assert.True(model.Has(RightEnum.RemoveUsers));
         Assert.False(model.Has(RightEnum.ManageUsers));
     }
+
+    private static List<string> NamesOf(List<ResponseRole> list) => [.. list.Select(x => x.Name)];
+
+    [Fact]
+    public void Sorted_ByName_IgnoresCase()
+    {
+        List<ResponseRole> list = [Role("beta"), Role("Alpha"), Role("gamma")];
+
+        Assert.Equal(["Alpha", "beta", "gamma"], NamesOf(AdminRoleModel.Sorted(list, TableSort<AdminRoleSortEnum>.Of(AdminRoleSortEnum.Name, false))));
+    }
+
+    [Fact]
+    public void Sorted_ByRights_IsByHowManyRightsTheRoleHolds()
+    {
+        List<ResponseRole> list = [Role("two", RightEnum.ManageInvites | RightEnum.ManageUsers), Role("none"), Role("one", RightEnum.RemoveUsers)];
+
+        Assert.Equal(["none", "one", "two"], NamesOf(AdminRoleModel.Sorted(list, TableSort<AdminRoleSortEnum>.Of(AdminRoleSortEnum.Rights, false))));
+    }
+
+    [Fact]
+    public void Sorted_ByUsers_IsByTheNumberOfUsers_AndDescendingReverses()
+    {
+        List<ResponseRole> list = [Role("a", userCount: 5), Role("b", userCount: 1), Role("c", userCount: 3)];
+
+        Assert.Equal(["b", "c", "a"], NamesOf(AdminRoleModel.Sorted(list, TableSort<AdminRoleSortEnum>.Of(AdminRoleSortEnum.Users, false))));
+        Assert.Equal(["a", "c", "b"], NamesOf(AdminRoleModel.Sorted(list, TableSort<AdminRoleSortEnum>.Of(AdminRoleSortEnum.Users, true))));
+    }
+
+    [Fact]
+    public void Sorted_WithNoSort_KeepsTheServerOrder()
+    {
+        List<ResponseRole> list = [Role("c"), Role("a")];
+
+        Assert.Equal(["c", "a"], NamesOf(AdminRoleModel.Sorted(list, TableSort<AdminRoleSortEnum>.None)));
+    }
 }

@@ -6,7 +6,7 @@
 <Dialog @attributes="AdditionalAttributes" class="@CssClass" Size="DialogSizeEnum.Medium" Open="Open" OpenChanged="HandleOpenChanged">
     <div class="header">
         <h2>@AppTexts.ServerDialogTitle</h2>
-        <Button class="add" Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.Success" IsIcon="true" disabled="@_isAdding" aria-label="@AppTexts.ServerDialogAdd" title="@AppTexts.ServerDialogAdd" @onclick="Add">
+        <Button class="add" Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" IsIcon="true" disabled="@_isAdding" aria-label="@AppTexts.ServerDialogAdd" title="@AppTexts.ServerDialogAdd" @onclick="Add">
             <MaterialIcon Icon="add" Size="var(--size-icon-sm)"/>
         </Button>
     </div>

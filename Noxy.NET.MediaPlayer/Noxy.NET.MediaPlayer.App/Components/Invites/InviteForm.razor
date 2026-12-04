@@ -1,0 +1,61 @@
+@inject IAdminService ServiceAdmin
+@inject IToastService ServiceToast
+@inherits BaseComponentElement
+
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    <div class="header">
+        <h2>@AppTexts.InvitesFormTitle</h2>
+    </div>
+    <div class="body">
+        <WebForm T="FormModelInvite" Context="_context" OnSubmit="Add">
+            <InputGroupText class="email" @bind-Value="_context.Model.Email"/>
+            <InputGroupSelect class="expiry" TOption="int" OptionList="_expirySet" @bind-Value="_context.Model.ExpiryMinutes">
+                <ChildContent Context="minutes">@InviteListModel.ExpiryTextOf(minutes)</ChildContent>
+            </InputGroupSelect>
+            <div class="actions">
+                <Button Type="@HTMLButtonTypeEnum.Submit" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" Loading="@_context.IsSubmitting">
+                    <MaterialIcon Icon="person_add" Size="var(--size-icon-md)"/>
+                    <span>@AppTexts.InvitesAdd</span>
+                </Button>
+            </div>
+        </WebForm>
+    </div>
+</div>
+
+@code {
+
+    // What the server allows: the expiry choices and the one that starts selected. Read by the layout with the list, so the form is there at once.
+    [Parameter, EditorRequired]
+    public ResponseInviteOptions Options { get; set; }
+
+    // Raised after an invite was made, so the table reads its list again.
+    [Parameter]
+    public EventCallback OnCreated { get; set; }
+
+    private WebFormContext<FormModelInvite> _context = new(new());
+    private HashSet<int> _expirySet = [];
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        _expirySet = [.. InviteListModel.ExpiryChoiceList(Options).Select(x => x.Minutes)];
+        _context = new(new() { ExpiryMinutes = InviteListModel.DefaultMinutesOf(Options) });
+    }
+
+    private async Task Add(WebFormContext<FormModelInvite> context)
+    {
+        try
+        {
+            await ServiceAdmin.CreateInvite(context.Model.Email.Trim(), context.Model.ExpiryMinutes);
+            context.Model.Email = string.Empty;
+        }
+        catch (Exception exception) when (exception is ApiException or HttpRequestException or ServerAddressMissingException)
+        {
+            ServiceToast.ShowError(exception.ToActionMessage());
+            return;
+        }
+
+        await OnCreated.InvokeAsync();
+    }
+
+}
