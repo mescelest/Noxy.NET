@@ -1,6 +1,5 @@
 @inherits BaseComponentElement
 
-@* The menu of a line of the lyrics editor. A right click on a ticked line (or its menu button) acts on every ticked line, one on an unticked line on that line alone. One line can have lines put before or after it; several cannot, as the place would not be clear. *@
 <div @attributes="AdditionalAttributes" class="@CssClass">
     <ContextMenu @ref="_menu" ID="@MenuID" ItemList="ItemList" Side="PlacementSideEnum.Bottom" Align="PlacementAlignEnum.End" OnClose="CloseHandler"/>
 </div>
