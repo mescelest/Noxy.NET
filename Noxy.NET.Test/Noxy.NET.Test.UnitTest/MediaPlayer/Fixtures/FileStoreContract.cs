@@ -193,6 +193,14 @@ public abstract class FileStoreContract
     }
 
     [Fact]
+    public async Task GetFreeBytes_ReportsSpaceLeft()
+    {
+        IFileStore store = CreateStore();
+
+        Assert.True(await store.GetFreeBytes() > 0);
+    }
+
+    [Fact]
     public async Task Commit_WithNoPartialFile_ThrowsInvalidOperationException()
     {
         IFileStore store = CreateStore();

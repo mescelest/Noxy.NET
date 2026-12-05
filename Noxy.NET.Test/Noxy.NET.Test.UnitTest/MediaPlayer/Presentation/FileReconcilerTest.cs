@@ -93,6 +93,14 @@ public class FileReconcilerTest
     }
 
     [Fact]
+    public async Task Repair_DiscardsTheRewriteCopiesALostRewriteLeftBehind()
+    {
+        await _reconciler.Repair();
+
+        Assert.Equal(1, _storeFile.DiscardRewriteCopiesCount);
+    }
+
+    [Fact]
     public async Task Repair_AnOnDeviceStateWhoseFileIsMissing_BecomesNotDownloaded()
     {
         ResponseMediaFile media = Media();

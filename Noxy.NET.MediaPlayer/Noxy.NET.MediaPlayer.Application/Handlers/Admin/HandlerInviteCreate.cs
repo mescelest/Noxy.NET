@@ -15,7 +15,7 @@ public class HandlerInviteCreate(IUnitOfWorkFactory factoryUnitOfWork, IInviteCo
     public async ValueTask<ResponseInviteCreated> Handle(CommandInviteCreate command, CancellationToken cancellationToken)
     {
         // Only the choices the server allows: the app asks the server for them.
-        if (!configRegistration.CurrentValue.InviteExpiryMinutesList.Contains(command.ExpiryMinutes)) throw new InvalidInviteExpiryException();
+        if (!configRegistration.CurrentValue.IsInviteExpiryAllowed(command.ExpiryMinutes)) throw new InvalidInviteExpiryException();
 
         string code = serviceInviteCode.NewCode();
         EntityInvite invite = new()

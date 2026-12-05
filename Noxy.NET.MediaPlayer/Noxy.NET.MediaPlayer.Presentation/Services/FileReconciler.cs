@@ -16,6 +16,7 @@ public class FileReconciler(IFileStore storeFile, IMetadataStore storeMetadata, 
     public async Task Repair()
     {
         foreach (Guid id in await storeFile.GetPartialIDList()) await storeFile.DiscardPartial(id);
+        await storeFile.DiscardRewriteCopies();
 
         Dictionary<Guid, ResponseMediaFile> mediaMap = (await storeMetadata.GetMediaFileList()).ToDictionary(x => x.ID);
         Dictionary<Guid, FileState> stateMap = (await storeMetadata.GetFileStateList()).ToDictionary(x => x.MediaFileID);

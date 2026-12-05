@@ -61,6 +61,24 @@ public class DiskFileStoreTest : FileStoreContract, IDisposable
     }
 
     [Fact]
+    public async Task DiscardRewriteCopies_RemovesACopyAStoppedRewriteLeft_AndLeavesPartialAndHeldFilesAlone()
+    {
+        IFileStore store = CreateStore();
+        Guid held = Guid.CreateVersion7();
+        Guid partial = Guid.CreateVersion7();
+        await Hold(store, held, "audio/mpeg");
+        await store.AppendPartial(partial, new MemoryStream([1]));
+        string copy = Path.Combine(Path.GetFullPath(_folder), "partial", $"{held}.rewrite.mp3");
+        await File.WriteAllBytesAsync(copy, [1, 2, 3], TestContext.Current.CancellationToken);
+
+        await store.DiscardRewriteCopies();
+
+        Assert.False(File.Exists(copy));
+        Assert.NotNull(await store.GetPath(held));
+        Assert.Equal([partial], await store.GetPartialIDList());
+    }
+
+    [Fact]
     public async Task Commit_LeavesNoTemporaryFilesBehind_AndReplacingAnExistingFileLeavesExactlyOne()
     {
         IFileStore store = CreateStore();

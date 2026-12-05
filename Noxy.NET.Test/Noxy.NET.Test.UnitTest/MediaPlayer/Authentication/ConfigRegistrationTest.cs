@@ -44,6 +44,15 @@ public class ConfigRegistrationTest
     }
 
     [Fact]
+    public void IsInviteExpiryAllowed_IsTrueOnlyForTheChoicesInTheList()
+    {
+        ConfigRegistration config = new() { InviteExpiryMinutesList = [10, 60], InviteExpiryDefaultMinutes = 10 };
+
+        Assert.True(config.IsInviteExpiryAllowed(60));
+        Assert.False(config.IsInviteExpiryAllowed(61));
+    }
+
+    [Fact]
     public void Validation_Fails_WhenDefaultExpiryNotInList()
     {
         ConfigRegistration config = new() { InviteExpiryMinutesList = [10, 60], InviteExpiryDefaultMinutes = 1440 };

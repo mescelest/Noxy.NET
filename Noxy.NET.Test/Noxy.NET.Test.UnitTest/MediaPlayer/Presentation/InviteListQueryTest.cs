@@ -57,7 +57,7 @@ public class InviteListQueryTest
     [Fact]
     public void Apply_SortsByStatusInTheOrderWaitingUsedExpiredRevoked()
     {
-        List<ResponseInvite> list = [Invite("r", InviteStatusEnum.Revoked), Invite("w", InviteStatusEnum.Waiting), Invite("e", InviteStatusEnum.Expired), Invite("u", InviteStatusEnum.Used)];
+        List<ResponseInvite> list = [Invite("r", InviteStatusEnum.Revoked), Invite("w"), Invite("e", InviteStatusEnum.Expired), Invite("u", InviteStatusEnum.Used)];
 
         Assert.Equal(["w", "u", "e", "r"], EmailsOf(InviteListQuery.None.WithSortClicked(InviteSortEnum.Status).Apply(list)));
     }

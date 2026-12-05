@@ -23,6 +23,9 @@ public sealed class FakeFileStore : IFileStore
     // When set, AppendPartial throws StorageFullException once the partial file would pass this many bytes.
     public long? FullAfterPartialBytes { get; set; }
 
+    // How often DiscardRewriteCopies was called.
+    public int DiscardRewriteCopiesCount { get; private set; }
+
     // The held bytes of the file a path stands for, as a test sees it (a fake path is not a real file).
     public byte[] ReadPath(string path)
     {
@@ -62,6 +65,11 @@ public sealed class FakeFileStore : IFileStore
         return Task.FromResult(new StorageEstimate(_heldMap.Values.Sum(x => (long)x.Bytes.Length), FreeBytes));
     }
 
+    public Task<long> GetFreeBytes()
+    {
+        return Task.FromResult(FreeBytes);
+    }
+
     public Task<long> GetPartialLength(Guid mediaFileID)
     {
         return Task.FromResult(_partialMap.TryGetValue(mediaFileID, out MemoryStream? partial) ? partial.Length : 0);
@@ -99,6 +107,14 @@ public sealed class FakeFileStore : IFileStore
     public Task<List<Guid>> GetPartialIDList()
     {
         return Task.FromResult(_partialMap.Keys.ToList());
+    }
+
+    // The fake's Rewrite works on a temporary file, so it never leaves a copy behind; a test only sees that it was asked.
+    public Task DiscardRewriteCopies()
+    {
+        DiscardRewriteCopiesCount++;
+
+        return Task.CompletedTask;
     }
 
     public Task Commit(Guid mediaFileID, string contentType)

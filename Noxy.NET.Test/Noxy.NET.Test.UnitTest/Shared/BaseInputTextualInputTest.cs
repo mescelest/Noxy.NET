@@ -12,8 +12,17 @@ public class BaseInputTextualInputTest
         public string Title { get; set; } = "Original";
     }
 
+    // The parameters are set from inside the component, the way the renderer would, because there is no renderer in this test.
     private sealed class TextInput : BaseInputTextual<string>
     {
+        public void Bind(WebFormContext<TitleModel> context)
+        {
+            Name = nameof(TitleModel.Title);
+            Context = context;
+            Value = context.Model.Title;
+            ValueChanged = EventCallback.Factory.Create<string?>(context, value => context.Model.Title = value ?? string.Empty);
+        }
+
         public void Type(string text) => OnValueInput(new() { Value = text });
         public void Leave(string text) => OnValueChange(new() { Value = text });
 
@@ -22,13 +31,8 @@ public class BaseInputTextualInputTest
 
     private static TextInput BindTo(WebFormContext<TitleModel> context)
     {
-        TextInput input = new()
-        {
-            Name = nameof(TitleModel.Title),
-            Context = context,
-            Value = context.Model.Title
-        };
-        input.ValueChanged = EventCallback.Factory.Create<string?>(context, value => context.Model.Title = value ?? string.Empty);
+        TextInput input = new();
+        input.Bind(context);
 
         return input;
     }

@@ -66,7 +66,8 @@ public sealed class UnitOfWork(DataContext context, IEntityToTableMapper mapperE
     {
         if (exception.InnerException is not SqliteException { SqliteErrorCode: SqliteConstraintErrorCode } inner) return false;
 
-        return inner.Message.Contains(nameof(EntityArtist.NameKey), StringComparison.Ordinal) || inner.Message.Contains(nameof(EntityAlbum.IdentityKey), StringComparison.Ordinal) ||
+        return inner.Message.Contains(nameof(EntityArtist.NameKey), StringComparison.Ordinal) ||
+               inner.Message.Contains(nameof(EntityAlbum.IdentityKey), StringComparison.Ordinal) ||
                inner.Message.Contains(nameof(EntityLyrics.MatchKey), StringComparison.Ordinal) ||
                inner.Message.Contains($"{TableUserSetting.TableName}.{nameof(TableUserSetting.Key)}", StringComparison.Ordinal);
     }

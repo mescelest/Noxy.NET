@@ -12,19 +12,23 @@ public class BaseInputChangeTest
         public string Title { get; set; } = "Original";
     }
 
+    // The parameters are set from inside the component, the way the renderer would, because there is no renderer in this test.
     private sealed class CommitInput : BaseInput<string>
     {
+        public void Bind(WebFormContext<NameModel> context)
+        {
+            Context = context;
+            Name = nameof(NameModel.Title);
+            ValueChanged = EventCallback.Factory.Create<string?>(context, value => context.Model.Title = value ?? string.Empty);
+        }
+
         public void Commit(string value) => NotifyChange(value);
     }
 
     private static CommitInput BindTo(WebFormContext<NameModel> context)
     {
-        CommitInput input = new()
-        {
-            Name = nameof(NameModel.Title),
-            Context = context
-        };
-        input.ValueChanged = EventCallback.Factory.Create<string?>(context, value => context.Model.Title = value ?? string.Empty);
+        CommitInput input = new();
+        input.Bind(context);
 
         return input;
     }

@@ -30,6 +30,7 @@ public class SqliteMetadataStore : IMetadataStore, IMetadataListStore
     private const string ArtistListETagKey = "ArtistListETag";
     private const string AlbumListETagKey = "AlbumListETag";
     private const string GenreListETagKey = "GenreListETag";
+
     private readonly SemaphoreSlim _readyLock = new(1, 1);
     private readonly string _databasePath;
     private readonly string _connectionString;
@@ -61,25 +62,12 @@ public class SqliteMetadataStore : IMetadataStore, IMetadataListStore
 
     public async Task<ResponseMediaFile?> GetMediaFile(Guid id)
     {
-        await using SqliteConnection connection = await Open();
-        await using SqliteCommand command = connection.CreateCommand();
-        command.CommandText = $"SELECT Json FROM {MediaFileTable} WHERE ID = $id";
-        command.Parameters.AddWithValue("$id", id.ToString());
-
-        return await command.ExecuteScalarAsync() is string json ? Deserialize<ResponseMediaFile>(json) : null;
+        return await ReadOne<ResponseMediaFile>(MediaFileTable, id.ToString());
     }
 
     public async Task ReplaceMediaFileList(List<ResponseMediaFile> mediaFileList)
     {
-        await using SqliteConnection connection = await Open();
-        await using SqliteTransaction transaction = (SqliteTransaction)await connection.BeginTransactionAsync();
-
-        await Execute(connection, transaction, $"DELETE FROM {MediaFileTable}");
-        foreach (ResponseMediaFile mediaFile in mediaFileList) await Insert(connection, transaction, MediaFileTable, mediaFile.ID, mediaFile);
-
-        await Execute(connection, transaction, $"DELETE FROM {FileStateTable} WHERE ID NOT IN (SELECT ID FROM {MediaFileTable})");
-
-        await transaction.CommitAsync();
+        await ReplaceTable(MediaFileTable, mediaFileList, x => x.ID.ToString(), FileStateTable);
     }
 
     public async Task SaveMediaFile(ResponseMediaFile mediaFile)
@@ -89,13 +77,7 @@ public class SqliteMetadataStore : IMetadataStore, IMetadataListStore
 
     public async Task DeleteMediaFile(Guid id)
     {
-        await using SqliteConnection connection = await Open();
-        await using SqliteTransaction transaction = (SqliteTransaction)await connection.BeginTransactionAsync();
-
-        await Execute(connection, transaction, $"DELETE FROM {MediaFileTable} WHERE ID = $id", ("$id", id.ToString()));
-        await Execute(connection, transaction, $"DELETE FROM {FileStateTable} WHERE ID = $id", ("$id", id.ToString()));
-
-        await transaction.CommitAsync();
+        await DeleteWithDependent(MediaFileTable, FileStateTable, id.ToString());
     }
 
     public async Task<List<ResponsePlaylist>> GetPlaylistList()
@@ -105,15 +87,7 @@ public class SqliteMetadataStore : IMetadataStore, IMetadataListStore
 
     public async Task ReplacePlaylistList(List<ResponsePlaylist> playlistList)
     {
-        await using SqliteConnection connection = await Open();
-        await using SqliteTransaction transaction = (SqliteTransaction)await connection.BeginTransactionAsync();
-
-        await Execute(connection, transaction, $"DELETE FROM {PlaylistTable}");
-        foreach (ResponsePlaylist playlist in playlistList) await Insert(connection, transaction, PlaylistTable, playlist.ID, playlist);
-
-        await Execute(connection, transaction, $"DELETE FROM {PlaylistDetailTable} WHERE ID NOT IN (SELECT ID FROM {PlaylistTable})");
-
-        await transaction.CommitAsync();
+        await ReplaceTable(PlaylistTable, playlistList, x => x.ID.ToString(), PlaylistDetailTable);
     }
 
     public async Task SavePlaylist(ResponsePlaylist playlist)
@@ -123,23 +97,12 @@ public class SqliteMetadataStore : IMetadataStore, IMetadataListStore
 
     public async Task DeletePlaylist(Guid id)
     {
-        await using SqliteConnection connection = await Open();
-        await using SqliteTransaction transaction = (SqliteTransaction)await connection.BeginTransactionAsync();
-
-        await Execute(connection, transaction, $"DELETE FROM {PlaylistTable} WHERE ID = $id", ("$id", id.ToString()));
-        await Execute(connection, transaction, $"DELETE FROM {PlaylistDetailTable} WHERE ID = $id", ("$id", id.ToString()));
-
-        await transaction.CommitAsync();
+        await DeleteWithDependent(PlaylistTable, PlaylistDetailTable, id.ToString());
     }
 
     public async Task<ResponsePlaylistDetail?> GetPlaylistDetail(Guid id)
     {
-        await using SqliteConnection connection = await Open();
-        await using SqliteCommand command = connection.CreateCommand();
-        command.CommandText = $"SELECT Json FROM {PlaylistDetailTable} WHERE ID = $id";
-        command.Parameters.AddWithValue("$id", id.ToString());
-
-        return await command.ExecuteScalarAsync() is string json ? Deserialize<ResponsePlaylistDetail>(json) : null;
+        return await ReadOne<ResponsePlaylistDetail>(PlaylistDetailTable, id.ToString());
     }
 
     public async Task SavePlaylistDetail(ResponsePlaylistDetail detail)
@@ -218,6 +181,28 @@ public class SqliteMetadataStore : IMetadataStore, IMetadataListStore
         return list;
     }
 
+    private async Task<T?> ReadOne<T>(string table, string id) where T : class
+    {
+        await using SqliteConnection connection = await Open();
+        await using SqliteCommand command = connection.CreateCommand();
+        command.CommandText = $"SELECT Json FROM {table} WHERE ID = $id";
+        command.Parameters.AddWithValue("$id", id);
+
+        return await command.ExecuteScalarAsync() is string json ? Deserialize<T>(json) : null;
+    }
+
+    // Removes the row and, in the same transaction, the row with the same ID in the table that depends on it.
+    private async Task DeleteWithDependent(string table, string dependentTable, string id)
+    {
+        await using SqliteConnection connection = await Open();
+        await using SqliteTransaction transaction = (SqliteTransaction)await connection.BeginTransactionAsync();
+
+        await Execute(connection, transaction, $"DELETE FROM {table} WHERE ID = $id", ("$id", id));
+        await Execute(connection, transaction, $"DELETE FROM {dependentTable} WHERE ID = $id", ("$id", id));
+
+        await transaction.CommitAsync();
+    }
+
     // An existing row keeps its place in the order: only a new ID goes last.
     private async Task Upsert<T>(string table, Guid id, T value)
     {
@@ -241,13 +226,16 @@ public class SqliteMetadataStore : IMetadataStore, IMetadataListStore
         await Execute(connection, null, $"DELETE FROM {table} WHERE ID = $id", ("$id", id));
     }
 
-    internal async Task ReplaceTable<T>(string table, List<T> valueList, Func<T, string> idOf)
+    // With a dependent table, its rows whose ID is no longer in the replaced table go too.
+    internal async Task ReplaceTable<T>(string table, List<T> valueList, Func<T, string> idOf, string? dependentTable = null)
     {
         await using SqliteConnection connection = await Open();
         await using SqliteTransaction transaction = (SqliteTransaction)await connection.BeginTransactionAsync();
 
         await Execute(connection, transaction, $"DELETE FROM {table}");
         foreach (T value in valueList) await Insert(connection, transaction, table, idOf(value), value);
+
+        if (dependentTable is not null) await Execute(connection, transaction, $"DELETE FROM {dependentTable} WHERE ID NOT IN (SELECT ID FROM {table})");
 
         await transaction.CommitAsync();
     }
@@ -272,11 +260,6 @@ public class SqliteMetadataStore : IMetadataStore, IMetadataListStore
         }
 
         await Execute(connection, null, "INSERT INTO Setting (Key, Value) VALUES ($key, $value) ON CONFLICT(Key) DO UPDATE SET Value = excluded.Value", ("$key", key), ("$value", value));
-    }
-
-    private static async Task Insert<T>(SqliteConnection connection, SqliteTransaction transaction, string table, Guid id, T value)
-    {
-        await Insert(connection, transaction, table, id.ToString(), value);
     }
 
     private static async Task Insert<T>(SqliteConnection connection, SqliteTransaction transaction, string table, string id, T value)
@@ -344,7 +327,7 @@ public class SqliteMetadataStore : IMetadataStore, IMetadataListStore
         await using SqliteConnection connection = new(_connectionString);
         await connection.OpenAsync();
 
-        // Write-ahead logging lets a read go on while a write happens.
+        // Write-ahead logging lets a read go on while a database write happens.
         await Execute(connection, null, "PRAGMA journal_mode = WAL");
 
         foreach (string table in (string[])[MediaFileTable, PlaylistTable, PlaylistDetailTable, FileStateTable, UserSettingTable, ArtistTable, AlbumTable, GenreTable])

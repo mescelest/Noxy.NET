@@ -34,6 +34,11 @@ public class ConfigRegistration : IValidatableObject
         return SuperAdminEmailList.Any(x => string.Equals(x.Trim(), email, StringComparison.OrdinalIgnoreCase));
     }
 
+    public bool IsInviteExpiryAllowed(int minutes)
+    {
+        return InviteExpiryMinutesList.Contains(minutes);
+    }
+
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
         if (InviteExpiryMinutesList.Count == 0)

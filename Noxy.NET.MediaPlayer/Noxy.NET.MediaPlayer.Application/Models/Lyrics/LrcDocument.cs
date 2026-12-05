@@ -6,10 +6,7 @@ namespace Noxy.NET.MediaPlayer.Application.Models.Lyrics;
 // Lyrics read from LRC text, or from plain text, which is the same thing with no stamps. Any text is accepted: parsing never throws.
 public sealed partial class LrcDocument
 {
-    // The most a stamp can say: 99 minutes, 59 seconds and 99 hundredths.
     private const long MaxHundredths = 99 * 6000 + 59 * 100 + 99;
-
-    // An offset past a day is nonsense, and keeps the arithmetic far from the limits of a TimeSpan.
     private const double MaxOffsetMilliseconds = 86_400_000;
 
     private static readonly HashSet<string> HeaderNameSet = new(["ti", "ar", "al", "au", "by", "length", "offset", "re", "ve"], StringComparer.OrdinalIgnoreCase);
@@ -24,22 +21,17 @@ public sealed partial class LrcDocument
     public string? Artist => HeaderValue("ar");
     public string? Album => HeaderValue("al");
 
-    // Every header of the file in the order it was written, the ones this app knows and the others. A name is in lower case.
     public IReadOnlyList<LrcHeader> HeaderList { get; }
-
-    // The lines in time order when the document was read with its offset applied (a line with no stamp stays right after the line it followed in the text); as written when it was read raw or made with Create.
     public IReadOnlyList<LrcLine> LineList { get; }
 
     public bool IsTimed => LineList.Any(x => x.Start is not null);
 
-    // Reads the text for playing it: the offset header is applied to the stamps and the lines are in time order. Raw (applyOffset false) reads it for editing: the stamps are as written, the offset is only a header, and the lines are in the order of the file.
     public static LrcDocument Parse(string text, bool applyOffset = true)
     {
         List<LrcHeader> headerList = [];
-        List<(TimeSpan SortKey, TimeSpan? Start, string Text)> entryList = [];
+        List<LrcEntry> entryList = [];
         TimeSpan lastKey = TimeSpan.Zero;
 
-        // The headers of an LRC file are at the top: a name this app does not know is a header only before the first line of lyrics.
         bool hasLyrics = false;
 
         foreach (string rawLine in text.TrimStart((char)0xFEFF).Split(["\r\n", "\n", "\r"], StringSplitOptions.None))
@@ -75,18 +67,18 @@ public sealed partial class LrcDocument
 
             if (stampList.Count == 0)
             {
-                entryList.Add((lastKey, null, lineText));
+                entryList.Add(new(lastKey, null, lineText));
                 continue;
             }
 
-            foreach (TimeSpan stamp in stampList) entryList.Add((stamp, stamp, lineText));
+            entryList.AddRange(stampList.Select(stamp => new LrcEntry(stamp, stamp, lineText)));
             lastKey = stampList[^1];
         }
 
         bool timed = entryList.Any(x => x.Start is not null);
 
         // A timed file has no use for blank unstamped lines.
-        IEnumerable<(TimeSpan SortKey, TimeSpan? Start, string Text)> keptList = entryList.Where(x => !timed || x.Start is not null || x.Text.Length > 0);
+        IEnumerable<LrcEntry> keptList = entryList.Where(x => !timed || x.Start is not null || x.Text.Length > 0);
 
         List<LrcLine> lineList;
         if (applyOffset)
@@ -118,14 +110,11 @@ public sealed partial class LrcDocument
     public string ToText()
     {
         bool timed = IsTimed;
-        List<string> rowList = [];
-
-        foreach (LrcHeader header in HeaderList)
-        {
-            if (!string.IsNullOrWhiteSpace(header.Value)) rowList.Add($"[{header.Name}:{OneLine(header.Value)}]");
-        }
-
-        foreach (LrcLine line in LineList) rowList.Add(timed && line.Start is { } start ? $"[{FormatStamp(start)}]{OneLine(line.Text)}" : OneLine(line.Text));
+        List<string> rowList =
+        [
+            .. HeaderList.Where(header => !string.IsNullOrWhiteSpace(header.Value)).Select(header => $"[{header.Name}:{OneLine(header.Value)}]"),
+            .. LineList.Select(line => timed && line.Start is { } start ? $"[{FormatStamp(start)}]{OneLine(line.Text)}" : OneLine(line.Text))
+        ];
 
         return string.Join('\n', rowList);
     }

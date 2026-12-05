@@ -160,8 +160,8 @@ public class DownloadService(IApiClient clientApi, IFileStore storeFile, IMetada
             return;
         }
 
-        StorageEstimate estimate = await storeFile.GetEstimate();
-        if (estimate.FreeBytes < media.SizeBytes + PresentationConstants.StorageReserveBytes)
+        long freeBytes = await storeFile.GetFreeBytes();
+        if (freeBytes < media.SizeBytes + PresentationConstants.StorageReserveBytes)
         {
             StopBulk(id);
             return;

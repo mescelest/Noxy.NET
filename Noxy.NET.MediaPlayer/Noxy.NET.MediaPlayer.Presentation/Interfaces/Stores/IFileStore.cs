@@ -16,7 +16,10 @@ public interface IFileStore
 
     Task<List<Guid>> GetHeldIDList();
 
+    // Used and free bytes. Sums every held file, so a caller that only needs the free space uses GetFreeBytes.
     Task<StorageEstimate> GetEstimate();
+
+    Task<long> GetFreeBytes();
 
     // 0 when there is none.
     Task<long> GetPartialLength(Guid mediaFileID);
@@ -28,6 +31,9 @@ public interface IFileStore
     Task DiscardPartial(Guid mediaFileID);
 
     Task<List<Guid>> GetPartialIDList();
+
+    // Removes the copies a Rewrite left behind when the app stopped in the middle of it. A copy is in no list, so nothing else finds it. Only safe when no Rewrite is running, which is the case at startup.
+    Task DiscardRewriteCopies();
 
     // Moves the partial file into the store, replacing a held file, and removes the partial. Throws InvalidOperationException when there is no partial file. The content type decides the file's extension.
     Task Commit(Guid mediaFileID, string contentType);

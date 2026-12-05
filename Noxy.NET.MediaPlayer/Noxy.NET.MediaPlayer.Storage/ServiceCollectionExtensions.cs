@@ -11,7 +11,7 @@ public static class ServiceCollectionExtensions
     extension(IServiceCollection services)
     {
         // The folder is the app's own data folder; the database file inside it is created on first use.
-        public IServiceCollection AddStorage(string dataFolder)
+        public void AddStorage(string dataFolder)
         {
             services.AddSingleton(_ => new SqliteMetadataStore(Path.Combine(dataFolder, StorageConstants.MetadataDatabaseFileName)));
             services.AddSingleton<IMetadataStore>(provider => provider.GetRequiredService<SqliteMetadataStore>());
@@ -23,8 +23,6 @@ public static class ServiceCollectionExtensions
             services.AddSingleton<ILocalQueueStore>(_ => new FileLocalQueueStore(Path.Combine(dataFolder, StorageConstants.LocalQueueFileName)));
             services.AddSingleton<IFileStore>(_ => new DiskFileStore(dataFolder));
             services.AddSingleton<IArtCacheStore>(_ => new DiskArtCacheStore(dataFolder));
-
-            return services;
         }
     }
 }
