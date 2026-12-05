@@ -16,7 +16,7 @@ public class EntityUser : BaseEntity
 
     public List<EntityExternalLogin> ExternalLoginList { get; set; } = [];
 
-    /// <summary>The role the user holds; null for none. Ignored for super admins, who hold every right.</summary>
+    /// <summary>The role the user holds; null for none. Ignored for administrators, who hold every right.</summary>
     public Guid? RoleID { get; set; }
 
     public UserStateEnum State { get; set; } = UserStateEnum.Active;

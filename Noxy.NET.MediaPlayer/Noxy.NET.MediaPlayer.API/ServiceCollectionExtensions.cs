@@ -146,7 +146,7 @@ public static class ServiceCollectionExtensions
                 .AddPolicy(PolicyNames.RemoveUsers, policy => policy.AddRequirements(new RightRequirement(RightEnum.RemoveUsers)))
                 .AddPolicy(PolicyNames.ManageUsersOrRemoveUsers, policy => policy.AddRequirements(new RightRequirement(RightEnum.ManageUsers | RightEnum.RemoveUsers)))
                 .AddPolicy(PolicyNames.ManageUsersOrManageRoles, policy => policy.AddRequirements(new RightRequirement(RightEnum.ManageUsers | RightEnum.ManageRoles)))
-                .AddPolicy(PolicyNames.SuperAdmin, policy => policy.AddRequirements(new SuperAdminRequirement()));
+                .AddPolicy(PolicyNames.Administrator, policy => policy.AddRequirements(new AdministratorRequirement()));
         }
     }
 

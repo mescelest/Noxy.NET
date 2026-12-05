@@ -178,7 +178,7 @@ public interface IApiClient
 
     Task SetDefaultRole(Guid? roleID);
 
-    // Super admin only.
+    // Administrator only.
     Task SetRegistrationMode(RegistrationModeEnum mode);
 
     Task SoftRemoveUser(Guid id);

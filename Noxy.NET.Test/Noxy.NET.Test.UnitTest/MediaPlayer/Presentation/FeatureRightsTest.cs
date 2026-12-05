@@ -18,9 +18,9 @@ public class FeatureRightsTest
         _effects = new(_admin, _state, _logger);
     }
 
-    private static FeatureRightsState Loaded(RightEnum rights, bool isSuperAdmin, RegistrationModeEnum mode)
+    private static FeatureRightsState Loaded(RightEnum rights, bool isAdministrator, RegistrationModeEnum mode)
     {
-        return FeatureRightsReducers.ReduceLoaded(new(), new(new(rights, isSuperAdmin), "me@example.com", "Helper", mode));
+        return FeatureRightsReducers.ReduceLoaded(new(), new(new(rights, isAdministrator), "me@example.com", "Helper", mode));
     }
 
     [Fact]
@@ -58,7 +58,7 @@ public class FeatureRightsTest
 
         Assert.True(state.IsLoaded);
         Assert.True(state.Rights.Has(RightEnum.ManageUsers));
-        Assert.False(state.IsSuperAdmin);
+        Assert.False(state.IsAdministrator);
         Assert.Equal("me@example.com", state.Email);
         Assert.Equal("Helper", state.RoleName);
         Assert.Equal(RegistrationModeEnum.Open, state.Mode);
@@ -89,7 +89,7 @@ public class FeatureRightsTest
     [Fact]
     public async Task Effect_Load_CallsBothEndpoints_AndDispatchesWhatTheyAnswer()
     {
-        _admin.MyRights = new() { Rights = 2, IsSuperAdmin = false, Email = "a@example.com", RoleName = "Mods" };
+        _admin.MyRights = new() { Rights = 2, IsAdministrator = false, Email = "a@example.com", RoleName = "Mods" };
         _admin.Mode = RegistrationModeEnum.InviteOnly;
 
         await _effects.Load(new(), _dispatcher);

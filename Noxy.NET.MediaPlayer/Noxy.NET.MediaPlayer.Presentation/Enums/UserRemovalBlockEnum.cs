@@ -6,8 +6,8 @@ public enum UserRemovalBlockEnum
     // The caller's own account.
     IsOwn,
 
-    // A super admin cannot be removed.
-    IsSuperAdmin,
+    // An administrator cannot be removed.
+    IsAdministrator,
 
     // The data is gone already; nothing is left to do.
     IsDeleted

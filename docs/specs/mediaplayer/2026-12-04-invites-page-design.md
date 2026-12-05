@@ -39,7 +39,7 @@ pages are laid out.
 
 ## Design
 
-- **Route and rights.** `/invites`. The page is for holders of `ManageInvites` (and super admins); anyone else gets the not-found content, as on the admin page.
+- **Route and rights.** `/invites`. The page is for holders of `ManageInvites` (and administrators); anyone else gets the not-found content, as on the admin page.
 - **Layout.** `OrganiseLayout` with the table as the main content and the form as the side content. The header has the title, the search box in the centre (`PageHeader` `CenterContent`) and the side toggle at the end.
 - **Table.** A grid like `AdminUsers`, with no resizable columns (the email takes what is left, the status and the time are as wide as their text). Email, Status and Expires have sortable headers; a click sorts ascending, a second click descending, a third
   goes back to the server's order (newest first). The sort and the search are in the page's own state and are not saved. Status sorts as Waiting, Used, Expired, Revoked. Expires shows the local date and time. Copy and Revoke are in a context menu, opened by a

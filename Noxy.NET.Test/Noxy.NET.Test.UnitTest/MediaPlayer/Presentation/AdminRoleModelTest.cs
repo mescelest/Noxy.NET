@@ -23,7 +23,7 @@ public class AdminRoleModelTest
     }
 
     [Fact]
-    public void RightChoices_ForASuperAdmin_AreAllEnabled()
+    public void RightChoices_ForAnAdministrator_AreAllEnabled()
     {
         Assert.All(AdminRoleModel.RightChoices(new(RightEnum.None, true)), x => Assert.True(x.IsEnabled));
     }

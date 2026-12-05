@@ -38,7 +38,7 @@ public class HandlerUserList(IUnitOfWorkFactory factoryUnitOfWork, IOptionsMonit
                     TimeSoftRemoveEnds = x.State == UserStateEnum.SoftRemoved ? x.TimeRemoved?.AddDays(config.SoftRemoveGraceDays) : null,
                     InvitedByUserID = inviterID,
                     InvitedByEmail = inviterID is { } inviter ? emailMap.GetValueOrDefault(inviter) : null,
-                    IsSuperAdmin = x.IsEmailVerified && config.IsSuperAdminEmail(x.Email)
+                    IsAdministrator = x.IsEmailVerified && config.IsAdministratorEmail(x.Email)
                 };
             })
         ];

@@ -21,26 +21,26 @@ public class ConfigRegistrationTest
         Assert.Equal([10, 60, 1440, 10080], config.InviteExpiryMinutesList);
         Assert.Equal(1440, config.InviteExpiryDefaultMinutes);
         Assert.Equal(30, config.SoftRemoveGraceDays);
-        Assert.Empty(config.SuperAdminEmailList);
+        Assert.Empty(config.AdministratorEmailList);
     }
 
     [Fact]
-    public void IsSuperAdminEmail_IgnoresCaseAndSpaces()
+    public void IsAdministratorEmail_IgnoresCaseAndSpaces()
     {
-        ConfigRegistration config = new() { SuperAdminEmailList = ["  Owner@Example.COM "] };
+        ConfigRegistration config = new() { AdministratorEmailList = ["  Owner@Example.COM "] };
 
-        Assert.True(config.IsSuperAdminEmail("owner@example.com"));
-        Assert.True(config.IsSuperAdminEmail(" OWNER@example.com"));
-        Assert.False(config.IsSuperAdminEmail("other@example.com"));
+        Assert.True(config.IsAdministratorEmail("owner@example.com"));
+        Assert.True(config.IsAdministratorEmail(" OWNER@example.com"));
+        Assert.False(config.IsAdministratorEmail("other@example.com"));
     }
 
     [Fact]
-    public void IsSuperAdminEmail_IgnoresBlankEntries()
+    public void IsAdministratorEmail_IgnoresBlankEntries()
     {
-        ConfigRegistration config = new() { SuperAdminEmailList = ["", "  "] };
+        ConfigRegistration config = new() { AdministratorEmailList = ["", "  "] };
 
-        Assert.False(config.IsSuperAdminEmail(string.Empty));
-        Assert.False(config.HasSuperAdmin);
+        Assert.False(config.IsAdministratorEmail(string.Empty));
+        Assert.False(config.HasAdministrator);
     }
 
     [Fact]

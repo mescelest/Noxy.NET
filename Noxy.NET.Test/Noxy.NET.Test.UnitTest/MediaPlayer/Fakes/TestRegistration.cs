@@ -12,7 +12,7 @@ public sealed class TestRegistration
 
     public TestRegistration(FakeStore store, TimeProvider time)
     {
-        Config = new(new() { SuperAdminEmailList = [OwnerEmail], SetupKey = SetupKey });
+        Config = new(new() { AdministratorEmailList = [OwnerEmail], SetupKey = SetupKey });
         Codes = new();
         Gate = new(Config, Codes, time);
         store.ServerSetting.RegistrationMode = RegistrationModeEnum.Open;

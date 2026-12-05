@@ -10,9 +10,9 @@ public class UserRemovalModelTest
     private const string CallerEmail = "me@example.com";
     private static readonly RightSet CanRemove = new(RightEnum.RemoveUsers, false);
 
-    private static ResponseUser User(UserStateEnum state = UserStateEnum.Active, bool isSuperAdmin = false, bool isCaller = false)
+    private static ResponseUser User(UserStateEnum state = UserStateEnum.Active, bool isAdministrator = false, bool isCaller = false)
     {
-        return new() { ID = Guid.CreateVersion7(), Email = isCaller ? "ME@example.com" : "a@example.com", State = state, IsSuperAdmin = isSuperAdmin };
+        return new() { ID = Guid.CreateVersion7(), Email = isCaller ? "ME@example.com" : "a@example.com", State = state, IsAdministrator = isAdministrator };
     }
 
     [Fact]
@@ -34,10 +34,10 @@ public class UserRemovalModelTest
     }
 
     [Fact]
-    public void ActionsFor_SelfOrSuperAdmin_StillOffered_TheBlockSaysWhyTheyAreOff()
+    public void ActionsFor_SelfOrAdministrator_StillOffered_TheBlockSaysWhyTheyAreOff()
     {
         Assert.NotEmpty(UserRemovalModel.ActionsFor(User(isCaller: true), CanRemove));
-        Assert.NotEmpty(UserRemovalModel.ActionsFor(User(isSuperAdmin: true), CanRemove));
+        Assert.NotEmpty(UserRemovalModel.ActionsFor(User(isAdministrator: true), CanRemove));
     }
 
     [Fact]
@@ -48,7 +48,7 @@ public class UserRemovalModelTest
     }
 
     [Fact]
-    public void ActionsFor_ASuperAdminCaller_IsOfferedTheActions()
+    public void ActionsFor_AnAdministratorCaller_IsOfferedTheActions()
     {
         Assert.NotEmpty(UserRemovalModel.ActionsFor(User(), new(RightEnum.None, true)));
     }
@@ -67,9 +67,9 @@ public class UserRemovalModelTest
     }
 
     [Fact]
-    public void BlockOf_ASuperAdmin_IsSuperAdmin()
+    public void BlockOf_AnAdministrator_IsAdministrator()
     {
-        Assert.Equal(UserRemovalBlockEnum.IsSuperAdmin, UserRemovalModel.BlockOf(User(isSuperAdmin: true), CallerEmail));
+        Assert.Equal(UserRemovalBlockEnum.IsAdministrator, UserRemovalModel.BlockOf(User(isAdministrator: true), CallerEmail));
     }
 
     [Fact]
@@ -79,8 +79,8 @@ public class UserRemovalModelTest
     }
 
     [Fact]
-    public void BlockOf_TheCallersOwnSuperAdminAccount_IsOwn()
+    public void BlockOf_TheCallersOwnAdministratorAccount_IsOwn()
     {
-        Assert.Equal(UserRemovalBlockEnum.IsOwn, UserRemovalModel.BlockOf(User(isCaller: true, isSuperAdmin: true), CallerEmail));
+        Assert.Equal(UserRemovalBlockEnum.IsOwn, UserRemovalModel.BlockOf(User(isCaller: true, isAdministrator: true), CallerEmail));
     }
 }

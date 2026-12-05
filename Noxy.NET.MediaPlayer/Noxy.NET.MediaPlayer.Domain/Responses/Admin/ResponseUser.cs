@@ -21,5 +21,5 @@ public class ResponseUser : BaseResponse
 
     public Guid? InvitedByUserID { get; init; }
     public string? InvitedByEmail { get; init; }
-    public required bool IsSuperAdmin { get; init; }
+    public required bool IsAdministrator { get; init; }
 }

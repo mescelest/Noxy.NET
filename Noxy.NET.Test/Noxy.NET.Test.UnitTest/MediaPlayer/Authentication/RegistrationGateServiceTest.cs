@@ -55,10 +55,10 @@ public class RegistrationGateServiceTest
     }
 
     [Fact]
-    public async Task NoSuperAdminInTheConfig_StaysClosed_EvenWhenOpen()
+    public async Task NoAdministratorInTheConfig_StaysClosed_EvenWhenOpen()
     {
         SetMode(RegistrationModeEnum.Open);
-        _registration.Config.CurrentValue = new() { SuperAdminEmailList = [] };
+        _registration.Config.CurrentValue = new() { AdministratorEmailList = [] };
 
         await Assert.ThrowsAsync<RegistrationClosedException>(() => Admit());
     }
@@ -121,7 +121,7 @@ public class RegistrationGateServiceTest
     }
 
     [Fact]
-    public async Task SuperAdminEmail_ByPassword_WithoutKey_Throws()
+    public async Task AdministratorEmail_ByPassword_WithoutKey_Throws()
     {
         SetMode(RegistrationModeEnum.Closed);
 
@@ -129,15 +129,15 @@ public class RegistrationGateServiceTest
     }
 
     [Fact]
-    public async Task SuperAdminEmail_ByPassword_WithAWrongKey_Throws()
+    public async Task AdministratorEmail_ByPassword_WithAWrongKey_Throws()
     {
         await Assert.ThrowsAsync<SetupKeyRequiredException>(() => Admit(TestRegistration.OwnerEmail, setupKey: "wrong"));
     }
 
     [Fact]
-    public async Task SuperAdminEmail_WithNoKeyConfigured_CannotSignUpByPassword()
+    public async Task AdministratorEmail_WithNoKeyConfigured_CannotSignUpByPassword()
     {
-        _registration.Config.CurrentValue = new() { SuperAdminEmailList = [TestRegistration.OwnerEmail], SetupKey = string.Empty };
+        _registration.Config.CurrentValue = new() { AdministratorEmailList = [TestRegistration.OwnerEmail], SetupKey = string.Empty };
 
         await Assert.ThrowsAsync<SetupKeyRequiredException>(() => Admit(TestRegistration.OwnerEmail, setupKey: string.Empty));
     }
@@ -146,7 +146,7 @@ public class RegistrationGateServiceTest
     [InlineData(RegistrationModeEnum.Closed)]
     [InlineData(RegistrationModeEnum.InviteOnly)]
     [InlineData(RegistrationModeEnum.Open)]
-    public async Task SuperAdminEmail_WithTheKey_VerifiesTheEmail_InAnyMode(RegistrationModeEnum mode)
+    public async Task AdministratorEmail_WithTheKey_VerifiesTheEmail_InAnyMode(RegistrationModeEnum mode)
     {
         SetMode(mode);
 
@@ -158,7 +158,7 @@ public class RegistrationGateServiceTest
     }
 
     [Fact]
-    public async Task SuperAdminEmail_FromGoogle_NeedsNoKey_AndIsAlreadyVerified()
+    public async Task AdministratorEmail_FromGoogle_NeedsNoKey_AndIsAlreadyVerified()
     {
         SetMode(RegistrationModeEnum.Closed);
 

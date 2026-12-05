@@ -773,9 +773,9 @@ namespace Noxy.NET.MediaPlayer.Presentation.Resources {
         /// <summary>
         ///     Looks up a localized string similar to Administrator.
         /// </summary>
-        public static string UserSuperAdmin {
+        public static string UserAdministrator {
             get {
-                return ResourceManager.GetString("UserSuperAdmin", resourceCulture);
+                return ResourceManager.GetString("UserAdministrator", resourceCulture);
             }
         }
         

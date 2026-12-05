@@ -66,7 +66,7 @@ public class InviteHandlerTest
     [Fact]
     public async Task Create_FollowsTheConfiguredChoices()
     {
-        _registration.Config.CurrentValue = new() { SuperAdminEmailList = ["a@example.com"], InviteExpiryMinutesList = [5], InviteExpiryDefaultMinutes = 5 };
+        _registration.Config.CurrentValue = new() { AdministratorEmailList = ["a@example.com"], InviteExpiryMinutesList = [5], InviteExpiryDefaultMinutes = 5 };
 
         await Create(minutes: 5);
         await Assert.ThrowsAsync<InvalidInviteExpiryException>(() => Create(minutes: 60));

@@ -30,13 +30,13 @@ public class HandlerRightsMineTest
         ResponseMyRights response = await _handler.Handle(new(user.ID), TestContext.Current.CancellationToken).AsTask();
 
         Assert.Equal((int)RightEnum.ManageInvites, response.Rights);
-        Assert.False(response.IsSuperAdmin);
+        Assert.False(response.IsAdministrator);
         Assert.Equal("user@example.com", response.Email);
         Assert.Equal("Helper", response.RoleName);
     }
 
     [Fact]
-    public async Task ForASuperAdmin_SaysSo_AndHasNoRoleName()
+    public async Task ForAnAdministrator_SaysSo_AndHasNoRoleName()
     {
         EntityUser user = new() { Email = "owner@example.com" };
         _store.UserList.Add(user);
@@ -44,7 +44,7 @@ public class HandlerRightsMineTest
 
         ResponseMyRights response = await _handler.Handle(new(user.ID), TestContext.Current.CancellationToken).AsTask();
 
-        Assert.True(response.IsSuperAdmin);
+        Assert.True(response.IsAdministrator);
         Assert.Null(response.RoleName);
     }
 

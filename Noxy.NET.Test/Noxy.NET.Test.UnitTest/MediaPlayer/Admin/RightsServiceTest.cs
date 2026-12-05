@@ -13,7 +13,7 @@ public class RightsServiceTest
     private const RightEnum EveryRight = RightEnum.ManageInvites | RightEnum.ManageUsers | RightEnum.ManageRoles | RightEnum.RemoveUsers;
 
     private readonly FakeStore _store = new();
-    private readonly FakeOptionsMonitor<ConfigRegistration> _config = new(new() { SuperAdminEmailList = [OwnerEmail] });
+    private readonly FakeOptionsMonitor<ConfigRegistration> _config = new(new() { AdministratorEmailList = [OwnerEmail] });
     private readonly RightsService _service;
 
     public RightsServiceTest()
@@ -43,7 +43,7 @@ public class RightsServiceTest
         UserRights rights = await _service.Get(user.ID, TestContext.Current.CancellationToken);
 
         Assert.Equal(RightEnum.None, rights.Rights);
-        Assert.False(rights.IsSuperAdmin);
+        Assert.False(rights.IsAdministrator);
     }
 
     [Fact]
@@ -59,24 +59,24 @@ public class RightsServiceTest
     }
 
     [Fact]
-    public async Task SuperAdminEmail_VerifiedAndActive_HasEveryRight_IgnoringRole()
+    public async Task AdministratorEmail_VerifiedAndActive_HasEveryRight_IgnoringRole()
     {
         EntityUser user = AddUser(OwnerEmail, true, AddRole(RightEnum.ManageInvites));
 
         UserRights rights = await _service.Get(user.ID, TestContext.Current.CancellationToken);
 
-        Assert.True(rights.IsSuperAdmin);
+        Assert.True(rights.IsAdministrator);
         Assert.Equal(EveryRight, rights.Rights);
     }
 
     [Fact]
-    public async Task SuperAdminEmail_Unverified_HasNoSuperAdminPower_AndFallsBackToItsRole()
+    public async Task AdministratorEmail_Unverified_HasNoAdministratorPower_AndFallsBackToItsRole()
     {
         EntityUser user = AddUser(OwnerEmail, false, AddRole(RightEnum.ManageInvites));
 
         UserRights rights = await _service.Get(user.ID, TestContext.Current.CancellationToken);
 
-        Assert.False(rights.IsSuperAdmin);
+        Assert.False(rights.IsAdministrator);
         Assert.Equal(RightEnum.ManageInvites, rights.Rights);
     }
 
@@ -84,19 +84,19 @@ public class RightsServiceTest
     public async Task EmailRemovedFromConfig_LosesPowerAtOnce()
     {
         EntityUser user = AddUser(OwnerEmail, true);
-        Assert.True((await _service.Get(user.ID, TestContext.Current.CancellationToken)).IsSuperAdmin);
+        Assert.True((await _service.Get(user.ID, TestContext.Current.CancellationToken)).IsAdministrator);
 
-        _config.CurrentValue = new() { SuperAdminEmailList = [] };
+        _config.CurrentValue = new() { AdministratorEmailList = [] };
 
         UserRights rights = await _service.Get(user.ID, TestContext.Current.CancellationToken);
-        Assert.False(rights.IsSuperAdmin);
+        Assert.False(rights.IsAdministrator);
         Assert.Equal(RightEnum.None, rights.Rights);
     }
 
     [Theory]
     [InlineData(UserStateEnum.SoftRemoved)]
     [InlineData(UserStateEnum.HardRemoved)]
-    public async Task RemovedUser_HasNothing_EvenAsSuperAdmin(UserStateEnum state)
+    public async Task RemovedUser_HasNothing_EvenAsAdministrator(UserStateEnum state)
     {
         EntityUser user = AddUser(OwnerEmail, true, AddRole(EveryRight), state);
 

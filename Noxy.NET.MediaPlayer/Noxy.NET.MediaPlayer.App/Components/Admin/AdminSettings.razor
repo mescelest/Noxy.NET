@@ -56,7 +56,7 @@
 
     private RightSet Rights => StateRights.Value.Rights;
     private bool CanManageUsers => Rights.Has(RightEnum.ManageUsers);
-    private bool IsAdministrator => StateRights.Value.IsSuperAdmin;
+    private bool IsAdministrator => StateRights.Value.IsAdministrator;
     private bool IsLoading => !_isLoaded && _loadMessage is null;
     private List<string> LoadMessageList => _loadMessage is null ? [] : [_loadMessage];
 

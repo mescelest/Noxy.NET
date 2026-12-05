@@ -41,7 +41,7 @@ public interface IAdminService
 
     Task SetDefaultRole(Guid? roleID);
 
-    // Super admin only.
+    // Administrator only.
     Task SetRegistrationMode(RegistrationModeEnum mode);
 
     Task SoftRemoveUser(Guid id);

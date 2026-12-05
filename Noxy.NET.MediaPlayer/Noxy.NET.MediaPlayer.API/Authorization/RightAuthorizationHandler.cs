@@ -16,13 +16,13 @@ public class RightAuthorizationHandler(IRightsService serviceRights) : IAuthoriz
         UserRights? rights = null;
         foreach (IAuthorizationRequirement requirement in context.PendingRequirements.ToList())
         {
-            if (requirement is not (RightRequirement or SuperAdminRequirement)) continue;
+            if (requirement is not (RightRequirement or AdministratorRequirement)) continue;
 
             rights ??= await serviceRights.Get(userID);
             bool isMet = requirement switch
             {
                 RightRequirement right => rights.HasAny(right.AnyOf),
-                _ => rights.IsSuperAdmin
+                _ => rights.IsAdministrator
             };
 
             if (isMet) context.Succeed(requirement);

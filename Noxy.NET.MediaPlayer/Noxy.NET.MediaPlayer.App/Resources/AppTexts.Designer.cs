@@ -3448,6 +3448,24 @@ namespace Noxy.NET.MediaPlayer.App.Resources {
                 return ResourceManager.GetString("StatusOnline", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Connected to {0}.
+        /// </summary>
+        public static string StatusConnectedTo {
+            get {
+                return ResourceManager.GetString("StatusConnectedTo", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Unable to connect to {0}.
+        /// </summary>
+        public static string StatusUnableToConnectTo {
+            get {
+                return ResourceManager.GetString("StatusUnableToConnectTo", resourceCulture);
+            }
+        }
         
         /// <summary>
         ///     Looks up a localized string similar to Drag to resize the {0} column.
@@ -4703,9 +4721,9 @@ namespace Noxy.NET.MediaPlayer.App.Resources {
         /// <summary>
         ///     Looks up a localized string similar to Administrator.
         /// </summary>
-        public static string AdminUserInfoSuperAdmin {
+        public static string AdminUserInfoAdministrator {
             get {
-                return ResourceManager.GetString("AdminUserInfoSuperAdmin", resourceCulture);
+                return ResourceManager.GetString("AdminUserInfoAdministrator", resourceCulture);
             }
         }
         
@@ -4809,11 +4827,11 @@ namespace Noxy.NET.MediaPlayer.App.Resources {
         }
         
         /// <summary>
-        ///     Looks up a localized string similar to A super admin cannot be removed..
+        ///     Looks up a localized string similar to An administrator cannot be removed..
         /// </summary>
-        public static string AdminUsersRemoveSuperAdmin {
+        public static string AdminUsersRemoveAdministrator {
             get {
-                return ResourceManager.GetString("AdminUsersRemoveSuperAdmin", resourceCulture);
+                return ResourceManager.GetString("AdminUsersRemoveAdministrator", resourceCulture);
             }
         }
         

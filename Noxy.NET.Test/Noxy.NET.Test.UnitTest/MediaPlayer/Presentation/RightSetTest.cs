@@ -28,7 +28,7 @@ public class RightSetTest
     }
 
     [Fact]
-    public void RightSet_SuperAdmin_HasEverything()
+    public void RightSet_Administrator_HasEverything()
     {
         RightSet set = new(RightEnum.None, true);
 

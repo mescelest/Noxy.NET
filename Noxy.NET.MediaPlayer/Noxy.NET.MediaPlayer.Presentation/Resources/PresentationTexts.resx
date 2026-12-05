@@ -328,9 +328,9 @@
     <value>No role</value>
         <comment>The choice of a role list that gives no role.</comment>
   </data>
-    <data name="UserSuperAdmin" xml:space="preserve">
+    <data name="UserAdministrator" xml:space="preserve">
     <value>Administrator</value>
-        <comment>What the role column says for a super admin, who holds every right whatever role the account has.</comment>
+        <comment>What the role column says for an administrator, who holds every right whatever role the account has.</comment>
   </data>
     <data name="RightManageInvites" xml:space="preserve">
     <value>Manage invites</value>

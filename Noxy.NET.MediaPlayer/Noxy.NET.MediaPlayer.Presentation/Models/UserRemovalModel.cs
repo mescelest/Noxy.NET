@@ -26,7 +26,7 @@ public static class UserRemovalModel
     public static UserRemovalBlockEnum? BlockOf(ResponseUser user, string callerEmail)
     {
         if (AdminUserListModel.IsCaller(user, callerEmail)) return UserRemovalBlockEnum.IsOwn;
-        if (user.IsSuperAdmin) return UserRemovalBlockEnum.IsSuperAdmin;
+        if (user.IsAdministrator) return UserRemovalBlockEnum.IsAdministrator;
         if (user.State == UserStateEnum.HardRemoved) return UserRemovalBlockEnum.IsDeleted;
 
         return null;

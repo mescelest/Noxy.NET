@@ -28,9 +28,9 @@ public class RoleAndUserHandlerTest
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
-    private void CallerHolds(RightEnum rights, bool superAdmin = false)
+    private void CallerHolds(RightEnum rights, bool administrator = false)
     {
-        _rights.RightsMap[_caller.ID] = new(rights, superAdmin);
+        _rights.RightsMap[_caller.ID] = new(rights, administrator);
     }
 
     private EntityRole AddRole(string name, RightEnum rights = RightEnum.None)
@@ -79,7 +79,7 @@ public class RoleAndUserHandlerTest
     }
 
     [Fact]
-    public async Task CreateRole_ASuperAdminCanHoldAnyRight()
+    public async Task CreateRole_AnAdministratorCanHoldAnyRight()
     {
         CallerHolds(RightSet.All, true);
 
@@ -338,17 +338,17 @@ public class RoleAndUserHandlerTest
     }
 
     [Fact]
-    public async Task UserList_MarksSuperAdmins_OnlyWithAVerifiedEmail()
+    public async Task UserList_MarksAdministrators_OnlyWithAVerifiedEmail()
     {
         EntityUser verified = AddUser("owner@example.com");
         verified.IsEmailVerified = true;
         EntityUser unverified = AddUser("owner2@example.com");
-        ConfigRegistration config = new() { SuperAdminEmailList = ["owner@example.com", "owner2@example.com"] };
+        ConfigRegistration config = new() { AdministratorEmailList = ["owner@example.com", "owner2@example.com"] };
 
         List<ResponseUser> list = await new HandlerUserList(_factory, new FakeOptionsMonitor<ConfigRegistration>(config)).Handle(new(), Token).AsTask();
 
-        Assert.True(list.Single(x => x.ID == verified.ID).IsSuperAdmin);
-        Assert.False(list.Single(x => x.ID == unverified.ID).IsSuperAdmin);
+        Assert.True(list.Single(x => x.ID == verified.ID).IsAdministrator);
+        Assert.False(list.Single(x => x.ID == unverified.ID).IsAdministrator);
     }
 
     #endregion -- Users and the default role --

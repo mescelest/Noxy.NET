@@ -17,8 +17,8 @@ public class RightsService(IUnitOfWorkFactory factoryUnitOfWork, IOptionsMonitor
         EntityUser? user = await uow.Authentication.FindUserByID(userID, cancellationToken);
         if (user is null || user.State != UserStateEnum.Active) return UserRights.None;
 
-        // Super admin is derived from the config on every check, and only counts for a verified email: removing the email from the config demotes at once, and nobody gets there by registering an address first.
-        if (user.IsEmailVerified && configRegistration.CurrentValue.IsSuperAdminEmail(user.Email)) return new(RightSet.All, true);
+        // Administrator is derived from the config on every check, and only counts for a verified email: removing the email from the config demotes at once, and nobody gets there by registering an address first.
+        if (user.IsEmailVerified && configRegistration.CurrentValue.IsAdministratorEmail(user.Email)) return new(RightSet.All, true);
 
         if (user.RoleID is null) return UserRights.None;
 

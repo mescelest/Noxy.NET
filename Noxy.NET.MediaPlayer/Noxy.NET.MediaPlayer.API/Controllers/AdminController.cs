@@ -153,8 +153,8 @@ public class AdminController(IMediator mediator) : UserControllerBase
         return NoContent();
     }
 
-    // Not a right a role can hold: only a super admin, derived from the config, changes who may sign up.
-    [Authorize(Policy = PolicyNames.SuperAdmin)]
+    // Not a right a role can hold: only an administrator, derived from the config, changes who may sign up.
+    [Authorize(Policy = PolicyNames.Administrator)]
     [HttpPut("Registration/Mode")]
     public async Task<ActionResult> SetRegistrationMode(RequestRegistrationModeSet request, CancellationToken cancellationToken)
     {

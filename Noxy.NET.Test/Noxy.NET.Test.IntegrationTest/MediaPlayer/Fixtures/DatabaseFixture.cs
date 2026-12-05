@@ -41,7 +41,7 @@ public sealed class DatabaseFixture : IDisposable
         UoWFactory = new UnitOfWorkFactory(new ContextFactory(_options), new EntityToTableMapper(), new TableToEntityMapper());
         TokenService = new(Options.Create(config), Time);
         PasswordHashService servicePasswordHash = new();
-        RegistrationConfig = new(new() { SuperAdminEmailList = [OwnerEmail], SetupKey = SetupKey });
+        RegistrationConfig = new(new() { AdministratorEmailList = [OwnerEmail], SetupKey = SetupKey });
         InviteCodes = new();
         Registration = new(RegistrationConfig, InviteCodes, Time);
         SignUp = new(UoWFactory, servicePasswordHash, TokenService, Registration, Time);

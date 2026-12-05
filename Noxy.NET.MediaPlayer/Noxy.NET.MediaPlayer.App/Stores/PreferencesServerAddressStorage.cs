@@ -8,6 +8,8 @@ namespace Noxy.NET.MediaPlayer.App.Stores;
 
 public class PreferencesServerAddressStorage : IServerAddressStorage
 {
+    public event Action? Changed;
+
     public Task<string?> GetAddress()
     {
         return Task.FromResult(ReadCurrent());
@@ -25,6 +27,7 @@ public class PreferencesServerAddressStorage : IServerAddressStorage
         }
 
         Preferences.Default.Set(PresentationConstants.ServerAddressKey, normalized);
+        Changed?.Invoke();
 
         return Task.CompletedTask;
     }
@@ -32,6 +35,7 @@ public class PreferencesServerAddressStorage : IServerAddressStorage
     public Task ClearAddress()
     {
         Preferences.Default.Remove(PresentationConstants.ServerAddressKey);
+        Changed?.Invoke();
 
         return Task.CompletedTask;
     }
@@ -58,6 +62,8 @@ public class PreferencesServerAddressStorage : IServerAddressStorage
             Preferences.Default.Set(PresentationConstants.ServerAddressKey, normalized);
         }
 
+        Changed?.Invoke();
+
         return Task.CompletedTask;
     }
 
@@ -73,6 +79,8 @@ public class PreferencesServerAddressStorage : IServerAddressStorage
         {
             Preferences.Default.Remove(PresentationConstants.ServerAddressKey);
         }
+
+        Changed?.Invoke();
 
         return Task.CompletedTask;
     }

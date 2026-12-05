@@ -9,9 +9,9 @@ public class ConfigRegistration : IValidatableObject
     private const int MaxExpiryMinutes = 525600;
 
     /// <summary>The owners of the server. Most servers have one.</summary>
-    public List<string> SuperAdminEmailList { get; set; } = [];
+    public List<string> AdministratorEmailList { get; set; } = [];
 
-    /// <summary>Proves ownership when a super admin signs up with a password.</summary>
+    /// <summary>Proves ownership when an administrator signs up with a password.</summary>
     public string SetupKey { get; set; } = string.Empty;
 
     /// <summary>How long a soft removed account is kept before it is hard removed.</summary>
@@ -24,14 +24,14 @@ public class ConfigRegistration : IValidatableObject
     /// <summary>The expiry the invite dialog preselects. One of <see cref="InviteExpiryMinutesList" />.</summary>
     public int InviteExpiryDefaultMinutes { get; set; } = 1440;
 
-    public bool HasSuperAdmin => SuperAdminEmailList.Any(x => !string.IsNullOrWhiteSpace(x));
+    public bool HasAdministrator => AdministratorEmailList.Any(x => !string.IsNullOrWhiteSpace(x));
 
-    public bool IsSuperAdminEmail(string normalizedEmail)
+    public bool IsAdministratorEmail(string normalizedEmail)
     {
         if (string.IsNullOrWhiteSpace(normalizedEmail)) return false;
 
         string email = normalizedEmail.Trim();
-        return SuperAdminEmailList.Any(x => string.Equals(x.Trim(), email, StringComparison.OrdinalIgnoreCase));
+        return AdministratorEmailList.Any(x => string.Equals(x.Trim(), email, StringComparison.OrdinalIgnoreCase));
     }
 
     public bool IsInviteExpiryAllowed(int minutes)

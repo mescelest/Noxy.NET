@@ -2,7 +2,9 @@
 @inject IState<FeatureShellState> StateShell
 @inject IDispatcher Dispatcher
 @inject IAppStartupService ServiceStartup
+@inject IServerAddressStorage StorageServerAddress
 @inherits BaseComponentElementFluxor
+@implements IAsyncDisposable
 
 <header @attributes="AdditionalAttributes" class="@CssClass">
 
@@ -20,7 +22,7 @@
         <HeaderRightsButtons/>
 
         <div class="connection-status" data-offline="@StateSession.Value.IsOffline">
-            <div class="connection-message" role="status">
+            <div class="connection-message" role="status" title="@ConnectionTitle">
                 @if (StateSession.Value.IsOffline)
                 {
                     <span>@AppTexts.StatusOffline</span>
@@ -46,6 +48,38 @@
 @code {
 
     private bool SidebarOpen => StateShell.Value.SidebarOpen;
+
+    // The tooltip of the status says which server it is about; with no server in use there is nothing to say.
+    private string? ConnectionTitle => _serverName is null ? null : string.Format(StateSession.Value.IsOffline ? AppTexts.StatusUnableToConnectTo : AppTexts.StatusConnectedTo, _serverName.Text);
+
+    private ServerName? _serverName;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync();
+        StorageServerAddress.Changed += OnAddressChanged;
+        await LoadServerName();
+    }
+
+    private async Task LoadServerName()
+    {
+        _serverName = ServerName.Of(await StorageServerAddress.GetAddress());
+    }
+
+    private void OnAddressChanged()
+    {
+        _ = InvokeAsync(async () =>
+        {
+            await LoadServerName();
+            StateHasChanged();
+        });
+    }
+
+    public new async ValueTask DisposeAsync()
+    {
+        StorageServerAddress.Changed -= OnAddressChanged;
+        await base.DisposeAsync();
+    }
 
     private void ToggleSidebar()
     {

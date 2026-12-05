@@ -39,7 +39,7 @@ public class AdminApiClientTest
     [Fact]
     public async Task GetMyRights_ReadsTheRights()
     {
-        Answer("{\"rights\":3,\"isSuperAdmin\":false,\"email\":\"a@example.com\",\"roleName\":\"Helper\"}");
+        Answer("{\"rights\":3,\"isAdministrator\":false,\"email\":\"a@example.com\",\"roleName\":\"Helper\"}");
 
         ResponseMyRights rights = await _client.GetMyRights();
 

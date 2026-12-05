@@ -7,6 +7,8 @@ public sealed class FakeServerAddressStorage(string? address = "https://server.e
 {
     private readonly List<string> _addressList = address is null ? [] : [address];
 
+    public event Action? Changed;
+
     public string? Address { get; set; } = address;
 
     public Task<string?> GetAddress()
@@ -23,12 +25,14 @@ public sealed class FakeServerAddressStorage(string? address = "https://server.e
         }
 
         Address = normalized;
+        Changed?.Invoke();
         return Task.CompletedTask;
     }
 
     public Task ClearAddress()
     {
         Address = null;
+        Changed?.Invoke();
         return Task.CompletedTask;
     }
 
@@ -50,6 +54,7 @@ public sealed class FakeServerAddressStorage(string? address = "https://server.e
             Address = normalized;
         }
 
+        Changed?.Invoke();
         return Task.CompletedTask;
     }
 
@@ -61,6 +66,7 @@ public sealed class FakeServerAddressStorage(string? address = "https://server.e
             Address = null;
         }
 
+        Changed?.Invoke();
         return Task.CompletedTask;
     }
 }

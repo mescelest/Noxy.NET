@@ -39,7 +39,7 @@ public class AdminAuthorizationTest : IDisposable
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
-    // The method, the url, a body that is valid for it, and the rights of which at least one lets a user in. A null set means only a super admin.
+    // The method, the url, a body that is valid for it, and the rights of which at least one lets a user in. A null set means only an administrator.
     private IEnumerable<(HttpMethod Method, string Url, object? Body, RightEnum? AnyOf)> Cases()
     {
         yield return (HttpMethod.Post, "/Admin/Invites", new { email = "x@example.com", expiryMinutes = 60 }, RightEnum.ManageInvites);
@@ -121,7 +121,7 @@ public class AdminAuthorizationTest : IDisposable
     {
         foreach ((HttpMethod method, string url, object? body, RightEnum? anyOf) in Cases())
         {
-            // For the super admin only action this is every right there is: no role can ever hold it.
+            // For the administrator only action this is every right there is: no role can ever hold it.
             ApiAccount account = await AccountWith(RightSet.All & ~(anyOf ?? RightEnum.None));
 
             Assert.True(HttpStatusCode.Forbidden == await Send(method, url, body, account.Token), $"{method} {url}");
@@ -143,7 +143,7 @@ public class AdminAuthorizationTest : IDisposable
     }
 
     [Fact]
-    public async Task OnlyASuperAdmin_ChangesTheRegistrationMode()
+    public async Task OnlyAnAdministrator_ChangesTheRegistrationMode()
     {
         ApiAccount owner = await Owner();
 
@@ -174,7 +174,7 @@ public class AdminAuthorizationTest : IDisposable
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         ResponseMyRights rights = await response.ReadJson<ResponseMyRights>();
         Assert.Equal((int)RightEnum.ManageInvites, rights.Rights);
-        Assert.False(rights.IsSuperAdmin);
+        Assert.False(rights.IsAdministrator);
         Assert.NotNull(rights.RoleName);
     }
 

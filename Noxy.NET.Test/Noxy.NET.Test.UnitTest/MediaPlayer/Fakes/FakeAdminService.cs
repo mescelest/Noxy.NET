@@ -11,7 +11,7 @@ public sealed class FakeAdminService : IAdminService
 
     public Exception? Failure { get; set; }
 
-    public ResponseMyRights MyRights { get; set; } = new() { Rights = 0, IsSuperAdmin = false, Email = "me@example.com" };
+    public ResponseMyRights MyRights { get; set; } = new() { Rights = 0, IsAdministrator = false, Email = "me@example.com" };
 
     public ResponseInviteOptions InviteOptions { get; set; } = new() { ExpiryMinutesList = [10, 60, 1440, 10080], DefaultMinutes = 1440 };
 

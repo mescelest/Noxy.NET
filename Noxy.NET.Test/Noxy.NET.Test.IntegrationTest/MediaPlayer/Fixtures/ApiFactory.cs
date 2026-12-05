@@ -34,7 +34,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
             [ConfigurationPath.Combine(ConfigUpload.SectionName, nameof(ConfigUpload.PollSeconds))] = "3600",
 
             // The server has an owner (otherwise it stays closed) and is open, so tests can sign accounts up as they always did. A test of the gate changes the mode.
-            [ConfigurationPath.Combine(ConfigRegistration.SectionName, nameof(ConfigRegistration.SuperAdminEmailList), "0")] = OwnerEmail,
+            [ConfigurationPath.Combine(ConfigRegistration.SectionName, nameof(ConfigRegistration.AdministratorEmailList), "0")] = OwnerEmail,
             [ConfigurationPath.Combine(ConfigRegistration.SectionName, nameof(ConfigRegistration.SetupKey))] = SetupKey
         };
         foreach ((string key, string? value) in overrides ?? [])

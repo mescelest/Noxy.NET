@@ -52,7 +52,7 @@ public static class AdminRoleModel
         };
     }
 
-    // Not the role the caller holds. The role of a super admin is ignored by the server, so it never blocks anything: callerRoleName is then null.
+    // Not the role the caller holds. The role of an administrator is ignored by the server, so it never blocks anything: callerRoleName is then null.
     public static bool CanEdit(ResponseRole role, string? callerRoleName)
     {
         return !IsCallerRole(role, callerRoleName);

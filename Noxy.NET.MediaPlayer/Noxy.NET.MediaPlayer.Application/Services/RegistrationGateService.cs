@@ -18,7 +18,7 @@ public class RegistrationGateService(IOptionsMonitor<ConfigRegistration> configR
         ConfigRegistration config = configRegistration.CurrentValue;
 
         // An owner is exempt from the mode and the invite, and proves ownership instead: Google has verified the address, otherwise the setup key does.
-        if (config.IsSuperAdminEmail(normalizedEmail))
+        if (config.IsAdministratorEmail(normalizedEmail))
         {
             if (isEmailVerifiedByProvider) return new(null, false, null);
             if (!IsSetupKeyCorrect(config, setupKey)) throw new SetupKeyRequiredException();
@@ -29,7 +29,7 @@ public class RegistrationGateService(IOptionsMonitor<ConfigRegistration> configR
         EntityServerSetting setting = await uow.Admin.GetServerSetting(cancellationToken);
 
         // A server nobody can ever administer stays closed, whatever was saved.
-        RegistrationModeEnum mode = config.HasSuperAdmin ? setting.RegistrationMode : RegistrationModeEnum.Closed;
+        RegistrationModeEnum mode = config.HasAdministrator ? setting.RegistrationMode : RegistrationModeEnum.Closed;
 
         Guid? inviteID = mode switch
         {

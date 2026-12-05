@@ -175,7 +175,7 @@ public class UserRemovalTest
     }
 
     [Fact]
-    public async Task Remove_ASuperAdmin_IsRefused()
+    public async Task Remove_AnAdministrator_IsRefused()
     {
         EntityUser owner = AddUser("owner@example.com");
         _rights.RightsMap[owner.ID] = new(RightSet.All, true);

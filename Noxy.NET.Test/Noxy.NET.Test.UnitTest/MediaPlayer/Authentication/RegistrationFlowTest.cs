@@ -132,7 +132,7 @@ public class RegistrationFlowTest
     }
 
     [Fact]
-    public async Task SignUp_SuperAdminEmail_WithoutKey_CreatesNothing()
+    public async Task SignUp_AdministratorEmail_WithoutKey_CreatesNothing()
     {
         await Assert.ThrowsAsync<SetupKeyRequiredException>(() => SignUp(TestRegistration.OwnerEmail));
 
@@ -140,7 +140,7 @@ public class RegistrationFlowTest
     }
 
     [Fact]
-    public async Task SignUp_SuperAdminEmail_WithTheKey_CreatesAVerifiedAccount_EvenWhenClosed()
+    public async Task SignUp_AdministratorEmail_WithTheKey_CreatesAVerifiedAccount_EvenWhenClosed()
     {
         SetMode(RegistrationModeEnum.Closed);
 
@@ -214,7 +214,7 @@ public class RegistrationFlowTest
     }
 
     [Fact]
-    public async Task Google_SuperAdmin_SignsUpInAnyMode_WithoutAKey()
+    public async Task Google_Administrator_SignsUpInAnyMode_WithoutAKey()
     {
         SetMode(RegistrationModeEnum.Closed);
         _google.Register("token", new("sub-owner", TestRegistration.OwnerEmail, true));

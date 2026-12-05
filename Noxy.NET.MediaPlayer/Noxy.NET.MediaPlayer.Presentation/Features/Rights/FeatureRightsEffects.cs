@@ -25,7 +25,7 @@ public class FeatureRightsEffects(IAdminService serviceAdmin, IState<FeatureRigh
             RegistrationModeEnum mode = await serviceAdmin.GetRegistrationMode();
             if (generation != Volatile.Read(ref _generation)) return;
 
-            dispatcher.Dispatch(new ActionRightsLoaded(RightSet.FromMask(rights.Rights, rights.IsSuperAdmin), rights.Email, rights.RoleName, mode));
+            dispatcher.Dispatch(new ActionRightsLoaded(RightSet.FromMask(rights.Rights, rights.IsAdministrator), rights.Email, rights.RoleName, mode));
         }
         catch (Exception exception)
         {

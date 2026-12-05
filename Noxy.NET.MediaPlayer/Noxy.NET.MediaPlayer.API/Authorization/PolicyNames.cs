@@ -8,5 +8,5 @@ public static class PolicyNames
     public const string RemoveUsers = nameof(RemoveUsers);
     public const string ManageUsersOrRemoveUsers = nameof(ManageUsersOrRemoveUsers);
     public const string ManageUsersOrManageRoles = nameof(ManageUsersOrManageRoles);
-    public const string SuperAdmin = nameof(SuperAdmin);
+    public const string Administrator = nameof(Administrator);
 }

@@ -23,7 +23,7 @@ public class HandlerRightsMine(IUnitOfWorkFactory factoryUnitOfWork, IRightsServ
         return new()
         {
             Rights = (int)rights.Rights,
-            IsSuperAdmin = rights.IsSuperAdmin,
+            IsAdministrator = rights.IsAdministrator,
             Email = user.Email,
             RoleName = role?.Name
         };

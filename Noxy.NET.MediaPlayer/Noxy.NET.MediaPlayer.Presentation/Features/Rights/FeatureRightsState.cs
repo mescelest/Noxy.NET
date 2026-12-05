@@ -11,7 +11,7 @@ public record FeatureRightsState
 
     public string Email { get; init; } = string.Empty;
 
-    // Null when the user has no role (and for a super admin, whose role is ignored).
+    // Null when the user has no role (and for an administrator, whose role is ignored).
     public string? RoleName { get; init; }
 
     // The registration mode last read from the server. Closed until it is read, so nothing shows too early.
@@ -23,7 +23,7 @@ public record FeatureRightsState
     // Why the last read failed; null while it has not, and after one worked.
     public string? LoadMessage { get; init; }
 
-    public bool IsSuperAdmin => Rights.IsSuperAdmin;
+    public bool IsAdministrator => Rights.IsAdministrator;
 
     public bool ShowAdminButton => Rights.HasPanelRight;
 

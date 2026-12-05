@@ -15,9 +15,9 @@ public class AdminUserListModelTest
         return new() { ID = Guid.CreateVersion7(), Name = name, Rights = (int)rights, UserCount = 0 };
     }
 
-    private static ResponseUser User(UserStateEnum state = UserStateEnum.Active, bool isSuperAdmin = false, bool isCaller = false, DateTime? softRemoveEnds = null, string? invitedBy = null)
+    private static ResponseUser User(UserStateEnum state = UserStateEnum.Active, bool isAdministrator = false, bool isCaller = false, DateTime? softRemoveEnds = null, string? invitedBy = null)
     {
-        return new() { ID = Guid.CreateVersion7(), Email = isCaller ? "ME@example.com" : "a@example.com", State = state, IsSuperAdmin = isSuperAdmin, TimeSoftRemoveEnds = softRemoveEnds, InvitedByEmail = invitedBy };
+        return new() { ID = Guid.CreateVersion7(), Email = isCaller ? "ME@example.com" : "a@example.com", State = state, IsAdministrator = isAdministrator, TimeSoftRemoveEnds = softRemoveEnds, InvitedByEmail = invitedBy };
     }
 
     [Fact]
@@ -34,7 +34,7 @@ public class AdminUserListModelTest
     }
 
     [Fact]
-    public void RoleChoices_ForASuperAdmin_AreAllRoles()
+    public void RoleChoices_ForAnAdministrator_AreAllRoles()
     {
         List<ResponseRole> roleList = [Role("A", RightEnum.RemoveUsers), Role("B", RightEnum.ManageRoles)];
 
@@ -42,11 +42,11 @@ public class AdminUserListModelTest
     }
 
     [Fact]
-    public void CanEditRole_NotForSelfOrSuperAdmin()
+    public void CanEditRole_NotForSelfOrAdministrator()
     {
         Assert.True(AdminUserListModel.CanEditRole(User(), CallerEmail));
         Assert.False(AdminUserListModel.CanEditRole(User(isCaller: true), CallerEmail));
-        Assert.False(AdminUserListModel.CanEditRole(User(isSuperAdmin: true), CallerEmail));
+        Assert.False(AdminUserListModel.CanEditRole(User(isAdministrator: true), CallerEmail));
         Assert.False(AdminUserListModel.CanEditRole(User(UserStateEnum.HardRemoved), CallerEmail));
         Assert.True(AdminUserListModel.CanEditRole(User(UserStateEnum.SoftRemoved), CallerEmail));
     }
@@ -106,9 +106,9 @@ public class AdminUserListModelTest
         Assert.Equal(PresentationTexts.UserInvitedBySystem, AdminUserListModel.InvitedByTextOf(User(invitedBy: "  ")));
     }
 
-    private static ResponseUser Named(string email, string? role = null, UserStateEnum state = UserStateEnum.Active, bool isSuperAdmin = false, string? invitedBy = null)
+    private static ResponseUser Named(string email, string? role = null, UserStateEnum state = UserStateEnum.Active, bool isAdministrator = false, string? invitedBy = null)
     {
-        return new() { ID = Guid.CreateVersion7(), Email = email, RoleName = role, State = state, IsSuperAdmin = isSuperAdmin, InvitedByEmail = invitedBy };
+        return new() { ID = Guid.CreateVersion7(), Email = email, RoleName = role, State = state, IsAdministrator = isAdministrator, InvitedByEmail = invitedBy };
     }
 
     private static List<string> EmailsOf(List<ResponseUser> list) => [.. list.Select(x => x.Email)];
@@ -124,8 +124,8 @@ public class AdminUserListModelTest
     [Fact]
     public void Sorted_ByRole_UsesTheTextTheCellShows()
     {
-        // A super admin's cell says "Administrator" whatever the role is, and no role says "No role".
-        List<ResponseUser> list = [Named("none"), Named("admin", role: "Zed", isSuperAdmin: true), Named("helper", role: "Helper")];
+        // An administrator's cell says "Administrator" whatever the role is, and no role says "No role".
+        List<ResponseUser> list = [Named("none"), Named("admin", role: "Zed", isAdministrator: true), Named("helper", role: "Helper")];
 
         Assert.Equal(["admin", "helper", "none"], EmailsOf(AdminUserListModel.Sorted(list, TableSort<AdminUserSortEnum>.Of(AdminUserSortEnum.Role, false))));
     }

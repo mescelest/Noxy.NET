@@ -9,7 +9,7 @@ namespace Noxy.NET.MediaPlayer.Presentation.Models;
 // What the users list of the admin page shows and allows, from what the server sent. The server enforces all of it.
 public static class AdminUserListModel
 {
-    // The roles the caller may give: the ones whose rights are all within the caller's own. A super admin holds every right.
+    // The roles the caller may give: the ones whose rights are all within the caller's own. An administrator holds every right.
     public static List<ResponseRole> RoleChoicesFor(RightSet callerRights, List<ResponseRole> roleList)
     {
         return [.. roleList.Where(x => callerRights.Has((RightEnum)x.Rights))];
@@ -30,10 +30,10 @@ public static class AdminUserListModel
         return string.Equals(user.Email, callerEmail, StringComparison.OrdinalIgnoreCase);
     }
 
-    // The role of a row can be changed unless it is the caller's own, a super admin's (whose role is ignored) or an account that is hard removed.
+    // The role of a row can be changed unless it is the caller's own, an administrator's (whose role is ignored) or an account that is hard removed.
     public static bool CanEditRole(ResponseUser user, string callerEmail)
     {
-        return !IsCaller(user, callerEmail) && !user.IsSuperAdmin && user.State != UserStateEnum.HardRemoved;
+        return !IsCaller(user, callerEmail) && !user.IsAdministrator && user.State != UserStateEnum.HardRemoved;
     }
 
     // The state in one word, for the cell of the table; StateDetailOf has the rest.
@@ -60,10 +60,10 @@ public static class AdminUserListModel
         };
     }
 
-    // A super admin's role is ignored, so the cell says what counts; otherwise the name the server sent.
+    // An administrator's role is ignored, so the cell says what counts; otherwise the name the server sent.
     public static string RoleTextOf(ResponseUser user)
     {
-        return user.IsSuperAdmin ? PresentationTexts.UserSuperAdmin : user.RoleName ?? PresentationTexts.UserNoRole;
+        return user.IsAdministrator ? PresentationTexts.UserAdministrator : user.RoleName ?? PresentationTexts.UserNoRole;
     }
 
     // The users in the order of the sort. Role and inviter sort as the text of the cell, so what is on the screen is in order.

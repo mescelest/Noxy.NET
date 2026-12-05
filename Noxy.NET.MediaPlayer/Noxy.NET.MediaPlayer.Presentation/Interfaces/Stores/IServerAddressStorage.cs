@@ -2,6 +2,9 @@ namespace Noxy.NET.MediaPlayer.Presentation.Interfaces.Stores;
 
 public interface IServerAddressStorage
 {
+    // The address in use, or the saved addresses, changed.
+    event Action? Changed;
+
     // The address of the API that is in use, or null when none is chosen.
     Task<string?> GetAddress();
 

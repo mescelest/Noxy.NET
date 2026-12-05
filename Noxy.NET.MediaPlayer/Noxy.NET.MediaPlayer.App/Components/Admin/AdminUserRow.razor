@@ -89,7 +89,7 @@
             {
                     null => null,
                     UserRemovalBlockEnum.IsOwn => AppTexts.AdminUsersRemoveOwn,
-                    UserRemovalBlockEnum.IsSuperAdmin => AppTexts.AdminUsersRemoveSuperAdmin,
+                    UserRemovalBlockEnum.IsAdministrator => AppTexts.AdminUsersRemoveAdministrator,
                     UserRemovalBlockEnum.IsDeleted => AppTexts.AdminUsersRemoveDeleted,
                     _ => throw new InvalidEnumArgumentException(nameof(Block), (int)Block.Value, typeof(UserRemovalBlockEnum))
             };

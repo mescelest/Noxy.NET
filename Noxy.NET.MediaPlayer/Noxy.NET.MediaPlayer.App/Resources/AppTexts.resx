@@ -485,6 +485,14 @@ Nothing is deleted from your library on the server.</value>
     <value>Online</value>
         <comment>The header status when the app can reach the server.</comment>
   </data>
+    <data name="StatusConnectedTo" xml:space="preserve">
+    <value>Connected to {0}</value>
+        <comment>The tooltip of the Online status in the header; {0} is the name of the server.</comment>
+  </data>
+    <data name="StatusUnableToConnectTo" xml:space="preserve">
+    <value>Unable to connect to {0}</value>
+        <comment>The tooltip of the Offline status in the header; {0} is the name of the server.</comment>
+  </data>
     <data name="CommonSave" xml:space="preserve">
     <value>Save</value>
         <comment>A button that saves what was typed.</comment>
@@ -2077,9 +2085,9 @@ Nothing is deleted from your library on the server.</value>
     <value>Roles</value>
         <comment>The menu point of the admin page that lists the roles.</comment>
   </data>
-    <data name="AdminUserInfoSuperAdmin" xml:space="preserve">
+    <data name="AdminUserInfoAdministrator" xml:space="preserve">
     <value>Administrator</value>
-        <comment>What the user info of the admin page says instead of a role, for a super admin.</comment>
+        <comment>What the user info of the admin page says instead of a role, for an administrator.</comment>
   </data>
     <data name="AdminUserInfoNoRole" xml:space="preserve">
     <value>No role</value>
@@ -2157,9 +2165,9 @@ Nothing is deleted from your library on the server.</value>
     <value>You cannot remove your own account.</value>
         <comment>The hint of the disabled removals in the menu of the row of the account the user is signed in with.</comment>
   </data>
-    <data name="AdminUsersRemoveSuperAdmin" xml:space="preserve">
-    <value>A super admin cannot be removed.</value>
-        <comment>The hint of the disabled removals in the menu of the row of a super admin.</comment>
+    <data name="AdminUsersRemoveAdministrator" xml:space="preserve">
+    <value>An administrator cannot be removed.</value>
+        <comment>The hint of the disabled removals in the menu of the row of an administrator.</comment>
   </data>
     <data name="AdminUsersRemoveDeleted" xml:space="preserve">
     <value>This account is deleted already.</value>

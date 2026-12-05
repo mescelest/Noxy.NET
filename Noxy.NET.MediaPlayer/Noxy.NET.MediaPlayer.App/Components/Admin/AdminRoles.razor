@@ -74,8 +74,8 @@
     private ResponseRole? _deleteRole;
     private bool _deleteOpen;
 
-    // A super admin's role is ignored by the server, so it protects nothing here either.
-    private string? CallerRoleName => StateRights.Value.IsSuperAdmin ? null : StateRights.Value.RoleName;
+    // An administrator's role is ignored by the server, so it protects nothing here either.
+    private string? CallerRoleName => StateRights.Value.IsAdministrator ? null : StateRights.Value.RoleName;
     private bool IsLoading => !_isLoaded && _loadMessage is null;
     private List<ResponseRole> ShownList => AdminRoleModel.Sorted(_roleList, _sort);
     private SortDirectionEnum DirectionOf(AdminRoleSortEnum column) => TableSortDirection.Of(_sort, column);

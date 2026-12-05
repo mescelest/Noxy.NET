@@ -35,7 +35,7 @@ public class UserRightsTest
     }
 
     [Fact]
-    public void SuperAdmin_HasAndCoversEverything()
+    public void Administrator_HasAndCoversEverything()
     {
         UserRights rights = new(RightEnum.None, true);
 
