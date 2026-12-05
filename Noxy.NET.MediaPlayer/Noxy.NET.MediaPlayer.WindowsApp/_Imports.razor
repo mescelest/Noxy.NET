@@ -1,0 +1,100 @@
+﻿@* System libraries *@
+@using Microsoft.AspNetCore.Components.Forms
+@using Microsoft.AspNetCore.Components.Routing
+@using Microsoft.AspNetCore.Components.Web
+@using Microsoft.AspNetCore.Components.Web.Virtualization
+@using Microsoft.JSInterop
+
+@using System.ComponentModel
+@using System.Diagnostics.CodeAnalysis
+@using System.Globalization
+@using System.Net
+@using System.Net.Http
+@using System.Net.Http.Json
+@using System.Text.Json
+@using System.Web
+
+@* First-party libraries *@
+@using Noxy.NET.MediaPlayer.WindowsApp
+@using Noxy.NET.MediaPlayer.WindowsApp.Components
+@using Noxy.NET.MediaPlayer.WindowsApp.Components.Admin
+@using Noxy.NET.MediaPlayer.WindowsApp.Components.ContextMenus
+@using Noxy.NET.MediaPlayer.WindowsApp.Components.Dialogs
+@using Noxy.NET.MediaPlayer.WindowsApp.Components.Forms
+@using Noxy.NET.MediaPlayer.WindowsApp.Components.Invites
+@using Noxy.NET.MediaPlayer.WindowsApp.Components.Layouts
+@using Noxy.NET.MediaPlayer.WindowsApp.Components.Lyrics
+@using Noxy.NET.MediaPlayer.WindowsApp.Components.MediaControls
+@using Noxy.NET.MediaPlayer.WindowsApp.Components.MediaFiles
+@using Noxy.NET.MediaPlayer.WindowsApp.Components.Organise
+@using Noxy.NET.MediaPlayer.WindowsApp.Components.Playlists
+@using Noxy.NET.MediaPlayer.WindowsApp.Components.Search
+@using Noxy.NET.MediaPlayer.WindowsApp.Components.Scaffolding
+@using Noxy.NET.MediaPlayer.WindowsApp.Components.Sections
+@using Noxy.NET.MediaPlayer.WindowsApp.Components.Settings
+@using Noxy.NET.MediaPlayer.WindowsApp.Components.Songs
+@using Noxy.NET.MediaPlayer.WindowsApp.Components.Tables
+@using Noxy.NET.MediaPlayer.WindowsApp.Components.Upload
+@using Noxy.NET.MediaPlayer.Maui.Models
+@using Noxy.NET.MediaPlayer.WindowsApp.Pages
+
+@using Noxy.NET.MediaPlayer.Application.Requests.Lyrics
+@using Noxy.NET.MediaPlayer.Domain.Declarations
+@using Noxy.NET.MediaPlayer.Domain.Enums
+@using Noxy.NET.MediaPlayer.Domain.Models
+@using Noxy.NET.MediaPlayer.Domain.Responses.Admin
+@using Noxy.NET.MediaPlayer.Domain.Responses.Lyrics
+@using Noxy.NET.MediaPlayer.Domain.Responses.Media
+@using Noxy.NET.MediaPlayer.Domain.Responses.Playlist
+@using Noxy.NET.MediaPlayer.Domain.Responses.Remote
+@using Noxy.NET.MediaPlayer.Domain.Responses.Setting
+
+@using Noxy.NET.MediaPlayer.WindowsApp.Resources
+@using Noxy.NET.MediaPlayer.Presentation
+@using Noxy.NET.MediaPlayer.Presentation.Declarations
+@using Noxy.NET.MediaPlayer.Presentation.Resources
+@using Noxy.NET.MediaPlayer.Presentation.Enums
+@using Noxy.NET.MediaPlayer.Presentation.Exceptions
+@using Noxy.NET.MediaPlayer.Presentation.Extensions
+@using Noxy.NET.MediaPlayer.Presentation.Features.Library
+@using Noxy.NET.MediaPlayer.Presentation.Features.MetadataList
+@using Noxy.NET.MediaPlayer.Presentation.Features.Organise
+@using Noxy.NET.MediaPlayer.Presentation.Features.Player
+@using Noxy.NET.MediaPlayer.Presentation.Features.Rights
+@using Noxy.NET.MediaPlayer.Presentation.Features.PlaylistList
+@using Noxy.NET.MediaPlayer.Presentation.Features.Session
+@using Noxy.NET.MediaPlayer.Presentation.Features.PlayerTimer
+@using Noxy.NET.MediaPlayer.Presentation.Features.Search
+@using Noxy.NET.MediaPlayer.Presentation.Features.Shell
+@using Noxy.NET.MediaPlayer.Presentation.Features.TableColumns
+@using Noxy.NET.MediaPlayer.Presentation.Interfaces.Services
+@using Noxy.NET.MediaPlayer.Presentation.Interfaces.Stores
+@using Noxy.NET.MediaPlayer.Presentation.Models
+@using Noxy.NET.MediaPlayer.Presentation.Models.FormModel
+@using Noxy.NET.MediaPlayer.Presentation.Services
+
+@using Noxy.NET.UI.Abstractions
+@using Noxy.NET.UI.Components
+@using Noxy.NET.UI.Components.Abstractions
+@using Noxy.NET.UI.Components.Containers
+@using Noxy.NET.UI.Components.Elements
+@using Noxy.NET.UI.Components.ContextMenu
+@using Noxy.NET.UI.Components.Graphics
+@using Noxy.NET.UI.Components.InputControls
+@using Noxy.NET.UI.Components.InputElements
+@using Noxy.NET.UI.Components.InputGroups
+@using Noxy.NET.UI.Components.Table
+@using Noxy.NET.UI.Components.Typography
+@using Noxy.NET.UI.Enums
+@using Noxy.NET.UI.Extensions
+@using Noxy.NET.UI.Interfaces
+@using Noxy.NET.UI.Models
+@using Noxy.NET.UI.Models.Abstractions
+@using Noxy.NET.UI.Models.Colors
+@using Noxy.NET.UI.Models.Forms
+
+@* Third-party libraries *@
+
+@using Fluxor
+@using Fluxor.Blazor.Web.Components
+

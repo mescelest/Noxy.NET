@@ -1,0 +1,72 @@
+@inject IUploadService ServiceUpload
+@inject IToastService ServiceToast
+@inherits BaseComponentBlazor
+@implements IDisposable
+
+@code {
+
+    // The progress toast: pinned at the bottom. It is there from the first file until the last one has its answer.
+    private Toast? _progressToast;
+
+    protected override void OnInitialized()
+    {
+        ServiceUpload.ProgressChanged += OnProgressChanged;
+        ServiceUpload.BatchCompleted += OnBatchCompleted;
+        ShowProgress();
+    }
+
+    private void OnProgressChanged()
+    {
+        _ = InvokeAsync(ShowProgress);
+    }
+
+    private void ShowProgress()
+    {
+        UploadProgress? progress = ServiceUpload.Progress;
+        if (progress is null)
+        {
+            HideProgress();
+            return;
+        }
+
+        string message = progress.Failed > 0
+                ? string.Format(AndroidTexts.UploadProgressFailed, progress.Done, progress.Total, progress.Failed)
+                : string.Format(AndroidTexts.UploadProgress, progress.Done, progress.Total);
+        double fraction = progress.Total == 0 ? 0 : (double)progress.Done / progress.Total;
+        if (_progressToast is null) _progressToast = ServiceToast.ShowProgress(message, fraction, StatusEnum.Highlight, ServiceUpload.Cancel, AndroidTexts.UploadCancel);
+        else ServiceToast.Update(_progressToast.ID, message, fraction);
+    }
+
+    private void HideProgress()
+    {
+        if (_progressToast is null) return;
+
+        ServiceToast.Dismiss(_progressToast.ID);
+        _progressToast = null;
+    }
+
+    private void OnBatchCompleted(UploadBatchResult result)
+    {
+        _ = InvokeAsync(() => Report(result));
+    }
+
+    private void Report(UploadBatchResult result)
+    {
+        int added = result.SucceededCount + result.ExistingAddedCount;
+        if (added > 0) ServiceToast.ShowSuccess(added.ToCountText(AndroidTexts.UploadAddedOne, AndroidTexts.UploadAddedMany));
+        if (result.DuplicateCount > 0) ServiceToast.ShowWarning(result.DuplicateCount.ToCountText(AndroidTexts.UploadDuplicateOne, AndroidTexts.UploadDuplicateMany));
+
+        foreach (UploadFailure failure in result.FailureList)
+        {
+            ServiceToast.ShowError(string.Format(AndroidTexts.UploadFailureLine, failure.Name, failure.Message));
+        }
+    }
+
+    public void Dispose()
+    {
+        ServiceUpload.ProgressChanged -= OnProgressChanged;
+        ServiceUpload.BatchCompleted -= OnBatchCompleted;
+        HideProgress();
+    }
+
+}

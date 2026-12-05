@@ -1,0 +1,21 @@
+@inherits BaseComponentElement
+
+<li @attributes="AdditionalAttributes" class="@CssClass">
+    <a href="@Route">
+        <span class="name text-ellipsis">@Item.Name</span>
+        <span class="count">@CountText</span>
+    </a>
+</li>
+
+@code {
+
+    [Parameter, EditorRequired]
+    public MetadataItem Item { get; set; } = null!;
+
+    // The page of the item, relative to the base.
+    [Parameter, EditorRequired]
+    public string Route { get; set; } = string.Empty;
+
+    private string CountText => Item.MediaFileCount.ToCountText(AndroidTexts.SongCountOne, AndroidTexts.SongCountMany);
+
+}

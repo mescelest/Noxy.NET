@@ -1,0 +1,89 @@
+@inject ISettingService ServiceSetting
+@inject ISyncService ServiceSync
+@inherits BaseComponentElement
+@implements IDisposable
+
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    <div class="text">
+        <span class="label">@Label</span>
+        <span class="help">@Help</span>
+        <MessageBox MessageList="_messageList" Status="StatusEnum.Error"/>
+    </div>
+    <InputControlInteger Size="2" Suffix="@Unit" Min="Declaration?.Minimum" Max="Declaration?.Maximum" Value="_value" ValueChanged="Save" disabled="@IsOffline" aria-label="@Label" @key="_resetCount"/>
+</div>
+
+@code {
+
+    // The key of the setting.
+    [Parameter, EditorRequired]
+    public string SettingKey { get; set; } = string.Empty;
+
+    [Parameter, EditorRequired]
+    public string Label { get; set; } = string.Empty;
+
+    [Parameter, EditorRequired]
+    public string Help { get; set; } = string.Empty;
+
+    // What follows the number, such as "s"; none when it has no unit.
+    [Parameter]
+    public string? Unit { get; set; }
+
+    private int? _value;
+    private int _resetCount;
+    private List<string> _messageList = [];
+
+    private bool IsOffline => ServiceSync.IsOffline;
+    private SettingDeclarationInteger? Declaration => SettingCatalog.Find(SettingKey) as SettingDeclarationInteger;
+
+    protected override async Task OnInitializedAsync()
+    {
+        ServiceSetting.Changed += OnChanged;
+        await Load();
+    }
+
+    private void OnChanged()
+    {
+        _ = InvokeAsync(async () =>
+        {
+            await Load();
+            StateHasChanged();
+        });
+    }
+
+    private async Task Load()
+    {
+        ResponseSetting? setting = (await ServiceSetting.GetSettingList()).FirstOrDefault(x => x.Key == SettingKey);
+        string text = setting?.Value is JsonElement element ? element.ToString() : setting?.Value.ToString() ?? string.Empty;
+        _value = int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int number) ? number : null;
+    }
+
+    // The field gives no number for text that is not one; the range is the server's to refuse, and the value stays as it was.
+    private async Task Save(int? number)
+    {
+        _messageList = [];
+        if (number is null)
+        {
+            _messageList = [AndroidTexts.SettingWholeNumber];
+            _resetCount++;
+            return;
+        }
+
+        try
+        {
+            await ServiceSetting.Update(SettingKey, JsonSerializer.SerializeToElement(number.Value));
+        }
+        catch (Exception exception)
+        {
+            _messageList = [exception.ToActionMessage()];
+            _resetCount++;
+        }
+
+        await Load();
+    }
+
+    public void Dispose()
+    {
+        ServiceSetting.Changed -= OnChanged;
+    }
+
+}

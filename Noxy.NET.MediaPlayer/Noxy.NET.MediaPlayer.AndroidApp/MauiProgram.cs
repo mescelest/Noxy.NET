@@ -1,0 +1,55 @@
+using Fluxor;
+using Microsoft.Extensions.Logging;
+using Noxy.NET.MediaPlayer.AndroidApp.Services;
+using Noxy.NET.MediaPlayer.Maui.Extensions;
+using Noxy.NET.MediaPlayer.Presentation;
+using Noxy.NET.MediaPlayer.Presentation.Interfaces.Services;
+
+namespace Noxy.NET.MediaPlayer.AndroidApp;
+
+public static class MauiProgram
+{
+    public static MauiApp CreateMauiApp()
+    {
+        MauiAppBuilder builder = MauiApp.CreateBuilder();
+        builder
+            .UseMauiApp<App>()
+            .ConfigureFonts(fonts => { fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular"); });
+
+        builder.Services.AddMauiBlazorWebView();
+
+        builder.Services.AddFluxor(options =>
+        {
+            options.ScanAssemblies(typeof(MauiProgram).Assembly);
+            options.ScanAssemblies(typeof(PresentationAssemblyMarker).Assembly);
+        });
+        builder.Services.AddPresentation();
+        builder.Services.AddStorage(FileSystem.AppDataDirectory);
+        builder.Services.AddMauiServices();
+        builder.Services.AddNoxyNETUICommonServices();
+        builder.Services.AddNoxyNETCommonServices();
+        builder.Services.AddSingleton<IGoogleSignInService, GoogleSignInService>();
+        builder.Services.AddSingleton<IAudioPlayer, AudioPlayer>();
+        builder.Services.AddScoped<MediaSessionBridge>();
+        builder.Services.AddSingleton<AppCloser>();
+        builder.Services.AddScoped<PlaybackDisplayReader>();
+        builder.Services.AddSingleton<MediaKeyService>();
+        builder.Services.AddSingleton<IMediaKeyService>(services => services.GetRequiredService<MediaKeyService>());
+
+#if DEBUG
+        builder.Services.AddBlazorWebViewDeveloperTools();
+        builder.Logging.AddDebug();
+#endif
+
+        MauiApp app = builder.Build();
+
+
+        // Not awaited: it never throws, and the app must show its first screen without waiting for the network.
+        _ = app.Services.GetRequiredService<IAppStartupService>().Start();
+
+        // Created now so that it listens to the media buttons from the first moment.
+        _ = app.Services.GetRequiredService<IHotkeyService>();
+
+        return app;
+    }
+}

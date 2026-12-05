@@ -18,7 +18,7 @@ public static partial class StyleFileFixture
     // Every style file of the App that is not one of the two that may hold literals.
     public static List<string> ComponentStylePathList()
     {
-        string appFolder = Path.Combine(RepositoryRoot(), "Noxy.NET.MediaPlayer", "Noxy.NET.MediaPlayer.App");
+        string appFolder = Path.Combine(RepositoryRoot(), "Noxy.NET.MediaPlayer", "Noxy.NET.MediaPlayer.WindowsApp");
         char separator = Path.DirectorySeparatorChar;
 
         return Directory.EnumerateFiles(appFolder, "*.css", SearchOption.AllDirectories)
@@ -31,7 +31,7 @@ public static partial class StyleFileFixture
     // A style file the App holds literals in on purpose, found by its name.
     public static string AppStylePath(string fileName)
     {
-        string appFolder = Path.Combine(RepositoryRoot(), "Noxy.NET.MediaPlayer", "Noxy.NET.MediaPlayer.App");
+        string appFolder = Path.Combine(RepositoryRoot(), "Noxy.NET.MediaPlayer", "Noxy.NET.MediaPlayer.WindowsApp");
 
         return Directory.EnumerateFiles(appFolder, fileName, SearchOption.AllDirectories).First(x => x.Contains($"{Path.DirectorySeparatorChar}wwwroot{Path.DirectorySeparatorChar}css{Path.DirectorySeparatorChar}"));
     }

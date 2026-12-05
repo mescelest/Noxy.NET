@@ -1,0 +1,21 @@
+.LibraryTabs {
+    display: flex;
+    flex-flow: row;
+    flex: 0 0 auto;
+    column-gap: var(--size-gap-md);
+    overflow: auto;
+    border-bottom: var(--size-border-width-sm) solid var(--color-offset-primary-md);
+}
+
+.LibraryTabs ::deep > a {
+    flex: 0 0 auto;
+    padding: var(--size-gap-xxs) 0;
+    border-bottom: var(--size-border-width-md) solid transparent;
+    color: var(--color-muted);
+    text-decoration: none;
+}
+
+.LibraryTabs ::deep > a.active {
+    border-bottom-color: var(--color-highlight);
+    color: var(--color-complementary);
+}

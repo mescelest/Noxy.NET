@@ -19,12 +19,12 @@ public sealed record PlaybackDisplay(
     Guid? AlbumID = null,
     bool IsWaiting = false)
 {
-    // remote is the active device's state when this device is a controller, otherwise null. position is read by the caller, since it differs between the two and moves on every tick.
-    public static PlaybackDisplay Of(PlayerSnapshot snapshot, ResponsePlayerState? remote, TimeSpan position, Func<Guid, ResponseMediaFile?> mediaOf, string? activeDeviceName, bool isOffline)
+    // remote is the active device's state when this device is a controller, otherwise null; it names the queue item that plays there, so mediaFileIDOfItem tells which song that is. position is read by the caller, since it differs between the two and moves on every tick.
+    public static PlaybackDisplay Of(PlayerSnapshot snapshot, ResponsePlayerState? remote, TimeSpan position, Func<Guid, ResponseMediaFile?> mediaOf, Func<Guid, Guid?> mediaFileIDOfItem, string? activeDeviceName, bool isOffline)
     {
         if (remote is not null)
         {
-            ResponseMediaFile? remoteMedia = remote.CurrentItemID is { } remoteID ? mediaOf(remoteID) : null;
+            ResponseMediaFile? remoteMedia = remote.CurrentItemID is { } itemID && mediaFileIDOfItem(itemID) is { } mediaFileID ? mediaOf(mediaFileID) : null;
             string status = string.Format(PresentationTexts.PlayerStatusPlayingOn, activeDeviceName ?? PresentationTexts.PlayerStatusAnotherDevice);
 
             return new(true, remote.IsPlaying, position, remoteMedia?.Duration ?? TimeSpan.Zero, remote.Volume, remote.Shuffle, remote.Repeat, remote.Title ?? string.Empty, remote.Artist ?? string.Empty, status, remoteMedia?.AlbumID);

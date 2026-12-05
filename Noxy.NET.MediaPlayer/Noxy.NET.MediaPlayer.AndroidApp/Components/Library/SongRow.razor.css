@@ -1,0 +1,32 @@
+.SongRow {
+    display: flex;
+    flex-flow: row;
+    flex: 0 0 auto;
+    align-items: center;
+    height: var(--size-control-xl);
+    column-gap: var(--size-gap-xxs);
+}
+
+.play {
+    display: flex;
+    flex-flow: column;
+    flex: 1 1 auto;
+    justify-content: center;
+    min-width: 0;
+    height: 100%;
+    border: none;
+    background: none;
+    padding: 0;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+}
+
+.title {
+    font: var(--font-body);
+}
+
+.artist {
+    font: var(--font-message);
+    color: var(--color-muted);
+}

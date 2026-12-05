@@ -1,0 +1,29 @@
+.PhoneLayout {
+    display: flex;
+    flex-flow: column;
+    flex: 1 1 auto;
+    overflow: auto;
+}
+
+/* The page starts below the status bar (the web view draws under it) and keeps the gap of the screen all around. */
+main {
+    display: flex;
+    flex-flow: column;
+    flex: 1 1 auto;
+    padding: calc(env(safe-area-inset-top) + var(--size-gap-sm)) var(--size-gap-md) var(--size-gap-sm);
+    overflow: auto;
+}
+
+main ::deep > div {
+    display: flex;
+    flex-flow: column;
+    flex: 1 1 auto;
+    row-gap: var(--size-gap-sm);
+}
+
+footer {
+    display: flex;
+    flex-flow: column;
+    flex: 0 0 auto;
+    border-top: var(--size-border-width-sm) solid var(--color-offset-primary-md);
+}

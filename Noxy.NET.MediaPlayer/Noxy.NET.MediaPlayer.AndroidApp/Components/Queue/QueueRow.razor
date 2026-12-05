@@ -1,0 +1,54 @@
+@inherits BaseComponentElement
+
+<li @attributes="AdditionalAttributes" class="@CssClass" data-current="@IsCurrent" data-played="@IsPlayed">
+    <button class="play" type="button" aria-label="@JumpLabel" @onclick="ClickJump">
+        <span class="title text-ellipsis">@Title</span>
+        <span class="artist text-ellipsis">@Artist</span>
+    </button>
+    @if (CanRemove)
+    {
+        <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" IsIcon="true" title="@AndroidTexts.QueueRemove" aria-label="@AndroidTexts.QueueRemove" @onclick="ClickRemove">
+            <MaterialIcon Icon="close"/>
+        </Button>
+    }
+</li>
+
+@code {
+
+    [Parameter, EditorRequired]
+    public QueueItem Item { get; set; } = null!;
+
+    // Null when the song is not in the library list (yet).
+    [Parameter]
+    public ResponseMediaFile? MediaFile { get; set; }
+
+    [Parameter, EditorRequired]
+    public QueueRowKindEnum Kind { get; set; }
+
+    [Parameter]
+    public EventCallback<Guid> OnJump { get; set; }
+
+    [Parameter]
+    public EventCallback<Guid> OnRemove { get; set; }
+
+    private string Title => MediaFile?.Title ?? string.Empty;
+    private string Artist => MediaFile?.Artist ?? string.Empty;
+    private string JumpLabel => string.Format(AndroidTexts.QueueJump, Title);
+
+    private bool IsCurrent => Kind == QueueRowKindEnum.Current;
+    private bool IsPlayed => Kind == QueueRowKindEnum.History;
+
+    // Only what is still to come can be taken out.
+    private bool CanRemove => Kind is QueueRowKindEnum.UserQueue or QueueRowKindEnum.Source;
+
+    private async Task ClickJump()
+    {
+        await OnJump.InvokeAsync(Item.ItemID);
+    }
+
+    private async Task ClickRemove()
+    {
+        await OnRemove.InvokeAsync(Item.ItemID);
+    }
+
+}

@@ -1,0 +1,76 @@
+@inject ISettingService ServiceSetting
+@inject ISyncService ServiceSync
+@inherits BaseComponentElement
+@implements IDisposable
+
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    <div class="text">
+        <span class="label">@Label</span>
+        <span class="help">@Help</span>
+        <MessageBox MessageList="_messageList" Status="StatusEnum.Error"/>
+    </div>
+    <InputControlCheckbox Option="true" aria-label="@Label" Disabled="@IsOffline" @bind-Value:get="_value" @bind-Value:set="Save" @key="_resetCount"/>
+</div>
+
+@code {
+
+    // The key of the setting.
+    [Parameter, EditorRequired]
+    public string SettingKey { get; set; } = string.Empty;
+
+    [Parameter, EditorRequired]
+    public string Label { get; set; } = string.Empty;
+
+    [Parameter, EditorRequired]
+    public string Help { get; set; } = string.Empty;
+
+    private bool _value;
+    private int _resetCount;
+    private List<string> _messageList = [];
+
+    private bool IsOffline => ServiceSync.IsOffline;
+
+    protected override async Task OnInitializedAsync()
+    {
+        ServiceSetting.Changed += OnChanged;
+        await Load();
+    }
+
+    private void OnChanged()
+    {
+        _ = InvokeAsync(async () =>
+        {
+            await Load();
+            StateHasChanged();
+        });
+    }
+
+    private async Task Load()
+    {
+        ResponseSetting? setting = (await ServiceSetting.GetSettingList()).FirstOrDefault(x => x.Key == SettingKey);
+        _value = setting?.Value is JsonElement element ? element.ValueKind == JsonValueKind.True : setting?.Value is true;
+    }
+
+    // The server is the authority: a refused write leaves the value as it was and shows the reason.
+    private async Task Save(bool value)
+    {
+        _messageList = [];
+        try
+        {
+            await ServiceSetting.Update(SettingKey, JsonSerializer.SerializeToElement(value));
+        }
+        catch (Exception exception)
+        {
+            _messageList = [exception.ToActionMessage()];
+            _resetCount++;
+        }
+
+        await Load();
+    }
+
+    public void Dispose()
+    {
+        ServiceSetting.Changed -= OnChanged;
+    }
+
+}

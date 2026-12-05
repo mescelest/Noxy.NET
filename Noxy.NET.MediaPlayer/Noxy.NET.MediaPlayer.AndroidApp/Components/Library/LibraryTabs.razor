@@ -1,0 +1,9 @@
+@inherits BaseComponentElement
+
+<nav @attributes="AdditionalAttributes" class="@CssClass" aria-label="@AndroidTexts.LibraryTabsLabel">
+    <NavLink href="" Match="NavLinkMatch.All">@AndroidTexts.LibraryTabSongs</NavLink>
+    <NavLink href="albums">@AndroidTexts.LibraryTabAlbums</NavLink>
+    <NavLink href="artists">@AndroidTexts.LibraryTabArtists</NavLink>
+    <NavLink href="genres">@AndroidTexts.LibraryTabGenres</NavLink>
+    <NavLink href="playlists">@AndroidTexts.LibraryTabPlaylists</NavLink>
+</nav>

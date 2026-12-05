@@ -1,0 +1,14 @@
+@page "/playlist/{Id:guid}"
+@inherits BaseComponentPage
+
+<div class="@CssClass">
+    <PlaylistSongs ID="Id"/>
+</div>
+
+@code {
+
+    // The ID of the playlist.
+    [Parameter, EditorRequired]
+    public Guid Id { get; set; }
+
+}

@@ -1,0 +1,25 @@
+.BottomNavigation {
+    display: flex;
+    flex-flow: row;
+    flex: 1 1 auto;
+}
+
+.BottomNavigation ::deep > a {
+    display: flex;
+    flex-flow: column;
+    flex: 1 1 0;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--size-control-xl);
+    row-gap: var(--size-gap-tiny);
+    color: var(--color-muted);
+    text-decoration: none;
+}
+
+.BottomNavigation ::deep > a.active {
+    color: var(--color-highlight);
+}
+
+.label {
+    font: var(--font-label);
+}

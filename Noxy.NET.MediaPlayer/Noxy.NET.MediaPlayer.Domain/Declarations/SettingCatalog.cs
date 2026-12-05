@@ -15,7 +15,7 @@ public static class SettingCatalog
     public static readonly SettingDeclarationInteger PrefetchCount = new(SettingKey.PrefetchCount, 3, 0, 10);
 
     // Whether a device writes the current metadata into the files it holds when the metadata changes, and at start.
-    public static readonly SettingDeclarationBoolean UpdateFileMetadata = new(SettingKey.UpdateFileMetadata, false);
+    public static readonly SettingDeclarationBoolean UpdateFileMetadata = new(SettingKey.UpdateFileMetadata, true);
 
     // The volume, in percent, the player goes back to when it is unmuted and there is no earlier volume to return to.
     public static readonly SettingDeclarationInteger UnmuteVolume = new(SettingKey.UnmuteVolume, 50, 1, 100);

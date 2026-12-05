@@ -1,0 +1,34 @@
+@inject IState<FeatureMetadataListState> StateMetadataList
+@inherits BaseComponentElementFluxor
+
+@if (ItemList.Count == 0)
+{
+    <EmptyState @attributes="AdditionalAttributes" class="@CssClass" Title="@EmptyText"/>
+}
+else
+{
+    <ul @attributes="AdditionalAttributes" class="@CssClass">
+        @foreach (MetadataItem item in ItemList)
+        {
+            <MetadataItemRow @key="item.ID" Item="item" Route="@Kind.ToRoute(item.ID)"/>
+        }
+    </ul>
+}
+
+@code {
+
+    // Artists, albums or genres.
+    [Parameter, EditorRequired]
+    public MetadataKindEnum Kind { get; set; }
+
+    private List<MetadataItem> ItemList => StateMetadataList.Value.ItemListOf(Kind);
+
+    private string EmptyText => Kind switch
+    {
+            MetadataKindEnum.Album => AndroidTexts.AlbumsEmpty,
+            MetadataKindEnum.Artist => AndroidTexts.ArtistsEmpty,
+            MetadataKindEnum.Genre => AndroidTexts.GenresEmpty,
+            _ => throw new InvalidEnumArgumentException(nameof(Kind), (int)Kind, typeof(MetadataKindEnum))
+    };
+
+}

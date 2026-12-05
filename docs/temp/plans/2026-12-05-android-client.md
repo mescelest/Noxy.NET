@@ -62,6 +62,8 @@
 
 ## Later (own spec and plan each, in this order)
 
+Invite codes on the sign-in screen (Google invite dialog, email sign-up), user-requested 2026-12-05 for "some point".
+
 Lyrics, invites, admin, organiser (with the lyrics editor). Signed release build for the Play Store.
 
 ## Finish

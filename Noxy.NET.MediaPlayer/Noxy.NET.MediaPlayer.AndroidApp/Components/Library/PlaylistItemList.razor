@@ -1,0 +1,25 @@
+@inject IState<FeaturePlaylistListState> StatePlaylistList
+@inherits BaseComponentElementFluxor
+
+@if (ItemList.Count == 0)
+{
+    <EmptyState @attributes="AdditionalAttributes" class="@CssClass" Title="@AndroidTexts.PlaylistsEmpty"/>
+}
+else
+{
+    <ul @attributes="AdditionalAttributes" class="@CssClass">
+        @foreach (MetadataItem item in ItemList)
+        {
+            <MetadataItemRow @key="item.ID" Item="item" Route="@RouteOf(item)"/>
+        }
+    </ul>
+}
+
+@code {
+
+    // The playlists in the user's own order.
+    private List<MetadataItem> ItemList => [.. StatePlaylistList.Value.PlaylistList.OrderBy(x => x.Position).Select(x => new MetadataItem(x.ID, x.Name, x.EntryCount))];
+
+    private static string RouteOf(MetadataItem item) => $"playlist/{item.ID}";
+
+}

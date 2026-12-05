@@ -1,0 +1,79 @@
+@inherits BaseComponentElement
+
+<li @attributes="AdditionalAttributes" class="@CssClass">
+    <button class="play" type="button" aria-label="@PlayLabel" @onclick="ClickPlay">
+        <span class="title text-ellipsis">@MediaFile.Title</span>
+        <span class="artist text-ellipsis">@MediaFile.Artist</span>
+    </button>
+    <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" IsIcon="true" title="@ActionLabel" aria-label="@ActionLabel" @onclick="ClickAction">
+        <MaterialIcon Icon="@ActionIcon"/>
+    </Button>
+</li>
+
+@code {
+
+    [Parameter, EditorRequired]
+    public ResponseMediaFile MediaFile { get; set; } = null!;
+
+    [Parameter]
+    public FileSyncStateEnum? State { get; set; }
+    private FileSyncStateEnum StateCurrent => State ?? FileSyncStateEnum.NotDownloaded;
+
+    [Parameter]
+    public EventCallback<Guid> OnPlay { get; set; }
+
+    [Parameter]
+    public EventCallback<Guid> OnDownload { get; set; }
+
+    [Parameter]
+    public EventCallback<Guid> OnCancel { get; set; }
+
+    [Parameter]
+    public EventCallback<Guid> OnRemove { get; set; }
+
+    private string PlayLabel => string.Format(AndroidTexts.SongPlay, MediaFile.Title);
+
+    private string ActionIcon => StateCurrent switch
+    {
+            FileSyncStateEnum.NotDownloaded => "download",
+            FileSyncStateEnum.Downloading => "close",
+            FileSyncStateEnum.OnDevice => "download_done",
+            FileSyncStateEnum.Failed => "refresh",
+            _ => throw new InvalidEnumArgumentException(nameof(State), (int)StateCurrent, typeof(FileSyncStateEnum))
+    };
+
+    private string ActionLabel => StateCurrent switch
+    {
+            FileSyncStateEnum.NotDownloaded => AndroidTexts.SongDownload,
+            FileSyncStateEnum.Downloading => AndroidTexts.SongDownloading,
+            FileSyncStateEnum.OnDevice => AndroidTexts.SongOnDevice,
+            FileSyncStateEnum.Failed => AndroidTexts.SongFailed,
+            _ => throw new InvalidEnumArgumentException(nameof(State), (int)StateCurrent, typeof(FileSyncStateEnum))
+    };
+
+    private async Task ClickPlay()
+    {
+        await OnPlay.InvokeAsync(MediaFile.ID);
+    }
+
+    // What the button does follows the state of the file: a song that is not here is downloaded, one that downloads is cancelled, one that is here is taken off the device.
+    private async Task ClickAction()
+    {
+        switch (StateCurrent)
+        {
+            case FileSyncStateEnum.NotDownloaded:
+            case FileSyncStateEnum.Failed:
+                await OnDownload.InvokeAsync(MediaFile.ID);
+                break;
+            case FileSyncStateEnum.Downloading:
+                await OnCancel.InvokeAsync(MediaFile.ID);
+                break;
+            case FileSyncStateEnum.OnDevice:
+                await OnRemove.InvokeAsync(MediaFile.ID);
+                break;
+            default:
+                throw new InvalidEnumArgumentException(nameof(State), (int)StateCurrent, typeof(FileSyncStateEnum));
+        }
+    }
+
+}

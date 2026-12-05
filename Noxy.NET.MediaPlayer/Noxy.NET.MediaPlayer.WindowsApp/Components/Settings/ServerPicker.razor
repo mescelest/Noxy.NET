@@ -1,0 +1,171 @@
+@inject IServerAddressStorage StorageServerAddress
+@inject ServerAddressCheck Check
+@inherits BaseComponentElement
+@implements IDisposable
+
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    <div class="field">
+        <InputGroupAutosuggest class="address" TOption="string" ID="server-picker" Name="server" DisplayName="@AppTexts.ServerPickerLabel" disabled="@DisabledCurrent" OptionList="_optionSet" InputAttributes="InputAttributeMap" Size="1"
+                               DebounceDelay="PresentationConstants.ServerCheckDelayMilliseconds"
+                               OnSearch="Search" @bind-Value:get="_text" @bind-Value:set="Choose"/>
+        <Button class="manage" Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" IsIcon="true" disabled="@DisabledCurrent" aria-label="@AppTexts.ServerPickerManage" @onclick="OpenDialog">
+            <MaterialIcon Icon="settings" Size="var(--size-icon-sm)"/>
+        </Button>
+    </div>
+    <div class="status" role="status" data-error="@IsStatusError" data-muted="@_isChecking">
+        @if (_isChecking)
+        {
+            <Loader class="check-loader" Loading="true" Size="16" Label=""/>
+            <span>@AppTexts.ServerCheckChecking</span>
+        }
+        else if (_state is not null)
+        {
+            <MaterialIcon Icon="@StateIcon(_state)" Size="var(--size-icon-xs)"/>
+            <span>@StateText(_state)</span>
+        }
+    </div>
+
+    <ServerManageDialog @bind-Open="_open" OnChanged="Load"/>
+</div>
+
+@code {
+
+    [Parameter]
+    public bool? Disabled { get; set; }
+    private bool DisabledCurrent => Disabled ?? false;
+
+    // The field offers every saved server as soon as it is focused, not only after two letters.
+    private static readonly Dictionary<string, object> InputAttributeMap = new() { ["MinLength"] = 0 };
+
+    private HashSet<string> _optionSet = [];
+    private string _text = string.Empty;
+    private bool _open;
+
+    // The check of the text in the field: one at a time, a newer one cancels the older.
+    private CancellationTokenSource? _checking;
+    private bool _isChecking;
+    private ServerAddressStateEnum? _state;
+
+    // The change of the address that this component made itself, which must not rewrite what the user is typing.
+    private bool _isApplying;
+
+    private bool IsStatusError => _state is ServerAddressStateEnum.Invalid or ServerAddressStateEnum.Unreachable;
+
+    private static string StateText(ServerAddressStateEnum? state) => state switch
+    {
+            null => string.Empty,
+            ServerAddressStateEnum.Invalid => PresentationTexts.ServerAddressInvalid,
+            ServerAddressStateEnum.Reachable => AppTexts.ServerCheckReachable,
+            ServerAddressStateEnum.Unreachable => AppTexts.ServerCheckUnreachable,
+            _ => throw new InvalidEnumArgumentException(nameof(state), (int)state.Value, typeof(ServerAddressStateEnum))
+    };
+
+    private static string StateIcon(ServerAddressStateEnum? state) => state switch
+    {
+            null => string.Empty,
+            ServerAddressStateEnum.Reachable => "check_circle",
+            ServerAddressStateEnum.Invalid or ServerAddressStateEnum.Unreachable => "cancel",
+            _ => throw new InvalidEnumArgumentException(nameof(state), (int)state.Value, typeof(ServerAddressStateEnum))
+    };
+
+    private void OpenDialog()
+    {
+        _open = true;
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        StorageServerAddress.Changed += HandleAddressChanged;
+        await Load();
+    }
+
+    // Shows the address in use, and what is saved, and checks the address in use.
+    private async Task Load()
+    {
+        List<string> addressList = await StorageServerAddress.GetAddressList();
+        _optionSet = [.. addressList];
+        _text = await StorageServerAddress.GetAddress() ?? string.Empty;
+        await Verify(_text);
+    }
+
+    private void HandleAddressChanged()
+    {
+        if (_isApplying) return;
+
+        _ = InvokeAsync(async () =>
+        {
+            await Load();
+            StateHasChanged();
+        });
+    }
+
+    // The user typed (after the pause): the text becomes the address in use, not yet saved, so a sign-in goes to it.
+    private async Task Search(string text)
+    {
+        _text = text;
+        await Apply(text);
+    }
+
+    // The user picked a saved server from the list.
+    private async Task Choose(string? address)
+    {
+        if (string.IsNullOrEmpty(address)) return;
+
+        _text = address;
+        await Apply(address);
+    }
+
+    private async Task Apply(string text)
+    {
+        _isApplying = true;
+        try
+        {
+            await StorageServerAddress.TryAddress(text);
+        }
+        catch (ArgumentException)
+        {
+            await StorageServerAddress.ClearAddress();
+        }
+        finally
+        {
+            _isApplying = false;
+        }
+
+        await Verify(text);
+    }
+
+    private async Task Verify(string text)
+    {
+        _checking?.Cancel();
+        _checking?.Dispose();
+
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            _checking = null;
+            _isChecking = false;
+            _state = null;
+            return;
+        }
+
+        CancellationTokenSource source = new();
+        _checking = source;
+        _isChecking = true;
+        _state = null;
+        StateHasChanged();
+
+        ServerAddressStateEnum? state = await Check.Check(text, source.Token);
+        if (state is null) return;
+
+        _isChecking = false;
+        _state = state;
+        StateHasChanged();
+    }
+
+    public void Dispose()
+    {
+        StorageServerAddress.Changed -= HandleAddressChanged;
+        _checking?.Cancel();
+        _checking?.Dispose();
+    }
+
+}

@@ -6,7 +6,9 @@ namespace Noxy.NET.Test.MediaPlayer.Presentation;
 
 public partial class ResourceTextTest
 {
-    private const string AppProject = "Noxy.NET.MediaPlayer.App";
+    private const string AppProject = "Noxy.NET.MediaPlayer.WindowsApp";
+    private const string MauiProject = "Noxy.NET.MediaPlayer.Maui";
+    private const string AndroidProject = "Noxy.NET.MediaPlayer.AndroidApp";
     private const string PresentationProject = "Noxy.NET.MediaPlayer.Presentation";
 
     [GeneratedRegex(@"public static string (?<property>\w+) \{\s+get \{\s+return ResourceManager\.GetString\(""(?<key>\w+)""")]
@@ -30,18 +32,24 @@ public partial class ResourceTextTest
     public static TheoryData<string, string, string> ResourceList => new()
     {
         { AppProject, "AppTexts.resx", "AppTexts.Designer.cs" },
+        { MauiProject, "MauiTexts.resx", "MauiTexts.Designer.cs" },
+        { AndroidProject, "AndroidTexts.resx", "AndroidTexts.Designer.cs" },
         { PresentationProject, "PresentationTexts.resx", "PresentationTexts.Designer.cs" }
     };
 
     public static TheoryData<string, string> ResxList => new()
     {
         { AppProject, "AppTexts.resx" },
+        { MauiProject, "MauiTexts.resx" },
+        { AndroidProject, "AndroidTexts.resx" },
         { PresentationProject, "PresentationTexts.resx" }
     };
 
     public static TheoryData<string, string> DesignerList => new()
     {
         { AppProject, "AppTexts.Designer.cs" },
+        { MauiProject, "MauiTexts.Designer.cs" },
+        { AndroidProject, "AndroidTexts.Designer.cs" },
         { PresentationProject, "PresentationTexts.Designer.cs" }
     };
 
@@ -73,7 +81,7 @@ public partial class ResourceTextTest
         Assert.DoesNotContain(list, x => string.IsNullOrWhiteSpace(x.Value));
     }
 
-    [GeneratedRegex(@"\b(?<class>AppTexts|PresentationTexts)\.(?<key>[A-Z]\w+)")]
+    [GeneratedRegex(@"\b(?<class>AppTexts|AndroidTexts|MauiTexts|PresentationTexts)\.(?<key>[A-Z]\w+)")]
     private static partial Regex TextUsePattern();
 
     // Every text a source file names has to exist, since a razor file that names a missing one fails only when it is built.
@@ -84,6 +92,8 @@ public partial class ResourceTextTest
         Dictionary<string, HashSet<string>> existing = new()
         {
             ["AppTexts"] = [.. ReadResxList(PathOf(AppProject, "AppTexts.resx")).Select(x => x.Key)],
+            ["MauiTexts"] = [.. ReadResxList(PathOf(MauiProject, "MauiTexts.resx")).Select(x => x.Key)],
+            ["AndroidTexts"] = [.. ReadResxList(PathOf(AndroidProject, "AndroidTexts.resx")).Select(x => x.Key)],
             ["PresentationTexts"] = [.. ReadResxList(PathOf(PresentationProject, "PresentationTexts.resx")).Select(x => x.Key)]
         };
         char separator = Path.DirectorySeparatorChar;

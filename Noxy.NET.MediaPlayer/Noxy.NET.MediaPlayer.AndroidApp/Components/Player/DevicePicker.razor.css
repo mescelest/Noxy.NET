@@ -1,0 +1,47 @@
+.DevicePicker {
+    display: flex;
+    flex-flow: column;
+    flex: 0 0 auto;
+    row-gap: var(--size-gap-xxs);
+}
+
+.list {
+    display: flex;
+    flex-flow: column;
+    row-gap: var(--size-gap-xxs);
+}
+
+.title {
+    font: var(--font-message);
+    color: var(--color-muted);
+}
+
+.list > ul {
+    display: flex;
+    flex-flow: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.device {
+    display: flex;
+    flex-flow: row;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: var(--size-control-xl);
+    border: none;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+}
+
+.device[data-selected] {
+    color: var(--color-highlight);
+}
+
+.none {
+    color: var(--color-muted);
+}

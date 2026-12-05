@@ -1,0 +1,16 @@
+@inherits BaseComponentElement
+
+<nav @attributes="AdditionalAttributes" class="@CssClass" aria-label="@AndroidTexts.NavigationLabel">
+    <NavLink href="" Match="NavLinkMatch.All">
+        <MaterialIcon Icon="library_music"/>
+        <span class="label">@AndroidTexts.NavLibrary</span>
+    </NavLink>
+    <NavLink href="queue">
+        <MaterialIcon Icon="queue_music"/>
+        <span class="label">@AndroidTexts.NavQueue</span>
+    </NavLink>
+    <NavLink href="settings">
+        <MaterialIcon Icon="settings"/>
+        <span class="label">@AndroidTexts.NavSettings</span>
+    </NavLink>
+</nav>

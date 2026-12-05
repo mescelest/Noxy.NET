@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+    <data name="ServerAddressNotSaved" xml:space="preserve">
+    <value>The server address is not saved.</value>
+        <comment>The server form, when the address being edited is no longer in the list.</comment>
+  </data>
+    <data name="ServerAddressAlreadySaved" xml:space="preserve">
+    <value>This server is already saved.</value>
+        <comment>The server form, when the address is one that is already in the list.</comment>
+  </data>
+    <data name="UploadPickerTitle" xml:space="preserve">
+    <value>Choose audio files</value>
+        <comment>The title of the dialog that picks the audio files to upload.</comment>
+  </data>
+    <data name="FileSaverMediaFile" xml:space="preserve">
+    <value>Media file</value>
+        <comment>The name of the file type in the save dialog.</comment>
+  </data>
+    <data name="LyricsPickerTitle" xml:space="preserve">
+    <value>Choose lyrics files</value>
+        <comment>The title of the dialog that picks lyrics files from the device.</comment>
+  </data>
+    <data name="PicturePickerTitle" xml:space="preserve">
+    <value>Choose a picture</value>
+        <comment>The title of the dialog of the platform that picks a picture.</comment>
+  </data>
+    <data name="PicturePickerTooLarge" xml:space="preserve">
+    <value>The picture is larger than 10 MB.</value>
+        <comment>The error when the chosen picture is too large to send.</comment>
+  </data>
+    <data name="ExportStop" xml:space="preserve">
+    <value>Stop the export</value>
+        <comment>The label of the button of the export toast that stops the export.</comment>
+  </data>
+    <data name="ExportProgress" xml:space="preserve">
+    <value>Exporting {0} of {1}</value>
+        <comment>The text of the toast that shows an export of several items: how many are done and how many there are.</comment>
+  </data>
+</root>

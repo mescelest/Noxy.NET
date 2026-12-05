@@ -274,6 +274,36 @@ public class PlaybackReporterServiceTest
     }
 
     [Fact]
+    public async Task AControllerThatWasPlayingWhenItReconnected_IsPausedWhenTheServerDoesNotAnswerTheClaim()
+    {
+        _hub.InvokeHandler = (_, _) => null;
+        _remote.Role = PlaybackRoleEnum.Controller;
+        _remote.ActiveDeviceID = Guid.NewGuid();
+        await Playing();
+
+        _remote.RaiseRegistered();
+
+        // Another device is the active one: this one must not go on playing where no controls reach it.
+        await WaitUntil(() => !_player.IsPlaying);
+        Assert.Contains("Pause", _player.CallList);
+        Assert.Equal(0, _remote.MarkActiveCount);
+    }
+
+    [Fact]
+    public async Task AControllerThatWasPlayingWhenItReconnected_IsPausedWhenTheClaimFails()
+    {
+        _hub.InvokeHandler = (_, _) => throw new IOException();
+        _remote.Role = PlaybackRoleEnum.Controller;
+        _remote.ActiveDeviceID = Guid.NewGuid();
+        await Playing();
+
+        _remote.RaiseRegistered();
+
+        await WaitUntil(() => !_player.IsPlaying);
+        Assert.Contains("Pause", _player.CallList);
+    }
+
+    [Fact]
     public async Task AControllerThatStartsPlayingOnItsOwn_DoesNotClaim()
     {
         _remote.Role = PlaybackRoleEnum.Controller;

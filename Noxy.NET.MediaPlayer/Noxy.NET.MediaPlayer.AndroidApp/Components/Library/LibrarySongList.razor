@@ -1,0 +1,33 @@
+@inject IState<FeatureLibraryState> StateLibrary
+@inject IPlaybackControlService ServicePlaybackControl
+@inject IToastService ServiceToast
+@inherits BaseComponentElementFluxor
+
+@if (IsEmpty)
+{
+    <LibraryEmpty/>
+}
+else
+{
+    <SongList @attributes="AdditionalAttributes" class="@CssClass" FileList="Current.VisibleList" OnPlay="Play"/>
+}
+
+@code {
+
+    private FeatureLibraryState Current => StateLibrary.Value;
+    private bool IsEmpty => Current.MediaList.Count == 0;
+
+    // The played list is exactly what the page shows: the same sort and search.
+    private async Task Play(Guid id)
+    {
+        try
+        {
+            await ServicePlaybackControl.StartLibrary(id, Current.Sort, Current.Descending, Current.Search);
+        }
+        catch (Exception exception)
+        {
+            ServiceToast.ShowError(exception.ToActionMessage());
+        }
+    }
+
+}

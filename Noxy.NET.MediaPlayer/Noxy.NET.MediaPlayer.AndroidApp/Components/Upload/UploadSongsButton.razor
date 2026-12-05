@@ -1,0 +1,48 @@
+@inject IAudioPicker PickerAudio
+@inject IUploadService ServiceUpload
+@inject ISyncService ServiceSync
+@inject IToastService ServiceToast
+@inherits BaseComponentElement
+@implements IDisposable
+
+<Button @attributes="AdditionalAttributes" class="@CssClass" Type="@HTMLButtonTypeEnum.Button" Status="StatusEnum.Highlight" Appearance="ButtonAppearanceEnum.Outline" Loading="@IsUploading" disabled="@IsOffline" @onclick="Click">
+    <MaterialIcon Icon="upload_file" Size="var(--size-icon-md)"/>
+    <span>@AndroidTexts.UploadButton</span>
+</Button>
+
+@code {
+
+    private bool IsOffline => ServiceSync.IsOffline;
+    private bool IsUploading => ServiceUpload.Progress is not null;
+
+    protected override void OnInitialized()
+    {
+        ServiceSync.Changed += OnStateChanged;
+        ServiceUpload.ProgressChanged += OnStateChanged;
+    }
+
+    private void OnStateChanged()
+    {
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    private async Task Click()
+    {
+        try
+        {
+            List<UploadFile> fileList = await PickerAudio.Pick();
+            if (fileList.Count > 0) await ServiceUpload.Upload(fileList);
+        }
+        catch (Exception exception)
+        {
+            ServiceToast.ShowError(exception.ToActionMessage());
+        }
+    }
+
+    public void Dispose()
+    {
+        ServiceSync.Changed -= OnStateChanged;
+        ServiceUpload.ProgressChanged -= OnStateChanged;
+    }
+
+}

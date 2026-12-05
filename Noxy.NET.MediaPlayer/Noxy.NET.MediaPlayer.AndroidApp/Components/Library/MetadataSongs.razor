@@ -1,0 +1,85 @@
+@inject IState<FeatureMetadataListState> StateMetadataList
+@inject IState<FeatureLibraryState> StateLibrary
+@inject IPlaybackControlService ServicePlaybackControl
+@inject IToastService ServiceToast
+@inherits BaseComponentElementFluxor
+
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    @if (Item is null)
+    {
+        @if (IsListLoaded)
+        {
+            <MessageBox MessageList="GoneMessageList" Status="StatusEnum.Warning"/>
+        }
+        else
+        {
+            <Loader Loading="true" Label="@AndroidTexts.MetadataLoading"/>
+        }
+    }
+    else
+    {
+        <h1>@Item.Name</h1>
+        <SongList FileList="_list.ShownList" OnPlay="Play"/>
+    }
+</div>
+
+@code {
+
+    // The artist, album or genre, and which one.
+    [Parameter, EditorRequired]
+    public MetadataKindEnum Kind { get; set; }
+
+    [Parameter, EditorRequired]
+    public Guid ID { get; set; }
+
+    // The songs of the item, as the page shows them: its own, forgotten when the page is left.
+    private MetadataFileList _list = new(MetadataKindEnum.Album, Guid.Empty);
+
+    private MetadataItem? Item => StateMetadataList.Value.ItemMapOf(Kind).GetValueOrDefault(ID);
+
+    // Until the lists are there the page is loading; once they are, an ID that is not in them is gone (deleted or merged).
+    private bool IsListLoaded => StateMetadataList.Value.ItemListOf(Kind).Count > 0;
+
+    private string[] GoneMessageList =>
+    [
+            Kind switch
+            {
+                    MetadataKindEnum.Album => AndroidTexts.AlbumGone,
+                    MetadataKindEnum.Artist => AndroidTexts.ArtistGone,
+                    MetadataKindEnum.Genre => AndroidTexts.GenreGone,
+                    _ => throw new InvalidEnumArgumentException(nameof(Kind), (int)Kind, typeof(MetadataKindEnum))
+            }
+    ];
+
+    private QueueSourceKindEnum Source => Kind switch
+    {
+            MetadataKindEnum.Artist => QueueSourceKindEnum.Artist,
+            MetadataKindEnum.Album => QueueSourceKindEnum.Album,
+            MetadataKindEnum.Genre => QueueSourceKindEnum.Genre,
+            _ => throw new InvalidEnumArgumentException(nameof(Kind), (int)Kind, typeof(MetadataKindEnum))
+    };
+
+    protected override void OnParametersSet()
+    {
+        base.OnParametersSet();
+
+        // Another item: nothing of the one before is kept. The songs follow the Library.
+        if (_list.Kind != Kind || _list.ID != ID) _list = new(Kind, ID);
+
+        _list.Follow(StateLibrary.Value.MediaList);
+    }
+
+    // The played list is what the page shows: the songs of the item, in the order shown.
+    private async Task Play(Guid mediaFileID)
+    {
+        try
+        {
+            await ServicePlaybackControl.StartMetadata(Source, ID, mediaFileID, _list.Sort, _list.Descending, _list.Search);
+        }
+        catch (Exception exception)
+        {
+            ServiceToast.ShowError(exception.ToActionMessage());
+        }
+    }
+
+}

@@ -1,0 +1,234 @@
+/* Thin scrollbars with no track: only the thumb shows, faint until the pointer is over what scrolls. */
+* {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-scrollbar-thumb) transparent;
+}
+
+*:hover {
+    scrollbar-color: var(--color-scrollbar-thumb-hover) transparent;
+}
+
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+html {
+    display: flex;
+    flex-flow: column;
+    flex: 1 0 auto;
+    height: 100%;
+    --maui-status-bar-safe-area-background: var(--color-primary);
+}
+
+body {
+    display: flex;
+    flex-flow: column;
+    flex: 1 1 auto;
+    margin: 0;
+    background: var(--color-primary);
+    color: var(--color-complementary);
+    font: var(--font-body);
+    overflow: auto;
+}
+
+#app {
+    display: flex;
+    flex-flow: column;
+    flex: 1 1 auto;
+    overflow: auto;
+}
+
+a {
+    color: var(--color-highlight);
+}
+
+/* Space between things comes from the row-gap of what holds them, never from the margins of the heading or the paragraph. */
+h1, h2, h3, h4, h5, h6, p {
+    margin: 0;
+}
+
+h1:focus {
+    outline: none;
+}
+
+/* One line that is cut off with an ellipsis when it does not fit, for an element that is already there (a cell, a link, a heading). For a plain span of text use the Ellipsis component, which also sets the tooltip. The element must be a block, a flex item or a grid item for the cut to work. */
+.text-ellipsis {
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+h1 {
+    font-size: var(--size-text-h1);
+}
+
+h2 {
+    font-size: var(--size-text-h2);
+}
+
+h3 {
+    font-size: var(--size-text-h3);
+}
+
+h4 {
+    font-size: var(--size-text-h4);
+}
+
+h5 {
+    font-size: var(--size-text-h5);
+}
+
+h6 {
+    font-size: var(--size-text-h6);
+}
+
+.valid.modified:not([type=checkbox]) {
+    outline: var(--size-border-width-sm) solid var(--color-success);
+}
+
+.invalid {
+    outline: var(--size-border-width-sm) solid var(--color-error);
+}
+
+.validation-message {
+    color: var(--color-error);
+}
+
+#blazor-error-ui {
+    display: none;
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    padding: var(--size-gap-xxs) var(--size-gap-sm);
+    background: var(--color-warning);
+    color: var(--color-dark);
+    z-index: 1000;
+}
+
+#blazor-error-ui .dismiss {
+    position: absolute;
+    top: var(--size-gap-xxs);
+    right: var(--size-gap-xs);
+    cursor: pointer;
+}
+
+@font-face {
+    font-family: "Material Symbols Outlined";
+    font-style: normal;
+    font-weight: 100 700;
+    font-display: block;
+    src: url("../fonts/MaterialSymbolsOutlined.woff2") format("woff2");
+}
+
+.material-symbols-outlined {
+    display: inline-block;
+    font-family: var(--font-family-icon);
+    font-style: normal;
+    font-weight: normal;
+    line-height: 1;
+    letter-spacing: normal;
+    text-transform: none;
+    white-space: nowrap;
+    word-wrap: normal;
+    direction: ltr;
+    font-feature-settings: "liga";
+    -webkit-font-smoothing: antialiased;
+}
+
+dialog {
+    border: var(--size-border-width-sm) solid var(--color-offset-primary-lg);
+    border-radius: var(--size-border-radius-lg);
+    background: var(--color-primary);
+    color: var(--color-complementary);
+}
+
+/* Only while open: a display set on the dialog itself would also show it closed. */
+dialog[open] {
+    display: flex;
+    flex-flow: column;
+    row-gap: var(--size-gap-xs);
+}
+
+/* What opens from a button (the menus, the queue, the list of devices) shares one surface, one kind of row and one kind of small heading, so they look like parts of the same thing. */
+.ContextMenu, .ContextMenu .submenu, .PopoverSurface {
+    /* No wider than the smallest screen we plan for (320px, which is --size-column), and never wider than the window; what does not fit is cut off with an ellipsis. */
+    width: min(var(--size-column), calc(100vw - 2 * var(--popover-margin, var(--size-gap-xxs))));
+    padding: var(--size-gap-xxxs);
+    border: var(--size-border-width-sm) solid var(--color-offset-primary-lg);
+    border-radius: var(--size-border-radius-lg);
+    background: var(--color-primary);
+    color: var(--color-complementary);
+}
+
+.PopoverRow {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: var(--size-gap-xxs);
+    min-height: var(--size-control-sm);
+    padding: var(--size-gap-xxs) var(--size-gap-xs);
+    border: none;
+    border-radius: var(--size-border-radius-md);
+    background: transparent;
+    color: var(--color-complementary);
+    font: var(--font-body);
+    text-align: left;
+    cursor: pointer;
+}
+
+.PopoverRow:hover, .PopoverRow:focus-visible {
+    background: var(--color-offset-primary-md);
+}
+
+.PopoverLabel {
+    padding: var(--size-gap-xxs) var(--size-gap-xs);
+    color: var(--color-muted);
+    font: var(--font-label);
+    text-transform: uppercase;
+}
+
+.ContextMenu .item {
+    padding: var(--size-gap-xxs) var(--size-gap-xs);
+    border: none;
+    border-radius: var(--size-border-radius-md);
+    background: transparent;
+    color: var(--color-complementary);
+    font: var(--font-body);
+    cursor: pointer;
+}
+
+.ContextMenu .item:hover:not([data-disabled]), .ContextMenu .item:focus-visible {
+    background: var(--color-offset-primary-md);
+}
+
+.ContextMenu .item[data-disabled] {
+    color: var(--color-disabled);
+}
+
+.ContextMenu .item[data-destructive]:not([data-disabled]) {
+    color: var(--color-error);
+}
+
+.Page {
+    display: flex;
+    flex-flow: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    gap: var(--size-gap-xl);
+    padding: var(--size-gap-lg);
+    overflow: auto;
+}
+
+.Page.PageFullscreen {
+    gap: 0;
+    padding: 0;
+}
+
+/* The counts text of a page header, such as how many rows there are and how many are ticked. */
+.header-counts {
+    color: var(--color-muted);
+    font: var(--font-label);
+}

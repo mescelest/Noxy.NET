@@ -1,0 +1,4 @@
+@inject ISessionService ServiceSession
+@inherits BaseComponentElement
+
+<Button @attributes="AdditionalAttributes" class="@CssClass" Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Error" @onclick="ServiceSession.SignOut">@AndroidTexts.SettingsSignOut</Button>

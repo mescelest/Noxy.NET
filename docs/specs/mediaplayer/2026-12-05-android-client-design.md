@@ -60,6 +60,18 @@ underneath exists once.
     - `IFolderOpener`, file save and pickers via the Android storage access framework.
 6. **Backend**: add the Android OAuth client ID to `Google:ClientIdList`. No code change expected.
 
+### Audio engine (decided while building phase 3, 2026-12-05)
+
+The contract (`IAudioPlayer`) is two files at a time (the loaded one and a preloaded one), volume, seek, position and the events `Changed`, `Ended`, `Advanced`, `Failed`. The Windows player keeps two independent players and runs the crossfade itself with a
+timer on their volumes, so gapless and crossfade work the same way whatever the engine. Normalisation arrives as the volume.
+
+- **Engine:** the platform `Android.Media.MediaPlayer`, two instances, the same loaded-plus-preloaded design as the Windows player. A file is awaited until prepared before it counts as loaded, so duration and seek work at once and there is no pending-seek
+  state. *(my call)*
+- **Why not ExoPlayer or MediaElement:** a binding adds packages and a second model (a playlist player) for something the contract already does with two players; MediaElement cannot hold two files for a crossfade. Cost if wrong: swap the class behind
+  `IAudioPlayer`, nothing else changes.
+- **System controls:** a platform `MediaSession` (lock screen, headset and notification buttons) is the Android `IMediaKeyService`; a foreground service of type `mediaPlayback` shows the media notification and keeps playback going with the screen off.
+  `MediaKeyState` (playing, title, artist) feeds both.
+
 ### Delivery order (decided by the user)
 
 1. **First version:** sign-in and server address, then upload, download and play music (library browsing, search, queue, mini and full player, and the settings and storage screens these need).

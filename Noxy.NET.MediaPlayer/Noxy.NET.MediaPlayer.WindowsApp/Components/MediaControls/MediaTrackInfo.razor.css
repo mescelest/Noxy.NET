@@ -1,0 +1,42 @@
+.MediaTrackInfo {
+    display: grid;
+    grid-template:
+            "album track" max-content
+            "album artist" max-content
+            / max-content max-content;
+    align-items: center;
+    column-gap: var(--size-gap-xs);
+}
+
+.album {
+    grid-area: album;
+    position: relative;
+    display: flex;
+}
+
+/* Over the picture, with a veil so the loader and the icon read on any cover. The cell fills the picture, so both layers are as big as it is. */
+.waiting {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    border-radius: var(--size-border-radius-md);
+    background: color-mix(in srgb, var(--color-primary) var(--glass-opacity), transparent);
+}
+
+/* The loader and the icon are two layers in one cell, each centred in it, so the icon is in the middle of the loader. */
+.layer {
+    grid-area: 1 / 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.track {
+    grid-area: track;
+}
+
+.artist {
+    grid-area: artist;
+    color: var(--color-muted);
+    font: var(--font-label);
+}

@@ -1,0 +1,19 @@
+.SettingToggle {
+    display: flex;
+    flex-flow: row;
+    flex: 0 0 auto;
+    align-items: center;
+    column-gap: var(--size-gap-md);
+}
+
+.text {
+    display: flex;
+    flex-flow: column;
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.help {
+    font: var(--font-message);
+    color: var(--color-muted);
+}

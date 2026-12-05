@@ -1,0 +1,83 @@
+﻿@* System libraries *@
+@using Microsoft.AspNetCore.Components.Forms
+@using Microsoft.AspNetCore.Components.Routing
+@using Microsoft.AspNetCore.Components.Web
+@using Microsoft.AspNetCore.Components.Web.Virtualization
+@using Microsoft.JSInterop
+
+@using System.ComponentModel
+@using System.Diagnostics.CodeAnalysis
+@using System.Globalization
+@using System.Net
+@using System.Net.Http
+@using System.Net.Http.Json
+@using System.Text.Json
+@using System.Web
+
+@* First-party libraries *@
+
+@using Noxy.NET.MediaPlayer.Domain.Declarations
+@using Noxy.NET.MediaPlayer.Domain.Enums
+@using Noxy.NET.MediaPlayer.Domain.Models
+@using Noxy.NET.MediaPlayer.Domain.Responses.Media
+@using Noxy.NET.MediaPlayer.Domain.Responses.Playlist
+@using Noxy.NET.MediaPlayer.Domain.Responses.Setting
+
+@using Noxy.NET.MediaPlayer.Presentation
+@using Noxy.NET.MediaPlayer.Presentation.Declarations
+@using Noxy.NET.MediaPlayer.Presentation.Resources
+@using Noxy.NET.MediaPlayer.Presentation.Enums
+@using Noxy.NET.MediaPlayer.Presentation.Exceptions
+@using Noxy.NET.MediaPlayer.Presentation.Extensions
+@using Noxy.NET.MediaPlayer.Presentation.Features.Library
+@using Noxy.NET.MediaPlayer.Presentation.Features.MetadataList
+@using Noxy.NET.MediaPlayer.Presentation.Features.PlaylistList
+@using Noxy.NET.MediaPlayer.Presentation.Features.Player
+@using Noxy.NET.MediaPlayer.Presentation.Features.Session
+@using Noxy.NET.MediaPlayer.Presentation.Features.PlayerTimer
+@using Noxy.NET.MediaPlayer.Presentation.Features.Search
+@using Noxy.NET.MediaPlayer.Presentation.Features.Shell
+@using Noxy.NET.MediaPlayer.Presentation.Interfaces.Services
+@using Noxy.NET.MediaPlayer.Presentation.Interfaces.Stores
+@using Noxy.NET.MediaPlayer.Presentation.Models
+@using Noxy.NET.MediaPlayer.Presentation.Models.FormModel
+@using Noxy.NET.MediaPlayer.Presentation.Services
+
+@using Noxy.NET.UI.Abstractions
+@using Noxy.NET.UI.Components
+@using Noxy.NET.UI.Components.Abstractions
+@using Noxy.NET.UI.Components.Containers
+@using Noxy.NET.UI.Components.Elements
+@using Noxy.NET.UI.Components.ContextMenu
+@using Noxy.NET.UI.Components.Graphics
+@using Noxy.NET.UI.Components.InputControls
+@using Noxy.NET.UI.Components.InputElements
+@using Noxy.NET.UI.Components.InputGroups
+@using Noxy.NET.UI.Components.Table
+@using Noxy.NET.UI.Components.Typography
+@using Noxy.NET.UI.Enums
+@using Noxy.NET.UI.Extensions
+@using Noxy.NET.UI.Interfaces
+@using Noxy.NET.UI.Models
+@using Noxy.NET.UI.Models.Abstractions
+@using Noxy.NET.UI.Models.Colors
+@using Noxy.NET.UI.Models.Forms
+
+@* Third-party libraries *@
+
+@using Fluxor
+@using Fluxor.Blazor.Web.Components
+
+
+@* This app *@
+@using Noxy.NET.MediaPlayer.AndroidApp.Pages
+@using Noxy.NET.MediaPlayer.AndroidApp.Resources
+@using Noxy.NET.MediaPlayer.AndroidApp.Services
+@using Noxy.NET.MediaPlayer.AndroidApp.Components.Layouts
+@using Noxy.NET.MediaPlayer.AndroidApp.Components.Library
+@using Noxy.NET.MediaPlayer.AndroidApp.Components.Queue
+@using Noxy.NET.MediaPlayer.Domain.Responses.Remote
+@using Noxy.NET.MediaPlayer.AndroidApp.Components.Login
+@using Noxy.NET.MediaPlayer.AndroidApp.Components.Player
+@using Noxy.NET.MediaPlayer.AndroidApp.Components.Upload
+@using Noxy.NET.MediaPlayer.AndroidApp.Components.Settings

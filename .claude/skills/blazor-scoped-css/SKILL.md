@@ -31,7 +31,8 @@ user has corrected this several times (2026-12-02, 2026-12-04). The exact cause 
 
 ## Check before saying it works
 
-- Open the compiled file `Noxy.NET.MediaPlayer.App/obj/Debug/<tfm>/scopedcss/Components/<Folder>/<Component>.razor.rz.scp.css` after a build and read the selector; the scope attribute (`[b-xxxx]`) must sit on the element you wrote in your own markup, followed
+- Open the compiled file `Noxy.NET.MediaPlayer.WindowsApp/obj/Debug/<tfm>/scopedcss/Components/<Folder>/<Component>.razor.rz.scp.css` after a build and read the selector; the scope attribute (`[b-xxxx]`) must sit on the element you wrote in your own markup,
+  followed
   by the `::deep` chain.
 - Razor and CSS cannot be driven from the CLI. Compile-check the App, then **tell the user plainly that the look is unchecked** and list what to look at. Never claim a layout works from the CSS alone.
 

@@ -1,0 +1,107 @@
+@inject IRemotePlaybackService ServiceRemote
+@inject IPlaybackControlService ServicePlaybackControl
+@inject IDeviceService ServiceDevice
+@inject IState<FeatureSessionState> StateSession
+@inherits BaseComponentElementFluxor
+@implements IDisposable
+
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" disabled="@IsOffline" aria-expanded="@_open" @onclick="Toggle">
+        <MaterialIcon Icon="devices" Size="var(--size-icon-sm)"/>
+        <span>@DeviceLabel</span>
+    </Button>
+
+    @if (_open)
+    {
+        <div class="list">
+            <span class="title">@AndroidTexts.DevicePickerTitle</span>
+            <ul role="listbox">
+                @foreach (ResponseDevice device in DeviceList)
+                {
+                    <li>
+                        <button type="button" role="option" class="device" data-selected="@device.IsActive" aria-selected="@device.IsActive" @onclick="() => Choose(device)">
+                            <span class="name text-ellipsis">@NameOf(device)</span>
+                            @if (device.IsActive)
+                            {
+                                <MaterialIcon Icon="check" Size="var(--size-icon-sm)"/>
+                            }
+                        </button>
+                    </li>
+                }
+                @if (DeviceList.Count == 0)
+                {
+                    <li class="none">@AndroidTexts.DevicePickerNone</li>
+                }
+            </ul>
+        </div>
+    }
+</div>
+
+@code {
+
+    private bool _open;
+    private Guid? _thisID;
+    private string? _movingTo;
+
+    // Offline there is no live session to move.
+    private bool IsOffline => StateSession.Value.IsOffline || !ServiceRemote.IsOnline;
+
+    private string NameOf(ResponseDevice device) => device.DeviceID == _thisID ? string.Format(AndroidTexts.DevicePickerThisDeviceNamed, device.Name) : device.Name;
+
+    private string DeviceLabel => _movingTo is not null ? string.Format(AndroidTexts.DevicePickerMoving, _movingTo) : ServiceRemote.Role == PlaybackRoleEnum.Controller ? string.Format(AndroidTexts.DevicePickerPlayingOn, ActiveName) : AndroidTexts.DevicePickerThisDevice;
+
+    private string ActiveName => ServiceRemote.DeviceList.FirstOrDefault(x => x.DeviceID == ServiceRemote.ActiveDeviceID)?.Name ?? AndroidTexts.DevicePickerAnotherDevice;
+
+    // This device first, then the others in the order the server sent them.
+    private List<ResponseDevice> DeviceList => [.. ServiceRemote.DeviceList.OrderByDescending(x => x.DeviceID == _thisID)];
+
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync();
+        _thisID = await ServiceDevice.GetDeviceID();
+        ServiceRemote.Changed += OnChanged;
+        ServicePlaybackControl.TransferFailed += OnTransferFailed;
+    }
+
+    private void OnChanged()
+    {
+        _movingTo = null;
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    private void OnTransferFailed()
+    {
+        _movingTo = null;
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    private void Toggle()
+    {
+        _open = !_open;
+    }
+
+    private async Task Choose(ResponseDevice device)
+    {
+        _open = false;
+
+        // Moving to the device that already plays changes nothing and no update follows, so there is nothing to wait for.
+        if (device.IsActive || (device.DeviceID == _thisID && ServiceRemote.Role != PlaybackRoleEnum.Controller)) return;
+
+        _movingTo = device.Name;
+        try
+        {
+            await ServicePlaybackControl.Transfer(device.DeviceID);
+        }
+        catch (Exception)
+        {
+            _movingTo = null;
+        }
+    }
+
+    public void Dispose()
+    {
+        ServiceRemote.Changed -= OnChanged;
+        ServicePlaybackControl.TransferFailed -= OnTransferFailed;
+    }
+
+}

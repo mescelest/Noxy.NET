@@ -1,0 +1,50 @@
+.FullPlayer {
+    display: flex;
+    flex-flow: column;
+    flex: 1 1 auto;
+    row-gap: var(--size-gap-lg);
+}
+
+.back {
+    align-self: flex-start;
+}
+
+.song {
+    display: flex;
+    flex-flow: column;
+    flex: 1 1 auto;
+    justify-content: center;
+    row-gap: var(--size-gap-xxs);
+}
+
+.artist {
+    font: var(--font-body);
+}
+
+.status {
+    font: var(--font-message);
+    color: var(--color-muted);
+}
+
+.position {
+    display: flex;
+    flex-flow: column;
+    flex: 0 0 auto;
+    row-gap: var(--size-gap-xxs);
+}
+
+.times {
+    display: flex;
+    flex-flow: row;
+    justify-content: space-between;
+    font: var(--font-message);
+    color: var(--color-muted);
+}
+
+.transport {
+    display: flex;
+    flex-flow: row;
+    flex: 0 0 auto;
+    justify-content: space-evenly;
+    padding-bottom: var(--size-gap-lg);
+}

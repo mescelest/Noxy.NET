@@ -1,0 +1,152 @@
+@inject PlaybackDisplayReader Reader
+@inject IRemotePlaybackService ServiceRemote
+@inject IPlaybackControlService ServicePlaybackControl
+@inject IToastService ServiceToast
+@inject NavigationManager Navigation
+@inherits BaseComponentElementFluxor
+@implements IDisposable
+
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    <Button class="back" Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" IsIcon="true" title="@AndroidTexts.PlayerBack" aria-label="@AndroidTexts.PlayerBack" @onclick="Close">
+        <MaterialIcon Icon="keyboard_arrow_down" Size="var(--size-icon-md)"/>
+    </Button>
+
+    <div class="song">
+        <h1 class="title">@Display.Title</h1>
+        <span class="artist">@Display.Artist</span>
+        <span class="status">@Display.Status</span>
+    </div>
+
+    <div class="position">
+        <SeekBar Value="PositionCurrent.TotalSeconds" Max="DurationSeconds" Label="@AndroidTexts.PlayerPosition" OnInput="InputSeek" OnChange="ChangeSeek"/>
+        <div class="times">
+            <span>@PositionText</span>
+            <span>@DurationText</span>
+        </div>
+    </div>
+
+    <DevicePicker/>
+
+    <div class="transport">
+        <Button Type="@HTMLButtonTypeEnum.Button" Status="StatusEnum.Highlight" IsIcon="true" aria-label="@AndroidTexts.PlaybackPrevious" @onclick="Previous">
+            <MaterialIcon Icon="skip_previous" Size="var(--size-icon-md)"/>
+        </Button>
+        <Button Type="@HTMLButtonTypeEnum.Button" Status="StatusEnum.Highlight" IsIcon="true" aria-label="@ToggleLabel" @onclick="Toggle">
+            <MaterialIcon Icon="@ToggleIcon" Size="var(--size-icon-md)"/>
+        </Button>
+        <Button Type="@HTMLButtonTypeEnum.Button" Status="StatusEnum.Highlight" IsIcon="true" aria-label="@AndroidTexts.PlaybackNext" @onclick="Next">
+            <MaterialIcon Icon="skip_next" Size="var(--size-icon-md)"/>
+        </Button>
+    </div>
+</div>
+
+@code {
+
+    private const int TickMilliseconds = 250;
+
+    // Half of the seek bar's step of 0.01 seconds.
+    private const double SeekToleranceSeconds = 0.005;
+
+    private TimeSpan? _dragPosition;
+    private double? _committedSeconds;
+    private CancellationTokenSource? _tickSource;
+
+    // This device's player, or the active device's while this one controls another.
+    private PlaybackDisplay Display => Reader.Read(_dragPosition);
+
+    private double DurationSeconds => Math.Max(1, Display.Duration.TotalSeconds);
+
+    private TimeSpan PositionCurrent => Display.Position;
+
+    private string PositionText => ((TimeSpan?)PositionCurrent).ToDurationText();
+    private string DurationText => ((TimeSpan?)Display.Duration).ToDurationText();
+
+    private string ToggleIcon => Display.IsPlaying ? "pause" : "play_arrow";
+    private string ToggleLabel => Display.IsPlaying ? AndroidTexts.PlaybackPause : AndroidTexts.PlaybackPlay;
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        ServiceRemote.Changed += OnRemoteChanged;
+        _tickSource = new();
+        _ = Tick(_tickSource.Token);
+    }
+
+    private void OnRemoteChanged()
+    {
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    private async Task Tick(CancellationToken token)
+    {
+        using PeriodicTimer timer = new(TimeSpan.FromMilliseconds(TickMilliseconds));
+        try
+        {
+            while (await timer.WaitForNextTickAsync(token))
+            {
+                if (Display.IsPlaying && _dragPosition is null) await InvokeAsync(StateHasChanged);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // The player is closed.
+        }
+    }
+
+    private void InputSeek(double seconds)
+    {
+        // The web view reports the end of a drag as the change first and the last input after it, so an input that repeats the value just committed is the tail of that gesture, not a new drag.
+        bool isTail = _committedSeconds is { } committed && Math.Abs(committed - seconds) < SeekToleranceSeconds;
+        _committedSeconds = null;
+        if (isTail) return;
+
+        _dragPosition = TimeSpan.FromSeconds(seconds);
+    }
+
+    private async Task ChangeSeek(double seconds)
+    {
+        _committedSeconds = seconds;
+        _dragPosition = null;
+        await Run(() => ServicePlaybackControl.Seek(TimeSpan.FromSeconds(seconds)));
+    }
+
+    private async Task Toggle()
+    {
+        await Run(ServicePlaybackControl.TogglePlay);
+    }
+
+    private async Task Next()
+    {
+        await Run(ServicePlaybackControl.Next);
+    }
+
+    private async Task Previous()
+    {
+        await Run(ServicePlaybackControl.Previous);
+    }
+
+    private void Close()
+    {
+        Navigation.NavigateTo(string.Empty);
+    }
+
+    private async Task Run(Func<Task> action)
+    {
+        try
+        {
+            await action();
+        }
+        catch (Exception exception)
+        {
+            ServiceToast.ShowError(exception.ToActionMessage());
+        }
+    }
+
+    public void Dispose()
+    {
+        ServiceRemote.Changed -= OnRemoteChanged;
+        _tickSource?.Cancel();
+        _tickSource?.Dispose();
+    }
+
+}

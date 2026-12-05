@@ -1,0 +1,136 @@
+@inject IQueueService ServiceQueue
+@inject IPlayerService ServicePlayer
+@inject IPlaybackControlService ServicePlaybackControl
+@inject IState<FeatureLibraryState> StateLibrary
+@inject IState<FeaturePlaylistListState> StatePlaylistList
+@inject IState<FeatureMetadataListState> StateMetadataList
+@inject IToastService ServiceToast
+@inherits BaseComponentElementFluxor
+@implements IDisposable
+
+@if (_model.RowList.Count == 0)
+{
+    <EmptyState @attributes="AdditionalAttributes" class="@CssClass" Title="@AndroidTexts.QueueEmpty"/>
+}
+else
+{
+    <div @attributes="AdditionalAttributes" class="@CssClass">
+        <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" @onclick="Clear">@AndroidTexts.QueueClear</Button>
+        <ul>
+            @foreach (QueueListRow row in _model.RowList)
+            {
+                @if (row.Item is { } item)
+                {
+                    <QueueRow @key="item.ItemID" Item="item" MediaFile="MediaOf(item.MediaFileID)" Kind="row.Kind" OnJump="Jump" OnRemove="Remove"/>
+                }
+                else
+                {
+                    <li class="heading">@DividerText(row)</li>
+                }
+            }
+        </ul>
+    </div>
+}
+
+@code {
+
+    private QueueListModel _model = new([], -1);
+    private Dictionary<Guid, ResponseMediaFile>? _mediaMap;
+    private List<ResponseMediaFile>? _mediaMapSource;
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        ServiceQueue.Changed += OnQueueChanged;
+        Rebuild();
+    }
+
+    private void OnQueueChanged()
+    {
+        _ = InvokeAsync(() =>
+        {
+            Rebuild();
+            StateHasChanged();
+        });
+    }
+
+    private void Rebuild()
+    {
+        ResponseQueue queue = ServiceQueue.GetSnapshot();
+        _model = queue.ToListModel(SourceNameOf(queue));
+    }
+
+    // A playlist source is named after its playlist, an artist, album or genre source after it; the library has no name of its own.
+    private string? SourceNameOf(ResponseQueue queue)
+    {
+        switch (queue.Source)
+        {
+            case { Kind: QueueSourceKindEnum.Playlist, PlaylistID: { } playlistID }:
+                return StatePlaylistList.Value.PlaylistList.FirstOrDefault(x => x.ID == playlistID)?.Name;
+            case { Kind: QueueSourceKindEnum.Artist, MetadataID: { } artistID }:
+                return StateMetadataList.Value.ItemMapOf(MetadataKindEnum.Artist).GetValueOrDefault(artistID)?.Name;
+            case { Kind: QueueSourceKindEnum.Album, MetadataID: { } albumID }:
+                return StateMetadataList.Value.ItemMapOf(MetadataKindEnum.Album).GetValueOrDefault(albumID)?.Name;
+            case { Kind: QueueSourceKindEnum.Genre, MetadataID: { } genreID }:
+                return StateMetadataList.Value.ItemMapOf(MetadataKindEnum.Genre).GetValueOrDefault(genreID)?.Name;
+            case { Kind: QueueSourceKindEnum.Library }:
+                return null;
+            default:
+                // A source whose ID is missing, or no source.
+                return null;
+        }
+    }
+
+    private static string DividerText(QueueListRow row)
+    {
+        switch (row.Kind)
+        {
+            case QueueRowKindEnum.DividerCurrent:
+                return AndroidTexts.QueueDividerCurrent;
+            case QueueRowKindEnum.DividerUserQueue:
+                return AndroidTexts.QueueDividerUserQueue;
+            case QueueRowKindEnum.DividerSource:
+                return string.Format(AndroidTexts.QueueDividerSource, row.SourceName ?? AndroidTexts.QueueSourceLibrary);
+            case QueueRowKindEnum.History:
+            case QueueRowKindEnum.Current:
+            case QueueRowKindEnum.UserQueue:
+            case QueueRowKindEnum.Source:
+                throw new InvalidOperationException("A song row has no heading text.");
+            default:
+                throw new InvalidEnumArgumentException(nameof(row), (int)row.Kind, typeof(QueueRowKindEnum));
+        }
+    }
+
+    private ResponseMediaFile? MediaOf(Guid mediaFileID)
+    {
+        if (_mediaMap is null || !ReferenceEquals(_mediaMapSource, StateLibrary.Value.MediaList))
+        {
+            _mediaMapSource = StateLibrary.Value.MediaList;
+            _mediaMap = _mediaMapSource.ToDictionary(x => x.ID);
+        }
+
+        return _mediaMap.GetValueOrDefault(mediaFileID);
+    }
+
+    private Task Jump(Guid itemID) => Run(() => ServicePlaybackControl.JumpTo(itemID, true));
+    private Task Remove(Guid itemID) => Run(() => ServicePlaybackControl.RemoveFromQueue(itemID));
+    private Task Clear() => Run(ServicePlayer.Clear);
+
+    private async Task Run(Func<Task> action)
+    {
+        try
+        {
+            await action();
+        }
+        catch (Exception exception)
+        {
+            ServiceToast.ShowError(exception.ToActionMessage());
+        }
+    }
+
+    public void Dispose()
+    {
+        ServiceQueue.Changed -= OnQueueChanged;
+    }
+
+}

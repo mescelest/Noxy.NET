@@ -117,7 +117,7 @@ public class SettingFlowTest
         HttpResponseMessage merge = await Patch(api, user, SettingKey.MergeOnRename, """{"value":true}""");
         HttpResponseMessage keep = await Patch(api, user, SettingKey.KeepQueuedItems, """{"value":true}""");
         HttpResponseMessage prefetch = await Patch(api, user, SettingKey.PrefetchCount, """{"value":5}""");
-        HttpResponseMessage update = await Patch(api, user, SettingKey.UpdateFileMetadata, """{"value":true}""");
+        HttpResponseMessage update = await Patch(api, user, SettingKey.UpdateFileMetadata, """{"value":false}""");
         HttpResponseMessage unmute = await Patch(api, user, SettingKey.UnmuteVolume, """{"value":80}""");
         HttpResponseMessage wheel = await Patch(api, user, SettingKey.VolumeWheelStep, """{"value":10}""");
         HttpResponseMessage normalize = await Patch(api, user, SettingKey.NormalizeVolume, """{"value":false}""");
@@ -141,7 +141,7 @@ public class SettingFlowTest
         Assert.True(Value(list.Single(x => x.Key == SettingKey.KeepQueuedItems)).GetBoolean());
         Assert.True(Value(list.Single(x => x.Key == SettingKey.MergeOnRename)).GetBoolean());
         Assert.Equal(5, Value(list.Single(x => x.Key == SettingKey.PrefetchCount)).GetInt32());
-        Assert.True(Value(list.Single(x => x.Key == SettingKey.UpdateFileMetadata)).GetBoolean());
+        Assert.False(Value(list.Single(x => x.Key == SettingKey.UpdateFileMetadata)).GetBoolean());
         Assert.Equal(80, Value(list.Single(x => x.Key == SettingKey.UnmuteVolume)).GetInt32());
         Assert.Equal(10, Value(list.Single(x => x.Key == SettingKey.VolumeWheelStep)).GetInt32());
         Assert.False(Value(list.Single(x => x.Key == SettingKey.NormalizeVolume)).GetBoolean());

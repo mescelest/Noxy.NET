@@ -60,7 +60,8 @@ The user shares the media files held on a device with other people, especially s
   - **Open containing folder**: third. Where the platform has a file manager (`CanOpenFolder`) and the media file is held.
   - The selected files, the whole-selection actions and the result messages follow the `ILibraryActionService` pattern.
 - **Update all.** One action in the Library only (not in the queue or on a playlist's page), in the Library's Actions menu: "Update all files (N)" with the count of out-of-date files, hidden when there are none. The Actions button stays enabled while the count is above zero, even with nothing ticked, and then offers only this item. (The user's call: Library only.)
-- **Setting.** An account boolean `UpdateFileMetadata` in `SettingCatalog`, default **off** (my call: a tag write can rewrite the whole file, which costs disk and battery). When on, the device checks its files and then writes the ones that differ, at start and whenever the library or a download changes.
+- **Setting.** An account boolean `UpdateFileMetadata` in `SettingCatalog`, default **on** (changed from off: files stay in step without the user having to find the setting; a tag write can rewrite the whole file, which costs disk and battery, so it can be
+  turned off). When on, the device checks its files and then writes the ones that differ, at start and whenever the library or a download changes.
 - All of them use one service on the device, `IFileTagService`, so the setting only decides when it is called. Calls do not overlap, and a file problem never throws out of it.
 
 ### Showing it

@@ -137,11 +137,11 @@ public class SettingCatalogTest
 
 
     [Fact]
-    public void Catalog_ContainsUpdateFileMetadata_DefaultFalse()
+    public void Catalog_ContainsUpdateFileMetadata_DefaultTrue()
     {
         Assert.Contains(SettingCatalog.UpdateFileMetadata, SettingCatalog.DeclarationList);
         Assert.Equal(SettingValueTypeEnum.Boolean, SettingCatalog.UpdateFileMetadata.ValueType);
-        Assert.Equal(false, SettingCatalog.UpdateFileMetadata.DefaultValue);
+        Assert.Equal(true, SettingCatalog.UpdateFileMetadata.DefaultValue);
         Assert.Equal("UpdateFileMetadata", SettingKey.UpdateFileMetadata);
     }
 

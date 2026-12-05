@@ -1,0 +1,14 @@
+@page "/album/{Id:guid}"
+@inherits BaseComponentPage
+
+<div class="@CssClass">
+    <MetadataSongs Kind="MetadataKindEnum.Album" ID="Id"/>
+</div>
+
+@code {
+
+    // The ID of the album.
+    [Parameter, EditorRequired]
+    public Guid Id { get; set; }
+
+}

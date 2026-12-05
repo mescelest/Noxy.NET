@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Placeholder logo: a black cat in an oversized wizard hat, until there is real art. Centred and about 85% of the square; a real icon needs more room around it for Android. -->
+<svg width="456" height="456" viewBox="0 0 456 456" version="1.1" xmlns="http://www.w3.org/2000/svg">
+    <!-- The drawing spans y 28 to 384 and x 76 to 380; this centres it in the square and makes it a tenth bigger. -->
+    <g transform="translate(228 228) scale(1.1) translate(-228 -206)">
+        <!-- ears: their base is inside the head, so they grow out of it and the brim of the hat sits across them -->
+        <polygon points="130,280 96,168 192,224" fill="#17112A"/>
+        <polygon points="326,280 360,168 264,224" fill="#17112A"/>
+        <polygon points="136,262 112,190 172,226" fill="#7A3A66"/>
+        <polygon points="320,262 344,190 284,226" fill="#7A3A66"/>
+        <!-- head -->
+        <ellipse cx="228" cy="296" rx="112" ry="88" fill="#17112A"/>
+        <!-- eyes -->
+        <ellipse cx="188" cy="296" rx="16" ry="20" fill="#FFE14D"/>
+        <ellipse cx="268" cy="296" rx="16" ry="20" fill="#FFE14D"/>
+        <ellipse cx="188" cy="296" rx="5" ry="16" fill="#17112A"/>
+        <ellipse cx="268" cy="296" rx="5" ry="16" fill="#17112A"/>
+        <!-- nose, mouth, whiskers -->
+        <polygon points="217,327 239,327 228,339" fill="#FF7BA3"/>
+        <path d="M228 339 Q228 353 214 353 M228 339 Q228 353 242 353" fill="none" stroke="#B9A9E8" stroke-width="3" stroke-linecap="round"/>
+        <g stroke="#B9A9E8" stroke-width="3" stroke-linecap="round" fill="none">
+            <path d="M156 330 L104 320"/>
+            <path d="M156 342 L108 352"/>
+            <path d="M300 330 L352 320"/>
+            <path d="M300 342 L348 352"/>
+        </g>
+        <!-- oversized wizard hat, the tip bent over -->
+        <path d="M112 232 C132 150 168 84 214 52 C238 36 270 28 292 40 C268 40 262 62 266 92 C282 140 316 196 344 232 Z" fill="#8E73FF"/>
+        <path d="M214 52 C238 36 270 28 292 40 C268 40 262 62 266 92 C282 140 316 196 344 232 L296 232 C286 170 262 110 240 70 Z" fill="#6B4FE0"/>
+        <path d="M122 206 Q228 232 334 206 L342 232 Q228 262 114 232 Z" fill="#FFC83D"/>
+        <ellipse cx="228" cy="236" rx="152" ry="26" fill="#6B4FE0"/>
+        <path d="M122 206 Q228 232 334 206 L342 232 Q228 262 114 232 Z" fill="#FFC83D"/>
+        <!-- star -->
+        <polygon points="194,150 200,166 217,167 204,178 208,195 194,186 180,195 184,178 171,167 188,166" fill="#FFC83D"/>
+    </g>
+</svg>

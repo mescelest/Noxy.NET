@@ -1,0 +1,395 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+    <data name="AppName" xml:space="preserve">
+    <value>Noxy Player</value>
+        <comment>The name of the app, on the sign-in screen.</comment>
+  </data>
+    <data name="NavigationLabel" xml:space="preserve">
+    <value>Main navigation</value>
+        <comment>The accessible name of the bar at the bottom of the screen.</comment>
+  </data>
+    <data name="NavLibrary" xml:space="preserve">
+    <value>Library</value>
+        <comment>The bottom navigation: the page with the songs.</comment>
+  </data>
+    <data name="NavSearch" xml:space="preserve">
+    <value>Search</value>
+        <comment>The bottom navigation: the search page.</comment>
+  </data>
+    <data name="NavQueue" xml:space="preserve">
+    <value>Queue</value>
+        <comment>The bottom navigation: the queue.</comment>
+  </data>
+    <data name="NavSettings" xml:space="preserve">
+    <value>Settings</value>
+        <comment>The bottom navigation: the settings.</comment>
+  </data>
+    <data name="LibraryEmptyTitle" xml:space="preserve">
+    <value>No songs yet</value>
+        <comment>The Library when there is nothing in it.</comment>
+  </data>
+    <data name="LibraryEmptyDescription" xml:space="preserve">
+    <value>Upload songs, or sync them from your server.</value>
+        <comment>The Library when there is nothing in it.</comment>
+  </data>
+    <data name="LoginServerLabel" xml:space="preserve">
+    <value>Server</value>
+        <comment>The label of the server address field on the sign-in screen.</comment>
+  </data>
+    <data name="LoginServerChecking" xml:space="preserve">
+    <value>Checking the server...</value>
+        <comment>Under the server address while it is checked.</comment>
+  </data>
+    <data name="LoginServerReachable" xml:space="preserve">
+    <value>The server answered.</value>
+        <comment>Under the server address when it answered.</comment>
+  </data>
+    <data name="LoginServerUnreachable" xml:space="preserve">
+    <value>The server did not answer.</value>
+        <comment>Under the server address when it did not answer.</comment>
+  </data>
+    <data name="LoginGoogle" xml:space="preserve">
+    <value>Sign in with Google</value>
+        <comment>The button that signs in with a Google account.</comment>
+  </data>
+    <data name="LoginOr" xml:space="preserve">
+    <value>or</value>
+        <comment>Between the Google button and the email and password form.</comment>
+  </data>
+    <data name="LoginSignIn" xml:space="preserve">
+    <value>Sign in</value>
+        <comment>The button that signs in with an email address and a password.</comment>
+  </data>
+    <data name="LibraryTitle" xml:space="preserve">
+    <value>Library</value>
+        <comment>The title of the Library page.</comment>
+  </data>
+    <data name="SettingsTitle" xml:space="preserve">
+    <value>Settings</value>
+        <comment>The title of the Settings page.</comment>
+  </data>
+    <data name="SettingsSignOut" xml:space="preserve">
+    <value>Sign out</value>
+        <comment>The button on the Settings page that signs the user out.</comment>
+  </data>
+    <data name="PlaybackChannelName" xml:space="preserve">
+    <value>Playback</value>
+        <comment>The name of the notification channel of the media notification, in the system settings.</comment>
+  </data>
+    <data name="PlaybackPrevious" xml:space="preserve">
+    <value>Previous</value>
+        <comment>The button of the media notification that goes to the previous song.</comment>
+  </data>
+    <data name="PlaybackPlay" xml:space="preserve">
+    <value>Play</value>
+        <comment>The button of the media notification that starts playing.</comment>
+  </data>
+    <data name="PlaybackPause" xml:space="preserve">
+    <value>Pause</value>
+        <comment>The button of the media notification that pauses.</comment>
+  </data>
+    <data name="PlaybackNext" xml:space="preserve">
+    <value>Next</value>
+        <comment>The button of the media notification that goes to the next song.</comment>
+  </data>
+    <data name="LibrarySearch" xml:space="preserve">
+    <value>Search songs</value>
+        <comment>The placeholder and the name of the search field of the Library.</comment>
+  </data>
+    <data name="SongPlay" xml:space="preserve">
+    <value>Play {0}</value>
+        <comment>The name of the button of a song row that plays the song; the argument is the title.</comment>
+  </data>
+    <data name="SongDownload" xml:space="preserve">
+    <value>Download to this device</value>
+        <comment>The button of a song row that downloads the song.</comment>
+  </data>
+    <data name="SongDownloading" xml:space="preserve">
+    <value>Downloading, tap to cancel</value>
+        <comment>The button of a song row while the song downloads.</comment>
+  </data>
+    <data name="SongOnDevice" xml:space="preserve">
+    <value>On this device, tap to remove</value>
+        <comment>The button of a song row of a song that is on this device.</comment>
+  </data>
+    <data name="SongFailed" xml:space="preserve">
+    <value>The download failed, tap to try again</value>
+        <comment>The button of a song row whose download failed.</comment>
+  </data>
+    <data name="UploadButton" xml:space="preserve">
+    <value>Upload songs</value>
+        <comment>The button that picks songs on the phone and uploads them to the library.</comment>
+  </data>
+    <data name="UploadCancel" xml:space="preserve">
+    <value>Cancel</value>
+        <comment>The button of the upload toast that stops the upload.</comment>
+  </data>
+    <data name="UploadProgress" xml:space="preserve">
+    <value>Uploading {0} of {1}</value>
+        <comment>The toast while songs are uploaded: how many are done and how many there are.</comment>
+  </data>
+    <data name="UploadProgressFailed" xml:space="preserve">
+    <value>Uploading {0} of {1} ({2} failed)</value>
+        <comment>The toast while songs are uploaded and some of them failed.</comment>
+  </data>
+    <data name="UploadAddedOne" xml:space="preserve">
+    <value>1 song was added to your library.</value>
+        <comment>The toast when one song was uploaded.</comment>
+  </data>
+    <data name="UploadAddedMany" xml:space="preserve">
+    <value>{0} songs were added to your library.</value>
+        <comment>The toast when several songs were uploaded.</comment>
+  </data>
+    <data name="UploadDuplicateOne" xml:space="preserve">
+    <value>1 song is already in your library.</value>
+        <comment>The toast when an uploaded song was already in the library.</comment>
+  </data>
+    <data name="UploadDuplicateMany" xml:space="preserve">
+    <value>{0} songs are already in your library.</value>
+        <comment>The toast when uploaded songs were already in the library.</comment>
+  </data>
+    <data name="UploadFailureLine" xml:space="preserve">
+    <value>{0}: {1}</value>
+        <comment>The toast of a song that could not be uploaded: its name and why.</comment>
+  </data>
+    <data name="MiniPlayerLabel" xml:space="preserve">
+    <value>Now playing</value>
+        <comment>The accessible name of the mini player above the bottom bar.</comment>
+  </data>
+    <data name="PlayerBack" xml:space="preserve">
+    <value>Back</value>
+        <comment>The button of the full player that goes back to the page before it.</comment>
+  </data>
+    <data name="PlayerPosition" xml:space="preserve">
+    <value>Position in the song</value>
+        <comment>The accessible name of the seek bar of the full player.</comment>
+  </data>
+    <data name="PlayerOpen" xml:space="preserve">
+    <value>Open the player</value>
+        <comment>The accessible name of the part of the mini player that opens the full player.</comment>
+  </data>
+    <data name="LibraryTabsLabel" xml:space="preserve">
+    <value>Library sections</value>
+        <comment>The accessible name of the tabs on top of the Library: songs, albums and so on.</comment>
+  </data>
+    <data name="LibraryTabSongs" xml:space="preserve">
+    <value>Songs</value>
+        <comment>The tab of the Library with all songs.</comment>
+  </data>
+    <data name="LibraryTabAlbums" xml:space="preserve">
+    <value>Albums</value>
+        <comment>The tab of the Library with the albums.</comment>
+  </data>
+    <data name="AlbumsTitle" xml:space="preserve">
+    <value>Albums</value>
+        <comment>The title of the page that lists the albums.</comment>
+  </data>
+    <data name="AlbumsEmpty" xml:space="preserve">
+    <value>No albums yet</value>
+        <comment>The albums page when there are none.</comment>
+  </data>
+    <data name="AlbumGone" xml:space="preserve">
+    <value>This album no longer exists.</value>
+        <comment>The album page when the album was deleted or merged into another.</comment>
+  </data>
+    <data name="MetadataLoading" xml:space="preserve">
+    <value>Loading...</value>
+        <comment>The page of an album while the lists load.</comment>
+  </data>
+    <data name="SongCountOne" xml:space="preserve">
+    <value>1 song</value>
+        <comment>The count under an album: one song.</comment>
+  </data>
+    <data name="SongCountMany" xml:space="preserve">
+    <value>{0} songs</value>
+        <comment>The count under an album: several songs.</comment>
+  </data>
+    <data name="LibraryTabArtists" xml:space="preserve">
+    <value>Artists</value>
+        <comment>The tab of the Library with the artists.</comment>
+  </data>
+    <data name="LibraryTabGenres" xml:space="preserve">
+    <value>Genres</value>
+        <comment>The tab of the Library with the genres.</comment>
+  </data>
+    <data name="ArtistsEmpty" xml:space="preserve">
+    <value>No artists yet</value>
+        <comment>The artists page when there are none.</comment>
+  </data>
+    <data name="ArtistGone" xml:space="preserve">
+    <value>This artist no longer exists.</value>
+        <comment>The artist page when the artist was deleted or merged into another.</comment>
+  </data>
+    <data name="GenresEmpty" xml:space="preserve">
+    <value>No genres yet</value>
+        <comment>The genres page when there are none.</comment>
+  </data>
+    <data name="GenreGone" xml:space="preserve">
+    <value>This genre no longer exists.</value>
+        <comment>The genre page when the genre was deleted or merged into another.</comment>
+  </data>
+    <data name="LibraryTabPlaylists" xml:space="preserve">
+    <value>Playlists</value>
+        <comment>The tab of the Library with the playlists.</comment>
+  </data>
+    <data name="PlaylistsEmpty" xml:space="preserve">
+    <value>No playlists yet</value>
+        <comment>The playlists page when there are none.</comment>
+  </data>
+    <data name="PlaylistGone" xml:space="preserve">
+    <value>This playlist no longer exists.</value>
+        <comment>The playlist page when the playlist was deleted.</comment>
+  </data>
+    <data name="PlaylistEmpty" xml:space="preserve">
+    <value>This playlist has no songs yet.</value>
+        <comment>The playlist page when it holds no songs.</comment>
+  </data>
+    <data name="QueueTitle" xml:space="preserve">
+    <value>Queue</value>
+        <comment>The title of the queue page.</comment>
+  </data>
+    <data name="QueueEmpty" xml:space="preserve">
+    <value>Nothing is queued.</value>
+        <comment>The queue page when no song is queued.</comment>
+  </data>
+    <data name="QueueClear" xml:space="preserve">
+    <value>Clear queue</value>
+        <comment>The button that empties the queue.</comment>
+  </data>
+    <data name="QueueDividerCurrent" xml:space="preserve">
+    <value>Currently playing</value>
+        <comment>The heading above the song that is playing.</comment>
+  </data>
+    <data name="QueueDividerUserQueue" xml:space="preserve">
+    <value>Next in queue</value>
+        <comment>The heading above the songs the user queued.</comment>
+  </data>
+    <data name="QueueDividerSource" xml:space="preserve">
+    <value>Queued from {0}</value>
+        <comment>The heading above the songs that come from the source; the argument is the name of the source.</comment>
+  </data>
+    <data name="QueueSourceLibrary" xml:space="preserve">
+    <value>Library</value>
+        <comment>The name of the library as a source of the queue.</comment>
+  </data>
+    <data name="QueueRemove" xml:space="preserve">
+    <value>Remove from queue</value>
+        <comment>The accessible name of the button that takes a song out of the queue.</comment>
+  </data>
+    <data name="QueueJump" xml:space="preserve">
+    <value>Play {0}</value>
+        <comment>The accessible name of a queue row that plays that song; the argument is its title.</comment>
+  </data>
+    <data name="SettingsPlaybackTitle" xml:space="preserve">
+    <value>Playback</value>
+        <comment>The heading of the settings of how songs play.</comment>
+  </data>
+    <data name="SettingsDeviceTitle" xml:space="preserve">
+    <value>This device</value>
+        <comment>The heading of the settings of this phone.</comment>
+  </data>
+    <data name="SettingKeepQueuedItems" xml:space="preserve">
+    <value>Keep queued items</value>
+        <comment>The setting that keeps the songs the user queued when something new starts.</comment>
+  </data>
+    <data name="SettingKeepQueuedItemsHelp" xml:space="preserve">
+    <value>Starting something new to play keeps the songs you added to the queue yourself.</value>
+        <comment>The help under the keep queued items setting.</comment>
+  </data>
+    <data name="SettingPrefetchCount" xml:space="preserve">
+    <value>Download ahead</value>
+        <comment>The setting of how many songs are downloaded ahead.</comment>
+  </data>
+    <data name="SettingPrefetchCountHelp" xml:space="preserve">
+    <value>How many songs after the current one in the queue are downloaded ahead of time. 0 turns it off.</value>
+        <comment>The help under the download ahead setting.</comment>
+  </data>
+    <data name="SettingCrossfadeSeconds" xml:space="preserve">
+    <value>Fade between songs</value>
+        <comment>The setting of the crossfade length.</comment>
+  </data>
+    <data name="SettingCrossfadeSecondsHelp" xml:space="preserve">
+    <value>How many seconds one song fades into the next when it ends by itself, from 0 to 12. 0 plays them back to back without a gap.</value>
+        <comment>The help under the crossfade setting.</comment>
+  </data>
+    <data name="SettingNormalizeVolume" xml:space="preserve">
+    <value>Even out volume</value>
+        <comment>The setting that plays every song at about the same loudness.</comment>
+  </data>
+    <data name="SettingNormalizeVolumeHelp" xml:space="preserve">
+    <value>Plays every song at about the same loudness.</value>
+        <comment>The help under the even out volume setting.</comment>
+  </data>
+    <data name="SettingWholeNumber" xml:space="preserve">
+    <value>Enter a whole number.</value>
+        <comment>The message under a number setting that was given text.</comment>
+  </data>
+    <data name="SettingOfflineReadOnly" xml:space="preserve">
+    <value>The settings are read only. {0}</value>
+        <comment>The notice above the settings while the phone has no server; the argument is the reason.</comment>
+  </data>
+    <data name="DeviceNameLabel" xml:space="preserve">
+    <value>Device name</value>
+        <comment>The label of the name of this phone, which other devices show in the device list.</comment>
+  </data>
+    <data name="DeviceNameHelp" xml:space="preserve">
+    <value>The name other devices show for this phone.</value>
+        <comment>The help under the device name.</comment>
+  </data>
+    <data name="DeviceNameSaved" xml:space="preserve">
+    <value>Device name saved.</value>
+        <comment>The toast after the device name was saved.</comment>
+  </data>
+    <data name="DeviceNameInvalid" xml:space="preserve">
+    <value>The name must be 1 to {0} characters.</value>
+        <comment>The message under the device name when it is refused; the argument is the longest length.</comment>
+  </data>
+    <data name="DevicePickerTitle" xml:space="preserve">
+    <value>Choose device to play on</value>
+        <comment>The title of the list of devices the music can play on.</comment>
+  </data>
+    <data name="DevicePickerNone" xml:space="preserve">
+    <value>No devices are online.</value>
+        <comment>The device list when no device is online.</comment>
+  </data>
+    <data name="DevicePickerMoving" xml:space="preserve">
+    <value>Moving playback to {0}...</value>
+        <comment>The device button while playback moves to another device; the argument is its name.</comment>
+  </data>
+    <data name="DevicePickerPlayingOn" xml:space="preserve">
+    <value>Playing on {0}</value>
+        <comment>The device button while another device plays; the argument is its name.</comment>
+  </data>
+    <data name="DevicePickerThisDevice" xml:space="preserve">
+    <value>This device</value>
+        <comment>The device button while this phone plays.</comment>
+  </data>
+    <data name="DevicePickerThisDeviceNamed" xml:space="preserve">
+    <value>{0} (this device)</value>
+        <comment>A device in the list that is this phone; the argument is its name.</comment>
+  </data>
+    <data name="DevicePickerAnotherDevice" xml:space="preserve">
+    <value>another device</value>
+        <comment>The name used for the active device when it is not in the list.</comment>
+  </data>
+    <data name="NotFoundTitle" xml:space="preserve">
+    <value>Page not found</value>
+        <comment>The title of the page that is shown for an address the app does not know.</comment>
+  </data>
+    <data name="NotFoundMessage" xml:space="preserve">
+    <value>There is nothing at this address.</value>
+        <comment>The text of the page that is shown for an address the app does not know.</comment>
+  </data>
+</root>

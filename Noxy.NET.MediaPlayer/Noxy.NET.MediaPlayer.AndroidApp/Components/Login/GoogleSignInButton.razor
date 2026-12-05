@@ -1,0 +1,38 @@
+@inject ISessionService ServiceSession
+@inject IAppStartupService ServiceStartup
+@inject IToastService ServiceToast
+@inject NavigationManager Navigation
+@inherits BaseComponentElement
+
+<Button @attributes="AdditionalAttributes" class="@CssClass" Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Error" Loading="_isBusy" disabled="@_isBusy" @onclick="SignIn">
+    <MaterialIcon Icon="mail"/>
+    @AndroidTexts.LoginGoogle
+</Button>
+
+@code {
+
+    private bool _isBusy;
+
+    private async Task SignIn()
+    {
+        _isBusy = true;
+        try
+        {
+            // False when the user closed the Google window: nothing to do then.
+            if (!await ServiceSession.SignInWithGoogle()) return;
+
+            await ServiceStartup.Connect();
+            Navigation.NavigateTo("");
+        }
+        catch (Exception exception)
+        {
+            ServiceSession.DiscardGoogleSignIn();
+            ServiceToast.ShowError(exception.ToSignInMessage());
+        }
+        finally
+        {
+            _isBusy = false;
+        }
+    }
+
+}

@@ -1,0 +1,67 @@
+@inject PlaybackDisplayReader Reader
+@inject IRemotePlaybackService ServiceRemote
+@inject IPlaybackControlService ServicePlaybackControl
+@inject NavigationManager Navigation
+@inherits BaseComponentElementFluxor
+@implements IDisposable
+
+@if (IsVisible)
+{
+    <div @attributes="AdditionalAttributes" class="@CssClass" role="group" aria-label="@AndroidTexts.MiniPlayerLabel">
+        <button class="text" type="button" aria-label="@AndroidTexts.PlayerOpen" @onclick="Open">
+            <span class="title text-ellipsis">@Display.Title</span>
+            <span class="artist text-ellipsis">@ArtistLine</span>
+        </button>
+        <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" IsIcon="true" title="@ToggleLabel" aria-label="@ToggleLabel" @onclick="Toggle">
+            <MaterialIcon Icon="@ToggleIcon" Size="var(--size-icon-md)"/>
+        </Button>
+        <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" IsIcon="true" title="@AndroidTexts.PlaybackNext" aria-label="@AndroidTexts.PlaybackNext" @onclick="Next">
+            <MaterialIcon Icon="skip_next" Size="var(--size-icon-md)"/>
+        </Button>
+    </div>
+}
+
+@code {
+
+    private PlaybackDisplay Display => Reader.Read();
+
+    private bool IsVisible => Display.Title.Length > 0;
+
+    // While another device plays, the line under the title says which.
+    private string ArtistLine => Display.IsController ? Display.Status : Display.Artist;
+
+    private string ToggleIcon => Display.IsPlaying ? "pause" : "play_arrow";
+    private string ToggleLabel => Display.IsPlaying ? AndroidTexts.PlaybackPause : AndroidTexts.PlaybackPlay;
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        ServiceRemote.Changed += OnRemoteChanged;
+    }
+
+    private void OnRemoteChanged()
+    {
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    private void Open()
+    {
+        Navigation.NavigateTo("player");
+    }
+
+    private async Task Toggle()
+    {
+        await ServicePlaybackControl.TogglePlay();
+    }
+
+    private async Task Next()
+    {
+        await ServicePlaybackControl.Next();
+    }
+
+    public void Dispose()
+    {
+        ServiceRemote.Changed -= OnRemoteChanged;
+    }
+
+}

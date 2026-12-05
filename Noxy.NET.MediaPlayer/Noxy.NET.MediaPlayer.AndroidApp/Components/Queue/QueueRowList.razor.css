@@ -1,0 +1,20 @@
+.QueueRowList {
+    display: flex;
+    flex-flow: column;
+    flex: 1 1 auto;
+    row-gap: var(--size-gap-sm);
+}
+
+.QueueRowList > ul {
+    display: flex;
+    flex-flow: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.heading {
+    padding-top: var(--size-gap-sm);
+    font: var(--font-message);
+    color: var(--color-muted);
+}

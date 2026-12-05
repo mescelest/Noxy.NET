@@ -1,0 +1,73 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+    <PropertyGroup>
+        <TargetFramework>net10.0-android</TargetFramework>
+
+        <OutputType>Exe</OutputType>
+        <RootNamespace>Noxy.NET.MediaPlayer.AndroidApp</RootNamespace>
+        <UseMaui>true</UseMaui>
+        <!-- The same MAUI version as the other MAUI projects of the solution -->
+        <MauiVersion>10.0.130</MauiVersion>
+        <SingleProject>true</SingleProject>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <!-- Disable MAUI CSS handling so Blazor can handle it -->
+        <EnableDefaultCssItems>false</EnableDefaultCssItems>
+        <Nullable>enable</Nullable>
+        <!-- A tag that Razor cannot find as a component (a missing @using) compiles into a dead HTML element and only warns. -->
+        <WarningsAsErrors>$(WarningsAsErrors);RZ10012</WarningsAsErrors>
+        <MauiXamlInflator>SourceGen</MauiXamlInflator>
+
+        <ApplicationTitle>Noxy.NET.MediaPlayer</ApplicationTitle>
+
+        <!-- Also the package name of the Android OAuth client in Google Cloud Console -->
+        <ApplicationId>com.noxy.net.mediaplayer</ApplicationId>
+
+        <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+        <ApplicationVersion>1</ApplicationVersion>
+
+        <SupportedOSPlatformVersion>26.0</SupportedOSPlatformVersion>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <!-- The designer is a source file the IDE regenerates when the resx is saved. The build does not generate it for this project. -->
+        <Compile Update="Resources\AndroidTexts.Designer.cs">
+            <AutoGen>True</AutoGen>
+            <DesignTime>True</DesignTime>
+            <DependentUpon>AndroidTexts.resx</DependentUpon>
+        </Compile>
+        <EmbeddedResource Update="Resources\AndroidTexts.resx">
+            <Generator>PublicResXFileCodeGenerator</Generator>
+            <LastGenOutput>AndroidTexts.Designer.cs</LastGenOutput>
+        </EmbeddedResource>
+    </ItemGroup>
+
+    <ItemGroup>
+        <MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#512BD4"/>
+        <MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#512BD4" BaseSize="128,128"/>
+        <MauiFont Include="Resources\Fonts\*"/>
+        <MauiAsset Include="Resources\Raw\**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <!-- The design tokens exist once, in the Windows app's folder: both UIs read the same file. -->
+        <Content Include="..\Noxy.NET.MediaPlayer.WindowsApp\wwwroot\css\variables.css" Link="wwwroot\css\variables.css"/>
+        <Content Include="..\Noxy.NET.MediaPlayer.WindowsApp\wwwroot\fonts\MaterialSymbolsOutlined.woff2" Link="wwwroot\fonts\MaterialSymbolsOutlined.woff2"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)"/>
+        <PackageReference Include="Microsoft.AspNetCore.Components.WebView.Maui" Version="$(MauiVersion)"/>
+        <PackageReference Include="Fluxor.Blazor.Web" Version="6.11.0"/>
+        <PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="10.0.15"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\..\Noxy.NET.Shared\Noxy.NET.Shared.csproj"/>
+        <ProjectReference Include="..\..\Noxy.NET.UI\Noxy.NET.UI.Shared\Noxy.NET.UI.Shared.csproj"/>
+        <ProjectReference Include="..\..\Noxy.NET.UI\Noxy.NET.UI.Shared.Fluxor\Noxy.NET.UI.Shared.Fluxor.csproj"/>
+        <ProjectReference Include="..\Noxy.NET.MediaPlayer.Maui\Noxy.NET.MediaPlayer.Maui.csproj"/>
+        <ProjectReference Include="..\Noxy.NET.MediaPlayer.Presentation\Noxy.NET.MediaPlayer.Presentation.csproj"/>
+        <ProjectReference Include="..\Noxy.NET.MediaPlayer.Storage\Noxy.NET.MediaPlayer.Storage.csproj"/>
+    </ItemGroup>
+
+</Project>

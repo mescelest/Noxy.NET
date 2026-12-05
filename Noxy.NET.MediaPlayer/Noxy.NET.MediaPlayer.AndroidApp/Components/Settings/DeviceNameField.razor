@@ -1,0 +1,40 @@
+@inject IDeviceService ServiceDevice
+@inject IToastService ServiceToast
+@inherits BaseComponentElement
+
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    <span class="label">@AndroidTexts.DeviceNameLabel</span>
+    <span class="help">@AndroidTexts.DeviceNameHelp</span>
+    @* Saved when the field is left or Enter is pressed: with no input delay the control only reports a finished edit. *@
+    <InputControlText ID="device-name" aria-label="@AndroidTexts.DeviceNameLabel" maxlength="@PresentationConstants.DeviceNameMaxLength" Value="@_name" ValueChanged="Change"/>
+    <MessageBox MessageList="_messageList" Status="StatusEnum.Error"/>
+</div>
+
+@code {
+
+    private string _name = string.Empty;
+    private List<string> _messageList = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        _name = await ServiceDevice.GetName();
+    }
+
+    private async Task Change(string? value)
+    {
+        string name = value ?? string.Empty;
+        try
+        {
+            await ServiceDevice.SetName(name);
+            _name = await ServiceDevice.GetName();
+            _messageList = [];
+            ServiceToast.ShowSuccess(AndroidTexts.DeviceNameSaved);
+        }
+        catch (ArgumentException)
+        {
+            _name = name;
+            _messageList = [string.Format(AndroidTexts.DeviceNameInvalid, PresentationConstants.DeviceNameMaxLength)];
+        }
+    }
+
+}

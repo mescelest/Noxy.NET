@@ -1,0 +1,39 @@
+@inject IState<FeatureLibraryState> StateLibrary
+@inject IDownloadService ServiceDownload
+@inherits BaseComponentElementFluxor
+
+<ul @attributes="AdditionalAttributes" class="@CssClass">
+    @foreach (ResponseMediaFile file in FileList)
+    {
+        <SongRow @key="file.ID" MediaFile="file" State="StateOf(file.ID)" OnPlay="OnPlay" OnDownload="Download" OnCancel="Cancel" OnRemove="Remove"/>
+    }
+</ul>
+
+@code {
+
+    // The songs in the order they are shown.
+    [Parameter, EditorRequired]
+    public List<ResponseMediaFile> FileList { get; set; } = [];
+
+    // The caller knows what the song is played from: the Library, an album and so on.
+    [Parameter, EditorRequired]
+    public EventCallback<Guid> OnPlay { get; set; }
+
+    private FileSyncStateEnum StateOf(Guid id) => StateLibrary.Value.StateMap.GetValueOrDefault(id, FileSyncStateEnum.NotDownloaded);
+
+    private async Task Download(Guid id)
+    {
+        await ServiceDownload.Enqueue([id]);
+    }
+
+    private async Task Cancel(Guid id)
+    {
+        await ServiceDownload.Cancel(id);
+    }
+
+    private async Task Remove(Guid id)
+    {
+        await ServiceDownload.Remove(id);
+    }
+
+}

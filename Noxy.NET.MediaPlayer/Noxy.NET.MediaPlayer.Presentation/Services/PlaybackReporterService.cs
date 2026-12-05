@@ -162,7 +162,15 @@ public class PlaybackReporterService(IPlayerService servicePlayer, IQueueService
                 PlaybackRoleEnum role = serviceRemote.Role;
                 if ((!onRegistration && role != PlaybackRoleEnum.Local) || !serviceRemote.IsOnline || !servicePlayer.IsPlaying) return;
 
-                await Claim();
+                try
+                {
+                    await Claim();
+                }
+                finally
+                {
+                    // A refusal paused the player already. A claim the server did not answer, or that failed (the network has just changed), leaves a device that another one controls playing where no control reaches it: it stops.
+                    if (serviceRemote.Role == PlaybackRoleEnum.Controller && servicePlayer.IsPlaying) await servicePlayer.Pause();
+                }
             }
             finally
             {

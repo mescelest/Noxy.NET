@@ -1,0 +1,29 @@
+@inject IState<FeatureSessionState> StateSession
+@inject IDispatcher Dispatcher
+@inherits BaseComponentLayoutFluxor
+
+@if (!StateSession.Value.IsRestored)
+{
+    <Loader Loading="true"/>
+}
+else if (!StateSession.Value.HasSession)
+{
+    <PhoneLogin/>
+}
+else
+{
+    @Body
+    <UploadNotifier/>
+}
+
+<ToastRenderer/>
+
+@code {
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        Dispatcher.Dispatch(new ActionShellStarted());
+    }
+
+}

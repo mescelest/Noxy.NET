@@ -1,0 +1,13 @@
+.PhoneLogin {
+    display: flex;
+    flex-flow: column;
+    flex: 1 1 auto;
+    justify-content: center;
+    padding: calc(env(safe-area-inset-top) + var(--size-gap-md)) var(--size-gap-md) var(--size-gap-md);
+    row-gap: var(--size-gap-lg);
+    --input-flex: 1 1 auto;
+}
+
+.logo {
+    text-align: center;
+}

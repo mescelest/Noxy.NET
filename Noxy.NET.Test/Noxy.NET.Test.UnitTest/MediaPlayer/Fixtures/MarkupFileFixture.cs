@@ -24,7 +24,7 @@ public static partial class MarkupFileFixture
     // Every razor file of the App.
     public static List<string> RazorPathList()
     {
-        string appFolder = Path.Combine(StyleFileFixture.RepositoryRoot(), "Noxy.NET.MediaPlayer", "Noxy.NET.MediaPlayer.App");
+        string appFolder = Path.Combine(StyleFileFixture.RepositoryRoot(), "Noxy.NET.MediaPlayer", "Noxy.NET.MediaPlayer.WindowsApp");
         char separator = Path.DirectorySeparatorChar;
 
         return

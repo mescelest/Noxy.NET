@@ -328,15 +328,15 @@ public class SettingServiceTest
 
 
     [Fact]
-    public async Task GetUpdateFileMetadata_DefaultsToFalse_ReadsAStoredTrue_AndIgnoresAWrongKind()
+    public async Task GetUpdateFileMetadata_DefaultsToTrue_ReadsAStoredFalse_AndIgnoresAWrongKind()
     {
-        Assert.False(await _service.GetUpdateFileMetadata());
-
-        await Seed(Setting(SettingKey.UpdateFileMetadata, true, SettingValueTypeEnum.Boolean));
         Assert.True(await _service.GetUpdateFileMetadata());
 
-        await Seed(Setting(SettingKey.UpdateFileMetadata, "yes", SettingValueTypeEnum.Boolean));
+        await Seed(Setting(SettingKey.UpdateFileMetadata, false, SettingValueTypeEnum.Boolean));
         Assert.False(await _service.GetUpdateFileMetadata());
+
+        await Seed(Setting(SettingKey.UpdateFileMetadata, "yes", SettingValueTypeEnum.Boolean));
+        Assert.True(await _service.GetUpdateFileMetadata());
     }
 
     [Fact]

@@ -1,0 +1,90 @@
+@inject IServerAddressStorage StorageServerAddress
+@inject ServerAddressCheck Check
+@inherits BaseComponentElement
+@implements IDisposable
+
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    <InputGroupText ID="server-field" Name="server" DisplayName="@AndroidTexts.LoginServerLabel" @bind-Value:get="_text" @bind-Value:set="Apply"/>
+    <div class="status" role="status" data-error="@IsStatusError" data-muted="@_isChecking">
+        <span>@StatusText</span>
+    </div>
+</div>
+
+@code {
+
+    private string _text = string.Empty;
+
+    // The check of the text in the field: one at a time, a newer one cancels the older.
+    private CancellationTokenSource? _checking;
+    private bool _isChecking;
+    private ServerAddressStateEnum? _state;
+
+    private bool IsStatusError => _state is ServerAddressStateEnum.Invalid or ServerAddressStateEnum.Unreachable;
+
+    private string StatusText => _isChecking ? AndroidTexts.LoginServerChecking : StateText(_state);
+
+    private static string StateText(ServerAddressStateEnum? state) => state switch
+    {
+            null => string.Empty,
+            ServerAddressStateEnum.Invalid => PresentationTexts.ServerAddressInvalid,
+            ServerAddressStateEnum.Reachable => AndroidTexts.LoginServerReachable,
+            ServerAddressStateEnum.Unreachable => AndroidTexts.LoginServerUnreachable,
+            _ => throw new InvalidEnumArgumentException(nameof(state), (int)state.Value, typeof(ServerAddressStateEnum))
+    };
+
+    protected override async Task OnInitializedAsync()
+    {
+        _text = await StorageServerAddress.GetAddress() ?? string.Empty;
+        await Verify(_text);
+    }
+
+    // The text becomes the address in use, so a sign-in goes to it.
+    private async Task Apply(string? text)
+    {
+        _text = text ?? string.Empty;
+        try
+        {
+            await StorageServerAddress.TryAddress(_text);
+        }
+        catch (ArgumentException)
+        {
+            await StorageServerAddress.ClearAddress();
+        }
+
+        await Verify(_text);
+    }
+
+    private async Task Verify(string text)
+    {
+        _checking?.Cancel();
+        _checking?.Dispose();
+
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            _checking = null;
+            _isChecking = false;
+            _state = null;
+            return;
+        }
+
+        CancellationTokenSource source = new();
+        _checking = source;
+        _isChecking = true;
+        _state = null;
+        StateHasChanged();
+
+        ServerAddressStateEnum? state = await Check.Check(text, source.Token);
+        if (state is null) return;
+
+        _isChecking = false;
+        _state = state;
+        StateHasChanged();
+    }
+
+    public void Dispose()
+    {
+        _checking?.Cancel();
+        _checking?.Dispose();
+    }
+
+}

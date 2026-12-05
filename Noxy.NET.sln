@@ -43,7 +43,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Frontend", "Frontend", "{F1
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Noxy.NET.MediaPlayer.Storage", "Noxy.NET.MediaPlayer\Noxy.NET.MediaPlayer.Storage\Noxy.NET.MediaPlayer.Storage.csproj", "{45E975F1-370C-4B40-BA41-2A64C7C04838}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Noxy.NET.MediaPlayer.App", "Noxy.NET.MediaPlayer\Noxy.NET.MediaPlayer.App\Noxy.NET.MediaPlayer.App.csproj", "{C88CD10D-66B4-465A-822F-73F4B6884861}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Noxy.NET.MediaPlayer.WindowsApp", "Noxy.NET.MediaPlayer\Noxy.NET.MediaPlayer.WindowsApp\Noxy.NET.MediaPlayer.WindowsApp.csproj", "{C88CD10D-66B4-465A-822F-73F4B6884861}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "EntityManagement", "EntityManagement", "{B86397F0-5BA8-D101-7BD0-B214A9E24135}"
 EndProject
@@ -60,6 +60,12 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Noxy.NET.EntityManagement.Application", "Noxy.NET.EntityManagement\Noxy.NET.EntityManagement.Application\Noxy.NET.EntityManagement.Application.csproj", "{AB3ED34B-58DF-46D5-87E4-9A5C9CAD3FC1}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Noxy.NET.EntityManagement.Contract", "Noxy.NET.EntityManagement\Noxy.NET.EntityManagement.Contract\Noxy.NET.EntityManagement.Contract.csproj", "{D4359963-704C-467D-A34B-D6E9520DBE3D}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Noxy.NET.MediaPlayer.Maui", "Noxy.NET.MediaPlayer\Noxy.NET.MediaPlayer.Maui\Noxy.NET.MediaPlayer.Maui.csproj", "{FECF6AD9-6788-4D96-BF09-51DDBFCEA9EC}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Noxy.NET.MediaPlayer.AndroidApp", "Noxy.NET.MediaPlayer\Noxy.NET.MediaPlayer.AndroidApp\Noxy.NET.MediaPlayer.AndroidApp.csproj", "{1A3F7896-2C23-45BC-8A4C-80780A8B7441}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Noxy.NET.UI", "Noxy.NET.UI", "{CADD94C5-EDB4-5AD6-F05F-D7EBF6676A6C}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -311,6 +317,30 @@ Global
 		{D4359963-704C-467D-A34B-D6E9520DBE3D}.Release|x64.Build.0 = Release|Any CPU
 		{D4359963-704C-467D-A34B-D6E9520DBE3D}.Release|x86.ActiveCfg = Release|Any CPU
 		{D4359963-704C-467D-A34B-D6E9520DBE3D}.Release|x86.Build.0 = Release|Any CPU
+		{FECF6AD9-6788-4D96-BF09-51DDBFCEA9EC}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{FECF6AD9-6788-4D96-BF09-51DDBFCEA9EC}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{FECF6AD9-6788-4D96-BF09-51DDBFCEA9EC}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{FECF6AD9-6788-4D96-BF09-51DDBFCEA9EC}.Debug|x64.Build.0 = Debug|Any CPU
+		{FECF6AD9-6788-4D96-BF09-51DDBFCEA9EC}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{FECF6AD9-6788-4D96-BF09-51DDBFCEA9EC}.Debug|x86.Build.0 = Debug|Any CPU
+		{FECF6AD9-6788-4D96-BF09-51DDBFCEA9EC}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{FECF6AD9-6788-4D96-BF09-51DDBFCEA9EC}.Release|Any CPU.Build.0 = Release|Any CPU
+		{FECF6AD9-6788-4D96-BF09-51DDBFCEA9EC}.Release|x64.ActiveCfg = Release|Any CPU
+		{FECF6AD9-6788-4D96-BF09-51DDBFCEA9EC}.Release|x64.Build.0 = Release|Any CPU
+		{FECF6AD9-6788-4D96-BF09-51DDBFCEA9EC}.Release|x86.ActiveCfg = Release|Any CPU
+		{FECF6AD9-6788-4D96-BF09-51DDBFCEA9EC}.Release|x86.Build.0 = Release|Any CPU
+		{1A3F7896-2C23-45BC-8A4C-80780A8B7441}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{1A3F7896-2C23-45BC-8A4C-80780A8B7441}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{1A3F7896-2C23-45BC-8A4C-80780A8B7441}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{1A3F7896-2C23-45BC-8A4C-80780A8B7441}.Debug|x64.Build.0 = Debug|Any CPU
+		{1A3F7896-2C23-45BC-8A4C-80780A8B7441}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{1A3F7896-2C23-45BC-8A4C-80780A8B7441}.Debug|x86.Build.0 = Debug|Any CPU
+		{1A3F7896-2C23-45BC-8A4C-80780A8B7441}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{1A3F7896-2C23-45BC-8A4C-80780A8B7441}.Release|Any CPU.Build.0 = Release|Any CPU
+		{1A3F7896-2C23-45BC-8A4C-80780A8B7441}.Release|x64.ActiveCfg = Release|Any CPU
+		{1A3F7896-2C23-45BC-8A4C-80780A8B7441}.Release|x64.Build.0 = Release|Any CPU
+		{1A3F7896-2C23-45BC-8A4C-80780A8B7441}.Release|x86.ActiveCfg = Release|Any CPU
+		{1A3F7896-2C23-45BC-8A4C-80780A8B7441}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -339,6 +369,8 @@ Global
 		{4C0CAC08-838C-4B6E-8106-59391760038A} = {B86397F0-5BA8-D101-7BD0-B214A9E24135}
 		{AB3ED34B-58DF-46D5-87E4-9A5C9CAD3FC1} = {B86397F0-5BA8-D101-7BD0-B214A9E24135}
 		{D4359963-704C-467D-A34B-D6E9520DBE3D} = {B86397F0-5BA8-D101-7BD0-B214A9E24135}
+		{FECF6AD9-6788-4D96-BF09-51DDBFCEA9EC} = {F1B70A6F-82CA-4F4B-C29E-496667253513}
+		{1A3F7896-2C23-45BC-8A4C-80780A8B7441} = {F1B70A6F-82CA-4F4B-C29E-496667253513}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {B114B5EB-0D5D-43A3-8CA4-66193E2ED600}

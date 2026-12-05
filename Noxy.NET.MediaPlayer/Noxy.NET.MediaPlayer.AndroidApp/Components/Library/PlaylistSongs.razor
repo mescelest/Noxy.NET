@@ -1,0 +1,105 @@
+@inject IMetadataStore StoreMetadata
+@inject IPlaylistService ServicePlaylist
+@inject ISyncService ServiceSync
+@inject IToastService ServiceToast
+@inherits BaseComponentElementFluxor
+@implements IDisposable
+
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    @if (_isGone)
+    {
+        <MessageBox MessageList="GoneMessageList" Status="StatusEnum.Warning"/>
+    }
+    else if (_detail is null)
+    {
+        <Loader Loading="true" Label="@AndroidTexts.MetadataLoading"/>
+    }
+    else
+    {
+        <h1>@_detail.Name</h1>
+        @if (_detail.EntryList.Count == 0)
+        {
+            <EmptyState Title="@AndroidTexts.PlaylistEmpty"/>
+        }
+        else
+        {
+            <SongList FileList="FileList" OnPlay="Play"/>
+        }
+    }
+</div>
+
+@code {
+
+    [Parameter, EditorRequired]
+    public Guid ID { get; set; }
+
+    private static string[] GoneMessageList => [AndroidTexts.PlaylistGone];
+
+    private ResponsePlaylistDetail? _detail;
+    private bool _isGone;
+    private Guid _loadedID;
+
+    // The songs in the order of the playlist: a song twice in it shows twice.
+    private List<ResponseMediaFile> FileList => _detail is null ? [] : [.. _detail.EntryList.OrderBy(x => x.Position).Select(x => x.MediaFile)];
+
+    protected override async Task OnParametersSetAsync()
+    {
+        await base.OnParametersSetAsync();
+        if (_loadedID == ID) return;
+
+        // Another playlist: nothing of the one before is kept.
+        _loadedID = ID;
+        _detail = null;
+        _isGone = false;
+        ServiceSync.Changed -= OnSyncChanged;
+        ServiceSync.Changed += OnSyncChanged;
+
+        await Run(() => ServicePlaylist.Open(ID));
+        await Load();
+    }
+
+    private void OnSyncChanged()
+    {
+        _ = InvokeAsync(Load);
+    }
+
+    private async Task Load()
+    {
+        try
+        {
+            _detail = await StoreMetadata.GetPlaylistDetail(ID);
+            if (_detail is null) _isGone = !(await StoreMetadata.GetPlaylistList()).Any(x => x.ID == ID);
+        }
+        catch (Exception exception)
+        {
+            ServiceToast.ShowError(exception.ToActionMessage());
+        }
+
+        StateHasChanged();
+    }
+
+    // A song that is in the playlist more than once starts at its first place.
+    private async Task Play(Guid mediaFileID)
+    {
+        Guid? entryID = _detail?.EntryList.OrderBy(x => x.Position).FirstOrDefault(x => x.MediaFileID == mediaFileID)?.ID;
+        await Run(() => ServicePlaylist.Play(ID, entryID));
+    }
+
+    private async Task Run(Func<Task> action)
+    {
+        try
+        {
+            await action();
+        }
+        catch (Exception exception)
+        {
+            ServiceToast.ShowError(exception.ToActionMessage());
+        }
+    }
+
+    public void Dispose()
+    {
+        ServiceSync.Changed -= OnSyncChanged;
+    }
+
+}

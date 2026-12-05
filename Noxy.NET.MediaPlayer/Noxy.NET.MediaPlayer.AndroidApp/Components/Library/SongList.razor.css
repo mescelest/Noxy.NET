@@ -1,0 +1,8 @@
+.SongList {
+    display: flex;
+    flex-flow: column;
+    flex: 0 0 auto;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}

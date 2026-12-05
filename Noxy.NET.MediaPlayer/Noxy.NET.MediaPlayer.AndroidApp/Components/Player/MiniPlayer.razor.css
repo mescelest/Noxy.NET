@@ -1,0 +1,27 @@
+.MiniPlayer {
+    display: flex;
+    flex-flow: row;
+    flex: 0 0 auto;
+    align-items: center;
+    padding: var(--size-gap-xxs) var(--size-gap-md);
+    column-gap: var(--size-gap-xxs);
+    border-top: var(--size-border-width-sm) solid var(--color-offset-primary-md);
+}
+
+.text {
+    display: flex;
+    flex-flow: column;
+    flex: 1 1 auto;
+    min-width: 0;
+    border: none;
+    background: none;
+    padding: 0;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+}
+
+.artist {
+    font: var(--font-message);
+    color: var(--color-muted);
+}
