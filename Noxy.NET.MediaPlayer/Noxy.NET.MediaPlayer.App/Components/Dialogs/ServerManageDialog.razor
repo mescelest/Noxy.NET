@@ -1,15 +1,8 @@
 @inject IServerAddressStorage StorageServerAddress
-@inject IJSRuntime JS
 @inherits BaseComponentElement
-@implements IAsyncDisposable
 
 <Dialog @attributes="AdditionalAttributes" class="@CssClass" Size="DialogSizeEnum.Medium" Open="Open" OpenChanged="HandleOpenChanged">
-    <div class="header">
-        <h2>@AppTexts.ServerDialogTitle</h2>
-        <Button class="add" Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" IsIcon="true" disabled="@_isAdding" aria-label="@AppTexts.ServerDialogAdd" title="@AppTexts.ServerDialogAdd" @onclick="Add">
-            <MaterialIcon Icon="add" Size="var(--size-icon-sm)"/>
-        </Button>
-    </div>
+    <h2>@AppTexts.ServerDialogTitle</h2>
 
     @if (IsListEmpty)
     {
@@ -20,40 +13,29 @@
         <ul class="server-list">
             @foreach (string address in _addressList)
             {
-                <li @key="address" class="server" @onkeydown="HandleKeyDown">
-                    @if (IsEditing(address))
+                string row = address;
+                <li @key="row" class="server" data-in-use="@IsInUse(row)" @onclick="() => ClickRow(row)" @onkeydown="HandleKeyDown" @oncontextmenu="args => OpenRowMenu(args, row)" @oncontextmenu:preventDefault>
+                    @if (IsEditing(row))
                     {
                         <Button class="cancel" Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" IsIcon="true" aria-label="@AppTexts.CommonCancel" title="@AppTexts.CommonCancel" @onclick="Cancel">
                             <MaterialIcon Icon="arrow_back" Size="var(--size-icon-sm)"/>
                         </Button>
-                        <InputControlText class="address" Size="1" aria-label="@AppTexts.ServerDialogAddress" autofocus="true" OnInputDelay="0" @bind-Value:get="_draft" @bind-Value:set="ChangeDraft"/>
+                        <InputControlText class="address-field" Size="1" aria-label="@AppTexts.ServerDialogAddress" autofocus="true" OnInputDelay="0" @bind-Value:get="_draft" @bind-Value:set="ChangeDraft"/>
                         <Button class="save" Type="@HTMLButtonTypeEnum.Button" Status="StatusEnum.Highlight" IsIcon="true" aria-label="@AppTexts.CommonSave" title="@AppTexts.CommonSave" @onclick="Save">
                             <MaterialIcon Icon="check" Size="var(--size-icon-xs)"/>
                         </Button>
                     }
                     else
                     {
-                        <Button class="delete" Type="@HTMLButtonTypeEnum.Button" Appearance="@DeleteAppearanceOf(address)" Status="StatusEnum.Error" IsIcon="true" data-confirming="@IsConfirming(address)"
-                                aria-label="@DeleteLabelOf(address)" title="@DeleteLabelOf(address)" @onclick="() => Delete(address)">
-                            <MaterialIcon Icon="@DeleteIconOf(address)" Size="var(--size-icon-sm)"/>
-                        </Button>
-                        <Ellipsis class="address" Text="@address"/>
-                        <Button class="edit" Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" IsIcon="true" aria-label="@AppTexts.CommonEdit" title="@AppTexts.CommonEdit" @onclick="() => Edit(address)">
-                            <MaterialIcon Icon="edit" Size="var(--size-icon-xs)"/>
-                        </Button>
+                        <button type="button" class="address" title="@row">
+                            <span class="name text-ellipsis">@row</span>
+                            @if (IsInUse(row))
+                            {
+                                <MaterialIcon Icon="check" Size="var(--size-icon-sm)"/>
+                            }
+                        </button>
+                        <RowMenuButton OnClick="args => OpenRowMenu(args, row)"/>
                     }
-                </li>
-            }
-            @if (_isAdding)
-            {
-                <li class="server" @onkeydown="HandleKeyDown">
-                    <Button class="cancel" Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" IsIcon="true" aria-label="@AppTexts.CommonCancel" title="@AppTexts.CommonCancel" @onclick="Cancel">
-                        <MaterialIcon Icon="arrow_back" Size="var(--size-icon-sm)"/>
-                    </Button>
-                    <InputControlText class="address" Size="1" aria-label="@AppTexts.ServerDialogAddress" placeholder="https://" autofocus="true" OnInputDelay="0" @bind-Value:get="_draft" @bind-Value:set="ChangeDraft"/>
-                    <Button class="save" Type="@HTMLButtonTypeEnum.Button" Status="StatusEnum.Highlight" IsIcon="true" aria-label="@AppTexts.CommonSave" title="@AppTexts.CommonSave" @onclick="Save">
-                        <MaterialIcon Icon="check" Size="var(--size-icon-xs)"/>
-                    </Button>
                 </li>
             }
         </ul>
@@ -63,6 +45,8 @@
     {
         <p class="error" role="alert">@_error</p>
     }
+
+    <ContextMenu @ref="_menu" ID="server-menu" ItemList="MenuItemList" OnClose="CloseMenuHandler"/>
 </Dialog>
 
 @code {
@@ -73,108 +57,36 @@
     [Parameter]
     public EventCallback<bool> OpenChanged { get; set; }
 
-    // Raised after a server was added, edited or removed, so the picker follows.
+    // Raised after a server was switched to, edited or removed, so the picker follows.
     [Parameter]
     public EventCallback OnChanged { get; set; }
 
     private List<string> _addressList = [];
+    private string? _inUse;
     private bool _wasOpen;
 
-    // The saved address whose row is being edited in place, or null; a new server is typed into an extra row at the end of the list.
+    // The saved address whose row is being edited in place, or null.
     private string? _editing;
-    private bool _isAdding;
     private string _draft = string.Empty;
     private string? _error;
     private bool _isSaving;
 
-    // The address whose delete button was clicked once: a second click removes it.
-    private string? _confirming;
+    private ContextMenu? _menu;
+    private string? _menuAddress;
 
-    private const string FunctionWatchOutsideClick = "WatchOutsideClick";
-    private const string SelectorConfirming = "[data-confirming]";
+    private const string KeyEnter = "Enter";
 
-    private IJSObjectReference? _module;
-    private IJSObjectReference? _watch;
-    private DotNetObjectReference<ServerManageDialog>? _reference;
-    private bool _watching;
-    private bool _disposed;
-
-    private bool IsListEmpty => _addressList.Count == 0 && !_isAdding;
+    private bool IsListEmpty => _addressList.Count == 0;
     private bool IsEditing(string address) => _editing == address;
-    private bool IsConfirming(string address) => _confirming == address;
-    private string DeleteLabelOf(string address) => IsConfirming(address) ? AppTexts.ServerDialogConfirmDelete : AppTexts.CommonDelete;
+    private bool IsInUse(string address) => _inUse == address;
 
-    // The first click is a quiet cross; the second, which removes the server, is a filled check.
-    private ButtonAppearanceEnum DeleteAppearanceOf(string address) => IsConfirming(address) ? ButtonAppearanceEnum.Filled : ButtonAppearanceEnum.Ghost;
-
-    private string DeleteIconOf(string address) => IsConfirming(address) ? "check" : "close";
-
-    // A click outside the delete button that waits for its second click cancels it, without blocking what was clicked instead.
-    protected override async Task OnAfterRenderAsync(bool firstRender)
-    {
-        await base.OnAfterRenderAsync(firstRender);
-        await SyncWatch();
-    }
-
-    private async Task SyncWatch()
-    {
-        if (_disposed || Open == _watching) return;
-
-        _watching = Open;
-        if (Open)
-        {
-            _module ??= await JS.InvokeAsync<IJSObjectReference>("import", JS.GetComponentPath(typeof(ServerManageDialog), true));
-            _reference ??= DotNetObjectReference.Create(this);
-            _watch = await _module.InvokeAsync<IJSObjectReference>(FunctionWatchOutsideClick, _reference, nameof(ClickedOutside), SelectorConfirming);
-        }
-        else if (_watch is not null)
-        {
-            await StopWatch();
-        }
-    }
-
-    private async Task StopWatch()
-    {
-        IJSObjectReference? watch = _watch;
-        _watch = null;
-        if (watch is null) return;
-
-        try
-        {
-            await watch.InvokeVoidAsync("dispose");
-            await watch.DisposeAsync();
-        }
-        catch (JSDisconnectedException) { }
-        catch (JSException) { }
-    }
-
-    [JSInvokable]
-    public async Task ClickedOutside()
-    {
-        if (_confirming is null) return;
-
-        _confirming = null;
-        await InvokeAsync(StateHasChanged);
-    }
-
-    public async ValueTask DisposeAsync()
-    {
-        if (_disposed) return;
-
-        _disposed = true;
-        await StopWatch();
-        try
-        {
-            if (_module is not null)
-            {
-                await _module.DisposeAsync();
-            }
-        }
-        catch (JSDisconnectedException) { }
-        catch (JSException) { }
-
-        _reference?.Dispose();
-    }
+    private List<ContextMenuItem> MenuItemList => _menuAddress is not { } address
+        ? []
+        :
+        [
+            ContextMenuItem.Item(AppTexts.CommonEdit, () => Edit(address), icon: "edit"),
+            ContextMenuItem.Item(AppTexts.CommonDelete, () => Delete(address), isDestructive: true, icon: "delete", confirmText: AppTexts.ConfirmActionAgain)
+        ];
 
     protected override async Task OnParametersSetAsync()
     {
@@ -183,24 +95,15 @@
         _wasOpen = Open;
         if (!Open) return;
 
-        _confirming = null;
-        await Load();
-
-        // Nothing saved yet: the first thing to do is to add a server.
-        StartEditing(null, _addressList.Count == 0);
-    }
-
-    private void StartEditing(string? address, bool isAdding)
-    {
-        _editing = address;
-        _isAdding = isAdding;
-        _draft = address ?? string.Empty;
+        _editing = null;
         _error = null;
+        await Load();
     }
 
     private async Task Load()
     {
         _addressList = await StorageServerAddress.GetAddressList();
+        _inUse = await StorageServerAddress.GetAddress();
     }
 
     private Task HandleOpenChanged(bool open)
@@ -213,21 +116,51 @@
         await OpenChanged.InvokeAsync(false);
     }
 
-    private void Add()
+    // The whole row is the target, the address button is only what the keyboard reaches (its click is the row's). The menu button and the field of an edit do not reach it.
+    private async Task ClickRow(string address)
     {
-        _confirming = null;
-        StartEditing(null, true);
+        if (IsEditing(address)) return;
+
+        await Choose(address);
     }
 
-    private void Edit(string address)
+    // A click on a server makes it the one in use, and that is all the dialog was opened for.
+    private async Task Choose(string address)
     {
-        _confirming = null;
-        StartEditing(address, false);
+        await StorageServerAddress.SetAddress(address);
+        await OnChanged.InvokeAsync();
+        await Close();
+    }
+
+    private async Task OpenRowMenu(MouseEventArgs args, string address)
+    {
+        if (_menu is null) return;
+
+        _menuAddress = address;
+        StateHasChanged();
+        await _menu.OpenAt(args);
+    }
+
+    private Task CloseMenuHandler()
+    {
+        _menuAddress = null;
+        return Task.CompletedTask;
+    }
+
+    // The entries are the menu's own events, so this component is not drawn again unless it asks to be.
+    private Task Edit(string address)
+    {
+        _editing = address;
+        _draft = address;
+        _error = null;
+        StateHasChanged();
+        return Task.CompletedTask;
     }
 
     private void Cancel()
     {
-        StartEditing(null, false);
+        _editing = null;
+        _error = null;
     }
 
     private void ChangeDraft(string? value)
@@ -237,30 +170,20 @@
 
     private async Task HandleKeyDown(KeyboardEventArgs args)
     {
-        if (args.Key == KeyEnter)
+        if (args.Key == KeyEnter && _editing is not null)
         {
             await Save();
         }
     }
 
-    private const string KeyEnter = "Enter";
-
-    // Enter reaches this from every row, also from the Edit, Delete and Save buttons it was pressed on, so a call is only a save while a row is open for typing and no save is under way.
     private async Task Save()
     {
-        if (_isSaving || (!_isAdding && _editing is null)) return;
+        if (_isSaving || _editing is null) return;
 
         _isSaving = true;
         try
         {
-            if (_editing is null)
-            {
-                await StorageServerAddress.SetAddress(_draft);
-            }
-            else
-            {
-                await StorageServerAddress.ReplaceAddress(_editing, _draft);
-            }
+            await StorageServerAddress.ReplaceAddress(_editing, _draft);
         }
         catch (ArgumentException)
         {
@@ -277,23 +200,18 @@
             _isSaving = false;
         }
 
-        StartEditing(null, false);
+        _editing = null;
+        _error = null;
         await Load();
         await OnChanged.InvokeAsync();
     }
 
     private async Task Delete(string address)
     {
-        if (_confirming != address)
-        {
-            _confirming = address;
-            return;
-        }
-
-        _confirming = null;
         await StorageServerAddress.RemoveAddress(address);
         await Load();
         await OnChanged.InvokeAsync();
+        StateHasChanged();
     }
 
 }

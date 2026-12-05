@@ -11,9 +11,15 @@ public sealed class FakeServerAddressStorage(string? address = "https://server.e
 
     public string? Address { get; set; } = address;
 
+    // How often ConfirmAddress was called with an address trying.
+    public int ConfirmedCount { get; private set; }
+
+    // The address in use that is not saved yet, or null.
+    private string? _trying;
+
     public Task<string?> GetAddress()
     {
-        return Task.FromResult(Address);
+        return Task.FromResult(_trying ?? Address);
     }
 
     public Task SetAddress(string address)
@@ -24,6 +30,7 @@ public sealed class FakeServerAddressStorage(string? address = "https://server.e
             _addressList.Add(normalized);
         }
 
+        _trying = null;
         Address = normalized;
         Changed?.Invoke();
         return Task.CompletedTask;
@@ -31,6 +38,7 @@ public sealed class FakeServerAddressStorage(string? address = "https://server.e
 
     public Task ClearAddress()
     {
+        _trying = null;
         Address = null;
         Changed?.Invoke();
         return Task.CompletedTask;
@@ -54,6 +62,7 @@ public sealed class FakeServerAddressStorage(string? address = "https://server.e
             Address = normalized;
         }
 
+        _trying = null;
         Changed?.Invoke();
         return Task.CompletedTask;
     }
@@ -66,6 +75,29 @@ public sealed class FakeServerAddressStorage(string? address = "https://server.e
             Address = null;
         }
 
+        _trying = null;
+        Changed?.Invoke();
+        return Task.CompletedTask;
+    }
+
+    public Task TryAddress(string address)
+    {
+        string normalized = address.NormalizeServerAddress();
+        if (_addressList.Contains(normalized)) return SetAddress(normalized);
+
+        _trying = normalized;
+        Changed?.Invoke();
+        return Task.CompletedTask;
+    }
+
+    public Task ConfirmAddress()
+    {
+        if (_trying is null) return Task.CompletedTask;
+
+        ConfirmedCount++;
+        _addressList.Add(_trying);
+        Address = _trying;
+        _trying = null;
         Changed?.Invoke();
         return Task.CompletedTask;
     }

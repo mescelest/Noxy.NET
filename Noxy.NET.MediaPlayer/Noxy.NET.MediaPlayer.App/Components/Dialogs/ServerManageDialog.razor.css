@@ -1,21 +1,12 @@
-.header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--size-gap-xs);
-}
-
-.header h2 {
-    margin: 0;
-}
-
-/* One grid for the whole list, so the columns line up from row to row: delete, address, edit. */
+/* The list is one box with a line between its rows, so it reads as a list; the address (with the tick of the server in use right after it) and the menu line up from row to row. */
 .server-list {
     display: grid;
-    grid-template-columns: max-content minmax(0, 1fr) max-content;
-    row-gap: var(--size-gap-xxs);
+    grid-template-columns: minmax(0, 1fr) max-content;
     margin: 0;
     padding: 0;
+    overflow: hidden;
+    border: var(--size-border-width-sm) solid var(--color-offset-primary-lg);
+    border-radius: var(--size-border-radius-md);
     list-style: none;
 }
 
@@ -24,19 +15,69 @@
     grid-column: 1 / -1;
     grid-template-columns: subgrid;
     align-items: center;
-    /* The height of the address field, so a row is the same size when it is being edited. */
-    min-height: var(--size-control-input);
     column-gap: var(--size-gap-xs);
-    margin-left: calc(-1 * var(--size-gap-xxxs));
+    /* The height of the address field plus its padding, so a row is the same size when it is being edited. */
+    min-height: var(--size-control-input);
+    padding: var(--size-gap-xxs) var(--size-gap-xs);
+    border-bottom: var(--size-border-width-sm) solid var(--color-offset-primary-lg);
+    cursor: pointer;
 }
 
+.server:last-child {
+    border-bottom: 0;
+}
 
-.header ::deep > .add, .server ::deep > .delete, .server ::deep > .cancel {
+.server:hover {
+    background: var(--color-offset-primary-md);
+}
+
+/* A row that is being edited is not a target to press, and has its own columns: cancel, the field, save. */
+.server:has(.save) {
+    grid-template-columns: max-content minmax(0, 1fr) max-content;
+    cursor: default;
+}
+
+/* The server in use: its address and the tick after it have the highlight colour. */
+.server[data-in-use] .address {
+    color: var(--color-highlight);
+}
+
+.name {
+    min-width: 0;
+}
+
+.address ::deep > .MaterialIcon {
+    flex: 0 0 auto;
+}
+
+/* The button is the row's place for the keyboard; the row is what is pressed, so the button only looks like the text of the row. */
+.address {
+    display: flex;
+    align-items: center;
+    column-gap: var(--size-gap-xxs);
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: inherit;
+}
+
+/* The dialog puts the focus on its first row when it opens, and a focused row would show its menu button. Here the menu button shows on hover, or when the keyboard is on the button itself. */
+@media (hover: hover) {
+    .server:not(:hover) ::deep > .RowMenuButton:not(:has(:focus-visible)) {
+        opacity: 0;
+    }
+}
+
+.server ::deep > .cancel {
     min-width: var(--size-control-xxs);
     min-height: var(--size-control-xxs);
 }
 
-.server > ::deep .edit, .server > ::deep .save {
+.server > ::deep .save {
     min-width: var(--size-control-xs);
     min-height: var(--size-control-xs);
 }
@@ -45,12 +86,9 @@
     color: var(--color-muted);
 }
 
-
 /* The address field takes the place of the address text, and the cell may shrink below the width of what is typed. */
 .server ::deep > .TemplateInputControlTextual {
     min-width: 0;
-    /* The text starts after the border and the padding of the field, so both are taken back and its text lines up with the text of the other rows. */
-    margin-left: calc(-1 * var(--size-gap-xxs) - var(--size-border-width-sm));
 }
 
 .server ::deep > .TemplateInputControlTextual > input {

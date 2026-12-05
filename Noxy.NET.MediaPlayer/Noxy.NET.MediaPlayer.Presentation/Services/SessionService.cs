@@ -8,7 +8,7 @@ using Noxy.NET.MediaPlayer.Presentation.Interfaces.Stores;
 
 namespace Noxy.NET.MediaPlayer.Presentation.Services;
 
-public class SessionService(IAuthApiClient clientAuthApi, IGoogleSignInService serviceGoogleSignIn, ISessionStorage storageSession, TimeProvider time) : ISessionService
+public class SessionService(IAuthApiClient clientAuthApi, IGoogleSignInService serviceGoogleSignIn, ISessionStorage storageSession, IServerAddressStorage storageServerAddress, TimeProvider time) : ISessionService
 {
     private readonly SemaphoreSlim _refreshLock = new(1, 1);
 
@@ -171,7 +171,13 @@ public class SessionService(IAuthApiClient clientAuthApi, IGoogleSignInService s
         _accessTokenExpires = tokens.AccessToken.GetAccessTokenExpires();
         _hasOfflineSession = false;
         await storageSession.SetRefreshToken(tokens.RefreshToken);
-        if (method is not null) await storageSession.SetSignInMethod(method.Value);
+        if (method is not null)
+        {
+            await storageSession.SetSignInMethod(method.Value);
+
+            // A sign in or a sign up has worked on the address, so a server that was only being tried is now saved.
+            await storageServerAddress.ConfirmAddress();
+        }
 
         if (raiseChanged) Changed?.Invoke();
     }

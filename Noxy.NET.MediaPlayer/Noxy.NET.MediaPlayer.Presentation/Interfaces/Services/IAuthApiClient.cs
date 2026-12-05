@@ -18,4 +18,7 @@ public interface IAuthApiClient
 
     // Who may sign up (GET /Auth/RegistrationMode). Needs no sign-in.
     Task<RegistrationModeEnum> GetRegistrationMode();
+
+    // Whether a Noxy MediaPlayer server answers at the address (GET /Auth/Status), which is given normalised and is not the one in use. Any failure, timeout or other kind of server is false; never throws.
+    Task<bool> Probe(string address, CancellationToken cancellationToken = default);
 }

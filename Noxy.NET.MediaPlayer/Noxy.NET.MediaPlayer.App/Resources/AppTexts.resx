@@ -586,20 +586,12 @@ Nothing is deleted from your library on the server.</value>
         <comment>The title of the dialog that manages the saved servers.</comment>
   </data>
     <data name="ServerDialogEmpty" xml:space="preserve">
-    <value>No server saved yet.</value>
+    <value>No server saved yet. Type an address in the field and sign in.</value>
         <comment>The line in the server dialog when none is saved.</comment>
-  </data>
-    <data name="ServerDialogAdd" xml:space="preserve">
-    <value>Add server</value>
-        <comment>The button that adds a server.</comment>
   </data>
     <data name="ServerDialogAddress" xml:space="preserve">
     <value>Server address</value>
         <comment>The label of the server address field.</comment>
-  </data>
-    <data name="ServerDialogConfirmDelete" xml:space="preserve">
-    <value>Confirm delete</value>
-        <comment>The delete button after it was pressed once.</comment>
   </data>
     <data name="LibraryColumnTitle" xml:space="preserve">
     <value>Title</value>
@@ -733,13 +725,17 @@ Nothing is deleted from your library on the server.</value>
     <value>Manage servers</value>
         <comment>The button that opens the server dialog.</comment>
   </data>
-    <data name="ServerPickerNone" xml:space="preserve">
-    <value>No server saved</value>
-        <comment>The server choice when none is saved.</comment>
+    <data name="ServerCheckChecking" xml:space="preserve">
+    <value>Checking the server…</value>
+        <comment>The line under the server field while the address is being checked.</comment>
   </data>
-    <data name="ServerPickerChoose" xml:space="preserve">
-    <value>Choose a server</value>
-        <comment>The server choice before one is chosen.</comment>
+    <data name="ServerCheckReachable" xml:space="preserve">
+    <value>Server found</value>
+        <comment>The line under the server field when a server answers at the address.</comment>
+  </data>
+    <data name="ServerCheckUnreachable" xml:space="preserve">
+    <value>No server found at this address</value>
+        <comment>The line under the server field when nothing answers at the address.</comment>
   </data>
     <data name="PlayerVolume" xml:space="preserve">
     <value>Volume</value>

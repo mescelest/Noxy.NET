@@ -10,14 +10,18 @@ public class PreferencesServerAddressStorage : IServerAddressStorage
 {
     public event Action? Changed;
 
+    // The address in use that is not saved yet: kept in memory only, so a new start of the app drops it.
+    private string? _trying;
+
     public Task<string?> GetAddress()
     {
-        return Task.FromResult(ReadCurrent());
+        return Task.FromResult(_trying ?? ReadCurrent());
     }
 
     public Task SetAddress(string address)
     {
         string normalized = address.NormalizeServerAddress();
+        _trying = null;
 
         List<string> list = ReadList();
         if (!list.Contains(normalized))
@@ -34,6 +38,7 @@ public class PreferencesServerAddressStorage : IServerAddressStorage
 
     public Task ClearAddress()
     {
+        _trying = null;
         Preferences.Default.Remove(PresentationConstants.ServerAddressKey);
         Changed?.Invoke();
 
@@ -54,6 +59,7 @@ public class PreferencesServerAddressStorage : IServerAddressStorage
         if (index < 0) throw new InvalidOperationException(AppTexts.ServerAddressNotSaved);
         if (normalized != oldAddress && list.Contains(normalized)) throw new InvalidOperationException(AppTexts.ServerAddressAlreadySaved);
 
+        _trying = null;
         list[index] = normalized;
         WriteList(list);
 
@@ -70,6 +76,7 @@ public class PreferencesServerAddressStorage : IServerAddressStorage
     public Task RemoveAddress(string address)
     {
         List<string> list = ReadList();
+        _trying = null;
         if (list.Remove(address))
         {
             WriteList(list);
@@ -80,6 +87,32 @@ public class PreferencesServerAddressStorage : IServerAddressStorage
             Preferences.Default.Remove(PresentationConstants.ServerAddressKey);
         }
 
+        Changed?.Invoke();
+
+        return Task.CompletedTask;
+    }
+
+    public Task TryAddress(string address)
+    {
+        string normalized = address.NormalizeServerAddress();
+        if (ReadList().Contains(normalized)) return SetAddress(normalized);
+
+        _trying = normalized;
+        Changed?.Invoke();
+
+        return Task.CompletedTask;
+    }
+
+    public Task ConfirmAddress()
+    {
+        if (_trying is null) return Task.CompletedTask;
+
+        string address = _trying;
+        List<string> list = ReadList();
+        list.Add(address);
+        WriteList(list);
+        Preferences.Default.Set(PresentationConstants.ServerAddressKey, address);
+        _trying = null;
         Changed?.Invoke();
 
         return Task.CompletedTask;

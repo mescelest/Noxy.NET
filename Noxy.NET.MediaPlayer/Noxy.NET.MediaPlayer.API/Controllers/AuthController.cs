@@ -33,6 +33,14 @@ public class AuthController(IMediator mediator) : ControllerBase
         return await mediator.Send(request.ToCommand(), cancellationToken);
     }
 
+    // The app asks this of every address typed in its server field, so it is not under the Auth rate limit, which sign-in attempts would then run into.
+    [HttpGet("Status")]
+    [DisableRateLimiting]
+    public ActionResult<ResponseServerStatus> GetStatus()
+    {
+        return new ResponseServerStatus { Name = ResponseServerStatus.Identity };
+    }
+
     // The sign-up screen needs to know whether to ask for an invite code, before anyone is signed in.
     [HttpGet("RegistrationMode")]
     public async Task<ActionResult<ResponseRegistrationMode>> GetRegistrationMode(CancellationToken cancellationToken)

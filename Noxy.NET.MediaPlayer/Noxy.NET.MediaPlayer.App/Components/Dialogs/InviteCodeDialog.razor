@@ -1,6 +1,5 @@
 @inherits BaseComponentElement
 
-@* Asks for one code: an invite at sign-up, or the setup key of the server. The owner decides what the code means and closes the dialog; it stays open while the owner shows a message. *@
 <Dialog @attributes="AdditionalAttributes" class="@CssClass" Open="Open" OpenChanged="OpenChanged">
     <h2>@Title</h2>
     @if (Open)

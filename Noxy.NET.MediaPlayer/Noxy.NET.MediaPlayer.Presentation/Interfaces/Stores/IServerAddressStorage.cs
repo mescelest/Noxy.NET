@@ -22,4 +22,10 @@ public interface IServerAddressStorage
 
     // Removes a saved address, and stops using it when it was the one in use.
     Task RemoveAddress(string address);
+
+    // Makes an address the one in use without saving it, so a sign-in can be tried on it; the address is normalised as SetAddress does, and an invalid one throws ArgumentException. An address that is already saved is switched to as SetAddress does. A trying address is not in GetAddressList, and is dropped by every other change of the address and by an app start.
+    Task TryAddress(string address);
+
+    // Saves the trying address and keeps it in use, once a sign-in or sign-up on it has succeeded. Does nothing when no address is trying.
+    Task ConfirmAddress();
 }

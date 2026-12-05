@@ -26,6 +26,11 @@ public sealed class FakeAuthApiClient(TimeProvider time) : IAuthApiClient
     // Failures for the next calls, one each, before Failure applies.
     public Queue<Exception> FailureQueue { get; } = [];
 
+    // What Probe answers, the addresses it was asked about, and, when set, a task it waits for before answering so a test can hold a check open.
+    public bool ProbeResult { get; set; } = true;
+    public List<string> ProbeAddressList { get; } = [];
+    public Task? ProbeGate { get; set; }
+
     public int RefreshCount { get; private set; }
 
     // The access token of the most recent answer, or null before any.
@@ -66,6 +71,14 @@ public sealed class FakeAuthApiClient(TimeProvider time) : IAuthApiClient
     {
         CallList.Add("GetRegistrationMode");
         return Failure is not null ? Task.FromException<RegistrationModeEnum>(Failure) : Task.FromResult(Mode);
+    }
+
+    public async Task<bool> Probe(string address, CancellationToken cancellationToken = default)
+    {
+        ProbeAddressList.Add(address);
+        if (ProbeGate is not null) await ProbeGate;
+
+        return ProbeResult;
     }
 
     public async Task<ResponseAuthentication> Refresh(string refreshToken)

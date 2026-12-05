@@ -2947,29 +2947,11 @@ namespace Noxy.NET.MediaPlayer.App.Resources {
         }
         
         /// <summary>
-        ///     Looks up a localized string similar to Add server.
-        /// </summary>
-        public static string ServerDialogAdd {
-            get {
-                return ResourceManager.GetString("ServerDialogAdd", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///     Looks up a localized string similar to Server address.
         /// </summary>
         public static string ServerDialogAddress {
             get {
                 return ResourceManager.GetString("ServerDialogAddress", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///     Looks up a localized string similar to Confirm delete.
-        /// </summary>
-        public static string ServerDialogConfirmDelete {
-            get {
-                return ResourceManager.GetString("ServerDialogConfirmDelete", resourceCulture);
             }
         }
         
@@ -2992,15 +2974,6 @@ namespace Noxy.NET.MediaPlayer.App.Resources {
         }
         
         /// <summary>
-        ///     Looks up a localized string similar to Choose a server.
-        /// </summary>
-        public static string ServerPickerChoose {
-            get {
-                return ResourceManager.GetString("ServerPickerChoose", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///     Looks up a localized string similar to Server.
         /// </summary>
         public static string ServerPickerLabel {
@@ -3019,11 +2992,29 @@ namespace Noxy.NET.MediaPlayer.App.Resources {
         }
         
         /// <summary>
-        ///     Looks up a localized string similar to No server saved.
+        ///     Looks up a localized string similar to Checking the server….
         /// </summary>
-        public static string ServerPickerNone {
+        public static string ServerCheckChecking {
             get {
-                return ResourceManager.GetString("ServerPickerNone", resourceCulture);
+                return ResourceManager.GetString("ServerCheckChecking", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Server found.
+        /// </summary>
+        public static string ServerCheckReachable {
+            get {
+                return ResourceManager.GetString("ServerCheckReachable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to No server found at this address.
+        /// </summary>
+        public static string ServerCheckUnreachable {
+            get {
+                return ResourceManager.GetString("ServerCheckUnreachable", resourceCulture);
             }
         }
         

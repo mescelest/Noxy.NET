@@ -21,6 +21,7 @@ public static class ServiceCollectionExtensions
             // The time limit is kept per request by the client itself, so an upload can take longer than a normal call.
             services.AddHttpClient<IApiClient, ApiClient>(client => client.Timeout = Timeout.InfiniteTimeSpan);
             services.AddSingleton<ISessionService, SessionService>();
+            services.AddSingleton<ServerAddressCheck>();
             services.AddSingleton<IAdminService, AdminService>();
             services.AddSingleton<ISyncService, SyncService>();
             services.AddSingleton<IUploadService, UploadService>();

@@ -269,7 +269,7 @@ public class ApiClientTest
         FakeTimeProvider time = new();
         FakeAuthApiClient clientAuthApi = new(time);
         FakeSessionStorage storageSession = new();
-        SessionService session = new(clientAuthApi, new FakeGoogleSignInService(), storageSession, time);
+        SessionService session = new(clientAuthApi, new FakeGoogleSignInService(), storageSession, new FakeServerAddressStorage(), time);
         await session.SignIn("a@example.com", "pw");
         ApiClient client = new(new(_handler), session, _address);
         TaskCompletionSource gate = new(TaskCreationOptions.RunContinuationsAsynchronously);

@@ -1,3 +1,4 @@
+using Noxy.NET.MediaPlayer.App.Resources;
 using Noxy.NET.MediaPlayer.Presentation;
 using Noxy.NET.MediaPlayer.Presentation.Interfaces.Services;
 
@@ -12,7 +13,7 @@ public partial class App
 
     protected override Window CreateWindow(IActivationState? activationState)
     {
-        Window window = new(new MainPage()) { Title = "Noxy.NET.MediaPlayer.App", MinimumWidth = PresentationConstants.WindowMinimumWidth };
+        Window window = new(new MainPage()) { Title = AppTexts.AppName, MinimumWidth = PresentationConstants.WindowMinimumWidth };
 
         // The queue is kept in memory while the app runs and written when it leaves the foreground: the system may end a background app without a word.
         IPlaybackReporterService? reporter = activationState?.Context.Services.GetService<IPlaybackReporterService>();

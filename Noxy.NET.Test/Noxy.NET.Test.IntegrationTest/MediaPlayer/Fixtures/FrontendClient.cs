@@ -24,7 +24,7 @@ public sealed class FrontendClient : IAsyncDisposable
         FakeServerAddressStorage storageServerAddress = new(factory.Server.BaseAddress.ToString().TrimEnd('/'));
 
         Store = new(Path.Combine(folder, StorageConstants.MetadataDatabaseFileName));
-        Session = new(new AuthApiClient(httpClient, storageServerAddress), new FakeGoogleSignInService(), sessionStorage, Time);
+        Session = new(new AuthApiClient(httpClient, storageServerAddress), new FakeGoogleSignInService(), sessionStorage, storageServerAddress, Time);
         Api = new(httpClient, Session, storageServerAddress);
         Sync = new(Api, Store);
         SettingService = new(Api, Store.Setting);

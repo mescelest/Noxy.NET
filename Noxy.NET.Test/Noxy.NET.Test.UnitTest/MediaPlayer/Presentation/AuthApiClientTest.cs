@@ -170,4 +170,65 @@ public class AuthApiClientTest
         Assert.Null(request.Authorization);
         Assert.Equal(expected, mode);
     }
+
+    [Fact]
+    public async Task Probe_ServerAnswersItsIdentity_ReturnsTrue()
+    {
+        _handler.Respond = _ => FakeHttpMessageHandler.Json(HttpStatusCode.OK, "{\"name\":\"Noxy.NET.MediaPlayer\"}");
+
+        Assert.True(await _client.Probe("https://other.example", Token));
+    }
+
+    [Fact]
+    public async Task Probe_RequestsTheGivenAddress_NotTheStoredOne()
+    {
+        _handler.Respond = _ => FakeHttpMessageHandler.Json(HttpStatusCode.OK, "{\"name\":\"Noxy.NET.MediaPlayer\"}");
+
+        await _client.Probe("https://other.example", Token);
+
+        FakeHttpMessageHandler.RecordedRequest request = Single();
+        Assert.Equal(HttpMethod.Get, request.Method);
+        Assert.Equal("https://other.example/Auth/Status", request.Uri?.ToString());
+        Assert.Null(request.Authorization);
+        Assert.Equal("https://server.example", _address.Address);
+    }
+
+    [Theory]
+    [InlineData("{\"name\":\"Something else\"}")]
+    [InlineData("{}")]
+    [InlineData("<html>a web server</html>")]
+    [InlineData("null")]
+    public async Task Probe_AnythingButTheIdentity_ReturnsFalse(string body)
+    {
+        _handler.Respond = _ => FakeHttpMessageHandler.Json(HttpStatusCode.OK, body);
+
+        Assert.False(await _client.Probe("https://other.example", Token));
+    }
+
+    [Fact]
+    public async Task Probe_NotASuccess_ReturnsFalse()
+    {
+        _handler.Respond = _ => FakeHttpMessageHandler.Problem(HttpStatusCode.NotFound, "Not found");
+
+        Assert.False(await _client.Probe("https://other.example", Token));
+    }
+
+    [Fact]
+    public async Task Probe_ConnectionFails_ReturnsFalse()
+    {
+        _handler.Failure = new HttpRequestException("down");
+
+        Assert.False(await _client.Probe("https://other.example", Token));
+    }
+
+    [Fact]
+    public async Task Probe_TokenAlreadyCancelled_ReturnsFalseWithoutThrowing()
+    {
+        using CancellationTokenSource source = new();
+        await source.CancelAsync();
+
+        Assert.False(await _client.Probe("https://other.example", source.Token));
+    }
+
+    private static CancellationToken Token => TestContext.Current.CancellationToken;
 }

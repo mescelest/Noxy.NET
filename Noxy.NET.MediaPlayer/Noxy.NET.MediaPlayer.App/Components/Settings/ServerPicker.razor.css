@@ -1,10 +1,47 @@
 .ServerPicker {
     display: flex;
-    align-items: center;
+    flex-flow: column;
+    row-gap: var(--size-gap-xxs);
+}
+
+.field {
+    display: flex;
+    align-items: flex-end;
     gap: var(--size-gap-xxs);
 }
 
-.ServerPicker ::deep > .InputControlSelect {
+/* The field takes the width the button leaves. */
+.field ::deep > .address {
     flex: 1 1 auto;
     min-width: 0;
+}
+
+/* The field is as wide as its column and no wider: its own size (40 characters) does not set the width of the login. */
+.field ::deep > .address > .TemplateInputGroup > .wrapper > .control > .InputElementAutosuggest {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+/* One line under the field, always there, so nothing below it moves when the check answers. */
+.status {
+    display: flex;
+    align-items: center;
+    column-gap: var(--size-gap-xxxs);
+    min-height: var(--size-control-xxs);
+    margin: 0;
+    color: var(--color-success);
+    font: var(--font-label);
+}
+
+.status[data-error] {
+    color: var(--color-error);
+}
+
+/* The spinner is as small as an icon and keeps its size in the row; its own rule would let it grow. */
+.status ::deep > .check-loader {
+    flex: 0 0 auto;
+}
+
+.status[data-muted] {
+    color: var(--color-muted);
 }

@@ -13,13 +13,14 @@ public class SessionServiceTest
     private readonly FakeAuthApiClient _clientAuthApi;
     private readonly FakeGoogleSignInService _serviceGoogleSignIn = new();
     private readonly FakeSessionStorage _storageSession = new();
+    private readonly FakeServerAddressStorage _storageServerAddress = new("https://saved.example");
     private readonly SessionService _service;
     private int _changed;
 
     public SessionServiceTest()
     {
         _clientAuthApi = new(_time);
-        _service = new(_clientAuthApi, _serviceGoogleSignIn, _storageSession, _time);
+        _service = new(_clientAuthApi, _serviceGoogleSignIn, _storageSession, _storageServerAddress, _time);
         _service.Changed += () => _changed++;
     }
 
@@ -527,5 +528,87 @@ public class SessionServiceTest
         Assert.True(signedIn);
         Assert.Equal(1, _serviceGoogleSignIn.CallCount);
         Assert.Equal([null, "wrong", "right"], _clientAuthApi.GoogleInviteCodeList);
+    }
+
+    private async Task TryNewAddress()
+    {
+        await _storageServerAddress.TryAddress("https://new.example");
+    }
+
+    [Fact]
+    public async Task SignIn_Success_SavesTheTryingAddress()
+    {
+        await TryNewAddress();
+
+        await _service.SignIn("a@example.com", "pw");
+
+        Assert.Equal(1, _storageServerAddress.ConfirmedCount);
+        Assert.Equal(["https://saved.example", "https://new.example"], await _storageServerAddress.GetAddressList());
+    }
+
+    [Fact]
+    public async Task SignUp_Success_SavesTheTryingAddress()
+    {
+        await TryNewAddress();
+
+        await _service.SignUp("a@example.com", "a-long-enough-password");
+
+        Assert.Equal(1, _storageServerAddress.ConfirmedCount);
+    }
+
+    [Fact]
+    public async Task SignInWithGoogle_Success_SavesTheTryingAddress()
+    {
+        await TryNewAddress();
+        _serviceGoogleSignIn.IdToken = "google-token";
+
+        await _service.SignInWithGoogle(cancellationToken: TestContext.Current.CancellationToken);
+
+        Assert.Equal(1, _storageServerAddress.ConfirmedCount);
+    }
+
+    [Fact]
+    public async Task SignIn_Fails_LeavesTheListAsItWas()
+    {
+        await TryNewAddress();
+        _clientAuthApi.Failure = FakeAuthApiClient.Rejected();
+
+        await Assert.ThrowsAsync<ApiException>(() => _service.SignIn("a@example.com", "wrong"));
+
+        Assert.Equal(0, _storageServerAddress.ConfirmedCount);
+        Assert.Equal(["https://saved.example"], await _storageServerAddress.GetAddressList());
+    }
+
+    [Fact]
+    public async Task SignUp_Fails_LeavesTheListAsItWas()
+    {
+        await TryNewAddress();
+        _clientAuthApi.Failure = FakeAuthApiClient.Rejected();
+
+        await Assert.ThrowsAsync<ApiException>(() => _service.SignUp("a@example.com", "a-long-enough-password"));
+
+        Assert.Equal(0, _storageServerAddress.ConfirmedCount);
+    }
+
+    [Fact]
+    public async Task SignInWithGoogle_Cancelled_LeavesTheListAsItWas()
+    {
+        await TryNewAddress();
+        _serviceGoogleSignIn.IdToken = null;
+
+        await _service.SignInWithGoogle(cancellationToken: TestContext.Current.CancellationToken);
+
+        Assert.Equal(0, _storageServerAddress.ConfirmedCount);
+    }
+
+    [Fact]
+    public async Task Refresh_Success_DoesNotSaveAnAddress()
+    {
+        await TryNewAddress();
+        await _storageSession.SetRefreshToken("refresh-0");
+
+        await _service.TryRestore();
+
+        Assert.Equal(0, _storageServerAddress.ConfirmedCount);
     }
 }
