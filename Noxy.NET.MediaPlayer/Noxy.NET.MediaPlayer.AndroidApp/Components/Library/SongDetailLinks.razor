@@ -1,0 +1,26 @@
+@inherits BaseComponentElement
+
+@if (ItemList.Count > 0)
+{
+    <div @attributes="AdditionalAttributes" class="@CssClass">
+        <dt>@Label</dt>
+        @foreach (MetadataItem item in ItemList)
+        {
+            <dd><a href="@Kind.ToRoute(item.ID)">@item.Name</a></dd>
+        }
+    </div>
+}
+
+@code {
+
+    [Parameter, EditorRequired]
+    public string Label { get; set; } = string.Empty;
+
+    // Artists, albums or genres.
+    [Parameter, EditorRequired]
+    public MetadataKindEnum Kind { get; set; }
+
+    [Parameter, EditorRequired]
+    public List<MetadataItem> ItemList { get; set; } = [];
+
+}

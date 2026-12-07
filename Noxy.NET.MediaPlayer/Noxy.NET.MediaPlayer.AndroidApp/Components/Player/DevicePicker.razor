@@ -1,9 +1,10 @@
 @inject IRemotePlaybackService ServiceRemote
 @inject IPlaybackControlService ServicePlaybackControl
 @inject IDeviceService ServiceDevice
+@inject IToastService ServiceToast
 @inject IState<FeatureSessionState> StateSession
 @inherits BaseComponentElementFluxor
-@implements IDisposable
+@implements IAsyncDisposable
 
 <div @attributes="AdditionalAttributes" class="@CssClass">
     <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" disabled="@IsOffline" aria-expanded="@_open" @onclick="Toggle">
@@ -33,6 +34,15 @@
                     <li class="none">@AndroidTexts.DevicePickerNone</li>
                 }
             </ul>
+            @if (CanLeave)
+            {
+                <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" @onclick="ClickLeave">@AndroidTexts.SessionLeave</Button>
+            }
+            @if (OtherList.Count > 0)
+            {
+                <span class="title">@AndroidTexts.SessionOthers</span>
+                <OtherSessionList SessionList="OtherList" OnJoin="ClickJoin"/>
+            }
         </div>
     }
 </div>
@@ -54,6 +64,37 @@
 
     // This device first, then the others in the order the server sent them.
     private List<ResponseDevice> DeviceList => [.. ServiceRemote.DeviceList.OrderByDescending(x => x.DeviceID == _thisID)];
+
+    // The session can be left once somebody else is in it, or when somebody else plays it.
+    private bool CanLeave => ServiceRemote.DeviceList.Count > 1 || ServiceRemote.Role == PlaybackRoleEnum.Controller;
+
+    private List<ResponseSession> OtherList => [.. ServiceRemote.SessionList.Where(x => x.SessionID != ServiceRemote.OwnSessionID)];
+
+    private async Task ClickLeave()
+    {
+        _open = false;
+        try
+        {
+            await ServicePlaybackControl.LeaveSession();
+        }
+        catch (Exception exception)
+        {
+            ServiceToast.ShowError(exception.ToActionMessage());
+        }
+    }
+
+    private async Task ClickJoin(Guid sessionID)
+    {
+        _open = false;
+        try
+        {
+            if (!await ServicePlaybackControl.JoinSession(sessionID)) ServiceToast.ShowError(AndroidTexts.SessionJoinFailed);
+        }
+        catch (Exception exception)
+        {
+            ServiceToast.ShowError(exception.ToActionMessage());
+        }
+    }
 
     protected override async Task OnInitializedAsync()
     {
@@ -98,10 +139,11 @@
         }
     }
 
-    public void Dispose()
+    public new async ValueTask DisposeAsync()
     {
         ServiceRemote.Changed -= OnChanged;
         ServicePlaybackControl.TransferFailed -= OnTransferFailed;
+        await base.DisposeAsync();
     }
 
 }

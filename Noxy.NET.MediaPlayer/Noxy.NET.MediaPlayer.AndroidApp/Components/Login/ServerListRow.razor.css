@@ -1,0 +1,22 @@
+.ServerListRow {
+    display: flex;
+    flex-flow: row wrap;
+    align-items: center;
+    column-gap: var(--size-gap-xxs);
+}
+
+.address {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: var(--size-control-xl);
+    border: none;
+    background: none;
+    padding: 0;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+}
+
+.ServerListRow ::deep > .messages {
+    flex: 0 0 100%;
+}

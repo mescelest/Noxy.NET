@@ -4,7 +4,7 @@
 @inject IToastService ServiceToast
 @inject NavigationManager Navigation
 @inherits BaseComponentElementFluxor
-@implements IDisposable
+@implements IAsyncDisposable
 
 <div @attributes="AdditionalAttributes" class="@CssClass">
     <Button class="back" Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" IsIcon="true" title="@AndroidTexts.PlayerBack" aria-label="@AndroidTexts.PlayerBack" @onclick="Close">
@@ -26,6 +26,8 @@
     </div>
 
     <DevicePicker/>
+
+    <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" @onclick="OpenLyrics">@AndroidTexts.LyricsTitle</Button>
 
     <div class="transport">
         <Button Type="@HTMLButtonTypeEnum.Button" Status="StatusEnum.Highlight" IsIcon="true" aria-label="@AndroidTexts.PlaybackPrevious" @onclick="Previous">
@@ -125,6 +127,11 @@
         await Run(ServicePlaybackControl.Previous);
     }
 
+    private void OpenLyrics()
+    {
+        Navigation.NavigateTo("lyrics");
+    }
+
     private void Close()
     {
         Navigation.NavigateTo(string.Empty);
@@ -142,11 +149,12 @@
         }
     }
 
-    public void Dispose()
+    public new async ValueTask DisposeAsync()
     {
         ServiceRemote.Changed -= OnRemoteChanged;
         _tickSource?.Cancel();
         _tickSource?.Dispose();
+        await base.DisposeAsync();
     }
 
 }

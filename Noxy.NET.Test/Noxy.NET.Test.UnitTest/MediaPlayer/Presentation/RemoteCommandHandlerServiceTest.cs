@@ -267,6 +267,19 @@ public class RemoteCommandHandlerServiceTest
     }
 
     [Fact]
+    public void StartRequested_WhenThePlayerDoesNotReportPlayingYet_SeeksAndClaims()
+    {
+        // The Windows player starts a moment after it is told to.
+        _player.DoesNotReportPlayingYet = true;
+        _player.Current = Item();
+
+        _hub.RaisePlayerStartRequested(State(position: 5), Queue(1, _player.Current));
+
+        Assert.Equal([$"SetVolume {0.5}", "PlayCurrent", $"Seek {TimeSpan.FromSeconds(5)}"], _player.CallList);
+        Assert.Equal(1, _reporter.ClaimNowCount);
+    }
+
+    [Fact]
     public void StartRequested_AtThePositionZero_DoesNotSeek()
     {
         _player.Current = Item();

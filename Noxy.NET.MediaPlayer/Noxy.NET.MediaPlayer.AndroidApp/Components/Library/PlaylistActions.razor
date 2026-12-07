@@ -1,0 +1,58 @@
+@inject IPlaylistService ServicePlaylist
+@inject IToastService ServiceToast
+@inherits BaseComponentElement
+
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    <Button Type="@HTMLButtonTypeEnum.Button" @onclick="ClickRename">@AndroidTexts.PlaylistRename</Button>
+    <ButtonConfirm Status="StatusEnum.Error" OnConfirm="Delete">
+        <ChildContent>@AndroidTexts.PlaylistDelete</ChildContent>
+        <ConfirmContent>@AndroidTexts.PlaylistDeleteConfirm</ConfirmContent>
+    </ButtonConfirm>
+    <Dialog Open="_isRenaming" OpenChanged="HandleOpenChanged">
+        <h2>@AndroidTexts.PlaylistRename</h2>
+        @if (_isRenaming)
+        {
+            <RenamePlaylistForm ID="ID" Name="@Name" OnRenamed="CloseRename"/>
+        }
+    </Dialog>
+</div>
+
+@code {
+
+    [Parameter, EditorRequired]
+    public Guid ID { get; set; }
+
+    [Parameter, EditorRequired]
+    public string Name { get; set; } = string.Empty;
+
+    private bool _isRenaming;
+
+    private void ClickRename()
+    {
+        _isRenaming = true;
+    }
+
+    private void HandleOpenChanged(bool open)
+    {
+        _isRenaming = open;
+    }
+
+    private void CloseRename()
+    {
+        _isRenaming = false;
+    }
+
+    private async Task Delete()
+    {
+        try
+        {
+            // The page leaves by itself once the playlist is gone.
+            await ServicePlaylist.Delete(ID);
+        }
+        catch (Exception exception)
+        {
+            ServiceToast.ShowError(exception.ToActionMessage());
+        }
+    }
+
+}

@@ -1,0 +1,100 @@
+@inject IAdminService ServiceAdmin
+@inject IState<FeatureRightsState> StateRights
+@inject IToastService ServiceToast
+@inherits BaseComponentElementFluxor
+
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    <MessageBox MessageList="_messageList" Status="StatusEnum.Error"/>
+    @if (_isLoading)
+    {
+        <Loader Loading="true" Label="@AndroidTexts.MetadataLoading"/>
+    }
+    <Button Type="@HTMLButtonTypeEnum.Button" Status="StatusEnum.Highlight" @onclick="ClickAdd">@AndroidTexts.AdminRoleAdd</Button>
+    @foreach (ResponseRole role in _roleList)
+    {
+        <AdminRoleCard @key="role.ID" Role="role" CanEdit="CanEdit(role)" CanDelete="CanDelete(role)" OnEdit="Edit" OnDelete="Delete"/>
+    }
+    <Dialog Open="_isOpen" OpenChanged="HandleOpenChanged">
+        <h2>@AndroidTexts.AdminRole</h2>
+        @if (_isOpen)
+        {
+            <AdminRoleForm Role="_editing" OnSaved="Saved"/>
+        }
+    </Dialog>
+</div>
+
+@code {
+
+    private List<ResponseRole> _roleList = [];
+    private bool _isLoading = true;
+    private List<string> _messageList = [];
+    private Guid? _defaultRoleID;
+    private ResponseRole? _editing;
+    private bool _isOpen;
+
+    // An administrator's role is ignored by the server, so it protects nothing here either.
+    private string? CallerRoleName => StateRights.Value.IsAdministrator ? null : StateRights.Value.RoleName;
+
+    private bool CanEdit(ResponseRole role) => AdminRoleModel.CanEdit(role, CallerRoleName);
+    private bool CanDelete(ResponseRole role) => AdminRoleModel.CanDelete(role, _defaultRoleID, CallerRoleName);
+
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync();
+        await Load();
+    }
+
+    private async Task Load()
+    {
+        try
+        {
+            _roleList = await ServiceAdmin.GetRoleList();
+            _defaultRoleID = StateRights.Value.Rights.Has(RightEnum.ManageUsers) ? await ServiceAdmin.GetDefaultRole() : null;
+            _messageList = [];
+        }
+        catch (Exception exception)
+        {
+            _messageList = [exception.ToActionMessage()];
+        }
+
+        _isLoading = false;
+    }
+
+    private void ClickAdd()
+    {
+        _editing = null;
+        _isOpen = true;
+    }
+
+    private void Edit(ResponseRole role)
+    {
+        _editing = role;
+        _isOpen = true;
+    }
+
+    private void HandleOpenChanged(bool open)
+    {
+        _isOpen = open;
+    }
+
+    private async Task Saved()
+    {
+        _isOpen = false;
+        await Load();
+    }
+
+    private async Task Delete(Guid id)
+    {
+        try
+        {
+            await ServiceAdmin.DeleteRole(id);
+        }
+        catch (Exception exception)
+        {
+            ServiceToast.ShowError(exception.ToActionMessage());
+        }
+
+        await Load();
+    }
+
+}

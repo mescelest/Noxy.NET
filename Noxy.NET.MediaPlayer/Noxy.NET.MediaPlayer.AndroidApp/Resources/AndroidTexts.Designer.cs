@@ -600,15 +600,6 @@ namespace Noxy.NET.MediaPlayer.AndroidApp.Resources {
         }
         
         /// <summary>
-        ///     Looks up a localized string similar to This playlist no longer exists..
-        /// </summary>
-        public static string PlaylistGone {
-            get {
-                return ResourceManager.GetString("PlaylistGone", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///     Looks up a localized string similar to This playlist has no songs yet..
         /// </summary>
         public static string PlaylistEmpty {
@@ -920,6 +911,834 @@ namespace Noxy.NET.MediaPlayer.AndroidApp.Resources {
         public static string NotFoundMessage {
             get {
                 return ResourceManager.GetString("NotFoundMessage", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to More actions.
+        /// </summary>
+        public static string SongMenu {
+            get {
+                return ResourceManager.GetString("SongMenu", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Play next.
+        /// </summary>
+        public static string SongPlayNext {
+            get {
+                return ResourceManager.GetString("SongPlayNext", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Add to queue.
+        /// </summary>
+        public static string SongAddToQueue {
+            get {
+                return ResourceManager.GetString("SongAddToQueue", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Add to playlist.
+        /// </summary>
+        public static string SongAddToPlaylist {
+            get {
+                return ResourceManager.GetString("SongAddToPlaylist", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to New playlist.
+        /// </summary>
+        public static string PlaylistNew {
+            get {
+                return ResourceManager.GetString("PlaylistNew", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Create.
+        /// </summary>
+        public static string PlaylistCreate {
+            get {
+                return ResourceManager.GetString("PlaylistCreate", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Playlist {0}.
+        /// </summary>
+        public static string PlaylistSuggestedName {
+            get {
+                return ResourceManager.GetString("PlaylistSuggestedName", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Rename.
+        /// </summary>
+        public static string PlaylistRename {
+            get {
+                return ResourceManager.GetString("PlaylistRename", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Save.
+        /// </summary>
+        public static string PlaylistSave {
+            get {
+                return ResourceManager.GetString("PlaylistSave", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Delete.
+        /// </summary>
+        public static string PlaylistDelete {
+            get {
+                return ResourceManager.GetString("PlaylistDelete", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Confirm delete.
+        /// </summary>
+        public static string PlaylistDeleteConfirm {
+            get {
+                return ResourceManager.GetString("PlaylistDeleteConfirm", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Remove from playlist.
+        /// </summary>
+        public static string SongRemoveFromPlaylist {
+            get {
+                return ResourceManager.GetString("SongRemoveFromPlaylist", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Details.
+        /// </summary>
+        public static string SongDetails {
+            get {
+                return ResourceManager.GetString("SongDetails", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to This song is no longer in the library..
+        /// </summary>
+        public static string SongGone {
+            get {
+                return ResourceManager.GetString("SongGone", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Artist.
+        /// </summary>
+        public static string SongDetailArtist {
+            get {
+                return ResourceManager.GetString("SongDetailArtist", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Album.
+        /// </summary>
+        public static string SongDetailAlbum {
+            get {
+                return ResourceManager.GetString("SongDetailAlbum", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Album artist.
+        /// </summary>
+        public static string SongDetailAlbumArtist {
+            get {
+                return ResourceManager.GetString("SongDetailAlbumArtist", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Genre.
+        /// </summary>
+        public static string SongDetailGenre {
+            get {
+                return ResourceManager.GetString("SongDetailGenre", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Subtitle.
+        /// </summary>
+        public static string SongDetailSubtitle {
+            get {
+                return ResourceManager.GetString("SongDetailSubtitle", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Track.
+        /// </summary>
+        public static string SongDetailTrack {
+            get {
+                return ResourceManager.GetString("SongDetailTrack", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Disc.
+        /// </summary>
+        public static string SongDetailDisc {
+            get {
+                return ResourceManager.GetString("SongDetailDisc", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Year.
+        /// </summary>
+        public static string SongDetailYear {
+            get {
+                return ResourceManager.GetString("SongDetailYear", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Length.
+        /// </summary>
+        public static string SongDetailDuration {
+            get {
+                return ResourceManager.GetString("SongDetailDuration", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Size.
+        /// </summary>
+        public static string SongDetailSize {
+            get {
+                return ResourceManager.GetString("SongDetailSize", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Comment.
+        /// </summary>
+        public static string SongDetailComment {
+            get {
+                return ResourceManager.GetString("SongDetailComment", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Search.
+        /// </summary>
+        public static string ListSearch {
+            get {
+                return ResourceManager.GetString("ListSearch", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Join.
+        /// </summary>
+        public static string SessionJoin {
+            get {
+                return ResourceManager.GetString("SessionJoin", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Leave session.
+        /// </summary>
+        public static string SessionLeave {
+            get {
+                return ResourceManager.GetString("SessionLeave", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Other sessions.
+        /// </summary>
+        public static string SessionOthers {
+            get {
+                return ResourceManager.GetString("SessionOthers", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to The session could not be joined..
+        /// </summary>
+        public static string SessionJoinFailed {
+            get {
+                return ResourceManager.GetString("SessionJoinFailed", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Join a session?.
+        /// </summary>
+        public static string SessionPromptTitle {
+            get {
+                return ResourceManager.GetString("SessionPromptTitle", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Stay solo.
+        /// </summary>
+        public static string SessionStaySolo {
+            get {
+                return ResourceManager.GetString("SessionStaySolo", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to When music already plays.
+        /// </summary>
+        public static string SettingSessionJoinMode {
+            get {
+                return ResourceManager.GetString("SettingSessionJoinMode", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to What a device does when it comes online while another device of your account is playing..
+        /// </summary>
+        public static string SettingSessionJoinModeHelp {
+            get {
+                return ResourceManager.GetString("SettingSessionJoinModeHelp", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Join.
+        /// </summary>
+        public static string SessionJoinModeJoin {
+            get {
+                return ResourceManager.GetString("SessionJoinModeJoin", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Ask.
+        /// </summary>
+        public static string SessionJoinModeAsk {
+            get {
+                return ResourceManager.GetString("SessionJoinModeAsk", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Stay on my own.
+        /// </summary>
+        public static string SessionJoinModeOwn {
+            get {
+                return ResourceManager.GetString("SessionJoinModeOwn", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Loudness target.
+        /// </summary>
+        public static string SettingLoudnessTarget {
+            get {
+                return ResourceManager.GetString("SettingLoudnessTarget", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to How loud songs are when volume is evened out. A higher number (closer to zero) is louder..
+        /// </summary>
+        public static string SettingLoudnessTargetHelp {
+            get {
+                return ResourceManager.GetString("SettingLoudnessTargetHelp", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Keep file tags current.
+        /// </summary>
+        public static string SettingUpdateFileMetadata {
+            get {
+                return ResourceManager.GetString("SettingUpdateFileMetadata", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Writes changed song information into the files on this device..
+        /// </summary>
+        public static string SettingUpdateFileMetadataHelp {
+            get {
+                return ResourceManager.GetString("SettingUpdateFileMetadataHelp", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Storage.
+        /// </summary>
+        public static string StorageTitle {
+            get {
+                return ResourceManager.GetString("StorageTitle", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to {0} of {1} songs on this phone, {2}.
+        /// </summary>
+        public static string StorageUsage {
+            get {
+                return ResourceManager.GetString("StorageUsage", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Download all songs.
+        /// </summary>
+        public static string StorageDownloadAll {
+            get {
+                return ResourceManager.GetString("StorageDownloadAll", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Remove all downloads.
+        /// </summary>
+        public static string StorageRemoveAll {
+            get {
+                return ResourceManager.GetString("StorageRemoveAll", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Confirm removing downloads.
+        /// </summary>
+        public static string StorageRemoveAllConfirm {
+            get {
+                return ResourceManager.GetString("StorageRemoveAllConfirm", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Enter your invite.
+        /// </summary>
+        public static string InviteCodeTitle {
+            get {
+                return ResourceManager.GetString("InviteCodeTitle", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Invite code.
+        /// </summary>
+        public static string InviteCodeLabel {
+            get {
+                return ResourceManager.GetString("InviteCodeLabel", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Continue.
+        /// </summary>
+        public static string InviteCodeSubmit {
+            get {
+                return ResourceManager.GetString("InviteCodeSubmit", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to The invite is not valid..
+        /// </summary>
+        public static string InviteCodeInvalid {
+            get {
+                return ResourceManager.GetString("InviteCodeInvalid", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to New accounts are not accepted..
+        /// </summary>
+        public static string SignUpClosed {
+            get {
+                return ResourceManager.GetString("SignUpClosed", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to This account cannot be created..
+        /// </summary>
+        public static string SignUpBanned {
+            get {
+                return ResourceManager.GetString("SignUpBanned", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Saved servers.
+        /// </summary>
+        public static string ServerSaved {
+            get {
+                return ResourceManager.GetString("ServerSaved", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to No servers saved yet..
+        /// </summary>
+        public static string ServerSavedEmpty {
+            get {
+                return ResourceManager.GetString("ServerSavedEmpty", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Save.
+        /// </summary>
+        public static string ServerSave {
+            get {
+                return ResourceManager.GetString("ServerSave", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Edit server.
+        /// </summary>
+        public static string ServerEdit {
+            get {
+                return ResourceManager.GetString("ServerEdit", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Remove server.
+        /// </summary>
+        public static string ServerRemove {
+            get {
+                return ResourceManager.GetString("ServerRemove", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Lyrics.
+        /// </summary>
+        public static string LyricsTitle {
+            get {
+                return ResourceManager.GetString("LyricsTitle", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to This song has no lyrics..
+        /// </summary>
+        public static string LyricsNone {
+            get {
+                return ResourceManager.GetString("LyricsNone", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Back to the current line.
+        /// </summary>
+        public static string LyricsResync {
+            get {
+                return ResourceManager.GetString("LyricsResync", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Lyrics text size.
+        /// </summary>
+        public static string SettingLyricsTextSize {
+            get {
+                return ResourceManager.GetString("SettingLyricsTextSize", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to How large the lines of the lyrics are..
+        /// </summary>
+        public static string SettingLyricsTextSizeHelp {
+            get {
+                return ResourceManager.GetString("SettingLyricsTextSizeHelp", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Theme.
+        /// </summary>
+        public static string ThemeTitle {
+            get {
+                return ResourceManager.GetString("ThemeTitle", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Light.
+        /// </summary>
+        public static string ThemeLight {
+            get {
+                return ResourceManager.GetString("ThemeLight", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Dark.
+        /// </summary>
+        public static string ThemeDark {
+            get {
+                return ResourceManager.GetString("ThemeDark", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Invites.
+        /// </summary>
+        public static string InvitesTitle {
+            get {
+                return ResourceManager.GetString("InvitesTitle", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Invite.
+        /// </summary>
+        public static string InvitesAdd {
+            get {
+                return ResourceManager.GetString("InvitesAdd", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Copy code.
+        /// </summary>
+        public static string InvitesCopy {
+            get {
+                return ResourceManager.GetString("InvitesCopy", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Invite code copied..
+        /// </summary>
+        public static string InvitesCopied {
+            get {
+                return ResourceManager.GetString("InvitesCopied", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Revoke.
+        /// </summary>
+        public static string InvitesRevoke {
+            get {
+                return ResourceManager.GetString("InvitesRevoke", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Confirm revoke.
+        /// </summary>
+        public static string InvitesRevokeConfirm {
+            get {
+                return ResourceManager.GetString("InvitesRevokeConfirm", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to {0}, expires {1}.
+        /// </summary>
+        public static string InvitesDetail {
+            get {
+                return ResourceManager.GetString("InvitesDetail", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Administration.
+        /// </summary>
+        public static string AdminTitle {
+            get {
+                return ResourceManager.GetString("AdminTitle", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Users.
+        /// </summary>
+        public static string AdminUsers {
+            get {
+                return ResourceManager.GetString("AdminUsers", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Roles.
+        /// </summary>
+        public static string AdminRoles {
+            get {
+                return ResourceManager.GetString("AdminRoles", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Server.
+        /// </summary>
+        public static string AdminServer {
+            get {
+                return ResourceManager.GetString("AdminServer", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Role.
+        /// </summary>
+        public static string AdminRole {
+            get {
+                return ResourceManager.GetString("AdminRole", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to {0} · {1} · invited by {2}.
+        /// </summary>
+        public static string AdminUserDetail {
+            get {
+                return ResourceManager.GetString("AdminUserDetail", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Remove.
+        /// </summary>
+        public static string AdminSoftRemove {
+            get {
+                return ResourceManager.GetString("AdminSoftRemove", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Confirm remove.
+        /// </summary>
+        public static string AdminSoftRemoveConfirm {
+            get {
+                return ResourceManager.GetString("AdminSoftRemoveConfirm", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Restore.
+        /// </summary>
+        public static string AdminRestore {
+            get {
+                return ResourceManager.GetString("AdminRestore", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Confirm restore.
+        /// </summary>
+        public static string AdminRestoreConfirm {
+            get {
+                return ResourceManager.GetString("AdminRestoreConfirm", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Delete for good.
+        /// </summary>
+        public static string AdminHardRemove {
+            get {
+                return ResourceManager.GetString("AdminHardRemove", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Cannot be undone: delete.
+        /// </summary>
+        public static string AdminHardRemoveConfirm {
+            get {
+                return ResourceManager.GetString("AdminHardRemoveConfirm", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to New role.
+        /// </summary>
+        public static string AdminRoleAdd {
+            get {
+                return ResourceManager.GetString("AdminRoleAdd", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Edit.
+        /// </summary>
+        public static string AdminRoleEdit {
+            get {
+                return ResourceManager.GetString("AdminRoleEdit", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Delete.
+        /// </summary>
+        public static string AdminRoleDelete {
+            get {
+                return ResourceManager.GetString("AdminRoleDelete", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Confirm delete.
+        /// </summary>
+        public static string AdminRoleDeleteConfirm {
+            get {
+                return ResourceManager.GetString("AdminRoleDeleteConfirm", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Save.
+        /// </summary>
+        public static string AdminRoleSave {
+            get {
+                return ResourceManager.GetString("AdminRoleSave", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Users: {0}. {1}.
+        /// </summary>
+        public static string AdminRoleDetail {
+            get {
+                return ResourceManager.GetString("AdminRoleDetail", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Role of new accounts.
+        /// </summary>
+        public static string AdminDefaultRole {
+            get {
+                return ResourceManager.GetString("AdminDefaultRole", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Who can sign up.
+        /// </summary>
+        public static string AdminRegistration {
+            get {
+                return ResourceManager.GetString("AdminRegistration", resourceCulture);
             }
         }
     }

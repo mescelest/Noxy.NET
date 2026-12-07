@@ -1,0 +1,9 @@
+dt {
+    color: var(--color-muted);
+    font: var(--font-message);
+}
+
+dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+}

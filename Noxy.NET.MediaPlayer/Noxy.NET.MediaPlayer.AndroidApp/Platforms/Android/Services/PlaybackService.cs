@@ -15,6 +15,9 @@ public class PlaybackService : Service
 
     private static PlaybackService? _instance;
 
+    // A song played in this process. Not so in a process that the system, or the user, started after the one that played was killed.
+    private static bool _hasPlayed;
+
     public override IBinder? OnBind(Intent? intent) => null;
 
     public override StartCommandResult OnStartCommand(Intent? intent, StartCommandFlags flags, int startId)
@@ -27,13 +30,21 @@ public class PlaybackService : Service
 
         Show();
 
-        return StartCommandResult.Sticky;
+        // Not started again after the process was killed: what played went with it.
+        return StartCommandResult.NotSticky;
     }
 
     // The app was swiped away from the recent apps while the service ran: the sound stops and the session is left, then the process ends so that the next start is a clean one.
     public override void OnTaskRemoved(Intent? rootIntent)
     {
         base.OnTaskRemoved(rootIntent);
+
+        // Some phones kill the process at the swipe, and this call then reaches the next one, which has just been opened: it has nothing to close, and closing would remove the saved queue and end it.
+        if (!_hasPlayed)
+        {
+            StopSelf();
+            return;
+        }
 
         _ = Task.Run(async () =>
         {
@@ -56,6 +67,8 @@ public class PlaybackService : Service
     // A song plays: the service starts, or the notification is brought up to date.
     public static void Start(Context context)
     {
+        _hasPlayed = true;
+
         if (_instance is { } running)
         {
             running.Show();

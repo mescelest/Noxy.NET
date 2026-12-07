@@ -1,0 +1,25 @@
+@inject IState<FeatureRightsState> StateRights
+@inject IDispatcher Dispatcher
+@inherits BaseComponentElementFluxor
+
+<nav @attributes="AdditionalAttributes" class="@CssClass">
+    @if (StateRights.Value.ShowInviteButton)
+    {
+        <a href="invites">@AndroidTexts.InvitesTitle</a>
+    }
+    @if (StateRights.Value.ShowAdminButton)
+    {
+        <a href="admin">@AndroidTexts.AdminTitle</a>
+    }
+</nav>
+
+@code {
+
+    // The rights are read again when the page opens, so a changed role is respected.
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        Dispatcher.Dispatch(new ActionRightsLoad());
+    }
+
+}

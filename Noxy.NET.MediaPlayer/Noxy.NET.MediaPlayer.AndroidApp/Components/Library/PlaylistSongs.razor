@@ -2,28 +2,27 @@
 @inject IPlaylistService ServicePlaylist
 @inject ISyncService ServiceSync
 @inject IToastService ServiceToast
+@inject IJSRuntime JS
+@inject IState<FeaturePlaylistListState> StatePlaylistList
 @inherits BaseComponentElementFluxor
-@implements IDisposable
+@implements IAsyncDisposable
 
 <div @attributes="AdditionalAttributes" class="@CssClass">
-    @if (_isGone)
-    {
-        <MessageBox MessageList="GoneMessageList" Status="StatusEnum.Warning"/>
-    }
-    else if (_detail is null)
+    @if (_detail is null)
     {
         <Loader Loading="true" Label="@AndroidTexts.MetadataLoading"/>
     }
     else
     {
-        <h1>@_detail.Name</h1>
+        <h1>@Name</h1>
+        <PlaylistActions ID="ID" Name="@Name"/>
         @if (_detail.EntryList.Count == 0)
         {
             <EmptyState Title="@AndroidTexts.PlaylistEmpty"/>
         }
         else
         {
-            <SongList FileList="FileList" OnPlay="Play"/>
+            <SongList FileList="FileList" OnPlay="Play" OnRemoveAt="RemoveAt"/>
         }
     }
 </div>
@@ -33,7 +32,8 @@
     [Parameter, EditorRequired]
     public Guid ID { get; set; }
 
-    private static string[] GoneMessageList => [AndroidTexts.PlaylistGone];
+    // The list of playlists has a new name as soon as it is saved; the held detail only after the next sync.
+    private string Name => StatePlaylistList.Value.PlaylistList.FirstOrDefault(x => x.ID == ID)?.Name ?? _detail?.Name ?? string.Empty;
 
     private ResponsePlaylistDetail? _detail;
     private bool _isGone;
@@ -68,7 +68,7 @@
         try
         {
             _detail = await StoreMetadata.GetPlaylistDetail(ID);
-            if (_detail is null) _isGone = !(await StoreMetadata.GetPlaylistList()).Any(x => x.ID == ID);
+            if (_detail is null && (await StoreMetadata.GetPlaylistList()).All(x => x.ID != ID)) await Leave();
         }
         catch (Exception exception)
         {
@@ -78,11 +78,29 @@
         StateHasChanged();
     }
 
+    // A playlist that is gone has no page: it goes back, also when an older visit to it is reached by going back. Once, however many loads find it gone.
+    private async Task Leave()
+    {
+        if (_isGone) return;
+
+        _isGone = true;
+        await JS.InvokeVoidAsync("history.back");
+    }
+
     // A song that is in the playlist more than once starts at its first place.
     private async Task Play(Guid mediaFileID)
     {
         Guid? entryID = _detail?.EntryList.OrderBy(x => x.Position).FirstOrDefault(x => x.MediaFileID == mediaFileID)?.ID;
         await Run(() => ServicePlaylist.Play(ID, entryID));
+    }
+
+    // The songs are shown in the order of the entries, so the place in the list names the entry.
+    private async Task RemoveAt(int index)
+    {
+        if (_detail?.EntryList.OrderBy(x => x.Position).ElementAtOrDefault(index) is not { } entry) return;
+
+        await Run(() => ServicePlaylist.RemoveEntryList(ID, [entry.ID]));
+        await Load();
     }
 
     private async Task Run(Func<Task> action)
@@ -97,9 +115,10 @@
         }
     }
 
-    public void Dispose()
+    public new async ValueTask DisposeAsync()
     {
         ServiceSync.Changed -= OnSyncChanged;
+        await base.DisposeAsync();
     }
 
 }

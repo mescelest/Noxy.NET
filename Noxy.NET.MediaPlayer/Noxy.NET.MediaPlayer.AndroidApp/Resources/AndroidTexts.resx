@@ -252,10 +252,6 @@
     <value>No playlists yet</value>
         <comment>The playlists page when there are none.</comment>
   </data>
-    <data name="PlaylistGone" xml:space="preserve">
-    <value>This playlist no longer exists.</value>
-        <comment>The playlist page when the playlist was deleted.</comment>
-  </data>
     <data name="PlaylistEmpty" xml:space="preserve">
     <value>This playlist has no songs yet.</value>
         <comment>The playlist page when it holds no songs.</comment>
@@ -395,5 +391,373 @@
     <data name="NotFoundMessage" xml:space="preserve">
     <value>There is nothing at this address.</value>
         <comment>The text of the page that is shown for an address the app does not know.</comment>
+  </data>
+    <data name="SongMenu" xml:space="preserve">
+    <value>More actions</value>
+        <comment>The button on a song row that opens its actions.</comment>
+  </data>
+    <data name="SongPlayNext" xml:space="preserve">
+    <value>Play next</value>
+        <comment>Puts the song first in the queue.</comment>
+  </data>
+    <data name="SongAddToQueue" xml:space="preserve">
+    <value>Add to queue</value>
+        <comment>Puts the song at the end of the queue.</comment>
+  </data>
+    <data name="SongAddToPlaylist" xml:space="preserve">
+    <value>Add to playlist</value>
+        <comment>Shows the playlists to add the song to.</comment>
+  </data>
+    <data name="PlaylistNew" xml:space="preserve">
+    <value>New playlist</value>
+        <comment>Opens the form that creates a playlist.</comment>
+  </data>
+    <data name="PlaylistCreate" xml:space="preserve">
+    <value>Create</value>
+        <comment>The button that creates the playlist.</comment>
+  </data>
+    <data name="PlaylistSuggestedName" xml:space="preserve">
+    <value>Playlist {0}</value>
+        <comment>The name a new playlist starts with; the argument is its number.</comment>
+  </data>
+    <data name="PlaylistRename" xml:space="preserve">
+    <value>Rename</value>
+        <comment>Opens the form that renames the playlist.</comment>
+  </data>
+    <data name="PlaylistSave" xml:space="preserve">
+    <value>Save</value>
+        <comment>The button that saves the new name.</comment>
+  </data>
+    <data name="PlaylistDelete" xml:space="preserve">
+    <value>Delete</value>
+        <comment>Deletes the playlist after a second press.</comment>
+  </data>
+    <data name="PlaylistDeleteConfirm" xml:space="preserve">
+    <value>Confirm delete</value>
+        <comment>The delete button after its first press.</comment>
+  </data>
+    <data name="SongRemoveFromPlaylist" xml:space="preserve">
+    <value>Remove from playlist</value>
+        <comment>Takes the song out of the open playlist.</comment>
+  </data>
+    <data name="SongDetails" xml:space="preserve">
+    <value>Details</value>
+        <comment>Opens the page about the song.</comment>
+  </data>
+    <data name="SongGone" xml:space="preserve">
+    <value>This song is no longer in the library.</value>
+        <comment>The page of a song that was deleted.</comment>
+  </data>
+    <data name="SongDetailArtist" xml:space="preserve">
+    <value>Artist</value>
+        <comment>A heading on the page of a song.</comment>
+  </data>
+    <data name="SongDetailAlbum" xml:space="preserve">
+    <value>Album</value>
+        <comment>A heading on the page of a song.</comment>
+  </data>
+    <data name="SongDetailAlbumArtist" xml:space="preserve">
+    <value>Album artist</value>
+        <comment>A heading on the page of a song.</comment>
+  </data>
+    <data name="SongDetailGenre" xml:space="preserve">
+    <value>Genre</value>
+        <comment>A heading on the page of a song.</comment>
+  </data>
+    <data name="SongDetailSubtitle" xml:space="preserve">
+    <value>Subtitle</value>
+        <comment>A heading on the page of a song.</comment>
+  </data>
+    <data name="SongDetailTrack" xml:space="preserve">
+    <value>Track</value>
+        <comment>A heading on the page of a song.</comment>
+  </data>
+    <data name="SongDetailDisc" xml:space="preserve">
+    <value>Disc</value>
+        <comment>A heading on the page of a song.</comment>
+  </data>
+    <data name="SongDetailYear" xml:space="preserve">
+    <value>Year</value>
+        <comment>A heading on the page of a song.</comment>
+  </data>
+    <data name="SongDetailDuration" xml:space="preserve">
+    <value>Length</value>
+        <comment>A heading on the page of a song.</comment>
+  </data>
+    <data name="SongDetailSize" xml:space="preserve">
+    <value>Size</value>
+        <comment>A heading on the page of a song.</comment>
+  </data>
+    <data name="SongDetailComment" xml:space="preserve">
+    <value>Comment</value>
+        <comment>A heading on the page of a song.</comment>
+  </data>
+    <data name="ListSearch" xml:space="preserve">
+    <value>Search</value>
+        <comment>The search field above a list of albums, artists, genres or playlists.</comment>
+  </data>
+    <data name="SessionJoin" xml:space="preserve">
+    <value>Join</value>
+        <comment>The button that joins a session.</comment>
+  </data>
+    <data name="SessionLeave" xml:space="preserve">
+    <value>Leave session</value>
+        <comment>The button that leaves the session.</comment>
+  </data>
+    <data name="SessionOthers" xml:space="preserve">
+    <value>Other sessions</value>
+        <comment>The heading above the sessions this phone is not in.</comment>
+  </data>
+    <data name="SessionJoinFailed" xml:space="preserve">
+    <value>The session could not be joined.</value>
+        <comment>Shown when joining did not work.</comment>
+  </data>
+    <data name="SessionPromptTitle" xml:space="preserve">
+    <value>Join a session?</value>
+        <comment>The title of the question asked when sessions are running.</comment>
+  </data>
+    <data name="SessionStaySolo" xml:space="preserve">
+    <value>Stay solo</value>
+        <comment>The button that carries on alone.</comment>
+  </data>
+    <data name="SettingSessionJoinMode" xml:space="preserve">
+    <value>When music already plays</value>
+        <comment>The setting for joining running sessions.</comment>
+  </data>
+    <data name="SettingSessionJoinModeHelp" xml:space="preserve">
+    <value>What a device does when it comes online while another device of your account is playing.</value>
+        <comment>The explanation of that setting.</comment>
+  </data>
+    <data name="SessionJoinModeJoin" xml:space="preserve">
+    <value>Join</value>
+        <comment>An option of that setting.</comment>
+  </data>
+    <data name="SessionJoinModeAsk" xml:space="preserve">
+    <value>Ask</value>
+        <comment>An option of that setting.</comment>
+  </data>
+    <data name="SessionJoinModeOwn" xml:space="preserve">
+    <value>Stay on my own</value>
+        <comment>An option of that setting.</comment>
+  </data>
+    <data name="SettingLoudnessTarget" xml:space="preserve">
+    <value>Loudness target</value>
+        <comment>The setting for the volume normalisation target.</comment>
+  </data>
+    <data name="SettingLoudnessTargetHelp" xml:space="preserve">
+    <value>How loud songs are when volume is evened out. A higher number (closer to zero) is louder.</value>
+        <comment>The explanation of that setting.</comment>
+  </data>
+    <data name="SettingUpdateFileMetadata" xml:space="preserve">
+    <value>Keep file tags current</value>
+        <comment>The setting for writing metadata into downloaded files.</comment>
+  </data>
+    <data name="SettingUpdateFileMetadataHelp" xml:space="preserve">
+    <value>Writes changed song information into the files on this device.</value>
+        <comment>The explanation of that setting.</comment>
+  </data>
+    <data name="StorageTitle" xml:space="preserve">
+    <value>Storage</value>
+        <comment>The heading of the storage settings.</comment>
+  </data>
+    <data name="StorageUsage" xml:space="preserve">
+    <value>{0} of {1} songs on this phone, {2}</value>
+        <comment>Songs held, songs in the library, space used.</comment>
+  </data>
+    <data name="StorageDownloadAll" xml:space="preserve">
+    <value>Download all songs</value>
+        <comment>Downloads the whole library.</comment>
+  </data>
+    <data name="StorageRemoveAll" xml:space="preserve">
+    <value>Remove all downloads</value>
+        <comment>Takes every song off the phone after a second press.</comment>
+  </data>
+    <data name="StorageRemoveAllConfirm" xml:space="preserve">
+    <value>Confirm removing downloads</value>
+        <comment>That button after its first press.</comment>
+  </data>
+    <data name="InviteCodeTitle" xml:space="preserve">
+    <value>Enter your invite</value>
+        <comment>The title of the dialog that asks for the invite code.</comment>
+  </data>
+    <data name="InviteCodeLabel" xml:space="preserve">
+    <value>Invite code</value>
+        <comment>The label of the invite code field.</comment>
+  </data>
+    <data name="InviteCodeSubmit" xml:space="preserve">
+    <value>Continue</value>
+        <comment>The button of the invite code dialog.</comment>
+  </data>
+    <data name="InviteCodeInvalid" xml:space="preserve">
+    <value>The invite is not valid.</value>
+        <comment>Shown when the code does not work.</comment>
+  </data>
+    <data name="SignUpClosed" xml:space="preserve">
+    <value>New accounts are not accepted.</value>
+        <comment>Shown when sign-up is closed.</comment>
+  </data>
+    <data name="SignUpBanned" xml:space="preserve">
+    <value>This account cannot be created.</value>
+        <comment>Shown when the address is banned.</comment>
+  </data>
+    <data name="ServerSaved" xml:space="preserve">
+    <value>Saved servers</value>
+        <comment>A text of the phone app.</comment>
+  </data>
+    <data name="ServerSavedEmpty" xml:space="preserve">
+    <value>No servers saved yet.</value>
+        <comment>A text of the phone app.</comment>
+  </data>
+    <data name="ServerSave" xml:space="preserve">
+    <value>Save</value>
+        <comment>A text of the phone app.</comment>
+  </data>
+    <data name="ServerEdit" xml:space="preserve">
+    <value>Edit server</value>
+        <comment>A text of the phone app.</comment>
+  </data>
+    <data name="ServerRemove" xml:space="preserve">
+    <value>Remove server</value>
+        <comment>A text of the phone app.</comment>
+  </data>
+    <data name="LyricsTitle" xml:space="preserve">
+    <value>Lyrics</value>
+        <comment>A text of the phone app.</comment>
+  </data>
+    <data name="LyricsNone" xml:space="preserve">
+    <value>This song has no lyrics.</value>
+        <comment>A text of the phone app.</comment>
+  </data>
+    <data name="LyricsResync" xml:space="preserve">
+    <value>Back to the current line</value>
+        <comment>A text of the phone app.</comment>
+  </data>
+    <data name="SettingLyricsTextSize" xml:space="preserve">
+    <value>Lyrics text size</value>
+        <comment>A text of the phone app.</comment>
+  </data>
+    <data name="SettingLyricsTextSizeHelp" xml:space="preserve">
+    <value>How large the lines of the lyrics are.</value>
+        <comment>A text of the phone app.</comment>
+  </data>
+    <data name="ThemeTitle" xml:space="preserve">
+    <value>Theme</value>
+        <comment>A text of the phone app.</comment>
+  </data>
+    <data name="ThemeLight" xml:space="preserve">
+    <value>Light</value>
+        <comment>A text of the phone app.</comment>
+  </data>
+    <data name="ThemeDark" xml:space="preserve">
+    <value>Dark</value>
+        <comment>A text of the phone app.</comment>
+  </data>
+    <data name="InvitesTitle" xml:space="preserve">
+    <value>Invites</value>
+        <comment>A text of the phone app.</comment>
+  </data>
+    <data name="InvitesAdd" xml:space="preserve">
+    <value>Invite</value>
+        <comment>A text of the phone app.</comment>
+  </data>
+    <data name="InvitesCopy" xml:space="preserve">
+    <value>Copy code</value>
+        <comment>A text of the phone app.</comment>
+  </data>
+    <data name="InvitesCopied" xml:space="preserve">
+    <value>Invite code copied.</value>
+        <comment>A text of the phone app.</comment>
+  </data>
+    <data name="InvitesRevoke" xml:space="preserve">
+    <value>Revoke</value>
+        <comment>A text of the phone app.</comment>
+  </data>
+    <data name="InvitesRevokeConfirm" xml:space="preserve">
+    <value>Confirm revoke</value>
+        <comment>A text of the phone app.</comment>
+  </data>
+    <data name="InvitesDetail" xml:space="preserve">
+    <value>{0}, expires {1}</value>
+        <comment>A text of the phone app.</comment>
+  </data>
+    <data name="AdminTitle" xml:space="preserve">
+    <value>Administration</value>
+        <comment>A text of the phone app.</comment>
+  </data>
+    <data name="AdminUsers" xml:space="preserve">
+    <value>Users</value>
+        <comment>A text of the phone app.</comment>
+  </data>
+    <data name="AdminRoles" xml:space="preserve">
+    <value>Roles</value>
+        <comment>A text of the phone app.</comment>
+  </data>
+    <data name="AdminServer" xml:space="preserve">
+    <value>Server</value>
+        <comment>A text of the phone app.</comment>
+  </data>
+    <data name="AdminRole" xml:space="preserve">
+    <value>Role</value>
+        <comment>A text of the phone app.</comment>
+  </data>
+    <data name="AdminUserDetail" xml:space="preserve">
+    <value>{0} · {1} · invited by {2}</value>
+        <comment>A text of the phone app.</comment>
+  </data>
+    <data name="AdminSoftRemove" xml:space="preserve">
+    <value>Remove</value>
+        <comment>A text of the phone app.</comment>
+  </data>
+    <data name="AdminSoftRemoveConfirm" xml:space="preserve">
+    <value>Confirm remove</value>
+        <comment>A text of the phone app.</comment>
+  </data>
+    <data name="AdminRestore" xml:space="preserve">
+    <value>Restore</value>
+        <comment>A text of the phone app.</comment>
+  </data>
+    <data name="AdminRestoreConfirm" xml:space="preserve">
+    <value>Confirm restore</value>
+        <comment>A text of the phone app.</comment>
+  </data>
+    <data name="AdminHardRemove" xml:space="preserve">
+    <value>Delete for good</value>
+        <comment>A text of the phone app.</comment>
+  </data>
+    <data name="AdminHardRemoveConfirm" xml:space="preserve">
+    <value>Cannot be undone: delete</value>
+        <comment>A text of the phone app.</comment>
+  </data>
+    <data name="AdminRoleAdd" xml:space="preserve">
+    <value>New role</value>
+        <comment>A text of the phone app.</comment>
+  </data>
+    <data name="AdminRoleEdit" xml:space="preserve">
+    <value>Edit</value>
+        <comment>A text of the phone app.</comment>
+  </data>
+    <data name="AdminRoleDelete" xml:space="preserve">
+    <value>Delete</value>
+        <comment>A text of the phone app.</comment>
+  </data>
+    <data name="AdminRoleDeleteConfirm" xml:space="preserve">
+    <value>Confirm delete</value>
+        <comment>A text of the phone app.</comment>
+  </data>
+    <data name="AdminRoleSave" xml:space="preserve">
+    <value>Save</value>
+        <comment>A text of the phone app.</comment>
+  </data>
+    <data name="AdminRoleDetail" xml:space="preserve">
+    <value>Users: {0}. {1}</value>
+        <comment>A text of the phone app.</comment>
+  </data>
+    <data name="AdminDefaultRole" xml:space="preserve">
+    <value>Role of new accounts</value>
+        <comment>A text of the phone app.</comment>
+  </data>
+    <data name="AdminRegistration" xml:space="preserve">
+    <value>Who can sign up</value>
+        <comment>A text of the phone app.</comment>
   </data>
 </root>

@@ -48,3 +48,8 @@
     padding: 0;
     margin: 0;
 }
+
+/* The box has no margin of its own: the room around it is set here. */
+.InviteTable ::deep > .EmptyState {
+    margin: var(--size-gap-md);
+}

@@ -3,7 +3,7 @@
 @inject IPlaybackControlService ServicePlaybackControl
 @inject NavigationManager Navigation
 @inherits BaseComponentElementFluxor
-@implements IDisposable
+@implements IAsyncDisposable
 
 @if (IsVisible)
 {
@@ -59,9 +59,10 @@
         await ServicePlaybackControl.Next();
     }
 
-    public void Dispose()
+    public new async ValueTask DisposeAsync()
     {
         ServiceRemote.Changed -= OnRemoteChanged;
+        await base.DisposeAsync();
     }
 
 }

@@ -310,7 +310,9 @@ public class PlaybackReporterService(IPlayerService servicePlayer, IQueueService
     {
         try
         {
-            await serviceQueue.SaveLocalCopy(servicePlayer.Position.TotalSeconds);
+            // A queue that was restored and not played has no loaded file: its saved position stands.
+            TimeSpan position = servicePlayer.IsLoaded ? servicePlayer.Position : serviceQueue.SavedPosition;
+            await serviceQueue.SaveLocalCopy(position.TotalSeconds);
         }
         catch (Exception exception)
         {

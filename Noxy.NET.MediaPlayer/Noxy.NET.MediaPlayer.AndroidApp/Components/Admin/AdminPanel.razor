@@ -1,0 +1,79 @@
+@inject IState<FeatureRightsState> StateRights
+@inject IDispatcher Dispatcher
+@inherits BaseComponentElementFluxor
+
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    @if (!StateRights.Value.IsLoaded)
+    {
+        <MessageBox MessageList="LoadMessageList" Status="StatusEnum.Error"/>
+        <Loader Loading="true" Label="@AndroidTexts.MetadataLoading"/>
+    }
+    else if (Current is not { } section)
+    {
+        <EmptyState Title="@AndroidTexts.NotFoundTitle"/>
+    }
+    else
+    {
+        <nav class="tabs">
+            @foreach (AdminSectionEnum item in SectionList)
+            {
+                <a href="@HrefOf(item)" data-current="@IsCurrent(item)">@TextOf(item)</a>
+            }
+        </nav>
+        @switch (section)
+        {
+            case AdminSectionEnum.Users:
+                <AdminUsers/>
+                break;
+            case AdminSectionEnum.Roles:
+                <AdminRoles/>
+                break;
+            case AdminSectionEnum.Settings:
+                <AdminSettings/>
+                break;
+            default:
+                throw new InvalidEnumArgumentException(nameof(Section), (int)section, typeof(AdminSectionEnum));
+        }
+    }
+</div>
+
+@code {
+
+    // The part of the address that names the section; none shows the first one the user holds.
+    [Parameter, EditorRequired]
+    public string? Section { get; set; }
+
+    private List<AdminSectionEnum> SectionList => AdminSection.ListFor(StateRights.Value.Rights);
+    private List<string> LoadMessageList => StateRights.Value.LoadMessage is { } message ? [message] : [];
+
+    private AdminSectionEnum? Current
+    {
+        get
+        {
+            if (Section is null) return SectionList.Count > 0 ? SectionList[0] : null;
+
+            return AdminSection.FromSegment(Section) is { } named && SectionList.Contains(named) ? named : null;
+        }
+    }
+
+    private bool IsCurrent(AdminSectionEnum section) => Current == section;
+    private static string HrefOf(AdminSectionEnum section) => $"admin/{AdminSection.SegmentOf(section)}";
+
+    private static string TextOf(AdminSectionEnum section)
+    {
+        return section switch
+        {
+                AdminSectionEnum.Users => AndroidTexts.AdminUsers,
+                AdminSectionEnum.Roles => AndroidTexts.AdminRoles,
+                AdminSectionEnum.Settings => AndroidTexts.AdminServer,
+                _ => throw new InvalidEnumArgumentException(nameof(section), (int)section, typeof(AdminSectionEnum))
+        };
+    }
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        Dispatcher.Dispatch(new ActionRightsLoad());
+    }
+
+}

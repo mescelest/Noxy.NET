@@ -614,6 +614,18 @@ public class PlaybackControlServiceTest
     }
 
     [Fact]
+    public async Task TogglePlay_WithNothingLoadedAndNoSavedCopy_PlaysTheCurrentItem()
+    {
+        _player.IsLoaded = false;
+        _queue.LocalCopyPosition = null;
+        _player.Current = new(Guid.NewGuid(), Guid.NewGuid());
+
+        await _control.TogglePlay();
+
+        Assert.Contains("PlayCurrent", _player.CallList);
+    }
+
+    [Fact]
     public async Task TogglePlay_AsAControllerWhoseActiveDevicePlays_SendsPause()
     {
         AsController();

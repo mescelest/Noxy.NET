@@ -1,0 +1,6 @@
+dl {
+    display: flex;
+    flex-flow: column;
+    row-gap: var(--size-gap-xs);
+    margin: 0;
+}

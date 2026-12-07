@@ -1,0 +1,33 @@
+@inherits BaseComponentElement
+
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    <Button Type="@HTMLButtonTypeEnum.Button" @onclick="ClickOpen">@AndroidTexts.PlaylistNew</Button>
+    <Dialog Open="_isOpen" OpenChanged="HandleOpenChanged">
+        <h2>@AndroidTexts.PlaylistNew</h2>
+        @if (_isOpen)
+        {
+            <NewPlaylistForm OnCreated="Close"/>
+        }
+    </Dialog>
+</div>
+
+@code {
+
+    private bool _isOpen;
+
+    private void ClickOpen()
+    {
+        _isOpen = true;
+    }
+
+    private void HandleOpenChanged(bool open)
+    {
+        _isOpen = open;
+    }
+
+    private void Close()
+    {
+        _isOpen = false;
+    }
+
+}

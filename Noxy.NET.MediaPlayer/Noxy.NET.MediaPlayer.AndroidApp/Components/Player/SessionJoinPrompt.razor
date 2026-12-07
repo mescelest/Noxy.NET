@@ -1,0 +1,62 @@
+@inject IRemotePlaybackService ServiceRemote
+@inject IPlaybackControlService ServicePlaybackControl
+@inject IToastService ServiceToast
+@inherits BaseComponentElement
+@implements IDisposable
+
+<Dialog @attributes="AdditionalAttributes" class="@CssClass" Open="_isOpen" OpenChanged="HandleOpenChanged">
+    <h2>@AndroidTexts.SessionPromptTitle</h2>
+    <OtherSessionList SessionList="_candidateList" OnJoin="ClickJoin"/>
+    <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" @onclick="Close">@AndroidTexts.SessionStaySolo</Button>
+</Dialog>
+
+@code {
+
+    private bool _isOpen;
+    private List<ResponseSession> _candidateList = [];
+
+    protected override void OnInitialized()
+    {
+        ServiceRemote.JoinPromptRequested += OnJoinPromptRequested;
+    }
+
+    private void OnJoinPromptRequested(List<ResponseSession> candidateList)
+    {
+        _ = InvokeAsync(() =>
+        {
+            _candidateList = candidateList;
+            _isOpen = true;
+            StateHasChanged();
+        });
+    }
+
+    private void HandleOpenChanged(bool open)
+    {
+        _isOpen = open;
+    }
+
+    // The device has already remembered to stay alone for this connection.
+    private void Close()
+    {
+        _isOpen = false;
+    }
+
+    private async Task ClickJoin(Guid sessionID)
+    {
+        _isOpen = false;
+        try
+        {
+            if (!await ServicePlaybackControl.JoinSession(sessionID)) ServiceToast.ShowError(AndroidTexts.SessionJoinFailed);
+        }
+        catch (Exception exception)
+        {
+            ServiceToast.ShowError(exception.ToActionMessage());
+        }
+    }
+
+    public void Dispose()
+    {
+        ServiceRemote.JoinPromptRequested -= OnJoinPromptRequested;
+    }
+
+}

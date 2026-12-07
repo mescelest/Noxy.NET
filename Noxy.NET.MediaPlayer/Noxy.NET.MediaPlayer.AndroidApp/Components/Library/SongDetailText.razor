@@ -1,0 +1,22 @@
+@inherits BaseComponentElement
+
+@if (HasValue)
+{
+    <div @attributes="AdditionalAttributes" class="@CssClass">
+        <dt>@Label</dt>
+        <dd>@Value</dd>
+    </div>
+}
+
+@code {
+
+    [Parameter, EditorRequired]
+    public string Label { get; set; } = string.Empty;
+
+    // Nothing is shown without a value.
+    [Parameter, EditorRequired]
+    public string? Value { get; set; }
+
+    private bool HasValue => !string.IsNullOrWhiteSpace(Value);
+
+}

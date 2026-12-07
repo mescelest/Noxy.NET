@@ -1,0 +1,5 @@
+.PlaylistActions {
+    display: flex;
+    flex-flow: row;
+    column-gap: var(--size-gap-xs);
+}

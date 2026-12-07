@@ -9,30 +9,99 @@
     @AndroidTexts.LoginGoogle
 </Button>
 
+<Dialog Open="_isAskingCode" OpenChanged="HandleOpenChanged">
+    <h2>@AndroidTexts.InviteCodeTitle</h2>
+    <MessageBox MessageList="_messageList" Status="StatusEnum.Error"/>
+    @if (_isAskingCode)
+    {
+        <InviteCodeForm OnSubmit="SubmitCode"/>
+    }
+</Dialog>
+
 @code {
 
     private bool _isBusy;
 
+    private bool _isAskingCode;
+    private List<string> _messageList = [];
+
     private async Task SignIn()
+    {
+        await Try(null);
+    }
+
+    private async Task SubmitCode(string code)
+    {
+        await Try(code);
+    }
+
+    // The user closed the dialog without a working code: the kept Google token is dropped and nothing is created.
+    private void HandleOpenChanged(bool open)
+    {
+        if (open) return;
+
+        _isAskingCode = false;
+        ServiceSession.DiscardGoogleSignIn();
+    }
+
+    private void AskCode(string? message)
+    {
+        _messageList = message is null ? [] : [message];
+        _isAskingCode = true;
+    }
+
+    // An invite is asked for only when the server says this sign-in would create an account.
+    private async Task Try(string? inviteCode)
     {
         _isBusy = true;
         try
         {
             // False when the user closed the Google window: nothing to do then.
-            if (!await ServiceSession.SignInWithGoogle()) return;
+            bool isSignedIn = await ServiceSession.SignInWithGoogle(inviteCode);
+            _isAskingCode = false;
+            if (!isSignedIn) return;
 
             await ServiceStartup.Connect();
             Navigation.NavigateTo("");
         }
         catch (Exception exception)
         {
-            ServiceSession.DiscardGoogleSignIn();
-            ServiceToast.ShowError(exception.ToSignInMessage());
+            HandleFailure(exception);
         }
         finally
         {
             _isBusy = false;
         }
+    }
+
+    private void HandleFailure(Exception exception)
+    {
+        SignUpFailureEnum failure = SignUpFailure.From(exception);
+        switch (failure)
+        {
+            case SignUpFailureEnum.NeedsInvite:
+                AskCode(null);
+                return;
+            case SignUpFailureEnum.InviteInvalid:
+                AskCode(AndroidTexts.InviteCodeInvalid);
+                return;
+            case SignUpFailureEnum.Closed:
+                ServiceToast.ShowError(AndroidTexts.SignUpClosed);
+                break;
+            case SignUpFailureEnum.Banned:
+                ServiceToast.ShowError(AndroidTexts.SignUpBanned);
+                break;
+            // Google has verified the address, so the server never asks a Google sign-in for the setup key.
+            case SignUpFailureEnum.NeedsSetupKey:
+            case SignUpFailureEnum.Other:
+                ServiceToast.ShowError(exception.ToSignInMessage());
+                break;
+            default:
+                throw new InvalidEnumArgumentException(nameof(failure), (int)failure, typeof(SignUpFailureEnum));
+        }
+
+        _isAskingCode = false;
+        ServiceSession.DiscardGoogleSignIn();
     }
 
 }

@@ -1,0 +1,82 @@
+@inject IAdminService ServiceAdmin
+@inject IState<FeatureRightsState> StateRights
+@inject IToastService ServiceToast
+@inherits BaseComponentElementFluxor
+
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    <MessageBox MessageList="_messageList" Status="StatusEnum.Error"/>
+    @if (_isLoading)
+    {
+        <Loader Loading="true" Label="@AndroidTexts.MetadataLoading"/>
+    }
+    @foreach (ResponseUser user in _userList)
+    {
+        <AdminUserCard @key="user.ID" User="user" CanEditRole="CanEditRoleOf(user)" RoleOptionList="RoleOptionListOf(user)" ActionList="ActionListOf(user)" IsBlocked="IsBlocked(user)" OnRoleChanged="ChangeRole" OnAction="Act"/>
+    }
+</div>
+
+@code {
+
+    private List<ResponseUser> _userList = [];
+    private bool _isLoading = true;
+    private List<ResponseRole> _roleList = [];
+    private List<string> _messageList = [];
+
+    private RightSet Rights => StateRights.Value.Rights;
+    private bool CanManageUsers => Rights.Has(RightEnum.ManageUsers);
+
+    private bool CanEditRoleOf(ResponseUser user) => CanManageUsers && AdminUserListModel.CanEditRole(user, StateRights.Value.Email);
+    private List<(Guid? ID, string Name)> RoleOptionListOf(ResponseUser user) => AdminUserListModel.RoleOptionListFor(user.RoleID, _roleList, AdminUserListModel.RoleChoicesFor(Rights, _roleList));
+    private List<UserRemovalActionEnum> ActionListOf(ResponseUser user) => UserRemovalModel.ActionsFor(user, Rights);
+    private bool IsBlocked(ResponseUser user) => UserRemovalModel.BlockOf(user, StateRights.Value.Email) is not null;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync();
+        await Load();
+    }
+
+    private async Task Load()
+    {
+        try
+        {
+            _userList = await ServiceAdmin.GetUserList();
+            if (CanManageUsers) _roleList = await ServiceAdmin.GetRoleList();
+            _messageList = [];
+        }
+        catch (Exception exception)
+        {
+            _messageList = [exception.ToActionMessage()];
+        }
+
+        _isLoading = false;
+    }
+
+    private async Task Change(Func<Task> change)
+    {
+        try
+        {
+            await change();
+        }
+        catch (Exception exception)
+        {
+            ServiceToast.ShowError(exception.ToActionMessage());
+        }
+
+        await Load();
+    }
+
+    private Task ChangeRole((Guid UserID, Guid? RoleID) change) => Change(() => ServiceAdmin.SetUserRole(change.UserID, change.RoleID));
+
+    private Task Act((Guid UserID, UserRemovalActionEnum Action) request)
+    {
+        return request.Action switch
+        {
+                UserRemovalActionEnum.SoftRemove => Change(() => ServiceAdmin.SoftRemoveUser(request.UserID)),
+                UserRemovalActionEnum.Restore => Change(() => ServiceAdmin.RestoreUser(request.UserID)),
+                UserRemovalActionEnum.HardRemove => Change(() => ServiceAdmin.HardRemoveUser(request.UserID)),
+                _ => throw new InvalidEnumArgumentException(nameof(request), (int)request.Action, typeof(UserRemovalActionEnum))
+        };
+    }
+
+}

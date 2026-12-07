@@ -172,7 +172,10 @@ public class DiskFileStore(string baseFolder) : IFileStore
 
     private long FreeBytes()
     {
-        return new DriveInfo(Path.GetPathRoot(_folderFiles) ?? _folderFiles).AvailableFreeSpace;
+        // The folder itself, not the root of its path: on Android the root is the system partition, which is always full. Windows reads the drive of the folder either way.
+        EnsureFolders();
+
+        return new DriveInfo(_folderFiles).AvailableFreeSpace;
     }
 
     private void EnsureFolders()

@@ -150,7 +150,7 @@ public class RemoteCommandHandlerService(IMediaHubService serviceMediaHub, IRemo
         await servicePlayer.PlayCurrent();
 
         // A start that did not get to play (a file that would not load) is not remembered: the same request may be tried again.
-        if (!servicePlayer.IsPlaying) return;
+        if (!servicePlayer.IsLoaded) return;
 
         lock (_lock) _lastStartKey = key;
 

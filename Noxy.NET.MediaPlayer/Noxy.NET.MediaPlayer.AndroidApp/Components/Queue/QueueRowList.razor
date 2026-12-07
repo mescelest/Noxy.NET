@@ -6,7 +6,7 @@
 @inject IState<FeatureMetadataListState> StateMetadataList
 @inject IToastService ServiceToast
 @inherits BaseComponentElementFluxor
-@implements IDisposable
+@implements IAsyncDisposable
 
 @if (_model.RowList.Count == 0)
 {
@@ -128,9 +128,10 @@ else
         }
     }
 
-    public void Dispose()
+    public new async ValueTask DisposeAsync()
     {
         ServiceQueue.Changed -= OnQueueChanged;
+        await base.DisposeAsync();
     }
 
 }

@@ -1,0 +1,14 @@
+@page "/song/{Id:guid}"
+@inherits BaseComponentPage
+
+<div class="@CssClass">
+    <SongDetails ID="Id"/>
+</div>
+
+@code {
+
+    // The ID of the song.
+    [Parameter, EditorRequired]
+    public Guid Id { get; set; }
+
+}

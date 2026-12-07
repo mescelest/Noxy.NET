@@ -1,0 +1,27 @@
+.OtherSessionList {
+    display: flex;
+    flex-flow: column;
+    row-gap: var(--size-gap-xs);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+li {
+    display: flex;
+    flex-flow: row;
+    align-items: center;
+    column-gap: var(--size-gap-xs);
+}
+
+.text {
+    display: flex;
+    flex-flow: column;
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.members {
+    color: var(--color-muted);
+    font: var(--font-message);
+}

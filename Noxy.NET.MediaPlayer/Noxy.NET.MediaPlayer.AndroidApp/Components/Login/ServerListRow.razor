@@ -1,0 +1,89 @@
+@inject IServerAddressStorage StorageServerAddress
+@inherits BaseComponentElement
+
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    @if (_isEditing)
+    {
+        <InputControlText aria-label="@AndroidTexts.LoginServerLabel" OnInputDelay="0" @bind-Value:get="_draft" @bind-Value:set="ChangeDraft"/>
+        <Button Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Status="StatusEnum.Highlight" aria-label="@AndroidTexts.ServerSave" @onclick="Save">
+            <MaterialIcon Icon="check" Size="IconSizeEnum.Small"/>
+        </Button>
+        <MessageBox class="messages" MessageList="_messageList" Status="StatusEnum.Error"/>
+    }
+    else
+    {
+        <button type="button" class="address text-ellipsis" @onclick="Choose">@Address</button>
+        <Button Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@AndroidTexts.ServerEdit" @onclick="Edit">
+            <MaterialIcon Icon="edit" Size="IconSizeEnum.Small"/>
+        </Button>
+        <ButtonConfirm IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.Error" aria-label="@AndroidTexts.ServerRemove" OnConfirm="Remove">
+            <ChildContent>
+                <MaterialIcon Icon="delete" Size="IconSizeEnum.Small"/>
+            </ChildContent>
+            <ConfirmContent>
+                <MaterialIcon Icon="delete_forever" Size="IconSizeEnum.Small"/>
+            </ConfirmContent>
+        </ButtonConfirm>
+    }
+</div>
+
+@code {
+
+    [Parameter, EditorRequired]
+    public string Address { get; set; } = string.Empty;
+
+    [Parameter, EditorRequired]
+    public EventCallback<string> OnChoose { get; set; }
+
+    [Parameter, EditorRequired]
+    public EventCallback OnChanged { get; set; }
+
+    private bool _isEditing;
+    private string _draft = string.Empty;
+    private List<string> _messageList = [];
+
+    private async Task Choose()
+    {
+        await OnChoose.InvokeAsync(Address);
+    }
+
+    private void Edit()
+    {
+        _draft = Address;
+        _messageList = [];
+        _isEditing = true;
+    }
+
+    private void ChangeDraft(string? value)
+    {
+        _draft = value ?? string.Empty;
+    }
+
+    private async Task Save()
+    {
+        try
+        {
+            await StorageServerAddress.ReplaceAddress(Address, _draft);
+        }
+        catch (ArgumentException)
+        {
+            _messageList = [PresentationTexts.ServerAddressInvalid];
+            return;
+        }
+        catch (InvalidOperationException exception)
+        {
+            _messageList = [exception.Message];
+            return;
+        }
+
+        _isEditing = false;
+        await OnChanged.InvokeAsync();
+    }
+
+    private async Task Remove()
+    {
+        await StorageServerAddress.RemoveAddress(Address);
+        await OnChanged.InvokeAsync();
+    }
+
+}

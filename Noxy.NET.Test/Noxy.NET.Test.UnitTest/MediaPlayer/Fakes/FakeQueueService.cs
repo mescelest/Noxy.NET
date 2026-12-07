@@ -30,6 +30,9 @@ public sealed class FakeQueueService : IQueueService
     // What StartSource answers.
     public bool StartSourceResult { get; set; } = true;
 
+    // Where the saved copy stands.
+    public TimeSpan SavedPosition { get; set; }
+
     // What LoadLocalCopy answers.
     public TimeSpan? LocalCopyPosition { get; set; }
 

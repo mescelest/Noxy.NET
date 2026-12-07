@@ -43,6 +43,9 @@ public interface IQueueService
     // Builds the source part again from the current item. Does nothing without a source or a current item.
     Task Regenerate(ShuffleModeEnum shuffle);
 
+    // Where in the current item the saved copy stands. Zero once another item is current.
+    TimeSpan SavedPosition { get; }
+
     // Loads the saved copy; returns its position, or null when nothing (usable) was saved.
     Task<TimeSpan?> LoadLocalCopy();
 

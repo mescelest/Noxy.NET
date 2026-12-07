@@ -7,8 +7,9 @@
 }
 else
 {
+    <InputControlText Type="WebFormInputTextTypeEnum.Search" OnInputDelay="0" placeholder="@AndroidTexts.ListSearch" aria-label="@AndroidTexts.ListSearch" @bind-Value:get="_search" @bind-Value:set="ChangeSearch"/>
     <ul @attributes="AdditionalAttributes" class="@CssClass">
-        @foreach (MetadataItem item in ItemList)
+        @foreach (MetadataItem item in ShownList)
         {
             <MetadataItemRow @key="item.ID" Item="item" Route="@Kind.ToRoute(item.ID)"/>
         }
@@ -22,6 +23,15 @@ else
     public MetadataKindEnum Kind { get; set; }
 
     private List<MetadataItem> ItemList => StateMetadataList.Value.ItemListOf(Kind);
+
+    private string _search = string.Empty;
+
+    private List<MetadataItem> ShownList => [.. ItemList.Where(x => x.Name.Contains(_search, StringComparison.CurrentCultureIgnoreCase))];
+
+    private void ChangeSearch(string? search)
+    {
+        _search = search ?? string.Empty;
+    }
 
     private string EmptyText => Kind switch
     {

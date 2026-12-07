@@ -1,0 +1,93 @@
+@inherits BaseComponentElement
+
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    <span class="text-ellipsis">@User.Email</span>
+    <span class="detail">@DetailText</span>
+    @if (CanEditRoleCurrent)
+    {
+        <InputControlSelect TOption="Guid?" OptionList="OptionIDSet" aria-label="@AndroidTexts.AdminRole" Value="@User.RoleID" ValueChanged="ChangeRole">
+            @NameOf(context)
+        </InputControlSelect>
+    }
+    @if (HasActions)
+    {
+        <div class="actions">
+            @foreach (UserRemovalActionEnum action in ActionList)
+            {
+                <ButtonConfirm @key="action" Status="StatusOf(action)" OnConfirm="() => Act(action)">
+                    <ChildContent>@TextOf(action)</ChildContent>
+                    <ConfirmContent>@ConfirmTextOf(action)</ConfirmContent>
+                </ButtonConfirm>
+            }
+        </div>
+    }
+</div>
+
+@code {
+
+    [Parameter, EditorRequired]
+    public ResponseUser User { get; set; } = null!;
+
+    [Parameter]
+    public bool? CanEditRole { get; set; }
+    private bool CanEditRoleCurrent => CanEditRole ?? false;
+
+    [Parameter]
+    [AllowNull]
+    public List<(Guid? ID, string Name)> RoleOptionList { get => field ??= []; set; }
+
+    [Parameter]
+    [AllowNull]
+    public List<UserRemovalActionEnum> ActionList { get => field ??= []; set; }
+
+    // The removals cannot be used on this account: the caller's own, an administrator's or a deleted one.
+    [Parameter]
+    public bool? IsBlocked { get; set; }
+    private bool IsBlockedCurrent => IsBlocked ?? false;
+
+    [Parameter, EditorRequired]
+    public EventCallback<(Guid UserID, Guid? RoleID)> OnRoleChanged { get; set; }
+
+    [Parameter, EditorRequired]
+    public EventCallback<(Guid UserID, UserRemovalActionEnum Action)> OnAction { get; set; }
+
+    private bool HasActions => !IsBlockedCurrent && ActionList.Count > 0;
+    private HashSet<Guid?> OptionIDSet => [.. RoleOptionList.Select(x => x.ID)];
+    private string NameOf(Guid? roleID) => RoleOptionList.FirstOrDefault(x => x.ID == roleID).Name ?? string.Empty;
+    private string DetailText => string.Format(AndroidTexts.AdminUserDetail, AdminUserListModel.RoleTextOf(User), AdminUserListModel.StateDetailOf(User), AdminUserListModel.InvitedByTextOf(User));
+
+    private static StatusEnum StatusOf(UserRemovalActionEnum action) => action == UserRemovalActionEnum.Restore ? StatusEnum.Highlight : StatusEnum.Error;
+
+    private static string TextOf(UserRemovalActionEnum action)
+    {
+        return action switch
+        {
+                UserRemovalActionEnum.SoftRemove => AndroidTexts.AdminSoftRemove,
+                UserRemovalActionEnum.Restore => AndroidTexts.AdminRestore,
+                UserRemovalActionEnum.HardRemove => AndroidTexts.AdminHardRemove,
+                _ => throw new InvalidEnumArgumentException(nameof(action), (int)action, typeof(UserRemovalActionEnum))
+        };
+    }
+
+    private static string ConfirmTextOf(UserRemovalActionEnum action)
+    {
+        return action switch
+        {
+                UserRemovalActionEnum.SoftRemove => AndroidTexts.AdminSoftRemoveConfirm,
+                UserRemovalActionEnum.Restore => AndroidTexts.AdminRestoreConfirm,
+                UserRemovalActionEnum.HardRemove => AndroidTexts.AdminHardRemoveConfirm,
+                _ => throw new InvalidEnumArgumentException(nameof(action), (int)action, typeof(UserRemovalActionEnum))
+        };
+    }
+
+    private async Task ChangeRole(Guid? roleID)
+    {
+        await OnRoleChanged.InvokeAsync((User.ID, roleID));
+    }
+
+    private async Task Act(UserRemovalActionEnum action)
+    {
+        await OnAction.InvokeAsync((User.ID, action));
+    }
+
+}

@@ -94,8 +94,10 @@ public class PlaybackControlService : IPlaybackControlService
         // A file that was only paused is resumed where it stands: the saved queue is continued only when nothing is loaded yet (a start-up with a restored queue).
         if (!IsController && await _servicePlayer.Resume()) return;
 
-        if (CanContinue) await Continue();
-        else await Play();
+        // Without a saved copy there is nothing to continue, and the current item starts from its beginning.
+        if (CanContinue && await Continue()) return;
+
+        await Play();
     }
 
     public async Task Next()

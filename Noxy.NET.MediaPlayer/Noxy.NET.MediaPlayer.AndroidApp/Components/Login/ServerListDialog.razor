@@ -1,0 +1,57 @@
+@inject IServerAddressStorage StorageServerAddress
+@inherits BaseComponentElement
+
+<Dialog @attributes="AdditionalAttributes" class="@CssClass" Open="Open" OpenChanged="OpenChanged">
+    <h2>@AndroidTexts.ServerSaved</h2>
+    @if (_addressList.Count == 0)
+    {
+        <p>@AndroidTexts.ServerSavedEmpty</p>
+    }
+    @foreach (string address in _addressList)
+    {
+        <ServerListRow @key="address" Address="@address" OnChoose="Choose" OnChanged="Changed"/>
+    }
+</Dialog>
+
+@code {
+
+    [Parameter]
+    public bool Open { get; set; }
+
+    [Parameter]
+    public EventCallback<bool> OpenChanged { get; set; }
+
+    // Raised after a server was chosen, edited or removed.
+    [Parameter, EditorRequired]
+    public EventCallback OnChanged { get; set; }
+
+    private List<string> _addressList = [];
+    private bool _wasOpen;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (Open == _wasOpen) return;
+
+        _wasOpen = Open;
+        if (Open) await Load();
+    }
+
+    private async Task Load()
+    {
+        _addressList = await StorageServerAddress.GetAddressList();
+    }
+
+    private async Task Choose(string address)
+    {
+        await StorageServerAddress.SetAddress(address);
+        await OnChanged.InvokeAsync();
+        await OpenChanged.InvokeAsync(false);
+    }
+
+    private async Task Changed()
+    {
+        await Load();
+        await OnChanged.InvokeAsync();
+    }
+
+}

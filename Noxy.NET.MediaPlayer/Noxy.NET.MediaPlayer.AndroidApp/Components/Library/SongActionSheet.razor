@@ -1,0 +1,161 @@
+@inject IState<FeaturePlaylistListState> StatePlaylistList
+@inject ILibraryActionService ServiceLibraryAction
+@inject IQueueService ServiceQueue
+@inject IToastService ServiceToast
+@inject NavigationManager Navigation
+@inherits BaseComponentElementFluxor
+
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    <Dialog class="sheet" HasCloseButton="false" Open="IsOpen" OpenChanged="HandleOpenChanged">
+        @if (MediaFile is not null)
+        {
+            <h2 class="text-ellipsis">@MediaFile.Title</h2>
+            @if (!_isChoosingPlaylist)
+            {
+                <button type="button" class="action" disabled="@IsPlayNextDisabled" @onclick="ClickPlayNext">
+                    <MaterialIcon Icon="playlist_play"/>
+                    <span>@AndroidTexts.SongPlayNext</span>
+                </button>
+                <button type="button" class="action" @onclick="ClickAddToQueue">
+                    <MaterialIcon Icon="queue_music"/>
+                    <span>@AndroidTexts.SongAddToQueue</span>
+                </button>
+                <button type="button" class="action" disabled="@IsAddToPlaylistDisabled" @onclick="ClickChoosePlaylist">
+                    <MaterialIcon Icon="playlist_add"/>
+                    <span>@AndroidTexts.SongAddToPlaylist</span>
+                </button>
+                @if (OnRemoveFromPlaylist.HasDelegate)
+                {
+                    <button type="button" class="action" @onclick="ClickRemoveFromPlaylist">
+                        <MaterialIcon Icon="playlist_remove"/>
+                        <span>@AndroidTexts.SongRemoveFromPlaylist</span>
+                    </button>
+                }
+
+                <button type="button" class="action" @onclick="ClickDetails">
+                    <MaterialIcon Icon="info"/>
+                    <span>@AndroidTexts.SongDetails</span>
+                </button>
+                @if (AddToPlaylistReason is not null)
+                {
+                    <p class="note">@AddToPlaylistReason</p>
+                }
+            }
+            else if (_isCreatingPlaylist)
+            {
+                <NewPlaylistForm OnCreated="ClickPlaylist"/>
+            }
+            else
+            {
+                <div class="list">
+                    <button type="button" class="action" @onclick="ClickNewPlaylist">
+                        <MaterialIcon Icon="add"/>
+                        <span>@AndroidTexts.PlaylistNew</span>
+                    </button>
+                    @foreach (ResponsePlaylist playlist in PlaylistList)
+                    {
+                        <button @key="playlist.ID" type="button" class="action" @onclick="() => ClickPlaylist(playlist.ID)">
+                            <span class="text-ellipsis">@playlist.Name</span>
+                        </button>
+                    }
+                </div>
+            }
+        }
+    </Dialog>
+</div>
+
+@code {
+
+    // The song the sheet acts on; the sheet is open while there is one.
+    [Parameter]
+    public ResponseMediaFile? MediaFile { get; set; }
+
+    // Given when the song is shown in a playlist.
+    [Parameter]
+    public EventCallback OnRemoveFromPlaylist { get; set; }
+
+    [Parameter]
+    public EventCallback OnClose { get; set; }
+
+    private bool _isChoosingPlaylist;
+    private bool _isCreatingPlaylist;
+
+    private bool IsOpen => MediaFile is not null;
+    private bool IsPlayNextDisabled => ServiceQueue.Queue.Current is null;
+    private string? AddToPlaylistReason => ServiceLibraryAction.GetDisabledReason(LibraryActionEnum.AddToPlaylist);
+    private bool IsAddToPlaylistDisabled => AddToPlaylistReason is not null;
+    private List<ResponsePlaylist> PlaylistList => StatePlaylistList.Value.PlaylistList.OrderMostRecentFirst();
+
+    private async Task HandleOpenChanged(bool open)
+    {
+        if (!open) await Close();
+    }
+
+    private async Task Close()
+    {
+        _isChoosingPlaylist = false;
+        _isCreatingPlaylist = false;
+        await OnClose.InvokeAsync();
+    }
+
+    private void ClickNewPlaylist()
+    {
+        _isCreatingPlaylist = true;
+    }
+
+    private void ClickChoosePlaylist()
+    {
+        _isChoosingPlaylist = true;
+    }
+
+    private async Task ClickPlayNext()
+    {
+        await Run(idList => ServiceLibraryAction.PlayNext(idList));
+    }
+
+    private async Task ClickAddToQueue()
+    {
+        await Run(idList => ServiceLibraryAction.AddToQueue(idList));
+    }
+
+    private async Task ClickPlaylist(Guid playlistID)
+    {
+        await Run(idList => ServiceLibraryAction.AddToPlaylist(playlistID, idList));
+    }
+
+    // Removed before the sheet closes: closing forgets which entry it was.
+    private async Task ClickRemoveFromPlaylist()
+    {
+        await OnRemoveFromPlaylist.InvokeAsync();
+        await Close();
+    }
+
+    private async Task ClickDetails()
+    {
+        if (MediaFile is null) return;
+
+        string route = $"song/{MediaFile.ID}";
+        await Close();
+        Navigation.NavigateTo(route);
+    }
+
+    // The sheet closes first, so the action never waits with it open.
+    private async Task Run(Func<List<Guid>, Task<BulkResult>> action)
+    {
+        if (MediaFile is null) return;
+
+        List<Guid> idList = [MediaFile.ID];
+        await Close();
+
+        try
+        {
+            BulkResult result = await action(idList);
+            if (result.Message is not null) ServiceToast.ShowError(result.Message);
+        }
+        catch (Exception exception)
+        {
+            ServiceToast.ShowError(exception.ToActionMessage());
+        }
+    }
+
+}

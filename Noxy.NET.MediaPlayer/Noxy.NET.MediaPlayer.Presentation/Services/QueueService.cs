@@ -172,6 +172,8 @@ public class QueueService : IQueueService
         Publish(done);
     }
 
+    public TimeSpan SavedPosition => TimeSpan.FromSeconds(_positionSeconds);
+
     public async Task<TimeSpan?> LoadLocalCopy()
     {
         LocalQueueSnapshot? snapshot = await _storeLocalQueue.Get();

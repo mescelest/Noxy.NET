@@ -1,0 +1,97 @@
+@inject IAdminService ServiceAdmin
+@inject IState<FeatureRightsState> StateRights
+@inject IDispatcher Dispatcher
+@inject IToastService ServiceToast
+@inherits BaseComponentElementFluxor
+
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    <MessageBox MessageList="_messageList" Status="StatusEnum.Error"/>
+    @if (_isLoading)
+    {
+        <Loader Loading="true" Label="@AndroidTexts.MetadataLoading"/>
+    }
+    @if (!_isLoading && CanManageUsers)
+    {
+        <span>@AndroidTexts.AdminDefaultRole</span>
+        <InputControlSelect @key="(nameof(ResponseRole), _revision)" TOption="Guid?" aria-label="@AndroidTexts.AdminDefaultRole" OptionList="DefaultOptionIDSet" Value="@_defaultRoleID" ValueChanged="ChangeDefaultRole">
+            @DefaultNameOf(context)
+        </InputControlSelect>
+    }
+    @if (StateRights.Value.IsAdministrator)
+    {
+        <span>@AndroidTexts.AdminRegistration</span>
+        <InputControlSelect @key="(nameof(RegistrationModeEnum), _revision)" TOption="RegistrationModeEnum" aria-label="@AndroidTexts.AdminRegistration" OptionList="ModeSet" Value="@StateRights.Value.Mode" ValueChanged="ChangeMode">
+            @ModeTitleOf(context)
+        </InputControlSelect>
+    }
+</div>
+
+@code {
+
+    private List<ResponseRole> _roleList = [];
+    private bool _isLoading = true;
+    private List<string> _messageList = [];
+    private Guid? _defaultRoleID;
+
+    // Raised after a refused write so the selects show what is stored.
+    private int _revision;
+
+    private bool CanManageUsers => StateRights.Value.Rights.Has(RightEnum.ManageUsers);
+    private List<(Guid? ID, string Name)> DefaultOptionList => AdminUserListModel.RoleOptionListFor(_defaultRoleID, _roleList, AdminUserListModel.RoleChoicesFor(StateRights.Value.Rights, _roleList));
+    private HashSet<Guid?> DefaultOptionIDSet => [.. DefaultOptionList.Select(x => x.ID)];
+    private string DefaultNameOf(Guid? roleID) => DefaultOptionList.FirstOrDefault(x => x.ID == roleID).Name ?? string.Empty;
+
+    private static HashSet<RegistrationModeEnum> ModeSet => [.. RegistrationModeChoice.ListAll().Select(x => x.Mode)];
+    private static string ModeTitleOf(RegistrationModeEnum mode) => RegistrationModeChoice.ListAll().First(x => x.Mode == mode).Title;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync();
+        if (!CanManageUsers)
+        {
+            _isLoading = false;
+            return;
+        }
+
+        try
+        {
+            _roleList = await ServiceAdmin.GetRoleList();
+            _defaultRoleID = await ServiceAdmin.GetDefaultRole();
+        }
+        catch (Exception exception)
+        {
+            _messageList = [exception.ToActionMessage()];
+        }
+
+        _isLoading = false;
+    }
+
+    private async Task ChangeDefaultRole(Guid? roleID)
+    {
+        try
+        {
+            await ServiceAdmin.SetDefaultRole(roleID);
+            _defaultRoleID = roleID;
+        }
+        catch (Exception exception)
+        {
+            ServiceToast.ShowError(exception.ToActionMessage());
+            _revision++;
+        }
+    }
+
+    private async Task ChangeMode(RegistrationModeEnum mode)
+    {
+        try
+        {
+            await ServiceAdmin.SetRegistrationMode(mode);
+            Dispatcher.Dispatch(new ActionRightsModeChanged(mode));
+        }
+        catch (Exception exception)
+        {
+            ServiceToast.ShowError(exception.ToActionMessage());
+            _revision++;
+        }
+    }
+
+}

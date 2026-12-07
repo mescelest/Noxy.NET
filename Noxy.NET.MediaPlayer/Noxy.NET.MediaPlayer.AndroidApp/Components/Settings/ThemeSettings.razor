@@ -1,0 +1,26 @@
+@inherits BaseComponentElement
+
+<section @attributes="AdditionalAttributes" class="@CssClass">
+    <h2>@AndroidTexts.ThemeTitle</h2>
+    <ThemeToggle TType="ThemeEnum" Label="@AndroidTexts.ThemeTitle">
+        <Template Context="theme">
+            <Button Type="@HTMLButtonTypeEnum.Button" Appearance="AppearanceOf(theme.Value, theme.Service)" Status="StatusEnum.Highlight" @onclick="() => theme.Service.SetTheme(theme.Value)">@TextOf(theme.Value)</Button>
+        </Template>
+    </ThemeToggle>
+</section>
+
+@code {
+
+    private static ButtonAppearanceEnum AppearanceOf(ThemeEnum theme, IThemeService<ThemeEnum> service) => service.GetTheme() == theme ? ButtonAppearanceEnum.Outline : ButtonAppearanceEnum.Ghost;
+
+    private static string TextOf(ThemeEnum theme)
+    {
+        return theme switch
+        {
+                ThemeEnum.Light => AndroidTexts.ThemeLight,
+                ThemeEnum.Dark => AndroidTexts.ThemeDark,
+                _ => throw new InvalidEnumArgumentException(nameof(theme), (int)theme, typeof(ThemeEnum))
+        };
+    }
+
+}

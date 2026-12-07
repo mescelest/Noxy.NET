@@ -571,6 +571,17 @@ public class PlaybackReporterServiceTest
     }
 
     [Fact]
+    public async Task SaveNow_WithNothingLoaded_KeepsTheSavedPosition()
+    {
+        _player.IsLoaded = false;
+        _queue.SavedPosition = TimeSpan.FromSeconds(52);
+
+        await _reporter.SaveNow();
+
+        Assert.Equal([52.0], _queue.SavedPositionList);
+    }
+
+    [Fact]
     public async Task SaveNow_SavesTheQueueWithThePosition_AndAFailureIsLoggedByTypeOnly()
     {
         _player.Position = TimeSpan.FromSeconds(41);

@@ -3,11 +3,15 @@
 @inherits BaseComponentElementFluxor
 
 <ul @attributes="AdditionalAttributes" class="@CssClass">
-    @foreach (ResponseMediaFile file in FileList)
+    @for (int i = 0; i < FileList.Count; i++)
     {
-        <SongRow @key="file.ID" MediaFile="file" State="StateOf(file.ID)" OnPlay="OnPlay" OnDownload="Download" OnCancel="Cancel" OnRemove="Remove"/>
+        int index = i;
+        ResponseMediaFile file = FileList[index];
+        <SongRow MediaFile="file" State="StateOf(file.ID)" OnPlay="OnPlay" OnDownload="Download" OnCancel="Cancel" OnRemove="Remove" OnMenu="_ => OpenMenu(index)"/>
     }
 </ul>
+
+<SongActionSheet MediaFile="MenuFile" OnRemoveFromPlaylist="RemoveFromPlaylist" OnClose="CloseMenu"/>
 
 @code {
 
@@ -19,7 +23,32 @@
     [Parameter, EditorRequired]
     public EventCallback<Guid> OnPlay { get; set; }
 
+    // Given by a playlist: the place in the list of the song to take out of it.
+    [Parameter]
+    public EventCallback<int> OnRemoveAt { get; set; }
+
+    // The place of the row the menu is open for: a playlist can hold a song twice.
+    private int? _menuIndex;
+
+    private ResponseMediaFile? MenuFile => _menuIndex is { } index && index < FileList.Count ? FileList[index] : null;
+    private EventCallback RemoveFromPlaylist => OnRemoveAt.HasDelegate ? EventCallback.Factory.Create(this, RemoveMenuEntry) : default;
+
     private FileSyncStateEnum StateOf(Guid id) => StateLibrary.Value.StateMap.GetValueOrDefault(id, FileSyncStateEnum.NotDownloaded);
+
+    private void OpenMenu(int index)
+    {
+        _menuIndex = index;
+    }
+
+    private void CloseMenu()
+    {
+        _menuIndex = null;
+    }
+
+    private async Task RemoveMenuEntry()
+    {
+        if (_menuIndex is { } index) await OnRemoveAt.InvokeAsync(index);
+    }
 
     private async Task Download(Guid id)
     {

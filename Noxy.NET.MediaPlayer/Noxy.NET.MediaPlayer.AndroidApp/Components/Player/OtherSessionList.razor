@@ -1,0 +1,32 @@
+@inherits BaseComponentElement
+
+<ul @attributes="AdditionalAttributes" class="@CssClass">
+    @foreach (ResponseSession session in SessionList)
+    {
+        <li @key="session.SessionID">
+            <div class="text">
+                <span class="text-ellipsis">@session.Title</span>
+                <span class="members text-ellipsis">@MembersOf(session)</span>
+            </div>
+            <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" @onclick="() => ClickJoin(session)">@AndroidTexts.SessionJoin</Button>
+        </li>
+    }
+</ul>
+
+@code {
+
+    // The sessions this device is not in.
+    [Parameter, EditorRequired]
+    public List<ResponseSession> SessionList { get; set; } = [];
+
+    [Parameter, EditorRequired]
+    public EventCallback<Guid> OnJoin { get; set; }
+
+    private static string MembersOf(ResponseSession session) => string.Join(", ", session.MemberList.Select(x => x.Name));
+
+    private async Task ClickJoin(ResponseSession session)
+    {
+        await OnJoin.InvokeAsync(session.SessionID);
+    }
+
+}

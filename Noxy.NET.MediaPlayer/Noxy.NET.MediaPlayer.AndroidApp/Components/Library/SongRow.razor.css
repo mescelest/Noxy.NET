@@ -5,6 +5,8 @@
     align-items: center;
     height: var(--size-control-xl);
     column-gap: var(--size-gap-xxs);
+    /* A long press opens the menu, so it must not select the text. */
+    user-select: none;
 }
 
 .play {

@@ -1,0 +1,33 @@
+@inject IPlaylistService ServicePlaylist
+@inject IState<FeaturePlaylistListState> StatePlaylistList
+@inherits BaseComponentElement
+
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    <WebForm T="FormModelNewPlaylist" Context="_context" ResetAfterSubmit="true" OnSubmit="Submit">
+        <InputGroupText @bind-Value="_context.Model.Name"/>
+        <Button Type="@HTMLButtonTypeEnum.Submit" Status="StatusEnum.Highlight" Loading="@_context.IsSubmitting">@AndroidTexts.PlaylistCreate</Button>
+    </WebForm>
+</div>
+
+@code {
+
+    // The playlist that was created.
+    [Parameter, EditorRequired]
+    public EventCallback<Guid> OnCreated { get; set; }
+
+    private WebFormContext<FormModelNewPlaylist> _context = new(new());
+
+    // The form is built each time it is shown, so the number is the one of that moment.
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        _context = new(new() { Name = string.Format(AndroidTexts.PlaylistSuggestedName, StatePlaylistList.Value.PlaylistList.Count + 1), ArtHue = PlaylistArtHue.PickChoice(Random.Shared) });
+    }
+
+    private async Task Submit(WebFormContext<FormModelNewPlaylist> context)
+    {
+        ResponsePlaylist playlist = await ServicePlaylist.Create(context.Model.Name, context.Model.AllowDuplicates, context.Model.ArtHue);
+        await OnCreated.InvokeAsync(playlist.ID);
+    }
+
+}

@@ -1,0 +1,94 @@
+@inject IAdminService ServiceAdmin
+@inject IClipboardService ServiceClipboard
+@inject IState<FeatureRightsState> StateRights
+@inject IDispatcher Dispatcher
+@inject IToastService ServiceToast
+@inherits BaseComponentElementFluxor
+
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    @if (!StateRights.Value.IsLoaded)
+    {
+        <Loader Loading="true" Label="@AndroidTexts.MetadataLoading"/>
+    }
+    else if (!StateRights.Value.Rights.CanInvite)
+    {
+        <EmptyState Title="@AndroidTexts.NotFoundTitle"/>
+    }
+    else
+    {
+        <MessageBox MessageList="_messageList" Status="StatusEnum.Error"/>
+        @if (_isLoading)
+        {
+            <Loader Loading="true" Label="@AndroidTexts.MetadataLoading"/>
+        }
+
+        @if (_options is not null)
+        {
+            <InviteForm Options="_options" OnCreated="Load"/>
+        }
+
+        @foreach (ResponseInvite invite in _inviteList)
+        {
+            <InviteRow @key="invite.ID" Invite="invite" Code="@ServiceAdmin.InviteCodeOf(invite.ID)" OnCopy="Copy" OnRevoke="Revoke"/>
+        }
+    }
+</div>
+
+@code {
+
+    private List<ResponseInvite> _inviteList = [];
+    private bool _isLoading = true;
+    private ResponseInviteOptions? _options;
+    private List<string> _messageList = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync();
+        Dispatcher.Dispatch(new ActionRightsLoad());
+        await Load();
+    }
+
+    private async Task Load()
+    {
+        try
+        {
+            _options ??= await ServiceAdmin.GetInviteOptions();
+            _inviteList = await ServiceAdmin.GetInviteList();
+            _messageList = [];
+        }
+        catch (Exception exception)
+        {
+            _messageList = [exception.ToActionMessage()];
+        }
+
+        _isLoading = false;
+    }
+
+    private async Task Revoke(Guid id)
+    {
+        try
+        {
+            await ServiceAdmin.RevokeInvite(id);
+        }
+        catch (Exception exception)
+        {
+            ServiceToast.ShowError(exception.ToActionMessage());
+        }
+
+        await Load();
+    }
+
+    private async Task Copy(string code)
+    {
+        try
+        {
+            await ServiceClipboard.SetText(code);
+            ServiceToast.ShowSuccess(AndroidTexts.InvitesCopied);
+        }
+        catch (IOException exception)
+        {
+            ServiceToast.ShowError(exception.ToActionMessage());
+        }
+    }
+
+}

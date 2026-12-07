@@ -5,6 +5,8 @@
 
 <div @attributes="AdditionalAttributes" class="@CssClass">
     <InputGroupText ID="server-field" Name="server" DisplayName="@AndroidTexts.LoginServerLabel" @bind-Value:get="_text" @bind-Value:set="Apply"/>
+    <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" @onclick="OpenSaved">@AndroidTexts.ServerSaved</Button>
+    <ServerListDialog @bind-Open="_isSavedOpen" OnChanged="Load"/>
     <div class="status" role="status" data-error="@IsStatusError" data-muted="@_isChecking">
         <span>@StatusText</span>
     </div>
@@ -32,7 +34,19 @@
             _ => throw new InvalidEnumArgumentException(nameof(state), (int)state.Value, typeof(ServerAddressStateEnum))
     };
 
+    private bool _isSavedOpen;
+
+    private void OpenSaved()
+    {
+        _isSavedOpen = true;
+    }
+
     protected override async Task OnInitializedAsync()
+    {
+        await Load();
+    }
+
+    private async Task Load()
     {
         _text = await StorageServerAddress.GetAddress() ?? string.Empty;
         await Verify(_text);
