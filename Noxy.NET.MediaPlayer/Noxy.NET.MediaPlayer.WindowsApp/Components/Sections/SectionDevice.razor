@@ -20,6 +20,10 @@
                 @* The same rows as the settings: what it is on the left, its value on the right. *@
                 <div class="rows">
                     <div class="row">
+                        <SettingText Label="@AppTexts.SettingsOutput" Help="@AppTexts.SettingsOutputHelp"/>
+                        <OutputPicker/>
+                    </div>
+                    <div class="row">
                         <SettingText Label="@AppTexts.SectionDeviceMediaFiles" Help="@AppTexts.SectionDeviceMediaFilesHelp"/>
                         <Ellipsis class="value" Text="@OnDeviceText"/>
                     </div>

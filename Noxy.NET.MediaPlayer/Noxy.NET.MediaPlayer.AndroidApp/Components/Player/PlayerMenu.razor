@@ -1,0 +1,28 @@
+@inject PlaybackDisplayReader Reader
+@inject IState<FeaturePlayerState> StatePlayer
+@inject IState<FeatureLibraryState> StateLibrary
+@inherits BaseComponentElementFluxor
+
+<SongMenu @attributes="AdditionalAttributes" class="@CssClass" MediaFile="File" IsOpen="IsOpen" Label="@AndroidTexts.PlayerMenu"/>
+
+@code {
+
+    [Parameter]
+    public bool? IsOpen { get; set; }
+    private bool IsOpenCurrent => IsOpen ?? false;
+
+    private bool _wasOpen;
+    private Guid? _fileID;
+
+    private ResponseMediaFile? File => _fileID is { } id ? StateLibrary.Value.MediaList.Find(x => x.ID == id) : null;
+
+    // The menu stays with the song it was opened for: the next song starting must not take over what is about to be deleted or added to a playlist.
+    protected override void OnParametersSet()
+    {
+        base.OnParametersSet();
+        if (IsOpenCurrent && !_wasOpen) _fileID = Reader.MediaFileID;
+
+        _wasOpen = IsOpenCurrent;
+    }
+
+}

@@ -9,7 +9,7 @@
 @* The whole window is the drop zone, above every page: files dropped on any page go to the same place. The upload buttons open the dialog of the platform through this component. *@
 <CascadingValue Value="this">
     <div @attributes="AdditionalAttributes" class="@CssClass">
-        <FileDropZone class="zone" Accept="@AcceptAudio" Disabled="@IsOffline" OnSelected="SelectedHandler" OnRejected="RejectedHandler">
+        <FileDropZone class="zone" Accept="@Accept" Disabled="@IsOffline" OnSelected="SelectedHandler" OnRejected="RejectedHandler">
             <DraggingContent>
                 <div class="hint">
                     <MaterialIcon Icon="upload_file" Size="IconSizeEnum.ExtraLarge"/>
@@ -20,6 +20,7 @@
                 @ChildContent
             </ChildContent>
         </FileDropZone>
+        <LyricsImport @ref="_lyrics" OnImported="ImportedHandler"/>
     </div>
 </CascadingValue>
 
@@ -28,7 +29,27 @@
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 
-    private const string AcceptAudio = "audio/*";
+    private const string Accept = "audio/*,.lrc,.txt";
+
+    // What is lyrics and not a song, by the name: the browser often cannot tell the type of an .lrc.
+    private static readonly string[] LyricsExtensionList = [".lrc", ".txt"];
+
+    private LyricsImport? _lyrics;
+
+    // Lyrics came in, from a drop or from a button.
+    public event Action? LyricsImported;
+
+    public async Task ImportLyrics(List<(string FileName, byte[] Content)> fileList)
+    {
+        if (_lyrics is not null) await _lyrics.Import(fileList);
+    }
+
+    private static bool IsLyrics(IBrowserFile file) => LyricsExtensionList.Any(x => file.Name.EndsWith(x, StringComparison.OrdinalIgnoreCase));
+
+    private void ImportedHandler()
+    {
+        LyricsImported?.Invoke();
+    }
 
     private bool IsOffline => ServiceSync.IsOffline;
     private string HintText => ServiceUploadTarget.PlaylistID is null ? AppTexts.UploadDropHint : AppTexts.UploadDropHintPlaylist;
@@ -53,11 +74,22 @@
 
     private async Task SelectedHandler(List<IBrowserFile> fileList)
     {
+        List<(string FileName, byte[] Content)> lyricsList = [];
+        foreach (IBrowserFile file in fileList.Where(IsLyrics))
+        {
+            // A lyrics file is small, so it is read whole.
+            await using Stream stream = file.OpenReadStream(long.MaxValue);
+            using MemoryStream copy = new();
+            await stream.CopyToAsync(copy);
+            lyricsList.Add((file.Name, copy.ToArray()));
+        }
+
         // The server enforces the size limit, so each stream is opened without one of its own.
-        List<UploadFile> uploadList = [.. fileList.Select(file => new UploadFile(file.Name, file.ContentType, () => file.OpenReadStream(long.MaxValue)))];
+        List<UploadFile> uploadList = [.. fileList.Where(x => !IsLyrics(x)).Select(file => new UploadFile(file.Name, file.ContentType, () => file.OpenReadStream(long.MaxValue)))];
 
         // Where the files go is decided when they arrive, not when the upload ends.
-        await ServiceUpload.Upload(uploadList, ServiceUploadTarget.PlaylistID);
+        if (uploadList.Count > 0) await ServiceUpload.Upload(uploadList, ServiceUploadTarget.PlaylistID);
+        await ImportLyrics(lyricsList);
     }
 
     private void RejectedHandler(List<IBrowserFile> fileList)

@@ -77,6 +77,14 @@ public class MediaHubService(ISyncService serviceSync, ISettingService serviceSe
         if (started) Connected?.Invoke();
     }
 
+    public async Task Refresh()
+    {
+        if (!serviceSession.IsSignedIn) return;
+
+        await Run(nameof(Start), Start);
+        await SyncAfterReconnect();
+    }
+
     // True when this call made the connection.
     private async Task<bool> StartConnection()
     {

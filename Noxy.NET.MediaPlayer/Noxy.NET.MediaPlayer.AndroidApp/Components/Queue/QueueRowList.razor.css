@@ -1,20 +1,61 @@
 .QueueRowList {
     display: flex;
     flex-flow: column;
-    flex: 1 1 auto;
-    row-gap: var(--size-gap-sm);
+    flex: 1 1 0;
+    min-height: 0;
+    row-gap: var(--size-gap-xxs);
 }
 
+/* The list scrolls by itself, so the buttons under it stay put. */
 .QueueRowList > ul {
-    display: flex;
-    flex-flow: column;
+    flex: 1 1 0;
+    min-height: 0;
+    overflow-y: auto;
     margin: 0;
     padding: 0;
     list-style: none;
+}
+
+ul ::deep > .QueueRow {
+    margin-block-start: var(--size-gap-xxxs);
 }
 
 .heading {
     padding-top: var(--size-gap-sm);
     font: var(--font-message);
     color: var(--color-muted);
+}
+
+.tools {
+    display: flex;
+    flex: 0 0 auto;
+    justify-content: flex-end;
+}
+
+.bar {
+    display: flex;
+    flex: 0 0 auto;
+    justify-content: space-between;
+    column-gap: var(--size-gap-sm);
+}
+
+/* The row under the finger, and where it would land. */
+.QueueRowList ::deep > .QueueRow[data-ghost] {
+    position: fixed;
+    z-index: 1;
+    margin: 0;
+    pointer-events: none;
+    background: var(--color-offset-primary-md);
+}
+
+.QueueRowList > ul ::deep > .QueueRow[data-dragged] {
+    opacity: 0.3;
+}
+
+.QueueRowList > ul ::deep > .QueueRow[data-drop="before"] {
+    box-shadow: 0 calc(-1 * var(--size-border-width-md)) 0 var(--color-highlight);
+}
+
+.QueueRowList > ul ::deep > .QueueRow[data-drop="after"] {
+    box-shadow: 0 var(--size-border-width-md) 0 var(--color-highlight);
 }

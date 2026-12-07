@@ -1,0 +1,17 @@
+.SidebarLink {
+    display: flex;
+    flex-flow: row;
+    flex: 0 0 auto;
+    align-items: center;
+    column-gap: var(--size-gap-xxs);
+    padding: var(--size-gap-xxs);
+    border-radius: var(--size-border-radius-lg);
+    color: var(--color-complementary);
+    text-decoration: none;
+    font-size: var(--size-text-h6);
+}
+
+.SidebarLink[data-current] {
+    background: var(--color-offset-primary-md);
+    color: var(--color-highlight);
+}

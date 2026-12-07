@@ -1,0 +1,36 @@
+/* The heading stays; this scrolls under it. It reaches past the padding of the sheet, so the line between them goes from edge to edge. */
+.choices {
+    display: flex;
+    flex-flow: column;
+    flex: 0 1 auto;
+    min-height: 0;
+    margin-inline: calc(-1 * var(--size-gap-xs));
+    padding: var(--size-gap-xs) var(--size-gap-xs) 0;
+    border-top: var(--size-border-width-sm) solid var(--color-offset-primary-lg);
+    overflow: auto;
+}
+
+.block {
+    display: flex;
+    flex-flow: column;
+    flex: 0 0 auto;
+    padding-bottom: var(--size-gap-md);
+}
+
+h2 {
+    margin: 0;
+    padding: 0 var(--size-gap-xxs) var(--size-gap-xxs);
+    color: var(--color-muted);
+    font: var(--font-label);
+}
+
+.removals {
+    padding-bottom: 0;
+}
+
+.note {
+    margin: 0;
+    padding: 0 var(--size-gap-xxs);
+    color: var(--color-muted);
+    font: var(--font-message);
+}

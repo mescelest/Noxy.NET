@@ -14,6 +14,7 @@ public class HandlerLyricsUpdateTest
     private static readonly Guid UserID = Guid.CreateVersion7();
 
     private readonly FakeStore _store = new();
+    private readonly FakePublisher _publisher = new();
     private readonly FakeTimeProvider _time = new();
     private readonly LyricsTestStore _data;
     private readonly HandlerLyricsUpdate _handler;
@@ -22,7 +23,7 @@ public class HandlerLyricsUpdateTest
     {
         _data = new(_store, UserID);
         NameKeyService serviceNameKey = new();
-        _handler = new(new FakeUnitOfWorkFactory(_store), serviceNameKey, new CreditSplittingService(serviceNameKey), _time);
+        _handler = new(new FakeUnitOfWorkFactory(_store), _publisher, serviceNameKey, new CreditSplittingService(serviceNameKey), _time);
     }
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;

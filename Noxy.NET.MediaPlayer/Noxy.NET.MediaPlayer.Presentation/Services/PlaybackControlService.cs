@@ -37,9 +37,12 @@ public class PlaybackControlService : IPlaybackControlService
 
     public event Action? TransferFailed;
 
-    public bool CanContinue => _serviceRemote.Role != PlaybackRoleEnum.Controller && !_servicePlayer.IsPlaying && _serviceQueue.Queue.Current is not null;
+    public bool CanContinue => IsPlayerStill && _serviceQueue.Queue.Current is not null;
 
     private bool IsController => _serviceRemote.Role == PlaybackRoleEnum.Controller;
+
+    // The player that matters is not playing: the active device's, by its last report, for a controller.
+    private bool IsPlayerStill => IsController ? _serviceRemote.Remote?.State.IsPlaying == false : !_servicePlayer.IsPlaying;
 
     #region -- Sessions --
 
@@ -217,16 +220,25 @@ public class PlaybackControlService : IPlaybackControlService
 
     public async Task PlayNext(Guid mediaFileID)
     {
-        if (_serviceQueue.Queue.ItemCount == 0) return;
-
-        await Edit(new() { Edit = QueueEditEnum.PlayNext, ItemID = Guid.NewGuid(), MediaFileID = mediaFileID });
+        await Insert(QueueEditEnum.PlayNext, mediaFileID);
     }
 
     public async Task AddToQueue(Guid mediaFileID)
     {
-        if (_serviceQueue.Queue.ItemCount == 0) return;
+        await Insert(QueueEditEnum.AddToQueue, mediaFileID);
+    }
 
-        await Edit(new() { Edit = QueueEditEnum.AddToQueue, ItemID = Guid.NewGuid(), MediaFileID = mediaFileID });
+    // With nothing to play, the song that is put in becomes the current one: the queue is there, paused. A controller cannot say what the active device plays, so it only puts the song in.
+    private async Task Insert(QueueEditEnum kind, Guid mediaFileID)
+    {
+        bool startsQueue = !IsController && _serviceQueue.Queue.HasNothingToPlay;
+        Guid itemID = Guid.NewGuid();
+        await Edit(new() { Edit = kind, ItemID = itemID, MediaFileID = mediaFileID });
+        if (!startsQueue) return;
+
+        await _serviceQueue.Apply(new() { Edit = QueueEditEnum.Advance, Item = new(itemID, mediaFileID) });
+        // Saved, so that pressing play continues this queue and not an older copy.
+        await _serviceQueue.SaveLocalCopy(0);
     }
 
     public async Task RemoveFromQueue(Guid itemID)
@@ -269,6 +281,13 @@ public class PlaybackControlService : IPlaybackControlService
     public async Task<bool> Continue()
     {
         if (!CanContinue) return false;
+
+        // The queue and the position are the active device's: it is told to play.
+        if (IsController)
+        {
+            await Play();
+            return true;
+        }
 
         TimeSpan? position = await _serviceQueue.LoadLocalCopy();
         if (position is null || _serviceQueue.Queue.Current is null) return false;

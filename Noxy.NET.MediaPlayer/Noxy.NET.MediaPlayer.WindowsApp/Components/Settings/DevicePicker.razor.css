@@ -85,10 +85,17 @@
     font-weight: bold;
 }
 
-.member ::deep > .play-here {
+.state ::deep > .play-here {
     flex: 0 0 auto;
     min-width: var(--size-control-sm);
     min-height: var(--size-control-sm);
+}
+
+/* The indicator and the button stand in one column, centred under each other. */
+.state {
+    display: flex;
+    flex: 0 0 var(--size-control-sm);
+    justify-content: center;
 }
 
 .active {

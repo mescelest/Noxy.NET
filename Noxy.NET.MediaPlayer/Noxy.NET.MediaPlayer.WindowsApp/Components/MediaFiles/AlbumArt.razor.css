@@ -10,6 +10,12 @@
     border-radius: var(--size-border-radius-md);
     background: var(--color-album-art);
     color: var(--color-on-album-art);
+    /* The icon of the default tile is sized from the tile. */
+    container-type: size;
+}
+
+.AlbumArt ::deep > .MaterialIcon {
+    font-size: 70cqmin;
 }
 
 .picture {

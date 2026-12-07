@@ -313,18 +313,34 @@ public class PlaybackControlServiceTest
         Assert.Equal([PlayerCommandEnum.Next, PlayerCommandEnum.Previous], CommandList().Select(x => x.Command).Order());
     }
 
-    [Fact]
-    public async Task PlayNext_AndAddToQueue_WithNothingLoaded_AreIgnored()
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task PlayNext_AndAddToQueue_WithNothingToPlay_MakeTheSongTheCurrentOne_WithoutPlaying(bool playNext)
     {
         _queue.Queue = new();
+        Guid mediaFileID = Guid.NewGuid();
 
-        await _control.PlayNext(Guid.NewGuid());
-        await _control.AddToQueue(Guid.NewGuid());
+        if (playNext) await _control.PlayNext(mediaFileID);
+        else await _control.AddToQueue(mediaFileID);
+
+        Assert.Equal([playNext ? QueueEditEnum.PlayNext : QueueEditEnum.AddToQueue, QueueEditEnum.Advance], _queue.ApplyList.Select(x => x.Edit));
+        Assert.Equal((_queue.ApplyList[0].ItemID, mediaFileID), (_queue.ApplyList[1].Item?.ItemID, _queue.ApplyList[1].Item?.MediaFileID));
+        // Saved, so that pressing play continues this queue and not an older copy.
+        Assert.Equal([0d], _queue.SavedPositionList);
+        Assert.Empty(_player.CallList);
+    }
+
+    [Fact]
+    public async Task AddToQueue_OfAController_WithNothingToPlay_OnlySendsTheAddition()
+    {
+        _queue.Queue = new();
         AsController();
-        await _control.PlayNext(Guid.NewGuid());
 
+        await _control.AddToQueue(Guid.NewGuid());
+
+        Assert.Single(_hub.CallList);
         Assert.Empty(_queue.ApplyList);
-        Assert.Empty(_hub.CallList);
     }
 
     #endregion -- Routing --
@@ -679,6 +695,37 @@ public class PlaybackControlServiceTest
         _remote.Role = PlaybackRoleEnum.Controller;
 
         Assert.False(_control.CanContinue);
+    }
+
+    [Theory]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    public void CanContinue_ForAController_IsWhetherTheActiveDeviceStandsStill(bool isPlaying, bool expected)
+    {
+        _remote.Role = PlaybackRoleEnum.Controller;
+        _remote.Remote = new(new()
+        {
+            ActiveDeviceID = Guid.NewGuid(), StateRevision = 1, IsPlaying = isPlaying, PositionSeconds = 0, ServerTime = DateTime.UtcNow, Volume = 50, Shuffle = ShuffleModeEnum.Off, Repeat = RepeatModeEnum.No, CurrentItemID = null, Title = null, Artist = null
+        }, DateTime.UtcNow);
+
+        Assert.Equal(expected, _control.CanContinue);
+    }
+
+    [Fact]
+    public async Task Continue_OfAController_SendsPlayToTheActiveDevice_AndLoadsNothingHere()
+    {
+        _remote.Role = PlaybackRoleEnum.Controller;
+        _remote.Remote = new(new()
+        {
+            ActiveDeviceID = Guid.NewGuid(), StateRevision = 1, IsPlaying = false, PositionSeconds = 0, ServerTime = DateTime.UtcNow, Volume = 50, Shuffle = ShuffleModeEnum.Off, Repeat = RepeatModeEnum.No, CurrentItemID = null, Title = null, Artist = null
+        }, DateTime.UtcNow);
+        _hub.InvokeHandler = (_, _) => CommandResultEnum.Sent;
+
+        Assert.True(await _control.Continue());
+
+        Assert.Equal(PlayerCommandEnum.Play, Assert.IsType<RequestPlayerCommand>(Assert.Single(_hub.CallList).Argument).Command);
+        Assert.Empty(_player.CallList);
+        Assert.Equal(0, _queue.LoadLocalCopyCount);
     }
 
     [Fact]

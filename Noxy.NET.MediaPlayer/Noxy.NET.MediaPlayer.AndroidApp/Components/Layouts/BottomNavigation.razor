@@ -1,16 +1,44 @@
+@inject NavigationManager Navigation
 @inherits BaseComponentElement
+@implements IDisposable
 
 <nav @attributes="AdditionalAttributes" class="@CssClass" aria-label="@AndroidTexts.NavigationLabel">
     <NavLink href="" Match="NavLinkMatch.All">
+        <MaterialIcon Icon="home"/>
+        <span class="label">@AndroidTexts.NavHome</span>
+    </NavLink>
+    <a href="songs" data-current="@Location.IsLibrary">
         <MaterialIcon Icon="library_music"/>
         <span class="label">@AndroidTexts.NavLibrary</span>
+    </a>
+    <NavLink href="search">
+        <MaterialIcon Icon="search"/>
+        <span class="label">@AndroidTexts.NavSearch</span>
     </NavLink>
     <NavLink href="queue">
         <MaterialIcon Icon="queue_music"/>
         <span class="label">@AndroidTexts.NavQueue</span>
     </NavLink>
-    <NavLink href="settings">
-        <MaterialIcon Icon="settings"/>
-        <span class="label">@AndroidTexts.NavSettings</span>
-    </NavLink>
 </nav>
+
+@code {
+
+    private PageLocation Location => new(Navigation.ToBaseRelativePath(Navigation.Uri));
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        Navigation.LocationChanged += OnLocationChanged;
+    }
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs args)
+    {
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose()
+    {
+        Navigation.LocationChanged -= OnLocationChanged;
+    }
+
+}

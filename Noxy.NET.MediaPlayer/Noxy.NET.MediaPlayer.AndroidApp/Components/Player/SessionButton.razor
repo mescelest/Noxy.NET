@@ -1,0 +1,50 @@
+@inject IRemotePlaybackService ServiceRemote
+@inject NavigationManager Navigation
+@inject IState<FeatureSessionState> StateSession
+@inherits BaseComponentElementFluxor
+@implements IAsyncDisposable
+
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" disabled="@IsOffline" @onclick="Open">
+        <MaterialIcon Icon="devices" Size="IconSizeEnum.Small"/>
+        <span>@RoleText</span>
+    </Button>
+</div>
+
+@code {
+
+    // Offline there is no live session to move.
+    private bool IsOffline => StateSession.Value.IsOffline || !ServiceRemote.IsOnline;
+
+    // Solo is a device that is alone; Player and Remote both mean there is somebody else in the session.
+    private string RoleText => ServiceRemote.Role switch
+    {
+            PlaybackRoleEnum.Local => AndroidTexts.DeviceRoleSolo,
+            PlaybackRoleEnum.Active => ServiceRemote.DeviceList.Count > 1 ? AndroidTexts.DeviceRolePlayer : AndroidTexts.DeviceRoleSolo,
+            PlaybackRoleEnum.Controller => AndroidTexts.DeviceRoleRemote,
+            _ => throw new InvalidEnumArgumentException(nameof(ServiceRemote.Role), (int)ServiceRemote.Role, typeof(PlaybackRoleEnum))
+    };
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        ServiceRemote.Changed += OnRemoteChanged;
+    }
+
+    private void OnRemoteChanged()
+    {
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    private void Open()
+    {
+        Navigation.OpenPlayerSessions();
+    }
+
+    public new async ValueTask DisposeAsync()
+    {
+        ServiceRemote.Changed -= OnRemoteChanged;
+        await base.DisposeAsync();
+    }
+
+}

@@ -7,5 +7,5 @@ public class ConfigArt
     public const string SectionName = "Art";
 
     [Range(32, 2048)]
-    public int ThumbnailMaxPixels { get; set; } = 300;
+    public int ThumbnailMaxPixels { get; set; } = 1000;
 }

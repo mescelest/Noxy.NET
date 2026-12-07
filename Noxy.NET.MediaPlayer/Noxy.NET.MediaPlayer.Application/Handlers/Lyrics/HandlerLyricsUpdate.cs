@@ -11,7 +11,7 @@ using Noxy.NET.MediaPlayer.Domain.Responses.Lyrics;
 
 namespace Noxy.NET.MediaPlayer.Application.Handlers.Lyrics;
 
-public class HandlerLyricsUpdate(IUnitOfWorkFactory factoryUnitOfWork, INameKeyService serviceNameKey, ICreditSplittingService serviceCreditSplitting, TimeProvider time) : ICommandHandler<CommandLyricsUpdate, ResponseLyrics>
+public class HandlerLyricsUpdate(IUnitOfWorkFactory factoryUnitOfWork, IPublisher publisher, INameKeyService serviceNameKey, ICreditSplittingService serviceCreditSplitting, TimeProvider time) : ICommandHandler<CommandLyricsUpdate, ResponseLyrics>
 {
     public async ValueTask<ResponseLyrics> Handle(CommandLyricsUpdate command, CancellationToken cancellationToken)
     {
@@ -19,11 +19,12 @@ public class HandlerLyricsUpdate(IUnitOfWorkFactory factoryUnitOfWork, INameKeyS
         string? artist = Blank(command.Artist);
         string? album = Blank(command.Album);
 
+        DateTime now = time.GetUtcNow().UtcDateTime;
+
         // Another request may take the new key first: the whole save then runs again and finds it.
-        return await factoryUnitOfWork.RunWithKeyConflictRetry(async uow =>
+        ResponseLyrics response = await factoryUnitOfWork.RunWithKeyConflictRetry(async uow =>
         {
             EntityLyrics lyrics = await uow.Lyrics.FindLyrics(command.ID, command.UserID, cancellationToken) ?? throw new LyricsNotFoundException();
-            DateTime now = time.GetUtcNow().UtcDateTime;
 
             // A song's key holds its first credited artist, so the key of these lyrics does too.
             string key = LyricsKey.Build(serviceNameKey, title, album, serviceCreditSplitting.Split(artist).FirstOrDefault());
@@ -50,6 +51,9 @@ public class HandlerLyricsUpdate(IUnitOfWorkFactory factoryUnitOfWork, INameKeyS
             int songCount = (await uow.Lyrics.GetLyricsSummaryList(command.UserID, cancellationToken)).FirstOrDefault(x => x.Lyrics.ID == lyrics.ID)?.SongCount ?? 0;
             return lyrics.ToResponse(songCount);
         }, cancellationToken);
+
+        await publisher.PublishSongsModifiedSince(factoryUnitOfWork, command.UserID, now, cancellationToken);
+        return response;
     }
 
     // Trimmed, or none when nothing is left.

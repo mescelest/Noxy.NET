@@ -4,7 +4,7 @@
 @inject IToastService ServiceToast
 @inherits BaseComponentElementFluxor
 
-<Dialog @attributes="AdditionalAttributes" class="@CssClass" Height="DialogHeightEnum.Fixed" Open="Open" OpenChanged="HandleOpenChanged">
+<Dialog @attributes="AdditionalAttributes" class="@CssClass" Size="DialogSizeEnum.Medium" Height="DialogHeightEnum.Fixed" Open="Open" OpenChanged="HandleOpenChanged">
     <h2>@AppTexts.LinkSongsTitle</h2>
     @if (_choice is null)
     {
@@ -101,7 +101,11 @@
             _titleMap = (await ServiceLyrics.GetList()).ToDictionary(x => x.ID, x => x.Title);
 
             List<ResponseMediaFile> songList = StateLibrary.Value.MediaList;
-            _choice = new(songList, (List<Guid>)[.. songList.Where(x => x.LyricsID == LyricsID).Select(x => x.ID)], limits.MaxLinkedSongs);
+            _choice = new(songList, (List<Guid>)[.. songList.Where(x => x.LyricsID == LyricsID).Select(x => x.ID)], limits.MaxLinkedSongs)
+            {
+                    // The songs to link are most likely the ones with the lyrics' title.
+                    Search = _titleMap.GetValueOrDefault(LyricsID, string.Empty)
+            };
         }
         catch (Exception exception) when (exception is ApiException or HttpRequestException)
         {

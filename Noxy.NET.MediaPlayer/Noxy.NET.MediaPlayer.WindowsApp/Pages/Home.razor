@@ -4,6 +4,8 @@
 @inject IPlaybackControlService ServiceControl
 @inject IPlayerService ServicePlayer
 @inject ISyncService ServiceSync
+@inject IRemotePlaybackService ServiceRemote
+@inject IQueueService ServiceQueue
 @inject IToastService ServiceToast
 @inherits BaseComponentPage
 @implements IDisposable
@@ -69,6 +71,8 @@
     protected override async Task OnInitializedAsync()
     {
         ServiceSync.Changed += OnChanged;
+        ServiceRemote.Changed += OnChanged;
+        ServiceQueue.Changed += OnChanged;
         ServicePlayer.Changed += OnPlayerChanged;
         await Load();
     }
@@ -121,6 +125,8 @@
     public void Dispose()
     {
         ServiceSync.Changed -= OnChanged;
+        ServiceRemote.Changed -= OnChanged;
+        ServiceQueue.Changed -= OnChanged;
         ServicePlayer.Changed -= OnPlayerChanged;
     }
 

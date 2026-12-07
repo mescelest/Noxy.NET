@@ -14,6 +14,7 @@ public class HandlerLyricsUploadTest
     private static readonly Guid UserID = Guid.CreateVersion7();
 
     private readonly FakeStore _store = new();
+    private readonly FakePublisher _publisher = new();
     private readonly FakeTimeProvider _time = new();
     private readonly LyricsTestStore _data;
     private readonly HandlerLyricsUpload _handler;
@@ -22,7 +23,7 @@ public class HandlerLyricsUploadTest
     {
         _data = new(_store, UserID);
         NameKeyService serviceNameKey = new();
-        _handler = new(new FakeUnitOfWorkFactory(_store), serviceNameKey, new CreditSplittingService(serviceNameKey), _time);
+        _handler = new(new FakeUnitOfWorkFactory(_store), _publisher, serviceNameKey, new CreditSplittingService(serviceNameKey), _time);
     }
 
     private async Task<List<ResponseLyricsUpload>> Upload(params (string FileName, string Text)[] fileList)

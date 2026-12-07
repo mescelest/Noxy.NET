@@ -3,14 +3,39 @@
     flex-flow: row;
     flex: 0 0 auto;
     align-items: center;
-    padding: var(--size-gap-xxs) var(--size-gap-md);
+    /* The picture has the same room on its left as above, below and to the title. */
+    padding: var(--size-gap-xxs) var(--size-gap-sm) var(--size-gap-xxs) var(--size-gap-xxs);
     column-gap: var(--size-gap-xxs);
-    border-top: var(--size-border-width-sm) solid var(--color-offset-primary-md);
+    position: relative;
+}
+
+/* How far the song is, along the top edge, in place of a border there. Only to look at. */
+.progress {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: 0;
+    height: var(--size-border-width-md);
+    background: var(--color-offset-primary-md);
+}
+
+.played {
+    display: block;
+    height: 100%;
+    background: var(--color-highlight);
+}
+
+.names {
+    display: flex;
+    flex-flow: column;
+    flex: 1 1 auto;
+    min-width: 0;
 }
 
 .text {
     display: flex;
-    flex-flow: column;
+    flex-flow: row;
+    align-items: center;
+    column-gap: var(--size-gap-xxs);
     flex: 1 1 auto;
     min-width: 0;
     border: none;

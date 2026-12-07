@@ -5,12 +5,27 @@
 @inherits BaseComponentElement
 @implements IDisposable
 
-<Button @attributes="AdditionalAttributes" class="@CssClass" Type="@HTMLButtonTypeEnum.Button" Status="StatusEnum.Highlight" Appearance="ButtonAppearanceEnum.Outline" Loading="@IsUploading" disabled="@IsOffline" @onclick="Click">
-    <MaterialIcon Icon="upload_file" Size="IconSizeEnum.Medium"/>
-    <span>@AndroidTexts.UploadButton</span>
-</Button>
+@if (IsIconOnlyCurrent)
+{
+    <Button @attributes="AdditionalAttributes" class="@CssClass" Type="@HTMLButtonTypeEnum.Button" Status="StatusEnum.None" Appearance="ButtonAppearanceEnum.Ghost" IsIcon="true" title="@AndroidTexts.UploadButton" aria-label="@AndroidTexts.UploadButton"
+            Loading="@IsUploading" disabled="@IsOffline" @onclick="Click">
+        <MaterialIcon Icon="upload_file" Size="IconSizeEnum.Medium"/>
+    </Button>
+}
+else
+{
+    <Button @attributes="AdditionalAttributes" class="@CssClass" Type="@HTMLButtonTypeEnum.Button" Status="StatusEnum.Highlight" Appearance="ButtonAppearanceEnum.Outline" Loading="@IsUploading" disabled="@IsOffline" @onclick="Click">
+        <MaterialIcon Icon="upload_file" Size="IconSizeEnum.Medium"/>
+        <span>@AndroidTexts.UploadButton</span>
+    </Button>
+}
 
 @code {
+
+    // The header's: the icon alone.
+    [Parameter]
+    public bool? IsIconOnly { get; set; }
+    private bool IsIconOnlyCurrent => IsIconOnly ?? false;
 
     private bool IsOffline => ServiceSync.IsOffline;
     private bool IsUploading => ServiceUpload.Progress is not null;

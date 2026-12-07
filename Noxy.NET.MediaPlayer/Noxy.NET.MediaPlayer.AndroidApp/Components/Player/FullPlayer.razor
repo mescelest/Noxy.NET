@@ -1,4 +1,8 @@
 @inject PlaybackDisplayReader Reader
+@* Injected here so that the player is drawn again when they change: the reader holds them out of Fluxor's sight. *@
+@inject IState<FeaturePlayerState> StatePlayer
+@inject IState<FeatureLibraryState> StateLibrary
+@inject IJSRuntime JS
 @inject IRemotePlaybackService ServiceRemote
 @inject IPlaybackControlService ServicePlaybackControl
 @inject IToastService ServiceToast
@@ -7,38 +11,45 @@
 @implements IAsyncDisposable
 
 <div @attributes="AdditionalAttributes" class="@CssClass">
-    <Button class="back" Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" IsIcon="true" title="@AndroidTexts.PlayerBack" aria-label="@AndroidTexts.PlayerBack" @onclick="Close">
-        <MaterialIcon Icon="keyboard_arrow_down" Size="IconSizeEnum.Medium"/>
-    </Button>
+    <div class="bar">
+        <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" IsIcon="true" title="@AndroidTexts.PlayerBack" aria-label="@AndroidTexts.PlayerBack" @onclick="Close">
+            <MaterialIcon Icon="keyboard_arrow_down" Size="IconSizeEnum.Medium"/>
+        </Button>
+        <PlayingFrom/>
+        <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" IsIcon="true" title="@AndroidTexts.PlayerMenu" aria-label="@AndroidTexts.PlayerMenu" @onclick="OpenMenu">
+            <MaterialIcon Icon="more_vert" Size="IconSizeEnum.Medium"/>
+        </Button>
+    </div>
+
+    <div class="cover">
+        <AlbumArt AlbumID="Display.AlbumID"/>
+    </div>
 
     <div class="song">
-        <h1 class="title">@Display.Title</h1>
-        <span class="artist">@Display.Artist</span>
-        <span class="status">@Display.Status</span>
+        <div class="names">
+            <h2 class="title text-ellipsis">@Display.Title</h2>
+            <span class="artist text-ellipsis">@Display.Artist</span>
+            <span class="status text-ellipsis">@StatusText</span>
+        </div>
+        <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" IsIcon="true" title="@AndroidTexts.LyricsTitle" aria-label="@AndroidTexts.LyricsTitle" disabled="@HasNoLyrics" @onclick="OpenLyrics">
+            <MaterialIcon Icon="lyrics" Size="IconSizeEnum.Medium"/>
+        </Button>
     </div>
 
     <div class="position">
         <SeekBar Value="PositionCurrent.TotalSeconds" Max="DurationSeconds" Label="@AndroidTexts.PlayerPosition" OnInput="InputSeek" OnChange="ChangeSeek"/>
         <div class="times">
             <span>@PositionText</span>
+            <span>@RemainingText</span>
             <span>@DurationText</span>
         </div>
     </div>
 
-    <DevicePicker/>
+    <PlayerTransport Display="Display" OnPrevious="Previous" OnToggle="Toggle" OnNext="Next" OnShuffle="Shuffle" OnRepeat="Repeat"/>
 
-    <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" @onclick="OpenLyrics">@AndroidTexts.LyricsTitle</Button>
-
-    <div class="transport">
-        <Button Type="@HTMLButtonTypeEnum.Button" Status="StatusEnum.Highlight" IsIcon="true" aria-label="@AndroidTexts.PlaybackPrevious" @onclick="Previous">
-            <MaterialIcon Icon="skip_previous" Size="IconSizeEnum.Medium"/>
-        </Button>
-        <Button Type="@HTMLButtonTypeEnum.Button" Status="StatusEnum.Highlight" IsIcon="true" aria-label="@ToggleLabel" @onclick="Toggle">
-            <MaterialIcon Icon="@ToggleIcon" Size="IconSizeEnum.Medium"/>
-        </Button>
-        <Button Type="@HTMLButtonTypeEnum.Button" Status="StatusEnum.Highlight" IsIcon="true" aria-label="@AndroidTexts.PlaybackNext" @onclick="Next">
-            <MaterialIcon Icon="skip_next" Size="IconSizeEnum.Medium"/>
-        </Button>
+    <div class="outputs">
+        <OutputButton IsOpen="IsOpen"/>
+        <SessionButton/>
     </div>
 </div>
 
@@ -49,6 +60,10 @@
     // Half of the seek bar's step of 0.01 seconds.
     private const double SeekToleranceSeconds = 0.005;
 
+    [Parameter]
+    public bool? IsOpen { get; set; }
+    private bool IsOpenCurrent => IsOpen ?? false;
+
     private TimeSpan? _dragPosition;
     private double? _committedSeconds;
     private CancellationTokenSource? _tickSource;
@@ -56,15 +71,22 @@
     // This device's player, or the active device's while this one controls another.
     private PlaybackDisplay Display => Reader.Read(_dragPosition);
 
+    // The device picker below says which device plays, so only the other notes (offline) are shown here.
+    private string StatusText => Display.IsController ? string.Empty : Display.Status;
+
     private double DurationSeconds => Math.Max(1, Display.Duration.TotalSeconds);
 
     private TimeSpan PositionCurrent => Display.Position;
 
+    private bool HasNoLyrics => StateLibrary.Value.MediaList.Find(x => x.ID == Reader.MediaFileID)?.LyricsID is null;
+
     private string PositionText => ((TimeSpan?)PositionCurrent).ToDurationText();
     private string DurationText => ((TimeSpan?)Display.Duration).ToDurationText();
+    private string RemainingText => $"-{((TimeSpan?)Remaining).ToDurationText()}";
 
-    private string ToggleIcon => Display.IsPlaying ? "pause" : "play_arrow";
-    private string ToggleLabel => Display.IsPlaying ? AndroidTexts.PlaybackPause : AndroidTexts.PlaybackPlay;
+    // Counted in whole seconds, as the two times beside it are, so the three always add up.
+    private TimeSpan Remaining => TimeSpan.FromSeconds(Math.Max(0, Math.Floor(Display.Duration.TotalSeconds) - Math.Floor(PositionCurrent.TotalSeconds)));
+
 
     protected override void OnInitialized()
     {
@@ -86,7 +108,7 @@
         {
             while (await timer.WaitForNextTickAsync(token))
             {
-                if (Display.IsPlaying && _dragPosition is null) await InvokeAsync(StateHasChanged);
+                if (IsOpenCurrent && Display.IsPlaying && _dragPosition is null) await InvokeAsync(StateHasChanged);
             }
         }
         catch (OperationCanceledException)
@@ -127,14 +149,23 @@
         await Run(ServicePlaybackControl.Previous);
     }
 
+    private Task Shuffle(ShuffleModeEnum shuffle) => Run(() => ServicePlaybackControl.SetShuffle(shuffle));
+
+    private Task Repeat(RepeatModeEnum repeat) => Run(() => ServicePlaybackControl.SetRepeat(repeat));
+
+    private void OpenMenu()
+    {
+        Navigation.OpenPlayerMenu();
+    }
+
     private void OpenLyrics()
     {
         Navigation.NavigateTo("lyrics");
     }
 
-    private void Close()
+    private async Task Close()
     {
-        Navigation.NavigateTo(string.Empty);
+        await JS.InvokeVoidAsync("history.back");
     }
 
     private async Task Run(Func<Task> action)

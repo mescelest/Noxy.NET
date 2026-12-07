@@ -11,6 +11,7 @@ public class HandlerLyricsDeleteTest
     private static readonly Guid UserID = Guid.CreateVersion7();
 
     private readonly FakeStore _store = new();
+    private readonly FakePublisher _publisher = new();
     private readonly FakeTimeProvider _time = new();
     private readonly LyricsTestStore _data;
     private readonly HandlerLyricsDelete _handler;
@@ -18,7 +19,7 @@ public class HandlerLyricsDeleteTest
     public HandlerLyricsDeleteTest()
     {
         _data = new(_store, UserID);
-        _handler = new(new FakeUnitOfWorkFactory(_store), _time);
+        _handler = new(new FakeUnitOfWorkFactory(_store), _publisher, _time);
     }
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;

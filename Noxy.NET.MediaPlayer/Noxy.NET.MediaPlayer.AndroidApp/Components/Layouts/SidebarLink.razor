@@ -1,0 +1,32 @@
+@inject NavigationManager Navigation
+@inherits BaseComponentElement
+
+<a @attributes="AdditionalAttributes" class="@CssClass" href="@Href" data-current="@IsCurrent" @onclick="Click" @onclick:preventDefault>
+    <MaterialIcon Icon="@Icon" Size="IconSizeEnum.Small"/>
+    <span class="text-ellipsis">@Text</span>
+</a>
+
+@code {
+
+    // The page, relative to the base; empty is Home.
+    [Parameter, EditorRequired]
+    public string Href { get; set; } = string.Empty;
+
+    [Parameter, EditorRequired]
+    public string Icon { get; set; } = string.Empty;
+
+    [Parameter, EditorRequired]
+    public string Text { get; set; } = string.Empty;
+
+    // Set by a link that stands for more pages than its own.
+    [Parameter]
+    public bool? IsActive { get; set; }
+    private bool IsCurrent => IsActive ?? Navigation.ToBaseRelativePath(Navigation.Uri) == Href;
+
+    // The page takes the place of the menu's step in the history, so going back does not open the menu again.
+    private void Click()
+    {
+        Navigation.NavigateTo(Href, replace: true);
+    }
+
+}

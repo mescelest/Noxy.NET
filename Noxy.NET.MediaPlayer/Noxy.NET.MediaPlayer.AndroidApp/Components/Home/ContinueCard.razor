@@ -1,0 +1,27 @@
+@inherits BaseComponentElement
+
+<button type="button" @attributes="AdditionalAttributes" class="@CssClass" @onclick="OnContinue">
+    <span class="cover">
+        <AlbumArt AlbumID="Info.AlbumID" Size="var(--size-art-lg)"/>
+        <span class="arrow" aria-hidden="true">
+            <MaterialIcon Icon="play_arrow" Size="IconSizeEnum.ExtraSmall"/>
+        </span>
+    </span>
+    <span class="text">
+        <span class="title text-ellipsis">@Info.Title</span>
+        <span class="detail">
+            <span class="artist text-ellipsis">@Info.Artist</span>
+            <span class="time">@Info.TimeText</span>
+        </span>
+    </span>
+</button>
+
+@code {
+
+    [Parameter, EditorRequired]
+    public ContinueInfo Info { get; set; } = null!;
+
+    [Parameter, EditorRequired]
+    public EventCallback OnContinue { get; set; }
+
+}

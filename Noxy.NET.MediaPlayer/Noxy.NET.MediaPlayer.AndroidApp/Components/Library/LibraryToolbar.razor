@@ -2,16 +2,13 @@
 @inject IState<FeatureLibraryState> StateLibrary
 @inherits BaseComponentElementFluxor
 
-<div @attributes="AdditionalAttributes" class="@CssClass">
-    <InputControlText Type="WebFormInputTextTypeEnum.Search" OnInputDelay="0" class="search" placeholder="@AndroidTexts.LibrarySearch" aria-label="@AndroidTexts.LibrarySearch" @bind-Value:get="StateLibrary.Value.Search" @bind-Value:set="ChangeSearch"/>
-    <UploadSongsButton/>
-</div>
+<SearchField @attributes="AdditionalAttributes" class="@CssClass" Label="@AndroidTexts.LibrarySearch" Value="@StateLibrary.Value.Search" ValueChanged="ChangeSearch"/>
 
 @code {
 
-    private void ChangeSearch(string? search)
+    private void ChangeSearch(string search)
     {
-        Dispatcher.Dispatch(new ActionLibrarySearchChanged(search ?? string.Empty));
+        Dispatcher.Dispatch(new ActionLibrarySearchChanged(search));
     }
 
 }

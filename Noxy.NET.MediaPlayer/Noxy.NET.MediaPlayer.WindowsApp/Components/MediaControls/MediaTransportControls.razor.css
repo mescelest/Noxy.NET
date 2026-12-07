@@ -20,3 +20,11 @@
     right: var(--size-gap-tiny);
     bottom: var(--size-gap-tiny);
 }
+
+/* Play stands out as a circle in the highlight colour; the buttons around it are plain icons. */
+.MediaTransportControls ::deep > .primary {
+    width: var(--size-control-lg);
+    height: var(--size-control-lg);
+    border: none;
+    border-radius: 50%;
+}

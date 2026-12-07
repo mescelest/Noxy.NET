@@ -2,28 +2,74 @@
     display: flex;
     flex-flow: column;
     flex: 1 1 auto;
+    min-height: 0;
     row-gap: var(--size-gap-lg);
 }
 
-.back {
-    align-self: flex-start;
+.outputs {
+    display: flex;
+    flex-flow: row;
+    flex: 0 0 auto;
+    justify-content: space-between;
+    column-gap: var(--size-gap-sm);
+}
+
+.bar {
+    display: flex;
+    flex-flow: row;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: space-between;
+    column-gap: var(--size-gap-xs);
+}
+
+/* The picture is the largest square that fits in what the rest leaves over. */
+.cover {
+    display: flex;
+    flex: 1 1 0;
+    align-items: center;
+    justify-content: center;
+    min-height: 0;
+    container-type: size;
+}
+
+.cover ::deep > .AlbumArt {
+    width: min(100cqw, 100cqh);
+    height: min(100cqw, 100cqh);
+    border-radius: var(--size-border-radius-lg);
 }
 
 .song {
     display: flex;
+    flex-flow: row;
+    flex: 0 0 auto;
+    align-items: center;
+    column-gap: var(--size-gap-xs);
+}
+
+.names {
+    display: flex;
     flex-flow: column;
     flex: 1 1 auto;
-    justify-content: center;
-    row-gap: var(--size-gap-xxs);
+    min-width: 0;
+    row-gap: var(--size-gap-xxxs);
+}
+
+.title {
+    font-size: var(--size-text-h5);
 }
 
 .artist {
-    font: var(--font-body);
+    color: var(--color-muted);
 }
 
 .status {
     font: var(--font-message);
     color: var(--color-muted);
+}
+
+.status:empty {
+    display: none;
 }
 
 .position {
@@ -33,18 +79,18 @@
     row-gap: var(--size-gap-xxs);
 }
 
+/* Three equal columns, so the middle one stays in the middle whatever the others say. */
 .times {
-    display: flex;
-    flex-flow: row;
-    justify-content: space-between;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
     font: var(--font-message);
     color: var(--color-muted);
 }
 
-.transport {
-    display: flex;
-    flex-flow: row;
-    flex: 0 0 auto;
-    justify-content: space-evenly;
-    padding-bottom: var(--size-gap-lg);
+.times > :nth-child(2) {
+    text-align: center;
+}
+
+.times > :last-child {
+    text-align: end;
 }

@@ -1,0 +1,38 @@
+.SearchContent {
+    display: flex;
+    flex-flow: column;
+    flex: 1 0 auto;
+    row-gap: var(--size-gap-sm);
+}
+
+section {
+    display: flex;
+    flex-flow: column;
+    flex: 0 0 auto;
+}
+
+h2 {
+    margin: 0;
+    color: var(--color-muted);
+    font: var(--font-label);
+}
+
+ul {
+    display: flex;
+    flex-flow: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* The space between rows is each row's own, so that it is the same in the virtualized list. */
+ul ::deep > .SearchRow {
+    margin-block-start: var(--size-gap-xxxs);
+}
+
+.head {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: space-between;
+}

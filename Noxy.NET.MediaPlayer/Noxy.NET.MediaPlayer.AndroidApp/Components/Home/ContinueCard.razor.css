@@ -1,0 +1,67 @@
+.ContinueCard {
+    display: flex;
+    flex-flow: row;
+    flex: 0 0 auto;
+    align-items: center;
+    column-gap: var(--size-gap-xs);
+    padding: var(--size-gap-xs);
+    border: var(--size-border-width-sm) solid var(--color-offset-primary-lg);
+    border-radius: var(--size-border-radius-lg);
+    background: var(--color-offset-primary-sm);
+    color: var(--color-complementary);
+    font: var(--font-body);
+    text-align: left;
+}
+
+.cover {
+    display: grid;
+    flex: 0 0 auto;
+    place-items: center;
+}
+
+/* The picture and the arrow share one cell, so the arrow lies over the middle of the picture. */
+.cover ::deep > .AlbumArt {
+    grid-area: 1 / 1;
+}
+
+/* In the same cell, and above the picture, which would otherwise be painted over it. */
+.arrow {
+    display: inline-flex;
+    grid-area: 1 / 1;
+    z-index: 1;
+    align-items: center;
+    justify-content: center;
+    width: var(--size-control-xxs);
+    height: var(--size-control-xxs);
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--color-dark) 40%, transparent);
+    color: var(--color-light);
+}
+
+.text {
+    display: flex;
+    flex-flow: column;
+    flex: 1 1 auto;
+    min-width: 0;
+    row-gap: var(--size-gap-xxxs);
+}
+
+.title {
+    font: var(--font-button);
+}
+
+.detail {
+    display: flex;
+    flex-flow: row;
+    column-gap: var(--size-gap-xxs);
+    color: var(--color-muted);
+    font: var(--font-message);
+}
+
+.artist {
+    flex: 1 1 auto;
+}
+
+.time {
+    flex: 0 0 auto;
+}

@@ -1,4 +1,4 @@
-﻿using Fluxor;
+using Fluxor;
 using Microsoft.Extensions.Logging;
 using Microsoft.Maui.LifecycleEvents;
 using Microsoft.UI.Xaml;
@@ -33,6 +33,7 @@ public static class MauiProgram
         builder.Services.AddNoxyNETUICommonServices();
         builder.Services.AddNoxyNETCommonServices();
         builder.Services.AddSingleton<IGoogleSignInService, GoogleSignInService>();
+        builder.Services.AddSingleton<AudioOutputStore>();
         builder.Services.AddSingleton<IAudioPlayer, AudioPlayer>();
         builder.Services.AddSingleton<MediaKeyService>();
         builder.Services.AddSingleton<WindowStateKeeper>();

@@ -1,0 +1,19 @@
+.AppHeader {
+    display: flex;
+    flex-flow: row;
+    flex: 0 0 auto;
+    align-items: center;
+    column-gap: var(--size-gap-xxs);
+    padding: calc(env(safe-area-inset-top) + var(--size-gap-xxs)) var(--size-gap-sm) var(--size-gap-xxs) var(--size-gap-xxs);
+}
+
+.title {
+    flex: 1 1 auto;
+    font-size: var(--size-text-h5);
+}
+
+.offline {
+    flex: 0 0 auto;
+    color: var(--color-muted);
+    font: var(--font-label);
+}

@@ -1,0 +1,35 @@
+@inherits BaseComponentElement
+
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    <ButtonConfirm Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.Error" OnConfirm="OnConfirm" disabled="@DisabledCurrent">
+        <ChildContent>
+            <span class="face-row">
+                <MaterialIcon Icon="@Icon" Size="IconSizeEnum.Small"/>
+                <span>@Text</span>
+            </span>
+        </ChildContent>
+        <ConfirmContent>
+            <span class="face-row">
+                <MaterialIcon Icon="check" Size="IconSizeEnum.Small"/>
+                <span>@AndroidTexts.MenuConfirm</span>
+            </span>
+        </ConfirmContent>
+    </ButtonConfirm>
+</div>
+
+@code {
+
+    [Parameter, EditorRequired]
+    public string Icon { get; set; } = string.Empty;
+
+    [Parameter, EditorRequired]
+    public string Text { get; set; } = string.Empty;
+
+    [Parameter, EditorRequired]
+    public EventCallback OnConfirm { get; set; }
+
+    [Parameter]
+    public bool? Disabled { get; set; }
+    private bool DisabledCurrent => Disabled ?? false;
+
+}

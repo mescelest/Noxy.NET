@@ -1,0 +1,29 @@
+@inject IJSRuntime JS
+@inherits BaseComponentElement
+
+<div @attributes="AdditionalAttributes" class="@CssClass" data-open="@IsOpenCurrent">
+    <button class="backdrop" type="button" aria-label="@AndroidTexts.HeaderMenuClose" @onclick="Close"></button>
+    <div class="panel" role="dialog" aria-label="@Label">
+        @ChildContent
+    </div>
+</div>
+
+@code {
+
+    // Open is a step in the history, so closing is going back.
+    [Parameter]
+    public bool? IsOpen { get; set; }
+    private bool IsOpenCurrent => IsOpen ?? false;
+
+    [Parameter, EditorRequired]
+    public string Label { get; set; } = string.Empty;
+
+    [Parameter, EditorRequired]
+    public RenderFragment? ChildContent { get; set; }
+
+    private async Task Close()
+    {
+        await JS.InvokeVoidAsync("history.back");
+    }
+
+}

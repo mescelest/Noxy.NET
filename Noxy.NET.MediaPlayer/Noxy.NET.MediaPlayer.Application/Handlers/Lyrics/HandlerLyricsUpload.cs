@@ -11,7 +11,7 @@ using Noxy.NET.MediaPlayer.Domain.Responses.Lyrics;
 
 namespace Noxy.NET.MediaPlayer.Application.Handlers.Lyrics;
 
-public class HandlerLyricsUpload(IUnitOfWorkFactory factoryUnitOfWork, INameKeyService serviceNameKey, ICreditSplittingService serviceCreditSplitting, TimeProvider time) : ICommandHandler<CommandLyricsUpload, List<ResponseLyricsUpload>>
+public class HandlerLyricsUpload(IUnitOfWorkFactory factoryUnitOfWork, IPublisher publisher, INameKeyService serviceNameKey, ICreditSplittingService serviceCreditSplitting, TimeProvider time) : ICommandHandler<CommandLyricsUpload, List<ResponseLyricsUpload>>
 {
     private const int MaxNameLength = 255;
     private const string UntitledTitle = "Untitled lyrics";
@@ -19,10 +19,11 @@ public class HandlerLyricsUpload(IUnitOfWorkFactory factoryUnitOfWork, INameKeyS
 
     public async ValueTask<List<ResponseLyricsUpload>> Handle(CommandLyricsUpload command, CancellationToken cancellationToken)
     {
+        DateTime now = time.GetUtcNow().UtcDateTime;
+
         // Another request may create the same key first: the whole batch then runs again and finds it.
-        return await factoryUnitOfWork.RunWithKeyConflictRetry<List<ResponseLyricsUpload>>(async uow =>
+        List<ResponseLyricsUpload> resultList = await factoryUnitOfWork.RunWithKeyConflictRetry<List<ResponseLyricsUpload>>(async uow =>
         {
-            DateTime now = time.GetUtcNow().UtcDateTime;
             HashSet<string> keySet = [];
             List<(LyricsUploadFile File, LyricsUploadOutcomeEnum Outcome, EntityLyrics? Lyrics)> outcomeList = [];
 
@@ -53,6 +54,9 @@ public class HandlerLyricsUpload(IUnitOfWorkFactory factoryUnitOfWork, INameKeyS
                 })
             ];
         }, cancellationToken);
+
+        await publisher.PublishSongsModifiedSince(factoryUnitOfWork, command.UserID, now, cancellationToken);
+        return resultList;
     }
 
     // Stores one file as new lyrics, or as the new text of the lyrics with its key when the upload replaces, or says why it was not: nothing in it, or the user has lyrics with its key already and the upload does not replace (also from an earlier file of this request).

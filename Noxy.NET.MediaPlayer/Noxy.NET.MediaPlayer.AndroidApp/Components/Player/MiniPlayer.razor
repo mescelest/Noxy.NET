@@ -1,4 +1,7 @@
 @inject PlaybackDisplayReader Reader
+@* Injected here so that the mini player is drawn again when they change: the reader holds them out of Fluxor's sight. *@
+@inject IState<FeaturePlayerState> StatePlayer
+@inject IState<FeatureLibraryState> StateLibrary
 @inject IRemotePlaybackService ServiceRemote
 @inject IPlaybackControlService ServicePlaybackControl
 @inject NavigationManager Navigation
@@ -8,20 +11,27 @@
 @if (IsVisible)
 {
     <div @attributes="AdditionalAttributes" class="@CssClass" role="group" aria-label="@AndroidTexts.MiniPlayerLabel">
+        <span class="progress" aria-hidden="true">
+            <span class="played" style="@PlayedStyle"></span>
+        </span>
         <button class="text" type="button" aria-label="@AndroidTexts.PlayerOpen" @onclick="Open">
-            <span class="title text-ellipsis">@Display.Title</span>
-            <span class="artist text-ellipsis">@ArtistLine</span>
+            <AlbumArt AlbumID="Display.AlbumID" Size="var(--size-control-lg)"/>
+            <span class="names">
+                <span class="title text-ellipsis">@Display.Title</span>
+                <span class="artist text-ellipsis">@ArtistLine</span>
+            </span>
         </button>
         <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" IsIcon="true" title="@ToggleLabel" aria-label="@ToggleLabel" @onclick="Toggle">
             <MaterialIcon Icon="@ToggleIcon" Size="IconSizeEnum.Medium"/>
-        </Button>
-        <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" IsIcon="true" title="@AndroidTexts.PlaybackNext" aria-label="@AndroidTexts.PlaybackNext" @onclick="Next">
-            <MaterialIcon Icon="skip_next" Size="IconSizeEnum.Medium"/>
         </Button>
     </div>
 }
 
 @code {
+
+    private const int TickMilliseconds = 500;
+
+    private CancellationTokenSource? _tickSource;
 
     private PlaybackDisplay Display => Reader.Read();
 
@@ -30,6 +40,9 @@
     // While another device plays, the line under the title says which.
     private string ArtistLine => Display.IsController ? Display.Status : Display.Artist;
 
+    private string PlayedStyle => string.Create(CultureInfo.InvariantCulture, $"width: {PlayedPercent:0.##}%");
+    private double PlayedPercent => Display.Duration > TimeSpan.Zero ? Math.Clamp(Display.Position / Display.Duration * 100, 0, 100) : 0;
+
     private string ToggleIcon => Display.IsPlaying ? "pause" : "play_arrow";
     private string ToggleLabel => Display.IsPlaying ? AndroidTexts.PlaybackPause : AndroidTexts.PlaybackPlay;
 
@@ -37,6 +50,24 @@
     {
         base.OnInitialized();
         ServiceRemote.Changed += OnRemoteChanged;
+        _tickSource = new();
+        _ = Tick(_tickSource.Token);
+    }
+
+    private async Task Tick(CancellationToken token)
+    {
+        using PeriodicTimer timer = new(TimeSpan.FromMilliseconds(TickMilliseconds));
+        try
+        {
+            while (await timer.WaitForNextTickAsync(token))
+            {
+                if (Display.IsPlaying) await InvokeAsync(StateHasChanged);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // The mini player is gone.
+        }
     }
 
     private void OnRemoteChanged()
@@ -46,7 +77,7 @@
 
     private void Open()
     {
-        Navigation.NavigateTo("player");
+        Navigation.OpenPlayer();
     }
 
     private async Task Toggle()
@@ -54,14 +85,11 @@
         await ServicePlaybackControl.TogglePlay();
     }
 
-    private async Task Next()
-    {
-        await ServicePlaybackControl.Next();
-    }
-
     public new async ValueTask DisposeAsync()
     {
         ServiceRemote.Changed -= OnRemoteChanged;
+        _tickSource?.Cancel();
+        _tickSource?.Dispose();
         await base.DisposeAsync();
     }
 

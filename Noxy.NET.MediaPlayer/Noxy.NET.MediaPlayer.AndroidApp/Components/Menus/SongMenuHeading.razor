@@ -1,0 +1,16 @@
+@inherits BaseComponentElement
+
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    <AlbumArt AlbumID="MediaFile.AlbumID" Size="var(--size-control-lg)"/>
+    <div class="names">
+        <span class="title text-ellipsis">@MediaFile.Title</span>
+        <span class="artist text-ellipsis">@MediaFile.Artist</span>
+    </div>
+</div>
+
+@code {
+
+    [Parameter, EditorRequired]
+    public ResponseMediaFile MediaFile { get; set; } = null!;
+
+}

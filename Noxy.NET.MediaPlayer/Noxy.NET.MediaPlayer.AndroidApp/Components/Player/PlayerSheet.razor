@@ -1,0 +1,30 @@
+@inject NavigationManager Navigation
+@inherits BaseComponentElement
+@implements IDisposable
+
+<div @attributes="AdditionalAttributes" class="@CssClass" data-open="@Navigation.IsPlayerOpen">
+    <FullPlayer IsOpen="Navigation.IsPlayerOpen"/>
+</div>
+
+<PlayerMenu IsOpen="Navigation.IsPlayerMenuOpen"/>
+<SessionPanel IsOpen="Navigation.IsPlayerSessionsOpen"/>
+
+@code {
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        Navigation.LocationChanged += OnLocationChanged;
+    }
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs args)
+    {
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose()
+    {
+        Navigation.LocationChanged -= OnLocationChanged;
+    }
+
+}

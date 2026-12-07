@@ -1,18 +1,36 @@
 .SongLyrics {
+    position: relative;
     display: flex;
     flex-flow: column;
     flex: 1 1 auto;
+    min-height: 0;
+}
+
+.lines {
+    display: flex;
+    flex-flow: column;
+    flex: 1 1 0;
     row-gap: var(--size-gap-sm);
     min-height: 0;
     overflow-y: auto;
+    container-type: size;
 }
 
+/* Half a view of room before the first line and after the last, so that each can stand in the middle. */
+.lines:has(> .line)::before,
+.lines:has(> .line)::after {
+    content: "";
+    flex: 0 0 50cqh;
+}
+
+/* A line keeps the height of its text: squeezed, a wrapped line would be drawn over the next. */
 .line {
+    flex: 0 0 auto;
     margin: 0;
     min-height: 1lh;
     color: var(--color-muted);
     font: var(--font-body);
-    font-size: calc(var(--size-text-body) * var(--lyrics-scale, 1));
+    font-size: calc(var(--size-text-h5) * var(--lyrics-scale, 1));
     overflow-wrap: anywhere;
 }
 
@@ -21,9 +39,9 @@
 }
 
 .SongLyrics ::deep > .back {
-    position: sticky;
+    position: absolute;
     bottom: var(--size-gap-md);
-    align-self: center;
-    flex: none;
+    left: 50%;
+    transform: translateX(-50%);
     background-color: var(--color-primary);
 }

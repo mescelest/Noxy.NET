@@ -2,6 +2,12 @@
 @inherits BaseComponentPage
 
 <div class="@CssClass">
-    <h1>@AndroidTexts.QueueTitle</h1>
-    <QueueRowList/>
+    <QueueRowList IsSelecting="IsSelecting"/>
 </div>
+
+@code {
+
+    [SupplyParameterFromQuery(Name = QueueModeButton.SelectParameter)]
+    private bool? IsSelecting { get; set; }
+
+}

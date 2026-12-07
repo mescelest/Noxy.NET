@@ -36,17 +36,19 @@
                             {
                                 <li class="member" data-active="@member.IsPlayer">
                                     <SessionMemberName Member="member"/>
-                                    @if (member.IsPlayer)
-                                    {
-                                        <PlayingIndicator class="active" IsPlaying="session.IsPlaying"/>
-                                    }
-                                    else if (CanChoose)
-                                    {
-                                        <Button Type="@HTMLButtonTypeEnum.Button" class="play-here" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" title="@PlayOnLabel(member)" aria-label="@PlayOnLabel(member)"
-                                                @onclick="() => Choose(member)">
-                                            <MaterialIcon Icon="cast" Size="IconSizeEnum.Small"/>
-                                        </Button>
-                                    }
+                                    <span class="state">
+                                        @if (member.IsPlayer)
+                                        {
+                                            <PlayingIndicator class="active" IsPlaying="session.IsPlaying"/>
+                                        }
+                                        else if (CanChoose)
+                                        {
+                                            <Button Type="@HTMLButtonTypeEnum.Button" class="play-here" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" title="@PlayOnLabel(member)" aria-label="@PlayOnLabel(member)"
+                                                    @onclick="() => Choose(member)">
+                                                <MaterialIcon Icon="play_arrow" Size="IconSizeEnum.Small"/>
+                                            </Button>
+                                        }
+                                    </span>
                                 </li>
                             }
                         </ul>

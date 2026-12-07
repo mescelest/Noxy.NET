@@ -1,0 +1,57 @@
+@inherits BaseComponentElement
+
+<li @attributes="AdditionalAttributes" class="@CssClass">
+    <a href="@Item.Route">
+        @switch (Item.Kind)
+        {
+            case SearchItemKindEnum.Album:
+                <AlbumArt AlbumID="Item.AlbumID" Size="var(--size-control-lg)"/>
+                break;
+            case SearchItemKindEnum.Playlist:
+                <PlaylistArt Hue="HueCurrent" Size="var(--size-control-lg)"/>
+                break;
+            case SearchItemKindEnum.Artist:
+                <span class="person" aria-hidden="true">
+                    <MaterialIcon Icon="person" Size="IconSizeEnum.Medium"/>
+                </span>
+                break;
+            case SearchItemKindEnum.Song:
+                throw new InvalidOperationException("A song is shown by the song list, not by this row.");
+            default:
+                throw new InvalidEnumArgumentException(nameof(Item), (int)Item.Kind, typeof(SearchItemKindEnum));
+        }
+        <span class="names">
+            <span class="name text-ellipsis">@Item.Name</span>
+            @if (Item.Detail is not null)
+            {
+                <span class="detail text-ellipsis">@Item.Detail</span>
+            }
+        </span>
+    </a>
+    <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" IsIcon="true" title="@PlayLabel" aria-label="@PlayLabel" @onclick="ClickPlay">
+        <MaterialIcon Icon="play_arrow" Size="IconSizeEnum.Medium"/>
+    </Button>
+</li>
+
+@code {
+
+    // An artist, an album or a playlist.
+    [Parameter, EditorRequired]
+    public SearchItem Item { get; set; } = null!;
+
+    // The colour of a playlist's tile.
+    [Parameter]
+    public int? Hue { get; set; }
+    private int HueCurrent => Hue ?? 0;
+
+    [Parameter, EditorRequired]
+    public EventCallback<SearchItem> OnPlay { get; set; }
+
+    private string PlayLabel => string.Format(AndroidTexts.HomePlaylistPlay, Item.Name);
+
+    private async Task ClickPlay()
+    {
+        await OnPlay.InvokeAsync(Item);
+    }
+
+}

@@ -1,0 +1,57 @@
+@inherits BaseComponentElement
+
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    <div class="track">
+        <AlbumArt AlbumID="Session.AlbumID" Size="var(--size-control-lg)"/>
+        <span class="names">
+            <span class="text-ellipsis">@Title</span>
+            <span class="artist text-ellipsis">@Session.Artist</span>
+        </span>
+    </div>
+    <ul>
+        @foreach (SessionMember member in Session.MemberList)
+        {
+            <li @key="member.DeviceID" data-player="@member.IsPlayer">
+                <span class="member text-ellipsis">@NameOf(member)</span>
+                <span class="state">
+                    @if (member.IsPlayer)
+                    {
+                        <PlayingIndicator IsPlaying="Session.IsPlaying"/>
+                    }
+                    else if (OnPlayOn.HasDelegate)
+                    {
+                        <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" IsIcon="true" aria-label="@PlayOnLabel(member)" @onclick="() => OnPlayOn.InvokeAsync(member)">
+                            <MaterialIcon Icon="play_arrow" Size="IconSizeEnum.Small"/>
+                        </Button>
+                    }
+                </span>
+            </li>
+        }
+    </ul>
+    @ChildContent
+</div>
+
+@code {
+
+    [Parameter, EditorRequired]
+    public SessionEntry Session { get; set; } = null!;
+
+    // Marked in the list of devices.
+    [Parameter]
+    public Guid? ThisDeviceID { get; set; }
+
+    // Moves playback to a device of the session; without it there is no button for that.
+    [Parameter]
+    public EventCallback<SessionMember> OnPlayOn { get; set; }
+
+    // What can be done with the whole session.
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    private string Title => Session.Title.Length == 0 ? AndroidTexts.SessionNothingPlaying : Session.Title;
+
+    private string NameOf(SessionMember member) => member.DeviceID == ThisDeviceID ? string.Format(AndroidTexts.DevicePickerThisDeviceNamed, member.Name) : member.Name;
+
+    private static string PlayOnLabel(SessionMember member) => string.Format(AndroidTexts.DevicePickerPlayOn, member.Name);
+
+}

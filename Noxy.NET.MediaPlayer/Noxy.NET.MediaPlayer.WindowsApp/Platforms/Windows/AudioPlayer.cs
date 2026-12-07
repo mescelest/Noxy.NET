@@ -37,8 +37,12 @@ public class AudioPlayer : IAudioPlayer
     // A position asked for before the file was opened: it cannot be set yet, and is applied when it opens. Under _lock.
     private TimeSpan? _pendingSeek;
 
-    public AudioPlayer()
+    private readonly AudioOutputStore _storeOutput;
+
+    public AudioPlayer(AudioOutputStore storeOutput)
     {
+        _storeOutput = storeOutput;
+        _storeOutput.Changed += ApplyOutput;
         _timer = new(_ => Changed?.Invoke(), null, Timeout.Infinite, Timeout.Infinite);
         _fadeTimer = new(_ => FadeStep(), null, Timeout.Infinite, Timeout.Infinite);
     }
@@ -234,7 +238,7 @@ public class AudioPlayer : IAudioPlayer
         return Task.CompletedTask;
     }
 
-    private static async Task<Slot> Open(string path, double volume)
+    private async Task<Slot> Open(string path, double volume)
     {
         StorageFile file = await StorageFile.GetFileFromPathAsync(path);
         WindowsMediaSource source = WindowsMediaSource.CreateFromStorageFile(file);
@@ -242,7 +246,33 @@ public class AudioPlayer : IAudioPlayer
         // The keys belong to the window-level controls (MediaKeyService), which exist whether a file is loaded.
         player.CommandManager.IsEnabled = false;
 
+        // Read each time: the device may have been plugged in or out since.
+        await _storeOutput.GetList();
+        SetOutput(player);
+
         return new(player, source) { Target = volume };
+    }
+
+    // The loaded file and the one after it move to the output that was just chosen.
+    private void ApplyOutput()
+    {
+        lock (_fadeLock)
+        {
+            if (_current is { } current) SetOutput(current.Player);
+            if (_next is { } next) SetOutput(next.Player);
+        }
+    }
+
+    private void SetOutput(WindowsMediaPlayer player)
+    {
+        try
+        {
+            player.AudioDevice = _storeOutput.Selected;
+        }
+        catch (Exception exception) when (exception is ArgumentException or COMException)
+        {
+            // The device went away just now: the player stays where it is.
+        }
     }
 
     // Never while a fade step is using a player: the step holds _fadeLock for as long as it does.

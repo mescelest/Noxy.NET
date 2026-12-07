@@ -1,0 +1,23 @@
+@inherits BaseComponentElement
+
+<span @attributes="AdditionalAttributes" class="@CssClass" data-playing="@IsPlayingCurrent" aria-hidden="true">
+    @if (IsPlayingCurrent)
+    {
+        <span class="bar"></span>
+        <span class="bar"></span>
+        <span class="bar"></span>
+        <span class="bar"></span>
+    }
+    else
+    {
+        <MaterialIcon Icon="pause" Size="IconSizeEnum.Small"/>
+    }
+</span>
+
+@code {
+
+    [Parameter]
+    public bool? IsPlaying { get; set; }
+    private bool IsPlayingCurrent => IsPlaying ?? false;
+
+}

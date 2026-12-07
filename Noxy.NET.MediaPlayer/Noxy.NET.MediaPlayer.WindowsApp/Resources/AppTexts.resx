@@ -482,7 +482,7 @@ Nothing is deleted from your library on the server.</value>
         <comment>The heading of the list of playlists in the sidebar.</comment>
   </data>
     <data name="AppName" xml:space="preserve">
-    <value>Noxy Player</value>
+    <value>NoxyPlayer</value>
         <comment>The name of the app, in the header and on the sign-in screen.</comment>
   </data>
     <data name="StatusOffline" xml:space="preserve">
@@ -814,11 +814,11 @@ Nothing is deleted from your library on the server.</value>
         <comment>The default label of the upload button.</comment>
   </data>
     <data name="UploadDropHint" xml:space="preserve">
-    <value>Drop audio files to add them to your library</value>
+    <value>Drop audio or lyrics files to add them to your library</value>
         <comment>The hint of the drop zone on the library.</comment>
   </data>
     <data name="UploadDropHintPlaylist" xml:space="preserve">
-    <value>Drop audio files to add them to your library and this playlist</value>
+    <value>Drop audio or lyrics files to add them to your library; songs also go in this playlist</value>
         <comment>The hint of the drop zone on a playlist.</comment>
   </data>
     <data name="SettingWholeNumber" xml:space="preserve">
@@ -2284,5 +2284,17 @@ Nothing is deleted from your library on the server.</value>
     <data name="AdminSettingsRegistrationLabel" xml:space="preserve">
     <value>Who can sign up</value>
         <comment>The label of the setting that chooses how new accounts are made.</comment>
+  </data>
+    <data name="SettingsOutput" xml:space="preserve">
+    <value>Audio output</value>
+        <comment>The setting for which speaker or headset this PC plays on.</comment>
+  </data>
+    <data name="SettingsOutputHelp" xml:space="preserve">
+    <value>The speaker or headset the app plays on, on this PC.</value>
+        <comment>The help of the audio output setting.</comment>
+  </data>
+    <data name="SettingsOutputDefault" xml:space="preserve">
+    <value>System default</value>
+        <comment>The audio output choice that follows Windows.</comment>
   </data>
 </root>

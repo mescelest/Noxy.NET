@@ -2,12 +2,18 @@
 @inherits BaseComponentLayoutFluxor
 
 <div class="@CssClass">
-    <main>
-        @Body
-    </main>
+    <div class="stage">
+        <AppHeader/>
+
+        <main>
+            @Body
+        </main>
+
+        <MiniPlayer/>
+        <PlayerSheet/>
+    </div>
 
     <footer>
-        <MiniPlayer/>
         <BottomNavigation/>
     </footer>
 </div>

@@ -1,0 +1,42 @@
+using Noxy.NET.MediaPlayer.AndroidApp.Resources;
+
+namespace Noxy.NET.MediaPlayer.AndroidApp.Services;
+
+// The page at an address, as the header and the navigation see it. The path is relative to the base.
+public record PageLocation(string Path)
+{
+    private string Segment => Path.Split('/', '?', '#')[0];
+
+    // A page reached from another one: it has a way back instead of the menu.
+    public bool IsDrilled => Segment is "album" or "artist" or "genre" or "playlist" or "song";
+
+    public bool IsLyrics => Segment is "lyrics";
+
+    public bool IsLibrary => Segment is "songs";
+
+    public bool IsQueue => Segment is "queue";
+
+    // The queue in its mode for removing and reordering.
+    public bool IsSelecting => IsQueue && Path.Contains("select=true", StringComparison.OrdinalIgnoreCase);
+
+    public string Title => Segment switch
+    {
+        "" => AndroidTexts.HomeTitle,
+        "songs" => AndroidTexts.LibraryTitle,
+        "playlists" => AndroidTexts.LibraryTabPlaylists,
+        "queue" => AndroidTexts.QueueTitle,
+        "search" => AndroidTexts.NavSearch,
+        "lyrics" => AndroidTexts.LyricsTitle,
+        "lyrics-editor" => AndroidTexts.LyricsEditorTitle,
+        "organiser" => AndroidTexts.OrganiserTitle,
+        "invites" => AndroidTexts.InvitesTitle,
+        "admin" => AndroidTexts.AdminTitle,
+        "settings" => AndroidTexts.SettingsTitle,
+        "album" => AndroidTexts.AlbumTitle,
+        "artist" => AndroidTexts.ArtistTitle,
+        "genre" => AndroidTexts.GenreTitle,
+        "playlist" => AndroidTexts.PlaylistTitle,
+        "song" => AndroidTexts.SongTitle,
+        _ => AndroidTexts.NotFoundTitle
+    };
+}

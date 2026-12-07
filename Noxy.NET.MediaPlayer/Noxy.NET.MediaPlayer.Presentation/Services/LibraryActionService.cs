@@ -33,6 +33,9 @@ public class LibraryActionService(
     // Each one goes in front of the ones already put next, so the list is walked backwards to keep its order.
     public async Task<BulkResult> PlayNext(List<Guid> mediaFileIDList)
     {
+        // With nothing to play there is no "next": the list becomes the queue, in its own order.
+        if (serviceQueue.Queue.HasNothingToPlay) return await AddToQueue(mediaFileIDList);
+
         foreach (Guid id in Enumerable.Reverse(mediaFileIDList)) await serviceControl.PlayNext(id);
 
         return new(mediaFileIDList.Count, [], null);

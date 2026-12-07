@@ -1,0 +1,25 @@
+@inherits BaseComponentElement
+
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    <MaterialIcon Icon="search" Size="IconSizeEnum.Small"/>
+    <InputControlText Type="WebFormInputTextTypeEnum.Search" OnInputDelay="0" class="search" placeholder="@Label" aria-label="@Label" @bind-Value:get="Value" @bind-Value:set="Change"/>
+</div>
+
+@code {
+
+    [Parameter, EditorRequired]
+    public string Value { get; set; } = string.Empty;
+
+    [Parameter]
+    public EventCallback<string> ValueChanged { get; set; }
+
+    // The placeholder and the name of the field.
+    [Parameter, EditorRequired]
+    public string Label { get; set; } = string.Empty;
+
+    private async Task Change(string? value)
+    {
+        await ValueChanged.InvokeAsync(value ?? string.Empty);
+    }
+
+}

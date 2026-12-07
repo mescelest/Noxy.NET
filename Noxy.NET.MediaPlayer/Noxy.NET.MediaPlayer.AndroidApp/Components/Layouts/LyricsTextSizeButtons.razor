@@ -1,0 +1,61 @@
+@inject ISettingService ServiceSetting
+@inject IToastService ServiceToast
+@inherits BaseComponentElement
+@implements IDisposable
+
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" IsIcon="true" aria-label="@AndroidTexts.LyricsTextSmaller" disabled="@IsSmallest" @onclick="Shrink">
+        <MaterialIcon Icon="text_decrease" Size="IconSizeEnum.Small"/>
+    </Button>
+    <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" IsIcon="true" aria-label="@AndroidTexts.LyricsTextLarger" disabled="@IsLargest" @onclick="Grow">
+        <MaterialIcon Icon="text_increase" Size="IconSizeEnum.Small"/>
+    </Button>
+</div>
+
+@code {
+
+    // How much one tap changes the text size, in percent.
+    private const int Step = 10;
+
+    private int _size = SettingCatalog.LyricsTextSize.Default;
+
+    private bool IsSmallest => _size <= SettingCatalog.LyricsTextSize.Minimum;
+    private bool IsLargest => _size >= SettingCatalog.LyricsTextSize.Maximum;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _size = await ServiceSetting.GetLyricsTextSize();
+        ServiceSetting.Changed += OnSettingChanged;
+    }
+
+    private void OnSettingChanged()
+    {
+        _ = InvokeAsync(async () =>
+        {
+            _size = await ServiceSetting.GetLyricsTextSize();
+            StateHasChanged();
+        });
+    }
+
+    private Task Shrink() => Save(_size - Step);
+    private Task Grow() => Save(_size + Step);
+
+    private async Task Save(int size)
+    {
+        _size = Math.Clamp(size, SettingCatalog.LyricsTextSize.Minimum, SettingCatalog.LyricsTextSize.Maximum);
+        try
+        {
+            await ServiceSetting.Update(SettingKey.LyricsTextSize, JsonSerializer.SerializeToElement(_size));
+        }
+        catch (Exception exception)
+        {
+            ServiceToast.ShowError(exception.ToActionMessage());
+        }
+    }
+
+    public void Dispose()
+    {
+        ServiceSetting.Changed -= OnSettingChanged;
+    }
+
+}

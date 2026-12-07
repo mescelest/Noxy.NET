@@ -13,7 +13,7 @@
         <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
     </resheader>
     <data name="AppName" xml:space="preserve">
-    <value>Noxy Player</value>
+    <value>NoxyPlayer</value>
         <comment>The name of the app, on the sign-in screen.</comment>
   </data>
     <data name="NavigationLabel" xml:space="preserve">
@@ -116,22 +116,6 @@
     <value>Play {0}</value>
         <comment>The name of the button of a song row that plays the song; the argument is the title.</comment>
   </data>
-    <data name="SongDownload" xml:space="preserve">
-    <value>Download to this device</value>
-        <comment>The button of a song row that downloads the song.</comment>
-  </data>
-    <data name="SongDownloading" xml:space="preserve">
-    <value>Downloading, tap to cancel</value>
-        <comment>The button of a song row while the song downloads.</comment>
-  </data>
-    <data name="SongOnDevice" xml:space="preserve">
-    <value>On this device, tap to remove</value>
-        <comment>The button of a song row of a song that is on this device.</comment>
-  </data>
-    <data name="SongFailed" xml:space="preserve">
-    <value>The download failed, tap to try again</value>
-        <comment>The button of a song row whose download failed.</comment>
-  </data>
     <data name="UploadButton" xml:space="preserve">
     <value>Upload songs</value>
         <comment>The button that picks songs on the phone and uploads them to the library.</comment>
@@ -184,25 +168,9 @@
     <value>Open the player</value>
         <comment>The accessible name of the part of the mini player that opens the full player.</comment>
   </data>
-    <data name="LibraryTabsLabel" xml:space="preserve">
-    <value>Library sections</value>
-        <comment>The accessible name of the tabs on top of the Library: songs, albums and so on.</comment>
-  </data>
-    <data name="LibraryTabSongs" xml:space="preserve">
-    <value>Songs</value>
-        <comment>The tab of the Library with all songs.</comment>
-  </data>
-    <data name="LibraryTabAlbums" xml:space="preserve">
-    <value>Albums</value>
-        <comment>The tab of the Library with the albums.</comment>
-  </data>
     <data name="AlbumsTitle" xml:space="preserve">
     <value>Albums</value>
         <comment>The title of the page that lists the albums.</comment>
-  </data>
-    <data name="AlbumsEmpty" xml:space="preserve">
-    <value>No albums yet</value>
-        <comment>The albums page when there are none.</comment>
   </data>
     <data name="AlbumGone" xml:space="preserve">
     <value>This album no longer exists.</value>
@@ -220,25 +188,9 @@
     <value>{0} songs</value>
         <comment>The count under an album: several songs.</comment>
   </data>
-    <data name="LibraryTabArtists" xml:space="preserve">
-    <value>Artists</value>
-        <comment>The tab of the Library with the artists.</comment>
-  </data>
-    <data name="LibraryTabGenres" xml:space="preserve">
-    <value>Genres</value>
-        <comment>The tab of the Library with the genres.</comment>
-  </data>
-    <data name="ArtistsEmpty" xml:space="preserve">
-    <value>No artists yet</value>
-        <comment>The artists page when there are none.</comment>
-  </data>
     <data name="ArtistGone" xml:space="preserve">
     <value>This artist no longer exists.</value>
         <comment>The artist page when the artist was deleted or merged into another.</comment>
-  </data>
-    <data name="GenresEmpty" xml:space="preserve">
-    <value>No genres yet</value>
-        <comment>The genres page when there are none.</comment>
   </data>
     <data name="GenreGone" xml:space="preserve">
     <value>This genre no longer exists.</value>
@@ -377,7 +329,7 @@
         <comment>The device button while this phone plays.</comment>
   </data>
     <data name="DevicePickerThisDeviceNamed" xml:space="preserve">
-    <value>{0} (this device)</value>
+    <value>{0} (You)</value>
         <comment>A device in the list that is this phone; the argument is its name.</comment>
   </data>
     <data name="DevicePickerAnotherDevice" xml:space="preserve">
@@ -629,7 +581,7 @@
         <comment>A text of the phone app.</comment>
   </data>
     <data name="LyricsResync" xml:space="preserve">
-    <value>Back to the current line</value>
+    <value>Resync</value>
         <comment>A text of the phone app.</comment>
   </data>
     <data name="SettingLyricsTextSize" xml:space="preserve">
@@ -759,5 +711,254 @@
     <data name="AdminRegistration" xml:space="preserve">
     <value>Who can sign up</value>
         <comment>A text of the phone app.</comment>
+  </data>
+    <data name="NavHome" xml:space="preserve">
+    <value>Home</value>
+        <comment>The bottom navigation: the first page.</comment>
+  </data>
+    <data name="HomeTitle" xml:space="preserve">
+    <value>Home</value>
+        <comment>The heading of the first page.</comment>
+  </data>
+    <data name="HomeContinue" xml:space="preserve">
+    <value>Continue where you left off</value>
+        <comment>The heading over the card that resumes the last song.</comment>
+  </data>
+    <data name="HomeRecentlyPlayed" xml:space="preserve">
+    <value>Recently played</value>
+        <comment>The heading over the playlists on Home.</comment>
+  </data>
+    <data name="HomePlaylistPlay" xml:space="preserve">
+    <value>Play {0}</value>
+        <comment>The name of the play button of a playlist on Home.</comment>
+  </data>
+    <data name="LyricsEditorTitle" xml:space="preserve">
+    <value>Lyrics editor</value>
+        <comment>The page that edits lyrics, in the menu and the header.</comment>
+  </data>
+    <data name="OrganiserTitle" xml:space="preserve">
+    <value>Organiser</value>
+        <comment>The organiser page, in the menu and the header.</comment>
+  </data>
+    <data name="AlbumTitle" xml:space="preserve">
+    <value>Album</value>
+        <comment>The header of the page of one album.</comment>
+  </data>
+    <data name="ArtistTitle" xml:space="preserve">
+    <value>Artist</value>
+        <comment>The header of the page of one artist.</comment>
+  </data>
+    <data name="GenreTitle" xml:space="preserve">
+    <value>Genre</value>
+        <comment>The header of the page of one genre.</comment>
+  </data>
+    <data name="PlaylistTitle" xml:space="preserve">
+    <value>Playlist</value>
+        <comment>The header of the page of one playlist.</comment>
+  </data>
+    <data name="SongTitle" xml:space="preserve">
+    <value>Song</value>
+        <comment>The header of the page of one song.</comment>
+  </data>
+    <data name="HeaderMenu" xml:space="preserve">
+    <value>Open menu</value>
+        <comment>The name of the menu button.</comment>
+  </data>
+    <data name="HeaderMenuClose" xml:space="preserve">
+    <value>Close menu</value>
+        <comment>The name of the area beside the open menu.</comment>
+  </data>
+    <data name="HeaderBack" xml:space="preserve">
+    <value>Back</value>
+        <comment>The name of the back button of the header.</comment>
+  </data>
+    <data name="HeaderOffline" xml:space="preserve">
+    <value>Offline</value>
+        <comment>The note in the header while the server cannot be reached.</comment>
+  </data>
+    <data name="SettingsSignOutConfirm" xml:space="preserve">
+    <value>Confirm sign out</value>
+        <comment>The sign out button after the first tap.</comment>
+  </data>
+    <data name="MenuMusic" xml:space="preserve">
+    <value>Music</value>
+        <comment>A heading in the menu.</comment>
+  </data>
+    <data name="MenuTools" xml:space="preserve">
+    <value>Tools</value>
+        <comment>A heading in the menu.</comment>
+  </data>
+    <data name="MenuAccount" xml:space="preserve">
+    <value>Account</value>
+        <comment>A heading in the menu.</comment>
+  </data>
+    <data name="PlayerMenu" xml:space="preserve">
+    <value>More</value>
+        <comment>The button of the full player that opens its menu.</comment>
+  </data>
+    <data name="LyricsTextLarger" xml:space="preserve">
+    <value>Larger text</value>
+        <comment>A button of the lyrics page that changes the size of the text.</comment>
+  </data>
+    <data name="LyricsTextSmaller" xml:space="preserve">
+    <value>Smaller text</value>
+        <comment>A button of the lyrics page that changes the size of the text.</comment>
+  </data>
+    <data name="SessionPanelTitle" xml:space="preserve">
+    <value>Sessions</value>
+        <comment>The device button and device panel of the full player.</comment>
+  </data>
+    <data name="DevicePickerPlayOn" xml:space="preserve">
+    <value>Play on {0}</value>
+        <comment>The device button and device panel of the full player.</comment>
+  </data>
+    <data name="DeviceRoleSolo" xml:space="preserve">
+    <value>Solo</value>
+        <comment>The device button and device panel of the full player.</comment>
+  </data>
+    <data name="DeviceRolePlayer" xml:space="preserve">
+    <value>Player</value>
+        <comment>The device button and device panel of the full player.</comment>
+  </data>
+    <data name="DeviceRoleRemote" xml:space="preserve">
+    <value>Remote</value>
+        <comment>The device button and device panel of the full player.</comment>
+  </data>
+    <data name="SessionOwn" xml:space="preserve">
+    <value>Current session</value>
+        <comment>The device button and device panel of the full player.</comment>
+  </data>
+    <data name="SessionNothingPlaying" xml:space="preserve">
+    <value>Nothing is playing</value>
+        <comment>The device button and device panel of the full player.</comment>
+  </data>
+    <data name="OutputSpeaker" xml:space="preserve">
+    <value>Phone speaker</value>
+        <comment>The output button of the full player.</comment>
+  </data>
+    <data name="OutputHeadphones" xml:space="preserve">
+    <value>Headphones</value>
+        <comment>The output button of the full player.</comment>
+  </data>
+    <data name="OutputBluetooth" xml:space="preserve">
+    <value>Bluetooth</value>
+        <comment>The output button of the full player.</comment>
+  </data>
+    <data name="OutputExternal" xml:space="preserve">
+    <value>External audio</value>
+        <comment>The output button of the full player.</comment>
+  </data>
+    <data name="MenuArtists" xml:space="preserve">
+    <value>Artists</value>
+        <comment>The menu of the full player.</comment>
+  </data>
+    <data name="MenuGenres" xml:space="preserve">
+    <value>Genres</value>
+        <comment>The menu of the full player.</comment>
+  </data>
+    <data name="MenuEditSong" xml:space="preserve">
+    <value>Edit song details</value>
+        <comment>The menu of the full player.</comment>
+  </data>
+    <data name="MenuUpdateFileMetadata" xml:space="preserve">
+    <value>Update file metadata</value>
+        <comment>The menu of the full player.</comment>
+  </data>
+    <data name="MenuDownload" xml:space="preserve">
+    <value>Download</value>
+        <comment>The menu of the full player.</comment>
+  </data>
+    <data name="MenuRemoveFromDevice" xml:space="preserve">
+    <value>Remove from this device</value>
+        <comment>The menu of the full player.</comment>
+  </data>
+    <data name="MenuDeleteSong" xml:space="preserve">
+    <value>Delete song</value>
+        <comment>The menu of the full player.</comment>
+  </data>
+    <data name="MenuConfirm" xml:space="preserve">
+    <value>Tap again to confirm</value>
+        <comment>The menu of the full player.</comment>
+  </data>
+    <data name="FileStatusNotDownloaded" xml:space="preserve">
+    <value>Not on this device</value>
+  </data>
+    <data name="FileStatusOnDevice" xml:space="preserve">
+    <value>On this device</value>
+  </data>
+    <data name="FileStatusOnDeviceOutdated" xml:space="preserve">
+    <value>On this device, file metadata is out of date</value>
+  </data>
+    <data name="FileStatusDownloading" xml:space="preserve">
+    <value>Downloading</value>
+  </data>
+    <data name="FileStatusFailed" xml:space="preserve">
+    <value>The download failed</value>
+  </data>
+    <data name="MenuCancelDownload" xml:space="preserve">
+    <value>Cancel download</value>
+  </data>
+    <data name="SearchEverything" xml:space="preserve">
+    <value>Search songs, artists, albums</value>
+  </data>
+    <data name="SearchHint" xml:space="preserve">
+    <value>Search your music</value>
+  </data>
+    <data name="SearchNoMatch" xml:space="preserve">
+    <value>Nothing matches</value>
+  </data>
+    <data name="SearchNothingToPlay" xml:space="preserve">
+    <value>There is nothing to play there</value>
+  </data>
+    <data name="SearchSongs" xml:space="preserve">
+    <value>Songs</value>
+  </data>
+    <data name="SearchArtists" xml:space="preserve">
+    <value>Artists</value>
+  </data>
+    <data name="SearchAlbums" xml:space="preserve">
+    <value>Albums</value>
+  </data>
+    <data name="SearchPlaylists" xml:space="preserve">
+    <value>Playlists</value>
+  </data>
+    <data name="SearchShowAll" xml:space="preserve">
+    <value>Show all {0}</value>
+  </data>
+    <data name="SearchAllResults" xml:space="preserve">
+    <value>All results</value>
+  </data>
+    <data name="SearchGroupHeading" xml:space="preserve">
+    <value>{0} ({1})</value>
+  </data>
+    <data name="PlayingFrom" xml:space="preserve">
+    <value>Playing from</value>
+  </data>
+    <data name="PlayingFromQueue" xml:space="preserve">
+    <value>Your queue</value>
+  </data>
+    <data name="PlayingFromLibrary" xml:space="preserve">
+    <value>Library</value>
+  </data>
+    <data name="PlayingFromSearch" xml:space="preserve">
+    <value>Library · "{0}"</value>
+  </data>
+    <data name="QueueSelect" xml:space="preserve">
+    <value>Select songs</value>
+  </data>
+    <data name="QueueSelectDone" xml:space="preserve">
+    <value>Done</value>
+  </data>
+    <data name="QueueSelectItem" xml:space="preserve">
+    <value>Select {0}</value>
+  </data>
+    <data name="QueueDrag" xml:space="preserve">
+    <value>Drag to reorder</value>
+  </data>
+    <data name="QueueRemoveSelected" xml:space="preserve">
+    <value>Remove from queue</value>
+  </data>
+    <data name="QueueRemoveSelectedCount" xml:space="preserve">
+    <value>Remove from queue ({0})</value>
   </data>
 </root>

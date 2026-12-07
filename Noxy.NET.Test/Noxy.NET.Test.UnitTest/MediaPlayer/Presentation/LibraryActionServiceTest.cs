@@ -1,5 +1,6 @@
 using System.Net;
 using Noxy.NET.MediaPlayer.Application.Requests.Playlist;
+using Noxy.NET.MediaPlayer.Domain.Enums;
 using Noxy.NET.MediaPlayer.Domain.Models;
 using Noxy.NET.MediaPlayer.Presentation.Enums;
 using Noxy.NET.MediaPlayer.Presentation.Exceptions;
@@ -265,9 +266,21 @@ public class LibraryActionServiceTest
     }
 
     [Fact]
+    public async Task PlayNext_WithNothingToPlay_AddsInTheOrderOfTheList_SoTheFirstIsTheCurrentOne()
+    {
+        List<Guid> idList = Ids(3);
+        _queue.Queue = new();
+
+        await _service.PlayNext(idList);
+
+        Assert.Equal([$"AddToQueue {idList[0]}", $"AddToQueue {idList[1]}", $"AddToQueue {idList[2]}"], _control.CallList);
+    }
+
+    [Fact]
     public async Task PlayNext_KeepsTheOrderOfTheList_ByPuttingTheLastOneInFirst()
     {
         List<Guid> idList = Ids(3);
+        _queue.Queue.Apply(new() { Edit = QueueEditEnum.AddToQueue, ItemID = Guid.NewGuid(), MediaFileID = Guid.NewGuid() }, 10);
 
         BulkResult result = await _service.PlayNext(idList);
 

@@ -1,0 +1,109 @@
+@inject ILyricsService ServiceLyrics
+@inject IToastService ServiceToast
+
+@* Sends lyrics files to the library and says what became of each. One that is already there is offered for replacing. *@
+<LyricsReplaceDialog @bind-Open="_confirmingReplace" FileNameList="DuplicateNameList" OnReplace="ReplaceChosen"/>
+
+@code {
+
+    // Lyrics were stored or replaced, so a list of them is out of date.
+    [Parameter]
+    public EventCallback OnImported { get; set; }
+
+    private bool _confirmingReplace;
+
+    // The files of the last upload whose lyrics were already there, with their content, kept until the user has said which to replace.
+    private List<(string FileName, byte[] Content)> _duplicateList = [];
+
+    private List<string> DuplicateNameList => [.. _duplicateList.Select(x => x.FileName)];
+
+    public async Task Import(List<(string FileName, byte[] Content)> fileList)
+    {
+        if (fileList.Count == 0) return;
+
+        await Run(async () =>
+        {
+            List<ResponseLyricsUpload> resultList = await UploadWithProgress(fileList, false);
+
+            _duplicateList = [];
+            for (int index = 0; index < resultList.Count; index++)
+            {
+                if (resultList[index].Outcome == LyricsUploadOutcomeEnum.Duplicate) _duplicateList.Add(fileList[index]);
+                else Show(resultList[index]);
+            }
+
+            _confirmingReplace = _duplicateList.Count > 0;
+        });
+        await OnImported.InvokeAsync();
+        StateHasChanged();
+    }
+
+    // The files the user ticked in the dialog are sent again, this time to replace the lyrics that are there. Their results are shown like any upload's.
+    private async Task ReplaceChosen(List<int> indexList)
+    {
+        List<(string FileName, byte[] Content)> chosenList = [.. indexList.Where(x => x >= 0 && x < _duplicateList.Count).Select(x => _duplicateList[x])];
+        _duplicateList = [];
+
+        await Run(async () =>
+        {
+            foreach (ResponseLyricsUpload result in await UploadWithProgress(chosenList, true)) Show(result);
+        });
+        await OnImported.InvokeAsync();
+    }
+
+    // The files are sent in batches, and a progress toast counts how many have an answer. It is gone when the upload ends, however it ends.
+    private async Task<List<ResponseLyricsUpload>> UploadWithProgress(List<(string FileName, byte[] Content)> fileList, bool replace)
+    {
+        Toast? toast = null;
+        try
+        {
+            return await ServiceLyrics.Upload(fileList, replace, (done, total) =>
+            {
+                string message = string.Format(AppTexts.LyricsUploadProgress, done, total);
+                double fraction = total == 0 ? 0 : (double)done / total;
+                if (toast is null) toast = ServiceToast.ShowProgress(message, fraction, StatusEnum.Highlight);
+                else ServiceToast.Update(toast.ID, message, fraction);
+            });
+        }
+        finally
+        {
+            if (toast is not null) ServiceToast.Dismiss(toast.ID);
+        }
+    }
+
+    // Each file says what became of it: a stored one in green, one that was turned away as a duplicate or as empty as a warning.
+    private void Show(ResponseLyricsUpload result)
+    {
+        switch (result.Outcome)
+        {
+            case LyricsUploadOutcomeEnum.Created:
+                ServiceToast.ShowSuccess(string.Format(AppTexts.LyricsUploaded, result.FileName));
+                break;
+            case LyricsUploadOutcomeEnum.Replaced:
+                ServiceToast.ShowSuccess(string.Format(AppTexts.LyricsReplaced, result.FileName));
+                break;
+            case LyricsUploadOutcomeEnum.Duplicate:
+                ServiceToast.ShowWarning(string.Format(AppTexts.LyricsUploadDuplicate, result.FileName));
+                break;
+            case LyricsUploadOutcomeEnum.Empty:
+                ServiceToast.ShowWarning(string.Format(AppTexts.LyricsUploadEmpty, result.FileName));
+                break;
+            default:
+                throw new InvalidEnumArgumentException(nameof(result), (int)result.Outcome, typeof(LyricsUploadOutcomeEnum));
+        }
+    }
+
+    // A failure is raised as a toast.
+    private async Task Run(Func<Task> action)
+    {
+        try
+        {
+            await action();
+        }
+        catch (Exception exception) when (exception is ApiException or HttpRequestException)
+        {
+            ServiceToast.ShowError(exception.ToActionMessage());
+        }
+    }
+
+}

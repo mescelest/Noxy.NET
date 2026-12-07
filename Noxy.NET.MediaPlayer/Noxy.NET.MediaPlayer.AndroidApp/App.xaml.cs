@@ -20,6 +20,13 @@ public partial class App
             window.Stopped += (_, _) => _ = Task.Run(reporter.SaveNow);
         }
 
+        // Android drops the connection of an app in the background and it stops trying after a while, so coming back connects and reads the lists again.
+        IMediaHubService? hub = activationState?.Context.Services.GetService<IMediaHubService>();
+        if (hub is not null)
+        {
+            window.Resumed += (_, _) => _ = Task.Run(hub.Refresh);
+        }
+
         return window;
     }
 }

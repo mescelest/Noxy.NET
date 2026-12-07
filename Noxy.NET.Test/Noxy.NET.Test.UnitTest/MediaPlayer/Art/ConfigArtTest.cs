@@ -13,12 +13,12 @@ public class ConfigArtTest
     }
 
     [Fact]
-    public void Defaults_AreValid_AndAre300Pixels()
+    public void Defaults_AreValid_AndAre1000Pixels()
     {
         ConfigArt config = new();
 
         Assert.Empty(Validate(config));
-        Assert.Equal(300, config.ThumbnailMaxPixels);
+        Assert.Equal(1000, config.ThumbnailMaxPixels);
     }
 
     [Theory]

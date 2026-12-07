@@ -1,12 +1,13 @@
 using Mediator;
 using Noxy.NET.MediaPlayer.Application.Commands.Lyrics;
+using Noxy.NET.MediaPlayer.Application.Extensions;
 using Noxy.NET.MediaPlayer.Application.Interfaces;
 using Noxy.NET.MediaPlayer.Domain.Entities;
 using Noxy.NET.MediaPlayer.Domain.Exceptions;
 
 namespace Noxy.NET.MediaPlayer.Application.Handlers.Lyrics;
 
-public class HandlerLyricsDelete(IUnitOfWorkFactory factoryUnitOfWork, TimeProvider time) : ICommandHandler<CommandLyricsDelete>
+public class HandlerLyricsDelete(IUnitOfWorkFactory factoryUnitOfWork, IPublisher publisher, TimeProvider time) : ICommandHandler<CommandLyricsDelete>
 {
     public async ValueTask<Unit> Handle(CommandLyricsDelete command, CancellationToken cancellationToken)
     {
@@ -28,6 +29,7 @@ public class HandlerLyricsDelete(IUnitOfWorkFactory factoryUnitOfWork, TimeProvi
         }
 
         await uow.Commit(cancellationToken);
+        await publisher.PublishSongsModifiedSince(factoryUnitOfWork, command.UserID, now, cancellationToken);
         return Unit.Value;
     }
 }

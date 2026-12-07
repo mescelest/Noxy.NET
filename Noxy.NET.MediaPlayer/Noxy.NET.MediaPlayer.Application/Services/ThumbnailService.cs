@@ -28,8 +28,14 @@ public class ThumbnailService(IOptions<ConfigArt> optionsArt) : IThumbnailServic
                 return null;
             }
 
+            // Read before decoding, which moves the codec on. It is still decoded, so that a broken picture is refused.
+            bool isFittingJpeg = codec.EncodedFormat == SKEncodedImageFormat.Jpeg && Math.Max(codec.Info.Width, codec.Info.Height) <= optionsArt.Value.ThumbnailMaxPixels;
+
             using SKBitmap? source = SKBitmap.Decode(codec);
-            return source is null ? null : Encode(source);
+            if (source is null) return null;
+
+            // Saving such a JPEG again would only lose quality, and could make it larger.
+            return isFittingJpeg ? image : Encode(source);
         }
         catch (Exception)
         {

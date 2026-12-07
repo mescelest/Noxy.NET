@@ -30,9 +30,11 @@ public static class MauiProgram
         builder.Services.AddNoxyNETCommonServices();
         builder.Services.AddSingleton<IGoogleSignInService, GoogleSignInService>();
         builder.Services.AddSingleton<IAudioPlayer, AudioPlayer>();
+        builder.Services.AddSingleton<AudioOutput>();
         builder.Services.AddScoped<MediaSessionBridge>();
         builder.Services.AddSingleton<AppCloser>();
         builder.Services.AddScoped<PlaybackDisplayReader>();
+        builder.Services.AddScoped<SearchMemory>();
         builder.Services.AddSingleton<MediaKeyService>();
         builder.Services.AddSingleton<IMediaKeyService>(services => services.GetRequiredService<MediaKeyService>());
 

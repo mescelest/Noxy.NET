@@ -28,6 +28,16 @@ public class ThumbnailServiceTest
         return data.ToArray();
     }
 
+    // A quality the service does not use, so that bytes saved again would differ.
+    private static byte[] MakeJpeg(int width, int height)
+    {
+        using SKBitmap bitmap = new(width, height);
+        bitmap.Erase(SKColors.Red);
+        using SKImage image = SKImage.FromBitmap(bitmap);
+        using SKData data = image.Encode(SKEncodedImageFormat.Jpeg, 35);
+        return data.ToArray();
+    }
+
     private static SKBitmap Decode(byte[] bytes)
     {
         return SKBitmap.Decode(bytes) ?? throw new InvalidOperationException("The thumbnail did not decode.");
@@ -64,6 +74,26 @@ public class ThumbnailServiceTest
         using SKBitmap bitmap = Decode(thumbnail);
         Assert.Equal(100, bitmap.Width);
         Assert.Equal(50, bitmap.Height);
+    }
+
+    [Theory]
+    [InlineData(100, 50)]
+    [InlineData(300, 300)]
+    public void CreateThumbnail_KeepsAJpegWithinTheSize_AsItIs(int width, int height)
+    {
+        byte[] jpeg = MakeJpeg(width, height);
+
+        Assert.Equal(jpeg, Create().CreateThumbnail(jpeg));
+    }
+
+    [Fact]
+    public void CreateThumbnail_ShrinksAJpegOverTheSize()
+    {
+        byte[]? thumbnail = Create().CreateThumbnail(MakeJpeg(301, 301));
+
+        Assert.NotNull(thumbnail);
+        using SKBitmap bitmap = Decode(thumbnail);
+        Assert.Equal(300, bitmap.Width);
     }
 
     [Fact]

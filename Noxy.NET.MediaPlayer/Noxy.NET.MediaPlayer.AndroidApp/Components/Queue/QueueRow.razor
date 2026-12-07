@@ -1,16 +1,32 @@
 @inherits BaseComponentElement
 
-<li @attributes="AdditionalAttributes" class="@CssClass" data-current="@IsCurrent" data-played="@IsPlayed">
-    <button class="play" type="button" aria-label="@JumpLabel" @onclick="ClickJump">
-        <span class="title text-ellipsis">@Title</span>
-        <span class="artist text-ellipsis">@Artist</span>
-    </button>
-    @if (CanRemove)
+<li @attributes="AdditionalAttributes" class="@CssClass" data-current="@IsCurrent" data-played="@IsPlayed" data-selecting="@IsSelectingCurrent" data-item="@Item.ItemID" data-movable="@IsEditable" data-anchor="@IsAnchor">
+    @if (IsSelectingCurrent)
     {
-        <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" IsIcon="true" title="@AndroidTexts.QueueRemove" aria-label="@AndroidTexts.QueueRemove" @onclick="ClickRemove">
-            <MaterialIcon Icon="close"/>
-        </Button>
+        <span class="handle" data-handle="@IsEditable" title="@AndroidTexts.QueueDrag">
+            @if (IsEditable)
+            {
+                <MaterialIcon Icon="drag_indicator" Size="IconSizeEnum.Medium"/>
+            }
+        </span>
     }
+    <span class="lead">
+        @if (IsCheckable)
+        {
+            <InputControlCheckbox Option="true" aria-label="@SelectLabel" @bind-Value:get="IsSelectedCurrent" @bind-Value:set="ChangeSelected"/>
+        }
+        else
+        {
+            <AlbumArt AlbumID="MediaFile?.AlbumID" Size="var(--size-control-lg)"/>
+        }
+    </span>
+    <button class="play" type="button" aria-label="@ActionLabel" @onclick="Click">
+        <span class="names">
+            <span class="title text-ellipsis">@Title</span>
+            <span class="artist text-ellipsis">@Artist</span>
+        </span>
+        <span class="duration">@DurationText</span>
+    </button>
 </li>
 
 @code {
@@ -26,29 +42,45 @@
     public QueueRowKindEnum Kind { get; set; }
 
     [Parameter]
+    public bool? IsSelecting { get; set; }
+    private bool IsSelectingCurrent => IsSelecting ?? false;
+
+    [Parameter]
+    public bool? IsSelected { get; set; }
+    private bool IsSelectedCurrent => IsSelected ?? false;
+
+    [Parameter]
     public EventCallback<Guid> OnJump { get; set; }
 
     [Parameter]
-    public EventCallback<Guid> OnRemove { get; set; }
+    public EventCallback<Guid> OnToggle { get; set; }
 
     private string Title => MediaFile?.Title ?? string.Empty;
     private string Artist => MediaFile?.Artist ?? string.Empty;
-    private string JumpLabel => string.Format(AndroidTexts.QueueJump, Title);
+    private string DurationText => MediaFile is null ? string.Empty : MediaFile.Duration.ToDurationText();
+    private string SelectLabel => string.Format(AndroidTexts.QueueSelectItem, Title);
+    private string ActionLabel => IsCheckable ? SelectLabel : string.Format(AndroidTexts.QueueJump, Title);
 
     private bool IsCurrent => Kind == QueueRowKindEnum.Current;
     private bool IsPlayed => Kind == QueueRowKindEnum.History;
 
-    // Only what is still to come can be taken out.
-    private bool CanRemove => Kind is QueueRowKindEnum.UserQueue or QueueRowKindEnum.Source;
+    // Only what is still to come can be moved or taken out.
+    private bool IsEditable => Kind is QueueRowKindEnum.UserQueue or QueueRowKindEnum.Source;
+    private bool IsCheckable => IsSelectingCurrent && IsEditable;
 
-    private async Task ClickJump()
+    // A row can be dropped right after the playing song.
+    private bool IsAnchor => IsCurrent;
+
+    // While selecting, a tap never plays anything.
+    private async Task Click()
     {
-        await OnJump.InvokeAsync(Item.ItemID);
+        if (!IsSelectingCurrent) await OnJump.InvokeAsync(Item.ItemID);
+        else if (IsEditable) await OnToggle.InvokeAsync(Item.ItemID);
     }
 
-    private async Task ClickRemove()
+    private async Task ChangeSelected(bool _)
     {
-        await OnRemove.InvokeAsync(Item.ItemID);
+        await OnToggle.InvokeAsync(Item.ItemID);
     }
 
 }

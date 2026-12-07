@@ -2,6 +2,8 @@
     display: flex;
     flex-flow: row;
     flex: 1 1 auto;
+    /* Clear of the bar Android draws over the bottom of the screen. */
+    padding: var(--size-gap-xxxs) 0 calc(env(safe-area-inset-bottom) - var(--size-gap-xxxs));
 }
 
 .BottomNavigation ::deep > a {
@@ -16,7 +18,7 @@
     text-decoration: none;
 }
 
-.BottomNavigation ::deep > a.active {
+.BottomNavigation ::deep > a.active, .BottomNavigation ::deep > a[data-current] {
     color: var(--color-highlight);
 }
 

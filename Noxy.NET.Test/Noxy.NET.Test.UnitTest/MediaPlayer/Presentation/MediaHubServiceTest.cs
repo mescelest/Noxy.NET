@@ -81,6 +81,28 @@ public class MediaHubServiceTest
     }
 
     [Fact]
+    public async Task Refresh_ReadsTheListsAgain_AlsoWhenTheHubCannotBeReached()
+    {
+        FakeSyncService serviceSync = new();
+        MediaHubService serviceHub = new(serviceSync, new FakeSettingService(), new FakeMetadataSyncService(), new FakeSessionService(), new FakeServerAddressStorage("http://127.0.0.1:1"), new FakeLogger<MediaHubService>());
+
+        await serviceHub.Refresh();
+
+        Assert.Equal([nameof(serviceSync.SyncLibrary), nameof(serviceSync.SyncPlaylistList)], serviceSync.CallList);
+    }
+
+    [Fact]
+    public async Task Refresh_WhenSignedOut_DoesNothing()
+    {
+        FakeSyncService serviceSync = new();
+        MediaHubService serviceHub = new(serviceSync, new FakeSettingService(), new FakeMetadataSyncService(), new FakeSessionService { AccessToken = null }, new FakeServerAddressStorage(), new FakeLogger<MediaHubService>());
+
+        await serviceHub.Refresh();
+
+        Assert.Empty(serviceSync.CallList);
+    }
+
+    [Fact]
     public async Task Invoke_AndSend_WhenDisconnected_ReturnNullAndDoNotThrow()
     {
         MediaHubService serviceHub = new(new FakeSyncService(), new FakeSettingService(), new FakeMetadataSyncService(), new FakeSessionService(), new FakeServerAddressStorage(), new FakeLogger<MediaHubService>());

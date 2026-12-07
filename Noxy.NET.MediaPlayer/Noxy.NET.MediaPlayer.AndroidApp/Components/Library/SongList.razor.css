@@ -6,3 +6,8 @@
     padding: 0;
     list-style: none;
 }
+
+/* The space between songs is each row's own, over it: a gap of the list would also go around the unseen parts that stand in for the other rows. */
+.SongList ::deep > .SongRow {
+    margin-block-start: var(--size-gap-xxxs);
+}

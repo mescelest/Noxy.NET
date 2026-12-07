@@ -1,0 +1,51 @@
+.BottomSheet {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    flex-flow: column;
+    /* Hidden only once it has slid out. */
+    visibility: hidden;
+    transition: visibility var(--animation-length-medium);
+}
+
+.BottomSheet[data-open] {
+    visibility: visible;
+}
+
+/* The whole screen, also behind the panel: the page is dimmed evenly while the panel slides. */
+.backdrop {
+    position: absolute;
+    inset: 0;
+    border: none;
+    background: color-mix(in srgb, var(--color-dark) 60%, transparent);
+    opacity: 0;
+    transition: opacity var(--animation-length-medium) ease;
+}
+
+.BottomSheet[data-open] > .backdrop {
+    opacity: 1;
+}
+
+.panel {
+    /* Over the backdrop, at the bottom. */
+    position: relative;
+    margin-top: auto;
+    display: flex;
+    flex-flow: column;
+    flex: 0 1 auto;
+    min-height: 0;
+    /* Part of the screen only, so there is room to tap beside it; what does not fit scrolls. */
+    max-height: 65%;
+    padding: var(--size-gap-xs) var(--size-gap-xs) calc(env(safe-area-inset-bottom) + var(--size-gap-xs));
+    background: var(--color-primary);
+    border-top: var(--size-border-width-sm) solid var(--color-offset-primary-lg);
+    border-radius: var(--size-border-radius-lg) var(--size-border-radius-lg) 0 0;
+    overflow: auto;
+    transform: translateY(100%);
+    transition: transform var(--animation-length-medium) ease;
+}
+
+.BottomSheet[data-open] > .panel {
+    transform: none;
+}

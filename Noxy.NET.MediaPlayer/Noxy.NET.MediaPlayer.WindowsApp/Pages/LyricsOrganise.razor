@@ -6,6 +6,7 @@
 @inject IExportProgress ProgressExport
 @inject NavigationManager Navigation
 @inherits BaseComponentPageFluxor
+@implements IAsyncDisposable
 
 <div class="@CssClass @FullscreenPageClass">
     <PageHeader Name="@AppTexts.LyricsTitle">
@@ -62,7 +63,6 @@
     }
 
     <LinkSongsDialog @bind-Open="_linking" LyricsID="_linkTargetID" OnLinked="Load"/>
-    <LyricsReplaceDialog @bind-Open="_confirmingReplace" FileNameList="DuplicateNameList" OnReplace="ReplaceChosen"/>
     <ConfirmActionDialog @bind-Open="_confirmingDelete" Title="@AppTexts.LyricsDeleteTitle" Message="@AppTexts.LyricsDeleteMessage" AcceptText="@AppTexts.CommonDelete" AcceptStatus="StatusEnum.Error" OnSubmit="DeleteChosen"/>
 </div>
 
@@ -80,16 +80,11 @@
     private LyricsContextMenu? _menu;
     private bool _isUploading;
     private bool _confirmingDelete;
-    private bool _confirmingReplace;
     private bool _linking;
     private Guid _linkTargetID;
 
-    // The files of the last upload whose lyrics were already there, with their content, kept until the user has said which to replace.
-    private List<(string FileName, byte[] Content)> _duplicateList = [];
-
     private List<Guid> _deleteTargetList = [];
 
-    private List<string> DuplicateNameList => [.. _duplicateList.Select(x => x.FileName)];
     private string Counts => _rowList is null ? string.Empty : _selection.Count > 0 ? string.Format(AppTexts.LyricsCountsSelected, _rowList.Count, _selection.Count) : string.Format(AppTexts.LyricsCounts, _rowList.Count);
 
     // The rows shown are the lyrics that match the search, in the order of the column.
@@ -118,9 +113,14 @@
         Rebuild();
     }
 
+    // The upload button here and files dropped on the window both go through the host, which says when lyrics came in.
+    [CascadingParameter]
+    private UploadHost Uploads { get; set; } = null!;
+
     protected override async Task OnInitializedAsync()
     {
         await base.OnInitializedAsync();
+        Uploads.LyricsImported += OnLyricsImported;
         await Load();
     }
 
@@ -168,22 +168,7 @@
         _isUploading = true;
         try
         {
-            await Run(async () =>
-            {
-                List<(string FileName, byte[] Content)> pickedList = await PickerLyrics.Pick();
-                List<ResponseLyricsUpload> resultList = await UploadWithProgress(pickedList, false);
-
-                // A file whose lyrics are already there is offered for replacing instead of being turned away; the others say what became of them.
-                _duplicateList = [];
-                for (int index = 0; index < resultList.Count; index++)
-                {
-                    if (resultList[index].Outcome == LyricsUploadOutcomeEnum.Duplicate) _duplicateList.Add(pickedList[index]);
-                    else Show(resultList[index]);
-                }
-
-                _confirmingReplace = _duplicateList.Count > 0;
-            });
-            await Load();
+            await Run(async () => await Uploads.ImportLyrics(await PickerLyrics.Pick()));
         }
         finally
         {
@@ -191,59 +176,13 @@
         }
     }
 
-    // The files the user ticked in the dialog are sent again, this time to replace the lyrics that are there. Their results are shown like any upload's.
-    private async Task ReplaceChosen(List<int> indexList)
+    private void OnLyricsImported()
     {
-        List<(string FileName, byte[] Content)> chosenList = [.. indexList.Where(x => x >= 0 && x < _duplicateList.Count).Select(x => _duplicateList[x])];
-        _duplicateList = [];
-
-        await Run(async () =>
+        _ = InvokeAsync(async () =>
         {
-            foreach (ResponseLyricsUpload result in await UploadWithProgress(chosenList, true)) Show(result);
+            await Load();
+            StateHasChanged();
         });
-        await Load();
-    }
-
-    // The files are sent in batches, and a progress toast counts how many have an answer. It is gone when the upload ends, however it ends.
-    private async Task<List<ResponseLyricsUpload>> UploadWithProgress(List<(string FileName, byte[] Content)> fileList, bool replace)
-    {
-        Toast? toast = null;
-        try
-        {
-            return await ServiceLyrics.Upload(fileList, replace, (done, total) =>
-            {
-                string message = string.Format(AppTexts.LyricsUploadProgress, done, total);
-                double fraction = total == 0 ? 0 : (double)done / total;
-                if (toast is null) toast = ServiceToast.ShowProgress(message, fraction, StatusEnum.Highlight);
-                else ServiceToast.Update(toast.ID, message, fraction);
-            });
-        }
-        finally
-        {
-            if (toast is not null) ServiceToast.Dismiss(toast.ID);
-        }
-    }
-
-    // Each file says what became of it: a stored one in green, one that was turned away as a duplicate or as empty as a warning.
-    private void Show(ResponseLyricsUpload result)
-    {
-        switch (result.Outcome)
-        {
-            case LyricsUploadOutcomeEnum.Created:
-                ServiceToast.ShowSuccess(string.Format(AppTexts.LyricsUploaded, result.FileName));
-                break;
-            case LyricsUploadOutcomeEnum.Replaced:
-                ServiceToast.ShowSuccess(string.Format(AppTexts.LyricsReplaced, result.FileName));
-                break;
-            case LyricsUploadOutcomeEnum.Duplicate:
-                ServiceToast.ShowWarning(string.Format(AppTexts.LyricsUploadDuplicate, result.FileName));
-                break;
-            case LyricsUploadOutcomeEnum.Empty:
-                ServiceToast.ShowWarning(string.Format(AppTexts.LyricsUploadEmpty, result.FileName));
-                break;
-            default:
-                throw new InvalidEnumArgumentException(nameof(result), (int)result.Outcome, typeof(LyricsUploadOutcomeEnum));
-        }
     }
 
     private Task AskDelete(List<Guid> idList)
@@ -274,6 +213,12 @@
             ServiceToast.ShowError(exception.ToActionMessage());
             return false;
         }
+    }
+
+    public new async ValueTask DisposeAsync()
+    {
+        Uploads.LyricsImported -= OnLyricsImported;
+        await base.DisposeAsync();
     }
 
 }

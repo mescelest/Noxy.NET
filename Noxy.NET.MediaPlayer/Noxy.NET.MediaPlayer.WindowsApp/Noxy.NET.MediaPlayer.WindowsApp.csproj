@@ -17,7 +17,7 @@
         <WarningsAsErrors>$(WarningsAsErrors);RZ10012</WarningsAsErrors>
         <MauiXamlInflator>SourceGen</MauiXamlInflator>
 
-        <ApplicationTitle>Noxy.NET.MediaPlayer</ApplicationTitle>
+        <ApplicationTitle>NoxyPlayer</ApplicationTitle>
 
         <!-- Also the package name of the Android OAuth client in Google Cloud Console -->
         <ApplicationId>com.noxy.net.mediaplayer</ApplicationId>

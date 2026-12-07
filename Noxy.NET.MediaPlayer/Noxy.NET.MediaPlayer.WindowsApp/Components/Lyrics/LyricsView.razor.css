@@ -26,7 +26,7 @@
     color: var(--color-muted);
     font: var(--font-body);
     /* The size the user chose (the page sets the scale, 1 for the usual size). */
-    font-size: calc(var(--size-text-body) * var(--lyrics-scale, 1));
+    font-size: calc(var(--size-text-h2) * var(--lyrics-scale, 1));
     overflow-wrap: anywhere;
 }
 

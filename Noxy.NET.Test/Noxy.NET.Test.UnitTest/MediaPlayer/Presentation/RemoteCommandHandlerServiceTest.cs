@@ -17,11 +17,12 @@ public class RemoteCommandHandlerServiceTest
     private readonly FakeQueueService _queue = new();
     private readonly FakePlaybackReporterService _reporter = new();
     private readonly FakeLogger<RemoteCommandHandlerService> _logger = new();
+    private readonly FakePlaybackControlService _control = new();
     private readonly RemoteCommandHandlerService _handler;
 
     public RemoteCommandHandlerServiceTest()
     {
-        _handler = new(_hub, _remote, _player, _queue, _reporter, _logger);
+        _handler = new(_hub, _remote, _player, _queue, _reporter, _control, _logger);
         _handler.Start();
     }
 
@@ -58,6 +59,29 @@ public class RemoteCommandHandlerServiceTest
         Assert.False(_player.IsPlaying);
         Assert.Equal(["Resume", "Pause"], _player.CallList);
         Assert.Equal(2, _reporter.ReportNowCount);
+    }
+
+    [Fact]
+    public void ReceivedPlay_WithNothingLoaded_ContinuesTheSavedQueue()
+    {
+        _player.IsLoaded = false;
+
+        _hub.RaisePlayerCommandReceived(new() { Command = PlayerCommandEnum.Play });
+
+        Assert.Equal(["Continue"], _control.CallList);
+        Assert.Equal(["Resume"], _player.CallList);
+    }
+
+    [Fact]
+    public void ReceivedPlay_WithNothingLoadedAndNothingSaved_PlaysTheCurrentItem()
+    {
+        _player.IsLoaded = false;
+        _player.Current = Item();
+        _control.ContinueResult = false;
+
+        _hub.RaisePlayerCommandReceived(new() { Command = PlayerCommandEnum.Play });
+
+        Assert.Equal(["Resume", "PlayCurrent"], _player.CallList);
     }
 
     [Fact]

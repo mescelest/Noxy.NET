@@ -1,0 +1,28 @@
+@inject NavigationManager Navigation
+@inject IJSRuntime JS
+@inherits BaseComponentElement
+
+<Button @attributes="AdditionalAttributes" class="@CssClass" Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" IsIcon="true" title="@Label" aria-label="@Label" @onclick="Click">
+    <MaterialIcon Icon="@Icon" Size="IconSizeEnum.Medium"/>
+</Button>
+
+@code {
+
+    // The name of the mode in the address of the page.
+    public const string SelectParameter = "select";
+
+    [Parameter, EditorRequired]
+    public bool? IsSelecting { get; set; }
+    private bool IsSelectingCurrent => IsSelecting ?? false;
+
+    private string Icon => IsSelectingCurrent ? "close" : "checklist";
+    private string Label => IsSelectingCurrent ? AndroidTexts.QueueSelectDone : AndroidTexts.QueueSelect;
+
+    // Selecting is a step in the history, so Android's back leaves it too.
+    private async Task Click()
+    {
+        if (IsSelectingCurrent) await JS.InvokeVoidAsync("history.back");
+        else Navigation.NavigateTo(Navigation.GetUriWithQueryParameter(SelectParameter, true));
+    }
+
+}

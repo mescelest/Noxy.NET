@@ -5,13 +5,38 @@
     align-items: center;
     height: var(--size-control-xl);
     column-gap: var(--size-gap-xxs);
+    position: relative;
+    user-select: none;
+}
+
+.handle {
+    display: flex;
+    flex: 0 0 var(--size-control-sm);
+    align-items: center;
+    justify-content: center;
+    align-self: stretch;
+    color: var(--color-muted);
+}
+
+/* A drag that starts on the handle moves the row; anywhere else it scrolls. */
+.handle[data-handle] {
+    touch-action: none;
+}
+
+/* As wide as the album art it stands in for, so the titles do not move. */
+.lead {
+    display: flex;
+    flex: 0 0 var(--size-control-lg);
+    align-items: center;
+    justify-content: center;
 }
 
 .play {
     display: flex;
-    flex-flow: column;
+    flex-flow: row;
     flex: 1 1 auto;
-    justify-content: center;
+    align-items: center;
+    column-gap: var(--size-gap-xxs);
     min-width: 0;
     height: 100%;
     border: none;
@@ -22,6 +47,13 @@
     text-align: start;
 }
 
+.names {
+    display: flex;
+    flex-flow: column;
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
 .title {
     font: var(--font-body);
 }
@@ -29,6 +61,27 @@
 .artist {
     font: var(--font-message);
     color: var(--color-muted);
+}
+
+.duration {
+    flex: 0 0 auto;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-muted);
+    font: var(--font-label);
+}
+
+/* The same line under the playing song as in the library. */
+.QueueRow[data-current]::after {
+    content: "";
+    position: absolute;
+    inset-block-end: calc((100% - var(--size-control-lg)) / 2);
+    inset-inline: calc(var(--size-control-lg) + var(--size-gap-xxs)) 0;
+    height: var(--size-border-width-md);
+    background: var(--color-highlight);
+}
+
+.QueueRow[data-current][data-selecting]::after {
+    inset-inline-start: calc(var(--size-control-sm) + var(--size-control-lg) + 2 * var(--size-gap-xxs));
 }
 
 .QueueRow[data-current] .title {

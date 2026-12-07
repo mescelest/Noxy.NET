@@ -1,0 +1,16 @@
+@page "/search"
+@inherits BaseComponentPage
+
+@* A view of its own for each group, so each starts at its top. *@
+<div @key="Group" class="@CssClass">
+    <SearchContent Group="GroupCurrent"/>
+</div>
+
+@code {
+
+    [SupplyParameterFromQuery(Name = SearchContent.GroupParameter)]
+    private string? Group { get; set; }
+
+    private SearchItemKindEnum? GroupCurrent => Enum.TryParse(Group, out SearchItemKindEnum kind) ? kind : null;
+
+}

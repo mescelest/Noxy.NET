@@ -1,0 +1,12 @@
+h2 {
+    margin: 0;
+    padding: var(--size-gap-xxs) 0;
+    font: var(--font-message);
+    color: var(--color-muted);
+}
+
+p {
+    margin: 0;
+    font: var(--font-message);
+    color: var(--color-muted);
+}

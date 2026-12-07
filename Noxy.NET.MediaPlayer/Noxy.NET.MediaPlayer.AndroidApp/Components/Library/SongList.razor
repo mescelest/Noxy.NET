@@ -1,17 +1,16 @@
 @inject IState<FeatureLibraryState> StateLibrary
-@inject IDownloadService ServiceDownload
+@inject IStateSelection<FeaturePlayerState, PlayingKey> StatePlaying
+@inject NavigationManager Navigation
 @inherits BaseComponentElementFluxor
+@implements IAsyncDisposable
 
 <ul @attributes="AdditionalAttributes" class="@CssClass">
-    @for (int i = 0; i < FileList.Count; i++)
-    {
-        int index = i;
-        ResponseMediaFile file = FileList[index];
-        <SongRow MediaFile="file" State="StateOf(file.ID)" OnPlay="OnPlay" OnDownload="Download" OnCancel="Cancel" OnRemove="Remove" OnMenu="_ => OpenMenu(index)"/>
-    }
+    <Virtualize Items="RowList" ItemSize="RowPitch" OverscanCount="10" SpacerElement="li" Context="row">
+        <SongRow @key="row.Index" MediaFile="row.File" State="StateOf(row.File.ID)" IsOutdated="IsOutdated(row.File.ID)" IsActive="IsActive(row.File.ID)" IsPlaying="Playing.IsPlaying" OnPlay="OnPlay" OnMenu="_ => OpenMenu(row.Index)"/>
+    </Virtualize>
 </ul>
 
-<SongActionSheet MediaFile="MenuFile" OnRemoveFromPlaylist="RemoveFromPlaylist" OnClose="CloseMenu"/>
+<SongMenu MediaFile="MenuFile" IsOpen="Navigation.IsSongMenuOpen" Label="@AndroidTexts.SongMenu" OnRemoveFromPlaylist="RemoveFromPlaylist"/>
 
 @code {
 
@@ -27,22 +26,44 @@
     [Parameter]
     public EventCallback<int> OnRemoveAt { get; set; }
 
+    // The height of a row and the space over it, in pixels: what the list is measured by until the rows are drawn.
+    private const float RowPitch = 60;
+
     // The place of the row the menu is open for: a playlist can hold a song twice.
     private int? _menuIndex;
+    private Guid? _menuID;
 
-    private ResponseMediaFile? MenuFile => _menuIndex is { } index && index < FileList.Count ? FileList[index] : null;
+    // Nothing when the row no longer holds the song the menu was opened for.
+    private ResponseMediaFile? MenuFile => _menuIndex is { } index && FileList.ElementAtOrDefault(index) is { } file && file.ID == _menuID ? file : null;
     private EventCallback RemoveFromPlaylist => OnRemoveAt.HasDelegate ? EventCallback.Factory.Create(this, RemoveMenuEntry) : default;
 
+    private List<(int Index, ResponseMediaFile File)> RowList => [.. FileList.Select((file, index) => (index, file))];
+
+    // Nothing playing until the selection has its first value.
+    private PlayingKey Playing => StatePlaying.Value ?? PlayingKey.None;
+
+    private bool IsOutdated(Guid id) => StateLibrary.Value.OutdatedSet.Contains(id);
+    private bool IsActive(Guid id) => Playing.MediaFileID == id;
     private FileSyncStateEnum StateOf(Guid id) => StateLibrary.Value.StateMap.GetValueOrDefault(id, FileSyncStateEnum.NotDownloaded);
+
+    // Only the song and whether it plays are watched, so the position moving on does not redraw the list.
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        StatePlaying.Select(x => PlayingKey.From(x.Snapshot));
+        Navigation.LocationChanged += OnLocationChanged;
+    }
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs args)
+    {
+        _ = InvokeAsync(StateHasChanged);
+    }
 
     private void OpenMenu(int index)
     {
         _menuIndex = index;
-    }
-
-    private void CloseMenu()
-    {
-        _menuIndex = null;
+        _menuID = FileList[index].ID;
+        Navigation.OpenSongMenu();
     }
 
     private async Task RemoveMenuEntry()
@@ -50,19 +71,10 @@
         if (_menuIndex is { } index) await OnRemoveAt.InvokeAsync(index);
     }
 
-    private async Task Download(Guid id)
+    public new async ValueTask DisposeAsync()
     {
-        await ServiceDownload.Enqueue([id]);
-    }
-
-    private async Task Cancel(Guid id)
-    {
-        await ServiceDownload.Cancel(id);
-    }
-
-    private async Task Remove(Guid id)
-    {
-        await ServiceDownload.Remove(id);
+        Navigation.LocationChanged -= OnLocationChanged;
+        await base.DisposeAsync();
     }
 
 }

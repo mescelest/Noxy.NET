@@ -5,13 +5,33 @@
     overflow: auto;
 }
 
-/* The page starts below the status bar (the web view draws under it) and keeps the gap of the screen all around. */
+/* Everything over the bottom bar: what the full player covers. */
+.stage {
+    position: relative;
+    display: flex;
+    flex-flow: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.stage ::deep > .MiniPlayer {
+    flex: 0 0 auto;
+    border-top: var(--size-border-width-sm) solid var(--color-offset-primary-md);
+}
+
+/* The page starts below the status bar (the web view draws under it) and keeps the gap of the screen above and beside it. The gap under it is inside what scrolls (below), so a list runs right to the bar under it. */
 main {
     display: flex;
     flex-flow: column;
     flex: 1 1 auto;
-    padding: calc(env(safe-area-inset-top) + var(--size-gap-sm)) var(--size-gap-md) var(--size-gap-sm);
+    padding: calc(env(safe-area-inset-top) + var(--size-gap-sm)) var(--size-gap-sm) 0;
     overflow: auto;
+}
+
+/* Under the header the status bar is already cleared. */
+.stage ::deep > .AppHeader ~ main {
+    padding-top: var(--size-gap-xxs);
 }
 
 main ::deep > div {
@@ -19,6 +39,8 @@ main ::deep > div {
     flex-flow: column;
     flex: 1 1 auto;
     row-gap: var(--size-gap-sm);
+    /* With the room a song row has under its art, the end of a list is as far from the bar as the songs are from each other. */
+    padding-bottom: calc((var(--size-control-xl) - var(--size-control-lg)) / 2 + var(--size-gap-xxxs));
 }
 
 footer {

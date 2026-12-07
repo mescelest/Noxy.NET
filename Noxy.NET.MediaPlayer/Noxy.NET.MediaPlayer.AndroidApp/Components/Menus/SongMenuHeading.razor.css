@@ -1,0 +1,22 @@
+.SongMenuHeading {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    column-gap: var(--size-gap-xs);
+    padding: 0 var(--size-gap-xxs) var(--size-gap-xs);
+}
+
+.names {
+    display: flex;
+    flex-flow: column;
+    min-width: 0;
+}
+
+.title {
+    font: var(--font-body);
+}
+
+.artist {
+    color: var(--color-muted);
+    font: var(--font-message);
+}

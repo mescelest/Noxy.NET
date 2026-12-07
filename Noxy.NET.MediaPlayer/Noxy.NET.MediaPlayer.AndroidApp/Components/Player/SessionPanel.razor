@@ -1,0 +1,139 @@
+@inject PlaybackDisplayReader Reader
+@inject IRemotePlaybackService ServiceRemote
+@inject IPlaybackControlService ServicePlaybackControl
+@inject IDeviceService ServiceDevice
+@inject IToastService ServiceToast
+@inject IState<FeaturePlayerState> StatePlayer
+@inject IState<FeatureLibraryState> StateLibrary
+@inherits BaseComponentElementFluxor
+@implements IAsyncDisposable
+
+<BottomSheet @attributes="AdditionalAttributes" class="@CssClass" IsOpen="IsOpen" Label="@AndroidTexts.SessionPanelTitle">
+    <h2>@AndroidTexts.SessionOwn</h2>
+    <SessionCard Session="OwnSession" ThisDeviceID="_thisID" OnPlayOn="PlayOn">
+        @if (CanLeave)
+        {
+            <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" @onclick="ClickLeave">@AndroidTexts.SessionLeave</Button>
+        }
+    </SessionCard>
+    @if (_movingTo is not null)
+    {
+        <p>@MovingText</p>
+    }
+
+    @if (OtherList.Count > 0)
+    {
+        <h2>@AndroidTexts.SessionOthers</h2>
+        @foreach (SessionEntry session in OtherList)
+        {
+            <SessionCard @key="session.SessionID" Session="session">
+                <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" @onclick="() => ClickJoin(session.SessionID)">@AndroidTexts.SessionJoin</Button>
+            </SessionCard>
+        }
+    }
+</BottomSheet>
+
+@code {
+
+    [Parameter]
+    public bool? IsOpen { get; set; }
+
+    private Guid? _thisID;
+    private string? _movingTo;
+    private string _thisName = string.Empty;
+
+    private bool CanChoose => ServiceRemote.DeviceList.Count > 1;
+
+    // The session can be left once somebody else is in it, or when somebody else plays it.
+    private bool CanLeave => ServiceRemote.DeviceList.Count > 1 || ServiceRemote.Role == PlaybackRoleEnum.Controller;
+
+    private EventCallback<SessionMember> PlayOn => CanChoose ? EventCallback.Factory.Create<SessionMember>(this, Choose) : default;
+
+    private string MovingText => string.Format(AndroidTexts.DevicePickerMoving, _movingTo);
+
+    // The session this device is in, with what this device itself shows as playing.
+    private SessionEntry OwnSession
+    {
+        get
+        {
+            PlaybackDisplay display = Reader.Read();
+            List<SessionMember> memberList = [.. ServiceRemote.DeviceList.OrderByDescending(x => x.DeviceID == _thisID).Select(x => new SessionMember(x.DeviceID, x.Name, x.IsActive))];
+
+            // A device that is alone has no live session to list it: it is listed all the same, as where playback happens.
+            if (_thisID is { } id && !memberList.Exists(x => x.DeviceID == id)) memberList.Insert(0, new(id, _thisName, ServiceRemote.Role != PlaybackRoleEnum.Controller));
+
+            return new(ServiceRemote.OwnSessionID ?? Guid.Empty, display.Title, display.Artist, display.AlbumID, display.IsPlaying, true, memberList);
+        }
+    }
+
+    private List<SessionEntry> OtherList => [.. ServiceRemote.SessionList.Where(x => x.SessionID != ServiceRemote.OwnSessionID).Select(x => SessionEntry.Of(x, false))];
+
+    private async Task ClickLeave()
+    {
+        try
+        {
+            await ServicePlaybackControl.LeaveSession();
+        }
+        catch (Exception exception)
+        {
+            ServiceToast.ShowError(exception.ToActionMessage());
+        }
+    }
+
+    private async Task ClickJoin(Guid sessionID)
+    {
+        try
+        {
+            if (!await ServicePlaybackControl.JoinSession(sessionID)) ServiceToast.ShowError(AndroidTexts.SessionJoinFailed);
+        }
+        catch (Exception exception)
+        {
+            ServiceToast.ShowError(exception.ToActionMessage());
+        }
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync();
+        _thisID = await ServiceDevice.GetDeviceID();
+        _thisName = await ServiceDevice.GetName();
+        ServiceRemote.Changed += OnChanged;
+        ServicePlaybackControl.TransferFailed += OnTransferFailed;
+    }
+
+    private void OnChanged()
+    {
+        _movingTo = null;
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    private void OnTransferFailed()
+    {
+        _movingTo = null;
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    private async Task Choose(SessionMember device)
+    {
+        // Moving to the device that already plays changes nothing and no update follows, so there is nothing to wait for.
+        if (device.IsPlayer || (device.DeviceID == _thisID && ServiceRemote.Role != PlaybackRoleEnum.Controller)) return;
+
+        _movingTo = device.Name;
+        try
+        {
+            await ServicePlaybackControl.Transfer(device.DeviceID);
+        }
+        catch (Exception)
+        {
+            _movingTo = null;
+        }
+    }
+
+    public new async ValueTask DisposeAsync()
+    {
+        ServiceRemote.Changed -= OnChanged;
+        ServicePlaybackControl.TransferFailed -= OnTransferFailed;
+        await base.DisposeAsync();
+    }
+
+}

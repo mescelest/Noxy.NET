@@ -8,7 +8,14 @@ using Noxy.NET.MediaPlayer.Presentation.Interfaces.Services;
 
 namespace Noxy.NET.MediaPlayer.Presentation.Services;
 
-public class RemoteCommandHandlerService(IMediaHubService serviceMediaHub, IRemotePlaybackService serviceRemote, IPlayerService servicePlayer, IQueueService serviceQueue, IPlaybackReporterService serviceReporter, ILogger<RemoteCommandHandlerService> logger)
+public class RemoteCommandHandlerService(
+    IMediaHubService serviceMediaHub,
+    IRemotePlaybackService serviceRemote,
+    IPlayerService servicePlayer,
+    IQueueService serviceQueue,
+    IPlaybackReporterService serviceReporter,
+    IPlaybackControlService serviceControl,
+    ILogger<RemoteCommandHandlerService> logger)
     : IRemoteCommandHandlerService
 {
     // A transfer is told apart by the state and the queue it was made from: the same push twice starts the target once.
@@ -54,7 +61,8 @@ public class RemoteCommandHandlerService(IMediaHubService serviceMediaHub, IRemo
         switch (command.Command)
         {
             case PlayerCommandEnum.Play:
-                await servicePlayer.Resume();
+                // Nothing is loaded after a restart: the saved queue goes on where it stopped.
+                if (!await servicePlayer.Resume() && !await serviceControl.Continue() && !servicePlayer.IsDisabled) await servicePlayer.PlayCurrent();
                 break;
             case PlayerCommandEnum.Pause:
                 await servicePlayer.Pause();

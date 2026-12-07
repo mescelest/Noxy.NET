@@ -1,0 +1,56 @@
+.Sidebar {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    flex-flow: row;
+    /* Hidden only once it has slid out. */
+    visibility: hidden;
+    transition: visibility var(--animation-length-medium);
+}
+
+.Sidebar[data-open] {
+    visibility: visible;
+}
+
+nav {
+    display: flex;
+    flex-flow: column;
+    flex: 0 1 var(--size-column);
+    row-gap: var(--size-gap-lg);
+    padding: calc(env(safe-area-inset-top) + var(--size-gap-xs)) var(--size-gap-xs) calc(env(safe-area-inset-bottom) + var(--size-gap-xs));
+    background: var(--color-primary);
+    border-right: var(--size-border-width-sm) solid var(--color-offset-primary-lg);
+    overflow: auto;
+    transform: translateX(-100%);
+    transition: transform var(--animation-length-medium) ease;
+}
+
+.Sidebar[data-open] > nav {
+    transform: none;
+}
+
+.block {
+    display: flex;
+    flex-flow: column;
+    flex: 0 0 auto;
+}
+
+h2 {
+    padding: 0 var(--size-gap-xxs) var(--size-gap-xxs);
+    color: var(--color-muted);
+    font: var(--font-label);
+}
+
+/* At least a strip of the page stays visible to tap on. */
+.backdrop {
+    flex: 1 0 var(--size-control-xl);
+    border: none;
+    background: color-mix(in srgb, var(--color-dark) 60%, transparent);
+    opacity: 0;
+    transition: opacity var(--animation-length-medium) ease;
+}
+
+.Sidebar[data-open] > .backdrop {
+    opacity: 1;
+}

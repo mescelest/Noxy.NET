@@ -18,6 +18,7 @@ public class LiveQueue
     public int ItemCount => _historyList.Count + (Current is null ? 0 : 1) + _userQueueList.Count + _sourceList.Count;
     public int UserQueueCount => _userQueueList.Count;
     public int SourceCount => _sourceList.Count;
+    public bool HasNothingToPlay => Current is null && UserQueueCount == 0 && SourceCount == 0;
 
     public ResponseQueue ToResponse()
     {
@@ -143,7 +144,12 @@ public class LiveQueue
         else if (anchorInUserQueue) _userQueueList.Insert(_userQueueList.FindIndex(x => x.ItemID == afterID) + 1, item);
         else _sourceList.Insert(_sourceList.FindIndex(x => x.ItemID == afterID) + 1, item);
 
-        return !userBefore.SequenceEqual(_userQueueList) || !sourceBefore.SequenceEqual(_sourceList);
+        if (userBefore.SequenceEqual(_userQueueList) && sourceBefore.SequenceEqual(_sourceList)) return false;
+
+        // A song is marked as put in by hand by the part it lands in.
+        List<QueueItem> landedList = toFront || anchorInUserQueue ? _userQueueList : _sourceList;
+        landedList[landedList.IndexOf(item)] = item with { IsAdded = ReferenceEquals(landedList, _userQueueList) };
+        return true;
     }
 
     #endregion -- User queue --
@@ -303,7 +309,7 @@ public class LiveQueue
 
     private QueueItem NewItem(QueueEdit edit)
     {
-        QueueItem item = new(Require(edit.ItemID, nameof(edit.ItemID)), Require(edit.MediaFileID, nameof(edit.MediaFileID)));
+        QueueItem item = new(Require(edit.ItemID, nameof(edit.ItemID)), Require(edit.MediaFileID, nameof(edit.MediaFileID)), true);
         EnsureNew(item.ItemID);
         return item;
     }

@@ -1,0 +1,30 @@
+/* The search is one step taller than other fields, with its icon inside it. */
+.SearchField {
+    --size-control-input: var(--size-control-lg);
+    position: relative;
+    display: flex;
+    flex-flow: row;
+    flex: 0 0 auto;
+    align-items: center;
+}
+
+.SearchField ::deep > .Icon,
+.SearchField ::deep > .MaterialIcon {
+    position: absolute;
+    inset-inline-start: var(--size-gap-xs);
+    z-index: 1;
+    color: var(--color-muted);
+    pointer-events: none;
+}
+
+.SearchField ::deep > .TemplateInputControlTextual {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.SearchField ::deep > .TemplateInputControlTextual > .search {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: var(--size-control-lg);
+    padding-inline-start: var(--size-control-md);
+}

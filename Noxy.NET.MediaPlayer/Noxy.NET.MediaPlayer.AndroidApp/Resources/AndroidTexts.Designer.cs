@@ -60,7 +60,7 @@ namespace Noxy.NET.MediaPlayer.AndroidApp.Resources {
         }
         
         /// <summary>
-        ///     Looks up a localized string similar to Noxy Player.
+        ///     Looks up a localized string similar to NoxyPlayer.
         /// </summary>
         public static string AppName {
             get {
@@ -292,43 +292,7 @@ namespace Noxy.NET.MediaPlayer.AndroidApp.Resources {
                 return ResourceManager.GetString("SongPlay", resourceCulture);
             }
         }
-        
-        /// <summary>
-        ///     Looks up a localized string similar to Download to this device.
-        /// </summary>
-        public static string SongDownload {
-            get {
-                return ResourceManager.GetString("SongDownload", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///     Looks up a localized string similar to Downloading, tap to cancel.
-        /// </summary>
-        public static string SongDownloading {
-            get {
-                return ResourceManager.GetString("SongDownloading", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///     Looks up a localized string similar to On this device, tap to remove.
-        /// </summary>
-        public static string SongOnDevice {
-            get {
-                return ResourceManager.GetString("SongOnDevice", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///     Looks up a localized string similar to The download failed, tap to try again.
-        /// </summary>
-        public static string SongFailed {
-            get {
-                return ResourceManager.GetString("SongFailed", resourceCulture);
-            }
-        }
-        
+                                        
         /// <summary>
         ///     Looks up a localized string similar to Upload songs.
         /// </summary>
@@ -445,34 +409,7 @@ namespace Noxy.NET.MediaPlayer.AndroidApp.Resources {
                 return ResourceManager.GetString("PlayerOpen", resourceCulture);
             }
         }
-        
-        /// <summary>
-        ///     Looks up a localized string similar to Library sections.
-        /// </summary>
-        public static string LibraryTabsLabel {
-            get {
-                return ResourceManager.GetString("LibraryTabsLabel", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///     Looks up a localized string similar to Songs.
-        /// </summary>
-        public static string LibraryTabSongs {
-            get {
-                return ResourceManager.GetString("LibraryTabSongs", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///     Looks up a localized string similar to Albums.
-        /// </summary>
-        public static string LibraryTabAlbums {
-            get {
-                return ResourceManager.GetString("LibraryTabAlbums", resourceCulture);
-            }
-        }
-        
+                                
         /// <summary>
         ///     Looks up a localized string similar to Albums.
         /// </summary>
@@ -481,16 +418,7 @@ namespace Noxy.NET.MediaPlayer.AndroidApp.Resources {
                 return ResourceManager.GetString("AlbumsTitle", resourceCulture);
             }
         }
-        
-        /// <summary>
-        ///     Looks up a localized string similar to No albums yet.
-        /// </summary>
-        public static string AlbumsEmpty {
-            get {
-                return ResourceManager.GetString("AlbumsEmpty", resourceCulture);
-            }
-        }
-        
+                
         /// <summary>
         ///     Looks up a localized string similar to This album no longer exists..
         /// </summary>
@@ -526,34 +454,7 @@ namespace Noxy.NET.MediaPlayer.AndroidApp.Resources {
                 return ResourceManager.GetString("SongCountMany", resourceCulture);
             }
         }
-        
-        /// <summary>
-        ///     Looks up a localized string similar to Artists.
-        /// </summary>
-        public static string LibraryTabArtists {
-            get {
-                return ResourceManager.GetString("LibraryTabArtists", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///     Looks up a localized string similar to Genres.
-        /// </summary>
-        public static string LibraryTabGenres {
-            get {
-                return ResourceManager.GetString("LibraryTabGenres", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///     Looks up a localized string similar to No artists yet.
-        /// </summary>
-        public static string ArtistsEmpty {
-            get {
-                return ResourceManager.GetString("ArtistsEmpty", resourceCulture);
-            }
-        }
-        
+                                
         /// <summary>
         ///     Looks up a localized string similar to This artist no longer exists..
         /// </summary>
@@ -562,16 +463,7 @@ namespace Noxy.NET.MediaPlayer.AndroidApp.Resources {
                 return ResourceManager.GetString("ArtistGone", resourceCulture);
             }
         }
-        
-        /// <summary>
-        ///     Looks up a localized string similar to No genres yet.
-        /// </summary>
-        public static string GenresEmpty {
-            get {
-                return ResourceManager.GetString("GenresEmpty", resourceCulture);
-            }
-        }
-        
+                
         /// <summary>
         ///     Looks up a localized string similar to This genre no longer exists..
         /// </summary>
@@ -590,6 +482,276 @@ namespace Noxy.NET.MediaPlayer.AndroidApp.Resources {
             }
         }
         
+        /// <summary>
+        ///     Looks up a localized string similar to Home.
+        /// </summary>
+        public static string NavHome {
+            get {
+                return ResourceManager.GetString("NavHome", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Home.
+        /// </summary>
+        public static string HomeTitle {
+            get {
+                return ResourceManager.GetString("HomeTitle", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Continue where you left off.
+        /// </summary>
+        public static string HomeContinue {
+            get {
+                return ResourceManager.GetString("HomeContinue", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Recently played.
+        /// </summary>
+        public static string HomeRecentlyPlayed {
+            get {
+                return ResourceManager.GetString("HomeRecentlyPlayed", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Play {0}.
+        /// </summary>
+        public static string HomePlaylistPlay {
+            get {
+                return ResourceManager.GetString("HomePlaylistPlay", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Lyrics editor.
+        /// </summary>
+        public static string LyricsEditorTitle {
+            get {
+                return ResourceManager.GetString("LyricsEditorTitle", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Organiser.
+        /// </summary>
+        public static string OrganiserTitle {
+            get {
+                return ResourceManager.GetString("OrganiserTitle", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Album.
+        /// </summary>
+        public static string AlbumTitle {
+            get {
+                return ResourceManager.GetString("AlbumTitle", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Artist.
+        /// </summary>
+        public static string ArtistTitle {
+            get {
+                return ResourceManager.GetString("ArtistTitle", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Genre.
+        /// </summary>
+        public static string GenreTitle {
+            get {
+                return ResourceManager.GetString("GenreTitle", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Playlist.
+        /// </summary>
+        public static string PlaylistTitle {
+            get {
+                return ResourceManager.GetString("PlaylistTitle", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Song.
+        /// </summary>
+        public static string SongTitle {
+            get {
+                return ResourceManager.GetString("SongTitle", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Open menu.
+        /// </summary>
+        public static string HeaderMenu {
+            get {
+                return ResourceManager.GetString("HeaderMenu", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Close menu.
+        /// </summary>
+        public static string HeaderMenuClose {
+            get {
+                return ResourceManager.GetString("HeaderMenuClose", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Back.
+        /// </summary>
+        public static string HeaderBack {
+            get {
+                return ResourceManager.GetString("HeaderBack", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Offline.
+        /// </summary>
+        public static string HeaderOffline {
+            get {
+                return ResourceManager.GetString("HeaderOffline", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Confirm sign out.
+        /// </summary>
+        public static string SettingsSignOutConfirm {
+            get {
+                return ResourceManager.GetString("SettingsSignOutConfirm", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Music.
+        /// </summary>
+        public static string MenuMusic {
+            get {
+                return ResourceManager.GetString("MenuMusic", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Tools.
+        /// </summary>
+        public static string MenuTools {
+            get {
+                return ResourceManager.GetString("MenuTools", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Account.
+        /// </summary>
+        public static string MenuAccount {
+            get {
+                return ResourceManager.GetString("MenuAccount", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to More.
+        /// </summary>
+        public static string PlayerMenu {
+            get {
+                return ResourceManager.GetString("PlayerMenu", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Larger text.
+        /// </summary>
+        public static string LyricsTextLarger {
+            get {
+                return ResourceManager.GetString("LyricsTextLarger", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Smaller text.
+        /// </summary>
+        public static string LyricsTextSmaller {
+            get {
+                return ResourceManager.GetString("LyricsTextSmaller", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Sessions.
+        /// </summary>
+        public static string SessionPanelTitle {
+            get {
+                return ResourceManager.GetString("SessionPanelTitle", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Play on {0}.
+        /// </summary>
+        public static string DevicePickerPlayOn {
+            get {
+                return ResourceManager.GetString("DevicePickerPlayOn", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Solo.
+        /// </summary>
+        public static string DeviceRoleSolo {
+            get {
+                return ResourceManager.GetString("DeviceRoleSolo", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Player.
+        /// </summary>
+        public static string DeviceRolePlayer {
+            get {
+                return ResourceManager.GetString("DeviceRolePlayer", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Remote.
+        /// </summary>
+        public static string DeviceRoleRemote {
+            get {
+                return ResourceManager.GetString("DeviceRoleRemote", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Current session.
+        /// </summary>
+        public static string SessionOwn {
+            get {
+                return ResourceManager.GetString("SessionOwn", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Nothing is playing.
+        /// </summary>
+        public static string SessionNothingPlaying {
+            get {
+                return ResourceManager.GetString("SessionNothingPlaying", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///     Looks up a localized string similar to No playlists yet.
         /// </summary>
@@ -879,7 +1041,7 @@ namespace Noxy.NET.MediaPlayer.AndroidApp.Resources {
         }
         
         /// <summary>
-        ///     Looks up a localized string similar to {0} (this device).
+        ///     Looks up a localized string similar to {0} (You).
         /// </summary>
         public static string DevicePickerThisDeviceNamed {
             get {
@@ -1446,7 +1608,7 @@ namespace Noxy.NET.MediaPlayer.AndroidApp.Resources {
         }
 
         /// <summary>
-        ///     Looks up a localized string similar to Back to the current line.
+        ///     Looks up a localized string similar to Resync.
         /// </summary>
         public static string LyricsResync {
             get {
@@ -1739,6 +1901,339 @@ namespace Noxy.NET.MediaPlayer.AndroidApp.Resources {
         public static string AdminRegistration {
             get {
                 return ResourceManager.GetString("AdminRegistration", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Phone speaker.
+        /// </summary>
+        public static string OutputSpeaker {
+            get {
+                return ResourceManager.GetString("OutputSpeaker", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Headphones.
+        /// </summary>
+        public static string OutputHeadphones {
+            get {
+                return ResourceManager.GetString("OutputHeadphones", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Bluetooth.
+        /// </summary>
+        public static string OutputBluetooth {
+            get {
+                return ResourceManager.GetString("OutputBluetooth", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to External audio.
+        /// </summary>
+        public static string OutputExternal {
+            get {
+                return ResourceManager.GetString("OutputExternal", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Artists.
+        /// </summary>
+        public static string MenuArtists {
+            get {
+                return ResourceManager.GetString("MenuArtists", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Genres.
+        /// </summary>
+        public static string MenuGenres {
+            get {
+                return ResourceManager.GetString("MenuGenres", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Edit song details.
+        /// </summary>
+        public static string MenuEditSong {
+            get {
+                return ResourceManager.GetString("MenuEditSong", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Update file metadata.
+        /// </summary>
+        public static string MenuUpdateFileMetadata {
+            get {
+                return ResourceManager.GetString("MenuUpdateFileMetadata", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Download.
+        /// </summary>
+        public static string MenuDownload {
+            get {
+                return ResourceManager.GetString("MenuDownload", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Remove from this device.
+        /// </summary>
+        public static string MenuRemoveFromDevice {
+            get {
+                return ResourceManager.GetString("MenuRemoveFromDevice", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Delete song.
+        /// </summary>
+        public static string MenuDeleteSong {
+            get {
+                return ResourceManager.GetString("MenuDeleteSong", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Tap again to confirm.
+        /// </summary>
+        public static string MenuConfirm {
+            get {
+                return ResourceManager.GetString("MenuConfirm", resourceCulture);
+            }
+        }
+
+        public static string FileStatusNotDownloaded {
+            get {
+                return ResourceManager.GetString("FileStatusNotDownloaded", resourceCulture);
+            }
+        }
+
+        public static string FileStatusOnDevice {
+            get {
+                return ResourceManager.GetString("FileStatusOnDevice", resourceCulture);
+            }
+        }
+
+        public static string FileStatusOnDeviceOutdated {
+            get {
+                return ResourceManager.GetString("FileStatusOnDeviceOutdated", resourceCulture);
+            }
+        }
+
+        public static string FileStatusDownloading {
+            get {
+                return ResourceManager.GetString("FileStatusDownloading", resourceCulture);
+            }
+        }
+
+        public static string FileStatusFailed {
+            get {
+                return ResourceManager.GetString("FileStatusFailed", resourceCulture);
+            }
+        }
+
+        public static string MenuCancelDownload {
+            get {
+                return ResourceManager.GetString("MenuCancelDownload", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Search songs, artists, albums.
+        /// </summary>
+        public static string SearchEverything {
+            get {
+                return ResourceManager.GetString("SearchEverything", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Search your music.
+        /// </summary>
+        public static string SearchHint {
+            get {
+                return ResourceManager.GetString("SearchHint", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Nothing matches.
+        /// </summary>
+        public static string SearchNoMatch {
+            get {
+                return ResourceManager.GetString("SearchNoMatch", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to There is nothing to play there.
+        /// </summary>
+        public static string SearchNothingToPlay {
+            get {
+                return ResourceManager.GetString("SearchNothingToPlay", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Songs.
+        /// </summary>
+        public static string SearchSongs {
+            get {
+                return ResourceManager.GetString("SearchSongs", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Artists.
+        /// </summary>
+        public static string SearchArtists {
+            get {
+                return ResourceManager.GetString("SearchArtists", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Albums.
+        /// </summary>
+        public static string SearchAlbums {
+            get {
+                return ResourceManager.GetString("SearchAlbums", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Playlists.
+        /// </summary>
+        public static string SearchPlaylists {
+            get {
+                return ResourceManager.GetString("SearchPlaylists", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Show all {0}.
+        /// </summary>
+        public static string SearchShowAll {
+            get {
+                return ResourceManager.GetString("SearchShowAll", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to All results.
+        /// </summary>
+        public static string SearchAllResults {
+            get {
+                return ResourceManager.GetString("SearchAllResults", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to {0} ({1}).
+        /// </summary>
+        public static string SearchGroupHeading {
+            get {
+                return ResourceManager.GetString("SearchGroupHeading", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Playing from.
+        /// </summary>
+        public static string PlayingFrom {
+            get {
+                return ResourceManager.GetString("PlayingFrom", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Your queue.
+        /// </summary>
+        public static string PlayingFromQueue {
+            get {
+                return ResourceManager.GetString("PlayingFromQueue", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Library.
+        /// </summary>
+        public static string PlayingFromLibrary {
+            get {
+                return ResourceManager.GetString("PlayingFromLibrary", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Library · "{0}".
+        /// </summary>
+        public static string PlayingFromSearch {
+            get {
+                return ResourceManager.GetString("PlayingFromSearch", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Select songs.
+        /// </summary>
+        public static string QueueSelect {
+            get {
+                return ResourceManager.GetString("QueueSelect", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Done.
+        /// </summary>
+        public static string QueueSelectDone {
+            get {
+                return ResourceManager.GetString("QueueSelectDone", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Select {0}.
+        /// </summary>
+        public static string QueueSelectItem {
+            get {
+                return ResourceManager.GetString("QueueSelectItem", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Drag to reorder.
+        /// </summary>
+        public static string QueueDrag {
+            get {
+                return ResourceManager.GetString("QueueDrag", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Remove from queue.
+        /// </summary>
+        public static string QueueRemoveSelected {
+            get {
+                return ResourceManager.GetString("QueueRemoveSelected", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Remove from queue ({0}).
+        /// </summary>
+        public static string QueueRemoveSelectedCount {
+            get {
+                return ResourceManager.GetString("QueueRemoveSelectedCount", resourceCulture);
             }
         }
     }

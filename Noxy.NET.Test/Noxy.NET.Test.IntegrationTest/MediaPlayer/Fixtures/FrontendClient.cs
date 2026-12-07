@@ -46,8 +46,8 @@ public sealed class FrontendClient : IAsyncDisposable
         FileTag = new(FileStore, Store, Store, new MediaTagWritingService(), new MediaTagReadingService(NullLogger<MediaTagReadingService>.Instance), Art, FileUse, Player, NullLogger<FileTagService>.Instance);
         Remote = new(Hub, Device, Queue, SettingService, Time, NullLogger<RemotePlaybackService>.Instance);
         Reporter = new(Player, Queue, Remote, Hub, Store, NullLogger<PlaybackReporterService>.Instance);
-        CommandHandler = new(Hub, Remote, Player, Queue, Reporter, NullLogger<RemoteCommandHandlerService>.Instance);
         Control = new(Player, Queue, Remote, Hub, Reporter, Device, new Delay(), NullLogger<PlaybackControlService>.Instance);
+        CommandHandler = new(Hub, Remote, Player, Queue, Reporter, Control, NullLogger<RemoteCommandHandlerService>.Instance);
         LocalDataOwner = new(Session, Store, Store, Store.Setting, FileStore, ArtCache, Download, Player);
         Startup = new(Session, Sync, SettingService, MetadataSync, Hub, Reconciler, FileTag, Download, Queue, Reporter, CommandHandler, LocalDataOwner, Player, FileUse, new Delay(), NullLogger<AppStartupService>.Instance);
     }

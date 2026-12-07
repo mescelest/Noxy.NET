@@ -42,7 +42,7 @@ public static class SettingCatalog
     public static readonly SettingDeclarationInteger LyricsFineStepMilliseconds = new(SettingKey.LyricsFineStepMilliseconds, 100, 10, 1000);
 
     // How large the lines of the lyrics view are, in percent of the usual size.
-    public static readonly SettingDeclarationInteger LyricsTextSize = new(SettingKey.LyricsTextSize, 100, 50, 300);
+    public static readonly SettingDeclarationInteger LyricsTextSize = new(SettingKey.LyricsTextSize, 100, 100, 300);
 
     // How many decimals of a second a stamped line time keeps in the lyrics editor: 0 is the whole second, 1 tenths and 2 hundredths (the position cut off, not rounded up).
     public static readonly SettingDeclarationInteger LyricsStampDecimals = new(SettingKey.LyricsStampDecimals, 1, 0, 2);

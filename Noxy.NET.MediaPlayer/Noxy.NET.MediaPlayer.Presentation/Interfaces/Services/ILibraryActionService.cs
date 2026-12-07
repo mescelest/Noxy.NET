@@ -9,7 +9,7 @@ public interface ILibraryActionService
     // Queues the ones that are not on the device (the low-space stop applies) and returns at once.
     Task<BulkResult> Download(List<Guid> mediaFileIDList);
 
-    // Puts them next in the queue, in the order of the list (the first one plays first). Needs a queue: ignored while none is loaded.
+    // Puts them next in the queue, in the order of the list (the first one plays first). With nothing to play they become the queue.
     Task<BulkResult> PlayNext(List<Guid> mediaFileIDList);
 
     // Puts them at the end of the user queue, in the order of the list.

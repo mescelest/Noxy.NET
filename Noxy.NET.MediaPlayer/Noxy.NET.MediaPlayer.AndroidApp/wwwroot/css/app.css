@@ -38,6 +38,11 @@ body {
     overflow: auto;
 }
 
+/* No flash over what is touched. The property is inherited, so this reaches every control. */
+html {
+    -webkit-tap-highlight-color: transparent;
+}
+
 a {
     color: var(--color-highlight);
 }
@@ -218,13 +223,11 @@ dialog[open] {
     flex: 1 1 auto;
     min-height: 0;
     gap: var(--size-gap-xl);
-    padding: var(--size-gap-lg);
     overflow: auto;
 }
 
 .Page.PageFullscreen {
     gap: 0;
-    padding: 0;
 }
 
 /* The counts text of a page header, such as how many rows there are and how many are ticked. */

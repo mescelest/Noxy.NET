@@ -3,6 +3,7 @@ using Noxy.NET.MediaPlayer.Domain.Enums;
 using Noxy.NET.MediaPlayer.Domain.Exceptions;
 using Noxy.NET.MediaPlayer.Domain.Models;
 using Noxy.NET.MediaPlayer.Domain.Responses.Remote;
+using Noxy.NET.MediaPlayer.Presentation.Extensions;
 
 namespace Noxy.NET.Test.MediaPlayer.Remote;
 
@@ -53,6 +54,49 @@ public class LiveQueueTest
     {
         ResponseQueue response = queue.ToResponse();
         return $"{string.Join(' ', response.HistoryList.Select(Name))}|{Name(response.Current)}|{string.Join(' ', response.UserQueueList.Select(Name))}|{string.Join(' ', response.SourceList.Select(Name))}";
+    }
+
+    // What tells "Playing from your queue" apart from the source: it has to stay with the song wherever it goes.
+    [Theory]
+    [InlineData(QueueEditEnum.PlayNext)]
+    [InlineData(QueueEditEnum.AddToQueue)]
+    public void ASongPutInByHand_IsMarkedAsAdded_AlsoOnceItPlays(QueueEditEnum kind)
+    {
+        LiveQueue queue = Queue(current: "a", source: "b");
+
+        queue.Apply(new() { Edit = kind, ItemID = I("x").ItemID, MediaFileID = I("x").MediaFileID }, Limit);
+        queue.Apply(new() { Edit = QueueEditEnum.Advance, Item = I("x") }, Limit);
+
+        Assert.True(queue.Current?.IsAdded);
+        Assert.All(queue.ToResponse().HistoryList, x => Assert.False(x.IsAdded));
+    }
+
+    // A row dropped before or after another becomes a move after an anchor.
+    [Theory]
+    [InlineData("y", "a", true, "|a|y x|b c")]
+    [InlineData("y", "x", false, "|a|y x|b c")]
+    [InlineData("b", "x", true, "|a|x b y|c")]
+    [InlineData("x", "c", true, "|a|y|b c x")]
+    [InlineData("c", "b", false, "|a|x y c|b")]
+    public void ADroppedRow_LandsWhereItWasDropped(string moved, string target, bool after, string expected)
+    {
+        LiveQueue queue = Queue(current: "a", user: "x y", source: "b c");
+
+        Guid? anchor = queue.ToResponse().AnchorForDrop(I(moved).ItemID, I(target).ItemID, after);
+        queue.Apply(new() { Edit = QueueEditEnum.Move, ItemID = I(moved).ItemID, AfterItemID = anchor }, Limit);
+
+        Assert.Equal(expected, Layout(queue));
+    }
+
+    // "Playing from your queue" follows the part of the queue a song is in.
+    [Fact]
+    public void ASongMovedBetweenTheParts_TakesTheMarkOfTheOneItLandsIn()
+    {
+        LiveQueue queue = Queue(current: "a", user: "x", source: "b c");
+
+        queue.Apply(new() { Edit = QueueEditEnum.Move, ItemID = I("c").ItemID, AfterItemID = I("x").ItemID }, Limit);
+
+        Assert.True(queue.ToResponse().UserQueueList[1].IsAdded);
     }
 
     private QueueEdit PlayNext(string name) => new() { Edit = QueueEditEnum.PlayNext, ItemID = I(name).ItemID, MediaFileID = I(name).MediaFileID };

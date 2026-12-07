@@ -4,7 +4,7 @@
 @inject IPicturePicker ServicePicturePicker
 @inherits BaseComponentElementFluxor
 
-<Dialog @attributes="AdditionalAttributes" class="@CssClass" Open="Open" OpenChanged="HandleOpenChanged">
+<Dialog @attributes="AdditionalAttributes" class="@CssClass" Height="HeightCurrent" Open="Open" OpenChanged="HandleOpenChanged">
     <h2>@TitleText</h2>
     @if (Open)
     {
@@ -57,6 +57,9 @@
     // The ID of the item that was created or saved; the dialog closes itself first.
     [Parameter]
     public EventCallback<Guid> OnSaved { get; set; }
+
+    // The album has a list of artists that is searched, so its dialog keeps one height; the others are as tall as their fields.
+    private DialogHeightEnum HeightCurrent => Kind == MetadataKindEnum.Album ? DialogHeightEnum.Fixed : DialogHeightEnum.Auto;
 
     private WebFormContext<FormModelMetadataItem> _context = new(new());
     private bool _wasOpen;

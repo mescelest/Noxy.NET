@@ -2,27 +2,27 @@
 
 <div @attributes="AdditionalAttributes" class="@CssClass">
     <Button Type="@HTMLButtonTypeEnum.Button" class="mode" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" title="@ShuffleText" aria-label="@ShuffleText" data-on="@IsShuffleOn" @onclick="ClickShuffleHandler">
-        <MaterialIcon Icon="@IconShuffle" Size="IconSizeEnum.Medium"/>
+        <MaterialIcon Icon="@IconShuffle" Size="IconSizeEnum.Small"/>
         @if (HasShuffleBadge)
         {
             <MaterialIcon class="badge" Icon="@IconShuffleSpreadArtists" Size="IconSizeEnum.ExtraExtraSmall"/>
         }
     </Button>
 
-    <Button Type="@HTMLButtonTypeEnum.Button" Status="StatusEnum.Highlight" class="icon" IsIcon="true" aria-label="@AppTexts.PlayerPrevious" @onclick="OnPrevious">
+    <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" class="icon" IsIcon="true" aria-label="@AppTexts.PlayerPrevious" @onclick="OnPrevious">
         <MaterialIcon Icon="skip_previous" Size="IconSizeEnum.Medium"/>
     </Button>
 
     <Button Type="@HTMLButtonTypeEnum.Button" Status="StatusEnum.Highlight" class="icon primary" IsIcon="true" aria-label="@PlayingAriaLabel" @onclick="OnPlayPause">
-        <MaterialIcon Icon="@PlayingIcon" Size="IconSizeEnum.Medium"/>
+        <MaterialIcon Icon="@PlayingIcon" Size="IconSizeEnum.ExtraLarge"/>
     </Button>
 
-    <Button Type="@HTMLButtonTypeEnum.Button" Status="StatusEnum.Highlight" class="icon" IsIcon="true" aria-label="@AppTexts.PlayerNext" @onclick="OnNext">
+    <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" class="icon" IsIcon="true" aria-label="@AppTexts.PlayerNext" @onclick="OnNext">
         <MaterialIcon Icon="skip_next" Size="IconSizeEnum.Medium"/>
     </Button>
 
     <Button Type="@HTMLButtonTypeEnum.Button" class="mode" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" title="@RepeatText" aria-label="@RepeatText" data-on="@IsRepeatOn" @onclick="ClickRepeatHandler">
-        <MaterialIcon Icon="@RepeatIcon" Size="IconSizeEnum.Medium"/>
+        <MaterialIcon Icon="@RepeatIcon" Size="IconSizeEnum.Small"/>
     </Button>
 </div>
 

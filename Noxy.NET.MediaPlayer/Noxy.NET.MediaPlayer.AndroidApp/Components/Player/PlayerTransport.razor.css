@@ -1,0 +1,28 @@
+.PlayerTransport {
+    display: flex;
+    flex-flow: row;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: space-between;
+}
+
+/* Play stands out. The modes are two steps smaller than previous and next: their shapes fill much more of the icon. */
+.PlayerTransport ::deep > .play {
+    width: calc(var(--size-control-xl) * 1.3);
+    height: calc(var(--size-control-xl) * 1.3);
+    border: none;
+    border-radius: 50%;
+}
+
+.PlayerTransport ::deep > .play > .toggle {
+    font-size: calc(var(--size-icon-xxl) * 1.3);
+}
+
+.PlayerTransport ::deep > .mode[data-on] {
+    color: var(--color-highlight);
+}
+
+/* The repeat arrows are taller than the other shapes. */
+.PlayerTransport ::deep > .mode > .repeat {
+    font-size: calc(var(--size-icon-lg) * 0.9);
+}

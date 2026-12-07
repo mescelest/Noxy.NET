@@ -1,0 +1,87 @@
+@inject IQueueService ServiceQueue
+@inject IPlayerService ServicePlayer
+@inject IState<FeaturePlaylistListState> StatePlaylistList
+@inject IState<FeatureMetadataListState> StateMetadataList
+@inject IDispatcher Dispatcher
+@inject NavigationManager Navigation
+@inherits BaseComponentElementFluxor
+@implements IAsyncDisposable
+
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    @if (Shown is { } shown)
+    {
+        <button type="button" @onclick="() => Open(shown)">
+            <span class="caption">@AndroidTexts.PlayingFrom</span>
+            <span class="name text-ellipsis">@shown.Name</span>
+        </button>
+    }
+</div>
+
+@code {
+
+    private const string QueueRoute = "queue";
+    private const string LibraryRoute = "songs";
+    private const string PlaylistRoutePrefix = "playlist/";
+
+    // What the label says and where it leads; the search is the Library's, for a filtered Library.
+    private sealed record Origin(string Name, string Route, string? Search = null);
+
+    // A song the user put in is from their queue, and so is everything when the queue was never started from anything. None for a song played outside the queue, or when what it was started from is gone.
+    private Origin? Shown
+    {
+        get
+        {
+            if (ServicePlayer.IsTemporary || ServiceQueue.Queue.Current is not { } current) return null;
+            if (current.IsAdded || ServiceQueue.Queue.Source is not { } source) return new(AndroidTexts.PlayingFromQueue, QueueRoute);
+
+            switch (source.Kind)
+            {
+                case QueueSourceKindEnum.Library:
+                    string name = source.Search.Length == 0 ? AndroidTexts.PlayingFromLibrary : string.Format(AndroidTexts.PlayingFromSearch, source.Search);
+                    return new(name, LibraryRoute, source.Search);
+                case QueueSourceKindEnum.Playlist:
+                    ResponsePlaylist? playlist = StatePlaylistList.Value.PlaylistList.Find(x => x.ID == source.PlaylistID);
+                    return playlist is null ? null : new(playlist.Name, PlaylistRoutePrefix + playlist.ID);
+                case QueueSourceKindEnum.Artist:
+                    return OfMetadata(MetadataKindEnum.Artist, source.MetadataID);
+                case QueueSourceKindEnum.Album:
+                    return OfMetadata(MetadataKindEnum.Album, source.MetadataID);
+                case QueueSourceKindEnum.Genre:
+                    return OfMetadata(MetadataKindEnum.Genre, source.MetadataID);
+                default:
+                    throw new InvalidEnumArgumentException(nameof(source.Kind), (int)source.Kind, typeof(QueueSourceKindEnum));
+            }
+        }
+    }
+
+    private Origin? OfMetadata(MetadataKindEnum kind, Guid? id)
+    {
+        if (id is not { } metadataID || StateMetadataList.Value.ItemMapOf(kind).GetValueOrDefault(metadataID) is not { } item) return null;
+
+        return new(item.Name, kind.ToRoute(metadataID));
+    }
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        ServiceQueue.Changed += OnQueueChanged;
+    }
+
+    private void OnQueueChanged()
+    {
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    private void Open(Origin origin)
+    {
+        if (origin.Search is not null) Dispatcher.Dispatch(new ActionLibrarySearchChanged(origin.Search));
+        Navigation.NavigateTo(origin.Route);
+    }
+
+    public new async ValueTask DisposeAsync()
+    {
+        ServiceQueue.Changed -= OnQueueChanged;
+        await base.DisposeAsync();
+    }
+
+}

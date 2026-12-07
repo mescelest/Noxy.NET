@@ -5,15 +5,31 @@
     align-items: center;
     height: var(--size-control-xl);
     column-gap: var(--size-gap-xxs);
+    position: relative;
     /* A long press opens the menu, so it must not select the text. */
     user-select: none;
 }
 
+/* A line from the title to the menu, level with the bottom of the album art. It takes no room, so nothing moves when it changes. */
+.SongRow[data-active]::after {
+    content: "";
+    position: absolute;
+    inset-block-end: calc((100% - var(--size-control-lg)) / 2);
+    inset-inline: calc(var(--size-control-lg) + var(--size-gap-xxs)) 0;
+    height: var(--size-border-width-md);
+    background: var(--color-highlight);
+}
+
+.SongRow[data-active] .title {
+    color: var(--color-highlight);
+}
+
 .play {
     display: flex;
-    flex-flow: column;
+    flex-flow: row;
     flex: 1 1 auto;
-    justify-content: center;
+    align-items: center;
+    column-gap: var(--size-gap-xxs);
     min-width: 0;
     height: 100%;
     border: none;
@@ -24,6 +40,13 @@
     text-align: start;
 }
 
+.names {
+    display: flex;
+    flex-flow: column;
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
 .title {
     font: var(--font-body);
 }
@@ -31,4 +54,14 @@
 .artist {
     font: var(--font-message);
     color: var(--color-muted);
+}
+
+.duration {
+    flex: 0 0 auto;
+    /* One width for every length, so the state icons before it stand in a column. */
+    min-width: var(--size-control-sm);
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-muted);
+    font: var(--font-label);
 }

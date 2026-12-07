@@ -1,0 +1,60 @@
+.SessionCard {
+    display: flex;
+    flex-flow: column;
+    flex: 0 0 auto;
+    row-gap: var(--size-gap-xxs);
+    padding: var(--size-gap-xxs);
+    border: var(--size-border-width-sm) solid var(--color-offset-primary-lg);
+    border-radius: var(--size-border-radius-lg);
+}
+
+.track {
+    display: flex;
+    flex-flow: row;
+    align-items: center;
+    column-gap: var(--size-gap-xxs);
+}
+
+.names {
+    display: flex;
+    flex-flow: column;
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.artist {
+    font: var(--font-message);
+    color: var(--color-muted);
+}
+
+ul {
+    display: flex;
+    flex-flow: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+li {
+    display: flex;
+    flex-flow: row;
+    align-items: center;
+    column-gap: var(--size-gap-xxs);
+    min-height: var(--size-control-lg);
+}
+
+li[data-player] {
+    color: var(--color-highlight);
+}
+
+/* The indicator and the button stand in one column, centred under each other. */
+.state {
+    display: flex;
+    flex: 0 0 var(--size-control-lg);
+    justify-content: center;
+}
+
+.member {
+    flex: 1 1 auto;
+    min-width: 0;
+}

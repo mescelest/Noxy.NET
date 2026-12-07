@@ -9,9 +9,9 @@
     min-height: 0;
 }
 
-/* The form wraps its fields in a fieldset, which is as tall as its content unless it is let shrink: without this the list pushes the dialog taller instead of scrolling. */
+/* The form wraps its fields in a fieldset, and a browser does not let what is inside a fieldset shrink: without a box of its own the fields are the form's, and the list scrolls instead of pushing past the dialog. */
 .form ::deep > .WebForm > fieldset {
-    min-height: 0;
+    display: contents;
 }
 
 .artists {
@@ -80,10 +80,4 @@
     border-color: var(--color-highlight);
     background: var(--color-highlight);
     color: var(--color-on-highlight);
-}
-
-/* The dialog is as tall as its content, and no taller than the fixed height the dialogs with a searched list have: the list of artists scrolls inside what is left. */
-.MetadataItemDialog ::deep .content {
-    box-sizing: border-box;
-    max-height: var(--size-dialog-fixed-height);
 }

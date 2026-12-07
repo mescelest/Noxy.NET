@@ -1,0 +1,32 @@
+.PullToRefresh {
+    display: flex;
+    flex-flow: column;
+    flex: 1 0 auto;
+    row-gap: var(--size-gap-sm);
+}
+
+/* No room until pulled; the script sets how far, and takes the gap under it back while there is nothing to show. */
+.indicator {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    height: var(--pull-distance, 0px);
+    margin-bottom: calc(-1 * var(--size-gap-sm));
+    overflow: hidden;
+    color: var(--color-highlight);
+}
+
+.indicator[data-refreshing] {
+    height: var(--size-control-lg);
+}
+
+.indicator[data-refreshing] ::deep > .MaterialIcon {
+    animation: spin calc(3 * var(--animation-length-long)) linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}

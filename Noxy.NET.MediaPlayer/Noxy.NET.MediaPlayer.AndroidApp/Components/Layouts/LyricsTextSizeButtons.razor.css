@@ -1,0 +1,5 @@
+.LyricsTextSizeButtons {
+    display: flex;
+    flex-flow: row;
+    flex: 0 0 auto;
+}

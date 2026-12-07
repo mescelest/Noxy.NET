@@ -1,0 +1,74 @@
+@inject AudioOutput Output
+@inject IRemotePlaybackService ServiceRemote
+@inherits BaseComponentElement
+@implements IDisposable
+
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" disabled="@IsRemote" @onclick="Output.OpenSwitcher">
+        <MaterialIcon Icon="@Shown.Icon" Size="IconSizeEnum.Small"/>
+        <span class="text-ellipsis">@Shown.Name</span>
+    </Button>
+</div>
+
+@code {
+
+    // Android does not say when media moves from one connected output to another, so it is asked this often.
+    private const int PollSeconds = 2;
+
+    [Parameter]
+    public bool? IsOpen { get; set; }
+    private bool IsOpenCurrent => IsOpen ?? false;
+
+    private AudioOutputInfo? _info;
+    private CancellationTokenSource? _pollSource;
+
+    // While another device plays, this phone's output says nothing about the sound: the button names that device instead.
+    private bool IsRemote => ServiceRemote.Role == PlaybackRoleEnum.Controller;
+
+    private AudioOutputInfo Shown => IsRemote ? new(ActiveName, "devices") : _info ?? new(AndroidTexts.OutputSpeaker, "volume_up");
+
+    private string ActiveName => ServiceRemote.DeviceList.FirstOrDefault(x => x.DeviceID == ServiceRemote.ActiveDeviceID)?.Name ?? AndroidTexts.DevicePickerAnotherDevice;
+
+    protected override void OnInitialized()
+    {
+        _info = Output.Read();
+        ServiceRemote.Changed += OnRemoteChanged;
+        _pollSource = new();
+        _ = Poll(_pollSource.Token);
+    }
+
+    private void OnRemoteChanged()
+    {
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    private async Task Poll(CancellationToken token)
+    {
+        using PeriodicTimer timer = new(TimeSpan.FromSeconds(PollSeconds));
+        try
+        {
+            while (await timer.WaitForNextTickAsync(token))
+            {
+                if (!IsOpenCurrent) continue;
+
+                AudioOutputInfo info = Output.Read();
+                if (info == _info) continue;
+
+                _info = info;
+                await InvokeAsync(StateHasChanged);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // The player is gone.
+        }
+    }
+
+    public void Dispose()
+    {
+        ServiceRemote.Changed -= OnRemoteChanged;
+        _pollSource?.Cancel();
+        _pollSource?.Dispose();
+    }
+
+}

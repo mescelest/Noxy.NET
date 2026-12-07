@@ -1,0 +1,64 @@
+@inject NavigationManager Navigation
+@inject IState<FeatureRightsState> StateRights
+@inject IDispatcher Dispatcher
+@inherits BaseComponentElementFluxor
+
+<div @attributes="AdditionalAttributes" class="@CssClass" data-open="@IsOpenCurrent">
+    <nav aria-label="@AndroidTexts.NavigationLabel">
+        <div class="block">
+            <SidebarLink Href="" Icon="home" Text="@AndroidTexts.NavHome"/>
+        </div>
+
+        <div class="block">
+            <h2>@AndroidTexts.MenuMusic</h2>
+            <SidebarLink Href="songs" Icon="library_music" Text="@AndroidTexts.NavLibrary" IsActive="Location.IsLibrary"/>
+            <SidebarLink Href="playlists" Icon="playlist_play" Text="@AndroidTexts.LibraryTabPlaylists"/>
+            <SidebarLink Href="search" Icon="search" Text="@AndroidTexts.NavSearch"/>
+            <SidebarLink Href="queue" Icon="queue_music" Text="@AndroidTexts.NavQueue"/>
+        </div>
+
+        <div class="block">
+            <h2>@AndroidTexts.MenuTools</h2>
+            <SidebarLink Href="lyrics-editor" Icon="lyrics" Text="@AndroidTexts.LyricsTitle"/>
+            <SidebarLink Href="organiser" Icon="folder_managed" Text="@AndroidTexts.OrganiserTitle"/>
+        </div>
+
+        <div class="block">
+            <h2>@AndroidTexts.MenuAccount</h2>
+            @if (StateRights.Value.ShowInviteButton)
+            {
+                <SidebarLink Href="invites" Icon="person_add" Text="@AndroidTexts.InvitesTitle"/>
+            }
+            @if (StateRights.Value.ShowAdminButton)
+            {
+                <SidebarLink Href="admin" Icon="admin_panel_settings" Text="@AndroidTexts.AdminTitle"/>
+            }
+            <SidebarLink Href="settings" Icon="settings" Text="@AndroidTexts.NavSettings"/>
+        </div>
+    </nav>
+    <button class="backdrop" type="button" aria-label="@AndroidTexts.HeaderMenuClose" @onclick="OnClose"></button>
+</div>
+
+@code {
+
+    [Parameter]
+    public bool? IsOpen { get; set; }
+    private bool IsOpenCurrent => IsOpen ?? false;
+
+    [Parameter, EditorRequired]
+    public EventCallback OnClose { get; set; }
+
+    private PageLocation Location => new(Navigation.ToBaseRelativePath(Navigation.Uri));
+
+    private bool _wasOpen;
+
+    // The rights are read again when the menu opens, so a changed role is respected.
+    protected override void OnParametersSet()
+    {
+        base.OnParametersSet();
+        if (IsOpenCurrent && !_wasOpen) Dispatcher.Dispatch(new ActionRightsLoad());
+
+        _wasOpen = IsOpenCurrent;
+    }
+
+}

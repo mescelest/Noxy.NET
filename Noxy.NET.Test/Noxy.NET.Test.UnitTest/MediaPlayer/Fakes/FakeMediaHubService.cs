@@ -15,6 +15,8 @@ public sealed class FakeMediaHubService : IMediaHubService
 
     public int StartCount { get; private set; }
 
+    public Task Refresh() => Task.CompletedTask;
+
     // Connected once started, unless a test says otherwise.
     public bool IsConnected { get => _isConnected ?? StartCount > 0; set => _isConnected = value; }
 

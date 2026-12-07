@@ -8,7 +8,7 @@ public interface IPlaybackControlService
     // A transfer this device asked for did not work.
     event Action? TransferFailed;
 
-    // True when a saved queue is here to resume: this device is not a controller (it plays by itself, or it is still the session's active device after a restart), nothing plays, and the queue has a current item.
+    // True when there is a queue to go on with: it has a current item and nothing plays (for a controller, the active device by its last report).
     bool CanContinue { get; }
 
     Task Play();
@@ -35,7 +35,7 @@ public interface IPlaybackControlService
 
     Task SetRepeat(RepeatModeEnum repeat);
 
-    // Ignored while no queue is loaded.
+    // With nothing to play, the song becomes the current one of a new queue, without playing.
     Task PlayNext(Guid mediaFileID);
 
     Task AddToQueue(Guid mediaFileID);
@@ -58,7 +58,7 @@ public interface IPlaybackControlService
     // Moves playback to a device of the account (a controller may name itself: "play here"). Throws InvalidOperationException, with the reason, when offline, with no live session, or when the server does not start it. Moving to the device that already plays does nothing.
     Task Transfer(Guid deviceID);
 
-    // Resumes the saved queue at its saved position. False, with nothing done, when there is nothing to resume.
+    // Resumes the saved queue at its saved position (a controller tells the active device to play). False, with nothing done, when there is nothing to resume.
     Task<bool> Continue();
 
     // Puts this device in another session. A device that makes the sound stops first, so nothing plays from the queue it leaves. False when the session could not be joined.

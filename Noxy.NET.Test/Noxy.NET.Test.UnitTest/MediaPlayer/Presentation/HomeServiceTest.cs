@@ -1,7 +1,8 @@
-using Noxy.NET.MediaPlayer.Domain.Models;
+﻿using Noxy.NET.MediaPlayer.Domain.Models;
 using Noxy.NET.MediaPlayer.Domain.Responses.Media;
 using Noxy.NET.MediaPlayer.Domain.Responses.Playlist;
 using Noxy.NET.MediaPlayer.Presentation;
+using Noxy.NET.MediaPlayer.Presentation.Enums;
 using Noxy.NET.MediaPlayer.Presentation.Models;
 using Noxy.NET.MediaPlayer.Presentation.Services;
 using Noxy.NET.Test.MediaPlayer.Fakes;
@@ -16,11 +17,13 @@ public class HomeServiceTest
     private readonly FakePlaybackControlService _control = new();
     private readonly FakePlayerService _player = new();
     private readonly FakeLocalQueueStore _queueStore = new();
+    private readonly FakeRemotePlaybackService _remote = new();
+    private readonly FakeQueueService _queue = new();
     private readonly HomeService _service;
 
     public HomeServiceTest()
     {
-        _service = new(_store, _control, _player, _queueStore);
+        _service = new(_store, _control, _player, _queueStore, _remote, _queue);
     }
 
     private async Task<ResponsePlaylist> AddPlaylist(string name, DateTime? played, DateTime? modified = null)
@@ -73,7 +76,22 @@ public class HomeServiceTest
 
         HomeModel model = await _service.Get();
 
-        Assert.Equal(new("Song", "Band", 42), model.Continue);
+        Assert.Equal(new("Song", "Band", 42, null, null), model.Continue);
+    }
+
+    [Fact]
+    public async Task Get_ForAController_ShowsTheSessionsSong_WhereTheActiveDeviceStopped()
+    {
+        ResponseMediaFile media = new() { ID = Guid.CreateVersion7(), Title = "Remote song", Artist = "Band", ContentType = "audio/mpeg", SizeBytes = 1, TimeCreated = Now, TimeModified = Now };
+        await _store.SaveMediaFile(media);
+        _queue.Queue = LiveQueue.From(new() { QueueRevision = 1, Source = null, HistoryList = [], Current = new(Guid.CreateVersion7(), media.ID), UserQueueList = [], SourceList = [] }, 50);
+        _remote.Role = PlaybackRoleEnum.Controller;
+        _remote.Position = TimeSpan.FromSeconds(61);
+        _control.CanContinue = true;
+
+        HomeModel model = await _service.Get();
+
+        Assert.Equal(new("Remote song", "Band", 61, null, null), model.Continue);
     }
 
     [Fact]
@@ -90,7 +108,7 @@ public class HomeServiceTest
 
         HomeModel model = await _service.Get();
 
-        Assert.Equal(new("Song", "Band", 15), model.Continue);
+        Assert.Equal(new("Song", "Band", 15, media.AlbumID, media.Duration), model.Continue);
     }
 
     [Fact]
@@ -106,12 +124,12 @@ public class HomeServiceTest
 
         HomeModel model = await _service.Get();
 
-        Assert.Equal(new("Song", "Band", 10), model.Continue);
+        Assert.Equal(new("Song", "Band", 10, media.AlbumID, media.Duration), model.Continue);
     }
 
     private async Task<ResponseMediaFile> AddMedia(string title)
     {
-        ResponseMediaFile media = new() { ID = Guid.CreateVersion7(), Title = title, Artist = "Band", ContentType = "audio/mpeg", SizeBytes = 1, TimeCreated = Now, TimeModified = Now };
+        ResponseMediaFile media = new() { ID = Guid.CreateVersion7(), Title = title, Artist = "Band", Duration = TimeSpan.FromSeconds(228), AlbumID = Guid.CreateVersion7(), ContentType = "audio/mpeg", SizeBytes = 1, TimeCreated = Now, TimeModified = Now };
         await _store.SaveMediaFile(media);
 
         return media;
@@ -134,7 +152,7 @@ public class HomeServiceTest
         HomeModel model = await _service.Get();
 
         // What plays is the next song that exists, from its start: the saved position belonged to the deleted one.
-        Assert.Equal(new("Kept", "Band", 0), model.Continue);
+        Assert.Equal(new("Kept", "Band", 0, kept.AlbumID, kept.Duration), model.Continue);
     }
 
     [Fact]
@@ -180,6 +198,16 @@ public class HomeServiceTest
         HomeModel model = await _service.Get();
 
         Assert.Equal(["kept"], model.RecentList.Select(x => x.Name));
+    }
+
+    [Theory]
+    [InlineData(134, 228, "2:14 / 3:48")]
+    [InlineData(134, null, "2:14")]
+    public void ContinueInfo_TimeText_ShowsPositionAndLengthWhenKnown(int position, int? length, string expected)
+    {
+        TimeSpan? duration = length is { } seconds ? TimeSpan.FromSeconds(seconds) : null;
+
+        Assert.Equal(expected, new ContinueInfo("Song", "Band", position, null, duration).TimeText);
     }
 
     [Fact]

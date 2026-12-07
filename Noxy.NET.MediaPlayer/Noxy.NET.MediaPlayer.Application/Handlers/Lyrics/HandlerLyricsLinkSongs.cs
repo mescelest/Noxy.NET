@@ -11,7 +11,7 @@ using Noxy.NET.MediaPlayer.Domain.Responses.Lyrics;
 
 namespace Noxy.NET.MediaPlayer.Application.Handlers.Lyrics;
 
-public class HandlerLyricsLinkSongs(IUnitOfWorkFactory factoryUnitOfWork, IOptions<ConfigLyrics> configLyrics, TimeProvider time) : ICommandHandler<CommandLyricsLinkSongs, ResponseLyrics>
+public class HandlerLyricsLinkSongs(IUnitOfWorkFactory factoryUnitOfWork, IPublisher publisher, IOptions<ConfigLyrics> configLyrics, TimeProvider time) : ICommandHandler<CommandLyricsLinkSongs, ResponseLyrics>
 {
     public async ValueTask<ResponseLyrics> Handle(CommandLyricsLinkSongs command, CancellationToken cancellationToken)
     {
@@ -20,14 +20,18 @@ public class HandlerLyricsLinkSongs(IUnitOfWorkFactory factoryUnitOfWork, IOptio
         if (idList.Count > configLyrics.Value.MaxLinkedSongs) throw new TooManyLinkedSongsException(configLyrics.Value.MaxLinkedSongs);
 
         // A song deleted while this runs makes the commit refuse; the second run then finds it gone and says so.
-        return await factoryUnitOfWork.RunWithKeyConflictRetry(async uow =>
+        DateTime now = time.GetUtcNow().UtcDateTime;
+        ResponseLyrics response = await factoryUnitOfWork.RunWithKeyConflictRetry(async uow =>
         {
             EntityLyrics lyrics = await uow.Lyrics.FindLyrics(command.ID, command.UserID, cancellationToken) ?? throw new LyricsNotFoundException();
 
-            int songCount = await uow.Lyrics.SetSongList(command.UserID, lyrics.ID, idList, time.GetUtcNow().UtcDateTime, cancellationToken);
+            int songCount = await uow.Lyrics.SetSongList(command.UserID, lyrics.ID, idList, now, cancellationToken);
             await uow.Commit(cancellationToken);
 
             return lyrics.ToResponse(songCount);
         }, cancellationToken);
+
+        await publisher.PublishSongsModifiedSince(factoryUnitOfWork, command.UserID, now, cancellationToken);
+        return response;
     }
 }

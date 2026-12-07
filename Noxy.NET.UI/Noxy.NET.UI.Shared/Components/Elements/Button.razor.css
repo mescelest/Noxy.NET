@@ -43,9 +43,12 @@
     outline-offset: var(--size-gap-tiny, 2px);
 }
 
-/* Nothing moves and nothing glows: hover and press shift the fill a few percent towards the text colour of the theme, which is a little lighter in the dark theme and a little darker in the light one. */
-.Button:not(:disabled):hover {
-    background-color: color-mix(in srgb, var(--color-button, #4D4AD3) 92%, var(--color-complementary, #000000));
+/* Hover is only for what can hover: a touch screen would leave the fill on the last button tapped.
+   Nothing moves and nothing glows: hover and press shift the fill a few percent towards the text colour of the theme, which is a little lighter in the dark theme and a little darker in the light one. */
+@media (hover: hover) {
+    .Button:not(:disabled):hover {
+        background-color: color-mix(in srgb, var(--color-button, #4D4AD3) 92%, var(--color-complementary, #000000));
+    }
 }
 
 /* A button that opens a popover (a menu, a list) stays pressed while it is open; the popover component sets data-popover-open on it. A toggle button says it is on with aria-pressed="true". */
@@ -93,9 +96,11 @@
     border-color: var(--color-border, var(--color-complementary, #000000));
 }
 
-.Button[data-appearance="outline"]:not(:disabled):hover, .Button[data-appearance="ghost"]:not(:disabled):hover {
-    background-color: color-mix(in srgb, var(--color-button, #4D4AD3) 8%, transparent);
-    box-shadow: 0 0 0 transparent;
+@media (hover: hover) {
+    .Button[data-appearance="outline"]:not(:disabled):hover, .Button[data-appearance="ghost"]:not(:disabled):hover {
+        background-color: color-mix(in srgb, var(--color-button, #4D4AD3) 8%, transparent);
+        box-shadow: 0 0 0 transparent;
+    }
 }
 
 .Button[data-appearance="outline"]:not(:disabled):active, .Button[data-appearance="ghost"]:not(:disabled):active {

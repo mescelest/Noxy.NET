@@ -38,6 +38,9 @@ public interface IMediaHubService
 
     Task Stop();
 
+    // Connects again if the connection was given up, and reads the lists again: for what was missed while the app was away. Does nothing without a signed-in user, and does not throw.
+    Task Refresh();
+
     // Calls a hub method and returns its answer. Null, with no throw, when the connection is not up. A hub method that refuses the call throws HubException.
     Task<T?> Invoke<T>(MediaHubMethodEnum method, object? argument);
 

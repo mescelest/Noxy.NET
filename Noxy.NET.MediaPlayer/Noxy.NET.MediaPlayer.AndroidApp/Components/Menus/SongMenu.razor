@@ -1,0 +1,228 @@
+@inject ILibraryActionService ServiceLibraryAction
+@inject IDownloadService ServiceDownload
+@inject IToastService ServiceToast
+@inject IJSRuntime JS
+@inject IState<FeatureLibraryState> StateLibrary
+@inject IState<FeatureMetadataListState> StateMetadataList
+@inject IState<FeaturePlaylistListState> StatePlaylistList
+@inject IState<FeatureSessionState> StateSession
+@inherits BaseComponentElementFluxor
+
+<BottomSheet @attributes="AdditionalAttributes" class="@CssClass" IsOpen="IsOpen" Label="@Label">
+    @if (MediaFile is not null)
+    {
+        <SongMenuHeading MediaFile="MediaFile"/>
+        <div class="choices">
+            @if (_isCreatingPlaylist)
+            {
+                <NewPlaylistForm OnCreated="AddToPlaylist"/>
+            }
+            else if (_isChoosingPlaylist)
+            {
+                <div class="block">
+                    <MenuButton Icon="add" Text="@AndroidTexts.PlaylistNew" OnClick="CreatePlaylist"/>
+                    @foreach (ResponsePlaylist playlist in PlaylistList)
+                    {
+                        <MenuButton @key="playlist.ID" Icon="playlist_play" Text="@playlist.Name" OnClick="() => AddToPlaylist(playlist.ID)"/>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="block">
+                    <MenuButton Icon="playlist_play" Text="@AndroidTexts.SongPlayNext" OnClick="PlayNext"/>
+                    <MenuButton Icon="queue_music" Text="@AndroidTexts.SongAddToQueue" OnClick="AddToQueue"/>
+                    <MenuButton Icon="playlist_add" Text="@AndroidTexts.SongAddToPlaylist" Disabled="IsDisabled(LibraryActionEnum.AddToPlaylist)" OnClick="ChoosePlaylist"/>
+                    @if (OnRemoveFromPlaylist.HasDelegate)
+                    {
+                        <MenuButton Icon="playlist_remove" Text="@AndroidTexts.SongRemoveFromPlaylist" Disabled="StateSession.Value.IsOffline" OnClick="RemoveEntry"/>
+                    }
+                    @if (AddToPlaylistReason is not null)
+                    {
+                        <p class="note">@AddToPlaylistReason</p>
+                    }
+                </div>
+                @if (ArtistList.Count > 0)
+                {
+                    <div class="block">
+                        <h2>@AndroidTexts.MenuArtists</h2>
+                        @foreach (MetadataItem artist in ArtistList)
+                        {
+                            <SidebarLink @key="artist.ID" Href="@MetadataKindEnum.Artist.ToRoute(artist.ID)" Icon="person" Text="@artist.Name"/>
+                        }
+                    </div>
+                }
+
+                @if (AlbumList.Count > 0)
+                {
+                    <div class="block">
+                        <h2>@AndroidTexts.AlbumTitle</h2>
+                        @foreach (MetadataItem album in AlbumList)
+                        {
+                            <SidebarLink @key="album.ID" Href="@MetadataKindEnum.Album.ToRoute(album.ID)" Icon="album" Text="@album.Name"/>
+                        }
+                    </div>
+                }
+
+                @if (GenreList.Count > 0)
+                {
+                    <div class="block">
+                        <h2>@AndroidTexts.MenuGenres</h2>
+                        @foreach (MetadataItem genre in GenreList)
+                        {
+                            <SidebarLink @key="genre.ID" Href="@MetadataKindEnum.Genre.ToRoute(genre.ID)" Icon="category" Text="@genre.Name"/>
+                        }
+                    </div>
+                }
+
+                <div class="block">
+                    <h2>@AndroidTexts.SongTitle</h2>
+                    <SidebarLink Href="@SongRoute" Icon="edit" Text="@AndroidTexts.MenuEditSong"/>
+                    <SidebarLink Href="lyrics-editor" Icon="edit_note" Text="@AndroidTexts.LyricsEditorTitle"/>
+                    @if (IsOnDevice)
+                    {
+                        <MenuButton Icon="sync" Text="@AndroidTexts.MenuUpdateFileMetadata" Disabled="IsDisabled(LibraryActionEnum.UpdateFileMetadata)" OnClick="UpdateFileMetadata"/>
+                    }
+                    else if (IsDownloading)
+                    {
+                        <MenuButton Icon="close" Text="@AndroidTexts.MenuCancelDownload" OnClick="CancelDownload"/>
+                    }
+                    else
+                    {
+                        <MenuButton Icon="download" Text="@AndroidTexts.MenuDownload" Disabled="IsDisabled(LibraryActionEnum.Download)" OnClick="Download"/>
+                    }
+                </div>
+                <div class="block removals">
+                    @if (IsOnDevice)
+                    {
+                        <MenuConfirmButton Icon="delete_sweep" Text="@AndroidTexts.MenuRemoveFromDevice" Disabled="IsDisabled(LibraryActionEnum.RemoveFromDevice)" OnConfirm="RemoveFromDevice"/>
+                    }
+                    <MenuConfirmButton Icon="delete" Text="@AndroidTexts.MenuDeleteSong" Disabled="IsDisabled(LibraryActionEnum.DeleteFromLibrary)" OnConfirm="Delete"/>
+                </div>
+            }
+        </div>
+    }
+</BottomSheet>
+
+@code {
+
+    // The song the menu acts on.
+    [Parameter]
+    public ResponseMediaFile? MediaFile { get; set; }
+
+    [Parameter]
+    public bool? IsOpen { get; set; }
+    private bool IsOpenCurrent => IsOpen ?? false;
+
+    [Parameter, EditorRequired]
+    public string Label { get; set; } = string.Empty;
+
+    // Given when the song is shown in a playlist.
+    [Parameter]
+    public EventCallback OnRemoveFromPlaylist { get; set; }
+
+    private bool _wasOpen;
+    private bool _isClosing;
+    private bool _isChoosingPlaylist;
+    private bool _isCreatingPlaylist;
+
+    private string SongRoute => $"song/{MediaFile?.ID}";
+    // The song's artists and, when they are others, those of its album.
+    private List<MetadataItem> ArtistList => ItemListOf(MetadataKindEnum.Artist, MediaFile is null ? [] : [.. MediaFile.ArtistIDList.Union(MediaFile.AlbumArtistIDList)]);
+    private List<MetadataItem> AlbumList => ItemListOf(MetadataKindEnum.Album, MediaFile?.AlbumID is { } id ? [id] : []);
+    private List<MetadataItem> GenreList => ItemListOf(MetadataKindEnum.Genre, MediaFile?.GenreIDList ?? []);
+
+    private FileSyncStateEnum SyncState => MediaFile is { } file ? StateLibrary.Value.StateMap.GetValueOrDefault(file.ID, FileSyncStateEnum.NotDownloaded) : FileSyncStateEnum.NotDownloaded;
+    private bool IsOnDevice => SyncState == FileSyncStateEnum.OnDevice;
+    private bool IsDownloading => SyncState == FileSyncStateEnum.Downloading;
+
+    private List<ResponsePlaylist> PlaylistList => StatePlaylistList.Value.PlaylistList.OrderMostRecentFirst();
+    private string? AddToPlaylistReason => ServiceLibraryAction.GetDisabledReason(LibraryActionEnum.AddToPlaylist);
+
+    private bool IsDisabled(LibraryActionEnum action) => ServiceLibraryAction.GetDisabledReason(action) is not null;
+
+    private Task PlayNext() => Run(ServiceLibraryAction.PlayNext);
+    private Task AddToQueue() => Run(ServiceLibraryAction.AddToQueue);
+    private Task Download() => Run(ServiceLibraryAction.Download);
+    private Task UpdateFileMetadata() => Run(ServiceLibraryAction.UpdateFileMetadata);
+    private Task RemoveFromDevice() => Run(ServiceLibraryAction.RemoveFromDevice);
+    private Task Delete() => Run(ServiceLibraryAction.DeleteFromLibrary);
+    private Task AddToPlaylist(Guid playlistID) => Run(idList => ServiceLibraryAction.AddToPlaylist(playlistID, idList));
+
+    // The menu opens on its first view. Reset on opening, so the view does not change while it slides out.
+    protected override void OnParametersSet()
+    {
+        base.OnParametersSet();
+        if (IsOpenCurrent && !_wasOpen)
+        {
+            _isChoosingPlaylist = false;
+            _isCreatingPlaylist = false;
+            _isClosing = false;
+        }
+
+        _wasOpen = IsOpenCurrent;
+    }
+
+    private void ChoosePlaylist()
+    {
+        _isChoosingPlaylist = true;
+    }
+
+    private void CreatePlaylist()
+    {
+        _isCreatingPlaylist = true;
+    }
+
+    private async Task CancelDownload()
+    {
+        if (MediaFile is not { } file) return;
+
+        await Close();
+        await ServiceDownload.Cancel(file.ID);
+    }
+
+    // A menu whose song is gone (deleted elsewhere, or moved in its list) has nothing to show.
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        await base.OnAfterRenderAsync(firstRender);
+        if (IsOpenCurrent && MediaFile is null && !_isClosing) await Close();
+    }
+
+    private async Task RemoveEntry()
+    {
+        await Close();
+        await OnRemoveFromPlaylist.InvokeAsync();
+    }
+
+    // Once only: a second step back would leave the page.
+    private async Task Close()
+    {
+        if (_isClosing) return;
+
+        _isClosing = true;
+        await JS.InvokeVoidAsync("history.back");
+    }
+
+    // The menu closes first, so the action never waits with it open.
+    private async Task Run(Func<List<Guid>, Task<BulkResult>> action)
+    {
+        if (MediaFile is not { } file) return;
+
+        await Close();
+        try
+        {
+            BulkResult result = await action([file.ID]);
+            if (result.Message is not null) ServiceToast.ShowError(result.Message);
+        }
+        catch (Exception exception)
+        {
+            ServiceToast.ShowError(exception.ToActionMessage());
+        }
+    }
+
+    private List<MetadataItem> ItemListOf(MetadataKindEnum kind, List<Guid> idList)
+    {
+        return [.. idList.Select(x => StateMetadataList.Value.ItemMapOf(kind).GetValueOrDefault(x)).OfType<MetadataItem>()];
+    }
+
+}

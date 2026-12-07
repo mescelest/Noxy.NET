@@ -1,0 +1,34 @@
+@inject AudioOutputStore StoreOutput
+@using Windows.Devices.Enumeration
+@using Noxy.NET.MediaPlayer.WindowsApp.Services
+@inherits BaseComponentElement
+
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    @* The select reads its options when it is made, so it is made again when they have arrived. *@
+    <InputControlSelect @key="_deviceList.Count" TOption="string" aria-label="@AppTexts.SettingsOutput" OptionList="OptionSet" Value="@SelectedCurrent" ValueChanged="Choose">
+        @NameOf(context)
+    </InputControlSelect>
+</div>
+
+@code {
+
+    private List<DeviceInformation> _deviceList = [];
+
+    private HashSet<string> OptionSet => [string.Empty, .. _deviceList.Select(x => x.Id)];
+
+    // A device that is not plugged in shows as the default, which is where the sound goes.
+    private string SelectedCurrent => _deviceList.Exists(x => x.Id == StoreOutput.SelectedID) ? StoreOutput.SelectedID : string.Empty;
+
+    private string NameOf(string id) => _deviceList.Find(x => x.Id == id)?.Name ?? AppTexts.SettingsOutputDefault;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _deviceList = await StoreOutput.GetList();
+    }
+
+    private async Task Choose(string? id)
+    {
+        await StoreOutput.Select(id ?? string.Empty);
+    }
+
+}

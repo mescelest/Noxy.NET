@@ -1,0 +1,20 @@
+/* Looks as the links of the menus do. */
+.MenuButton {
+    display: flex;
+    flex-flow: row;
+    flex: 0 0 auto;
+    align-items: center;
+    column-gap: var(--size-gap-xxs);
+    padding: var(--size-gap-xxs);
+    border: none;
+    border-radius: var(--size-border-radius-lg);
+    background: none;
+    color: var(--color-complementary);
+    font: inherit;
+    font-size: var(--size-text-h6);
+    text-align: start;
+}
+
+.MenuButton:disabled {
+    color: var(--color-muted);
+}

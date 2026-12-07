@@ -1,0 +1,25 @@
+.HomeContent {
+    display: flex;
+    flex-flow: column;
+    flex: 0 0 auto;
+    row-gap: var(--size-gap-lg);
+}
+
+section {
+    display: flex;
+    flex-flow: column;
+    row-gap: var(--size-gap-xxs);
+}
+
+h2 {
+    color: var(--color-muted);
+    font: var(--font-label);
+}
+
+ul {
+    display: flex;
+    flex-flow: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}

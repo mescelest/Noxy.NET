@@ -1,0 +1,23 @@
+.MenuConfirmButton {
+    display: flex;
+    flex-flow: column;
+    flex: 0 0 auto;
+}
+
+.MenuConfirmButton ::deep > .Button {
+    justify-content: flex-start;
+    padding: var(--size-gap-xxs);
+    font-size: var(--size-text-h6);
+}
+
+.face-row {
+    display: flex;
+    align-items: center;
+    column-gap: var(--size-gap-xxs);
+}
+
+/* The two faces lie on top of each other and are centred there; here both start where the other rows do. */
+.MenuConfirmButton ::deep > .Button > .faces > .face {
+    justify-content: flex-start;
+    justify-self: start;
+}

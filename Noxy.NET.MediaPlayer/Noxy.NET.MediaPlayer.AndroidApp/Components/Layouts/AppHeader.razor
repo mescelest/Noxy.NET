@@ -1,0 +1,80 @@
+@inject NavigationManager Navigation
+@inject IJSRuntime JS
+@inject IState<FeatureSessionState> StateSession
+@inherits BaseComponentElementFluxor
+@implements IAsyncDisposable
+
+<header @attributes="AdditionalAttributes" class="@CssClass">
+    <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" IsIcon="true" title="@ButtonLabel" aria-label="@ButtonLabel" @onclick="Click">
+        <MaterialIcon Icon="@ButtonIcon" Size="IconSizeEnum.Medium"/>
+    </Button>
+    <h1 class="title text-ellipsis">@Location.Title</h1>
+    @if (StateSession.Value.IsOffline)
+    {
+        <span class="offline">@AndroidTexts.HeaderOffline</span>
+    }
+    @if (Location.IsLibrary)
+    {
+        <UploadSongsButton IsIconOnly="true"/>
+    }
+    @if (Location.IsQueue)
+    {
+        <QueueModeButton IsSelecting="Location.IsSelecting"/>
+    }
+    @if (Location.IsLyrics)
+    {
+        <LyricsTextSizeButtons/>
+    }
+</header>
+
+<Sidebar IsOpen="IsMenuOpen" OnClose="CloseMenu"/>
+
+@code {
+
+    // The menu is a step in the history, so Android's back closes it.
+    private const string MenuState = "menu";
+
+    private PageLocation Location => new(Navigation.ToBaseRelativePath(Navigation.Uri));
+    private bool IsMenuOpen => Navigation.HistoryEntryState == MenuState;
+    private string ButtonIcon => Location.IsDrilled ? "arrow_back" : "menu";
+    private string ButtonLabel => Location.IsDrilled ? AndroidTexts.HeaderBack : AndroidTexts.HeaderMenu;
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        Navigation.LocationChanged += OnLocationChanged;
+    }
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs args)
+    {
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    private async Task Click()
+    {
+        if (Location.IsDrilled)
+        {
+            await GoBack();
+            return;
+        }
+
+        Navigation.NavigateTo(Navigation.Uri, new NavigationOptions { HistoryEntryState = MenuState });
+    }
+
+    private async Task CloseMenu()
+    {
+        await GoBack();
+    }
+
+    private async Task GoBack()
+    {
+        await JS.InvokeVoidAsync("history.back");
+    }
+
+    public new async ValueTask DisposeAsync()
+    {
+        Navigation.LocationChanged -= OnLocationChanged;
+        await base.DisposeAsync();
+    }
+
+}

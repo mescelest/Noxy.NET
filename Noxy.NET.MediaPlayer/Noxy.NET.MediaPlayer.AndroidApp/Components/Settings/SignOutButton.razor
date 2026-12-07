@@ -1,4 +1,13 @@
 @inject ISessionService ServiceSession
 @inherits BaseComponentElement
 
-<Button @attributes="AdditionalAttributes" class="@CssClass" Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Error" @onclick="ServiceSession.SignOut">@AndroidTexts.SettingsSignOut</Button>
+<ButtonConfirm @attributes="AdditionalAttributes" class="@CssClass" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Error" OnConfirm="ServiceSession.SignOut">
+    <ChildContent>
+        <MaterialIcon Icon="logout" Size="IconSizeEnum.Small"/>
+        @AndroidTexts.SettingsSignOut
+    </ChildContent>
+    <ConfirmContent>
+        <MaterialIcon Icon="logout" Size="IconSizeEnum.Small"/>
+        @AndroidTexts.SettingsSignOutConfirm
+    </ConfirmContent>
+</ButtonConfirm>

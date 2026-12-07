@@ -1,0 +1,207 @@
+@inject ISearchService ServiceSearch
+@inject ISearchActionService ServiceSearchAction
+@inject IToastService ServiceToast
+@inject IState<FeatureLibraryState> StateLibrary
+@inject IState<FeatureMetadataListState> StateMetadataList
+@inject IState<FeaturePlaylistListState> StatePlaylistList
+@inject SearchMemory Memory
+@inject NavigationManager Navigation
+@inject IJSRuntime JS
+@inherits BaseComponentElementFluxor
+@implements IAsyncDisposable
+
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    <SearchField Label="@AndroidTexts.SearchEverything" Value="@Memory.Query" ValueChanged="ChangeQuery"/>
+
+    @if (Group is { } opened)
+    {
+        <div class="head">
+            <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.Highlight" @onclick="ShowAllResults">
+                <MaterialIcon Icon="chevron_left" Size="IconSizeEnum.Small"/>
+                @AndroidTexts.SearchAllResults
+            </Button>
+            <h2>@HeadingOf(opened)</h2>
+        </div>
+    }
+
+    @if (IsBlank)
+    {
+        <EmptyState Title="@AndroidTexts.SearchHint"/>
+    }
+    else if (IsNothing)
+    {
+        <EmptyState Title="@AndroidTexts.SearchNoMatch"/>
+    }
+    else if (Group is { } kind)
+    {
+        @if (kind == SearchItemKindEnum.Song)
+        {
+            <SongList FileList="FileListOf(Result.SongList)" OnPlay="PlaySong"/>
+        }
+        else
+        {
+            <ul>
+                <Virtualize Items="ItemListOf(kind)" ItemSize="RowPitch" OverscanCount="10" SpacerElement="li" Context="item">
+                    <SearchRow @key="item.ID" Item="item" Hue="HueOf(item)" OnPlay="Play"/>
+                </Virtualize>
+            </ul>
+        }
+    }
+    else
+    {
+        @if (Result.SongList.Count > 0)
+        {
+            <section>
+                <h2>@AndroidTexts.SearchSongs</h2>
+                <SongList FileList="FileListOf(Result.SongList.Take(ShownPerGroup))" OnPlay="PlaySong"/>
+                @if (HasMore(Result.SongList))
+                {
+                    <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.Highlight" @onclick="() => OpenGroup(SearchItemKindEnum.Song)">@ShowAllText(Result.SongList)</Button>
+                }
+            </section>
+        }
+
+        @foreach ((SearchItemKindEnum groupKind, string title, List<SearchItem> itemList) in GroupList)
+        {
+            <section @key="groupKind">
+                <h2>@title</h2>
+                <ul>
+                    @foreach (SearchItem item in itemList.Take(ShownPerGroup))
+                    {
+                        <SearchRow @key="item.ID" Item="item" Hue="HueOf(item)" OnPlay="Play"/>
+                    }
+                </ul>
+                @if (HasMore(itemList))
+                {
+                    <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.Highlight" @onclick="() => OpenGroup(groupKind)">@ShowAllText(itemList)</Button>
+                }
+            </section>
+        }
+    }
+</div>
+
+@code {
+
+    // The name of the group in the address of the page.
+    public const string GroupParameter = "group";
+
+    // How many of a group are shown among the others; the rest are on the group's own view.
+    private const int ShownPerGroup = 4;
+
+    // The height of a row and the space over it, in pixels.
+    private const float RowPitch = 60;
+
+    // The group shown on its own; none shows the first few of each.
+    [Parameter]
+    public SearchItemKindEnum? Group { get; set; }
+
+    private SearchResult _result = SearchResult.Empty;
+
+    private SearchResult Result => _result;
+    private bool IsBlank => SearchQuery.Parse(Memory.Query).IsBlank;
+
+    // The groups after the songs that have a match.
+    private List<(SearchItemKindEnum Kind, string Title, List<SearchItem> ItemList)> GroupList =>
+    [
+            .. new List<(SearchItemKindEnum Kind, string Title, List<SearchItem> ItemList)>
+            {
+                    (SearchItemKindEnum.Artist, AndroidTexts.SearchArtists, Result.ArtistList),
+                    (SearchItemKindEnum.Album, AndroidTexts.SearchAlbums, Result.AlbumList),
+                    (SearchItemKindEnum.Playlist, AndroidTexts.SearchPlaylists, Result.PlaylistList)
+            }.Where(x => x.ItemList.Count > 0)
+    ];
+
+    private bool IsNothing => Group is { } kind ? ItemListOf(kind).Count == 0 : Result.IsEmpty;
+    private static bool HasMore(List<SearchItem> itemList) => itemList.Count > ShownPerGroup;
+    private string HeadingOf(SearchItemKindEnum kind) => string.Format(AndroidTexts.SearchGroupHeading, TitleOf(kind), ItemListOf(kind).Count);
+    private int? HueOf(SearchItem item) => StatePlaylistList.Value.PlaylistList.FirstOrDefault(x => x.ID == item.ID)?.ArtHueCurrent;
+    private static string ShowAllText(List<SearchItem> itemList) => string.Format(AndroidTexts.SearchShowAll, itemList.Count);
+
+    private List<SearchItem> ItemListOf(SearchItemKindEnum kind) => kind switch
+    {
+            SearchItemKindEnum.Song => Result.SongList,
+            SearchItemKindEnum.Artist => Result.ArtistList,
+            SearchItemKindEnum.Album => Result.AlbumList,
+            SearchItemKindEnum.Playlist => Result.PlaylistList,
+            _ => throw new InvalidEnumArgumentException(nameof(kind), (int)kind, typeof(SearchItemKindEnum))
+    };
+
+    private static string TitleOf(SearchItemKindEnum kind) => kind switch
+    {
+            SearchItemKindEnum.Song => AndroidTexts.SearchSongs,
+            SearchItemKindEnum.Artist => AndroidTexts.SearchArtists,
+            SearchItemKindEnum.Album => AndroidTexts.SearchAlbums,
+            SearchItemKindEnum.Playlist => AndroidTexts.SearchPlaylists,
+            _ => throw new InvalidEnumArgumentException(nameof(kind), (int)kind, typeof(SearchItemKindEnum))
+    };
+
+    private List<ResponseMediaFile> FileListOf(IEnumerable<SearchItem> itemList)
+    {
+        Dictionary<Guid, ResponseMediaFile> fileMap = StateLibrary.Value.MediaList.ToDictionary(x => x.ID);
+        return [.. itemList.Select(x => fileMap.GetValueOrDefault(x.ID)).OfType<ResponseMediaFile>()];
+    }
+
+    // A step in the history, so the back button returns to all the results.
+    private void OpenGroup(SearchItemKindEnum kind)
+    {
+        Navigation.NavigateTo(Navigation.GetUriWithQueryParameter(GroupParameter, kind.ToString()));
+    }
+
+    private async Task ShowAllResults()
+    {
+        await JS.InvokeVoidAsync("history.back");
+    }
+
+    // The search runs when the text or what is searched changes, which are the times the component is drawn.
+    private void Find()
+    {
+        _result = ServiceSearch.Search(Memory.Query, null);
+    }
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        StateLibrary.StateChanged += OnSearchedChanged;
+        StateMetadataList.StateChanged += OnSearchedChanged;
+        StatePlaylistList.StateChanged += OnSearchedChanged;
+        Find();
+    }
+
+    private void OnSearchedChanged(object? sender, EventArgs args)
+    {
+        _ = InvokeAsync(() =>
+        {
+            Find();
+            StateHasChanged();
+        });
+    }
+
+    private void ChangeQuery(string query)
+    {
+        Memory.Query = query;
+        Find();
+    }
+
+    private Task PlaySong(Guid id) => Play(new SearchItem(SearchItemKindEnum.Song, id, string.Empty, null));
+
+    private async Task Play(SearchItem item)
+    {
+        try
+        {
+            if (!await ServiceSearchAction.Perform(item, SearchActionEnum.Play)) ServiceToast.ShowError(AndroidTexts.SearchNothingToPlay);
+        }
+        catch (Exception exception)
+        {
+            ServiceToast.ShowError(exception.ToActionMessage());
+        }
+    }
+
+    public new async ValueTask DisposeAsync()
+    {
+        StateLibrary.StateChanged -= OnSearchedChanged;
+        StateMetadataList.StateChanged -= OnSearchedChanged;
+        StatePlaylistList.StateChanged -= OnSearchedChanged;
+        await base.DisposeAsync();
+    }
+
+}

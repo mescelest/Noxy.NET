@@ -2,6 +2,7 @@ using Microsoft.Extensions.Options;
 using Noxy.NET.MediaPlayer.Application.Commands.Lyrics;
 using Noxy.NET.MediaPlayer.Application.Configurations;
 using Noxy.NET.MediaPlayer.Application.Handlers.Lyrics;
+using Noxy.NET.MediaPlayer.Application.Notifications.Media;
 using Noxy.NET.MediaPlayer.Application.Queries.Lyrics;
 using Noxy.NET.MediaPlayer.Domain.Entities;
 using Noxy.NET.MediaPlayer.Domain.Exceptions;
@@ -15,6 +16,7 @@ public class HandlerLyricsLinkSongsTest
     private static readonly Guid UserID = Guid.CreateVersion7();
 
     private readonly FakeStore _store = new();
+    private readonly FakePublisher _publisher = new();
     private readonly FakeTimeProvider _time = new();
     private readonly ConfigLyrics _config = new() { MaxLinkedSongs = 3 };
     private readonly LyricsTestStore _data;
@@ -23,7 +25,7 @@ public class HandlerLyricsLinkSongsTest
     public HandlerLyricsLinkSongsTest()
     {
         _data = new(_store, UserID);
-        _handler = new(new FakeUnitOfWorkFactory(_store), Options.Create(_config), _time);
+        _handler = new(new FakeUnitOfWorkFactory(_store), _publisher, Options.Create(_config), _time);
     }
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
@@ -62,6 +64,25 @@ public class HandlerLyricsLinkSongsTest
 
         Assert.Equal(keepTime, keep.TimeModified);
         Assert.Equal(_time.Now.UtcDateTime, add.TimeModified);
+    }
+
+    // The user's other devices learn of it at once, not at their next start.
+    [Fact]
+    public async Task Link_TellsTheDevicesAboutTheSongsThatChanged()
+    {
+        EntityLyrics lyrics = _data.AddLyrics("Song");
+        EntityMediaFile keep = _data.AddSong("Keep", lyricsID: lyrics.ID);
+        EntityMediaFile drop = _data.AddSong("Drop", lyricsID: lyrics.ID);
+        EntityMediaFile add = _data.AddSong("Add");
+        _time.Now = new(2026, 6, 1, 0, 0, 0, TimeSpan.Zero);
+
+        await Link(lyrics.ID, keep.ID, add.ID);
+
+        List<NotificationMediaUpdated> sentList = [.. _publisher.PublishedList.OfType<NotificationMediaUpdated>()];
+        Assert.Equal(new[] { drop.ID, add.ID }.Order(), sentList.Select(x => x.MediaFile.ID).Order());
+        Assert.All(sentList, x => Assert.Equal(UserID, x.UserID));
+        Assert.Equal(lyrics.ID, sentList.Single(x => x.MediaFile.ID == add.ID).MediaFile.LyricsID);
+        Assert.Null(sentList.Single(x => x.MediaFile.ID == drop.ID).MediaFile.LyricsID);
     }
 
     [Fact]

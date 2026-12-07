@@ -1,0 +1,20 @@
+/* Covers what holds it, mini player included, and rises from its bottom edge. */
+.PlayerSheet {
+    position: absolute;
+    inset: 0;
+    z-index: 50;
+    display: flex;
+    flex-flow: column;
+    padding: calc(env(safe-area-inset-top) + var(--size-gap-sm)) var(--size-gap-sm) var(--size-gap-sm);
+    background: var(--color-primary);
+    overflow: auto;
+    /* Hidden only once it has slid down. */
+    visibility: hidden;
+    transform: translateY(100%);
+    transition: transform var(--animation-length-medium) ease, visibility var(--animation-length-medium);
+}
+
+.PlayerSheet[data-open] {
+    visibility: visible;
+    transform: none;
+}

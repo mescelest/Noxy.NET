@@ -6,15 +6,15 @@
         <h2>@AppTexts.LyricsEditDetails</h2>
         <label class="field">
             <span class="label">@AppTexts.LyricsEditFieldTitle</span>
-            <InputControlText @bind-Value:get="@TitleText" @bind-Value:set="ChangeTitle"/>
+            <InputControlText OnInputDelay="0" @bind-Value:get="@TitleText" @bind-Value:set="ChangeTitle"/>
         </label>
         <label class="field">
             <span class="label">@AppTexts.LyricsEditFieldArtist</span>
-            <InputControlText @bind-Value:get="@ArtistText" @bind-Value:set="ChangeArtist"/>
+            <InputControlText OnInputDelay="0" @bind-Value:get="@ArtistText" @bind-Value:set="ChangeArtist"/>
         </label>
         <label class="field">
             <span class="label">@AppTexts.LyricsEditFieldAlbum</span>
-            <InputControlText @bind-Value:get="@AlbumText" @bind-Value:set="ChangeAlbum"/>
+            <InputControlText OnInputDelay="0" @bind-Value:get="@AlbumText" @bind-Value:set="ChangeAlbum"/>
         </label>
     </section>
 
@@ -22,15 +22,15 @@
         <h2>@AppTexts.LyricsEditFileInfo</h2>
         <label class="field">
             <span class="label">@AppTexts.LyricsEditFieldAuthor</span>
-            <InputControlText @bind-Value:get="@AuthorText" @bind-Value:set="ChangeAuthor"/>
+            <InputControlText OnInputDelay="0" @bind-Value:get="@AuthorText" @bind-Value:set="ChangeAuthor"/>
         </label>
         <label class="field">
             <span class="label">@AppTexts.LyricsEditFieldMadeBy</span>
-            <InputControlText @bind-Value:get="@MadeByText" @bind-Value:set="ChangeMadeBy"/>
+            <InputControlText OnInputDelay="0" @bind-Value:get="@MadeByText" @bind-Value:set="ChangeMadeBy"/>
         </label>
         <label class="field">
             <span class="label">@AppTexts.LyricsEditFieldOffset</span>
-            <InputControlInteger Value="Draft.OffsetMilliseconds" ValueChanged="ChangeOffset"/>
+            <InputControlInteger OnInputDelay="0" Value="Draft.OffsetMilliseconds" ValueChanged="ChangeOffset"/>
         </label>
     </section>
 
