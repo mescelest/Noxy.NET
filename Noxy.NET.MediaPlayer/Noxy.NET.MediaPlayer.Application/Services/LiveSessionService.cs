@@ -32,6 +32,12 @@ public class LiveSessionService : ILiveSessionService
     private readonly Lock _lock = new();
     private readonly Dictionary<Guid, LiveSession> _sessionMap = [];
 
+    // The session the device is in, when it is one of the user's. Callers hold the lock.
+    private LiveSession? SessionOf(Guid userID, Guid deviceID)
+    {
+        return _serviceDeviceRegistry.GetSessionID(userID, deviceID) is { } sessionID && _sessionMap.TryGetValue(sessionID, out LiveSession? session) && session.UserID == userID ? session : null;
+    }
+
     public LiveSessionService(IDeviceRegistryService serviceDeviceRegistry, IOptions<ConfigRemote> configRemote, TimeProvider time, IPublisher publisher, IUnitOfWorkFactory factoryUnitOfWork, ILogger<LiveSessionService> logger)
     {
         _serviceDeviceRegistry = serviceDeviceRegistry;
@@ -42,7 +48,6 @@ public class LiveSessionService : ILiveSessionService
         _logger = logger;
 
         _serviceDeviceRegistry.DeviceDisconnected += OnDeviceDisconnected;
-        _serviceDeviceRegistry.ActiveDeviceResolver = GetActiveDeviceID;
     }
 
     private ConfigRemote Config => _configRemote.Value;
@@ -65,15 +70,16 @@ public class LiveSessionService : ILiveSessionService
         List<object> notificationList;
         lock (_lock)
         {
-            _sessionMap.TryGetValue(userID, out LiveSession? session);
+            LiveSession? session = SessionOf(userID, deviceID);
             // The device a transfer is moving playback to is always welcome, whatever a late report says about the old one.
             bool isTransferTarget = session is { TransferPending: true } && session.TransferTargetID == deviceID;
             if (session?.ActiveDeviceID is { } active && active != deviceID && !isTransferTarget && session.IsPlaying && _serviceDeviceRegistry.IsOnline(userID, active)) return false;
 
             if (session is null)
             {
-                session = new() { UserID = userID, Queue = queue };
-                _sessionMap[userID] = session;
+                session = new() { SessionID = Guid.CreateVersion7(), UserID = userID, Queue = queue };
+                _sessionMap[session.SessionID] = session;
+                _serviceDeviceRegistry.SetSession(userID, deviceID, session.SessionID);
             }
             else
             {
@@ -90,9 +96,9 @@ public class LiveSessionService : ILiveSessionService
 
             notificationList =
             [
-                new NotificationPlayerStateChanged(userID, ToState(session)),
-                new NotificationQueueSnapshot(userID, queue.ToResponse()),
-                new NotificationDeviceListChanged(userID, _serviceDeviceRegistry.GetDeviceList(userID, deviceID))
+                new NotificationPlayerStateChanged(userID, session.SessionID, ToState(session)),
+                new NotificationQueueSnapshot(userID, session.SessionID, queue.ToResponse()),
+                new NotificationSessionListChanged(userID, BuildSessionList(userID))
             ];
         }
 
@@ -102,10 +108,14 @@ public class LiveSessionService : ILiveSessionService
 
     public async Task<bool> Report(Guid userID, Guid deviceID, RequestReportPlayerState state)
     {
-        NotificationPlayerStateChanged notification;
+        List<object> notificationList;
         lock (_lock)
         {
-            if (!_sessionMap.TryGetValue(userID, out LiveSession? session) || session.ActiveDeviceID != deviceID || state.StateRevision <= session.StateRevision) return false;
+            LiveSession? session = SessionOf(userID, deviceID);
+            if (session is null || session.ActiveDeviceID != deviceID || state.StateRevision <= session.StateRevision) return false;
+
+            // The list of sessions shows what plays, so only a change of that is worth pushing to every device.
+            bool listChanged = session.IsPlaying != state.IsPlaying || session.Title != state.Title || session.Artist != state.Artist || session.AlbumID != state.AlbumID;
 
             // A report from the device itself means it is back.
             CancelGrace(session);
@@ -114,10 +124,11 @@ public class LiveSessionService : ILiveSessionService
             // Only a paused report is the final state that was asked for; a routine report of a device still playing is not.
             if (session.TransferPending && !state.IsPlaying) session.FinalStateSource?.TrySetResult();
 
-            notification = new(userID, ToState(session));
+            notificationList = [new NotificationPlayerStateChanged(userID, session.SessionID, ToState(session))];
+            if (listChanged) notificationList.Add(new NotificationSessionListChanged(userID, BuildSessionList(userID)));
         }
 
-        await _publisher.Publish(notification);
+        await PublishAll(notificationList);
         return true;
     }
 
@@ -128,10 +139,13 @@ public class LiveSessionService : ILiveSessionService
     public async Task<ResponseQueueDelta?> Edit(Guid userID, Guid deviceID, QueueEdit edit, CancellationToken cancellationToken = default)
     {
         HashSet<Guid> knownMediaFileIDSet;
+        Guid sessionID;
         lock (_lock)
         {
-            if (!_sessionMap.TryGetValue(userID, out LiveSession? session)) return null;
+            LiveSession? session = SessionOf(userID, deviceID);
+            if (session is null) return null;
 
+            sessionID = session.SessionID;
             if (IsActiveOnly(edit.Edit) && session.ActiveDeviceID != deviceID) throw new InvalidQueueEditException("Only the active device can make this edit.");
 
             ResponseQueue current = session.Queue.ToResponse();
@@ -143,8 +157,8 @@ public class LiveSessionService : ILiveSessionService
         ResponseQueueDelta? delta;
         lock (_lock)
         {
-            // The session may have ended while the media files were checked.
-            if (!_sessionMap.TryGetValue(userID, out LiveSession? session)) return null;
+            // The session may have ended while the media files were checked, or the device may have left it.
+            if (!_sessionMap.TryGetValue(sessionID, out LiveSession? session) || _serviceDeviceRegistry.GetSessionID(userID, deviceID) != sessionID) return null;
 
             // The active device may have changed while the media files were checked.
             if (IsActiveOnly(edit.Edit) && session.ActiveDeviceID != deviceID) throw new InvalidQueueEditException("Only the active device can make this edit.");
@@ -156,7 +170,7 @@ public class LiveSessionService : ILiveSessionService
 
         if (delta is null) return null;
 
-        await _publisher.Publish(new NotificationQueueChanged(userID, delta), cancellationToken);
+        await _publisher.Publish(new NotificationQueueChanged(userID, sessionID, delta), cancellationToken);
         return delta;
     }
 
@@ -238,56 +252,183 @@ public class LiveSessionService : ILiveSessionService
 
     #region -- Reading --
 
-    public ResponseQueue? GetQueue(Guid userID)
+    public ResponseQueue? GetQueue(Guid userID, Guid deviceID)
     {
-        lock (_lock) return _sessionMap.TryGetValue(userID, out LiveSession? session) ? session.Queue.ToResponse() : null;
+        lock (_lock) return SessionOf(userID, deviceID)?.Queue.ToResponse();
     }
 
-    public ResponsePlayerState? GetState(Guid userID)
+    public ResponsePlayerState? GetState(Guid userID, Guid deviceID)
     {
-        lock (_lock) return _sessionMap.TryGetValue(userID, out LiveSession? session) ? ToState(session) : null;
+        lock (_lock) return SessionOf(userID, deviceID) is { } session ? ToState(session) : null;
     }
 
-    public Guid? GetActiveDeviceID(Guid userID)
+    public Guid? GetActiveDeviceID(Guid userID, Guid deviceID)
     {
-        lock (_lock) return _sessionMap.TryGetValue(userID, out LiveSession? session) ? session.ActiveDeviceID : null;
+        lock (_lock) return SessionOf(userID, deviceID)?.ActiveDeviceID;
     }
 
-    public void Touch(Guid userID)
+    public Guid? GetSessionID(Guid userID, Guid deviceID)
+    {
+        lock (_lock) return SessionOf(userID, deviceID)?.SessionID;
+    }
+
+    public List<ResponseSession> GetSessionList(Guid userID)
+    {
+        lock (_lock) return BuildSessionList(userID);
+    }
+
+    public void Touch(Guid userID, Guid deviceID)
     {
         lock (_lock)
         {
-            if (_sessionMap.TryGetValue(userID, out LiveSession? session)) RefreshIdle(session);
+            if (SessionOf(userID, deviceID) is { } session) RefreshIdle(session);
         }
+    }
+
+    // Callers hold the lock. A session with no device online in it is not shown: nobody could join it.
+    private List<ResponseSession> BuildSessionList(Guid userID)
+    {
+        List<ResponseSession> list = [];
+        foreach (LiveSession session in _sessionMap.Values.Where(x => x.UserID == userID))
+        {
+            List<ResponseDevice> memberList = [.. _serviceDeviceRegistry.GetMemberList(userID, session.SessionID).Select(x => new ResponseDevice { DeviceID = x.DeviceID, Name = x.Name, IsActive = x.DeviceID == session.ActiveDeviceID })];
+            if (memberList.Count == 0) continue;
+
+            list.Add(new() { SessionID = session.SessionID, Title = session.Title, Artist = session.Artist, AlbumID = session.AlbumID, IsPlaying = session.IsPlaying, MemberList = memberList });
+        }
+
+        return list;
     }
 
     #endregion -- Reading --
 
+    #region -- Join and leave --
+
+    public async Task<bool> Join(Guid userID, Guid deviceID, Guid sessionID)
+    {
+        if (!_serviceDeviceRegistry.IsOnline(userID, deviceID)) return false;
+
+        List<object> notificationList = [];
+        lock (_lock)
+        {
+            if (!_sessionMap.TryGetValue(sessionID, out LiveSession? target) || target.UserID != userID) return false;
+
+            LiveSession? current = SessionOf(userID, deviceID);
+            if (current?.SessionID == sessionID) return true;
+
+            if (current is not null) notificationList.AddRange(LeaveLocked(current, userID, deviceID));
+
+            _serviceDeviceRegistry.SetSession(userID, deviceID, sessionID);
+            target.DroppedMemberMap.Remove(deviceID);
+            RefreshIdle(target);
+            notificationList.Add(new NotificationSessionListChanged(userID, BuildSessionList(userID)));
+        }
+
+        await PublishAll(notificationList);
+        return true;
+    }
+
+    public async Task Leave(Guid userID, Guid deviceID)
+    {
+        List<object> notificationList;
+        lock (_lock)
+        {
+            LiveSession? session = SessionOf(userID, deviceID);
+            if (session is null) return;
+
+            notificationList = LeaveLocked(session, userID, deviceID);
+            notificationList.Add(new NotificationSessionListChanged(userID, BuildSessionList(userID)));
+        }
+
+        await PublishAll(notificationList);
+    }
+
+    // Callers hold the lock. The device is out of the session when this returns; the session itself is gone when nobody is left in it.
+    private List<object> LeaveLocked(LiveSession session, Guid userID, Guid deviceID)
+    {
+        _serviceDeviceRegistry.SetSession(userID, deviceID, null);
+        session.DroppedMemberMap.Remove(deviceID);
+
+        if (_serviceDeviceRegistry.GetMemberList(userID, session.SessionID).Count == 0)
+        {
+            CancelGrace(session);
+            session.IdleTimer?.Dispose();
+            session.IdleTimer = null;
+            session.IdleVersion++;
+            _sessionMap.Remove(session.SessionID);
+
+            return [new NotificationSessionEnded(userID, session.SessionID)];
+        }
+
+        if (session.ActiveDeviceID == deviceID)
+        {
+            // The player left: the queue stays for the others, but nothing plays.
+            CancelGrace(session);
+            session.PositionSeconds += session.IsPlaying ? Math.Max(0, (_time.GetUtcNow().UtcDateTime - session.StateTime).TotalSeconds) : 0;
+            session.StateTime = _time.GetUtcNow().UtcDateTime;
+            session.IsPlaying = false;
+            session.ActiveDeviceID = null;
+            session.StateRevision = 0;
+        }
+
+        RefreshIdle(session);
+
+        return [new NotificationPlayerStateChanged(userID, session.SessionID, ToState(session))];
+    }
+
+    public async Task<Guid?> Rejoin(Guid userID, Guid deviceID)
+    {
+        List<object> notificationList;
+        Guid sessionID;
+        lock (_lock)
+        {
+            DateTime now = _time.GetUtcNow().UtcDateTime;
+            TimeSpan grace = TimeSpan.FromSeconds(Config.ActiveGraceSeconds);
+            LiveSession? found = _sessionMap.Values.FirstOrDefault(x => x.UserID == userID && x.DroppedMemberMap.TryGetValue(deviceID, out DateTime dropped) && now - dropped <= grace);
+            if (found is null) return null;
+
+            found.DroppedMemberMap.Remove(deviceID);
+            _serviceDeviceRegistry.SetSession(userID, deviceID, found.SessionID);
+            RefreshIdle(found);
+            sessionID = found.SessionID;
+            notificationList = [new NotificationSessionListChanged(userID, BuildSessionList(userID))];
+        }
+
+        await PublishAll(notificationList);
+        return sessionID;
+    }
+
+    #endregion -- Join and leave --
+
     #region -- Transfer --
 
-    public Task<bool> Transfer(Guid userID, Guid targetDeviceID, Func<Guid, Task> requestFinalState, Func<Guid, ResponsePlayerState, ResponseQueue, Task> startTarget)
+    public Task<bool> Transfer(Guid userID, Guid callerDeviceID, Guid targetDeviceID, Func<Guid, Task> requestFinalState, Func<Guid, ResponsePlayerState, ResponseQueue, Task> startTarget)
     {
         TaskCompletionSource finalStateSource = new(TaskCreationOptions.RunContinuationsAsynchronously);
         TaskCompletionSource claimSource = new(TaskCreationOptions.RunContinuationsAsynchronously);
         Guid activeDeviceID;
+        Guid sessionID;
         lock (_lock)
         {
-            if (!_sessionMap.TryGetValue(userID, out LiveSession? session) || session.ActiveDeviceID is not { } active) return Task.FromResult(false);
-            if (session.TransferPending || targetDeviceID == active || !_serviceDeviceRegistry.IsOnline(userID, targetDeviceID)) return Task.FromResult(false);
+            LiveSession? session = SessionOf(userID, callerDeviceID);
+            if (session is null || session.ActiveDeviceID is not { } active) return Task.FromResult(false);
+            // The target must be a device of this very session: another session's devices are not this session's to move.
+            if (session.TransferPending || targetDeviceID == active || !_serviceDeviceRegistry.IsOnline(userID, targetDeviceID) || _serviceDeviceRegistry.GetSessionID(userID, targetDeviceID) != session.SessionID) return Task.FromResult(false);
 
             session.TransferPending = true;
             session.TransferTargetID = targetDeviceID;
             session.FinalStateSource = finalStateSource;
             session.ClaimSource = claimSource;
             activeDeviceID = active;
+            sessionID = session.SessionID;
         }
 
         // The caller is usually the active device itself, so the transfer must not hold its hub connection: it runs on while the answers arrive.
-        _ = RunGuarded(() => RunTransfer(userID, activeDeviceID, targetDeviceID, finalStateSource, claimSource, requestFinalState, startTarget));
+        _ = RunGuarded(() => RunTransfer(userID, sessionID, activeDeviceID, targetDeviceID, finalStateSource, claimSource, requestFinalState, startTarget));
         return Task.FromResult(true);
     }
 
-    private async Task RunTransfer(Guid userID, Guid activeDeviceID, Guid targetDeviceID, TaskCompletionSource finalStateSource, TaskCompletionSource claimSource, Func<Guid, Task> requestFinalState,
+    private async Task RunTransfer(Guid userID, Guid sessionID, Guid activeDeviceID, Guid targetDeviceID, TaskCompletionSource finalStateSource, TaskCompletionSource claimSource, Func<Guid, Task> requestFinalState,
         Func<Guid, ResponsePlayerState, ResponseQueue, Task> startTarget)
     {
         TimeSpan timeout = TimeSpan.FromSeconds(Config.TransferTimeoutSeconds);
@@ -310,7 +451,7 @@ public class LiveSessionService : ILiveSessionService
             ResponseQueue queue;
             lock (_lock)
             {
-                if (!_sessionMap.TryGetValue(userID, out LiveSession? session)) return;
+                if (!_sessionMap.TryGetValue(sessionID, out LiveSession? session)) return;
 
                 // An old device that never answered: its last state counts, advanced by the time that passed when it was playing, and it no longer counts as playing.
                 if (!answered && session.IsPlaying)
@@ -337,7 +478,7 @@ public class LiveSessionService : ILiveSessionService
         {
             lock (_lock)
             {
-                if (_sessionMap.TryGetValue(userID, out LiveSession? session))
+                if (_sessionMap.TryGetValue(sessionID, out LiveSession? session))
                 {
                     session.TransferPending = false;
                     session.TransferTargetID = null;
@@ -347,7 +488,7 @@ public class LiveSessionService : ILiveSessionService
             }
         }
 
-        if (!claimed) await _publisher.Publish(new NotificationTransferFailed(userID));
+        if (!claimed) await _publisher.Publish(new NotificationTransferFailed(userID, sessionID));
     }
 
     private async Task<bool> WaitFor(Task task, TimeSpan timeout)
@@ -367,27 +508,38 @@ public class LiveSessionService : ILiveSessionService
 
     #region -- Dropped active device and idle teardown --
 
-    private Task OnDeviceDisconnected(Guid userID, Guid deviceID)
+    private async Task OnDeviceDisconnected(Guid userID, Guid deviceID, Guid? sessionID)
     {
+        if (sessionID is not { } id) return;
+
+        List<object> notificationList;
         lock (_lock)
         {
-            if (!_sessionMap.TryGetValue(userID, out LiveSession? session) || session.ActiveDeviceID != deviceID) return Task.CompletedTask;
+            if (!_sessionMap.TryGetValue(id, out LiveSession? session)) return;
 
-            // The device keeps its place for the grace period: a short drop must not lose it.
-            CancelGrace(session);
-            long version = ++session.GraceVersion;
-            session.GraceTimer = _time.CreateTimer(state => _ = RunGuarded(() => GraceElapsed(userID, deviceID, version)), null, TimeSpan.FromSeconds(Config.ActiveGraceSeconds), Timeout.InfiniteTimeSpan);
+            // A device that comes back within the grace period is put in the session again.
+            session.DroppedMemberMap[deviceID] = _time.GetUtcNow().UtcDateTime;
+
+            if (session.ActiveDeviceID == deviceID)
+            {
+                // The device keeps its place for the grace period: a short drop must not lose it.
+                CancelGrace(session);
+                long version = ++session.GraceVersion;
+                session.GraceTimer = _time.CreateTimer(state => _ = RunGuarded(() => GraceElapsed(userID, id, deviceID, version)), null, TimeSpan.FromSeconds(Config.ActiveGraceSeconds), Timeout.InfiniteTimeSpan);
+            }
+
+            notificationList = [new NotificationSessionListChanged(userID, BuildSessionList(userID))];
         }
 
-        return Task.CompletedTask;
+        await PublishAll(notificationList);
     }
 
-    private async Task GraceElapsed(Guid userID, Guid deviceID, long version)
+    private async Task GraceElapsed(Guid userID, Guid sessionID, Guid deviceID, long version)
     {
         List<object> notificationList;
         lock (_lock)
         {
-            if (!_sessionMap.TryGetValue(userID, out LiveSession? session) || session.GraceVersion != version || session.ActiveDeviceID != deviceID) return;
+            if (!_sessionMap.TryGetValue(sessionID, out LiveSession? session) || session.GraceVersion != version || session.ActiveDeviceID != deviceID) return;
 
             session.GraceTimer = null;
             if (_serviceDeviceRegistry.IsOnline(userID, deviceID)) return;
@@ -401,27 +553,40 @@ public class LiveSessionService : ILiveSessionService
             session.ActiveDeviceID = null;
             session.StateRevision = 0;
             RefreshIdle(session);
-            notificationList = [new NotificationPlayerStateChanged(userID, ToState(session)), new NotificationDeviceListChanged(userID, _serviceDeviceRegistry.GetDeviceList(userID, null))];
+            notificationList = [new NotificationPlayerStateChanged(userID, sessionID, ToState(session)), new NotificationSessionListChanged(userID, BuildSessionList(userID))];
         }
 
         await PublishAll(notificationList);
     }
 
-    private async Task IdleElapsed(Guid userID, long version)
+    private async Task IdleElapsed(Guid userID, Guid sessionID, long version)
     {
         lock (_lock)
         {
-            if (!_sessionMap.TryGetValue(userID, out LiveSession? session) || session.IdleVersion != version) return;
+            if (!_sessionMap.TryGetValue(sessionID, out LiveSession? session) || session.IdleVersion != version) return;
 
             // Safety net: a session whose active device is online and playing never ends.
             if (session.ActiveDeviceID is not null && session.IsPlaying) return;
 
             CancelGrace(session);
             session.IdleTimer?.Dispose();
-            _sessionMap.Remove(userID);
+            _sessionMap.Remove(sessionID);
         }
 
-        await _publisher.Publish(new NotificationSessionEnded(userID));
+        // The members are told while they still count as members, then they are taken out.
+        await _publisher.Publish(new NotificationSessionEnded(userID, sessionID));
+        List<object> notificationList;
+        lock (_lock)
+        {
+            foreach ((Guid memberID, _) in _serviceDeviceRegistry.GetMemberList(userID, sessionID))
+            {
+                _serviceDeviceRegistry.SetSession(userID, memberID, null);
+            }
+
+            notificationList = [new NotificationSessionListChanged(userID, BuildSessionList(userID))];
+        }
+
+        await PublishAll(notificationList);
     }
 
     // The countdown never runs while the active device is online and playing; otherwise it runs from the last activity.
@@ -433,7 +598,8 @@ public class LiveSessionService : ILiveSessionService
         if (session.ActiveDeviceID is not null && session.IsPlaying) return;
 
         Guid userID = session.UserID;
-        session.IdleTimer = _time.CreateTimer(state => _ = RunGuarded(() => IdleElapsed(userID, version)), null, TimeSpan.FromMinutes(Config.IdleTeardownMinutes), Timeout.InfiniteTimeSpan);
+        Guid sessionID = session.SessionID;
+        session.IdleTimer = _time.CreateTimer(state => _ = RunGuarded(() => IdleElapsed(userID, sessionID, version)), null, TimeSpan.FromMinutes(Config.IdleTeardownMinutes), Timeout.InfiniteTimeSpan);
     }
 
     private static void CancelGrace(LiveSession session)
@@ -472,6 +638,7 @@ public class LiveSessionService : ILiveSessionService
         session.CurrentItemID = state.CurrentItemID;
         session.Title = state.Title;
         session.Artist = state.Artist;
+        session.AlbumID = state.AlbumID;
     }
 
     private static ResponsePlayerState ToState(LiveSession session)
@@ -488,7 +655,8 @@ public class LiveSessionService : ILiveSessionService
             Repeat = session.Repeat,
             CurrentItemID = session.CurrentItemID,
             Title = session.Title,
-            Artist = session.Artist
+            Artist = session.Artist,
+            AlbumID = session.AlbumID
         };
     }
 

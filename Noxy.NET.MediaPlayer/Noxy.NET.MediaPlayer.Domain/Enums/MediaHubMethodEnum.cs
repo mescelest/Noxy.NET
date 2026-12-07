@@ -8,5 +8,7 @@ public enum MediaHubMethodEnum
     EditQueue,
     RequestSnapshot,
     SendCommand,
-    Transfer
+    Transfer,
+    JoinSession,
+    LeaveSession
 }

@@ -5,9 +5,12 @@
     padding: 0 var(--size-gap-xxs);
 }
 
+/* Solo, Player and Remote take the same room, so the bar does not change size when the role does. */
 .label {
+    min-width: 6ch;
     color: var(--color-muted);
     font: var(--font-label);
+    text-align: center;
     white-space: nowrap;
 }
 
@@ -16,27 +19,80 @@
     color: inherit;
 }
 
-.devices {
+.sessions, .members {
     margin: 0;
     padding: 0;
     list-style: none;
 }
 
-.device {
-    width: 100%;
+.sessions {
+    display: flex;
+    flex-flow: column;
+    row-gap: var(--size-gap-xs);
+}
+
+/* The heading lines up with the box under it. */
+.PopoverLabel {
+    padding: 0;
+}
+
+/* The list has room around it and between its parts: the label, the session and the button to the others. */
+.body {
+    display: flex;
+    flex-flow: column;
+    row-gap: var(--size-gap-xs);
+    padding: var(--size-gap-xs);
+}
+
+/* The session is a box of its own, the same as in the list of the other sessions. */
+.session {
+    display: flex;
+    flex-flow: column;
+    row-gap: var(--size-gap-xxs);
+    padding: var(--size-gap-xs);
+    border: var(--size-border-width-sm) solid var(--color-offset-primary-lg);
+    border-radius: var(--size-border-radius-lg);
+}
+
+.session-head {
+    display: flex;
+    align-items: center;
     justify-content: space-between;
+    gap: var(--size-gap-xs);
+    padding-bottom: var(--size-gap-xs);
+    border-bottom: var(--size-border-width-sm) solid var(--color-offset-primary-lg);
+}
+
+.session-head ::deep > .track {
+    flex: 1 1 auto;
+}
+
+.session-head ::deep > .session-action {
+    flex: 0 0 auto;
+}
+
+/* A device is one row of fixed height: its name, and at the end the equalizer of the one that plays or the button that moves playback to it. */
+.member {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--size-gap-xxs);
+    min-height: var(--size-control-sm);
     font: var(--font-message);
+}
+
+.member[data-active] {
+    font-weight: bold;
+}
+
+.member ::deep > .play-here {
+    flex: 0 0 auto;
+    min-width: var(--size-control-sm);
+    min-height: var(--size-control-sm);
 }
 
 .active {
     flex: 0 0 auto;
-}
-
-.device[data-selected] {
-    font-weight: bold;
-}
-
-.active {
     color: var(--color-success);
     font: var(--font-label);
 }
@@ -44,4 +100,13 @@
 .none {
     padding: var(--size-gap-xs);
     color: var(--color-muted);
+}
+
+/* The way to the other sessions: a button as wide as the list. */
+.others {
+    display: flex;
+}
+
+.others ::deep > .show-others {
+    flex: 1 1 auto;
 }

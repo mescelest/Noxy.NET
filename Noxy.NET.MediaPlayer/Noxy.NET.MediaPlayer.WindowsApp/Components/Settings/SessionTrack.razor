@@ -1,0 +1,19 @@
+@inherits BaseComponentElement
+
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    <div class="album">
+        <AlbumArt AlbumID="Session.AlbumID" Size="var(--size-art-md)"/>
+    </div>
+    <span class="name" title="@Title">@Title</span>
+    <span class="artist" title="@Session.Artist">@Session.Artist</span>
+</div>
+
+@code {
+
+    [Parameter, EditorRequired]
+    public SessionEntry Session { get; set; }
+
+    // What the player bar shows for a song, for the song a session plays; a session that plays nothing says so.
+    private string Title => Session.Title.Length == 0 ? AppTexts.DevicePickerNothingPlaying : Session.Title;
+
+}

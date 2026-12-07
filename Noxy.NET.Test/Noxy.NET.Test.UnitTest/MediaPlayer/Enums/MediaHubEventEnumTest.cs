@@ -23,7 +23,7 @@ public class MediaHubEventEnumTest
             nameof(MediaHubEventEnum.GenreUpdated),
             nameof(MediaHubEventEnum.GenreDeleted),
             nameof(MediaHubEventEnum.SettingUpdated),
-            nameof(MediaHubEventEnum.DeviceListChanged),
+            nameof(MediaHubEventEnum.SessionListChanged),
             nameof(MediaHubEventEnum.PlayerStateChanged),
             nameof(MediaHubEventEnum.QueueChanged),
             nameof(MediaHubEventEnum.QueueSnapshot),

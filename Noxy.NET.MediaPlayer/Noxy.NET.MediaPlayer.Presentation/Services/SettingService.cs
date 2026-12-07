@@ -53,6 +53,11 @@ public class SettingService : ISettingService
         return (bool)SettingCatalog.KeepQueuedItems.DefaultValue;
     }
 
+    public async Task<SessionJoinModeEnum> GetSessionJoinMode()
+    {
+        return await GetEnum<SessionJoinModeEnum>(SettingKey.SessionJoinMode, SettingCatalog.SessionJoinMode.DefaultValue);
+    }
+
     public async Task<bool> GetUpdateFileMetadata()
     {
         ResponseSetting? setting = await _settingList.Find(SettingKey.UpdateFileMetadata);

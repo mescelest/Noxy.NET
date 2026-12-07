@@ -18,6 +18,8 @@ public sealed class FakeSettingService : ISettingService
 
     public bool KeepQueuedItems { get; set; }
 
+    public SessionJoinModeEnum SessionJoinMode { get; set; } = SessionJoinModeEnum.Join;
+
     public bool UpdateFileMetadata { get; set; }
 
     public int PrefetchCount { get; set; } = 3;
@@ -81,6 +83,11 @@ public sealed class FakeSettingService : ISettingService
     public Task<RepeatModeEnum> GetRepeat()
     {
         return Task.FromResult(Repeat);
+    }
+
+    public Task<SessionJoinModeEnum> GetSessionJoinMode()
+    {
+        return Task.FromResult(SessionJoinMode);
     }
 
     public Task<bool> GetKeepQueuedItems()

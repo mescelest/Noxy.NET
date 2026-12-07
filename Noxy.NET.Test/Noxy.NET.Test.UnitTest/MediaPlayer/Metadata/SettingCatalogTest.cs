@@ -11,14 +11,16 @@ public class SettingCatalogTest
     {
         Assert.Equal(
             [
-                SettingKey.Shuffle, SettingKey.Repeat, SettingKey.MergeOnRename, SettingKey.KeepQueuedItems, SettingKey.PrefetchCount, SettingKey.UpdateFileMetadata, SettingKey.UnmuteVolume, SettingKey.VolumeWheelStep, SettingKey.NormalizeVolume,
+                SettingKey.Shuffle, SettingKey.Repeat, SettingKey.MergeOnRename, SettingKey.KeepQueuedItems, SettingKey.SessionJoinMode, SettingKey.PrefetchCount, SettingKey.UpdateFileMetadata, SettingKey.UnmuteVolume, SettingKey.VolumeWheelStep,
+                SettingKey.NormalizeVolume,
                 SettingKey.LoudnessTarget, SettingKey.CrossfadeSeconds, SettingKey.LyricsStepMilliseconds, SettingKey.LyricsFineStepMilliseconds, SettingKey.SongExportPattern, SettingKey.LyricsExportPattern, SettingKey.LyricsTextSize,
                 SettingKey.LyricsStampDecimals, SettingKey.SearchDelayMilliseconds, SettingKey.SearchHotkey
             ],
             SettingCatalog.DeclarationList.Select(x => x.Key).ToList());
         Assert.Equal(
             [
-                "Shuffle", "Repeat", "MergeOnRename", "KeepQueuedItems", "PrefetchCount", "UpdateFileMetadata", "UnmuteVolume", "VolumeWheelStep", "NormalizeVolume", "LoudnessTarget", "CrossfadeSeconds", "LyricsStepMilliseconds", "LyricsFineStepMilliseconds",
+                "Shuffle", "Repeat", "MergeOnRename", "KeepQueuedItems", "SessionJoinMode", "PrefetchCount", "UpdateFileMetadata", "UnmuteVolume", "VolumeWheelStep", "NormalizeVolume", "LoudnessTarget", "CrossfadeSeconds", "LyricsStepMilliseconds",
+                "LyricsFineStepMilliseconds",
                 "SongExportPattern", "LyricsExportPattern", "LyricsTextSize", "LyricsStampDecimals", "SearchDelayMilliseconds", "SearchHotkey"
             ],
             SettingCatalog.DeclarationList.Select(x => x.Key).ToList());

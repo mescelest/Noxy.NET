@@ -8,7 +8,7 @@
 
 <div @attributes="AdditionalAttributes" class="@CssClass">
     <Button class="back" Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" IsIcon="true" title="@AndroidTexts.PlayerBack" aria-label="@AndroidTexts.PlayerBack" @onclick="Close">
-        <MaterialIcon Icon="keyboard_arrow_down" Size="var(--size-icon-md)"/>
+        <MaterialIcon Icon="keyboard_arrow_down" Size="IconSizeEnum.Medium"/>
     </Button>
 
     <div class="song">
@@ -29,13 +29,13 @@
 
     <div class="transport">
         <Button Type="@HTMLButtonTypeEnum.Button" Status="StatusEnum.Highlight" IsIcon="true" aria-label="@AndroidTexts.PlaybackPrevious" @onclick="Previous">
-            <MaterialIcon Icon="skip_previous" Size="var(--size-icon-md)"/>
+            <MaterialIcon Icon="skip_previous" Size="IconSizeEnum.Medium"/>
         </Button>
         <Button Type="@HTMLButtonTypeEnum.Button" Status="StatusEnum.Highlight" IsIcon="true" aria-label="@ToggleLabel" @onclick="Toggle">
-            <MaterialIcon Icon="@ToggleIcon" Size="var(--size-icon-md)"/>
+            <MaterialIcon Icon="@ToggleIcon" Size="IconSizeEnum.Medium"/>
         </Button>
         <Button Type="@HTMLButtonTypeEnum.Button" Status="StatusEnum.Highlight" IsIcon="true" aria-label="@AndroidTexts.PlaybackNext" @onclick="Next">
-            <MaterialIcon Icon="skip_next" Size="var(--size-icon-md)"/>
+            <MaterialIcon Icon="skip_next" Size="IconSizeEnum.Medium"/>
         </Button>
     </div>
 </div>

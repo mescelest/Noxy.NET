@@ -4,7 +4,7 @@
     <ThemeToggle class="group" TType="ThemeEnum" Label="@AppTexts.SettingsTheme">
         <Template Context="theme">
             <button type="button" class="option" data-pressed="@IsPressed(theme.Value, theme.Service)" aria-pressed="@PressedValue(theme.Value, theme.Service)" aria-label="@theme.Value" title="@theme.Value" @onclick="() => theme.Service.SetTheme(theme.Value)">
-                <MaterialIcon Icon="@IconOf(theme.Value)" Size="var(--size-icon-sm)"/>
+                <MaterialIcon Icon="@IconOf(theme.Value)" Size="IconSizeEnum.Small"/>
             </button>
         </Template>
     </ThemeToggle>

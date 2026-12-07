@@ -1,18 +1,16 @@
-/* The small equalizer of the playing song, in the place of its status icon: three bars standing on a line. */
+/* The small equalizer of the playing song, in the place of its status icon: four bars standing on a line. */
 .PlayingIndicator {
-    /* A little smaller than the icons around it (the pause icon takes the same size). */
-    --size-playing-indicator: calc(var(--size-icon-sm) - var(--size-gap-tiny));
-
     display: inline-flex;
     align-items: flex-end;
     justify-content: center;
     column-gap: var(--size-gap-tiny);
-    height: var(--size-playing-indicator);
+    width: var(--size-icon-sm);
+    height: var(--size-icon-sm);
     color: var(--color-theme);
 }
 
 .bar {
-    width: calc(var(--size-gap-xxxs) * 1.25);
+    width: var(--size-gap-xxxs);
     height: 100%;
     border-radius: var(--size-border-radius-sm);
     background: currentColor;
@@ -26,11 +24,15 @@
 }
 
 .PlayingIndicator[data-playing] .bar:nth-child(2) {
-    animation-delay: calc(-0.9 * var(--animation-length-long));
+    animation-delay: calc(-0.75 * var(--animation-length-long));
 }
 
 .PlayingIndicator[data-playing] .bar:nth-child(3) {
-    animation-delay: calc(-1.8 * var(--animation-length-long));
+    animation-delay: calc(-1.5 * var(--animation-length-long));
+}
+
+.PlayingIndicator[data-playing] .bar:nth-child(4) {
+    animation-delay: calc(-2.25 * var(--animation-length-long));
 }
 
 @keyframes equalize {

@@ -13,10 +13,10 @@
             <span class="artist text-ellipsis">@ArtistLine</span>
         </button>
         <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" IsIcon="true" title="@ToggleLabel" aria-label="@ToggleLabel" @onclick="Toggle">
-            <MaterialIcon Icon="@ToggleIcon" Size="var(--size-icon-md)"/>
+            <MaterialIcon Icon="@ToggleIcon" Size="IconSizeEnum.Medium"/>
         </Button>
         <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" IsIcon="true" title="@AndroidTexts.PlaybackNext" aria-label="@AndroidTexts.PlaybackNext" @onclick="Next">
-            <MaterialIcon Icon="skip_next" Size="var(--size-icon-md)"/>
+            <MaterialIcon Icon="skip_next" Size="IconSizeEnum.Medium"/>
         </Button>
     </div>
 }

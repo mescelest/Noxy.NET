@@ -37,11 +37,11 @@
             {
                 <EmptyState Title="@AppTexts.HomeNoPlaylistsTitle" Description="@AppTexts.HomeNoPlaylistsDescription">
                     <Graphic>
-                        <MaterialIcon Icon="queue_music" Size="var(--size-icon-xxl)"/>
+                        <MaterialIcon Icon="queue_music" Size="IconSizeEnum.ExtraExtraLarge"/>
                     </Graphic>
                     <ChildContent>
                         <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" @onclick="ClickNewPlaylistHandler">
-                            <MaterialIcon Icon="add" Size="var(--size-icon-sm)"/>
+                            <MaterialIcon Icon="add" Size="IconSizeEnum.Small"/>
                             @AppTexts.NewPlaylistTitle
                         </Button>
                     </ChildContent>

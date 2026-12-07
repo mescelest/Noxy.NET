@@ -10,7 +10,7 @@
     {
         <EmptyState Title="@AppTexts.AdminLoadFailedTitle" Description="@StateRights.Value.LoadMessage">
             <Graphic>
-                <MaterialIcon Icon="error" Size="var(--size-icon-xxl)"/>
+                <MaterialIcon Icon="error" Size="IconSizeEnum.ExtraExtraLarge"/>
             </Graphic>
             <ChildContent>
                 <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" @onclick="Retry">@AppTexts.AdminLoadFailedRetry</Button>

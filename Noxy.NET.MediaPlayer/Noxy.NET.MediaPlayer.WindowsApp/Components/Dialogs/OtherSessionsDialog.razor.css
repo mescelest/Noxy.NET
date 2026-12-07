@@ -1,0 +1,65 @@
+h2 {
+    margin: 0;
+}
+
+.list, .members {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.list {
+    display: flex;
+    flex-flow: column;
+    row-gap: var(--size-gap-sm);
+    min-height: 0;
+    overflow-y: auto;
+}
+
+/* Each session is a box of its own, so it is plain which devices belong to which session. */
+.session {
+    display: flex;
+    flex-flow: column;
+    row-gap: var(--size-gap-xxs);
+    padding: var(--size-gap-xs);
+    border: var(--size-border-width-sm) solid var(--color-offset-primary-lg);
+    border-radius: var(--size-border-radius-lg);
+}
+
+/* What the session plays on the left and the button to join at the end of the same row. */
+.head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    column-gap: var(--size-gap-xs);
+    padding-bottom: var(--size-gap-xs);
+    border-bottom: var(--size-border-width-sm) solid var(--color-offset-primary-lg);
+}
+
+.head ::deep > .track {
+    flex: 1 1 auto;
+}
+
+.head ::deep > .join {
+    flex: 0 0 auto;
+}
+
+/* The devices in the session, one row each, the way the device list of the popover shows them. */
+.member {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--size-gap-xxs);
+    min-height: var(--size-control-sm);
+    font: var(--font-message);
+}
+
+.member[data-active] {
+    font-weight: bold;
+}
+
+.active {
+    flex: 0 0 auto;
+    color: var(--color-success);
+    font: var(--font-label);
+}

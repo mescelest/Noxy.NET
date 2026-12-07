@@ -35,7 +35,7 @@
                         <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" @onclick="ClickClearSortHandler">@AppTexts.PlaylistClearSort</Button>
                     }
                     <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" aria-label="@AppTexts.CommonPlay" @onclick="ClickPlayHandler">
-                        <MaterialIcon Icon="play_arrow" Size="var(--size-icon-md)"/>
+                        <MaterialIcon Icon="play_arrow" Size="IconSizeEnum.Medium"/>
                         <span>@AppTexts.CommonPlay</span>
                     </Button>
                     <UploadMediaButton Appearance="ButtonAppearanceEnum.Outline"/>
@@ -43,7 +43,7 @@
                     {
                         <Button Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" aria-label="@AppTexts.PlaylistActions" aria-haspopup="menu"
                                 popovertarget="@PlaylistContextMenu.MenuID(summary.ID, PlaylistContextMenu.PlacePage)">
-                            <MaterialIcon Icon="more_horiz" Size="var(--size-icon-md)"/>
+                            <MaterialIcon Icon="more_horiz" Size="IconSizeEnum.Medium"/>
                         </Button>
                         <PlaylistContextMenu Playlist="summary" Place="@PlaylistContextMenu.PlacePage"/>
                     }

@@ -11,11 +11,11 @@
             <InputControlText class="name" Size="16" @bind-Value:get="@Block.Name" @bind-Value:set="OnInputNameChange"/>
 
             <Button Type="@HTMLButtonTypeEnum.Button" Status="StatusEnum.Success" IsIcon="true" @onclick="OnButtonCloneClick" title="Clone block" aria-label="Clone block">
-                <MaterialIcon Icon="content_copy" Size="20px"/>
+                <MaterialIcon Icon="content_copy" Size="IconSizeEnum.ExtraSmall"/>
             </Button>
 
             <Button Type="@HTMLButtonTypeEnum.Button" Status="StatusEnum.Error" IsIcon="true" @onclick="OnButtonDeleteClick" title="Delete block" aria-label="Delete block">
-                <MaterialIcon Icon="remove" Size="20px"/>
+                <MaterialIcon Icon="remove" Size="IconSizeEnum.ExtraSmall"/>
             </Button>
 
         </div>

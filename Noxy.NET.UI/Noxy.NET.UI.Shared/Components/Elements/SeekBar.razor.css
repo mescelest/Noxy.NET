@@ -18,7 +18,7 @@
 }
 
 /* While the thumb is held the fill and the dot follow it at once. */
-.SeekBar:active {
+.SeekBar:active, .SeekBar[data-dragging] {
     transition: none;
 }
 

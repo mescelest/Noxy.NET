@@ -10,7 +10,7 @@
     <Section Title="@AppTexts.SectionDeviceTitle">
         <HeaderContent>
             <Button Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" disabled="@IsOffline" title="@RefreshTitle" aria-label="@AppTexts.DeviceRefreshLibrary" @onclick="RefreshLibrary">
-                <MaterialIcon Icon="refresh" Size="var(--size-icon-sm)"/>
+                <MaterialIcon Icon="refresh" Size="IconSizeEnum.Small"/>
             </Button>
         </HeaderContent>
         <ChildContent>
@@ -40,16 +40,16 @@
                 <div class="danger">
                     <ButtonConfirm Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Warning" OnConfirm="ResetPreferences">
                         <ChildContent>
-                            <MaterialIcon Icon="restart_alt" Size="var(--size-icon-sm)"/>
+                            <MaterialIcon Icon="restart_alt" Size="IconSizeEnum.Small"/>
                             @AppTexts.ResetPreferencesButton
                         </ChildContent>
                         <ConfirmContent>
-                            <MaterialIcon Icon="check" Size="var(--size-icon-sm)"/>
+                            <MaterialIcon Icon="check" Size="IconSizeEnum.Small"/>
                             @AppTexts.ResetPreferencesConfirm
                         </ConfirmContent>
                     </ButtonConfirm>
                     <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Error" @onclick="AskDeleteAllData">
-                        <MaterialIcon Icon="delete_forever" Size="var(--size-icon-sm)"/>
+                        <MaterialIcon Icon="delete_forever" Size="IconSizeEnum.Small"/>
                         @AppTexts.DeleteAllDataButton
                     </Button>
                 </div>

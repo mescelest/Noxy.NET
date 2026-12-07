@@ -3,7 +3,7 @@
 @inherits BaseComponentElementFluxor
 
 <div @attributes="AdditionalAttributes" class="@CssClass">
-    <MaterialIcon Icon="format_size" Size="var(--size-icon-md)"/>
+    <MaterialIcon Icon="format_size" Size="IconSizeEnum.Medium"/>
     <InputElementRange Min="SettingCatalog.LyricsTextSize.Minimum" Max="SettingCatalog.LyricsTextSize.Maximum" Step="5" WheelStep="10" ShowValue="true" ValueFormat="FormatTextSize" Value="_textSize" OnChange="PreviewTextSize" OnCommit="SaveTextSize"
                        aria-label="@AppTexts.LyricsCurrentTextSize" title="@AppTexts.LyricsCurrentTextSize"/>
 </div>

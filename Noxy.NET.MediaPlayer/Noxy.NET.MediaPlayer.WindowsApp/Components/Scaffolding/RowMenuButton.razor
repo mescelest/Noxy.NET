@@ -2,7 +2,7 @@
 
 <span @attributes="AdditionalAttributes" class="@CssClass" @onclick="IgnoreClick" @onclick:stopPropagation @ondblclick="IgnoreClick" @ondblclick:stopPropagation>
     <Button Type="@HTMLButtonTypeEnum.Button" class="dots" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@AppTexts.RowMenu" title="@AppTexts.RowMenu" aria-haspopup="menu" @onclick="ClickHandler">
-        <MaterialIcon Icon="more_horiz" Size="var(--size-icon-sm)"/>
+        <MaterialIcon Icon="more_horiz" Size="IconSizeEnum.Small"/>
     </Button>
 </span>
 

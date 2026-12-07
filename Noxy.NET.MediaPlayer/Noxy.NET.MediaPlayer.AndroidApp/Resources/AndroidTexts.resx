@@ -80,6 +80,10 @@
     <value>Settings</value>
         <comment>The title of the Settings page.</comment>
   </data>
+    <data name="SettingHelpButton" xml:space="preserve">
+    <value>Explanation</value>
+        <comment>The label of the question mark button next to a setting that shows what the setting does.</comment>
+  </data>
     <data name="SettingsSignOut" xml:space="preserve">
     <value>Sign out</value>
         <comment>The button on the Settings page that signs the user out.</comment>

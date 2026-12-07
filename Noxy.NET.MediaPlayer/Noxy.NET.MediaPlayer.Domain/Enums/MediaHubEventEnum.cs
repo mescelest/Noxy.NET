@@ -16,7 +16,7 @@ public enum MediaHubEventEnum
     GenreUpdated,
     GenreDeleted,
     SettingUpdated,
-    DeviceListChanged,
+    SessionListChanged,
     PlayerStateChanged,
     QueueChanged,
     QueueSnapshot,

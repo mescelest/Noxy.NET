@@ -403,14 +403,68 @@ namespace Noxy.NET.MediaPlayer.WindowsApp.Resources {
         }
         
         /// <summary>
-        ///     Looks up a localized string similar to another device.
+        ///     Looks up a localized string similar to Show other sessions.
         /// </summary>
-        public static string DevicePickerAnotherDevice {
+        public static string DevicePickerShowOthers {
             get {
-                return ResourceManager.GetString("DevicePickerAnotherDevice", resourceCulture);
+                return ResourceManager.GetString("DevicePickerShowOthers", resourceCulture);
             }
         }
         
+        /// <summary>
+        ///     Looks up a localized string similar to No other sessions are running..
+        /// </summary>
+        public static string OtherSessionsNone {
+            get {
+                return ResourceManager.GetString("OtherSessionsNone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Join a session?.
+        /// </summary>
+        public static string SessionPromptTitle {
+            get {
+                return ResourceManager.GetString("SessionPromptTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Stay solo.
+        /// </summary>
+        public static string SessionStaySolo {
+            get {
+                return ResourceManager.GetString("SessionStaySolo", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Other sessions.
+        /// </summary>
+        public static string OtherSessionsTitle {
+            get {
+                return ResourceManager.GetString("OtherSessionsTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Join.
+        /// </summary>
+        public static string DevicePickerJoin {
+            get {
+                return ResourceManager.GetString("DevicePickerJoin", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Leave session.
+        /// </summary>
+        public static string DevicePickerLeave {
+            get {
+                return ResourceManager.GetString("DevicePickerLeave", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///     Looks up a localized string similar to Moving playback to {0}….
         /// </summary>
@@ -430,34 +484,61 @@ namespace Noxy.NET.MediaPlayer.WindowsApp.Resources {
         }
         
         /// <summary>
-        ///     Looks up a localized string similar to Playing on {0}.
+        ///     Looks up a localized string similar to Play on {0}.
         /// </summary>
-        public static string DevicePickerPlayingOn {
+        public static string DevicePickerPlayOn {
             get {
-                return ResourceManager.GetString("DevicePickerPlayingOn", resourceCulture);
+                return ResourceManager.GetString("DevicePickerPlayOn", resourceCulture);
             }
         }
         
         /// <summary>
-        ///     Looks up a localized string similar to This device.
+        ///     Looks up a localized string similar to Nothing playing.
         /// </summary>
-        public static string DevicePickerThisDevice {
+        public static string DevicePickerNothingPlaying {
             get {
-                return ResourceManager.GetString("DevicePickerThisDevice", resourceCulture);
+                return ResourceManager.GetString("DevicePickerNothingPlaying", resourceCulture);
             }
         }
-        
+
         /// <summary>
-        ///     Looks up a localized string similar to {0} (this device).
+        ///     Looks up a localized string similar to (Active).
         /// </summary>
-        public static string DevicePickerThisDeviceNamed {
+        public static string DevicePickerActiveMark {
             get {
-                return ResourceManager.GetString("DevicePickerThisDeviceNamed", resourceCulture);
+                return ResourceManager.GetString("DevicePickerActiveMark", resourceCulture);
             }
         }
-        
+
         /// <summary>
-        ///     Looks up a localized string similar to Choose device to play on.
+        ///     Looks up a localized string similar to Player.
+        /// </summary>
+        public static string DevicePickerRolePlayer {
+            get {
+                return ResourceManager.GetString("DevicePickerRolePlayer", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Remote.
+        /// </summary>
+        public static string DevicePickerRoleRemote {
+            get {
+                return ResourceManager.GetString("DevicePickerRoleRemote", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Solo.
+        /// </summary>
+        public static string DevicePickerRoleSolo {
+            get {
+                return ResourceManager.GetString("DevicePickerRoleSolo", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Your session.
         /// </summary>
         public static string DevicePickerTitle {
             get {
@@ -2979,6 +3060,51 @@ namespace Noxy.NET.MediaPlayer.WindowsApp.Resources {
         public static string SettingKeepQueuedItemsHelp {
             get {
                 return ResourceManager.GetString("SettingKeepQueuedItemsHelp", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Playing together.
+        /// </summary>
+        public static string SettingSessionJoinMode {
+            get {
+                return ResourceManager.GetString("SettingSessionJoinMode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to What a device you sign in on does when another of your devices is already playing. It applies to every device of your account..
+        /// </summary>
+        public static string SettingSessionJoinModeHelp {
+            get {
+                return ResourceManager.GetString("SettingSessionJoinModeHelp", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Join automatically.
+        /// </summary>
+        public static string SessionJoinModeJoin {
+            get {
+                return ResourceManager.GetString("SessionJoinModeJoin", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Ask me first.
+        /// </summary>
+        public static string SessionJoinModeAsk {
+            get {
+                return ResourceManager.GetString("SessionJoinModeAsk", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Always play on its own.
+        /// </summary>
+        public static string SessionJoinModeOwn {
+            get {
+                return ResourceManager.GetString("SessionJoinModeOwn", resourceCulture);
             }
         }
         

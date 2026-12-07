@@ -5,11 +5,11 @@
     <span class="label">@Label:</span>
     <span class="items">@ChildContent</span>
     <Button Type="@HTMLButtonTypeEnum.Button" class="edit" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@EditText" title="@EditText" @onclick="ClickEditHandler">
-        <MaterialIcon class="pencil" Icon="edit" Size="var(--size-icon-xs)"/>
+        <MaterialIcon class="pencil" Icon="edit" Size="IconSizeEnum.ExtraSmall"/>
     </Button>
     @if (IsPendingCurrent)
     {
-        <MaterialIcon class="pending" Icon="fiber_manual_record" Size="var(--size-icon-xs)" title="@AppTexts.SongPending"/>
+        <MaterialIcon class="pending" Icon="fiber_manual_record" Size="IconSizeEnum.ExtraSmall" title="@AppTexts.SongPending"/>
     }
 </div>
 

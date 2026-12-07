@@ -43,18 +43,20 @@ public class SettingFlowTest
         Assert.Matches("^\"[0-9a-f]{64}\"$", response.GetETag());
         Assert.Equal(
         [
-            SettingKey.Shuffle, SettingKey.Repeat, SettingKey.MergeOnRename, SettingKey.KeepQueuedItems, SettingKey.PrefetchCount, SettingKey.UpdateFileMetadata, SettingKey.UnmuteVolume, SettingKey.VolumeWheelStep, SettingKey.NormalizeVolume,
+            SettingKey.Shuffle, SettingKey.Repeat, SettingKey.MergeOnRename, SettingKey.KeepQueuedItems, SettingKey.SessionJoinMode, SettingKey.PrefetchCount, SettingKey.UpdateFileMetadata, SettingKey.UnmuteVolume, SettingKey.VolumeWheelStep,
+            SettingKey.NormalizeVolume,
             SettingKey.LoudnessTarget, SettingKey.CrossfadeSeconds, SettingKey.LyricsStepMilliseconds, SettingKey.LyricsFineStepMilliseconds, SettingKey.SongExportPattern, SettingKey.LyricsExportPattern, SettingKey.LyricsTextSize,
             SettingKey.LyricsStampDecimals, SettingKey.SearchDelayMilliseconds, SettingKey.SearchHotkey
         ], list.Select(x => x.Key).ToList());
         Assert.Equal(
             [
-                SettingValueTypeEnum.Enum, SettingValueTypeEnum.Enum, SettingValueTypeEnum.Boolean, SettingValueTypeEnum.Boolean, SettingValueTypeEnum.Integer, SettingValueTypeEnum.Boolean, SettingValueTypeEnum.Integer, SettingValueTypeEnum.Integer,
+                SettingValueTypeEnum.Enum, SettingValueTypeEnum.Enum, SettingValueTypeEnum.Boolean, SettingValueTypeEnum.Boolean, SettingValueTypeEnum.Enum, SettingValueTypeEnum.Integer, SettingValueTypeEnum.Boolean, SettingValueTypeEnum.Integer,
+                SettingValueTypeEnum.Integer,
                 SettingValueTypeEnum.Boolean, SettingValueTypeEnum.Integer, SettingValueTypeEnum.Integer, SettingValueTypeEnum.Integer, SettingValueTypeEnum.Integer, SettingValueTypeEnum.Text, SettingValueTypeEnum.Text, SettingValueTypeEnum.Integer,
                 SettingValueTypeEnum.Integer, SettingValueTypeEnum.Integer, SettingValueTypeEnum.Text
             ],
             list.Select(x => x.ValueType).ToList());
-        Assert.Equal(["Off", "No", "False", "False", "3", "False", "50", "5", "True", "-18", "0", "1000", "100", "{title}", "{artist} - {title}", "100", "1", "300", "Ctrl+KeyK"], list.Select(x => Value(x).ToString()).ToList());
+        Assert.Equal(["Off", "No", "False", "False", "Join", "3", "True", "50", "5", "True", "-18", "0", "1000", "100", "{title}", "{artist} - {title}", "100", "1", "300", "Ctrl+KeyK"], list.Select(x => Value(x).ToString()).ToList());
         Assert.Contains("\"valueType\":\"Enum\"", body);
         Assert.All(list, x => Assert.Equal(DateTime.UnixEpoch, x.TimeModified));
     }
@@ -116,6 +118,7 @@ public class SettingFlowTest
         HttpResponseMessage shuffle = await Patch(api, user, SettingKey.Shuffle, """{"value":"SpreadArtists"}""");
         HttpResponseMessage merge = await Patch(api, user, SettingKey.MergeOnRename, """{"value":true}""");
         HttpResponseMessage keep = await Patch(api, user, SettingKey.KeepQueuedItems, """{"value":true}""");
+        HttpResponseMessage joinMode = await Patch(api, user, SettingKey.SessionJoinMode, """{"value":"Own"}""");
         HttpResponseMessage prefetch = await Patch(api, user, SettingKey.PrefetchCount, """{"value":5}""");
         HttpResponseMessage update = await Patch(api, user, SettingKey.UpdateFileMetadata, """{"value":false}""");
         HttpResponseMessage unmute = await Patch(api, user, SettingKey.UnmuteVolume, """{"value":80}""");
@@ -134,12 +137,13 @@ public class SettingFlowTest
         HttpResponseMessage listResponse = await api.GetPath(user.Token, "/Settings");
         List<ResponseSetting> list = await listResponse.ReadJson<List<ResponseSetting>>();
 
-        Assert.All([repeat, shuffle, merge, keep, prefetch, update, unmute, wheel, normalize, target, crossfade, lyricsStep, lyricsFine, songPattern, lyricsPattern, lyricsSize, lyricsDecimals, searchDelay, searchHotkey],
+        Assert.All([repeat, shuffle, merge, keep, joinMode, prefetch, update, unmute, wheel, normalize, target, crossfade, lyricsStep, lyricsFine, songPattern, lyricsPattern, lyricsSize, lyricsDecimals, searchDelay, searchHotkey],
             x => Assert.Equal(HttpStatusCode.OK, x.StatusCode));
         Assert.Equal("SpreadArtists", Value(list.Single(x => x.Key == SettingKey.Shuffle)).GetString());
         Assert.Equal("Forever", Value(list.Single(x => x.Key == SettingKey.Repeat)).GetString());
         Assert.True(Value(list.Single(x => x.Key == SettingKey.KeepQueuedItems)).GetBoolean());
         Assert.True(Value(list.Single(x => x.Key == SettingKey.MergeOnRename)).GetBoolean());
+        Assert.Equal("Own", Value(list.Single(x => x.Key == SettingKey.SessionJoinMode)).GetString());
         Assert.Equal(5, Value(list.Single(x => x.Key == SettingKey.PrefetchCount)).GetInt32());
         Assert.False(Value(list.Single(x => x.Key == SettingKey.UpdateFileMetadata)).GetBoolean());
         Assert.Equal(80, Value(list.Single(x => x.Key == SettingKey.UnmuteVolume)).GetInt32());

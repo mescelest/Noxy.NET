@@ -11,7 +11,7 @@
 
 <div @ref="_root" @attributes="AdditionalAttributes" class="@CssClass">
     <div class="bar">
-        <span class="hint" aria-hidden="true"><MaterialIcon Icon="search" Size="var(--size-icon-md)"/></span>
+        <span class="hint" aria-hidden="true"><MaterialIcon Icon="search" Size="IconSizeEnum.Medium"/></span>
         <InputControlText class="field" Type="WebFormInputTextTypeEnum.Search" OnInputDelay="_delay" placeholder="@AppTexts.SearchPlaceholder" aria-label="@AppTexts.SearchTitle" role="combobox" aria-expanded="@AriaExpanded" aria-controls="@ListID"
                           aria-activedescendant="@ActiveRowID" @onkeydown="HandleKeyDown" @onkeyup="HandleKeyUp" @bind-Value:get="_query" @bind-Value:set="ChangeQuery"/>
     </div>
@@ -24,7 +24,7 @@
         {
             <EmptyState Title="@AppTexts.SearchNoMatch" Description="@AppTexts.SearchNoMatchDescription">
                 <Graphic>
-                    <MaterialIcon Icon="search_off" Size="var(--size-icon-xxl)"/>
+                    <MaterialIcon Icon="search_off" Size="IconSizeEnum.ExtraExtraLarge"/>
                 </Graphic>
             </EmptyState>
         }
@@ -45,7 +45,7 @@
                         }
                         else
                         {
-                            <span class="icon"><MaterialIcon Icon="@IconOf(item.Kind)" Size="var(--size-icon-sm)"/></span>
+                            <span class="icon"><MaterialIcon Icon="@IconOf(item.Kind)" Size="IconSizeEnum.Small"/></span>
                         }
                         <div class="text">
                             <Ellipsis class="name" Text="@item.Name"/>
@@ -76,7 +76,7 @@
         {
             <div id="@RowID(_itemList.Count)" class="row show-in-page" role="option" data-selected="@IsRowSelected(_itemList.Count)" aria-selected="@AriaSelectedOf(_itemList.Count)" @onclick="ShowInPage" @onmousemove="() => Hover(_itemList.Count)"
                  @onmousedown:preventDefault>
-                <span class="icon"><MaterialIcon Icon="open_in_new" Size="var(--size-icon-sm)"/></span>
+                <span class="icon"><MaterialIcon Icon="open_in_new" Size="IconSizeEnum.Small"/></span>
                 <Ellipsis class="name" Text="@AppTexts.SearchShowInPage"/>
                 <span class="keys">(@AppTexts.SearchKeyShowInPage)</span>
             </div>

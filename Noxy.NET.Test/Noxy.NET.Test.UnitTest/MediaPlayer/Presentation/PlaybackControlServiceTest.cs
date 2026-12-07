@@ -91,6 +91,38 @@ public class PlaybackControlServiceTest
         await _control.MoveInQueue(id, id);
     }
 
+    #region -- Sessions --
+
+    [Theory]
+    [InlineData(PlaybackRoleEnum.Active, true)]
+    [InlineData(PlaybackRoleEnum.Controller, false)]
+    [InlineData(PlaybackRoleEnum.Local, false)]
+    public async Task Join_PausesThePlayerFirst_OnlyWhenThisDeviceIsTheActiveOne(PlaybackRoleEnum role, bool pauses)
+    {
+        _remote.Role = role;
+        Guid sessionID = Guid.CreateVersion7();
+
+        Assert.True(await _control.JoinSession(sessionID));
+
+        Assert.Equal(pauses, _player.CallList.Contains("Pause"));
+        Assert.Equal([sessionID], _remote.JoinedList);
+    }
+
+    [Theory]
+    [InlineData(PlaybackRoleEnum.Active, true)]
+    [InlineData(PlaybackRoleEnum.Controller, false)]
+    public async Task Leave_PausesThePlayerFirst_OnlyWhenThisDeviceIsTheActiveOne(PlaybackRoleEnum role, bool pauses)
+    {
+        _remote.Role = role;
+
+        await _control.LeaveSession();
+
+        Assert.Equal(pauses, _player.CallList.Contains("Pause"));
+        Assert.Equal(1, _remote.LeaveCount);
+    }
+
+    #endregion -- Sessions --
+
     #region -- Routing --
 
     [Fact]

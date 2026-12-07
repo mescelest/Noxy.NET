@@ -8,7 +8,7 @@
     {
         <Button Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" title="@AppTexts.HeaderInvite" aria-label="@AppTexts.HeaderInvite" data-pressed="@IsOnInvites" aria-pressed="@InvitesPressedValue"
                 @onclick="ClickInviteHandler">
-            <MaterialIcon Icon="person_add" Size="var(--size-icon-sm)"/>
+            <MaterialIcon Icon="person_add" Size="IconSizeEnum.Small"/>
         </Button>
     }
     @if (StateRights.Value.ShowAdminButton)
@@ -17,7 +17,7 @@
         <Button Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" title="@AppTexts.HeaderAdminPanel" aria-label="@AppTexts.HeaderAdminPanel" data-pressed="@IsOnAdmin"
                 aria-pressed="@AdminPressedValue"
                 @onclick="ClickAdminHandler">
-            <MaterialIcon Icon="admin_panel_settings" Size="var(--size-icon-sm)"/>
+            <MaterialIcon Icon="admin_panel_settings" Size="IconSizeEnum.Small"/>
         </Button>
     }
 </div>

@@ -1,7 +1,7 @@
 @inherits BaseComponentElement
 
 <span @attributes="AdditionalAttributes" class="@CssClass" style="@StyleCurrent" aria-hidden="true">
-    <MaterialIcon Icon="queue_music" Size="@IconSize"/>
+    <MaterialIcon Icon="queue_music" Size="IconSizeCurrent"/>
 </span>
 
 @code {
@@ -14,9 +14,10 @@
     [Parameter]
     public string? Size { get; set; }
 
-    // The icon in the square, as a CSS length; unset, it is --size-icon-xs.
+    // The icon in the square; unset, it is extra small.
     [Parameter]
-    public string? IconSize { get; set; } = "var(--size-icon-xs)";
+    public IconSizeEnum? IconSize { get; set; }
+    private IconSizeEnum IconSizeCurrent => IconSize ?? IconSizeEnum.ExtraSmall;
 
     private string StyleCurrent => Size is null ? $"--playlist-hue: {Hue}" : $"--playlist-hue: {Hue}; --size-playlist-art: {Size}";
 

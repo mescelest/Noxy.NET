@@ -10,7 +10,7 @@
     <div class="tool-row">
         <InputControlText class="search" Type="WebFormInputTextTypeEnum.Search" OnInputDelay="0" placeholder="@SearchText" aria-label="@SearchText" @bind-Value:get="_search" @bind-Value:set="ChangeSearch"/>
         <Button Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@AddText" title="@AddText" @onclick="ClickAddHandler">
-            <MaterialIcon Icon="add" Size="var(--size-icon-sm)"/>
+            <MaterialIcon Icon="add" Size="IconSizeEnum.Small"/>
         </Button>
     </div>
 
@@ -42,7 +42,7 @@
                     <span class="count">@CountText(row)</span>
                     <Button class="more" Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@MoreText(row)" title="@MoreText(row)" aria-haspopup="menu"
                             @onclick="args => OpenRowMenu(args, row)">
-                        <MaterialIcon Icon="more_horiz" Size="var(--size-icon-sm)"/>
+                        <MaterialIcon Icon="more_horiz" Size="IconSizeEnum.Small"/>
                     </Button>
                 </div>
             }

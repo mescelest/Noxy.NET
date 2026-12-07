@@ -268,7 +268,8 @@ public class PlaybackReporterService(IPlayerService servicePlayer, IQueueService
             Repeat = signature.Repeat,
             CurrentItemID = signature.ItemID,
             Title = Truncate(mediaFile?.Title),
-            Artist = Truncate(mediaFile?.Artist)
+            Artist = Truncate(mediaFile?.Artist),
+            AlbumID = mediaFile?.AlbumID
         };
     }
 

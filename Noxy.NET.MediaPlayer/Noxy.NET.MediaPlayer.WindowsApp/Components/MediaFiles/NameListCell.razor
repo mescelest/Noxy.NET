@@ -13,7 +13,7 @@
     {
         <button type="button" class="more" draggable="false" popovertarget="@_popoverID" aria-haspopup="true" aria-label="@AppTexts.TableShowAllNames" title="@AppTexts.TableShowAllNames"
                 @onclick="IgnoreClick" @onclick:stopPropagation @ondblclick="IgnoreClick" @ondblclick:stopPropagation>
-            <MaterialIcon Icon="expand_more" Size="var(--size-icon-sm)"/>
+            <MaterialIcon Icon="expand_more" Size="IconSizeEnum.Small"/>
         </button>
 
         <Popover ID="@_popoverID" Side="PlacementSideEnum.Bottom" Align="PlacementAlignEnum.Start" class="list PopoverSurface">

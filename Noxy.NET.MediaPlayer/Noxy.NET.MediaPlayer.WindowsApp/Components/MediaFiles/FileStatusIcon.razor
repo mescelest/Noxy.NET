@@ -7,16 +7,16 @@
             <PlayingIndicator/>
             break;
         case FileSyncStateEnum.OnDevice:
-            <MaterialIcon Icon="check_circle" Size="var(--size-icon-sm)"/>
+            <MaterialIcon Icon="check_circle" Size="IconSizeEnum.Small"/>
             break;
         case FileSyncStateEnum.Downloading:
-            <MaterialIcon Icon="downloading" Size="var(--size-icon-sm)"/>
+            <MaterialIcon Icon="downloading" Size="IconSizeEnum.Small"/>
             break;
         case FileSyncStateEnum.Failed:
-            <MaterialIcon Icon="error" Size="var(--size-icon-sm)"/>
+            <MaterialIcon Icon="error" Size="IconSizeEnum.Small"/>
             break;
         case FileSyncStateEnum.NotDownloaded:
-            <MaterialIcon Icon="pending" Size="var(--size-icon-sm)"/>
+            <MaterialIcon Icon="pending" Size="IconSizeEnum.Small"/>
             break;
         default:
             throw new InvalidEnumArgumentException(nameof(State), (int)StateCurrent, typeof(FileSyncStateEnum));
@@ -24,7 +24,7 @@
     @if (ShowOutdated)
     {
         <span class="badge">
-            <MaterialIcon Icon="priority_high" Size="var(--size-icon-xxs)"/>
+            <MaterialIcon Icon="priority_high" Size="IconSizeEnum.ExtraExtraSmall"/>
         </span>
     }
 </span>

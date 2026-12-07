@@ -13,6 +13,7 @@ public class RemotePlaybackServiceTest
     private readonly FakeMediaHubService _hub = new() { IsConnected = true };
     private readonly FakeDeviceStore _storeDevice = new();
     private readonly FakeQueueService _queue = new();
+    private readonly FakeSettingService _setting = new();
     private readonly FakeTimeProvider _time = new();
     private readonly FakeLogger<RemotePlaybackService> _logger = new();
     private readonly DeviceService _serviceDevice;
@@ -22,13 +23,18 @@ public class RemotePlaybackServiceTest
     public RemotePlaybackServiceTest()
     {
         _serviceDevice = new(_storeDevice);
-        _service = new(_hub, _serviceDevice, _queue, _time, _logger);
+        _service = new(_hub, _serviceDevice, _queue, _setting, _time, _logger);
         _service.Changed += () => _changedCount++;
     }
 
     private static ResponseDevice Device(Guid id, string name, bool isActive)
     {
         return new() { DeviceID = id, Name = name, IsActive = isActive };
+    }
+
+    private static ResponseSession SessionOf(params ResponseDevice[] memberList)
+    {
+        return new() { SessionID = Guid.CreateVersion7(), Title = null, Artist = null, AlbumID = null, IsPlaying = false, MemberList = [.. memberList] };
     }
 
     private static ResponsePlayerState State(Guid? activeDeviceID, long revision, bool isPlaying = true, double position = 10, Guid? itemID = null)
@@ -48,7 +54,22 @@ public class RemotePlaybackServiceTest
     private async Task<Guid> Connect(params ResponseDevice[] otherDeviceList)
     {
         Guid me = await _serviceDevice.GetDeviceID();
-        _hub.InvokeHandler = (method, _) => method == MediaHubMethodEnum.RegisterDevice ? (List<ResponseDevice>)[Device(me, "Me", false), .. otherDeviceList] : null;
+        _hub.InvokeHandler = (method, _) => method == MediaHubMethodEnum.RegisterDevice ? (List<ResponseSession>)[SessionOf([Device(me, "Me", false), .. otherDeviceList])] : null;
+        _hub.RaiseConnected();
+
+        return me;
+    }
+
+    // The sessions the server answers a registering device with, and what it answers to a join.
+    private async Task<Guid> ConnectWith(params ResponseSession[] sessionList)
+    {
+        Guid me = await _serviceDevice.GetDeviceID();
+        _hub.InvokeHandler = (method, _) => method switch
+        {
+            MediaHubMethodEnum.RegisterDevice => (List<ResponseSession>)[.. sessionList],
+            MediaHubMethodEnum.JoinSession => true,
+            _ => null
+        };
         _hub.RaiseConnected();
 
         return me;
@@ -116,27 +137,128 @@ public class RemotePlaybackServiceTest
         _hub.RaiseConnected();
         Guid other = Guid.NewGuid();
 
-        _hub.RaiseDeviceListChanged([Device(other, "Phone", true)]);
+        _hub.RaiseSessionListChanged([SessionOf(Device(other, "Phone", true))]);
 
-        Assert.Equal(other, _service.ActiveDeviceID);
+        Assert.Single(_service.SessionList);
         Assert.Contains(_logger.EntryList, x => x.Level == LogLevel.Error);
         Assert.DoesNotContain(_logger.EntryList, x => x.Message.Contains("secret"));
         await Task.CompletedTask;
     }
 
     [Fact]
-    public async Task ADeviceListPush_ReplacesTheList()
+    public async Task ASessionListPush_ReplacesTheList_AndTheOwnSessionIsTheOneHoldingThisDevice()
     {
         Guid me = await Connect();
         Guid other = Guid.NewGuid();
+        ResponseSession own = SessionOf(Device(me, "Me", false), Device(other, "Phone", true));
 
-        _hub.RaiseDeviceListChanged([Device(me, "Me", false), Device(other, "Phone", true)]);
+        _hub.RaiseSessionListChanged([SessionOf(Device(Guid.NewGuid(), "Tablet", true)), own]);
+
+        Assert.Equal(own.SessionID, _service.OwnSessionID);
+        Assert.Equal(2, _service.SessionList.Count);
 
         Assert.Equal(other, _service.ActiveDeviceID);
         Assert.Equal(2, _service.DeviceList.Count);
     }
 
     #endregion -- Registering --
+
+    #region -- Joining --
+
+    private static ResponseSession Running()
+    {
+        return SessionOf(Device(Guid.NewGuid(), "Living room PC", true), Device(Guid.NewGuid(), "Phone", false));
+    }
+
+    [Fact]
+    public async Task Register_JoinMode_OneCandidate_JoinsItWithoutAsking()
+    {
+        ResponseSession running = Running();
+        List<List<ResponseSession>> promptList = [];
+        _service.JoinPromptRequested += promptList.Add;
+
+        await ConnectWith(running);
+
+        Assert.Equal([running.SessionID], _hub.ArgumentList(MediaHubMethodEnum.JoinSession).Cast<Guid>());
+        Assert.Empty(promptList);
+    }
+
+    [Fact]
+    public async Task Register_JoinMode_TwoCandidates_AsksInsteadOfJoining()
+    {
+        List<List<ResponseSession>> promptList = [];
+        _service.JoinPromptRequested += promptList.Add;
+
+        await ConnectWith(Running(), Running());
+
+        Assert.Equal(2, Assert.Single(promptList).Count);
+    }
+
+    [Fact]
+    public async Task Register_AskMode_OneCandidate_Asks()
+    {
+        _setting.SessionJoinMode = SessionJoinModeEnum.Ask;
+        List<List<ResponseSession>> promptList = [];
+        _service.JoinPromptRequested += promptList.Add;
+
+        await ConnectWith(Running());
+
+        Assert.Single(Assert.Single(promptList));
+    }
+
+    [Fact]
+    public async Task Register_OwnMode_NeitherJoinsNorAsks()
+    {
+        _setting.SessionJoinMode = SessionJoinModeEnum.Own;
+        List<List<ResponseSession>> promptList = [];
+        _service.JoinPromptRequested += promptList.Add;
+
+        await ConnectWith(Running());
+
+        Assert.Empty(promptList);
+        Assert.Null(_service.OwnSessionID);
+    }
+
+    [Fact]
+    public async Task Register_StayingSolo_IsNotAskedAgainOnTheSameConnection()
+    {
+        List<List<ResponseSession>> promptList = [];
+        _service.JoinPromptRequested += promptList.Add;
+        await ConnectWith(Running(), Running());
+        await _service.Register();
+
+        await _service.Register();
+
+        Assert.Single(promptList);
+    }
+
+    [Fact]
+    public async Task Register_WhenAlreadyInASession_DoesNotDecideAnything()
+    {
+        List<List<ResponseSession>> promptList = [];
+        _service.JoinPromptRequested += promptList.Add;
+        Guid me = await _serviceDevice.GetDeviceID();
+
+        await ConnectWith(SessionOf(Device(me, "Me", false), Device(Guid.NewGuid(), "Phone", true)), Running(), Running());
+
+        Assert.Empty(promptList);
+    }
+
+    [Fact]
+    public async Task Leave_MakesThisDeviceAlone_AtOnce()
+    {
+        Guid me = await Connect(Device(Guid.NewGuid(), "Phone", true));
+        Assert.Equal(PlaybackRoleEnum.Controller, _service.Role);
+
+        await _service.Leave();
+
+        Assert.Null(_service.OwnSessionID);
+        Assert.Equal(PlaybackRoleEnum.Local, _service.Role);
+        Assert.Empty(_service.DeviceList);
+        Assert.NotEqual(Guid.Empty, me);
+    }
+
+    #endregion -- Joining --
 
     #region -- State --
 

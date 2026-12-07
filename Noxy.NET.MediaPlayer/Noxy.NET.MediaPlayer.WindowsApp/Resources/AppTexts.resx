@@ -353,6 +353,26 @@ Nothing is deleted from your library on the server.</value>
     <value>Starting something new to play keeps the songs you added to the queue yourself.</value>
         <comment>The explanation under the keep queued items setting.</comment>
   </data>
+    <data name="SettingSessionJoinMode" xml:space="preserve">
+    <value>Playing together</value>
+        <comment>The label of the session join mode setting.</comment>
+  </data>
+    <data name="SettingSessionJoinModeHelp" xml:space="preserve">
+    <value>What a device you sign in on does when another of your devices is already playing. It applies to every device of your account.</value>
+        <comment>The explanation under the session join mode setting.</comment>
+  </data>
+    <data name="SessionJoinModeJoin" xml:space="preserve">
+    <value>Join automatically</value>
+        <comment>The option of the session join mode setting to join a playing device at once.</comment>
+  </data>
+    <data name="SessionJoinModeAsk" xml:space="preserve">
+    <value>Ask me first</value>
+        <comment>The option of the session join mode setting to ask before joining.</comment>
+  </data>
+    <data name="SessionJoinModeOwn" xml:space="preserve">
+    <value>Always play on its own</value>
+        <comment>The option of the session join mode setting to never join.</comment>
+  </data>
     <data name="SettingUpdateFileMetadata" xml:space="preserve">
     <value>Update file metadata automatically</value>
         <comment>The label of the update file metadata setting.</comment>
@@ -542,8 +562,8 @@ Nothing is deleted from your library on the server.</value>
         <comment>The label of the field for this device's name.</comment>
   </data>
     <data name="DevicePickerTitle" xml:space="preserve">
-    <value>Choose device to play on</value>
-        <comment>The heading of the list of devices to play on.</comment>
+    <value>Your session</value>
+        <comment>The heading of the session this device is in, with the devices in it.</comment>
   </data>
     <data name="DevicePickerNone" xml:space="preserve">
     <value>No devices are online.</value>
@@ -553,21 +573,57 @@ Nothing is deleted from your library on the server.</value>
     <value>Moving playback to {0}…</value>
         <comment>The device button while playback is moved; {0} is the device name.</comment>
   </data>
-    <data name="DevicePickerPlayingOn" xml:space="preserve">
-    <value>Playing on {0}</value>
-        <comment>The device button when another device plays; {0} is its name.</comment>
+    <data name="DevicePickerRoleSolo" xml:space="preserve">
+    <value>Solo</value>
+        <comment>The device button when this device is alone: no session, or a session of one.</comment>
   </data>
-    <data name="DevicePickerThisDevice" xml:space="preserve">
-    <value>This device</value>
-        <comment>The device button when this device plays.</comment>
+    <data name="DevicePickerRolePlayer" xml:space="preserve">
+    <value>Player</value>
+        <comment>The device button when this device makes the sound and other devices are in its session.</comment>
   </data>
-    <data name="DevicePickerThisDeviceNamed" xml:space="preserve">
-    <value>{0} (this device)</value>
-        <comment>The name of this device in the list; {0} is the name.</comment>
+    <data name="DevicePickerRoleRemote" xml:space="preserve">
+    <value>Remote</value>
+        <comment>The device button when this device controls the session of another device.</comment>
   </data>
-    <data name="DevicePickerAnotherDevice" xml:space="preserve">
-    <value>another device</value>
-        <comment>The name used for the active device when its name is not known.</comment>
+    <data name="DevicePickerActiveMark" xml:space="preserve">
+    <value>(Active)</value>
+        <comment>The mark after the name of the device that makes the sound in a session.</comment>
+  </data>
+    <data name="DevicePickerPlayOn" xml:space="preserve">
+    <value>Play on {0}</value>
+        <comment>The tooltip and name of the button that moves playback to a device; {0} is the device name.</comment>
+  </data>
+    <data name="DevicePickerNothingPlaying" xml:space="preserve">
+    <value>Nothing playing</value>
+        <comment>The heading of a session in the list when it has no current media file.</comment>
+  </data>
+    <data name="DevicePickerJoin" xml:space="preserve">
+    <value>Join</value>
+        <comment>The button that puts this device in another session.</comment>
+  </data>
+    <data name="DevicePickerShowOthers" xml:space="preserve">
+    <value>Show other sessions</value>
+        <comment>The button that opens the list of the sessions this device is not in.</comment>
+  </data>
+    <data name="SessionPromptTitle" xml:space="preserve">
+    <value>Join a session?</value>
+        <comment>The title of the dialog that asks a device that just signed in whether to join a session that is already playing.</comment>
+  </data>
+    <data name="SessionStaySolo" xml:space="preserve">
+    <value>Stay solo</value>
+        <comment>The button of that dialog to play on this device alone.</comment>
+  </data>
+    <data name="OtherSessionsTitle" xml:space="preserve">
+    <value>Other sessions</value>
+        <comment>The title of the dialog that lists the sessions this device is not in.</comment>
+  </data>
+    <data name="OtherSessionsNone" xml:space="preserve">
+    <value>No other sessions are running.</value>
+        <comment>The line in that dialog when there is no other session.</comment>
+  </data>
+    <data name="DevicePickerLeave" xml:space="preserve">
+    <value>Leave session</value>
+        <comment>The button that takes this device out of its session.</comment>
   </data>
     <data name="ServerDialogTitle" xml:space="preserve">
     <value>Servers</value>

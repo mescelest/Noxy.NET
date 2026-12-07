@@ -4,12 +4,14 @@
 @implements IDisposable
 
 <div @attributes="AdditionalAttributes" class="@CssClass">
-    <div class="text">
-        <span class="label">@Label</span>
-        <span class="help">@Help</span>
+    <div class="title">
+        <label class="label" for="@InputID">@Label</label>
+        <SettingHelp SettingKey="@SettingKey" Text="@Help"/>
+    </div>
+    <InputControlInteger Size="2" Suffix="@Unit" Min="Declaration?.Minimum" Max="Declaration?.Maximum" Value="_value" ValueChanged="Save" disabled="@IsOffline" ID="@InputID" @key="_resetCount"/>
+    <div class="messages">
         <MessageBox MessageList="_messageList" Status="StatusEnum.Error"/>
     </div>
-    <InputControlInteger Size="2" Suffix="@Unit" Min="Declaration?.Minimum" Max="Declaration?.Maximum" Value="_value" ValueChanged="Save" disabled="@IsOffline" aria-label="@Label" @key="_resetCount"/>
 </div>
 
 @code {
@@ -27,6 +29,8 @@
     // What follows the number, such as "s"; none when it has no unit.
     [Parameter]
     public string? Unit { get; set; }
+
+    private string InputID => $"setting-{SettingKey}";
 
     private int? _value;
     private int _resetCount;

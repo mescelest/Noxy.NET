@@ -8,7 +8,7 @@
         <EndContent>
             <ButtonList>
                 <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" @onclick="ClickAddHandler">
-                    <MaterialIcon Icon="add" Size="var(--size-icon-md)"/>
+                    <MaterialIcon Icon="add" Size="IconSizeEnum.Medium"/>
                     <span>@AppTexts.AdminRolesAdd</span>
                 </Button>
                 <OrganiseSideToggle/>
@@ -27,7 +27,7 @@
         {
             <EmptyState Title="@AppTexts.AdminRolesEmpty">
                 <Graphic>
-                    <MaterialIcon Icon="badge" Size="var(--size-icon-xxl)"/>
+                    <MaterialIcon Icon="badge" Size="IconSizeEnum.ExtraExtraLarge"/>
                 </Graphic>
             </EmptyState>
         }

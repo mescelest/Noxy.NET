@@ -6,27 +6,27 @@
 <nav @attributes="AdditionalAttributes" class="@CssClass" aria-label="@AppTexts.SidebarMain">
     <div class="link-list">
         <NavLink class="link" href="" Match="NavLinkMatch.All" @onclick="OnNavigate">
-            <MaterialIcon Icon="home" Size="var(--size-icon-sm)"/>
+            <MaterialIcon Icon="home" Size="IconSizeEnum.Small"/>
             <Ellipsis Text="@AppTexts.SidebarHome"/>
         </NavLink>
         <NavLink class="link" href="library" @onclick="OnNavigate">
-            <MaterialIcon Icon="library_music" Size="var(--size-icon-sm)"/>
+            <MaterialIcon Icon="library_music" Size="IconSizeEnum.Small"/>
             <Ellipsis Text="@AppTexts.SidebarLibrary"/>
         </NavLink>
         <NavLink class="link" href="search" @onclick="OnNavigate">
-            <MaterialIcon Icon="search" Size="var(--size-icon-sm)"/>
+            <MaterialIcon Icon="search" Size="IconSizeEnum.Small"/>
             <Ellipsis Text="@AppTexts.SidebarSearch"/>
         </NavLink>
         <NavLink class="link" href="organise" @onclick="OnNavigate">
-            <MaterialIcon Icon="tune" Size="var(--size-icon-sm)"/>
+            <MaterialIcon Icon="tune" Size="IconSizeEnum.Small"/>
             <Ellipsis Text="@AppTexts.SidebarOrganise"/>
         </NavLink>
         <NavLink class="link" href="lyrics" Match="NavLinkMatch.All" @onclick="OnNavigate">
-            <MaterialIcon Icon="lyrics" Size="var(--size-icon-sm)"/>
+            <MaterialIcon Icon="lyrics" Size="IconSizeEnum.Small"/>
             <Ellipsis Text="@AppTexts.SidebarLyrics"/>
         </NavLink>
         <NavLink class="link" href="settings" @onclick="OnNavigate">
-            <MaterialIcon Icon="settings" Size="var(--size-icon-sm)"/>
+            <MaterialIcon Icon="settings" Size="IconSizeEnum.Small"/>
             <Ellipsis Text="@AppTexts.SidebarSettings"/>
         </NavLink>
     </div>
@@ -36,7 +36,7 @@
             <Ellipsis Text="@AppTexts.SidebarPlaylists"/>
             <Button class="link-list-header-button" Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@AppTexts.NewPlaylistTitle" title="@AppTexts.NewPlaylistTitle"
                     @onclick="ClickNewPlaylistHandler">
-                <MaterialIcon Icon="add" Size="var(--size-icon-sm)"/>
+                <MaterialIcon Icon="add" Size="IconSizeEnum.Small"/>
             </Button>
         </div>
 
@@ -49,7 +49,7 @@
                 </NavLink>
                 <Button class="more" Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@ActionsLabelOf(row)" aria-haspopup="menu"
                         popovertarget="@MenuIDOf(row)">
-                    <MaterialIcon Icon="more_horiz" Size="var(--size-icon-sm)"/>
+                    <MaterialIcon Icon="more_horiz" Size="IconSizeEnum.Small"/>
                 </Button>
                 <PlaylistContextMenu @ref="_menuMap[row.ID]" Playlist="row" Place="@PlaylistContextMenu.PlaceSidebar"/>
             </div>

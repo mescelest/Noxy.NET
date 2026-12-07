@@ -44,7 +44,7 @@ public sealed class FrontendClient : IAsyncDisposable
         Device = new(DeviceFile);
         Player = new(Audio, Download, FileStore, Store, Sync, DeviceFile, Queue, QueueSource, SettingService, Api, FileUse, new Delay(), NullLogger<PlayerService>.Instance);
         FileTag = new(FileStore, Store, Store, new MediaTagWritingService(), new MediaTagReadingService(NullLogger<MediaTagReadingService>.Instance), Art, FileUse, Player, NullLogger<FileTagService>.Instance);
-        Remote = new(Hub, Device, Queue, Time, NullLogger<RemotePlaybackService>.Instance);
+        Remote = new(Hub, Device, Queue, SettingService, Time, NullLogger<RemotePlaybackService>.Instance);
         Reporter = new(Player, Queue, Remote, Hub, Store, NullLogger<PlaybackReporterService>.Instance);
         CommandHandler = new(Hub, Remote, Player, Queue, Reporter, NullLogger<RemoteCommandHandlerService>.Instance);
         Control = new(Player, Queue, Remote, Hub, Reporter, Device, new Delay(), NullLogger<PlaybackControlService>.Instance);
@@ -129,9 +129,11 @@ public sealed class FrontendClient : IAsyncDisposable
     public static async Task<FrontendClient> CreateSignedIn(ApiFactory factory, string email, string password = "a-long-enough-password")
     {
         FrontendClient frontend = Create(factory);
+        bool registered = false;
+        frontend.Remote.Registered += () => registered = true;
         await frontend.Session.SignIn(email, password);
         await frontend.Startup.Start();
-        await WaitFor(() => Task.FromResult(frontend.Remote.DeviceList.Count > 0), "the device to be registered");
+        await WaitFor(() => Task.FromResult(registered), "the device to be registered");
 
         return frontend;
     }

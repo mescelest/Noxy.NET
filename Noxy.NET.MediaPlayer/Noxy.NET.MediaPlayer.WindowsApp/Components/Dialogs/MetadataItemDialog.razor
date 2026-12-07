@@ -15,7 +15,7 @@
                     <div class="identity">
                         <button type="button" class="picture" title="@AppTexts.MetadataDialogChangePicture" aria-label="@AppTexts.MetadataDialogChangePicture" @onclick="ClickPictureHandler">
                             <AlbumArt AlbumID="ItemID" PreviewUri="@_previewUri" Size="var(--size-art-xxl)"/>
-                            <span class="edit"><MaterialIcon Icon="edit" Size="var(--size-icon-xs)"/></span>
+                            <span class="edit"><MaterialIcon Icon="edit" Size="IconSizeEnum.ExtraSmall"/></span>
                         </button>
                         <div class="fields">
                             <InputGroupText @bind-Value="_context.Model.Name"/>

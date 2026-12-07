@@ -30,15 +30,42 @@ public class LiveSessionServiceTransferTest
         store.MediaFileList.Add(file);
         _mediaFileID = file.ID;
 
-        _registry = new(_publisher, Options.Create(_config));
+        _registry = new(Options.Create(_config));
         _service = new(_registry, Options.Create(_config), _time, _publisher, new FakeUnitOfWorkFactory(store), NullLogger<LiveSessionService>.Instance);
     }
 
     private async Task<Guid> Device(Guid? userID = null)
     {
+        Guid user = userID ?? UserID;
         Guid deviceID = Guid.CreateVersion7();
-        await _registry.Register(userID ?? UserID, new() { DeviceID = deviceID, Name = "Device" }, $"c-{deviceID}");
+        await _registry.Register(user, new() { DeviceID = deviceID, Name = "Device" }, $"c-{deviceID}");
+
+        // A new device joins the session the account already has, the way the account had one session before there were several.
+        if (_service.GetSessionList(user).FirstOrDefault() is { } session) await _service.Join(user, deviceID, session.SessionID);
+
         return deviceID;
+    }
+
+    // A device that is in a session of the user, to read it through.
+    private Guid? Member(Guid? userID = null)
+    {
+        foreach ((Guid deviceID, _, Guid? sessionID) in _registry.GetDeviceList(userID ?? UserID))
+        {
+            if (sessionID is not null) return deviceID;
+        }
+
+        return null;
+    }
+
+    private ResponseQueue? Queue(Guid? userID = null) => Member(userID) is { } device ? _service.GetQueue(userID ?? UserID, device) : null;
+
+    private ResponsePlayerState? State(Guid? userID = null) => Member(userID) is { } device ? _service.GetState(userID ?? UserID, device) : null;
+
+    private Guid? Active(Guid? userID = null) => Member(userID) is { } device ? _service.GetActiveDeviceID(userID ?? UserID, device) : null;
+
+    private void Touch()
+    {
+        if (Member() is { } device) _service.Touch(UserID, device);
     }
 
     private static RequestReportPlayerState Report(long revision, bool playing = true, double position = 5)
@@ -85,7 +112,7 @@ public class LiveSessionServiceTransferTest
 
     private Task<bool> Transfer(FakeTransferDevices devices, Guid target)
     {
-        return _service.Transfer(UserID, target, devices.RequestFinalState, devices.Start);
+        return _service.Transfer(UserID, Member() ?? Guid.Empty, target, devices.RequestFinalState, devices.Start);
     }
 
     [Fact]
@@ -119,8 +146,8 @@ public class LiveSessionServiceTransferTest
 
         await Transfer(devices, target);
 
-        await Eventually(() => _service.GetActiveDeviceID(UserID) == target);
-        Assert.Equal(current, _service.GetQueue(UserID)?.Current);
+        await Eventually(() => Active() == target);
+        Assert.Equal(current, Queue()?.Current);
         Assert.Empty(_publisher.GetList<NotificationTransferFailed>());
     }
 
@@ -164,7 +191,7 @@ public class LiveSessionServiceTransferTest
         Assert.False(await Transfer(devices, Guid.CreateVersion7()));
 
         Assert.Empty(devices.FinalStateRequestList);
-        Assert.Equal(active, _service.GetActiveDeviceID(UserID));
+        Assert.Equal(active, Active());
     }
 
     [Fact]
@@ -215,7 +242,7 @@ public class LiveSessionServiceTransferTest
 
         await Eventually(() => _publisher.GetList<NotificationTransferFailed>().Count == 1);
         Assert.Equal(UserID, _publisher.GetList<NotificationTransferFailed>()[0].UserID);
-        Assert.Equal(active, _service.GetActiveDeviceID(UserID));
+        Assert.Equal(active, Active());
     }
 
     [Fact]
@@ -242,11 +269,11 @@ public class LiveSessionServiceTransferTest
         Guid otherDevice = await Device(other);
         FakeTransferDevices devices = new();
 
-        Assert.False(await _service.Transfer(other, otherDevice, devices.RequestFinalState, devices.Start));
-        Assert.False(await _service.Transfer(other, active, devices.RequestFinalState, devices.Start));
+        Assert.False(await _service.Transfer(other, otherDevice, otherDevice, devices.RequestFinalState, devices.Start));
+        Assert.False(await _service.Transfer(other, otherDevice, active, devices.RequestFinalState, devices.Start));
 
         Assert.Empty(devices.FinalStateRequestList);
-        Assert.Equal(active, _service.GetActiveDeviceID(UserID));
+        Assert.Equal(active, Active());
     }
 
     [Fact]
@@ -277,7 +304,7 @@ public class LiveSessionServiceTransferTest
         await Transfer(devices, target);
 
         await Eventually(() => _publisher.GetList<NotificationTransferFailed>().Count == 1);
-        Assert.Equal(active, _service.GetActiveDeviceID(UserID));
+        Assert.Equal(active, Active());
         await Eventually(() => Transfer(new(), target).GetAwaiter().GetResult());
     }
 
@@ -315,7 +342,7 @@ public class LiveSessionServiceTransferTest
         await Transfer(devices, target);
 
         await Eventually(() => claimed);
-        Assert.Equal(target, _service.GetActiveDeviceID(UserID));
+        Assert.Equal(target, Active());
         Assert.Empty(_publisher.GetList<NotificationTransferFailed>());
     }
 }

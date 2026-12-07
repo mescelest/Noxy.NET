@@ -27,7 +27,7 @@ public class LiveSessionServiceTest
 
     public LiveSessionServiceTest()
     {
-        _registry = new(_publisher, Options.Create(_config));
+        _registry = new(Options.Create(_config));
         _factory = new(_store);
         _service = new(_registry, Options.Create(_config), _time, _publisher, _factory, NullLogger<LiveSessionService>.Instance);
     }
@@ -36,9 +36,36 @@ public class LiveSessionServiceTest
 
     private async Task<Guid> Device(Guid? userID = null)
     {
+        Guid user = userID ?? UserID;
         Guid deviceID = Guid.CreateVersion7();
-        await _registry.Register(userID ?? UserID, new() { DeviceID = deviceID, Name = "Device" }, $"c-{deviceID}");
+        await _registry.Register(user, new() { DeviceID = deviceID, Name = "Device" }, $"c-{deviceID}");
+
+        // A new device joins the session the account already has, the way the account had one session before there were several.
+        if (_service.GetSessionList(user).FirstOrDefault() is { } session) await _service.Join(user, deviceID, session.SessionID);
+
         return deviceID;
+    }
+
+    // A device that is in a session of the user, to read it through.
+    private Guid? Member(Guid? userID = null)
+    {
+        foreach ((Guid deviceID, _, Guid? sessionID) in _registry.GetDeviceList(userID ?? UserID))
+        {
+            if (sessionID is not null) return deviceID;
+        }
+
+        return null;
+    }
+
+    private ResponseQueue? Queue(Guid? userID = null) => Member(userID) is { } device ? _service.GetQueue(userID ?? UserID, device) : null;
+
+    private ResponsePlayerState? State(Guid? userID = null) => Member(userID) is { } device ? _service.GetState(userID ?? UserID, device) : null;
+
+    private Guid? Active(Guid? userID = null) => Member(userID) is { } device ? _service.GetActiveDeviceID(userID ?? UserID, device) : null;
+
+    private void Touch()
+    {
+        if (Member() is { } device) _service.Touch(UserID, device);
     }
 
     private QueueItem Item(Guid? userID = null)
@@ -93,11 +120,11 @@ public class LiveSessionServiceTest
         bool accepted = await _service.Claim(UserID, deviceID, ClaimRequest(true, 7, QueueOf(current, next)));
 
         Assert.True(accepted);
-        Assert.Equal(deviceID, _service.GetActiveDeviceID(UserID));
-        ResponseQueue? queue = _service.GetQueue(UserID);
+        Assert.Equal(deviceID, Active());
+        ResponseQueue? queue = Queue();
         Assert.Equal(current, queue?.Current);
         Assert.Equal([next], queue?.SourceList);
-        ResponsePlayerState? state = _service.GetState(UserID);
+        ResponsePlayerState? state = State();
         Assert.Equal(deviceID, state?.ActiveDeviceID);
         Assert.True(state?.IsPlaying);
         Assert.Equal(7, state?.StateRevision);
@@ -113,7 +140,7 @@ public class LiveSessionServiceTest
 
         await Assert.ThrowsAsync<InvalidQueueEditException>(() => _service.Claim(UserID, deviceID, ClaimRequest(true, 1, QueueOf(Item(), foreign))));
 
-        Assert.Null(_service.GetQueue(UserID));
+        Assert.Null(Queue());
     }
 
     [Fact]
@@ -128,12 +155,12 @@ public class LiveSessionServiceTest
         bool accepted = await _service.Claim(UserID, deviceID, ClaimRequest(true, 1, queue));
 
         Assert.True(accepted);
-        Assert.Equal(deleted, _service.GetQueue(UserID)?.Current);
-        Assert.Equal([alsoDeleted], _service.GetQueue(UserID)?.HistoryList);
+        Assert.Equal(deleted, Queue()?.Current);
+        Assert.Equal([alsoDeleted], Queue()?.HistoryList);
     }
 
     [Fact]
-    public async Task Claim_PublishesTheStateTheSnapshotAndTheDeviceList()
+    public async Task Claim_PublishesTheStateTheSnapshotAndTheSessionList()
     {
         Guid deviceID = await Device();
         _publisher.PublishedList.Clear();
@@ -142,8 +169,8 @@ public class LiveSessionServiceTest
 
         Assert.Equal(UserID, Assert.Single(_publisher.GetList<NotificationPlayerStateChanged>()).UserID);
         Assert.Equal(UserID, Assert.Single(_publisher.GetList<NotificationQueueSnapshot>()).UserID);
-        NotificationDeviceListChanged list = Assert.Single(_publisher.GetList<NotificationDeviceListChanged>());
-        Assert.Equal(deviceID, Assert.Single(list.DeviceList, x => x.IsActive).DeviceID);
+        NotificationSessionListChanged list = Assert.Single(_publisher.GetList<NotificationSessionListChanged>());
+        Assert.Equal(deviceID, Assert.Single(Assert.Single(list.SessionList).MemberList, x => x.IsActive).DeviceID);
     }
 
     [Fact]
@@ -151,14 +178,14 @@ public class LiveSessionServiceTest
     {
         Guid first = await ActiveSession();
         Guid second = await Device();
-        ResponseQueue before = _service.GetQueue(UserID) ?? throw new InvalidOperationException("No queue.");
+        ResponseQueue before = Queue() ?? throw new InvalidOperationException("No queue.");
         _publisher.PublishedList.Clear();
 
         bool accepted = await _service.Claim(UserID, second, ClaimRequest(true, 1, QueueOf(Item(), Item())));
 
         Assert.False(accepted);
-        Assert.Equal(first, _service.GetActiveDeviceID(UserID));
-        Assert.Equal(before.Current, _service.GetQueue(UserID)?.Current);
+        Assert.Equal(first, Active());
+        Assert.Equal(before.Current, Queue()?.Current);
         Assert.Empty(_publisher.PublishedList);
     }
 
@@ -172,8 +199,8 @@ public class LiveSessionServiceTest
         bool accepted = await _service.Claim(UserID, second, ClaimRequest(true, 1, QueueOf(current)));
 
         Assert.True(accepted);
-        Assert.Equal(second, _service.GetActiveDeviceID(UserID));
-        Assert.Equal(current, _service.GetQueue(UserID)?.Current);
+        Assert.Equal(second, Active());
+        Assert.Equal(current, Queue()?.Current);
     }
 
     [Fact]
@@ -186,7 +213,7 @@ public class LiveSessionServiceTest
         bool accepted = await _service.Claim(UserID, second, ClaimRequest());
 
         Assert.True(accepted);
-        Assert.Equal(second, _service.GetActiveDeviceID(UserID));
+        Assert.Equal(second, Active());
     }
 
     [Fact]
@@ -195,17 +222,18 @@ public class LiveSessionServiceTest
         bool accepted = await _service.Claim(UserID, Guid.CreateVersion7(), ClaimRequest());
 
         Assert.False(accepted);
-        Assert.Null(_service.GetQueue(UserID));
-        Assert.Null(_service.GetActiveDeviceID(UserID));
+        Assert.Null(Queue());
+        Assert.Null(Active());
     }
 
     [Fact]
-    public async Task TwoClaimsAtOnce_LeaveExactlyOneActiveDevice()
+    public async Task TwoClaimsAtOnce_InOneSession_LeaveExactlyOneActiveDevice()
     {
         for (int round = 0; round < 50; round++)
         {
             Guid userID = Guid.CreateVersion7();
             Guid one = await Device(userID);
+            Assert.True(await _service.Claim(userID, one, ClaimRequest(false, 1, userID: userID)));
             Guid two = await Device(userID);
 
             // The requests are made before the claims run side by side: seeding the media files is not thread-safe.
@@ -214,7 +242,7 @@ public class LiveSessionServiceTest
             bool[] results = await Task.WhenAll(Task.Run(() => _service.Claim(userID, one, requestOne), Token), Task.Run(() => _service.Claim(userID, two, requestTwo), Token));
 
             Assert.Single(results, x => x);
-            Guid? active = _service.GetActiveDeviceID(userID);
+            Guid? active = Active(userID);
             Assert.True(active == one || active == two);
         }
     }
@@ -236,12 +264,12 @@ public class LiveSessionServiceTest
     {
         Guid first = await ActiveSession(false);
         await _service.Edit(UserID, first, PlayNext(SeedMedia()), Token);
-        long before = _service.GetQueue(UserID)?.QueueRevision ?? 0;
+        long before = Queue()?.QueueRevision ?? 0;
         Guid second = await Device();
 
         await _service.Claim(UserID, second, ClaimRequest());
 
-        Assert.True(_service.GetQueue(UserID)?.QueueRevision > before);
+        Assert.True(Queue()?.QueueRevision > before);
     }
 
     [Fact]
@@ -252,7 +280,7 @@ public class LiveSessionServiceTest
 
         await Assert.ThrowsAsync<InvalidQueueEditException>(() => _service.Claim(UserID, deviceID, ClaimRequest(true, 1, queue)));
 
-        Assert.Null(_service.GetQueue(UserID));
+        Assert.Null(Queue());
     }
 
     #endregion -- Claim --
@@ -268,7 +296,7 @@ public class LiveSessionServiceTest
         bool accepted = await _service.Report(UserID, deviceID, Report(2, false, 12.5));
 
         Assert.True(accepted);
-        ResponsePlayerState? state = _service.GetState(UserID);
+        ResponsePlayerState? state = State();
         Assert.False(state?.IsPlaying);
         Assert.Equal(12.5, state?.PositionSeconds);
         Assert.Equal(_time.Now.UtcDateTime, state?.ServerTime);
@@ -286,7 +314,7 @@ public class LiveSessionServiceTest
 
         Assert.False(accepted);
         Assert.Empty(_publisher.PublishedList);
-        Assert.Equal(1, _service.GetState(UserID)?.StateRevision);
+        Assert.Equal(1, State()?.StateRevision);
     }
 
     [Fact]
@@ -299,7 +327,7 @@ public class LiveSessionServiceTest
         Assert.False(await _service.Report(UserID, deviceID, Report(5, true, 99)));
         Assert.False(await _service.Report(UserID, deviceID, Report(4, true, 99)));
 
-        Assert.Equal(50, _service.GetState(UserID)?.PositionSeconds);
+        Assert.Equal(50, State()?.PositionSeconds);
         Assert.Empty(_publisher.PublishedList);
     }
 
@@ -327,7 +355,7 @@ public class LiveSessionServiceTest
 
         Assert.NotNull(delta);
         Assert.Equal(QueueEditEnum.PlayNext, delta.Edit);
-        Assert.Equal(playNext.ItemID, Assert.Single(_service.GetQueue(UserID)?.UserQueueList ?? []).ItemID);
+        Assert.Equal(playNext.ItemID, Assert.Single(Queue()?.UserQueueList ?? []).ItemID);
         NotificationQueueChanged pushed = Assert.Single(_publisher.GetList<NotificationQueueChanged>());
         Assert.Equal(UserID, pushed.UserID);
         Assert.Equal(delta.QueueRevision, pushed.Delta.QueueRevision);
@@ -344,7 +372,7 @@ public class LiveSessionServiceTest
     {
         await ActiveSession();
         Guid other = await Device();
-        long revision = _service.GetQueue(UserID)?.QueueRevision ?? 0;
+        long revision = Queue()?.QueueRevision ?? 0;
         _publisher.PublishedList.Clear();
 
         foreach (QueueEdit edit in new List<QueueEdit>
@@ -360,7 +388,7 @@ public class LiveSessionServiceTest
             await Assert.ThrowsAsync<InvalidQueueEditException>(() => _service.Edit(UserID, other, edit, Token));
         }
 
-        Assert.Equal(revision, _service.GetQueue(UserID)?.QueueRevision);
+        Assert.Equal(revision, Queue()?.QueueRevision);
         Assert.Empty(_publisher.PublishedList);
     }
 
@@ -373,7 +401,7 @@ public class LiveSessionServiceTest
         ResponseQueueDelta? delta = await _service.Edit(UserID, active, new() { Edit = QueueEditEnum.Advance, Item = next }, Token);
 
         Assert.NotNull(delta);
-        Assert.Equal(next, _service.GetQueue(UserID)?.Current);
+        Assert.Equal(next, Queue()?.Current);
     }
 
     [Fact]
@@ -390,12 +418,12 @@ public class LiveSessionServiceTest
     {
         Guid active = await ActiveSession();
         Guid foreign = SeedMedia(Guid.CreateVersion7());
-        long revision = _service.GetQueue(UserID)?.QueueRevision ?? 0;
+        long revision = Queue()?.QueueRevision ?? 0;
 
         await Assert.ThrowsAsync<MediaNotFoundException>(() => _service.Edit(UserID, active, PlayNext(foreign), Token));
         await Assert.ThrowsAsync<MediaNotFoundException>(() => _service.Edit(UserID, active, PlayNext(Guid.CreateVersion7()), Token));
 
-        Assert.Equal(revision, _service.GetQueue(UserID)?.QueueRevision);
+        Assert.Equal(revision, Queue()?.QueueRevision);
         Assert.Empty(_publisher.PublishedList);
     }
 
@@ -427,17 +455,18 @@ public class LiveSessionServiceTest
     public async Task TheActiveDeviceDropping_ClearsTheActiveRecordAfterTheGracePeriod_AndKeepsTheQueue()
     {
         Guid active = await ActiveSession();
-        QueueItem? current = _service.GetQueue(UserID)?.Current;
+        await Device();
+        QueueItem? current = Queue()?.Current;
         await _registry.Disconnect($"c-{active}");
         _publisher.PublishedList.Clear();
 
         _time.Advance(TimeSpan.FromSeconds(9));
-        Assert.Equal(active, _service.GetActiveDeviceID(UserID));
+        Assert.Equal(active, Active());
         _time.Advance(TimeSpan.FromSeconds(2));
 
-        Assert.Null(_service.GetActiveDeviceID(UserID));
-        Assert.False(_service.GetState(UserID)?.IsPlaying);
-        Assert.Equal(current, _service.GetQueue(UserID)?.Current);
+        Assert.Null(Active());
+        Assert.False(State()?.IsPlaying);
+        Assert.Equal(current, Queue()?.Current);
         Assert.Null(Assert.Single(_publisher.GetList<NotificationPlayerStateChanged>()).State.ActiveDeviceID);
     }
 
@@ -445,13 +474,15 @@ public class LiveSessionServiceTest
     public async Task TheActiveDeviceRegisteringAgainInsideTheGracePeriod_StaysActive()
     {
         Guid active = await ActiveSession();
+        await Device();
         await _registry.Disconnect($"c-{active}");
         _time.Advance(TimeSpan.FromSeconds(4));
         await _registry.Register(UserID, new() { DeviceID = active, Name = "Device" }, "c-new");
+        Assert.Equal(_service.GetSessionList(UserID).Single().SessionID, await _service.Rejoin(UserID, active));
 
         _time.Advance(TimeSpan.FromSeconds(20));
 
-        Assert.Equal(active, _service.GetActiveDeviceID(UserID));
+        Assert.Equal(active, Active());
     }
 
     [Fact]
@@ -461,7 +492,7 @@ public class LiveSessionServiceTest
 
         _time.Advance(TimeSpan.FromMinutes(45));
 
-        Assert.NotNull(_service.GetQueue(UserID));
+        Assert.NotNull(Queue());
         Assert.Empty(_publisher.GetList<NotificationSessionEnded>());
     }
 
@@ -473,11 +504,11 @@ public class LiveSessionServiceTest
         await _service.Report(UserID, active, Report(2, false));
 
         _time.Advance(TimeSpan.FromMinutes(9));
-        Assert.NotNull(_service.GetQueue(UserID));
+        Assert.NotNull(Queue());
         _time.Advance(TimeSpan.FromMinutes(2));
 
-        Assert.Null(_service.GetQueue(UserID));
-        Assert.Null(_service.GetState(UserID));
+        Assert.Null(Queue());
+        Assert.Null(State());
         Assert.Equal(UserID, Assert.Single(_publisher.GetList<NotificationSessionEnded>()).UserID);
     }
 
@@ -485,13 +516,14 @@ public class LiveSessionServiceTest
     public async Task TeardownStartsWhenTheActiveDeviceGoesOfflinePastItsGracePeriod()
     {
         Guid active = await ActiveSession();
+        await Device();
         await _registry.Disconnect($"c-{active}");
 
         _time.Advance(TimeSpan.FromMinutes(9));
-        Assert.NotNull(_service.GetQueue(UserID));
+        Assert.NotNull(Queue());
         _time.Advance(TimeSpan.FromMinutes(2));
 
-        Assert.Null(_service.GetQueue(UserID));
+        Assert.Null(Queue());
         Assert.Single(_publisher.GetList<NotificationSessionEnded>());
     }
 
@@ -513,16 +545,16 @@ public class LiveSessionServiceTest
                 await _service.Edit(UserID, active, PlayNext(SeedMedia()), Token);
                 break;
             case "touch":
-                _service.Touch(UserID);
+                Touch();
                 break;
             default:
                 throw new InvalidOperationException(kind);
         }
 
         _time.Advance(TimeSpan.FromMinutes(9));
-        Assert.NotNull(_service.GetQueue(UserID));
+        Assert.NotNull(Queue());
         _time.Advance(TimeSpan.FromMinutes(2));
-        Assert.Null(_service.GetQueue(UserID));
+        Assert.Null(Queue());
     }
 
     [Fact]
@@ -530,13 +562,13 @@ public class LiveSessionServiceTest
     {
         Guid active = await ActiveSession(false);
         _time.Advance(TimeSpan.FromMinutes(11));
-        Assert.Null(_service.GetQueue(UserID));
+        Assert.Null(Queue());
         QueueItem current = Item();
 
         bool accepted = await _service.Claim(UserID, active, ClaimRequest(true, 1, QueueOf(current)));
 
         Assert.True(accepted);
-        Assert.Equal(current, _service.GetQueue(UserID)?.Current);
+        Assert.Equal(current, Queue()?.Current);
     }
 
     [Fact]
@@ -546,9 +578,9 @@ public class LiveSessionServiceTest
         Guid other = Guid.CreateVersion7();
         Guid otherDevice = await Device(other);
 
-        Assert.Null(_service.GetQueue(other));
-        Assert.Null(_service.GetState(other));
-        Assert.Null(_service.GetActiveDeviceID(other));
+        Assert.Null(Queue(other));
+        Assert.Null(State(other));
+        Assert.Null(Active(other));
         Assert.False(await _service.Report(other, otherDevice, Report(9)));
         Assert.Null(await _service.Edit(other, otherDevice, PlayNext(SeedMedia(other)), Token));
     }
@@ -576,8 +608,8 @@ public class LiveSessionServiceTest
 
         await Assert.ThrowsAsync<InvalidQueueEditException>(() => _service.Edit(UserID, first, edit, Token));
 
-        Assert.Equal(second, _service.GetActiveDeviceID(UserID));
-        Assert.DoesNotContain(item, _service.GetQueue(UserID)?.SourceList ?? []);
+        Assert.Equal(second, Active());
+        Assert.DoesNotContain(item, Queue()?.SourceList ?? []);
     }
 
     [Fact]

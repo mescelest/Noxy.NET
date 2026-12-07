@@ -1,19 +1,20 @@
 .SettingNumber {
     display: flex;
-    flex-flow: row;
+    flex-flow: row wrap;
     flex: 0 0 auto;
     align-items: center;
     column-gap: var(--size-gap-md);
 }
 
-.text {
+.title {
     display: flex;
-    flex-flow: column;
+    flex-flow: row;
     flex: 1 1 auto;
+    align-items: center;
+    column-gap: var(--size-gap-xxs);
     min-width: 0;
 }
 
-.help {
-    font: var(--font-message);
-    color: var(--color-muted);
+.messages {
+    flex: 0 0 100%;
 }

@@ -41,6 +41,29 @@ public class PlaybackControlService : IPlaybackControlService
 
     private bool IsController => _serviceRemote.Role == PlaybackRoleEnum.Controller;
 
+    #region -- Sessions --
+
+    public async Task<bool> JoinSession(Guid sessionID)
+    {
+        await StopIfActive();
+
+        return await _serviceRemote.Join(sessionID);
+    }
+
+    public async Task LeaveSession()
+    {
+        await StopIfActive();
+        await _serviceRemote.Leave();
+    }
+
+    // The session this device leaves is left without a player, so the player must not go on.
+    private async Task StopIfActive()
+    {
+        if (_serviceRemote.Role == PlaybackRoleEnum.Active) await _servicePlayer.Pause();
+    }
+
+    #endregion -- Sessions --
+
     #region -- Playing --
 
     public async Task Play()

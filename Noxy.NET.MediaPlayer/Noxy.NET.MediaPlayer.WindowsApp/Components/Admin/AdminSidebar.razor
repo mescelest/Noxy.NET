@@ -6,7 +6,7 @@
         @foreach (AdminSectionEnum section in SectionList)
         {
             <NavLink @key="section" class="link" href="@HrefOf(section)">
-                <MaterialIcon Icon="@IconOf(section)" Size="var(--size-icon-sm)"/>
+                <MaterialIcon Icon="@IconOf(section)" Size="IconSizeEnum.Small"/>
                 <Ellipsis Text="@TextOf(section)"/>
             </NavLink>
         }

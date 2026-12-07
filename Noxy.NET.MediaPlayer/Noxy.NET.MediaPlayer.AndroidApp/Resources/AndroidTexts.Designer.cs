@@ -213,6 +213,15 @@ namespace Noxy.NET.MediaPlayer.AndroidApp.Resources {
         }
         
         /// <summary>
+        ///     Looks up a localized string similar to Explanation.
+        /// </summary>
+        public static string SettingHelpButton {
+            get {
+                return ResourceManager.GetString("SettingHelpButton", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///     Looks up a localized string similar to Sign out.
         /// </summary>
         public static string SettingsSignOut {

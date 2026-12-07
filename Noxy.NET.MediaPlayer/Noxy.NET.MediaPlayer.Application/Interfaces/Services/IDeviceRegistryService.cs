@@ -1,21 +1,31 @@
 using Noxy.NET.MediaPlayer.Application.Requests.Remote;
-using Noxy.NET.MediaPlayer.Domain.Responses.Remote;
 
 namespace Noxy.NET.MediaPlayer.Application.Interfaces.Services;
 
+// The online devices of every account, the connection each one is on and the session each one is in.
 public interface IDeviceRegistryService
 {
-    // Raised after a device's current connection went away: the user, then the device.
-    event Func<Guid, Guid, Task>? DeviceDisconnected;
+    // Raised after a device's current connection went away: the user, the device, and the session it was in (null for none).
+    event Func<Guid, Guid, Guid?, Task>? DeviceDisconnected;
 
-    // Tells the registry which device of an account is the active one, so a pushed list can mark it.
-    Func<Guid, Guid?>? ActiveDeviceResolver { get; set; }
-
-    Task<List<ResponseDevice>> Register(Guid userID, RequestRegisterDevice request, string connectionID);
+    // Adds the device or replaces its earlier connection. Returns the session the device is in afterwards: the one it was already in when it only changed connection, otherwise null.
+    Task<Guid?> Register(Guid userID, RequestRegisterDevice request, string connectionID);
 
     Task Disconnect(string connectionID);
 
-    List<ResponseDevice> GetDeviceList(Guid userID, Guid? activeDeviceID);
+    // Every online device of the account with the session it is in (null for none).
+    List<(Guid DeviceID, string Name, Guid? SessionID)> GetDeviceList(Guid userID);
+
+    // The devices that are in the session.
+    List<(Guid DeviceID, string Name)> GetMemberList(Guid userID, Guid sessionID);
+
+    // The connections of the devices that are in the session.
+    List<string> GetConnectionIDList(Guid userID, Guid sessionID);
+
+    Guid? GetSessionID(Guid userID, Guid deviceID);
+
+    // Puts the device in a session, or in none with null. A device that is not online is ignored.
+    void SetSession(Guid userID, Guid deviceID, Guid? sessionID);
 
     string? GetConnectionID(Guid userID, Guid deviceID);
 

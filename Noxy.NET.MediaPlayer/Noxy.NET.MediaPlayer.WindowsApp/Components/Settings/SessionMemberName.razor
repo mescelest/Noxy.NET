@@ -1,0 +1,13 @@
+@inherits BaseComponentElement
+
+<Ellipsis @attributes="AdditionalAttributes" class="@CssClass" Text="@Text"/>
+
+@code {
+
+    [Parameter, EditorRequired]
+    public SessionMember Member { get; set; }
+
+    // The device that makes the sound carries a mark after its name.
+    private string Text => Member.IsPlayer ? $"{Member.Name} {AppTexts.DevicePickerActiveMark}" : Member.Name;
+
+}

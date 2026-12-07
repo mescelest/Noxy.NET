@@ -20,7 +20,7 @@
                 @if (Current.OutdatedSet.Count > 0)
                 {
                     <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" disabled="@IsUpdateDisabled" title="@UpdateDisabledReason" @onclick="ClickUpdateAllHandler">
-                        <MaterialIcon Icon="edit_note" Size="var(--size-icon-md)"/>
+                        <MaterialIcon Icon="edit_note" Size="IconSizeEnum.Medium"/>
                         <span>@UpdateAllText</span>
                     </Button>
                 }

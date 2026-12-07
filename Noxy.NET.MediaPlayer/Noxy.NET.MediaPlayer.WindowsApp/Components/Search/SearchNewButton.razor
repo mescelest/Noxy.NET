@@ -2,7 +2,7 @@
 @inherits BaseComponentElement
 
 <Button @attributes="AdditionalAttributes" class="@CssClass" Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" aria-label="@AppTexts.SearchTabAdd" title="@AppTexts.SearchTabAdd" @onclick="Add">
-    <MaterialIcon Icon="search" Size="var(--size-icon-sm)"/>
+    <MaterialIcon Icon="search" Size="IconSizeEnum.Small"/>
     <span class="text">@AppTexts.SearchTabAdd</span>
 </Button>
 

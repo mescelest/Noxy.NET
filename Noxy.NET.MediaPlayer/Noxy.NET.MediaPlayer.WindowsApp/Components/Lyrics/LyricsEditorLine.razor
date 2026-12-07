@@ -5,7 +5,7 @@
     <InputControlCheckbox Option="true" aria-label="@SelectLabel" @bind-Value:get="@IsSelectedCurrent" @bind-Value:set="ChangeSelectedHandler"/>
     <Button Type="@HTMLButtonTypeEnum.Button" class="stamp" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" disabled="@IsStampDisabled" aria-label="@AppTexts.LyricsEditStamp"
             title="@StampTitle" @onclick="ClickStampHandler">
-        <MaterialIcon Icon="timer" Size="var(--size-icon-sm)"/>
+        <MaterialIcon Icon="timer" Size="IconSizeEnum.Small"/>
     </Button>
     <LyricsTimeInput Time="Line.Time" StepMilliseconds="StepMillisecondsCurrent" FineStepMilliseconds="FineStepMillisecondsCurrent" TimeChanged="ChangeTime"/>
     <div class="text-slot" @onclick="ClickTextHandler">
@@ -20,7 +20,7 @@
     </div>
     <Button Type="@HTMLButtonTypeEnum.Button" class="menu" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@AppTexts.LyricsEditLineMenu" aria-haspopup="menu" title="@AppTexts.LyricsEditLineMenu"
             @onclick="ContextMenuHandler">
-        <MaterialIcon Icon="more_vert" Size="var(--size-icon-sm)"/>
+        <MaterialIcon Icon="more_vert" Size="IconSizeEnum.Small"/>
     </Button>
 </div>
 

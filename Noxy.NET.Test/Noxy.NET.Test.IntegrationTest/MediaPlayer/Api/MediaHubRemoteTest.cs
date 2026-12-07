@@ -42,22 +42,22 @@ public class MediaHubRemoteTest
     }
 
     [Fact]
-    public async Task RegisterDevice_RegistersWithTheAuthenticatedUser_AndReturnsTheList()
+    public async Task RegisterDevice_RegistersWithTheAuthenticatedUser_AndReturnsTheSessionsOfTheAccount()
     {
         await using ApiFactory factory = new();
         MediaApiClient api = new(factory);
         ApiAccount user = await api.SignUp("a@example.com");
+        Guid mediaFileID = await new ApiSeeder(factory).SeedMediaFile(user.UserID);
         await using HubClient first = await HubClient.Connect(factory, user.Token, "Laptop");
-        await first.Settle();
+        Assert.True(await first.Claim(ClaimRequest(mediaFileID)));
 
-        await using HubClient second = await HubClient.Connect(factory, user.Token, "Phone");
+        await using HubClient second = await HubClient.Connect(factory, user.Token, "Phone", register: false);
 
-        List<ResponseDevice> list = await second.Register();
-        Assert.Equal(["Laptop", "Phone"], list.Select(x => x.Name).Order());
-        List<ResponseDevice> pushed = await first.Next<List<ResponseDevice>>(MediaHubEventEnum.DeviceListChanged);
-        while (pushed.Count != 2) pushed = await first.Next<List<ResponseDevice>>(MediaHubEventEnum.DeviceListChanged);
-
-        Assert.Equal(2, pushed.Count);
+        ResponseSession session = Assert.Single(await second.Register());
+        ResponseDevice member = Assert.Single(session.MemberList);
+        Assert.Equal("Laptop", member.Name);
+        Assert.True(member.IsActive);
+        Assert.True(session.IsPlaying);
     }
 
     [Fact]
@@ -72,7 +72,7 @@ public class MediaHubRemoteTest
     }
 
     [Fact]
-    public async Task RegisterDevice_WithASession_SendsTheCallerTheSnapshotAndTheState()
+    public async Task JoinSession_SendsTheCallerTheSnapshotAndTheState_AndRegisteringAloneSendsNothing()
     {
         await using ApiFactory factory = new();
         MediaApiClient api = new(factory);
@@ -83,6 +83,8 @@ public class MediaHubRemoteTest
         Assert.True(await active.Claim(ClaimRequest(mediaFileID, current)));
 
         await using HubClient joining = await HubClient.Connect(factory, user.Token, "Phone");
+        Assert.True(await joining.ReceivesNone(MediaHubEventEnum.QueueSnapshot, Short));
+        await joining.JoinSessionOf(active);
 
         ResponseQueue snapshot = await joining.Next<ResponseQueue>(MediaHubEventEnum.QueueSnapshot);
         ResponsePlayerState state = await joining.Next<ResponsePlayerState>(MediaHubEventEnum.PlayerStateChanged);
@@ -92,21 +94,55 @@ public class MediaHubRemoteTest
     }
 
     [Fact]
-    public async Task Disconnect_RemovesTheDevice()
+    public async Task JoinSession_AnUnknownSession_ReturnsFalse()
     {
         await using ApiFactory factory = new();
         MediaApiClient api = new(factory);
         ApiAccount user = await api.SignUp("a@example.com");
+        await using HubClient client = await HubClient.Connect(factory, user.Token);
+
+        Assert.False(await client.Join(Guid.CreateVersion7()));
+    }
+
+    [Fact]
+    public async Task Disconnect_RemovesTheDeviceFromTheSession()
+    {
+        await using ApiFactory factory = new();
+        MediaApiClient api = new(factory);
+        ApiAccount user = await api.SignUp("a@example.com");
+        Guid mediaFileID = await new ApiSeeder(factory).SeedMediaFile(user.UserID);
         await using HubClient first = await HubClient.Connect(factory, user.Token, "Laptop");
+        await first.Claim(ClaimRequest(mediaFileID));
         await using HubClient second = await HubClient.Connect(factory, user.Token, "Phone");
+        await second.JoinSessionOf(first);
         await first.Settle();
 
         await second.Stop();
 
-        List<ResponseDevice> list = await first.Next<List<ResponseDevice>>(MediaHubEventEnum.DeviceListChanged);
-        while (list.Count != 1) list = await first.Next<List<ResponseDevice>>(MediaHubEventEnum.DeviceListChanged);
+        List<ResponseSession> list = await first.Next<List<ResponseSession>>(MediaHubEventEnum.SessionListChanged);
+        while (list.Single().MemberList.Count != 1) list = await first.Next<List<ResponseSession>>(MediaHubEventEnum.SessionListChanged);
 
-        Assert.Equal(first.DeviceID, Assert.Single(list).DeviceID);
+        Assert.Equal(first.DeviceID, Assert.Single(Assert.Single(list).MemberList).DeviceID);
+    }
+
+    [Fact]
+    public async Task LeaveSession_TakesTheDeviceOutOfTheSession_AndItHearsNothingMoreOfIt()
+    {
+        await using ApiFactory factory = new();
+        MediaApiClient api = new(factory);
+        ApiAccount user = await api.SignUp("a@example.com");
+        Guid mediaFileID = await new ApiSeeder(factory).SeedMediaFile(user.UserID);
+        await using HubClient active = await HubClient.Connect(factory, user.Token, "Laptop");
+        await active.Claim(ClaimRequest(mediaFileID));
+        await using HubClient other = await HubClient.Connect(factory, user.Token, "Phone");
+        await other.JoinSessionOf(active);
+
+        await other.Leave();
+        other.Drain();
+        await active.Report(Report(2, false));
+
+        Assert.True(await other.ReceivesNone(MediaHubEventEnum.PlayerStateChanged, Short));
+        Assert.Null(await other.RequestSnapshot());
     }
 
     [Fact]
@@ -120,6 +156,8 @@ public class MediaHubRemoteTest
         await using HubClient second = await HubClient.Connect(factory, user.Token, "Phone");
 
         Assert.True(await first.Claim(ClaimRequest(mediaFileID)));
+        await second.JoinSessionOf(first);
+
         Assert.False(await second.Claim(ClaimRequest(mediaFileID)));
     }
 
@@ -132,9 +170,9 @@ public class MediaHubRemoteTest
         Guid mediaFileID = await new ApiSeeder(factory).SeedMediaFile(user.UserID);
         await using HubClient client = await HubClient.Connect(factory, user.Token);
         await using HubClient watcher = await HubClient.Connect(factory, user.Token, "Phone");
-        await watcher.Settle();
 
         Assert.True(await client.Claim(ClaimRequest(mediaFileID, sourceCount: 19_990)));
+        await watcher.JoinSessionOf(client);
 
         ResponseQueue snapshot = await watcher.Next<ResponseQueue>(MediaHubEventEnum.QueueSnapshot);
         Assert.Equal(19_990, snapshot.SourceList.Count);
@@ -151,6 +189,7 @@ public class MediaHubRemoteTest
         await using HubClient active = await HubClient.Connect(factory, user.Token, "Laptop");
         await using HubClient watcher = await HubClient.Connect(factory, user.Token, "Phone");
         await active.Claim(ClaimRequest(mediaFileID));
+        await watcher.JoinSessionOf(active);
         await watcher.Settle();
 
         await active.Report(Report(2, false));
@@ -170,6 +209,7 @@ public class MediaHubRemoteTest
         await using HubClient active = await HubClient.Connect(factory, user.Token, "Laptop");
         await using HubClient other = await HubClient.Connect(factory, user.Token, "Phone");
         await active.Claim(ClaimRequest(mediaFileID));
+        await other.JoinSessionOf(active);
         await active.Settle();
 
         await other.Report(Report(9, false));
@@ -201,6 +241,7 @@ public class MediaHubRemoteTest
         await using HubClient active = await HubClient.Connect(factory, user.Token, "Laptop");
         await using HubClient controller = await HubClient.Connect(factory, user.Token, "Phone");
         await active.Claim(ClaimRequest(mediaFileID));
+        await controller.JoinSessionOf(active);
         await active.Settle();
         Guid itemID = Guid.CreateVersion7();
 
@@ -222,6 +263,7 @@ public class MediaHubRemoteTest
         await using HubClient active = await HubClient.Connect(factory, user.Token, "Laptop");
         await using HubClient other = await HubClient.Connect(factory, user.Token, "Phone");
         await active.Claim(ClaimRequest(mediaFileID));
+        await other.JoinSessionOf(active);
 
         await Assert.ThrowsAsync<HubException>(() => other.Edit(new() { Edit = QueueEditEnum.Advance }));
     }

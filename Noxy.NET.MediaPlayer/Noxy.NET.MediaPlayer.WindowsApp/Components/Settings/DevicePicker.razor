@@ -13,39 +13,65 @@
             <span class="label">@DeviceLabel</span>
         }
 
-        <MaterialIcon Icon="devices" Size="var(--size-icon-sm)"/>
+        <MaterialIcon Icon="devices" Size="IconSizeEnum.Small"/>
     </Button>
 
     <Popover @ref="_popover" ID="@PopoverID" @bind-Open="_open" Side="PlacementSideEnum.Top" Align="PlacementAlignEnum.End" class="list PopoverSurface">
-        <div class="PopoverLabel">@AppTexts.DevicePickerTitle</div>
-        <ul class="devices" role="listbox">
-            @foreach (ResponseDevice device in DeviceList)
-            {
-                <li>
-                    <button type="button" role="option" class="device PopoverRow" data-selected="@device.IsActive" aria-selected="@device.IsActive" @onclick="() => Choose(device)">
-                        <Ellipsis class="name" Text="@NameOf(device)"/>
-                        @if (device.IsActive)
-                        {
-                            <PlayingIndicator class="active" IsPlaying="IsPlayingCurrent"/>
-                        }
-                    </button>
-                </li>
-            }
+        <div class="body">
+            <div class="PopoverLabel">@AppTexts.DevicePickerTitle</div>
+            <ul class="sessions">
+                @foreach (SessionEntry session in OwnSessionList)
+                {
+                    <li class="session">
+                        <div class="session-head">
+                            <SessionTrack class="track" Session="session"/>
+                            @if (CanLeave)
+                            {
+                                <Button Type="@HTMLButtonTypeEnum.Button" class="session-action" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" @onclick="ClickLeaveHandler">@AppTexts.DevicePickerLeave</Button>
+                            }
+                        </div>
 
-            @if (DeviceList.Count == 0)
-            {
-                <li class="none">@AppTexts.DevicePickerNone</li>
-            }
-        </ul>
+                        <ul class="members">
+                            @foreach (SessionMember member in session.MemberList)
+                            {
+                                <li class="member" data-active="@member.IsPlayer">
+                                    <SessionMemberName Member="member"/>
+                                    @if (member.IsPlayer)
+                                    {
+                                        <PlayingIndicator class="active" IsPlaying="session.IsPlaying"/>
+                                    }
+                                    else if (CanChoose)
+                                    {
+                                        <Button Type="@HTMLButtonTypeEnum.Button" class="play-here" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" title="@PlayOnLabel(member)" aria-label="@PlayOnLabel(member)"
+                                                @onclick="() => Choose(member)">
+                                            <MaterialIcon Icon="cast" Size="IconSizeEnum.Small"/>
+                                        </Button>
+                                    }
+                                </li>
+                            }
+                        </ul>
+                    </li>
+                }
+
+                @if (OwnSessionList.Count == 0)
+                {
+                    <li class="none">@AppTexts.DevicePickerNone</li>
+                }
+            </ul>
+            <div class="others">
+                <Button Type="@HTMLButtonTypeEnum.Button" class="show-others" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" @onclick="ClickShowOthersHandler">@AppTexts.DevicePickerShowOthers</Button>
+            </div>
+        </div>
     </Popover>
+
+    <OtherSessionsDialog @bind-Open="_showingOthers" SessionList="OtherSessionList" OnJoin="ClickJoinHandler"/>
 </div>
 
 @code {
 
-    // Whether something plays, on this device or on the one it controls: the device in the list that has the session then shows the equalizer of the playing song (bars that move while it plays, a pause icon while it is paused).
-    [Parameter]
-    public bool? IsPlaying { get; set; }
-    private bool IsPlayingCurrent => IsPlaying ?? false;
+    // What the bar shows, on this device or on the one it controls: the session shows the song of it, and the device that has the session shows the equalizer of the playing song (bars that move while it plays, a pause icon while it is paused).
+    [Parameter, EditorRequired]
+    public PlaybackDisplay Display { get; set; }
 
     // The name of the device beside the icon. A small window turns it off: the button is then only the icon, and the name is its tooltip.
     [Parameter]
@@ -56,6 +82,7 @@
 
     private Popover? _popover;
     private bool _open;
+    private bool _showingOthers;
     private Guid? _thisID;
 
     private string PopoverID { get; } = PopoverIDPrefix + Guid.NewGuid().ToString("N");
@@ -69,15 +96,50 @@
     // The button's tooltip: why it is off, or (when the label is not shown) the name that the label would have.
     private string? TriggerTitle => IsOfflineReason ?? (ShowLabelCurrent ? null : DeviceLabel);
 
-    private string NameOf(ResponseDevice device) => device.DeviceID == _thisID ? string.Format(AppTexts.DevicePickerThisDeviceNamed, device.Name) : device.Name;
+    // The role of this device in its session, or that it is being moved.
+    private string DeviceLabel => _movingTo is not null ? string.Format(AppTexts.DevicePickerMoving, _movingTo) : RoleLabel;
 
-    // Which device the music plays on, or that it is being moved.
-    private string DeviceLabel => _movingTo is not null ? string.Format(AppTexts.DevicePickerMoving, _movingTo) : ServiceRemote.Role == PlaybackRoleEnum.Controller ? string.Format(AppTexts.DevicePickerPlayingOn, ActiveName) : AppTexts.DevicePickerThisDevice;
+    // Solo is a device that is alone; Player and Remote both mean there is somebody else in the session.
+    private string RoleLabel
+    {
+        get
+        {
+            switch (ServiceRemote.Role)
+            {
+                case PlaybackRoleEnum.Local:
+                    return AppTexts.DevicePickerRoleSolo;
+                case PlaybackRoleEnum.Active:
+                    return ServiceRemote.DeviceList.Count > 1 ? AppTexts.DevicePickerRolePlayer : AppTexts.DevicePickerRoleSolo;
+                case PlaybackRoleEnum.Controller:
+                    return AppTexts.DevicePickerRoleRemote;
+                default:
+                    throw new InvalidEnumArgumentException(nameof(ServiceRemote.Role), (int)ServiceRemote.Role, typeof(PlaybackRoleEnum));
+            }
+        }
+    }
 
-    private string ActiveName => ServiceRemote.DeviceList.FirstOrDefault(x => x.DeviceID == ServiceRemote.ActiveDeviceID)?.Name ?? AppTexts.DevicePickerAnotherDevice;
+    // Playback is moved with the button of a device, and there is somebody to move it to only when the session holds more than one.
+    private bool CanChoose => ServiceRemote.DeviceList.Count > 1;
 
-    // This device first, then the others in the order the server sent them.
-    private List<ResponseDevice> DeviceList => [.. ServiceRemote.DeviceList.OrderByDescending(x => x.DeviceID == _thisID)];
+    private static string PlayOnLabel(SessionMember member) => string.Format(AppTexts.DevicePickerPlayOn, member.Name);
+
+    // The session this device is in can be left once somebody else is in it, or when somebody else plays it.
+    private bool CanLeave => ServiceRemote.DeviceList.Count > 1 || ServiceRemote.Role == PlaybackRoleEnum.Controller;
+
+    // The session this device is in, shown with what this device itself says is playing; none while the device is alone.
+    private List<SessionEntry> OwnSessionList
+    {
+        get
+        {
+            List<SessionMember> memberList = [.. ServiceRemote.DeviceList.Select(x => new SessionMember(x.DeviceID, x.Name, x.IsActive))];
+            if (memberList.Count == 0) return [];
+
+            return [new(ServiceRemote.OwnSessionID ?? Guid.Empty, Display.Title, Display.Artist, Display.AlbumID, Display.IsPlaying, true, memberList)];
+        }
+    }
+
+    // The sessions of the account that this device is not in, the ones it can join.
+    private List<SessionEntry> OtherSessionList => [.. ServiceRemote.SessionList.Where(x => x.SessionID != ServiceRemote.OwnSessionID).Select(x => SessionEntry.Of(x, false))];
 
     protected override async Task OnInitializedAsync()
     {
@@ -99,7 +161,32 @@
         _ = InvokeAsync(StateHasChanged);
     }
 
-    private async Task Choose(ResponseDevice device)
+    private async Task ClickJoinHandler(SessionEntry session)
+    {
+        await ServiceControl.JoinSession(session.SessionID);
+    }
+
+    private async Task ClickLeaveHandler()
+    {
+        if (_popover is not null)
+        {
+            await _popover.Hide();
+        }
+
+        await ServiceControl.LeaveSession();
+    }
+
+    private async Task ClickShowOthersHandler()
+    {
+        if (_popover is not null)
+        {
+            await _popover.Hide();
+        }
+
+        _showingOthers = true;
+    }
+
+    private async Task Choose(SessionMember member)
     {
         if (_popover is not null)
         {
@@ -107,16 +194,16 @@
         }
 
         // Moving to the device that already plays changes nothing and no update follows, so there is nothing to wait for.
-        if (device.IsActive || (device.DeviceID == _thisID && ServiceRemote.Role != PlaybackRoleEnum.Controller))
+        if (member.IsPlayer || (member.DeviceID == _thisID && ServiceRemote.Role != PlaybackRoleEnum.Controller))
         {
             return;
         }
 
 
-        _movingTo = device.Name;
+        _movingTo = member.Name;
         try
         {
-            await ServiceControl.Transfer(device.DeviceID);
+            await ServiceControl.Transfer(member.DeviceID);
         }
         catch (Exception)
         {

@@ -1,11 +1,8 @@
 using Microsoft.Extensions.Options;
 using Noxy.NET.MediaPlayer.Application.Configurations;
-using Noxy.NET.MediaPlayer.Application.Notifications.Remote;
 using Noxy.NET.MediaPlayer.Application.Requests.Remote;
 using Noxy.NET.MediaPlayer.Application.Services;
 using Noxy.NET.MediaPlayer.Domain.Exceptions;
-using Noxy.NET.MediaPlayer.Domain.Responses.Remote;
-using Noxy.NET.Test.MediaPlayer.Fakes;
 
 namespace Noxy.NET.Test.MediaPlayer.Remote;
 
@@ -13,12 +10,11 @@ public class DeviceRegistryServiceTest
 {
     private static readonly Guid UserID = Guid.CreateVersion7();
 
-    private readonly FakePublisher _publisher = new();
     private readonly DeviceRegistryService _service;
 
     public DeviceRegistryServiceTest()
     {
-        _service = new(_publisher, Options.Create(new ConfigRemote { MaxDeviceCount = 3 }));
+        _service = new(Options.Create(new ConfigRemote { MaxDeviceCount = 3 }));
     }
 
     private static RequestRegisterDevice Request(Guid? deviceID = null, string name = "Laptop")
@@ -27,27 +23,25 @@ public class DeviceRegistryServiceTest
     }
 
     [Fact]
-    public async Task Register_AddsTheDevice_AndPublishesTheList()
+    public async Task Register_AddsTheDevice_InNoSession()
     {
         RequestRegisterDevice request = Request();
 
-        List<ResponseDevice> list = await _service.Register(UserID, request, "c1");
+        Guid? sessionID = await _service.Register(UserID, request, "c1");
 
-        ResponseDevice device = Assert.Single(list);
+        Assert.Null(sessionID);
+        (Guid DeviceID, string Name, Guid? SessionID) device = Assert.Single(_service.GetDeviceList(UserID));
         Assert.Equal(request.DeviceID, device.DeviceID);
         Assert.Equal("Laptop", device.Name);
-        Assert.False(device.IsActive);
-        NotificationDeviceListChanged published = Assert.Single(_publisher.GetList<NotificationDeviceListChanged>());
-        Assert.Equal(UserID, published.UserID);
-        Assert.Equal(request.DeviceID, Assert.Single(published.DeviceList).DeviceID);
+        Assert.Null(device.SessionID);
     }
 
     [Fact]
     public async Task Register_StoresTheNameTrimmed()
     {
-        List<ResponseDevice> list = await _service.Register(UserID, Request(name: "  Laptop  "), "c1");
+        await _service.Register(UserID, Request(name: "  Laptop  "), "c1");
 
-        Assert.Equal("Laptop", Assert.Single(list).Name);
+        Assert.Equal("Laptop", Assert.Single(_service.GetDeviceList(UserID)).Name);
     }
 
     [Fact]
@@ -57,7 +51,7 @@ public class DeviceRegistryServiceTest
 
         await Assert.ThrowsAsync<ArgumentException>(() => _service.Register(UserID, request, "c1"));
 
-        Assert.Empty(_service.GetDeviceList(UserID, null));
+        Assert.Empty(_service.GetDeviceList(UserID));
     }
 
     [Fact]
@@ -66,13 +60,12 @@ public class DeviceRegistryServiceTest
         RequestRegisterDevice request = Request();
         await _service.Register(UserID, request, "c1");
 
-        List<ResponseDevice> list = await _service.Register(UserID, request, "c2");
+        await _service.Register(UserID, request, "c2");
 
-        Assert.Single(list);
+        Assert.Single(_service.GetDeviceList(UserID));
         Assert.Equal("c2", _service.GetConnectionID(UserID, request.DeviceID));
         Assert.Null(_service.Find("c1"));
         Assert.Equal((UserID, request.DeviceID), _service.Find("c2"));
-        Assert.Single(_publisher.GetList<NotificationDeviceListChanged>());
     }
 
     [Fact]
@@ -81,10 +74,9 @@ public class DeviceRegistryServiceTest
         Guid deviceID = Guid.CreateVersion7();
         await _service.Register(UserID, Request(deviceID), "c1");
 
-        List<ResponseDevice> list = await _service.Register(UserID, Request(deviceID, "Phone"), "c2");
+        await _service.Register(UserID, Request(deviceID, "Phone"), "c2");
 
-        Assert.Equal("Phone", Assert.Single(list).Name);
-        Assert.Equal(2, _publisher.GetList<NotificationDeviceListChanged>().Count);
+        Assert.Equal("Phone", Assert.Single(_service.GetDeviceList(UserID)).Name);
     }
 
     [Fact]
@@ -96,19 +88,19 @@ public class DeviceRegistryServiceTest
         await _service.Register(UserID, Request(), "c3");
 
         await Assert.ThrowsAsync<TooManyDevicesException>(() => _service.Register(UserID, Request(), "c4"));
-        List<ResponseDevice> list = await _service.Register(UserID, first, "c5");
+        await _service.Register(UserID, first, "c5");
 
-        Assert.Equal(3, list.Count);
+        Assert.Equal(3, _service.GetDeviceList(UserID).Count);
         Assert.Null(_service.Find("c4"));
     }
 
     [Fact]
-    public async Task Disconnect_RemovesTheDevice_PublishesTheList_AndRaisesDeviceDisconnected()
+    public async Task Disconnect_RemovesTheDevice_AndRaisesDeviceDisconnected()
     {
         RequestRegisterDevice request = Request();
         await _service.Register(UserID, request, "c1");
         List<(Guid, Guid)> raisedList = [];
-        _service.DeviceDisconnected += (user, device) =>
+        _service.DeviceDisconnected += (user, device, _) =>
         {
             raisedList.Add((user, device));
             return Task.CompletedTask;
@@ -117,9 +109,8 @@ public class DeviceRegistryServiceTest
         await _service.Disconnect("c1");
 
         Assert.False(_service.IsOnline(UserID, request.DeviceID));
-        Assert.Empty(_service.GetDeviceList(UserID, null));
+        Assert.Empty(_service.GetDeviceList(UserID));
         Assert.Equal([(UserID, request.DeviceID)], raisedList);
-        Assert.Empty(_publisher.GetList<NotificationDeviceListChanged>().Last().DeviceList);
     }
 
     [Fact]
@@ -128,9 +119,8 @@ public class DeviceRegistryServiceTest
         RequestRegisterDevice request = Request();
         await _service.Register(UserID, request, "c1");
         await _service.Register(UserID, request, "c2");
-        int published = _publisher.PublishedList.Count;
         bool raised = false;
-        _service.DeviceDisconnected += (_, _) =>
+        _service.DeviceDisconnected += (_, _, _) =>
         {
             raised = true;
             return Task.CompletedTask;
@@ -139,16 +129,22 @@ public class DeviceRegistryServiceTest
         await _service.Disconnect("c1");
 
         Assert.True(_service.IsOnline(UserID, request.DeviceID));
-        Assert.Equal(published, _publisher.PublishedList.Count);
         Assert.False(raised);
     }
 
     [Fact]
     public async Task Disconnect_OfAnUnknownConnection_ChangesNothing()
     {
+        bool raised = false;
+        _service.DeviceDisconnected += (_, _, _) =>
+        {
+            raised = true;
+            return Task.CompletedTask;
+        };
+
         await _service.Disconnect("nobody");
 
-        Assert.Empty(_publisher.PublishedList);
+        Assert.False(raised);
     }
 
     [Fact]
@@ -160,11 +156,10 @@ public class DeviceRegistryServiceTest
         await _service.Register(UserID, mine, "c1");
         await _service.Register(other, theirs, "c2");
 
-        Assert.Equal(mine.DeviceID, Assert.Single(_service.GetDeviceList(UserID, null)).DeviceID);
-        Assert.Equal(theirs.DeviceID, Assert.Single(_service.GetDeviceList(other, null)).DeviceID);
+        Assert.Equal(mine.DeviceID, Assert.Single(_service.GetDeviceList(UserID)).DeviceID);
+        Assert.Equal(theirs.DeviceID, Assert.Single(_service.GetDeviceList(other)).DeviceID);
         Assert.False(_service.IsOnline(UserID, theirs.DeviceID));
         Assert.Null(_service.GetConnectionID(UserID, theirs.DeviceID));
-        Assert.All(_publisher.GetList<NotificationDeviceListChanged>().Where(x => x.UserID == other), x => Assert.DoesNotContain(x.DeviceList, y => y.DeviceID == mine.DeviceID));
     }
 
     [Fact]
@@ -190,18 +185,78 @@ public class DeviceRegistryServiceTest
     }
 
     [Fact]
-    public async Task TheListMarksTheActiveDevice_AndThePublishedListUsesTheResolver()
+    public async Task SetSession_MemberListHoldsOnlyThatSession()
     {
         RequestRegisterDevice one = Request();
         RequestRegisterDevice two = Request();
-        _service.ActiveDeviceResolver = _ => two.DeviceID;
+        RequestRegisterDevice three = Request();
         await _service.Register(UserID, one, "c1");
         await _service.Register(UserID, two, "c2");
+        await _service.Register(UserID, three, "c3");
+        Guid sessionID = Guid.CreateVersion7();
+        Guid otherID = Guid.CreateVersion7();
 
-        List<ResponseDevice> list = _service.GetDeviceList(UserID, two.DeviceID);
+        _service.SetSession(UserID, one.DeviceID, sessionID);
+        _service.SetSession(UserID, two.DeviceID, sessionID);
+        _service.SetSession(UserID, three.DeviceID, otherID);
 
-        Assert.Equal(two.DeviceID, Assert.Single(list, x => x.IsActive).DeviceID);
-        Assert.Equal(two.DeviceID, Assert.Single(_publisher.GetList<NotificationDeviceListChanged>().Last().DeviceList, x => x.IsActive).DeviceID);
+        Assert.Equal([.. new[] { one.DeviceID, two.DeviceID }.Order()], _service.GetMemberList(UserID, sessionID).Select(x => x.DeviceID).Order());
+        Assert.Equal(three.DeviceID, Assert.Single(_service.GetMemberList(UserID, otherID)).DeviceID);
+        Assert.Equal(sessionID, _service.GetSessionID(UserID, one.DeviceID));
+    }
+
+    [Fact]
+    public async Task GetConnectionIDList_ReturnsOnlyMembersOfTheSession()
+    {
+        RequestRegisterDevice one = Request();
+        RequestRegisterDevice two = Request();
+        await _service.Register(UserID, one, "c1");
+        await _service.Register(UserID, two, "c2");
+        Guid sessionID = Guid.CreateVersion7();
+        _service.SetSession(UserID, one.DeviceID, sessionID);
+
+        Assert.Equal(["c1"], _service.GetConnectionIDList(UserID, sessionID));
+    }
+
+    [Fact]
+    public async Task SetSession_Null_TakesTheDeviceOutOfItsSession()
+    {
+        RequestRegisterDevice one = Request();
+        await _service.Register(UserID, one, "c1");
+        Guid sessionID = Guid.CreateVersion7();
+        _service.SetSession(UserID, one.DeviceID, sessionID);
+
+        _service.SetSession(UserID, one.DeviceID, null);
+
+        Assert.Null(_service.GetSessionID(UserID, one.DeviceID));
+        Assert.Empty(_service.GetMemberList(UserID, sessionID));
+    }
+
+    [Fact]
+    public async Task Register_SameDeviceOnANewConnection_KeepsItsSession()
+    {
+        RequestRegisterDevice one = Request();
+        await _service.Register(UserID, one, "c1");
+        Guid sessionID = Guid.CreateVersion7();
+        _service.SetSession(UserID, one.DeviceID, sessionID);
+
+        Guid? after = await _service.Register(UserID, one, "c2");
+
+        Assert.Equal(sessionID, after);
+        Assert.Equal(["c2"], _service.GetConnectionIDList(UserID, sessionID));
+    }
+
+    [Fact]
+    public async Task Disconnect_RemovesTheMembership()
+    {
+        RequestRegisterDevice one = Request();
+        await _service.Register(UserID, one, "c1");
+        Guid sessionID = Guid.CreateVersion7();
+        _service.SetSession(UserID, one.DeviceID, sessionID);
+
+        await _service.Disconnect("c1");
+
+        Assert.Empty(_service.GetMemberList(UserID, sessionID));
     }
 
     [Fact]
@@ -209,7 +264,7 @@ public class DeviceRegistryServiceTest
     {
         await Task.WhenAll(Enumerable.Range(0, 3).Select(index => Task.Run(() => _service.Register(UserID, Request(), $"c{index}"), TestContext.Current.CancellationToken)));
 
-        Assert.Equal(3, _service.GetDeviceList(UserID, null).Count);
+        Assert.Equal(3, _service.GetDeviceList(UserID).Count);
     }
 
     [Fact]
@@ -219,36 +274,18 @@ public class DeviceRegistryServiceTest
         RequestRegisterDevice second = Request();
         await _service.Register(UserID, first, "c1");
         List<Guid> raisedList = [];
-        _service.DeviceDisconnected += (_, device) =>
+        _service.DeviceDisconnected += (_, device, _) =>
         {
             raisedList.Add(device);
             return Task.CompletedTask;
         };
 
-        List<ResponseDevice> list = await _service.Register(UserID, second, "c1");
+        await _service.Register(UserID, second, "c1");
 
-        Assert.Equal(second.DeviceID, Assert.Single(list).DeviceID);
+        Assert.Equal(second.DeviceID, Assert.Single(_service.GetDeviceList(UserID)).DeviceID);
         Assert.False(_service.IsOnline(UserID, first.DeviceID));
         Assert.Equal([first.DeviceID], raisedList);
         await _service.Disconnect("c1");
-        Assert.Empty(_service.GetDeviceList(UserID, null));
-    }
-
-    [Fact]
-    public async Task Disconnect_WhenThePublishThrows_StillRaisesDeviceDisconnected()
-    {
-        RequestRegisterDevice request = Request();
-        await _service.Register(UserID, request, "c1");
-        bool raised = false;
-        _service.DeviceDisconnected += (_, _) =>
-        {
-            raised = true;
-            return Task.CompletedTask;
-        };
-        _publisher.OnPublish = _ => throw new InvalidOperationException("The push failed.");
-
-        await Assert.ThrowsAsync<InvalidOperationException>(() => _service.Disconnect("c1"));
-
-        Assert.True(raised);
+        Assert.Empty(_service.GetDeviceList(UserID));
     }
 }

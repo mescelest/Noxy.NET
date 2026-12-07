@@ -32,7 +32,7 @@ public class MediaHubService(ISyncService serviceSync, ISettingService serviceSe
         nameof(MediaHubEventEnum.AlbumDeleted),
         nameof(MediaHubEventEnum.GenreUpdated),
         nameof(MediaHubEventEnum.GenreDeleted),
-        nameof(MediaHubEventEnum.DeviceListChanged),
+        nameof(MediaHubEventEnum.SessionListChanged),
         nameof(MediaHubEventEnum.PlayerStateChanged),
         nameof(MediaHubEventEnum.QueueChanged),
         nameof(MediaHubEventEnum.QueueSnapshot),
@@ -53,7 +53,7 @@ public class MediaHubService(ISyncService serviceSync, ISettingService serviceSe
 
     public event Action? Disconnected;
 
-    public event Action<List<ResponseDevice>>? DeviceListChanged;
+    public event Action<List<ResponseSession>>? SessionListChanged;
 
     public event Action<ResponsePlayerState>? PlayerStateChanged;
 
@@ -178,7 +178,7 @@ public class MediaHubService(ISyncService serviceSync, ISettingService serviceSe
         connection.On<Guid>(nameof(MediaHubEventEnum.AlbumDeleted), x => Run(nameof(MediaHubEventEnum.AlbumDeleted), () => serviceMetadataSync.ApplyAlbumDeleted(x)));
         connection.On<ResponseGenre>(nameof(MediaHubEventEnum.GenreUpdated), x => Run(nameof(MediaHubEventEnum.GenreUpdated), () => serviceMetadataSync.ApplyGenreUpdated(x)));
         connection.On<Guid>(nameof(MediaHubEventEnum.GenreDeleted), x => Run(nameof(MediaHubEventEnum.GenreDeleted), () => serviceMetadataSync.ApplyGenreDeleted(x)));
-        connection.On<List<ResponseDevice>>(nameof(MediaHubEventEnum.DeviceListChanged), x => Raise(nameof(MediaHubEventEnum.DeviceListChanged), () => DeviceListChanged?.Invoke(x)));
+        connection.On<List<ResponseSession>>(nameof(MediaHubEventEnum.SessionListChanged), x => Raise(nameof(MediaHubEventEnum.SessionListChanged), () => SessionListChanged?.Invoke(x)));
         connection.On<ResponsePlayerState>(nameof(MediaHubEventEnum.PlayerStateChanged), x => Raise(nameof(MediaHubEventEnum.PlayerStateChanged), () => PlayerStateChanged?.Invoke(x)));
         connection.On<ResponseQueueDelta>(nameof(MediaHubEventEnum.QueueChanged), x => Raise(nameof(MediaHubEventEnum.QueueChanged), () => QueueChanged?.Invoke(x)));
         connection.On<ResponseQueue>(nameof(MediaHubEventEnum.QueueSnapshot), x => Raise(nameof(MediaHubEventEnum.QueueSnapshot), () => QueueSnapshot?.Invoke(x)));

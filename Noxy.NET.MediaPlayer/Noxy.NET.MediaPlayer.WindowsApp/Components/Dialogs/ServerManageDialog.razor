@@ -18,11 +18,11 @@
                     @if (IsEditing(row))
                     {
                         <Button class="cancel" Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" IsIcon="true" aria-label="@AppTexts.CommonCancel" title="@AppTexts.CommonCancel" @onclick="Cancel">
-                            <MaterialIcon Icon="arrow_back" Size="var(--size-icon-sm)"/>
+                            <MaterialIcon Icon="arrow_back" Size="IconSizeEnum.Small"/>
                         </Button>
                         <InputControlText class="address-field" Size="1" aria-label="@AppTexts.ServerDialogAddress" autofocus="true" OnInputDelay="0" @bind-Value:get="_draft" @bind-Value:set="ChangeDraft"/>
                         <Button class="save" Type="@HTMLButtonTypeEnum.Button" Status="StatusEnum.Highlight" IsIcon="true" aria-label="@AppTexts.CommonSave" title="@AppTexts.CommonSave" @onclick="Save">
-                            <MaterialIcon Icon="check" Size="var(--size-icon-xs)"/>
+                            <MaterialIcon Icon="check" Size="IconSizeEnum.ExtraSmall"/>
                         </Button>
                     }
                     else
@@ -31,7 +31,7 @@
                             <span class="name text-ellipsis">@row</span>
                             @if (IsInUse(row))
                             {
-                                <MaterialIcon Icon="check" Size="var(--size-icon-sm)"/>
+                                <MaterialIcon Icon="check" Size="IconSizeEnum.Small"/>
                             }
                         </button>
                         <RowMenuButton OnClick="args => OpenRowMenu(args, row)"/>

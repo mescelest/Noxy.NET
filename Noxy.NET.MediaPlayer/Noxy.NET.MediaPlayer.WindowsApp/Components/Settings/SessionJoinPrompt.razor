@@ -1,0 +1,41 @@
+@inject IRemotePlaybackService ServiceRemote
+@inject IPlaybackControlService ServiceControl
+@inherits BaseComponentElement
+@implements IDisposable
+
+<OtherSessionsDialog @attributes="AdditionalAttributes" class="@CssClass" Title="@AppTexts.SessionPromptTitle" @bind-Open="_open" SessionList="_candidateList" OnJoin="ClickJoinHandler" OnStaySolo="ClickStaySoloHandler"/>
+
+@code {
+
+    private bool _open;
+    private List<SessionEntry> _candidateList = [];
+
+    protected override void OnInitialized()
+    {
+        ServiceRemote.JoinPromptRequested += OnJoinPromptRequested;
+    }
+
+    private void OnJoinPromptRequested(List<ResponseSession> candidateList)
+    {
+        _ = InvokeAsync(() =>
+        {
+            _candidateList = [.. candidateList.Select(x => SessionEntry.Of(x, false))];
+            _open = true;
+            StateHasChanged();
+        });
+    }
+
+    private async Task ClickJoinHandler(SessionEntry session)
+    {
+        await ServiceControl.JoinSession(session.SessionID);
+    }
+
+    // The device has already remembered to stay alone for this connection; the dialog only closes.
+    private Task ClickStaySoloHandler() => Task.CompletedTask;
+
+    public void Dispose()
+    {
+        ServiceRemote.JoinPromptRequested -= OnJoinPromptRequested;
+    }
+
+}

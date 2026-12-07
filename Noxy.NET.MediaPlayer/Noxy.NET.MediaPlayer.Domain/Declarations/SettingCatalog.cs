@@ -11,6 +11,9 @@ public static class SettingCatalog
     public static readonly SettingDeclarationBoolean MergeOnRename = new(SettingKey.MergeOnRename, false);
     public static readonly SettingDeclarationBoolean KeepQueuedItems = new(SettingKey.KeepQueuedItems, false);
 
+    // What a device does when it comes online while sessions of the account are running.
+    public static readonly SettingDeclarationEnumOf<SessionJoinModeEnum> SessionJoinMode = new(SettingKey.SessionJoinMode, SessionJoinModeEnum.Join);
+
     // How many queue entries after the current one have their files downloaded ahead of time; 0 turns it off.
     public static readonly SettingDeclarationInteger PrefetchCount = new(SettingKey.PrefetchCount, 3, 0, 10);
 
@@ -60,7 +63,8 @@ public static class SettingCatalog
 
     public static readonly IReadOnlyList<SettingDeclaration> DeclarationList =
     [
-        Shuffle, Repeat, MergeOnRename, KeepQueuedItems, PrefetchCount, UpdateFileMetadata, UnmuteVolume, VolumeWheelStep, NormalizeVolume, LoudnessTarget, CrossfadeSeconds, LyricsStepMilliseconds, LyricsFineStepMilliseconds, SongExportPattern,
+        Shuffle, Repeat, MergeOnRename, KeepQueuedItems, SessionJoinMode, PrefetchCount, UpdateFileMetadata, UnmuteVolume, VolumeWheelStep, NormalizeVolume, LoudnessTarget, CrossfadeSeconds, LyricsStepMilliseconds, LyricsFineStepMilliseconds,
+        SongExportPattern,
         LyricsExportPattern, LyricsTextSize, LyricsStampDecimals, SearchDelayMilliseconds, SearchHotkey
     ];
 

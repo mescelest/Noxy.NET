@@ -12,11 +12,11 @@
         <EndContent>
             <ButtonList>
                 <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Warning" disabled="@IsSaveDisabled" @onclick="ClickDiscardHandler">
-                    <MaterialIcon Icon="undo" Size="var(--size-icon-sm)"/>@AppTexts.UnsavedChangesDiscard</Button>
+                    <MaterialIcon Icon="undo" Size="IconSizeEnum.Small"/>@AppTexts.UnsavedChangesDiscard</Button>
                 <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" Loading="@_isSaving" disabled="@IsSaveDisabled" @onclick="ClickSaveHandler">
-                    <MaterialIcon Icon="save" Size="var(--size-icon-sm)"/>@AppTexts.CommonSave</Button>
+                    <MaterialIcon Icon="save" Size="IconSizeEnum.Small"/>@AppTexts.CommonSave</Button>
                 <Button Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" aria-label="@AppTexts.RowMenu" title="@AppTexts.RowMenu" aria-haspopup="menu" @onclick="OpenMenu">
-                    <MaterialIcon Icon="more_horiz" Size="var(--size-icon-sm)"/>
+                    <MaterialIcon Icon="more_horiz" Size="IconSizeEnum.Small"/>
                 </Button>
             </ButtonList>
         </EndContent>

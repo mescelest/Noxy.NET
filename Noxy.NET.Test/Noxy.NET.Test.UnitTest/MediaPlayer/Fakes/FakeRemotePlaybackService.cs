@@ -13,9 +13,15 @@ public sealed class FakeRemotePlaybackService : IRemotePlaybackService
 
     public event Action? TransferFailed;
 
+    public event Action<List<ResponseSession>>? JoinPromptRequested;
+
     public PlaybackRoleEnum Role { get; set; } = PlaybackRoleEnum.Local;
 
     public List<ResponseDevice> DeviceList { get; set; } = [];
+
+    public List<ResponseSession> SessionList { get; set; } = [];
+
+    public Guid? OwnSessionID { get; set; }
 
     public RemoteState? Remote { get; set; }
 
@@ -30,6 +36,10 @@ public sealed class FakeRemotePlaybackService : IRemotePlaybackService
     public int RegisterCount { get; private set; }
 
     public int MarkActiveCount { get; private set; }
+
+    public List<Guid> JoinedList { get; } = [];
+
+    public int LeaveCount { get; private set; }
 
     public TimeSpan GetPosition()
     {
@@ -48,6 +58,18 @@ public sealed class FakeRemotePlaybackService : IRemotePlaybackService
         Role = PlaybackRoleEnum.Active;
         HasSession = true;
         Changed?.Invoke();
+    }
+
+    public Task<bool> Join(Guid sessionID)
+    {
+        JoinedList.Add(sessionID);
+        return Task.FromResult(true);
+    }
+
+    public Task Leave()
+    {
+        LeaveCount++;
+        return Task.CompletedTask;
     }
 
     public void RaiseChanged()

@@ -15,7 +15,7 @@ public interface IMediaHubService
     // Raised when the connection is lost (it may come back by itself) or closed.
     event Action? Disconnected;
 
-    event Action<List<ResponseDevice>>? DeviceListChanged;
+    event Action<List<ResponseSession>>? SessionListChanged;
 
     event Action<ResponsePlayerState>? PlayerStateChanged;
 

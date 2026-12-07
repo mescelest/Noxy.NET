@@ -37,7 +37,7 @@
     <section class="block">
         <h2>@AppTexts.LyricsEditSongs</h2>
         <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" @onclick="OnLinkSongs">
-            <MaterialIcon Icon="link" Size="var(--size-icon-sm)"/>@AppTexts.LinkSongsButton</Button>
+            <MaterialIcon Icon="link" Size="IconSizeEnum.Small"/>@AppTexts.LinkSongsButton</Button>
         @if (SongList.Count == 0)
         {
             <p class="muted">@AppTexts.LyricsEditNoSongs</p>
@@ -50,7 +50,7 @@
                     <li @key="song.ID">
                         <Button Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" aria-label="@PlayLabelOf(song)"
                                 title="@PlayLabelOf(song)" @onclick="() => OnTogglePlay.InvokeAsync(song.ID)">
-                            <MaterialIcon Icon="@PlayIconOf(song)" Size="var(--size-icon-sm)"/>
+                            <MaterialIcon Icon="@PlayIconOf(song)" Size="IconSizeEnum.Small"/>
                         </Button>
                         <span class="song">
                             <Ellipsis class="name" Text="@song.Title"/>

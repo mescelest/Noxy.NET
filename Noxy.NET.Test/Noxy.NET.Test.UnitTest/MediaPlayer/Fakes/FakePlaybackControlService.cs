@@ -23,6 +23,22 @@ public sealed class FakePlaybackControlService : IPlaybackControlService
         TransferFailed?.Invoke();
     }
 
+    public List<Guid> JoinedList { get; } = [];
+
+    public int LeaveCount { get; private set; }
+
+    public Task<bool> JoinSession(Guid sessionID)
+    {
+        JoinedList.Add(sessionID);
+        return Task.FromResult(true);
+    }
+
+    public Task LeaveSession()
+    {
+        LeaveCount++;
+        return Task.CompletedTask;
+    }
+
     public Task Play()
     {
         CallList.Add("Play");

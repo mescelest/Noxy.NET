@@ -2,27 +2,27 @@
 
 <div @attributes="AdditionalAttributes" class="@CssClass">
     <Button Type="@HTMLButtonTypeEnum.Button" class="mode" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" title="@ShuffleText" aria-label="@ShuffleText" data-on="@IsShuffleOn" @onclick="ClickShuffleHandler">
-        <MaterialIcon Icon="@IconShuffle" Size="var(--size-icon-md)"/>
+        <MaterialIcon Icon="@IconShuffle" Size="IconSizeEnum.Medium"/>
         @if (HasShuffleBadge)
         {
-            <MaterialIcon class="badge" Icon="@IconShuffleSpreadArtists" Size="var(--size-icon-xxs)"/>
+            <MaterialIcon class="badge" Icon="@IconShuffleSpreadArtists" Size="IconSizeEnum.ExtraExtraSmall"/>
         }
     </Button>
 
     <Button Type="@HTMLButtonTypeEnum.Button" Status="StatusEnum.Highlight" class="icon" IsIcon="true" aria-label="@AppTexts.PlayerPrevious" @onclick="OnPrevious">
-        <MaterialIcon Icon="skip_previous" Size="var(--size-icon-md)"/>
+        <MaterialIcon Icon="skip_previous" Size="IconSizeEnum.Medium"/>
     </Button>
 
     <Button Type="@HTMLButtonTypeEnum.Button" Status="StatusEnum.Highlight" class="icon primary" IsIcon="true" aria-label="@PlayingAriaLabel" @onclick="OnPlayPause">
-        <MaterialIcon Icon="@PlayingIcon" Size="var(--size-icon-md)"/>
+        <MaterialIcon Icon="@PlayingIcon" Size="IconSizeEnum.Medium"/>
     </Button>
 
     <Button Type="@HTMLButtonTypeEnum.Button" Status="StatusEnum.Highlight" class="icon" IsIcon="true" aria-label="@AppTexts.PlayerNext" @onclick="OnNext">
-        <MaterialIcon Icon="skip_next" Size="var(--size-icon-md)"/>
+        <MaterialIcon Icon="skip_next" Size="IconSizeEnum.Medium"/>
     </Button>
 
     <Button Type="@HTMLButtonTypeEnum.Button" class="mode" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" title="@RepeatText" aria-label="@RepeatText" data-on="@IsRepeatOn" @onclick="ClickRepeatHandler">
-        <MaterialIcon Icon="@RepeatIcon" Size="var(--size-icon-md)"/>
+        <MaterialIcon Icon="@RepeatIcon" Size="IconSizeEnum.Medium"/>
     </Button>
 </div>
 

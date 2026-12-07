@@ -12,12 +12,12 @@
 
     <div class="row">
         <div class="handle">
-            <MaterialIcon Icon="drag_handle" Size="20px"/>
+            <MaterialIcon Icon="drag_handle" Size="IconSizeEnum.ExtraSmall"/>
         </div>
 
         <div class="action">
             <Button Type="@HTMLButtonTypeEnum.Button" Status="StatusEnum.Success" IsIcon="true" @onclick="OnButtonRuleAddClick">
-                <MaterialIcon Icon="add" Size="20px"/>
+                <MaterialIcon Icon="add" Size="IconSizeEnum.ExtraSmall"/>
             </Button>
         </div>
 
@@ -36,12 +36,12 @@
         <div @key="context.Item.ID" class="row">
 
             <div class="sortable-handle">
-                <MaterialIcon Icon="drag_handle" Size="20px"/>
+                <MaterialIcon Icon="drag_handle" Size="IconSizeEnum.ExtraSmall"/>
             </div>
 
             <div class="action">
                 <Button Type="@HTMLButtonTypeEnum.Button" Status="StatusEnum.Error" IsIcon="true" @onclick="() => OnButtonRuleRemoveClick(context.Item.ID)">
-                    <MaterialIcon Icon="remove" Size="20px"/>
+                    <MaterialIcon Icon="remove" Size="IconSizeEnum.ExtraSmall"/>
                 </Button>
             </div>
 

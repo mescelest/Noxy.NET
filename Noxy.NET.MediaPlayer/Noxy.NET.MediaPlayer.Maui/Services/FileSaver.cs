@@ -1,10 +1,12 @@
+using Noxy.NET.MediaPlayer.Presentation.Interfaces.Services;
+#if WINDOWS
 using Windows.Storage;
 using Windows.Storage.Pickers;
-using Noxy.NET.MediaPlayer.Presentation.Interfaces.Services;
 using WinRT.Interop;
 using Window = Microsoft.UI.Xaml.Window;
 // ReSharper disable once RedundantUsingDirective
 using Noxy.NET.MediaPlayer.Maui.Resources;
+#endif
 
 namespace Noxy.NET.MediaPlayer.Maui.Services;
 

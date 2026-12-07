@@ -5,11 +5,11 @@
     <p>@AppTexts.UnsavedChangesMessage</p>
     <div class="actions">
         <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" @onclick="ClickCancelHandler">
-            <MaterialIcon Icon="close" Size="var(--size-icon-sm)"/>@AppTexts.CommonCancel</Button>
+            <MaterialIcon Icon="close" Size="IconSizeEnum.Small"/>@AppTexts.CommonCancel</Button>
         <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Warning" @onclick="ClickDiscardHandler">
-            <MaterialIcon Icon="undo" Size="var(--size-icon-sm)"/>@AppTexts.UnsavedChangesDiscard</Button>
+            <MaterialIcon Icon="undo" Size="IconSizeEnum.Small"/>@AppTexts.UnsavedChangesDiscard</Button>
         <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" disabled="@IsSaveDisabled" @onclick="ClickSaveHandler">
-            <MaterialIcon Icon="save" Size="var(--size-icon-sm)"/>@AppTexts.CommonSave</Button>
+            <MaterialIcon Icon="save" Size="IconSizeEnum.Small"/>@AppTexts.CommonSave</Button>
     </div>
 </Dialog>
 

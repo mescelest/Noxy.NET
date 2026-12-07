@@ -16,4 +16,5 @@ public class ResponsePlayerState : BaseResponse
     public required Guid? CurrentItemID { get; init; }
     public required string? Title { get; init; }
     public required string? Artist { get; init; }
+    public Guid? AlbumID { get; init; }
 }

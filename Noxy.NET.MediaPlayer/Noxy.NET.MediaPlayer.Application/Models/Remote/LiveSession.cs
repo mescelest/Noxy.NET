@@ -5,6 +5,7 @@ namespace Noxy.NET.MediaPlayer.Application.Models.Remote;
 
 public class LiveSession
 {
+    public required Guid SessionID { get; init; }
     public required Guid UserID { get; init; }
     public required LiveQueue Queue { get; set; }
 
@@ -19,6 +20,10 @@ public class LiveSession
     public Guid? CurrentItemID { get; set; }
     public string? Title { get; set; }
     public string? Artist { get; set; }
+    public Guid? AlbumID { get; set; }
+
+    // The devices that dropped out of this session, with the time they dropped: one that comes back within the grace period is put in the session again.
+    public Dictionary<Guid, DateTime> DroppedMemberMap { get; } = [];
 
     // The active device dropped and its record is kept for the grace period.
     public ITimer? GraceTimer { get; set; }

@@ -37,7 +37,7 @@
                         <InputControlHotkey aria-label="@LabelOf(setting.Key)" Disabled="@IsOffline" @bind-Value:get="@AsText(setting)" @bind-Value:set="value => SaveHotkey(setting, value)"/>
                         <Button Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" disabled="@IsOffline" aria-label="@AppTexts.SettingSearchHotkeyReset" title="@AppTexts.SettingSearchHotkeyReset"
                                 @onclick="() => SaveHotkey(setting, SettingCatalog.SearchHotkeyDefault)">
-                            <MaterialIcon Icon="restart_alt" Size="var(--size-icon-sm)"/>
+                            <MaterialIcon Icon="restart_alt" Size="IconSizeEnum.Small"/>
                         </Button>
                     </div>
                     break;
@@ -46,7 +46,7 @@
                     break;
                 case SettingValueTypeEnum.Enum:
                     <InputControlSelect TOption="string" aria-label="@LabelOf(setting.Key)" disabled="@IsOffline" OptionList="[.. MemberNameList(setting.Key)]" Value="@AsText(setting)" ValueChanged="value => SaveText(setting, value)">
-                        @context
+                        @OptionTextOf(setting.Key, context)
                     </InputControlSelect>
                     break;
                 default:
@@ -179,6 +179,7 @@
         {
             SettingKey.MergeOnRename => AppTexts.SettingMergeOnRename,
             SettingKey.KeepQueuedItems => AppTexts.SettingKeepQueuedItems,
+            SettingKey.SessionJoinMode => AppTexts.SettingSessionJoinMode,
             SettingKey.PrefetchCount => AppTexts.SettingPrefetchCount,
             SettingKey.UpdateFileMetadata => AppTexts.SettingUpdateFileMetadata,
             SettingKey.UnmuteVolume => AppTexts.SettingUnmuteVolume,
@@ -195,6 +196,20 @@
             SettingKey.SearchDelayMilliseconds => AppTexts.SettingSearchDelayMilliseconds,
             SettingKey.SearchHotkey => AppTexts.SettingSearchHotkey,
             _ => key
+        };
+    }
+
+    // The member of an enum setting as the user reads it; a setting this page has no words for shows the member name.
+    private static string OptionTextOf(string key, string memberName)
+    {
+        if (key != SettingKey.SessionJoinMode) return memberName;
+
+        return Enum.Parse<SessionJoinModeEnum>(memberName) switch
+        {
+                SessionJoinModeEnum.Join => AppTexts.SessionJoinModeJoin,
+                SessionJoinModeEnum.Ask => AppTexts.SessionJoinModeAsk,
+                SessionJoinModeEnum.Own => AppTexts.SessionJoinModeOwn,
+                _ => throw new InvalidEnumArgumentException(nameof(memberName), (int)Enum.Parse<SessionJoinModeEnum>(memberName), typeof(SessionJoinModeEnum))
         };
     }
 
@@ -216,6 +231,7 @@
         {
             SettingKey.MergeOnRename => AppTexts.SettingMergeOnRenameHelp,
             SettingKey.KeepQueuedItems => AppTexts.SettingKeepQueuedItemsHelp,
+            SettingKey.SessionJoinMode => AppTexts.SettingSessionJoinModeHelp,
             SettingKey.PrefetchCount => AppTexts.SettingPrefetchCountHelp,
             SettingKey.UpdateFileMetadata => AppTexts.SettingUpdateFileMetadataHelp,
             SettingKey.UnmuteVolume => AppTexts.SettingUnmuteVolumeHelp,

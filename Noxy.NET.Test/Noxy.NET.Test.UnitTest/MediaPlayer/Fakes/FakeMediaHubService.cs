@@ -37,7 +37,7 @@ public sealed class FakeMediaHubService : IMediaHubService
 
     public event Action? Disconnected;
 
-    public event Action<List<ResponseDevice>>? DeviceListChanged;
+    public event Action<List<ResponseSession>>? SessionListChanged;
 
     public event Action<ResponsePlayerState>? PlayerStateChanged;
 
@@ -125,9 +125,9 @@ public sealed class FakeMediaHubService : IMediaHubService
         Disconnected?.Invoke();
     }
 
-    public void RaiseDeviceListChanged(List<ResponseDevice> deviceList)
+    public void RaiseSessionListChanged(List<ResponseSession> sessionList)
     {
-        DeviceListChanged?.Invoke(deviceList);
+        SessionListChanged?.Invoke(sessionList);
     }
 
     public void RaisePlayerStateChanged(ResponsePlayerState state)

@@ -10,7 +10,7 @@
 
     <div class="group left">
         <Button IsIcon="true" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" aria-label="@AppTexts.HeaderToggleSidebar" aria-expanded="@SidebarOpen" @onclick="ToggleSidebar">
-            <MaterialIcon Icon="menu" Size="var(--size-icon-sm)"/>
+            <MaterialIcon Icon="menu" Size="IconSizeEnum.Small"/>
         </Button>
 
         <div class="logo">
@@ -26,19 +26,19 @@
                 @if (StateSession.Value.IsOffline)
                 {
                     <span>@AppTexts.StatusOffline</span>
-                    <MaterialIcon Icon="cancel" Size="var(--size-icon-xs)"/>
+                    <MaterialIcon Icon="cancel" Size="IconSizeEnum.ExtraSmall"/>
                 }
                 else
                 {
                     <span>@AppTexts.StatusOnline</span>
-                    <MaterialIcon Icon="check_circle" Size="var(--size-icon-xs)"/>
+                    <MaterialIcon Icon="check_circle" Size="IconSizeEnum.ExtraSmall"/>
                 }
             </div>
 
             @if (StateSession.Value.IsRetrying)
             {
                 <Button IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.Warning" @onclick="ServiceStartup.RetryNow">
-                    <MaterialIcon Icon="refresh" Size="var(--size-icon-sm)"/>
+                    <MaterialIcon Icon="refresh" Size="IconSizeEnum.Small"/>
                 </Button>
             }
         </div>

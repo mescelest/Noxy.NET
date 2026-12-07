@@ -4,7 +4,7 @@
 @implements IDisposable
 
 <Button @attributes="AdditionalAttributes" class="@CssClass" Type="@HTMLButtonTypeEnum.Button" Status="StatusEnum.Highlight" Appearance="Appearance" Loading="@IsUploading" disabled="@IsOffline" @onclick="ClickHandler">
-    <MaterialIcon Icon="upload_file" Size="var(--size-icon-md)"/>
+    <MaterialIcon Icon="upload_file" Size="IconSizeEnum.Medium"/>
     <span>@LabelCurrent</span>
 </Button>
 

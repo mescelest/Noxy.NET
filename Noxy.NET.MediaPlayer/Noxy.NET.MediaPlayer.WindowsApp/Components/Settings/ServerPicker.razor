@@ -9,7 +9,7 @@
                                DebounceDelay="PresentationConstants.ServerCheckDelayMilliseconds"
                                OnSearch="Search" @bind-Value:get="_text" @bind-Value:set="Choose"/>
         <Button class="manage" Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" IsIcon="true" disabled="@DisabledCurrent" aria-label="@AppTexts.ServerPickerManage" @onclick="OpenDialog">
-            <MaterialIcon Icon="settings" Size="var(--size-icon-sm)"/>
+            <MaterialIcon Icon="settings" Size="IconSizeEnum.Small"/>
         </Button>
     </div>
     <div class="status" role="status" data-error="@IsStatusError" data-muted="@_isChecking">
@@ -20,7 +20,7 @@
         }
         else if (_state is not null)
         {
-            <MaterialIcon Icon="@StateIcon(_state)" Size="var(--size-icon-xs)"/>
+            <MaterialIcon Icon="@StateIcon(_state)" Size="IconSizeEnum.ExtraSmall"/>
             <span>@StateText(_state)</span>
         }
     </div>

@@ -4,12 +4,14 @@
 @implements IDisposable
 
 <div @attributes="AdditionalAttributes" class="@CssClass">
-    <div class="text">
-        <span class="label">@Label</span>
-        <span class="help">@Help</span>
+    <div class="title">
+        <label class="label" for="@InputID">@Label</label>
+        <SettingHelp SettingKey="@SettingKey" Text="@Help"/>
+    </div>
+    <InputControlCheckbox Option="true" ID="@InputID" Disabled="@IsOffline" @bind-Value:get="_value" @bind-Value:set="Save" @key="_resetCount"/>
+    <div class="messages">
         <MessageBox MessageList="_messageList" Status="StatusEnum.Error"/>
     </div>
-    <InputControlCheckbox Option="true" aria-label="@Label" Disabled="@IsOffline" @bind-Value:get="_value" @bind-Value:set="Save" @key="_resetCount"/>
 </div>
 
 @code {
@@ -23,6 +25,8 @@
 
     [Parameter, EditorRequired]
     public string Help { get; set; } = string.Empty;
+
+    private string InputID => $"setting-{SettingKey}";
 
     private bool _value;
     private int _resetCount;

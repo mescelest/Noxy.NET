@@ -24,7 +24,7 @@
                     <InputControlCheckbox Option="true" aria-label="@AppTexts.SelectAll" @bind-Value:get="@AllSelectedCurrent" @bind-Value:set="ChangeAllHandler"/>
                 </div>
                 <div class="cell" role="columnheader" title="@AppTexts.LyricsColumnType">
-                    <MaterialIcon Icon="lyrics" Size="var(--size-icon-sm)"/>
+                    <MaterialIcon Icon="lyrics" Size="IconSizeEnum.Small"/>
                 </div>
                 <SortHeaderCell class="cell sort" role="columnheader" Direction="DirectionOf(LyricsColumnEnum.Title)" OnClick="ClickSortTitleHandler"><strong>@AppTexts.LyricsColumnTitle</strong></SortHeaderCell>
                 <SortHeaderCell class="cell sort" role="columnheader" Direction="DirectionOf(LyricsColumnEnum.Artist)" OnClick="ClickSortArtistHandler"><strong>@AppTexts.LyricsColumnArtist</strong></SortHeaderCell>
@@ -41,7 +41,7 @@
                     <InputControlCheckbox Option="true" aria-label="@SelectLabelOf(row)" @bind-Value:get="@IsSelected(row)" @bind-Value:set="_ => OnToggleRow.InvokeAsync(row.ID)"/>
                 </div>
                 <div class="cell">
-                    <MaterialIcon Icon="@TypeIconOf(row)" Size="var(--size-icon-sm)" title="@TypeTextOf(row)" aria-label="@TypeTextOf(row)" role="img"/>
+                    <MaterialIcon Icon="@TypeIconOf(row)" Size="IconSizeEnum.Small" title="@TypeTextOf(row)" aria-label="@TypeTextOf(row)" role="img"/>
                 </div>
                 <div class="cell text title">@row.Title</div>
                 <div class="cell text">

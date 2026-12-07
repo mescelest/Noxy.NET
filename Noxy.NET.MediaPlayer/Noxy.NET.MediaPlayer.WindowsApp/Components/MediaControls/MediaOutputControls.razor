@@ -23,7 +23,7 @@
     <div @ref="_volumeBlock" class="volume" @onmouseenter="PointerEnterVolumeHandler" @onmouseleave="PointerLeaveVolumeHandler" @onfocusin="FocusInVolumeHandler" @onfocusout="FocusOutVolumeHandler" @onkeydown="KeyDownVolumeHandler">
         <Button Type="@HTMLButtonTypeEnum.Button" class="volume-button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@MuteLabel"
                 data-pressed="@IsMuted" aria-pressed="@MutedPressedValue" @onclick="ClickMuteHandler">
-            <MaterialIcon Icon="@MuteIcon" Size="var(--size-icon-md)"/>
+            <MaterialIcon Icon="@MuteIcon" Size="IconSizeEnum.Medium"/>
         </Button>
 
         @* With room (a wide window) the slider is in the bar, next to the icon; in a small window it is in the popover. *@
@@ -44,15 +44,15 @@
 
     <Button Type="@HTMLButtonTypeEnum.Button" class="queue" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@AppTexts.PlayerQueue" data-pressed="@IsOnQueue" aria-pressed="@QueuePressedValue"
             @onclick="ClickQueueHandler">
-        <MaterialIcon class="queue-icon" Icon="playlist_play" Size="var(--size-icon-sm)"/>
+        <MaterialIcon class="queue-icon" Icon="playlist_play" Size="IconSizeEnum.Small"/>
     </Button>
 
     <Button Type="@HTMLButtonTypeEnum.Button" class="lyrics" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@AppTexts.PlayerLyrics" data-pressed="@IsOnLyrics" aria-pressed="@LyricsPressedValue"
             @onclick="ClickLyricsHandler">
-        <MaterialIcon Icon="lyrics" Size="var(--size-icon-sm)"/>
+        <MaterialIcon Icon="lyrics" Size="IconSizeEnum.Small"/>
     </Button>
 
-    <DevicePicker IsPlaying="Display.IsPlaying" ShowLabel="!_isCompact"/>
+    <DevicePicker Display="Display" ShowLabel="!_isCompact"/>
 </div>
 
 @code {

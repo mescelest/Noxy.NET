@@ -18,6 +18,8 @@ public interface ISettingService
 
     Task<bool> GetKeepQueuedItems();
 
+    Task<SessionJoinModeEnum> GetSessionJoinMode();
+
     // Whether this device writes the current metadata into the files it holds by itself. A stored value of the wrong kind counts as no value.
     Task<bool> GetUpdateFileMetadata();
 

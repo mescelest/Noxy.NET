@@ -1,3 +1,31 @@
 .MaterialIcon {
     user-select: none;
 }
+
+.MaterialIcon[data-size="xxs"] {
+    font-size: var(--size-icon-xxs);
+}
+
+.MaterialIcon[data-size="xs"] {
+    font-size: var(--size-icon-xs);
+}
+
+.MaterialIcon[data-size="sm"] {
+    font-size: var(--size-icon-sm);
+}
+
+.MaterialIcon[data-size="md"] {
+    font-size: var(--size-icon-md);
+}
+
+.MaterialIcon[data-size="lg"] {
+    font-size: var(--size-icon-lg);
+}
+
+.MaterialIcon[data-size="xl"] {
+    font-size: var(--size-icon-xl);
+}
+
+.MaterialIcon[data-size="xxl"] {
+    font-size: var(--size-icon-xxl);
+}

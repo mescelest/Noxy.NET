@@ -1,0 +1,22 @@
+@inherits BaseComponentElement
+
+<span @attributes="AdditionalAttributes" class="@CssClass">
+    <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" IsIcon="true" title="@AndroidTexts.SettingHelpButton" aria-label="@AndroidTexts.SettingHelpButton" popovertarget="@PopoverID">
+        <MaterialIcon Icon="help" Size="IconSizeEnum.Small"/>
+    </Button>
+    <Popover ID="@PopoverID" Side="PlacementSideEnum.Bottom" Align="PlacementAlignEnum.Start" class="text PopoverSurface">@Text</Popover>
+</span>
+
+@code {
+
+    // What the setting does.
+    [Parameter, EditorRequired]
+    public string Text { get; set; } = string.Empty;
+
+    // The setting this explains; the popover needs an ID of its own for the button to name.
+    [Parameter, EditorRequired]
+    public string SettingKey { get; set; } = string.Empty;
+
+    private string PopoverID => $"help-{SettingKey}";
+
+}

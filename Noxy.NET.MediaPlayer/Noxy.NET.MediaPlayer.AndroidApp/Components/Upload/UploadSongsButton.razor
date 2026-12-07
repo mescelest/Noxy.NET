@@ -6,7 +6,7 @@
 @implements IDisposable
 
 <Button @attributes="AdditionalAttributes" class="@CssClass" Type="@HTMLButtonTypeEnum.Button" Status="StatusEnum.Highlight" Appearance="ButtonAppearanceEnum.Outline" Loading="@IsUploading" disabled="@IsOffline" @onclick="Click">
-    <MaterialIcon Icon="upload_file" Size="var(--size-icon-md)"/>
+    <MaterialIcon Icon="upload_file" Size="IconSizeEnum.Medium"/>
     <span>@AndroidTexts.UploadButton</span>
 </Button>
 

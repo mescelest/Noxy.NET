@@ -4,12 +4,12 @@
 <div @ref="_root" @attributes="AdditionalAttributes" class="@CssClass" data-invalid="@_isInvalid">
     <Button Type="@HTMLButtonTypeEnum.Button" class="step" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@AppTexts.LyricsEditTimeEarlier" title="@AppTexts.LyricsEditTimeEarlier"
             @onclick="ClickStepSubtractHandler">
-        <MaterialIcon Icon="remove" Size="var(--size-icon-xs)"/>
+        <MaterialIcon Icon="remove" Size="IconSizeEnum.ExtraSmall"/>
     </Button>
     <InputControlText class="time" Size="8" placeholder="@AppTexts.LyricsEditTimePlaceholder" aria-label="@AppTexts.LyricsEditTimeLabel" aria-invalid="@AriaInvalid" @bind-Value:get="_text" @bind-Value:set="ChangeText"/>
     <Button Type="@HTMLButtonTypeEnum.Button" class="step" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@AppTexts.LyricsEditTimeLater" title="@AppTexts.LyricsEditTimeLater"
             @onclick="ClickStepAddHandler">
-        <MaterialIcon Icon="add" Size="var(--size-icon-xs)"/>
+        <MaterialIcon Icon="add" Size="IconSizeEnum.ExtraSmall"/>
     </Button>
 </div>
 

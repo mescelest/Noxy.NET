@@ -28,7 +28,7 @@ public class MediaHubServiceTest
             nameof(MediaHubEventEnum.AlbumDeleted),
             nameof(MediaHubEventEnum.GenreUpdated),
             nameof(MediaHubEventEnum.GenreDeleted),
-            nameof(MediaHubEventEnum.DeviceListChanged),
+            nameof(MediaHubEventEnum.SessionListChanged),
             nameof(MediaHubEventEnum.PlayerStateChanged),
             nameof(MediaHubEventEnum.QueueChanged),
             nameof(MediaHubEventEnum.QueueSnapshot),

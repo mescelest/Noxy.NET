@@ -1,0 +1,85 @@
+@inherits BaseComponentElement
+
+<Dialog @attributes="AdditionalAttributes" class="@CssClass" Size="DialogSizeEnum.Medium" Open="Open" OpenChanged="HandleOpenChanged">
+    <h2>@(Title ?? AppTexts.OtherSessionsTitle)</h2>
+    @if (SessionList.Count == 0)
+    {
+        <EmptyState Title="@AppTexts.OtherSessionsNone">
+            <Graphic>
+                <MaterialIcon Icon="devices" Size="IconSizeEnum.ExtraExtraLarge"/>
+            </Graphic>
+        </EmptyState>
+    }
+    else
+    {
+        <ul class="list">
+            @foreach (SessionEntry session in SessionList)
+            {
+                <li class="session">
+                    <div class="head">
+                        <SessionTrack class="track" Session="session"/>
+                        <Button Type="@HTMLButtonTypeEnum.Button" class="join" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" @onclick="() => ClickJoinHandler(session)">@AppTexts.DevicePickerJoin</Button>
+                    </div>
+                    <ul class="members">
+                        @foreach (SessionMember member in session.MemberList)
+                        {
+                            <li class="member" data-active="@member.IsPlayer">
+                                <SessionMemberName Member="member"/>
+                                @if (member.IsPlayer)
+                                {
+                                    <PlayingIndicator class="active" IsPlaying="session.IsPlaying"/>
+                                }
+                            </li>
+                        }
+                    </ul>
+                </li>
+            }
+        </ul>
+    }
+    @if (OnStaySolo.HasDelegate)
+    {
+        <Button Type="@HTMLButtonTypeEnum.Button" class="stay-solo" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" @onclick="ClickStaySoloHandler">@AppTexts.SessionStaySolo</Button>
+    }
+</Dialog>
+
+@code {
+
+    // The title above the list; the prompt for a device that has just signed in brings its own.
+    [Parameter]
+    public string? Title { get; set; }
+
+    [Parameter]
+    public bool Open { get; set; }
+
+    [Parameter]
+    public EventCallback<bool> OpenChanged { get; set; }
+
+    // The sessions this device is not in.
+    [Parameter, EditorRequired]
+    public List<SessionEntry> SessionList { get; set; } = [];
+
+    // The session to join; the dialog closes after it.
+    [Parameter]
+    public EventCallback<SessionEntry> OnJoin { get; set; }
+
+    // Given by the prompt only: a button to carry on alone.
+    [Parameter]
+    public EventCallback OnStaySolo { get; set; }
+
+    private Task HandleOpenChanged(bool open) => open ? Task.CompletedTask : Close();
+
+    private async Task ClickJoinHandler(SessionEntry session)
+    {
+        await Close();
+        await OnJoin.InvokeAsync(session);
+    }
+
+    private async Task ClickStaySoloHandler()
+    {
+        await Close();
+        await OnStaySolo.InvokeAsync();
+    }
+
+    private Task Close() => OpenChanged.InvokeAsync(false);
+
+}

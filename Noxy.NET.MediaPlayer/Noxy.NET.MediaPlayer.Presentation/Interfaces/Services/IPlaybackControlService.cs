@@ -60,4 +60,10 @@ public interface IPlaybackControlService
 
     // Resumes the saved queue at its saved position. False, with nothing done, when there is nothing to resume.
     Task<bool> Continue();
+
+    // Puts this device in another session. A device that makes the sound stops first, so nothing plays from the queue it leaves. False when the session could not be joined.
+    Task<bool> JoinSession(Guid sessionID);
+
+    // Takes this device out of its session. A device that makes the sound stops first.
+    Task LeaveSession();
 }

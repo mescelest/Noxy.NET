@@ -1,0 +1,33 @@
+/* The same arrangement as the song in the player bar: the picture, and the title over the artist. */
+.SessionTrack {
+    display: grid;
+    grid-template:
+            "album name" max-content
+            "album artist" max-content
+            / max-content minmax(0, 1fr);
+    align-items: center;
+    column-gap: var(--size-gap-xs);
+    min-width: 0;
+}
+
+.album {
+    grid-area: album;
+    display: flex;
+}
+
+.name, .artist {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.name {
+    grid-area: name;
+}
+
+.artist {
+    grid-area: artist;
+    color: var(--color-muted);
+    font: var(--font-label);
+}

@@ -16,9 +16,10 @@ public sealed class FakeHubClients(FakeHubContext context) : IHubClients
         throw new NotSupportedException();
     }
 
+    // The target of a push to connections is recorded as their IDs joined with a comma.
     public IClientProxy Clients(IReadOnlyList<string> connectionIds)
     {
-        throw new NotSupportedException();
+        return new FakeClientProxy(context, string.Join(",", connectionIds));
     }
 
     public IClientProxy Group(string groupName)

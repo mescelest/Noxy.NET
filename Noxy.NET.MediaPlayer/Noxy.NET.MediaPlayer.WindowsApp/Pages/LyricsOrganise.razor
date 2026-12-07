@@ -24,7 +24,7 @@
         <EndContent>
             <ButtonList>
                 <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" Loading="_isUploading" @onclick="ClickUploadHandler">
-                    <MaterialIcon Icon="upload_file" Size="var(--size-icon-md)"/>
+                    <MaterialIcon Icon="upload_file" Size="IconSizeEnum.Medium"/>
                     <span>@AppTexts.LyricsUpload</span>
                 </Button>
             </ButtonList>
@@ -40,7 +40,7 @@
         <PageContent>
             <EmptyState Title="@AppTexts.LyricsEmptyTitle" Description="@AppTexts.LyricsEmptyDescription">
                 <Graphic>
-                    <MaterialIcon Icon="lyrics" Size="var(--size-icon-xxl)"/>
+                    <MaterialIcon Icon="lyrics" Size="IconSizeEnum.ExtraExtraLarge"/>
                 </Graphic>
             </EmptyState>
         </PageContent>
@@ -50,7 +50,7 @@
         <PageContent>
             <EmptyState Title="@AppTexts.LyricsNoMatches">
                 <Graphic>
-                    <MaterialIcon Icon="search_off" Size="var(--size-icon-xxl)"/>
+                    <MaterialIcon Icon="search_off" Size="IconSizeEnum.ExtraExtraLarge"/>
                 </Graphic>
             </EmptyState>
         </PageContent>

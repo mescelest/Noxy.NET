@@ -11,7 +11,7 @@
         <div class="tool-row">
             <InputControlText class="search" Type="WebFormInputTextTypeEnum.Search" OnInputDelay="0" placeholder="@SearchText" aria-label="@SearchText" @bind-Value:get="_search" @bind-Value:set="ChangeSearch"/>
             <Button Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@AddText" title="@AddText" @onclick="ClickNewHandler">
-                <MaterialIcon Icon="add" Size="var(--size-icon-sm)"/>
+                <MaterialIcon Icon="add" Size="IconSizeEnum.Small"/>
             </Button>
         </div>
         @if (Kind == MetadataKindEnum.Album)

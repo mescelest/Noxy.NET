@@ -2,11 +2,11 @@
 
 <div @attributes="AdditionalAttributes" class="@CssClass">
     <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" @onclick="OnAddLine">
-        <MaterialIcon Icon="add" Size="var(--size-icon-sm)"/>
+        <MaterialIcon Icon="add" Size="IconSizeEnum.Small"/>
         <span>@AppTexts.LyricsEditAddLine</span>
     </Button>
     <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" @onclick="OnPasteLines">
-        <MaterialIcon Icon="content_paste" Size="var(--size-icon-sm)"/>
+        <MaterialIcon Icon="content_paste" Size="IconSizeEnum.Small"/>
         <span>@AppTexts.LyricsEditPasteLines</span>
     </Button>
 </div>

@@ -2,14 +2,14 @@
 
 <div @attributes="AdditionalAttributes" class="@CssClass">
     <a class="open" href="@Href">
-        <span class="art"><MaterialIcon Icon="music_note" Size="var(--size-icon-xl)"/></span>
+        <span class="art"><MaterialIcon Icon="music_note" Size="IconSizeEnum.ExtraLarge"/></span>
         <Ellipsis class="name" Text="@Playlist.Name"/>
         <span class="meta">@EntryCountText</span>
     </a>
     @if (OnPlay.HasDelegate)
     {
         <button type="button" class="play" aria-label="@PlayLabel" @onclick="OnPlay">
-            <MaterialIcon Icon="play_arrow" Size="var(--size-icon-md)"/>
+            <MaterialIcon Icon="play_arrow" Size="IconSizeEnum.Medium"/>
         </button>
     }
 </div>

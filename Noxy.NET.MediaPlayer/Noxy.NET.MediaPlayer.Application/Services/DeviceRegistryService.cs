@@ -1,37 +1,33 @@
-using Mediator;
 using Microsoft.Extensions.Options;
 using Noxy.NET.MediaPlayer.Application.Configurations;
 using Noxy.NET.MediaPlayer.Application.Interfaces.Services;
 using Noxy.NET.MediaPlayer.Application.Models.Remote;
-using Noxy.NET.MediaPlayer.Application.Notifications.Remote;
 using Noxy.NET.MediaPlayer.Application.Requests.Remote;
 using Noxy.NET.MediaPlayer.Domain.Exceptions;
-using Noxy.NET.MediaPlayer.Domain.Responses.Remote;
 
 namespace Noxy.NET.MediaPlayer.Application.Services;
 
-public class DeviceRegistryService(IPublisher publisher, IOptions<ConfigRemote> configRemote) : IDeviceRegistryService
+public class DeviceRegistryService(IOptions<ConfigRemote> configRemote) : IDeviceRegistryService
 {
     private readonly Lock _lock = new();
     private readonly Dictionary<Guid, Dictionary<Guid, RegisteredDevice>> _deviceMapByUser = [];
     private readonly Dictionary<string, (Guid UserID, Guid DeviceID)> _connectionMap = [];
 
-    public event Func<Guid, Guid, Task>? DeviceDisconnected;
+    public event Func<Guid, Guid, Guid?, Task>? DeviceDisconnected;
 
-    public Func<Guid, Guid?>? ActiveDeviceResolver { get; set; }
-
-    // Adds the device or replaces its earlier connection. The list is pushed only when it changed (a new device, a new name, or a device this connection used to be).
-    public async Task<List<ResponseDevice>> Register(Guid userID, RequestRegisterDevice request, string connectionID)
+    // Adds the device or replaces its earlier connection; a device that only changed connection keeps its session.
+    public async Task<Guid?> Register(Guid userID, RequestRegisterDevice request, string connectionID)
     {
         string name = request.Name?.Trim() ?? throw new ArgumentException("A device needs a name.", nameof(request));
-        bool changed;
         Guid? replacedDeviceID = null;
+        Guid? replacedSessionID = null;
+        Guid? sessionID;
         lock (_lock)
         {
             // A connection is one device: registering another on it takes the first one off.
             if (_connectionMap.TryGetValue(connectionID, out (Guid UserID, Guid DeviceID) previous) && previous != (userID, request.DeviceID))
             {
-                RemoveDevice(previous.UserID, previous.DeviceID);
+                replacedSessionID = RemoveDevice(previous.UserID, previous.DeviceID);
                 replacedDeviceID = previous.DeviceID;
             }
 
@@ -44,7 +40,6 @@ public class DeviceRegistryService(IPublisher publisher, IOptions<ConfigRemote> 
             if (deviceMap.TryGetValue(request.DeviceID, out RegisteredDevice? existing))
             {
                 _connectionMap.Remove(existing.ConnectionID);
-                changed = existing.Name != name;
                 existing.Name = name;
                 existing.ConnectionID = connectionID;
             }
@@ -53,17 +48,15 @@ public class DeviceRegistryService(IPublisher publisher, IOptions<ConfigRemote> 
                 if (deviceMap.Count >= configRemote.Value.MaxDeviceCount) throw new TooManyDevicesException();
 
                 deviceMap[request.DeviceID] = new() { DeviceID = request.DeviceID, Name = name, ConnectionID = connectionID };
-                changed = true;
             }
 
             _connectionMap[connectionID] = (userID, request.DeviceID);
+            sessionID = deviceMap[request.DeviceID].SessionID;
         }
 
-        List<ResponseDevice> list = GetDeviceList(userID, ActiveDeviceResolver?.Invoke(userID));
-        if (changed || replacedDeviceID is not null) await publisher.Publish(new NotificationDeviceListChanged(userID, list));
-        if (replacedDeviceID is { } replaced) await RaiseDeviceDisconnected(userID, replaced);
+        if (replacedDeviceID is { } replaced) await RaiseDeviceDisconnected(userID, replaced, replacedSessionID);
 
-        return list;
+        return sessionID;
     }
 
     // Removes the device only when the connection is still its current one: a replaced connection's late disconnect changes nothing.
@@ -71,32 +64,61 @@ public class DeviceRegistryService(IPublisher publisher, IOptions<ConfigRemote> 
     {
         Guid userID;
         Guid deviceID;
+        Guid? sessionID;
         lock (_lock)
         {
             if (!_connectionMap.TryGetValue(connectionID, out (Guid UserID, Guid DeviceID) found)) return;
 
             (userID, deviceID) = found;
-            RemoveDevice(userID, deviceID);
+            sessionID = RemoveDevice(userID, deviceID);
         }
 
-        // The session must hear of the drop even when the push fails.
-        try
-        {
-            await publisher.Publish(new NotificationDeviceListChanged(userID, GetDeviceList(userID, ActiveDeviceResolver?.Invoke(userID))));
-        }
-        finally
-        {
-            await RaiseDeviceDisconnected(userID, deviceID);
-        }
+        await RaiseDeviceDisconnected(userID, deviceID, sessionID);
     }
 
-    public List<ResponseDevice> GetDeviceList(Guid userID, Guid? activeDeviceID)
+    public List<(Guid DeviceID, string Name, Guid? SessionID)> GetDeviceList(Guid userID)
     {
         lock (_lock)
         {
             if (!_deviceMapByUser.TryGetValue(userID, out Dictionary<Guid, RegisteredDevice>? deviceMap)) return [];
 
-            return [.. deviceMap.Values.Select(x => new ResponseDevice { DeviceID = x.DeviceID, Name = x.Name, IsActive = x.DeviceID == activeDeviceID })];
+            return [.. deviceMap.Values.Select(x => (x.DeviceID, x.Name, x.SessionID))];
+        }
+    }
+
+    public List<(Guid DeviceID, string Name)> GetMemberList(Guid userID, Guid sessionID)
+    {
+        lock (_lock)
+        {
+            if (!_deviceMapByUser.TryGetValue(userID, out Dictionary<Guid, RegisteredDevice>? deviceMap)) return [];
+
+            return [.. deviceMap.Values.Where(x => x.SessionID == sessionID).Select(x => (x.DeviceID, x.Name))];
+        }
+    }
+
+    public List<string> GetConnectionIDList(Guid userID, Guid sessionID)
+    {
+        lock (_lock)
+        {
+            if (!_deviceMapByUser.TryGetValue(userID, out Dictionary<Guid, RegisteredDevice>? deviceMap)) return [];
+
+            return [.. deviceMap.Values.Where(x => x.SessionID == sessionID).Select(x => x.ConnectionID)];
+        }
+    }
+
+    public Guid? GetSessionID(Guid userID, Guid deviceID)
+    {
+        lock (_lock)
+        {
+            return _deviceMapByUser.TryGetValue(userID, out Dictionary<Guid, RegisteredDevice>? deviceMap) && deviceMap.TryGetValue(deviceID, out RegisteredDevice? device) ? device.SessionID : null;
+        }
+    }
+
+    public void SetSession(Guid userID, Guid deviceID, Guid? sessionID)
+    {
+        lock (_lock)
+        {
+            if (_deviceMapByUser.TryGetValue(userID, out Dictionary<Guid, RegisteredDevice>? deviceMap) && deviceMap.TryGetValue(deviceID, out RegisteredDevice? device)) device.SessionID = sessionID;
         }
     }
 
@@ -121,23 +143,31 @@ public class DeviceRegistryService(IPublisher publisher, IOptions<ConfigRemote> 
         return GetConnectionID(userID, deviceID) is not null;
     }
 
-    // Callers hold the lock.
-    private void RemoveDevice(Guid userID, Guid deviceID)
+    // Callers hold the lock. Returns the session the removed device was in.
+    private Guid? RemoveDevice(Guid userID, Guid deviceID)
     {
-        if (!_deviceMapByUser.TryGetValue(userID, out Dictionary<Guid, RegisteredDevice>? deviceMap)) return;
+        if (!_deviceMapByUser.TryGetValue(userID, out Dictionary<Guid, RegisteredDevice>? deviceMap)) return null;
 
-        if (deviceMap.Remove(deviceID, out RegisteredDevice? removed)) _connectionMap.Remove(removed.ConnectionID);
+        Guid? sessionID = null;
+        if (deviceMap.Remove(deviceID, out RegisteredDevice? removed))
+        {
+            _connectionMap.Remove(removed.ConnectionID);
+            sessionID = removed.SessionID;
+        }
+
         if (deviceMap.Count == 0) _deviceMapByUser.Remove(userID);
+
+        return sessionID;
     }
 
-    private async Task RaiseDeviceDisconnected(Guid userID, Guid deviceID)
+    private async Task RaiseDeviceDisconnected(Guid userID, Guid deviceID, Guid? sessionID)
     {
-        Func<Guid, Guid, Task>? handler = DeviceDisconnected;
+        Func<Guid, Guid, Guid?, Task>? handler = DeviceDisconnected;
         if (handler is null) return;
 
-        foreach (Func<Guid, Guid, Task> subscriber in handler.GetInvocationList().Cast<Func<Guid, Guid, Task>>())
+        foreach (Func<Guid, Guid, Guid?, Task> subscriber in handler.GetInvocationList().Cast<Func<Guid, Guid, Guid?, Task>>())
         {
-            await subscriber(userID, deviceID);
+            await subscriber(userID, deviceID, sessionID);
         }
     }
 }

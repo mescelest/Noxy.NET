@@ -1,6 +1,6 @@
 @inherits BaseComponentElement
 
-<i @attributes="AdditionalAttributes" class="@CssClass" style="@GetStyle()">
+<i @attributes="AdditionalAttributes" class="@CssClass" style="@GetStyle()" data-size="@SizeString">
     @Icon
 </i>
 
@@ -8,8 +8,10 @@
     [Parameter, EditorRequired]
     public string Icon { get; set; }
 
+    // Unset: the icon keeps the font size it gets from its surroundings.
     [Parameter]
-    public string? Size { get; set; }
+    public IconSizeEnum? Size { get; set; }
+    private string? SizeString => Size?.ToText();
 
     [Parameter]
     public string? Color { get; set; }
@@ -40,7 +42,6 @@
         {
             ["font-variation-settings"] = $"'FILL' {fillValue}, 'wght' {WeightCurrent}, 'GRAD' {GradeCurrent}, 'opsz' {OpticalSizeCurrent}"
         };
-        if (Size != null) style["font-size"] = Size;
         if (Color != null) style["color"] = Color;
 
         return string.Join(";", style.Select(kvp => $"{kvp.Key}:{kvp.Value}"));

@@ -18,14 +18,14 @@
             @if (!toast.IsPinned)
             {
                 <button type="button" class="close" aria-label="Dismiss" @onclick="() => ServiceToast.Dismiss(toast.ID)">
-                    <MaterialIcon Icon="close" Size="var(--size-icon-xs, 1.25rem)"/>
+                    <MaterialIcon Icon="close" Size="IconSizeEnum.ExtraSmall"/>
                 </button>
             }
             else if (toast.CancelAction is { } cancel)
             {
                 @* A pinned toast cannot be dismissed, but what it reports can be cancelled. *@
                 <button type="button" class="close" aria-label="@toast.CancelLabel" title="@toast.CancelLabel" @onclick="cancel">
-                    <MaterialIcon Icon="close" Size="var(--size-icon-xs, 1.25rem)"/>
+                    <MaterialIcon Icon="close" Size="IconSizeEnum.ExtraSmall"/>
                 </button>
             }
         </div>

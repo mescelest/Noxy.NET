@@ -14,11 +14,11 @@
         <EndContent>
             <ButtonList>
                 <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" @onclick="ClickEditHandler">
-                    <MaterialIcon Icon="edit" Size="var(--size-icon-md)"/>
+                    <MaterialIcon Icon="edit" Size="IconSizeEnum.Medium"/>
                     <span>@AppTexts.CommonEdit</span>
                 </Button>
                 <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" disabled="@IsRowListEmpty" aria-label="@AppTexts.CommonPlay" @onclick="ClickPlayHandler">
-                    <MaterialIcon Icon="play_arrow" Size="var(--size-icon-md)"/>
+                    <MaterialIcon Icon="play_arrow" Size="IconSizeEnum.Medium"/>
                     <span>@AppTexts.CommonPlay</span>
                 </Button>
             </ButtonList>

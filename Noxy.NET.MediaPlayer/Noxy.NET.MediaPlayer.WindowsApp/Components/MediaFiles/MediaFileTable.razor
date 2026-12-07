@@ -33,7 +33,7 @@
                             break;
                         case MediaFileTableColumnEnum.State:
                             <TableCell class="cell" title="@AppTexts.LibraryColumnState">
-                                <MaterialIcon Icon="download_for_offline" Size="var(--size-icon-sm)"/>
+                                <MaterialIcon Icon="download_for_offline" Size="IconSizeEnum.Small"/>
                             </TableCell>
                             break;
                         case MediaFileTableColumnEnum.Title:
@@ -69,7 +69,7 @@
         {
             <EmptyState class="empty" Title="@EmptyTitle" Description="@EmptyDescription">
                 <Graphic>
-                    <MaterialIcon Icon="library_music" Size="var(--size-icon-xxl)"/>
+                    <MaterialIcon Icon="library_music" Size="IconSizeEnum.ExtraExtraLarge"/>
                 </Graphic>
                 <ChildContent>@EmptyContent</ChildContent>
             </EmptyState>

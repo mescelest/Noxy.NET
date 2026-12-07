@@ -25,7 +25,7 @@ public sealed class HubClient : IAsyncDisposable
         DeviceID = deviceID;
         Name = name;
 
-        connection.On<List<ResponseDevice>>(nameof(MediaHubEventEnum.DeviceListChanged), x => Receive(MediaHubEventEnum.DeviceListChanged, x));
+        connection.On<List<ResponseSession>>(nameof(MediaHubEventEnum.SessionListChanged), x => Receive(MediaHubEventEnum.SessionListChanged, x));
         connection.On<ResponsePlayerState>(nameof(MediaHubEventEnum.PlayerStateChanged), x => Receive(MediaHubEventEnum.PlayerStateChanged, x));
         connection.On<ResponseQueueDelta>(nameof(MediaHubEventEnum.QueueChanged), x => Receive(MediaHubEventEnum.QueueChanged, x));
         connection.On<ResponseQueue>(nameof(MediaHubEventEnum.QueueSnapshot), x => Receive(MediaHubEventEnum.QueueSnapshot, x));
@@ -65,9 +65,29 @@ public sealed class HubClient : IAsyncDisposable
         return client;
     }
 
-    public async Task<List<ResponseDevice>> Register()
+    public async Task<List<ResponseSession>> Register()
     {
-        return await _connection.InvokeAsync<List<ResponseDevice>>(nameof(MediaHubMethodEnum.RegisterDevice), new RequestRegisterDevice { DeviceID = DeviceID, Name = Name }, TestContext.Current.CancellationToken);
+        return await _connection.InvokeAsync<List<ResponseSession>>(nameof(MediaHubMethodEnum.RegisterDevice), new RequestRegisterDevice { DeviceID = DeviceID, Name = Name }, TestContext.Current.CancellationToken);
+    }
+
+    public async Task<bool> Join(Guid sessionID)
+    {
+        return await _connection.InvokeAsync<bool>(nameof(MediaHubMethodEnum.JoinSession), sessionID, TestContext.Current.CancellationToken);
+    }
+
+    public async Task Leave()
+    {
+        await _connection.InvokeAsync(nameof(MediaHubMethodEnum.LeaveSession), TestContext.Current.CancellationToken);
+    }
+
+    // Joins the session the other client is in, found in the list the server answers a registration with. Returns its ID.
+    public async Task<Guid> JoinSessionOf(HubClient owner)
+    {
+        List<ResponseSession> list = await Register();
+        Guid sessionID = list.Single(x => x.MemberList.Any(y => y.DeviceID == owner.DeviceID)).SessionID;
+        Assert.True(await Join(sessionID));
+
+        return sessionID;
     }
 
     public async Task<bool> Claim(RequestClaimActive request)

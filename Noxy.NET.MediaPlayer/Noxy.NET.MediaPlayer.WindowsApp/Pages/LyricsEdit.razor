@@ -34,9 +34,9 @@
                     <EndContent>
                         <ButtonList>
                             <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Warning" disabled="@IsDiscardDisabled" @onclick="ClickDiscardHandler">
-                                <MaterialIcon Icon="undo" Size="var(--size-icon-sm)"/>@AppTexts.LyricsEditDiscard</Button>
+                                <MaterialIcon Icon="undo" Size="IconSizeEnum.Small"/>@AppTexts.LyricsEditDiscard</Button>
                             <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" Loading="_isSaving" disabled="@(!CanSave)" @onclick="ClickSaveHandler">
-                                <MaterialIcon Icon="save" Size="var(--size-icon-sm)"/>@AppTexts.LyricsEditSave</Button>
+                                <MaterialIcon Icon="save" Size="IconSizeEnum.Small"/>@AppTexts.LyricsEditSave</Button>
                             <OrganiseSideToggle/>
                         </ButtonList>
                     </EndContent>
@@ -49,7 +49,7 @@
                     {
                         <EmptyState Title="@AppTexts.LyricsEditEmptyTitle" Description="@AppTexts.LyricsEditEmptyDescription">
                             <Graphic>
-                                <MaterialIcon Icon="lyrics" Size="var(--size-icon-xxl)"/>
+                                <MaterialIcon Icon="lyrics" Size="IconSizeEnum.ExtraExtraLarge"/>
                             </Graphic>
                         </EmptyState>
                     }

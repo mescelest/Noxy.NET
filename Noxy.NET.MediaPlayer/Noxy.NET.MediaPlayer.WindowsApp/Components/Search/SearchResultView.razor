@@ -29,7 +29,7 @@
                         {
                             <div @key="item.ID" class="item" @oncontextmenu="args => OpenMenu(args, item)" @oncontextmenu:preventDefault>
                                 <a class="open" href="@item.Route">
-                                    <MaterialIcon Icon="@IconOf(item.Kind)" Size="var(--size-icon-sm)"/>
+                                    <MaterialIcon Icon="@IconOf(item.Kind)" Size="IconSizeEnum.Small"/>
                                     <Ellipsis class="name" Text="@item.Name"/>
                                     @if (item.Detail is not null)
                                     {
@@ -40,7 +40,7 @@
                                 </a>
                                 <RowMenuButton OnClick="args => OpenMenu(args, item)"/>
                                 <Button class="play" Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@PlayLabelOf(item)" title="@PlayLabelOf(item)" @onclick="() => PlayItem(item)">
-                                    <MaterialIcon Icon="play_arrow" Size="var(--size-icon-sm)"/>
+                                    <MaterialIcon Icon="play_arrow" Size="IconSizeEnum.Small"/>
                                 </Button>
                             </div>
                             @switch (item.Kind)

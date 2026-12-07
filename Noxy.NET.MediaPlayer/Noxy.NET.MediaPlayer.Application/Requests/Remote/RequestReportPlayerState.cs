@@ -23,4 +23,5 @@ public class RequestReportPlayerState
 
     [MaxLength(500)]
     public string? Artist { get; init; }
+    public Guid? AlbumID { get; init; }
 }

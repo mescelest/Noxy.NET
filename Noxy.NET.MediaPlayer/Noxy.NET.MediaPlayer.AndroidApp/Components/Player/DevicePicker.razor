@@ -7,7 +7,7 @@
 
 <div @attributes="AdditionalAttributes" class="@CssClass">
     <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" disabled="@IsOffline" aria-expanded="@_open" @onclick="Toggle">
-        <MaterialIcon Icon="devices" Size="var(--size-icon-sm)"/>
+        <MaterialIcon Icon="devices" Size="IconSizeEnum.Small"/>
         <span>@DeviceLabel</span>
     </Button>
 
@@ -23,7 +23,7 @@
                             <span class="name text-ellipsis">@NameOf(device)</span>
                             @if (device.IsActive)
                             {
-                                <MaterialIcon Icon="check" Size="var(--size-icon-sm)"/>
+                                <MaterialIcon Icon="check" Size="IconSizeEnum.Small"/>
                             }
                         </button>
                     </li>
