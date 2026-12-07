@@ -9,6 +9,7 @@
 .names {
     display: flex;
     flex-flow: column;
+    row-gap: var(--size-gap-tiny);
     min-width: 0;
 }
 

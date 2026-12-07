@@ -17,7 +17,7 @@
         }
     </div>
     <span class="name">@Display.Title</span>
-    <span class="artist">@Display.Artist</span>
+    <span class="artist">@ArtistText</span>
 </div>
 
 @code {
@@ -27,5 +27,7 @@
 
     [Parameter, EditorRequired]
     public PlaybackDisplay Display { get; set; }
+
+    private string ArtistText => Display.Artist.ToNameText();
 
 }

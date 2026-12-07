@@ -100,6 +100,12 @@ public class SyncService(IApiClient clientApi, IMetadataStore storeMetadata) : I
         if (detail is not null && playlist.TimeModified > detail.TimeModified) await SyncPlaylistDetail(playlist.ID);
     }
 
+    public async Task ApplyPlaylistLocal(ResponsePlaylist playlist)
+    {
+        await storeMetadata.SavePlaylist(playlist);
+        Changed?.Invoke();
+    }
+
     public async Task ApplyPlaylistDeleted(Guid id)
     {
         await storeMetadata.DeletePlaylist(id);

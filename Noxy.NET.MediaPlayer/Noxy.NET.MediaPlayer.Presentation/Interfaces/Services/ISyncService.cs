@@ -37,6 +37,9 @@ public interface ISyncService
     // An older TimeModified never overwrites a newer local copy; an equal one applies only with a later TimeLastPlayed. A held detail is downloaded again only when TimeModified is later than the detail's.
     Task ApplyPlaylistUpdated(ResponsePlaylist playlist);
 
+    // Saves a summary this device made itself, ahead of the server's answer or to take such a change back, and raises Changed. Unlike ApplyPlaylistUpdated it does not ask which is newer.
+    Task ApplyPlaylistLocal(ResponsePlaylist playlist);
+
     Task ApplyPlaylistDeleted(Guid id);
 
     // The user's whole playlist list in its new order, from the answer of a move; it replaces the stored list and writes no ETag.

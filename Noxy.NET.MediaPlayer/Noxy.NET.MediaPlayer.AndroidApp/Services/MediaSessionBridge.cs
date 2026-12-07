@@ -1,4 +1,5 @@
 using Fluxor;
+using Noxy.NET.MediaPlayer.Presentation.Extensions;
 using Noxy.NET.MediaPlayer.Presentation.Features.Library;
 using Noxy.NET.MediaPlayer.Presentation.Features.Player;
 using Noxy.NET.MediaPlayer.Presentation.Interfaces.Services;
@@ -42,7 +43,7 @@ public class MediaSessionBridge(
     private void Apply()
     {
         PlaybackDisplay display = reader.Read();
-        MediaKeyState state = new(display.IsPlaying, display.Title, display.Artist);
+        MediaKeyState state = new(display.IsPlaying, display.Title, display.Artist.ToNameText());
 
         lock (_lock)
         {

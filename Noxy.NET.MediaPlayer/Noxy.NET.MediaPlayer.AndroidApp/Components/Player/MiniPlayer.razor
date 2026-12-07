@@ -38,7 +38,7 @@
     private bool IsVisible => Display.Title.Length > 0;
 
     // While another device plays, the line under the title says which.
-    private string ArtistLine => Display.IsController ? Display.Status : Display.Artist;
+    private string ArtistLine => Display.IsController ? Display.Status : Display.Artist.ToNameText();
 
     private string PlayedStyle => string.Create(CultureInfo.InvariantCulture, $"width: {PlayedPercent:0.##}%");
     private double PlayedPercent => Display.Duration > TimeSpan.Zero ? Math.Clamp(Display.Position / Display.Duration * 100, 0, 100) : 0;

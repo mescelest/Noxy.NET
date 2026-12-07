@@ -84,6 +84,14 @@ public sealed class FakeSyncService : ISyncService
         return Task.CompletedTask;
     }
 
+    public List<ResponsePlaylist> PlaylistLocalList { get; } = [];
+
+    public Task ApplyPlaylistLocal(ResponsePlaylist playlist)
+    {
+        PlaylistLocalList.Add(playlist);
+        return Task.CompletedTask;
+    }
+
     public Task ApplyPlaylistDeleted(Guid id)
     {
         CallList.Add(nameof(ApplyPlaylistDeleted));

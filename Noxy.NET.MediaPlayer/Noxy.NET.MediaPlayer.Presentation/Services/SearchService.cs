@@ -1,6 +1,7 @@
 using Fluxor;
 using Noxy.NET.MediaPlayer.Domain.Responses.Metadata;
 using Noxy.NET.MediaPlayer.Presentation.Enums;
+using Noxy.NET.MediaPlayer.Presentation.Extensions;
 using Noxy.NET.MediaPlayer.Presentation.Features.Library;
 using Noxy.NET.MediaPlayer.Presentation.Features.MetadataList;
 using Noxy.NET.MediaPlayer.Presentation.Features.PlaylistList;
@@ -29,7 +30,7 @@ public class SearchService : ISearchService
 
         Dictionary<Guid, string> artistNameMap = _stateMetadata.Value.ArtistList.ToDictionary(x => x.ID, x => x.Name);
 
-        List<SearchItem> songList = Match(parsed, limitPerGroup, _stateLibrary.Value.MediaList.Select(x => new SearchItem(SearchItemKindEnum.Song, x.ID, x.Title, x.Artist, x.AlbumID)));
+        List<SearchItem> songList = Match(parsed, limitPerGroup, _stateLibrary.Value.MediaList.Select(x => new SearchItem(SearchItemKindEnum.Song, x.ID, x.Title, x.Artist?.ToNameText(), x.AlbumID)));
         List<SearchItem> artistList = Match(parsed, limitPerGroup, _stateMetadata.Value.ArtistList.Select(x => new SearchItem(SearchItemKindEnum.Artist, x.ID, x.Name, null)));
         List<SearchItem> albumList = Match(parsed, limitPerGroup, _stateMetadata.Value.AlbumList.Select(x => new SearchItem(SearchItemKindEnum.Album, x.ID, x.Title, ArtistNames(x, artistNameMap), x.ID)));
         List<SearchItem> playlistList = Match(parsed, limitPerGroup, _statePlaylist.Value.PlaylistList.Select(x => new SearchItem(SearchItemKindEnum.Playlist, x.ID, x.Name, null)));
@@ -42,7 +43,7 @@ public class SearchService : ISearchService
     {
         List<string> nameList = [.. album.ArtistIDList.Where(artistNameMap.ContainsKey).Select(x => artistNameMap[x])];
 
-        return nameList.Count == 0 ? null : string.Join(", ", nameList);
+        return nameList.Count == 0 ? null : nameList.ToNameText();
     }
 
     // The items that match, best rank first and by name within a rank, cut to the limit.

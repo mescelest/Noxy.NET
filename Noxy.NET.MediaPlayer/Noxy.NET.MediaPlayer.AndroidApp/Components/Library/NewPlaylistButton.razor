@@ -1,7 +1,16 @@
 @inherits BaseComponentElement
 
 <div @attributes="AdditionalAttributes" class="@CssClass">
-    <Button Type="@HTMLButtonTypeEnum.Button" @onclick="ClickOpen">@AndroidTexts.PlaylistNew</Button>
+    @if (IsIconOnlyCurrent)
+    {
+        <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" IsIcon="true" title="@AndroidTexts.PlaylistNew" aria-label="@AndroidTexts.PlaylistNew" @onclick="ClickOpen">
+            <MaterialIcon Icon="add" Size="IconSizeEnum.Medium"/>
+        </Button>
+    }
+    else
+    {
+        <Button Type="@HTMLButtonTypeEnum.Button" @onclick="ClickOpen">@AndroidTexts.PlaylistNew</Button>
+    }
     <Dialog Open="_isOpen" OpenChanged="HandleOpenChanged">
         <h2>@AndroidTexts.PlaylistNew</h2>
         @if (_isOpen)
@@ -12,6 +21,11 @@
 </div>
 
 @code {
+
+    // A plus in place of the words, for the header.
+    [Parameter]
+    public bool? IsIconOnly { get; set; }
+    private bool IsIconOnlyCurrent => IsIconOnly ?? false;
 
     private bool _isOpen;
 

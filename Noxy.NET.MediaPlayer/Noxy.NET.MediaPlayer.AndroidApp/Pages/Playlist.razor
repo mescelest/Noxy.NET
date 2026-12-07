@@ -2,7 +2,7 @@
 @inherits BaseComponentPage
 
 <div class="@CssClass">
-    <PlaylistSongs ID="Id"/>
+    <PlaylistSongs ID="Id" IsSelecting="IsSelecting"/>
 </div>
 
 @code {
@@ -10,5 +10,8 @@
     // The ID of the playlist.
     [Parameter, EditorRequired]
     public Guid Id { get; set; }
+
+    [SupplyParameterFromQuery(Name = SelectModeButton.SelectParameter)]
+    private bool? IsSelecting { get; set; }
 
 }

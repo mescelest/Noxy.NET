@@ -3,7 +3,9 @@
 @inject ISyncService ServiceSync
 @inject IToastService ServiceToast
 @inject IJSRuntime JS
+@inject NavigationManager Navigation
 @inject IState<FeaturePlaylistListState> StatePlaylistList
+@inject SelectedRows Selected
 @inherits BaseComponentElementFluxor
 @implements IAsyncDisposable
 
@@ -14,16 +16,30 @@
     }
     else
     {
-        <h1>@Name</h1>
-        <PlaylistActions ID="ID" Name="@Name"/>
+        @if (!IsSelectingCurrent)
+        {
+            <PlaylistSummary Name="@Name" Hue="Hue" FileList="FileList" OnPlay="PlayAll"/>
+        }
         @if (_detail.EntryList.Count == 0)
         {
             <EmptyState Title="@AndroidTexts.PlaylistEmpty"/>
+        }
+        else if (IsSelectingCurrent)
+        {
+            <ReorderList OnDrop="Drop">
+                <ul>
+                    <Virtualize Items="EntryList" ItemSize="RowPitch" OverscanCount="10" SpacerElement="li" Context="entry">
+                        <QueueRow @key="entry.ID" Item="new QueueItem(entry.ID, entry.MediaFileID)" MediaFile="entry.MediaFile" Kind="QueueRowKindEnum.Source" IsSelecting="true" IsSelected="Selected.Contains(entry.ID)" OnToggle="Selected.Toggle"/>
+                    </Virtualize>
+                </ul>
+            </ReorderList>
         }
         else
         {
             <SongList FileList="FileList" OnPlay="Play" OnRemoveAt="RemoveAt"/>
         }
+
+        <PlaylistMenu ID="ID" Name="@Name" IsOpen="Navigation.IsPlaylistMenuOpen"/>
     }
 </div>
 
@@ -31,6 +47,17 @@
 
     [Parameter, EditorRequired]
     public Guid ID { get; set; }
+
+    [Parameter]
+    public bool? IsSelecting { get; set; }
+    private bool IsSelectingCurrent => IsSelecting ?? false;
+
+    // The height of a row and the space over it, in pixels.
+    private const float RowPitch = 60;
+
+
+    private int Hue => StatePlaylistList.Value.PlaylistList.FirstOrDefault(x => x.ID == ID)?.ArtHueCurrent ?? 0;
+    private List<ResponsePlaylistEntry> EntryList => _detail is null ? [] : [.. _detail.EntryList.OrderBy(x => x.Position)];
 
     // The list of playlists has a new name as soon as it is saved; the held detail only after the next sync.
     private string Name => StatePlaylistList.Value.PlaylistList.FirstOrDefault(x => x.ID == ID)?.Name ?? _detail?.Name ?? string.Empty;
@@ -45,6 +72,7 @@
     protected override async Task OnParametersSetAsync()
     {
         await base.OnParametersSetAsync();
+        if (!IsSelectingCurrent) Selected.Clear();
         if (_loadedID == ID) return;
 
         // Another playlist: nothing of the one before is kept.
@@ -55,6 +83,52 @@
         ServiceSync.Changed += OnSyncChanged;
 
         await Run(() => ServicePlaylist.Open(ID));
+        await Load();
+    }
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        Selected.Attach(RemoveList);
+        Selected.Changed += OnSelectionChanged;
+        Navigation.LocationChanged += OnLocationChanged;
+    }
+
+    // The menu opening and closing is a change of the address' state only.
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs args)
+    {
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    private async Task PlayAll()
+    {
+        await Run(async () =>
+        {
+            await ServicePlaylist.Play(ID);
+            Navigation.OpenPlayer();
+        });
+    }
+
+    private void OnSelectionChanged()
+    {
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    // Called from the header, so the list draws itself again.
+    private Task RemoveList(List<Guid> idList) => InvokeAsync(async () =>
+    {
+        await Run(() => ServicePlaylist.RemoveEntryList(ID, idList));
+        await Load();
+    });
+
+    private async Task Drop((Guid ItemID, Guid TargetID, bool After) drop)
+    {
+        if (EntryList.Find(x => x.ID == drop.ItemID) is not { } moved || EntryList.Find(x => x.ID == drop.TargetID) is not { } target) return;
+
+        int position = moved.Position.PositionAfterDrop(target.Position, drop.After);
+        if (position == moved.Position) return;
+
+        await Run(() => ServicePlaylist.MoveEntry(ID, moved.ID, position));
         await Load();
     }
 
@@ -117,7 +191,10 @@
 
     public new async ValueTask DisposeAsync()
     {
+        Selected.Changed -= OnSelectionChanged;
+        Selected.Detach(RemoveList);
         ServiceSync.Changed -= OnSyncChanged;
+        Navigation.LocationChanged -= OnLocationChanged;
         await base.DisposeAsync();
     }
 

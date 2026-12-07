@@ -61,7 +61,8 @@
                             <div @key="line.Key" class="sortable-item">
                                 <LyricsEditorLine Line="line" IsActive="@(line.Key == currentKey)" IsSelected="@IsSelected(line)" CanStamp="_canStamp" StepMilliseconds="_stepMilliseconds" FineStepMilliseconds="_fineStepMilliseconds"
                                                   StartEditing="@IsNew(line)"
-                                                  OnChanged="StateHasChanged" OnEditStart="ClearNewLine" OnStamp="() => Stamp(line.Key)" OnToggleSelected="() => ToggleLine(line.Key)" OnContextMenu="args => OpenLineMenu(args, line.Key)"/>
+                                                  OnChanged="FieldChangedHandler" OnTyped="TypedHandler" OnEditStart="ClearNewLine" OnStamp="() => Stamp(line.Key)" OnToggleSelected="() => ToggleLine(line.Key)"
+                                                  OnContextMenu="args => OpenLineMenu(args, line.Key)"/>
                             </div>
                         </SortableList>
                     }
@@ -70,7 +71,7 @@
             </ChildContent>
             <SideContent>
                 <LyricsEditorSidebar Draft="_draft" SongList="SongList" PlayingMediaFileID="ServicePlayer.TemporaryMediaFileID" IsPlaying="ServicePlayer.IsPlaying"
-                                     OnChanged="StateHasChanged"
+                                     OnChanged="FieldChangedHandler" OnTyped="TypedHandler"
                                      OnLinkSongs="ClickLinkSongsHandler" OnTogglePlay="TogglePlay"/>
             </SideContent>
         </OrganiseLayout>
@@ -93,6 +94,9 @@
     private LyricsDraft? _draft;
     private bool _isLoadFailed;
     private bool _isSaving;
+
+    // Something is typed in a field that has not been left yet, so the draft does not know about it.
+    private bool _isTyping;
     private bool _pasting;
     private bool _shifting;
     private bool _linking;
@@ -150,9 +154,10 @@
     private List<Guid> SelectedKeyList => _selection.OrderedKeyList(ShownKeyList);
 
     // Saving needs a title and something to save.
-    private bool CanSave => _draft is { IsDirty: true } && !string.IsNullOrWhiteSpace(_draft.Title) && !_isSaving;
+    private bool HasChanges => _isTyping || _draft is { IsDirty: true };
+    private bool CanSave => _draft is not null && HasChanges && !string.IsNullOrWhiteSpace(_draft.Title) && !_isSaving;
 
-    private bool IsDiscardDisabled => _draft is not { IsDirty: true } || _isSaving;
+    private bool IsDiscardDisabled => !HasChanges || _isSaving;
     private string HeaderName => _draft?.Title ?? AppTexts.LyricsTitle;
 
     // The line the song is at, while a song is loaded to stamp against.
@@ -163,6 +168,9 @@
 
     // The songs the lyrics are coupled to, as this device knows them (the library list is read again after a link).
     private IReadOnlyList<ResponseMediaFile> SongList => (List<ResponseMediaFile>)[.. StateLibrary.Value.MediaList.Where(x => x.LyricsID == Id).OrderBy(x => x.Title, StringComparer.OrdinalIgnoreCase)];
+
+    private void TypedHandler() => _isTyping = true;
+    private void FieldChangedHandler() => _isTyping = false;
 
     // The text of a line is opened for typing: the line that was just added is a line like the others from now on.
     private void ClearNewLine() => _newKey = null;
@@ -381,6 +389,7 @@
         if (_source is null) return;
 
         _draft = Build(_source);
+        _isTyping = false;
         _newKey = null;
         _selection = _selection.Clear();
     }

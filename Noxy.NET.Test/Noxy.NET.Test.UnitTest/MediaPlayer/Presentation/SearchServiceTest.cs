@@ -121,7 +121,7 @@ public class SearchServiceTest
         ResponseArtist second = Artist("Bob");
         _metadata.Value = new() { ArtistList = [first, second], AlbumList = [Album("Moonlight", first.ID, second.ID)] };
 
-        Assert.Equal("Ann, Bob", Assert.Single(_service.Search("moon", null).AlbumList).Detail);
+        Assert.Equal("Ann & Bob", Assert.Single(_service.Search("moon", null).AlbumList).Detail);
     }
 
     [Fact]

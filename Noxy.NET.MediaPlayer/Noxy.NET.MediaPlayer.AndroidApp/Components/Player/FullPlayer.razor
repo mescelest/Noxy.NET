@@ -28,7 +28,7 @@
     <div class="song">
         <div class="names">
             <h2 class="title text-ellipsis">@Display.Title</h2>
-            <span class="artist text-ellipsis">@Display.Artist</span>
+            <span class="artist text-ellipsis">@Display.Artist.ToNameText()</span>
             <span class="status text-ellipsis">@StatusText</span>
         </div>
         <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" IsIcon="true" title="@AndroidTexts.LyricsTitle" aria-label="@AndroidTexts.LyricsTitle" disabled="@HasNoLyrics" @onclick="OpenLyrics">

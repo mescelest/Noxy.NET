@@ -56,7 +56,10 @@
     }
 
     // The page never starts playback by itself: only a tap does.
-    private Task Continue() => Run(() => ServiceControl.Continue());
+    private Task Continue() => Run(async () =>
+    {
+        if (await ServiceControl.Continue()) Navigation.OpenPlayer();
+    });
 
     // The player opens once the playlist has started; after a failure the page stays, under its message.
     private Task Play(Guid id) => Run(async () =>

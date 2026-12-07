@@ -70,7 +70,13 @@
     private string Text => string.Join(", ", ItemList.Select(x => x.Name));
     private bool ShowMore => _isCut && ItemList.Count >= MinNameCountForMore;
 
-    private static string SeparatorOf(int index) => index > 0 ? ", " : string.Empty;
+    // Artists read as "a, b & c"; other names only take commas.
+    private string SeparatorOf(int index)
+    {
+        if (index == 0) return string.Empty;
+
+        return Kind == MetadataKindEnum.Artist && index == ItemList.Count - 1 ? " & " : ", ";
+    }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {

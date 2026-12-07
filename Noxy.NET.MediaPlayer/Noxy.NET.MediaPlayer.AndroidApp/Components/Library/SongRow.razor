@@ -5,7 +5,7 @@
         <AlbumArt AlbumID="MediaFile.AlbumID" Size="var(--size-control-lg)"/>
         <span class="names">
             <span class="title text-ellipsis">@MediaFile.Title</span>
-            <span class="artist text-ellipsis">@MediaFile.Artist</span>
+            <span class="artist text-ellipsis">@MediaFile.Artist.ToNameText()</span>
         </span>
         <FileStatusIcon State="State" IsOutdated="IsOutdated" IsPlaying="IsEqualizerShown"/>
         <span class="duration">@DurationText</span>

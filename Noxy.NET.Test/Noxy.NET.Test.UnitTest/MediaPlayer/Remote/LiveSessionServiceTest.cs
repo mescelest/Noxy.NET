@@ -108,6 +108,20 @@ public class LiveSessionServiceTest
         return new() { Edit = QueueEditEnum.PlayNext, ItemID = Guid.CreateVersion7(), MediaFileID = mediaFileID };
     }
 
+    // A device that joins long after the last report must be told where the song is now.
+    [Theory]
+    [InlineData(true, 35)]
+    [InlineData(false, 5)]
+    public async Task GetState_GivesThePositionAsItIsNow(bool playing, double expected)
+    {
+        await ActiveSession(playing);
+
+        _time.Advance(TimeSpan.FromSeconds(30));
+
+        Assert.Equal(expected, State()?.PositionSeconds);
+        Assert.Equal(_time.Now.UtcDateTime, State()?.ServerTime);
+    }
+
     #region -- Claim --
 
     [Fact]

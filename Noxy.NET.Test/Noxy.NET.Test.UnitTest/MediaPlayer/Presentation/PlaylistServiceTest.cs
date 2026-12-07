@@ -192,6 +192,20 @@ public class PlaylistServiceTest
     }
 
     [Fact]
+    public async Task RemoveEntryList_ShowsTheRemovalAtOnce_AndPutsTheSongBackWhenTheServerFails()
+    {
+        (Guid id, _) = await HoldDetail(3);
+        ResponsePlaylistDetail before = (await _store.GetPlaylistDetail(id))!;
+        await _store.SavePlaylist(before);
+        _api.WriteFailure = new HttpRequestException("down");
+
+        await Assert.ThrowsAsync<HttpRequestException>(() => _service.RemoveEntryList(id, [before.EntryList[1].ID]));
+
+        Assert.Equal([2, 3], _sync.PlaylistLocalList.Select(x => x.EntryCount));
+        Assert.Equal(before.EntryList.Select(x => x.ID), (await _store.GetPlaylistDetail(id))!.EntryList.Select(x => x.ID));
+    }
+
+    [Fact]
     public async Task RemoveEntryList_OfNone_SendsNothing()
     {
         await _service.RemoveEntryList(Guid.CreateVersion7(), []);

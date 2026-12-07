@@ -1,0 +1,33 @@
+@inherits BaseComponentElement
+
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    <PlaylistArt Hue="Hue" Size="var(--size-art-lg)" IconSize="IconSizeEnum.Medium"/>
+    <span class="text">
+        <span class="count">@CountText</span>
+        <span class="time">@TimeText</span>
+    </span>
+    <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" IsIcon="true" title="@PlayLabel" aria-label="@PlayLabel" disabled="@IsEmpty" @onclick="OnPlay">
+        <MaterialIcon Icon="play_arrow" Size="IconSizeEnum.Large"/>
+    </Button>
+</div>
+
+@code {
+
+    [Parameter, EditorRequired]
+    public string Name { get; set; } = string.Empty;
+
+    [Parameter, EditorRequired]
+    public int Hue { get; set; }
+
+    [Parameter, EditorRequired]
+    public List<ResponseMediaFile> FileList { get; set; } = [];
+
+    [Parameter, EditorRequired]
+    public EventCallback OnPlay { get; set; }
+
+    private bool IsEmpty => FileList.Count == 0;
+    private string CountText => FileList.Count.ToCountText(AndroidTexts.SongCountOne, AndroidTexts.SongCountMany);
+    private string TimeText => ((TimeSpan?)TimeSpan.FromTicks(FileList.Sum(x => ((TimeSpan?)x.Duration)?.Ticks ?? 0))).ToDurationText();
+    private string PlayLabel => string.Format(AndroidTexts.HomePlaylistPlay, Name);
+
+}

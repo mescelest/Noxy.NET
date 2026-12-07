@@ -131,4 +131,12 @@ public sealed class FakeQueueService : IQueueService
         ClearCount++;
         return Task.CompletedTask;
     }
+
+    public List<QueueEdit> AheadList { get; } = [];
+
+    public Task<ResponseQueue?> ApplyAhead(QueueEdit edit)
+    {
+        AheadList.Add(edit);
+        return Task.FromResult<ResponseQueue?>(null);
+    }
 }

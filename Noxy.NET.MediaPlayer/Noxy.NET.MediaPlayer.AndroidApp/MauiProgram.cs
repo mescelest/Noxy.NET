@@ -35,6 +35,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<AppCloser>();
         builder.Services.AddScoped<PlaybackDisplayReader>();
         builder.Services.AddScoped<SearchMemory>();
+        builder.Services.AddScoped<SelectedRows>();
         builder.Services.AddSingleton<MediaKeyService>();
         builder.Services.AddSingleton<IMediaKeyService>(services => services.GetRequiredService<MediaKeyService>());
 

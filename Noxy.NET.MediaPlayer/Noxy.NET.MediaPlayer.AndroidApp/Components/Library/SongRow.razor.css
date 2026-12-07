@@ -43,6 +43,7 @@
 .names {
     display: flex;
     flex-flow: column;
+    row-gap: var(--size-gap-tiny);
     flex: 1 1 auto;
     min-width: 0;
 }

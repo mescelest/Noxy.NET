@@ -104,6 +104,29 @@ public class QueueServiceTest
         return new() { QueueRevision = revision ?? _service.Queue.QueueRevision + 1, Edit = edit, ItemID = itemID, MediaFileID = mediaFileID, Item = item };
     }
 
+    // A remote shows its edit before the server reports it; the report must then fit without asking for the whole queue again.
+    [Theory]
+    [InlineData(QueueEditEnum.Remove)]
+    [InlineData(QueueEditEnum.PlayNext)]
+    public async Task AnEditShownAhead_IsMetByTheServersReport_WithoutAGap(QueueEditEnum kind)
+    {
+        List<ResponseMediaFile> mediaList = await AddMedia("a", "b", "c");
+        await Start(mediaList[0].ID);
+        QueueEdit edit = kind == QueueEditEnum.Remove ? new() { Edit = kind, ItemID = Snapshot().SourceList[0].ItemID } : PlayNextEdit(mediaList[2].ID);
+        long revision = _service.Queue.QueueRevision;
+        bool isGap = false;
+        _service.GapDetected += () => isGap = true;
+
+        ResponseQueue? before = await _service.ApplyAhead(edit);
+        int countAhead = _service.Queue.ItemCount;
+        await _service.ApplyDelta(Delta(kind, edit.ItemID, edit.MediaFileID));
+
+        Assert.NotNull(before);
+        Assert.Equal(countAhead, _service.Queue.ItemCount);
+        Assert.Equal(revision + 1, _service.Queue.QueueRevision);
+        Assert.False(isGap);
+    }
+
     #region -- Apply --
 
     [Fact]

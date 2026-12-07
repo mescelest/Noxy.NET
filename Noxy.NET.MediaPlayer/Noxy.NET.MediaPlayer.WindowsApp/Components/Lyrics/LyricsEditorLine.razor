@@ -8,10 +8,10 @@
         <MaterialIcon Icon="timer" Size="IconSizeEnum.Small"/>
     </Button>
     <LyricsTimeInput Time="Line.Time" StepMilliseconds="StepMillisecondsCurrent" FineStepMilliseconds="FineStepMillisecondsCurrent" TimeChanged="ChangeTime"/>
-    <div class="text-slot" @onclick="ClickTextHandler">
+    <div class="text-slot" @onclick="ClickTextHandler" @oninput="TypedHandler">
         @if (_isEditing)
         {
-            <InputControlText class="text-edit" OnInputDelay="0" aria-label="@AppTexts.LyricsEditTextLabel" @bind-Value:get="_editText" @bind-Value:set="ChangeText" @onkeydown="KeyDownHandler" @onblur="BlurHandler"/>
+            <InputControlText class="text-edit" aria-label="@AppTexts.LyricsEditTextLabel" @bind-Value:get="_editText" @bind-Value:set="CommitText" @onkeydown="KeyDownHandler" @onblur="BlurHandler"/>
         }
         else
         {
@@ -63,6 +63,10 @@
     [Parameter]
     public EventCallback OnChanged { get; set; }
 
+    // Something is being typed in the text; it is only written when the box is left.
+    [Parameter]
+    public EventCallback OnTyped { get; set; }
+
     // The text of the line is opened for typing.
     [Parameter]
     public EventCallback OnEditStart { get; set; }
@@ -84,9 +88,6 @@
     private bool _isEditing;
     private bool _isFocusPending;
     private string _editText = string.Empty;
-
-    // The text as it was when the box opened, for Escape.
-    private string _textBefore = string.Empty;
     private bool _hasStartedEditing;
 
     private bool IsStampDisabled => !CanStampCurrent;
@@ -94,11 +95,12 @@
     private bool IsTextEmpty => Line.Text.Length == 0;
     private string TextDisplay => IsTextEmpty ? AppTexts.LyricsEditTextPlaceholder : Line.Text;
     private string SelectLabel => string.Format(AppTexts.SelectRow, Line.Text);
+    private Task TypedHandler() => OnTyped.InvokeAsync();
     private Task ClickStampHandler() => OnStamp.InvokeAsync();
     private Task ContextMenuHandler(MouseEventArgs args) => OnContextMenu.InvokeAsync(args);
     private Task ChangeSelectedHandler(bool _) => OnToggleSelected.InvokeAsync();
 
-    // Leaving the box makes the line text again.
+    // Leaving the box with nothing changed makes the line text again.
     private void BlurHandler() => _isEditing = false;
 
     protected override void OnParametersSet()
@@ -128,34 +130,25 @@
 
     private void BeginEdit()
     {
-        _editText = _textBefore = Line.Text;
+        _editText = Line.Text;
         _isEditing = true;
         _isFocusPending = true;
     }
 
-    // The line has the text as it is typed, so the page knows at once that there is something to save.
-    private async Task ChangeText(string? text)
+    // Enter or leaving the box with a change keeps the text.
+    private async Task CommitText(string? text)
     {
         if (!_isEditing) return;
 
-        _editText = text ?? string.Empty;
+        _isEditing = false;
         Line.Text = text ?? string.Empty;
         await OnChanged.InvokeAsync();
     }
 
-    // Enter closes the box; Escape also puts the text back as it was.
-    private async Task KeyDownHandler(KeyboardEventArgs args)
+    // Escape puts the text back as it was.
+    private void KeyDownHandler(KeyboardEventArgs args)
     {
-        if (args.Key == "Escape")
-        {
-            Line.Text = _textBefore;
-            _isEditing = false;
-            await OnChanged.InvokeAsync();
-        }
-        else if (args.Key == "Enter")
-        {
-            _isEditing = false;
-        }
+        if (args.Key == "Escape") _isEditing = false;
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)

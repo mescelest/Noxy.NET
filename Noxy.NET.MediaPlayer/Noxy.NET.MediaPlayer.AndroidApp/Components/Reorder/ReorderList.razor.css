@@ -1,0 +1,40 @@
+.ReorderList {
+    display: flex;
+    flex-flow: column;
+    flex: 1 1 0;
+    min-height: 0;
+}
+
+.ReorderList ::deep > ul {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow-y: auto;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ReorderList ::deep > ul > .QueueRow {
+    margin-block-start: var(--size-gap-xxxs);
+}
+
+/* The row under the finger, and where it would land. */
+.ReorderList ::deep > li[data-ghost] {
+    position: fixed;
+    z-index: 1;
+    margin: 0;
+    pointer-events: none;
+    background: var(--color-offset-primary-md);
+}
+
+.ReorderList ::deep > ul > li[data-dragged] {
+    opacity: 0.3;
+}
+
+.ReorderList ::deep > ul > li[data-drop="before"] {
+    box-shadow: 0 calc(-1 * var(--size-border-width-md)) 0 var(--color-highlight);
+}
+
+.ReorderList ::deep > ul > li[data-drop="after"] {
+    box-shadow: 0 var(--size-border-width-md) 0 var(--color-highlight);
+}

@@ -56,7 +56,7 @@
     public EventCallback<Guid> OnToggle { get; set; }
 
     private string Title => MediaFile?.Title ?? string.Empty;
-    private string Artist => MediaFile?.Artist ?? string.Empty;
+    private string Artist => MediaFile?.Artist.ToNameText() ?? string.Empty;
     private string DurationText => MediaFile is null ? string.Empty : MediaFile.Duration.ToDurationText();
     private string SelectLabel => string.Format(AndroidTexts.QueueSelectItem, Title);
     private string ActionLabel => IsCheckable ? SelectLabel : string.Format(AndroidTexts.QueueJump, Title);

@@ -1,6 +1,7 @@
 @inject NavigationManager Navigation
 @inject IJSRuntime JS
 @inject IState<FeatureSessionState> StateSession
+@inject IState<FeaturePlaylistListState> StatePlaylistList
 @inherits BaseComponentElementFluxor
 @implements IAsyncDisposable
 
@@ -8,7 +9,7 @@
     <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" IsIcon="true" title="@ButtonLabel" aria-label="@ButtonLabel" @onclick="Click">
         <MaterialIcon Icon="@ButtonIcon" Size="IconSizeEnum.Medium"/>
     </Button>
-    <h1 class="title text-ellipsis">@Location.Title</h1>
+    <h1 class="title text-ellipsis">@Title</h1>
     @if (StateSession.Value.IsOffline)
     {
         <span class="offline">@AndroidTexts.HeaderOffline</span>
@@ -17,9 +18,33 @@
     {
         <UploadSongsButton IsIconOnly="true"/>
     }
+    @if (Location.IsPlaylistList)
+    {
+        <NewPlaylistButton IsIconOnly="true"/>
+    }
     @if (Location.IsQueue)
     {
-        <QueueModeButton IsSelecting="Location.IsSelecting"/>
+        @if (Location.IsSelecting)
+        {
+            <RemoveSelectedButton Label="@AndroidTexts.QueueRemoveSelected"/>
+        }
+
+        <SelectModeButton IsSelecting="Location.IsSelecting"/>
+    }
+    @if (Location.PlaylistID is not null)
+    {
+        @if (Location.IsSelecting)
+        {
+            <RemoveSelectedButton Label="@AndroidTexts.PlaylistRemoveSelected"/>
+        }
+
+        <SelectModeButton IsSelecting="Location.IsSelecting"/>
+        @if (!Location.IsSelecting)
+        {
+            <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" IsIcon="true" title="@AndroidTexts.PlaylistMenu" aria-label="@AndroidTexts.PlaylistMenu" @onclick="OpenPlaylistMenu">
+                <MaterialIcon Icon="more_vert" Size="IconSizeEnum.Medium"/>
+            </Button>
+        }
     }
     @if (Location.IsLyrics)
     {
@@ -35,6 +60,9 @@
     private const string MenuState = "menu";
 
     private PageLocation Location => new(Navigation.ToBaseRelativePath(Navigation.Uri));
+    // A playlist's page is headed by its name.
+    private string Title => Location.PlaylistID is { } id && StatePlaylistList.Value.PlaylistList.FirstOrDefault(x => x.ID == id) is { } playlist ? playlist.Name : Location.Title;
+
     private bool IsMenuOpen => Navigation.HistoryEntryState == MenuState;
     private string ButtonIcon => Location.IsDrilled ? "arrow_back" : "menu";
     private string ButtonLabel => Location.IsDrilled ? AndroidTexts.HeaderBack : AndroidTexts.HeaderMenu;
@@ -59,6 +87,11 @@
         }
 
         Navigation.NavigateTo(Navigation.Uri, new NavigationOptions { HistoryEntryState = MenuState });
+    }
+
+    private void OpenPlaylistMenu()
+    {
+        Navigation.OpenPlaylistMenu();
     }
 
     private async Task CloseMenu()

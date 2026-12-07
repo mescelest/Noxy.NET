@@ -89,7 +89,7 @@
     {
         base.OnAfterRender(firstRender);
 
-        MediaKeyState state = new(Display.IsPlaying, Display.Title, Display.Artist);
+        MediaKeyState state = new(Display.IsPlaying, Display.Title, Display.Artist.ToNameText());
         if (state == _mediaKeyState) return;
 
         _mediaKeyState = state;

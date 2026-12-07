@@ -2229,11 +2229,20 @@ namespace Noxy.NET.MediaPlayer.AndroidApp.Resources {
         }
 
         /// <summary>
-        ///     Looks up a localized string similar to Remove from queue ({0}).
+        ///     Looks up a localized string similar to Playlist menu.
         /// </summary>
-        public static string QueueRemoveSelectedCount {
+        public static string PlaylistMenu {
             get {
-                return ResourceManager.GetString("QueueRemoveSelectedCount", resourceCulture);
+                return ResourceManager.GetString("PlaylistMenu", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Remove from playlist.
+        /// </summary>
+        public static string PlaylistRemoveSelected {
+            get {
+                return ResourceManager.GetString("PlaylistRemoveSelected", resourceCulture);
             }
         }
     }

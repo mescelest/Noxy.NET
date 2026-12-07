@@ -2,6 +2,7 @@ using Microsoft.Extensions.Logging;
 using Noxy.NET.MediaPlayer.Application.Requests.Remote;
 using Noxy.NET.MediaPlayer.Domain.Enums;
 using Noxy.NET.MediaPlayer.Domain.Models;
+using Noxy.NET.MediaPlayer.Domain.Responses.Remote;
 using Noxy.NET.MediaPlayer.Presentation.Enums;
 using Noxy.NET.MediaPlayer.Presentation.Interfaces.Services;
 
@@ -251,12 +252,23 @@ public class PlaybackControlService : IPlaybackControlService
         await Edit(new() { Edit = QueueEditEnum.Move, ItemID = itemID, AfterItemID = afterItemID });
     }
 
-    // A controller sends the edit and waits for the server; nothing changes here until the pushed result arrives. On the active device the reporter sends what the queue applied.
+    // A controller shows the edit at once and sends it; when it cannot be sent, the queue goes back to what it was. On the active device the reporter sends what the queue applied.
     private async Task Edit(QueueEdit edit)
     {
         if (IsController)
         {
-            await _serviceMediaHub.Send(MediaHubMethodEnum.EditQueue, edit);
+            // Offline there is nobody to send it to, so nothing is shown that would not happen.
+            ResponseQueue? before = _serviceRemote.IsOnline ? await _serviceQueue.ApplyAhead(edit) : null;
+            try
+            {
+                await _serviceMediaHub.Send(MediaHubMethodEnum.EditQueue, edit);
+            }
+            catch (Exception) when (before is not null)
+            {
+                await _serviceQueue.ReplaceWithSnapshot(before, false);
+                throw;
+            }
+
             return;
         }
 

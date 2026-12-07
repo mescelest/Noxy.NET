@@ -1,17 +1,17 @@
 @inject IState<FeaturePlaylistListState> StatePlaylistList
 @inherits BaseComponentElementFluxor
 
-@if (ItemList.Count == 0)
+@if (PlaylistList.Count == 0)
 {
     <EmptyState @attributes="AdditionalAttributes" class="@CssClass" Title="@AndroidTexts.PlaylistsEmpty"/>
 }
 else
 {
-    <InputControlText Type="WebFormInputTextTypeEnum.Search" OnInputDelay="0" placeholder="@AndroidTexts.ListSearch" aria-label="@AndroidTexts.ListSearch" @bind-Value:get="_search" @bind-Value:set="ChangeSearch"/>
+    <SearchField Label="@AndroidTexts.ListSearch" Value="@_search" ValueChanged="ChangeSearch"/>
     <ul @attributes="AdditionalAttributes" class="@CssClass">
-        @foreach (MetadataItem item in ShownList)
+        @foreach (ResponsePlaylist playlist in ShownList)
         {
-            <MetadataItemRow @key="item.ID" Item="item" Route="@RouteOf(item)"/>
+            <PlaylistRow @key="playlist.ID" Playlist="playlist"/>
         }
     </ul>
 }
@@ -19,17 +19,15 @@ else
 @code {
 
     // The playlists in the user's own order.
-    private List<MetadataItem> ItemList => [.. StatePlaylistList.Value.PlaylistList.OrderBy(x => x.Position).Select(x => new MetadataItem(x.ID, x.Name, x.EntryCount))];
+    private List<ResponsePlaylist> PlaylistList => [.. StatePlaylistList.Value.PlaylistList.OrderBy(x => x.Position)];
 
     private string _search = string.Empty;
 
-    private List<MetadataItem> ShownList => [.. ItemList.Where(x => x.Name.Contains(_search, StringComparison.CurrentCultureIgnoreCase))];
+    private List<ResponsePlaylist> ShownList => [.. PlaylistList.Where(x => x.Name.Contains(_search, StringComparison.CurrentCultureIgnoreCase))];
 
-    private void ChangeSearch(string? search)
+    private void ChangeSearch(string search)
     {
-        _search = search ?? string.Empty;
+        _search = search;
     }
-
-    private static string RouteOf(MetadataItem item) => $"playlist/{item.ID}";
 
 }

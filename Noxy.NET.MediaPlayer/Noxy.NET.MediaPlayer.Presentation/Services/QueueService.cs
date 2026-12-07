@@ -79,6 +79,27 @@ public class QueueService : IQueueService
         return done.AppliedList.Count > 0;
     }
 
+    public async Task<ResponseQueue?> ApplyAhead(QueueEdit edit)
+    {
+        ResponseQueue? before = null;
+        Outcome done = await Locked(async outcome =>
+        {
+            ResponseQueue snapshot = _queue.ToResponse();
+            lock (_stateLock)
+            {
+                if (_queue.Apply(edit, PresentationConstants.QueueHistoryLimit) is null) return;
+
+                _queue.QueueRevision = snapshot.QueueRevision;
+            }
+
+            before = snapshot;
+            outcome.Changed = true;
+        });
+
+        Publish(done);
+        return before;
+    }
+
     public async Task ApplyDelta(ResponseQueueDelta delta)
     {
         Outcome done = await Locked(async outcome =>
@@ -98,8 +119,13 @@ public class QueueService : IQueueService
             }
             catch (InvalidQueueEditException)
             {
-                outcome.Gap = true;
-                return;
+                // An addition this device showed ahead is there already: only its number is missing.
+                bool isShownAhead = edit is { Edit: QueueEditEnum.PlayNext or QueueEditEnum.AddToQueue, ItemID: { } itemID } && Contains(_queue.ToResponse(), itemID);
+                if (!isShownAhead)
+                {
+                    outcome.Gap = true;
+                    return;
+                }
             }
 
             // The server's number wins, also when the edit changed nothing here.

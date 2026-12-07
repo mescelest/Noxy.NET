@@ -641,15 +641,19 @@ public class LiveSessionService : ILiveSessionService
         session.AlbumID = state.AlbumID;
     }
 
-    private static ResponsePlayerState ToState(LiveSession session)
+    // The state as of now: a position that was reported a while ago has moved on if the song is playing, and whoever receives it counts from the moment it arrives.
+    private ResponsePlayerState ToState(LiveSession session)
     {
+        DateTime now = _time.GetUtcNow().UtcDateTime;
+        double elapsedSeconds = session.IsPlaying ? Math.Max(0, (now - session.StateTime).TotalSeconds) : 0;
+
         return new()
         {
             ActiveDeviceID = session.ActiveDeviceID,
             StateRevision = session.StateRevision,
             IsPlaying = session.IsPlaying,
-            PositionSeconds = session.PositionSeconds,
-            ServerTime = session.StateTime,
+            PositionSeconds = session.PositionSeconds + elapsedSeconds,
+            ServerTime = now,
             Volume = session.Volume,
             Shuffle = session.Shuffle,
             Repeat = session.Repeat,

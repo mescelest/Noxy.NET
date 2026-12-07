@@ -26,8 +26,7 @@ public abstract class BaseInputTextual<TValue> : BaseInput<TValue>, IBaseInputTe
     {
         base.OnParametersSet();
 
-        // A field that reports as it is typed in keeps what is typed while that still means its value: a minus sign on its way to a number is not wiped.
-        if (!OnInputDelay.HasValue || !EqualityComparer<TValue>.Default.Equals(GetParsedValue(ValueInternal), Value)) ValueInternal = GetCurrentValue();
+        ValueInternal = GetCurrentValue();
     }
 
     protected virtual string GetCurrentValue()

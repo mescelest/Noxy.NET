@@ -31,6 +31,9 @@ public interface IQueueService
     // Applies an edit to the local queue. The local copy is not written for it: it is written by SaveLocalCopy. False when it changed nothing (an item that is gone is not an error); throws InvalidQueueEditException for an edit that is not valid.
     Task<bool> Apply(QueueEdit edit);
 
+    // Shows an edit that another device is asked to make, before the server has confirmed it: the revision stays, so the server's own report of it still follows. Returns the queue as it was, or null when nothing changed.
+    Task<ResponseQueue?> ApplyAhead(QueueEdit edit);
+
     // The pushed form of an edit: exactly the local revision + 1 is applied, a lower or equal one is ignored (this device applied it already), a higher one raises GapDetected.
     Task ApplyDelta(ResponseQueueDelta delta);
 

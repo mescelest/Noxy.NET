@@ -1,0 +1,71 @@
+@inject IPlaylistService ServicePlaylist
+@inject IToastService ServiceToast
+@inject IJSRuntime JS
+@inherits BaseComponentElement
+
+<BottomSheet @attributes="AdditionalAttributes" class="@CssClass" IsOpen="IsOpenCurrent" Label="@AndroidTexts.PlaylistMenu">
+    @if (IsOpenCurrent)
+    {
+        <div class="choices">
+            @if (_isRenaming)
+            {
+                <h2>@AndroidTexts.PlaylistRename</h2>
+                <RenamePlaylistForm ID="ID" Name="@Name" OnRenamed="Close"/>
+            }
+            else
+            {
+                <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" @onclick="StartRename">@AndroidTexts.PlaylistRename</Button>
+                <ButtonConfirm Status="StatusEnum.Error" Appearance="ButtonAppearanceEnum.Ghost" OnConfirm="Delete">
+                    <ChildContent>@AndroidTexts.PlaylistDelete</ChildContent>
+                    <ConfirmContent>@AndroidTexts.PlaylistDeleteConfirm</ConfirmContent>
+                </ButtonConfirm>
+            }
+        </div>
+    }
+</BottomSheet>
+
+@code {
+
+    [Parameter, EditorRequired]
+    public Guid ID { get; set; }
+
+    [Parameter, EditorRequired]
+    public string Name { get; set; } = string.Empty;
+
+    [Parameter]
+    public bool? IsOpen { get; set; }
+    private bool IsOpenCurrent => IsOpen ?? false;
+
+    private bool _isRenaming;
+
+    protected override void OnParametersSet()
+    {
+        base.OnParametersSet();
+        if (!IsOpenCurrent) _isRenaming = false;
+    }
+
+    private void StartRename()
+    {
+        _isRenaming = true;
+    }
+
+    private async Task Close()
+    {
+        await JS.InvokeVoidAsync("history.back");
+    }
+
+    private async Task Delete()
+    {
+        // The menu is a step of its own: it is left first, so that the page can leave once the playlist is gone.
+        await Close();
+        try
+        {
+            await ServicePlaylist.Delete(ID);
+        }
+        catch (Exception exception)
+        {
+            ServiceToast.ShowError(exception.ToActionMessage());
+        }
+    }
+
+}

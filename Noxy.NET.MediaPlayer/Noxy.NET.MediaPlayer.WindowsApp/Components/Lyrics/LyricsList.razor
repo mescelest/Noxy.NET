@@ -45,7 +45,7 @@
                 </div>
                 <div class="cell text title">@row.Title</div>
                 <div class="cell text">
-                    <MetadataLink Kind="MetadataKindEnum.Artist" Id="IdOf(MetadataKindEnum.Artist, row.Artist)" Text="@row.Artist"/>
+                    <MetadataLink Kind="MetadataKindEnum.Artist" Id="IdOf(MetadataKindEnum.Artist, row.Artist)" Text="@row.Artist.ToNameText()"/>
                 </div>
                 <div class="cell text">
                     <MetadataLink Kind="MetadataKindEnum.Album" Id="IdOf(MetadataKindEnum.Album, row.Album)" Text="@row.Album"/>

@@ -958,7 +958,10 @@
     <data name="QueueRemoveSelected" xml:space="preserve">
     <value>Remove from queue</value>
   </data>
-    <data name="QueueRemoveSelectedCount" xml:space="preserve">
-    <value>Remove from queue ({0})</value>
+    <data name="PlaylistMenu" xml:space="preserve">
+    <value>Playlist menu</value>
+  </data>
+    <data name="PlaylistRemoveSelected" xml:space="preserve">
+    <value>Remove from playlist</value>
   </data>
 </root>

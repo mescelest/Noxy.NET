@@ -14,10 +14,15 @@ public record PageLocation(string Path)
 
     public bool IsLibrary => Segment is "songs";
 
+    public bool IsPlaylistList => Segment is "playlists";
+
     public bool IsQueue => Segment is "queue";
 
-    // The queue in its mode for removing and reordering.
-    public bool IsSelecting => IsQueue && Path.Contains("select=true", StringComparison.OrdinalIgnoreCase);
+    // The queue or a playlist in its mode for removing and reordering.
+    public bool IsSelecting => (IsQueue || PlaylistID is not null) && Path.Contains("select=true", StringComparison.OrdinalIgnoreCase);
+
+    // The playlist whose page this is.
+    public Guid? PlaylistID => Segment is "playlist" && Path.Split('/', '?', '#') is [_, var id, ..] && Guid.TryParse(id, out Guid parsed) ? parsed : null;
 
     public string Title => Segment switch
     {

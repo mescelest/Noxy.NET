@@ -6,10 +6,11 @@
 @inject IState<FeatureMetadataListState> StateMetadataList
 @inject IToastService ServiceToast
 @inject IJSRuntime JS
+@inject SelectedRows Selected
 @inherits BaseComponentElementFluxor
 @implements IAsyncDisposable
 
-<div @ref="_root" @attributes="AdditionalAttributes" class="@CssClass">
+<div @attributes="AdditionalAttributes" class="@CssClass">
     @if (_model.RowList.Count == 0)
     {
         <EmptyState Title="@AndroidTexts.QueueEmpty"/>
@@ -22,11 +23,13 @@
                 <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" @onclick="Clear">@AndroidTexts.QueueClear</Button>
             </div>
         }
+
+        <ReorderList @ref="_list" OnDrop="Drop">
         <ul>
             <Virtualize Items="_model.RowList" ItemSize="RowPitch" OverscanCount="10" SpacerElement="li" Context="row">
                 @if (row.Item is { } item)
                 {
-                    <QueueRow @key="item.ItemID" Item="item" MediaFile="MediaOf(item.MediaFileID)" Kind="row.Kind" IsSelecting="IsSelectingCurrent" IsSelected="IsSelected(item.ItemID)" OnJump="Jump" OnToggle="ToggleSelected"/>
+                    <QueueRow @key="item.ItemID" Item="item" MediaFile="MediaOf(item.MediaFileID)" Kind="row.Kind" IsSelecting="IsSelectingCurrent" IsSelected="Selected.Contains(item.ItemID)" OnJump="Jump" OnToggle="Selected.Toggle"/>
                 }
                 else
                 {
@@ -34,13 +37,7 @@
                 }
             </Virtualize>
         </ul>
-    }
-    @if (IsSelectingCurrent)
-    {
-        <div class="bar">
-            <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Error" disabled="@HasNoSelection" @onclick="RemoveSelected">@RemoveText</Button>
-            <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" @onclick="Done">@AndroidTexts.QueueSelectDone</Button>
-        </div>
+        </ReorderList>
     }
 </div>
 
@@ -53,75 +50,52 @@
     public bool? IsSelecting { get; set; }
     private bool IsSelectingCurrent => IsSelecting ?? false;
 
-    private readonly HashSet<Guid> _selectedSet = [];
-    private ElementReference _root;
-    private IJSObjectReference? _module;
-    private DotNetObjectReference<QueueRowList>? _reference;
+    private ReorderList? _list;
     private bool _isPositioned;
     private QueueListModel _model = new([], -1);
     private Dictionary<Guid, ResponseMediaFile>? _mediaMap;
     private List<ResponseMediaFile>? _mediaMapSource;
 
-    private bool HasNoSelection => _selectedSet.Count == 0;
-    private string RemoveText => HasNoSelection ? AndroidTexts.QueueRemoveSelected : string.Format(AndroidTexts.QueueRemoveSelectedCount, _selectedSet.Count);
 
     protected override void OnParametersSet()
     {
         base.OnParametersSet();
-        if (!IsSelectingCurrent) _selectedSet.Clear();
+        if (!IsSelectingCurrent) Selected.Clear();
     }
 
     // The page opens on the playing song; what was played is above it.
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         await base.OnAfterRenderAsync(firstRender);
-        if (firstRender)
-        {
-            _module = await JS.InvokeAsync<IJSObjectReference>("import", JS.GetComponentPath(typeof(QueueRowList), local: true));
-            _reference = DotNetObjectReference.Create(this);
-            await _module.InvokeVoidAsync("Watch", _root, _reference, nameof(Drop));
-        }
-
-        if (_isPositioned || _module is null || _model.RowList.Count == 0) return;
+        if (_isPositioned || _list is null || _model.RowList.Count == 0) return;
 
         _isPositioned = true;
         int playedCount = _model.RowList.Count(x => x.Kind == QueueRowKindEnum.History);
-        await _module.InvokeVoidAsync("ScrollTo", _root, playedCount * RowPitch);
+        await _list.ScrollTo(playedCount * RowPitch);
     }
 
-    [JSInvokable]
-    public Task Drop(Guid itemID, Guid targetID, bool after)
+    private Task Drop((Guid ItemID, Guid TargetID, bool After) drop)
     {
-        Guid? anchorID = ServiceQueue.GetSnapshot().AnchorForDrop(itemID, targetID, after);
-        return Run(() => ServicePlaybackControl.MoveInQueue(itemID, anchorID));
+        Guid? anchorID = ServiceQueue.GetSnapshot().AnchorForDrop(drop.ItemID, drop.TargetID, drop.After);
+        return Run(() => ServicePlaybackControl.MoveInQueue(drop.ItemID, anchorID));
     }
 
-    private bool IsSelected(Guid itemID) => _selectedSet.Contains(itemID);
-
-    private void ToggleSelected(Guid itemID)
+    private void OnSelectionChanged()
     {
-        if (!_selectedSet.Remove(itemID)) _selectedSet.Add(itemID);
+        _ = InvokeAsync(StateHasChanged);
     }
 
-    private async Task RemoveSelected()
+    // Called from the header, so the list draws itself again.
+    private Task RemoveList(List<Guid> idList) => InvokeAsync(() => Run(async () =>
     {
-        List<Guid> chosenList = [.. _selectedSet];
-        _selectedSet.Clear();
-        await Run(async () =>
-        {
-            foreach (Guid itemID in chosenList) await ServicePlaybackControl.RemoveFromQueue(itemID);
-        });
-    }
-
-    // Selecting is a step in the history.
-    private async Task Done()
-    {
-        await JS.InvokeVoidAsync("history.back");
-    }
+        foreach (Guid itemID in idList) await ServicePlaybackControl.RemoveFromQueue(itemID);
+    }));
 
     protected override void OnInitialized()
     {
         base.OnInitialized();
+        Selected.Attach(RemoveList);
+        Selected.Changed += OnSelectionChanged;
         ServiceQueue.Changed += OnQueueChanged;
         Rebuild();
     }
@@ -141,7 +115,7 @@
         _model = queue.ToListModel(SourceNameOf(queue));
 
         // A song that played or was removed elsewhere is no longer selected.
-        _selectedSet.IntersectWith(queue.UserQueueList.Concat(queue.SourceList).Select(x => x.ItemID));
+        Selected.Keep(queue.UserQueueList.Concat(queue.SourceList).Select(x => x.ItemID));
     }
 
     // A playlist source is named after its playlist, an artist, album or genre source after it; the library has no name of its own.
@@ -214,18 +188,8 @@
     public new async ValueTask DisposeAsync()
     {
         ServiceQueue.Changed -= OnQueueChanged;
-        if (_module is not null)
-        {
-            try
-            {
-                await _module.InvokeVoidAsync("Unwatch", _root);
-                await _module.DisposeAsync();
-            }
-            catch (JSDisconnectedException) { }
-            catch (JSException) { }
-        }
-
-        _reference?.Dispose();
+        Selected.Changed -= OnSelectionChanged;
+        Selected.Detach(RemoveList);
         await base.DisposeAsync();
     }
 

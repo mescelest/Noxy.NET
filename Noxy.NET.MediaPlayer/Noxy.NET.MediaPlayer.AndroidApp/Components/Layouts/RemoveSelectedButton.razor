@@ -1,0 +1,37 @@
+@inject SelectedRows Selected
+@inherits BaseComponentElement
+@implements IDisposable
+
+<Button @attributes="AdditionalAttributes" class="@CssClass" Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.Error" IsIcon="true" title="@Label" aria-label="@Label" disabled="@HasNone" @onclick="Remove">
+    <MaterialIcon Icon="delete" Size="IconSizeEnum.Medium"/>
+</Button>
+
+@code {
+
+    // What is removed, and from where.
+    [Parameter, EditorRequired]
+    public string Label { get; set; } = string.Empty;
+
+    private bool HasNone => Selected.Count == 0;
+
+    protected override void OnInitialized()
+    {
+        Selected.Changed += OnSelectionChanged;
+    }
+
+    private void OnSelectionChanged()
+    {
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    private async Task Remove()
+    {
+        await Selected.Remove();
+    }
+
+    public void Dispose()
+    {
+        Selected.Changed -= OnSelectionChanged;
+    }
+
+}

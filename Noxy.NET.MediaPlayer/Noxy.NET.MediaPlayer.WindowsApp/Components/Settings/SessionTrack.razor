@@ -5,7 +5,7 @@
         <AlbumArt AlbumID="Session.AlbumID" Size="var(--size-art-md)"/>
     </div>
     <span class="name" title="@Title">@Title</span>
-    <span class="artist" title="@Session.Artist">@Session.Artist</span>
+    <span class="artist" title="@Session.Artist.ToNameText()">@Session.Artist.ToNameText()</span>
 </div>
 
 @code {

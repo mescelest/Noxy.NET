@@ -1,20 +1,20 @@
 @inject IState<FeatureMetadataListState> StateMetadataList
 @inherits BaseComponentElement
 
-<div @attributes="AdditionalAttributes" class="@CssClass">
+<div @attributes="AdditionalAttributes" class="@CssClass" @oninput="TypedHandler">
     <section class="block">
         <h2>@AppTexts.LyricsEditDetails</h2>
         <label class="field">
             <span class="label">@AppTexts.LyricsEditFieldTitle</span>
-            <InputControlText OnInputDelay="0" @bind-Value:get="@TitleText" @bind-Value:set="ChangeTitle"/>
+            <InputControlText @bind-Value:get="@TitleText" @bind-Value:set="ChangeTitle"/>
         </label>
         <label class="field">
             <span class="label">@AppTexts.LyricsEditFieldArtist</span>
-            <InputControlText OnInputDelay="0" @bind-Value:get="@ArtistText" @bind-Value:set="ChangeArtist"/>
+            <InputControlText @bind-Value:get="@ArtistText" @bind-Value:set="ChangeArtist"/>
         </label>
         <label class="field">
             <span class="label">@AppTexts.LyricsEditFieldAlbum</span>
-            <InputControlText OnInputDelay="0" @bind-Value:get="@AlbumText" @bind-Value:set="ChangeAlbum"/>
+            <InputControlText @bind-Value:get="@AlbumText" @bind-Value:set="ChangeAlbum"/>
         </label>
     </section>
 
@@ -22,15 +22,15 @@
         <h2>@AppTexts.LyricsEditFileInfo</h2>
         <label class="field">
             <span class="label">@AppTexts.LyricsEditFieldAuthor</span>
-            <InputControlText OnInputDelay="0" @bind-Value:get="@AuthorText" @bind-Value:set="ChangeAuthor"/>
+            <InputControlText @bind-Value:get="@AuthorText" @bind-Value:set="ChangeAuthor"/>
         </label>
         <label class="field">
             <span class="label">@AppTexts.LyricsEditFieldMadeBy</span>
-            <InputControlText OnInputDelay="0" @bind-Value:get="@MadeByText" @bind-Value:set="ChangeMadeBy"/>
+            <InputControlText @bind-Value:get="@MadeByText" @bind-Value:set="ChangeMadeBy"/>
         </label>
         <label class="field">
             <span class="label">@AppTexts.LyricsEditFieldOffset</span>
-            <InputControlInteger OnInputDelay="0" Value="Draft.OffsetMilliseconds" ValueChanged="ChangeOffset"/>
+            <InputControlInteger Value="Draft.OffsetMilliseconds" ValueChanged="ChangeOffset"/>
         </label>
     </section>
 
@@ -96,6 +96,10 @@
     [Parameter]
     public EventCallback OnChanged { get; set; }
 
+    // Something is being typed in a field; the field's value is only written when it is left.
+    [Parameter]
+    public EventCallback OnTyped { get; set; }
+
     [Parameter]
     public EventCallback OnLinkSongs { get; set; }
 
@@ -122,7 +126,7 @@
     // Only the first artist: a song with several would not fit the line.
     private string? FirstArtistOf(ResponseMediaFile song)
     {
-        return song.ArtistIDList.Count > 0 && StateMetadataList.Value.ItemMapOf(MetadataKindEnum.Artist).TryGetValue(song.ArtistIDList[0], out MetadataItem? artist) ? artist.Name : song.Artist;
+        return song.ArtistIDList.Count > 0 && StateMetadataList.Value.ItemMapOf(MetadataKindEnum.Artist).TryGetValue(song.ArtistIDList[0], out MetadataItem? artist) ? artist.Name : song.Artist.ToNameText();
     }
 
     // The artist and the album, each cut with its own ellipsis.
@@ -130,6 +134,8 @@
     {
         return [.. new[] { FirstArtistOf(song), song.Album }.OfType<string>().Where(x => !string.IsNullOrWhiteSpace(x))];
     }
+
+    private Task TypedHandler() => OnTyped.InvokeAsync();
 
     private async Task Set(Action change)
     {
