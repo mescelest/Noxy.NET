@@ -125,7 +125,7 @@
         Navigation.NavigateTo($"{Queue.Route}?{ReturnUrlParameter}={Uri.EscapeDataString(Navigation.Uri)}");
     }
 
-    // The same as the queue button: on the lyrics page it goes back to the return url, anywhere else it opens the lyrics page with the current page as the return url.
+    // The same as the queue button: on the lyrics page it goes back to the return url, anywhere else it opens the lyrics page with the current page as the return url. From the queue page the queue's return url is handed on, so closing the lyrics goes to where the user was before the queue.
     private void ClickLyricsHandler()
     {
         if (IsOnLyrics)
@@ -134,7 +134,8 @@
             return;
         }
 
-        Navigation.NavigateTo($"{LyricsCurrent.Route}?{ReturnUrlParameter}={Uri.EscapeDataString(Navigation.Uri)}");
+        string returnUrl = IsOnQueue ? ReturnUrl : Navigation.Uri;
+        Navigation.NavigateTo($"{LyricsCurrent.Route}?{ReturnUrlParameter}={Uri.EscapeDataString(returnUrl)}");
     }
 
     // How far one notch of the wheel over the slider moves the volume, in percent: the setting of the user, read again when a setting changes.

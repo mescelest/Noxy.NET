@@ -7,6 +7,11 @@
 
 /* The table runs to the edges of the page, and the room is inside it: a row and the header keep their content away from the edge, and the stripes and the hover still reach it. */
 .MediaFileTable ::deep > .table > .header {
+    padding: 0;
+}
+
+/* The header's room is inside its row, which is what opens the column menu: a right click anywhere on the header bar opens it. */
+.MediaFileTable ::deep > .table > .header > .header-row {
     padding: var(--size-gap-sm) var(--size-gap-md);
 }
 

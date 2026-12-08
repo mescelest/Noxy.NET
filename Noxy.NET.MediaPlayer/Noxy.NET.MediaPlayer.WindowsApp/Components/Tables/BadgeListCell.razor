@@ -11,9 +11,9 @@
         }
     </span>
 
-    @if (ShowMore)
+    @if (HasMore)
     {
-        <button type="button" class="more" draggable="false" popovertarget="@_popoverID" aria-haspopup="true" aria-label="@AppTexts.TableShowAllNames" title="@AppTexts.TableShowAllNames"
+        <button type="button" class="more" data-hidden="@IsMoreHidden" draggable="false" popovertarget="@_popoverID" aria-haspopup="true" aria-label="@AppTexts.TableShowAllNames" title="@AppTexts.TableShowAllNames"
                 @onclick="IgnoreClick" @onclick:stopPropagation @ondblclick="IgnoreClick" @ondblclick:stopPropagation>
             <MaterialIcon Icon="expand_more" Size="IconSizeEnum.Small"/>
         </button>
@@ -56,7 +56,10 @@
     private bool _disposed;
 
     private string Text => string.Join(", ", TextList);
-    private bool ShowMore => _isCut && TextList.Count >= MinCountForMore;
+
+    // The button keeps its room also while nothing is cut: one that appears after the first paint would cut the text again in front of the user, on every row that scrolls into view.
+    private bool HasMore => TextList.Count >= MinCountForMore;
+    private bool IsMoreHidden => !_isCut;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {

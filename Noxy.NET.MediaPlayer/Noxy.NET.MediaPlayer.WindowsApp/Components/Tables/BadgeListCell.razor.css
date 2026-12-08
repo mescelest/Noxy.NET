@@ -37,6 +37,10 @@
     cursor: pointer;
 }
 
+.more[data-hidden] {
+    visibility: hidden;
+}
+
 .more:hover {
     color: var(--color-highlight);
 }

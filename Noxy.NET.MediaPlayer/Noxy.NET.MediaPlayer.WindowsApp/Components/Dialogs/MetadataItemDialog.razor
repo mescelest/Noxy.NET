@@ -22,7 +22,13 @@
                         </div>
                     </div>
                     <div class="artists">
-                        <InputGroupText DisplayName="@AppTexts.MetadataDialogArtists" Type="WebFormInputTextTypeEnum.Search" InputAttributes="ArtistSearchAttributeMap" @bind-Value="_artistSearch"/>
+                        <div class="heading">
+                            <span>@AppTexts.MetadataDialogArtists</span>
+                            <Button Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@AddArtistText" title="@AddArtistText" @onclick="ClickNewArtistHandler">
+                                <MaterialIcon Icon="add" Size="IconSizeEnum.Small"/>
+                            </Button>
+                        </div>
+                        <InputControlText Type="WebFormInputTextTypeEnum.Search" OnInputDelay="0" placeholder="@AppTexts.OrganiseSearchArtist" aria-label="@AppTexts.OrganiseSearchArtist" @bind-Value:get="_artistSearch" @bind-Value:set="ChangeArtistSearch"/>
                         <MetadataCheckList ItemList="ShownArtistList" StateOf="ArtistStateOf" OnToggle="ToggleArtist"/>
                     </div>
                 }
@@ -36,6 +42,12 @@
                 </div>
             </WebForm>
         </div>
+
+        @* Outside the form: the new artist's dialog has a form of its own. *@
+        @if (Kind == MetadataKindEnum.Album)
+        {
+            <MetadataItemDialog @bind-Open="_isCreatingArtist" Kind="MetadataKindEnum.Artist" OnSaved="ArtistCreated"/>
+        }
     }
 </Dialog>
 
@@ -66,8 +78,9 @@
 
     private string _artistSearch = string.Empty;
 
-    // The search box of the artists is a field like the name: its own attributes say what it is for and that it follows every key.
-    private Dictionary<string, object> ArtistSearchAttributeMap => new() { ["placeholder"] = AppTexts.OrganiseSearchArtist, ["aria-label"] = AppTexts.OrganiseSearchArtist, ["OnInputDelay"] = 0 };
+    private bool _isCreatingArtist;
+
+    private string AddArtistText => string.Format(AppTexts.OrganiseItemAdd, AppTexts.OrganiseKindArtist);
 
     private List<MetadataItem> ShownArtistList => StateMetadataList.Value.ItemListOf(MetadataKindEnum.Artist).FilterByName(_artistSearch);
 
@@ -120,6 +133,22 @@
     private void ToggleArtist(Guid artistID)
     {
         if (!_context.Model.ArtistIDSet.Remove(artistID)) _context.Model.ArtistIDSet.Add(artistID);
+    }
+
+    private void ChangeArtistSearch(string? search)
+    {
+        _artistSearch = search ?? string.Empty;
+    }
+
+    private void ClickNewArtistHandler()
+    {
+        _isCreatingArtist = true;
+    }
+
+    // The artist that was just made is ticked at once.
+    private void ArtistCreated(Guid artistID)
+    {
+        _context.Model.ArtistIDSet.Add(artistID);
     }
 
     private Task HandleOpenChanged(bool open)

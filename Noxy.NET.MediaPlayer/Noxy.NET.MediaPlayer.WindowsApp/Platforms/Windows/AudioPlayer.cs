@@ -55,7 +55,19 @@ public class AudioPlayer : IAudioPlayer
 
     public event Action<string>? Failed;
 
-    public TimeSpan Position => _current?.Player.PlaybackSession.Position ?? TimeSpan.Zero;
+    // A position still waiting for the file to open counts as the position: what is reported to the other devices of a session must not be the start of the file.
+    public TimeSpan Position
+    {
+        get
+        {
+            lock (_lock)
+            {
+                if (_pendingSeek is { } pending) return pending;
+            }
+
+            return _current?.Player.PlaybackSession.Position ?? TimeSpan.Zero;
+        }
+    }
 
     public TimeSpan Duration => _current?.Player.PlaybackSession.NaturalDuration ?? TimeSpan.Zero;
 
