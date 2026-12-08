@@ -1,0 +1,40 @@
+@inject ISessionService ServiceSession
+@inherits BaseComponentElement
+
+<SettingsGroup @attributes="AdditionalAttributes" class="@CssClass" Title="@AndroidTexts.SettingsAccountTitle">
+    <SettingRow SettingKey="signed-in" Label="@AndroidTexts.SettingsSignedInAs" Help="@MethodText" Stacked="true">
+        <Ellipsis Text="@EmailText"/>
+    </SettingRow>
+    <SignOutButton/>
+</SettingsGroup>
+
+@code {
+
+    private string? _email;
+    private SignInMethodEnum? _method;
+
+    private string EmailText => _email ?? AndroidTexts.SettingsUnknown;
+
+    // A session from before the way of signing in was kept has none until the next sign in: it says so.
+    private string MethodText
+    {
+        get
+        {
+            return _method switch
+            {
+                    null => AndroidTexts.SettingsSignedInUnknown,
+                    SignInMethodEnum.Google => AndroidTexts.SettingsSignedInWithGoogle,
+                    SignInMethodEnum.Password => AndroidTexts.SettingsSignedInWithPassword,
+                    _ => throw new InvalidEnumArgumentException(nameof(_method), (int)_method.Value, typeof(SignInMethodEnum))
+            };
+        }
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        string? token = await ServiceSession.GetAccessToken();
+        _email = token?.GetAccessTokenEmail();
+        _method = await ServiceSession.GetSignInMethod();
+    }
+
+}

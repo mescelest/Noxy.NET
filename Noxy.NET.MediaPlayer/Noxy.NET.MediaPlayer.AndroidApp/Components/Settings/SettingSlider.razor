@@ -1,0 +1,97 @@
+@inject ISettingService ServiceSetting
+@inject ISyncService ServiceSync
+@inherits BaseComponentElement
+@implements IDisposable
+
+<SettingRow @attributes="AdditionalAttributes" class="@CssClass" SettingKey="@SettingKey" Label="@Label" Help="@Help" InputID="@InputID" Stacked="true" MessageList="_messageList">
+    <InputElementRange ID="@InputID" Min="Minimum" Max="Maximum" Step="StepCurrent" Value="_value" OnChange="Preview" OnCommit="Save" disabled="@IsOffline" @key="_resetCount"/>
+    <span class="current">@ValueText</span>
+</SettingRow>
+
+@code {
+
+    // The key of the setting.
+    [Parameter, EditorRequired]
+    public string SettingKey { get; set; } = string.Empty;
+
+    [Parameter, EditorRequired]
+    public string Label { get; set; } = string.Empty;
+
+    [Parameter, EditorRequired]
+    public string Help { get; set; } = string.Empty;
+
+    [Parameter]
+    public int? Step { get; set; }
+    private int StepCurrent => Step ?? 1;
+
+    // The value is a percentage to know. Without it the user is shown how far along the slider is, as for the loudness target, which is a negative number.
+    [Parameter]
+    public bool? IsPercentage { get; set; }
+    private bool IsPercentageCurrent => IsPercentage ?? false;
+
+    private int? _value;
+    private int _resetCount;
+    private List<string> _messageList = [];
+
+    private string InputID => $"setting-{SettingKey}";
+    private bool IsOffline => ServiceSync.IsOffline;
+    private SettingDeclarationInteger? Declaration => SettingCatalog.Find(SettingKey) as SettingDeclarationInteger;
+    private int Minimum => Declaration?.Minimum ?? 0;
+    private int Maximum => Declaration?.Maximum ?? 0;
+    private string ValueText => _value is not { } value ? string.Empty : IsPercentageCurrent ? $"{value}%" : $"{value - Minimum}";
+
+    protected override async Task OnInitializedAsync()
+    {
+        ServiceSetting.Changed += OnChanged;
+        await Load();
+    }
+
+    private void OnChanged()
+    {
+        _ = InvokeAsync(async () =>
+        {
+            await Load();
+            StateHasChanged();
+        });
+    }
+
+    private async Task Load()
+    {
+        ResponseSetting? setting = (await ServiceSetting.GetSettingList()).FirstOrDefault(x => x.Key == SettingKey);
+        string text = setting?.Value is JsonElement element ? element.ToString() : setting?.Value.ToString() ?? string.Empty;
+        _value = NumberOf(text);
+    }
+
+    // The number beside the slider follows the thumb.
+    private void Preview(ChangeEventArgs args)
+    {
+        _value = NumberOf(args.Value?.ToString()) ?? _value;
+    }
+
+    // Saved when the thumb is let go. A refused write leaves the value as it was and shows the reason.
+    private async Task Save(ChangeEventArgs args)
+    {
+        if (NumberOf(args.Value?.ToString()) is not { } number) return;
+
+        _messageList = [];
+        try
+        {
+            await ServiceSetting.Update(SettingKey, JsonSerializer.SerializeToElement(number));
+        }
+        catch (Exception exception)
+        {
+            _messageList = [exception.ToActionMessage()];
+            _resetCount++;
+        }
+
+        await Load();
+    }
+
+    private static int? NumberOf(string? text) => int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int number) ? number : null;
+
+    public void Dispose()
+    {
+        ServiceSetting.Changed -= OnChanged;
+    }
+
+}

@@ -1,0 +1,42 @@
+@inherits BaseComponentElement
+
+<div @attributes="AdditionalAttributes" class="@CssClass" data-stacked="@StackedCurrent">
+    <label class="label" for="@InputID">@Label</label>
+    <div class="value">
+        @ChildContent
+    </div>
+    <SettingHelp class="help" SettingKey="@SettingKey" Text="@Help"/>
+    <div class="messages">
+        <MessageBox MessageList="MessageListCurrent" Status="StatusEnum.Error"/>
+    </div>
+</div>
+
+@code {
+
+    // The key of the setting, or a name of its own for a row that is not a setting: the help popover is named after it.
+    [Parameter, EditorRequired]
+    public string SettingKey { get; set; } = string.Empty;
+
+    [Parameter, EditorRequired]
+    public string Label { get; set; } = string.Empty;
+
+    [Parameter, EditorRequired]
+    public string Help { get; set; } = string.Empty;
+
+    // The control the label names; none when the value cannot be changed.
+    [Parameter]
+    public string? InputID { get; set; }
+
+    // A control that needs the width of the page goes under the label; a short one stands beside it.
+    [Parameter]
+    public bool? Stacked { get; set; }
+    private bool StackedCurrent => Stacked ?? false;
+
+    [Parameter]
+    public List<string>? MessageList { get; set; }
+    private List<string> MessageListCurrent => MessageList ?? [];
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+}

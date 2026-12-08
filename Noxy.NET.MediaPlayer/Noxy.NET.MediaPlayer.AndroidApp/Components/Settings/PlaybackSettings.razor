@@ -1,12 +1,9 @@
 @inherits BaseComponentElement
 
-<section @attributes="AdditionalAttributes" class="@CssClass">
-    <h2>@AndroidTexts.SettingsPlaybackTitle</h2>
+<SettingsGroup @attributes="AdditionalAttributes" class="@CssClass" Title="@AndroidTexts.SettingsPlaybackTitle">
     <SettingToggle SettingKey="@SettingKey.KeepQueuedItems" Label="@AndroidTexts.SettingKeepQueuedItems" Help="@AndroidTexts.SettingKeepQueuedItemsHelp"/>
+    <SettingChoiceSessionJoin/>
     <SettingNumber SettingKey="@SettingKey.PrefetchCount" Label="@AndroidTexts.SettingPrefetchCount" Help="@AndroidTexts.SettingPrefetchCountHelp"/>
     <SettingNumber SettingKey="@SettingKey.CrossfadeSeconds" Label="@AndroidTexts.SettingCrossfadeSeconds" Help="@AndroidTexts.SettingCrossfadeSecondsHelp" Unit="s"/>
-    <SettingToggle SettingKey="@SettingKey.NormalizeVolume" Label="@AndroidTexts.SettingNormalizeVolume" Help="@AndroidTexts.SettingNormalizeVolumeHelp"/>
-    <SettingNumber SettingKey="@SettingKey.LoudnessTarget" Label="@AndroidTexts.SettingLoudnessTarget" Help="@AndroidTexts.SettingLoudnessTargetHelp" Unit="LUFS"/>
-    <SettingChoiceSessionJoin/>
-    <SettingNumber SettingKey="@SettingKey.LyricsTextSize" Label="@AndroidTexts.SettingLyricsTextSize" Help="@AndroidTexts.SettingLyricsTextSizeHelp" Unit="%"/>
-</section>
+    <SettingSlider SettingKey="@SettingKey.LyricsTextSize" Label="@AndroidTexts.SettingLyricsTextSize" Help="@AndroidTexts.SettingLyricsTextSizeHelp" Step="5" IsPercentage="true"/>
+</SettingsGroup>

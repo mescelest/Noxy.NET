@@ -508,20 +508,12 @@
     <value>Writes changed song information into the files on this device.</value>
         <comment>The explanation of that setting.</comment>
   </data>
-    <data name="StorageTitle" xml:space="preserve">
-    <value>Storage</value>
-        <comment>The heading of the storage settings.</comment>
-  </data>
-    <data name="StorageUsage" xml:space="preserve">
-    <value>{0} of {1} songs on this phone, {2}</value>
-        <comment>Songs held, songs in the library, space used.</comment>
-  </data>
     <data name="StorageDownloadAll" xml:space="preserve">
-    <value>Download all songs</value>
+    <value>Download library</value>
         <comment>Downloads the whole library.</comment>
   </data>
     <data name="StorageRemoveAll" xml:space="preserve">
-    <value>Remove all downloads</value>
+    <value>Remove downloads</value>
         <comment>Takes every song off the phone after a second press.</comment>
   </data>
     <data name="StorageRemoveAllConfirm" xml:space="preserve">
@@ -963,5 +955,121 @@
   </data>
     <data name="PlaylistRemoveSelected" xml:space="preserve">
     <value>Remove from playlist</value>
+  </data>
+    <data name="SettingsAccountTitle" xml:space="preserve">
+    <value>Account</value>
+        <comment>A text of the phone settings.</comment>
+  </data>
+    <data name="SettingsVolumeTitle" xml:space="preserve">
+    <value>Volume</value>
+        <comment>A text of the phone settings.</comment>
+  </data>
+    <data name="SettingsFilesTitle" xml:space="preserve">
+    <value>Files</value>
+        <comment>A text of the phone settings.</comment>
+  </data>
+    <data name="SettingsSearchTitle" xml:space="preserve">
+    <value>Search</value>
+        <comment>A text of the phone settings.</comment>
+  </data>
+    <data name="SettingsSignedInAs" xml:space="preserve">
+    <value>Signed in as</value>
+        <comment>A text of the phone settings.</comment>
+  </data>
+    <data name="SettingsSignedInWithGoogle" xml:space="preserve">
+    <value>You signed in with your Google account.</value>
+        <comment>A text of the phone settings.</comment>
+  </data>
+    <data name="SettingsSignedInWithPassword" xml:space="preserve">
+    <value>You signed in with your email and password.</value>
+        <comment>A text of the phone settings.</comment>
+  </data>
+    <data name="SettingsSignedInUnknown" xml:space="preserve">
+    <value>How you signed in is not known on this device.</value>
+        <comment>A text of the phone settings.</comment>
+  </data>
+    <data name="SettingsUnknown" xml:space="preserve">
+    <value>Unknown</value>
+        <comment>A text of the phone settings.</comment>
+  </data>
+    <data name="SettingMergeOnRename" xml:space="preserve">
+    <value>Merge on rename</value>
+        <comment>A text of the phone settings.</comment>
+  </data>
+    <data name="SettingMergeOnRenameHelp" xml:space="preserve">
+    <value>Renaming something to a name that is already taken merges the two instead of being refused.</value>
+        <comment>A text of the phone settings.</comment>
+  </data>
+    <data name="SettingSearchDelayMilliseconds" xml:space="preserve">
+    <value>Search delay</value>
+        <comment>A text of the phone settings.</comment>
+  </data>
+    <data name="SettingSearchDelayMillisecondsHelp" xml:space="preserve">
+    <value>How many milliseconds the search waits after the last key before it looks, from 0 to 2000. 0 searches on every key.</value>
+        <comment>A text of the phone settings.</comment>
+  </data>
+    <data name="ThemeHelp" xml:space="preserve">
+    <value>Light or dark. It is kept on this phone only.</value>
+        <comment>A text of the phone settings.</comment>
+  </data>
+    <data name="StorageSongs" xml:space="preserve">
+    <value>Songs on this phone</value>
+        <comment>A text of the phone settings.</comment>
+  </data>
+    <data name="StorageSongsHelp" xml:space="preserve">
+    <value>How many of the songs in your library are downloaded to this phone and can be played offline.</value>
+        <comment>A text of the phone settings.</comment>
+  </data>
+    <data name="StorageSongCount" xml:space="preserve">
+    <value>{0} of {1}</value>
+        <comment>A text of the phone settings.</comment>
+  </data>
+    <data name="StorageUsed" xml:space="preserve">
+    <value>Space used</value>
+        <comment>A text of the phone settings.</comment>
+  </data>
+    <data name="StorageUsedHelp" xml:space="preserve">
+    <value>The space the downloaded songs on this phone take.</value>
+        <comment>A text of the phone settings.</comment>
+  </data>
+    <data name="StorageFree" xml:space="preserve">
+    <value>Space free</value>
+        <comment>A text of the phone settings.</comment>
+  </data>
+    <data name="StorageFreeHelp" xml:space="preserve">
+    <value>The space left on this phone.</value>
+        <comment>A text of the phone settings.</comment>
+  </data>
+    <data name="ResetPreferencesButton" xml:space="preserve">
+    <value>Reset preferences</value>
+        <comment>A text of the phone settings.</comment>
+  </data>
+    <data name="ResetPreferencesConfirm" xml:space="preserve">
+    <value>Confirm reset</value>
+        <comment>A text of the phone settings.</comment>
+  </data>
+    <data name="DeleteAllDataButton" xml:space="preserve">
+    <value>Delete local data</value>
+        <comment>A text of the phone settings.</comment>
+  </data>
+    <data name="DeleteAllDataTitle" xml:space="preserve">
+    <value>Delete the local data on this phone?</value>
+        <comment>A text of the phone settings.</comment>
+  </data>
+    <data name="DeleteAllDataDetail" xml:space="preserve">
+    <value>This signs you out and removes your downloaded songs, saved queue, saved servers and preferences. Nothing is deleted from your library on the server.</value>
+        <comment>A text of the phone settings.</comment>
+  </data>
+    <data name="DeleteAllDataWarning" xml:space="preserve">
+    <value>This cannot be undone.</value>
+        <comment>A text of the phone settings.</comment>
+  </data>
+    <data name="DeleteAllDataAccept" xml:space="preserve">
+    <value>Yes, delete local data</value>
+        <comment>A text of the phone settings.</comment>
+  </data>
+    <data name="DeleteAllDataConfirm" xml:space="preserve">
+    <value>Confirm deleting</value>
+        <comment>A text of the phone settings.</comment>
   </data>
 </root>

@@ -1,7 +1,70 @@
-@inherits BaseComponentElement
+@inject IState<FeatureLibraryState> StateLibrary
+@inject IFileStore StoreFile
+@inherits BaseComponentElementFluxor
 
-<section @attributes="AdditionalAttributes" class="@CssClass">
-    <h2>@AndroidTexts.SettingsDeviceTitle</h2>
+<SettingsGroup @attributes="AdditionalAttributes" class="@CssClass" Title="@AndroidTexts.SettingsDeviceTitle">
     <DeviceNameField/>
-    <SettingToggle SettingKey="@SettingKey.UpdateFileMetadata" Label="@AndroidTexts.SettingUpdateFileMetadata" Help="@AndroidTexts.SettingUpdateFileMetadataHelp"/>
-</section>
+    <SettingRow SettingKey="theme" Label="@AndroidTexts.ThemeTitle" Help="@AndroidTexts.ThemeHelp">
+        <ThemePicker/>
+    </SettingRow>
+    <SettingRow SettingKey="songs-on-device" Label="@AndroidTexts.StorageSongs" Help="@AndroidTexts.StorageSongsHelp">
+        <Ellipsis Text="@SongText"/>
+    </SettingRow>
+    <SettingRow SettingKey="space-used" Label="@AndroidTexts.StorageUsed" Help="@AndroidTexts.StorageUsedHelp">
+        <Ellipsis Text="@UsedText"/>
+    </SettingRow>
+    <SettingRow SettingKey="space-free" Label="@AndroidTexts.StorageFree" Help="@AndroidTexts.StorageFreeHelp">
+        <Ellipsis Text="@FreeText"/>
+    </SettingRow>
+    <DeviceActions/>
+</SettingsGroup>
+
+@code {
+
+    private StorageEstimate? _estimate;
+    private int _onDeviceCount;
+
+    private int OnDeviceCount => StateLibrary.Value.MediaList.Count(x => StateLibrary.Value.StateMap.GetValueOrDefault(x.ID, FileSyncStateEnum.NotDownloaded) == FileSyncStateEnum.OnDevice);
+    private string SongText => string.Format(AndroidTexts.StorageSongCount, OnDeviceCount, StateLibrary.Value.MediaList.Count);
+    private string UsedText => _estimate is null ? AndroidTexts.SettingsUnknown : _estimate.UsedBytes.ToSizeText();
+    private string FreeText => _estimate is null ? AndroidTexts.SettingsUnknown : _estimate.FreeBytes.ToSizeText();
+
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync();
+        await LoadEstimate();
+        StateLibrary.StateChanged += OnLibraryChanged;
+    }
+
+    // The space is only asked for again when a song came to the phone or left it.
+    private void OnLibraryChanged(object? sender, EventArgs args)
+    {
+        if (_onDeviceCount == OnDeviceCount) return;
+
+        _ = InvokeAsync(async () =>
+        {
+            await LoadEstimate();
+            StateHasChanged();
+        });
+    }
+
+    private async Task LoadEstimate()
+    {
+        _onDeviceCount = OnDeviceCount;
+        try
+        {
+            _estimate = await StoreFile.GetEstimate();
+        }
+        catch (IOException)
+        {
+            _estimate = null;
+        }
+    }
+
+    protected override async ValueTask DisposeAsyncCore(bool disposing)
+    {
+        StateLibrary.StateChanged -= OnLibraryChanged;
+        await base.DisposeAsyncCore(disposing);
+    }
+
+}

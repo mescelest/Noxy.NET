@@ -3,18 +3,11 @@
 @inherits BaseComponentElement
 @implements IDisposable
 
-<div @attributes="AdditionalAttributes" class="@CssClass">
-    <div class="title">
-        <span class="label">@AndroidTexts.SettingSessionJoinMode</span>
-        <SettingHelp SettingKey="@SettingKey.SessionJoinMode" Text="@AndroidTexts.SettingSessionJoinModeHelp"/>
-    </div>
+<SettingRow @attributes="AdditionalAttributes" class="@CssClass" SettingKey="@SettingKey.SessionJoinMode" Label="@AndroidTexts.SettingSessionJoinMode" Help="@AndroidTexts.SettingSessionJoinModeHelp" Stacked="true" MessageList="_messageList">
     <InputControlSelect TOption="string" aria-label="@AndroidTexts.SettingSessionJoinMode" disabled="@IsOffline" OptionList="OptionList" Value="@_value" ValueChanged="Save">
         @TextOf(context)
     </InputControlSelect>
-    <div class="messages">
-        <MessageBox MessageList="_messageList" Status="StatusEnum.Error"/>
-    </div>
-</div>
+</SettingRow>
 
 @code {
 

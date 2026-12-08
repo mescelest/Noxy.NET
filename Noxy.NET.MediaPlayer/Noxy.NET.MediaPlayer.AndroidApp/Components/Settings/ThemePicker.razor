@@ -1,0 +1,39 @@
+@inherits BaseComponentElement
+
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    <ThemeToggle class="group" TType="ThemeEnum" Label="@AndroidTexts.ThemeTitle">
+        <Template Context="theme">
+            <button type="button" class="option" data-pressed="@IsPressed(theme.Value, theme.Service)" aria-pressed="@PressedValue(theme.Value, theme.Service)" aria-label="@TextOf(theme.Value)" title="@TextOf(theme.Value)"
+                    @onclick="() => theme.Service.SetTheme(theme.Value)">
+                <MaterialIcon Icon="@IconOf(theme.Value)" Size="IconSizeEnum.Small"/>
+            </button>
+        </Template>
+    </ThemeToggle>
+</div>
+
+@code {
+
+    private static bool IsPressed(ThemeEnum theme, IThemeService<ThemeEnum> service) => service.GetTheme() == theme;
+    private static string PressedValue(ThemeEnum theme, IThemeService<ThemeEnum> service) => IsPressed(theme, service).ToString().ToLowerInvariant();
+
+    private static string TextOf(ThemeEnum theme)
+    {
+        return theme switch
+        {
+                ThemeEnum.Light => AndroidTexts.ThemeLight,
+                ThemeEnum.Dark => AndroidTexts.ThemeDark,
+                _ => throw new InvalidEnumArgumentException(nameof(theme), (int)theme, typeof(ThemeEnum))
+        };
+    }
+
+    private static string IconOf(ThemeEnum theme)
+    {
+        return theme switch
+        {
+                ThemeEnum.Light => "light_mode",
+                ThemeEnum.Dark => "dark_mode",
+                _ => throw new InvalidEnumArgumentException(nameof(theme), (int)theme, typeof(ThemeEnum))
+        };
+    }
+
+}

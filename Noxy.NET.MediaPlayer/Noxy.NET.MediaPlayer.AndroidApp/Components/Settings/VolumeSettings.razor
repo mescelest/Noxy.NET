@@ -1,0 +1,6 @@
+@inherits BaseComponentElement
+
+<SettingsGroup @attributes="AdditionalAttributes" class="@CssClass" Title="@AndroidTexts.SettingsVolumeTitle">
+    <SettingToggle SettingKey="@SettingKey.NormalizeVolume" Label="@AndroidTexts.SettingNormalizeVolume" Help="@AndroidTexts.SettingNormalizeVolumeHelp"/>
+    <SettingSlider SettingKey="@SettingKey.LoudnessTarget" Label="@AndroidTexts.SettingLoudnessTarget" Help="@AndroidTexts.SettingLoudnessTargetHelp"/>
+</SettingsGroup>

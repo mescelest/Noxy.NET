@@ -1,0 +1,85 @@
+@inject IState<FeatureLibraryState> StateLibrary
+@inject ILibraryActionService ServiceLibraryAction
+@inject IDeviceResetService ServiceDeviceReset
+@inject IToastService ServiceToast
+@inherits BaseComponentElementFluxor
+
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" @onclick="DownloadAll">@AndroidTexts.StorageDownloadAll</Button>
+    <ButtonConfirm Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Error" OnConfirm="RemoveAll">
+        <ChildContent>@AndroidTexts.StorageRemoveAll</ChildContent>
+        <ConfirmContent>@AndroidTexts.StorageRemoveAllConfirm</ConfirmContent>
+    </ButtonConfirm>
+    <ButtonConfirm Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Warning" OnConfirm="ResetPreferences">
+        <ChildContent>@AndroidTexts.ResetPreferencesButton</ChildContent>
+        <ConfirmContent>@AndroidTexts.ResetPreferencesConfirm</ConfirmContent>
+    </ButtonConfirm>
+    <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Error" @onclick="AskDeleteAllData">@AndroidTexts.DeleteAllDataButton</Button>
+
+    <Dialog @bind-Open="_isDeletingAllData">
+        <h2>@AndroidTexts.DeleteAllDataTitle</h2>
+        <p>@AndroidTexts.DeleteAllDataDetail</p>
+        <p>@AndroidTexts.DeleteAllDataWarning</p>
+        <ButtonConfirm Status="StatusEnum.Error" OnConfirm="DeleteAllData">
+            <ChildContent>@AndroidTexts.DeleteAllDataAccept</ChildContent>
+            <ConfirmContent>@AndroidTexts.DeleteAllDataConfirm</ConfirmContent>
+        </ButtonConfirm>
+    </Dialog>
+</div>
+
+@code {
+
+    private bool _isDeletingAllData;
+
+    private async Task DownloadAll()
+    {
+        await RunBulk(() => ServiceLibraryAction.Download([.. StateLibrary.Value.MediaList.Select(x => x.ID)]));
+    }
+
+    private async Task RemoveAll()
+    {
+        await RunBulk(() => ServiceLibraryAction.RemoveFromDevice([
+                .. StateLibrary.Value.MediaList
+                        .Where(x => StateLibrary.Value.StateMap.GetValueOrDefault(x.ID, FileSyncStateEnum.NotDownloaded) == FileSyncStateEnum.OnDevice)
+                        .Select(x => x.ID)
+        ]));
+    }
+
+    private async Task ResetPreferences()
+    {
+        await Run(ServiceDeviceReset.ResetPreferences);
+    }
+
+    private void AskDeleteAllData()
+    {
+        _isDeletingAllData = true;
+    }
+
+    private async Task DeleteAllData()
+    {
+        _isDeletingAllData = false;
+        await Run(ServiceDeviceReset.DeleteAllData);
+    }
+
+    private async Task RunBulk(Func<Task<BulkResult>> action)
+    {
+        await Run(async () =>
+        {
+            BulkResult result = await action();
+            if (result.Message is not null) ServiceToast.ShowError(result.Message);
+        });
+    }
+
+    private async Task Run(Func<Task> action)
+    {
+        try
+        {
+            await action();
+        }
+        catch (Exception exception)
+        {
+            ServiceToast.ShowError(exception.ToActionMessage());
+        }
+    }
+
+}

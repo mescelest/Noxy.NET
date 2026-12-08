@@ -21,7 +21,8 @@
                     @if (IsSliderOf(setting))
                     {
                         // Saved when the thumb is let go, not at every step of the drag.
-                        <InputElementRange Min="SliderMinimumOf(setting)" Max="SliderMaximumOf(setting)" Step="1" WheelStep="1" Value="@AsInteger(setting)" ShowValue="true" ValueFormat="value => FormatSliderValue(setting, value)"
+                        <InputElementRange Min="SliderMinimumOf(setting)" Max="SliderMaximumOf(setting)" Step="SliderStepOf(setting)" WheelStep="SliderWheelStepOf(setting)" Value="@AsInteger(setting)" ShowValue="true"
+                                           ValueFormat="value => FormatSliderValue(setting, value)"
                                            OnCommit="args => CommitSlider(setting, args)" disabled="@IsOffline" aria-label="@LabelOf(setting.Key)"/>
                     }
                     else
@@ -90,11 +91,14 @@
     private static int SliderMinimumOf(ResponseSetting setting) => IntegerOf(setting)?.Minimum ?? 0;
     private static int SliderMaximumOf(ResponseSetting setting) => IntegerOf(setting)?.Maximum ?? 0;
 
-    // From nothing at the left end, whatever the setting is at that end (the target of the loudness is a negative number): the user is shown how far along the slider is.
-    private static string FormatSliderValue(ResponseSetting setting, double value) => $"{value - SliderMinimumOf(setting):0}";
+    // The text size moves in the same steps as the slider above the lyrics.
+    private static int SliderStepOf(ResponseSetting setting) => setting.Key == SettingKey.LyricsTextSize ? 5 : 1;
+    private static int SliderWheelStepOf(ResponseSetting setting) => setting.Key == SettingKey.LyricsTextSize ? 10 : 1;
 
-    // A setting that is a position between two ends rather than a number to know: the user is shown the distance from the left end, not the number.
-    private static bool IsSlider(string key) => key == SettingKey.LoudnessTarget;
+    // The text size is a percentage to know. The loudness target is a position between two ends (and a negative number), so the user is shown how far along the slider is.
+    private static string FormatSliderValue(ResponseSetting setting, double value) => setting.Key == SettingKey.LyricsTextSize ? $"{value:0}%" : $"{value - SliderMinimumOf(setting):0}";
+
+    private static bool IsSlider(string key) => key is SettingKey.LoudnessTarget or SettingKey.LyricsTextSize;
 
     private static bool AsBool(ResponseSetting setting) => setting.Value is JsonElement element ? element.ValueKind == JsonValueKind.True : setting.Value is true;
     private static int? AsInteger(ResponseSetting setting) => int.TryParse(AsText(setting), NumberStyles.Integer, CultureInfo.InvariantCulture, out int number) ? number : null;
@@ -218,7 +222,7 @@
     {
         return key switch
         {
-            SettingKey.UnmuteVolume or SettingKey.VolumeWheelStep or SettingKey.LyricsTextSize => "%",
+                SettingKey.UnmuteVolume or SettingKey.VolumeWheelStep => "%",
             SettingKey.CrossfadeSeconds => "s",
             SettingKey.LyricsStepMilliseconds or SettingKey.LyricsFineStepMilliseconds or SettingKey.SearchDelayMilliseconds => "ms",
             _ => null

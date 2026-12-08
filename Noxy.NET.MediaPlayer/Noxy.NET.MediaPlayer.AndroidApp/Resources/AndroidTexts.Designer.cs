@@ -1446,25 +1446,7 @@ namespace Noxy.NET.MediaPlayer.AndroidApp.Resources {
         }
 
         /// <summary>
-        ///     Looks up a localized string similar to Storage.
-        /// </summary>
-        public static string StorageTitle {
-            get {
-                return ResourceManager.GetString("StorageTitle", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///     Looks up a localized string similar to {0} of {1} songs on this phone, {2}.
-        /// </summary>
-        public static string StorageUsage {
-            get {
-                return ResourceManager.GetString("StorageUsage", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///     Looks up a localized string similar to Download all songs.
+        ///     Looks up a localized string similar to Download library.
         /// </summary>
         public static string StorageDownloadAll {
             get {
@@ -1473,7 +1455,7 @@ namespace Noxy.NET.MediaPlayer.AndroidApp.Resources {
         }
 
         /// <summary>
-        ///     Looks up a localized string similar to Remove all downloads.
+        ///     Looks up a localized string similar to Remove downloads.
         /// </summary>
         public static string StorageRemoveAll {
             get {
@@ -2243,6 +2225,267 @@ namespace Noxy.NET.MediaPlayer.AndroidApp.Resources {
         public static string PlaylistRemoveSelected {
             get {
                 return ResourceManager.GetString("PlaylistRemoveSelected", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Account.
+        /// </summary>
+        public static string SettingsAccountTitle {
+            get {
+                return ResourceManager.GetString("SettingsAccountTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Volume.
+        /// </summary>
+        public static string SettingsVolumeTitle {
+            get {
+                return ResourceManager.GetString("SettingsVolumeTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Files.
+        /// </summary>
+        public static string SettingsFilesTitle {
+            get {
+                return ResourceManager.GetString("SettingsFilesTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Search.
+        /// </summary>
+        public static string SettingsSearchTitle {
+            get {
+                return ResourceManager.GetString("SettingsSearchTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Signed in as.
+        /// </summary>
+        public static string SettingsSignedInAs {
+            get {
+                return ResourceManager.GetString("SettingsSignedInAs", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to You signed in with your Google account..
+        /// </summary>
+        public static string SettingsSignedInWithGoogle {
+            get {
+                return ResourceManager.GetString("SettingsSignedInWithGoogle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to You signed in with your email and password..
+        /// </summary>
+        public static string SettingsSignedInWithPassword {
+            get {
+                return ResourceManager.GetString("SettingsSignedInWithPassword", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to How you signed in is not known on this device..
+        /// </summary>
+        public static string SettingsSignedInUnknown {
+            get {
+                return ResourceManager.GetString("SettingsSignedInUnknown", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Unknown.
+        /// </summary>
+        public static string SettingsUnknown {
+            get {
+                return ResourceManager.GetString("SettingsUnknown", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Merge on rename.
+        /// </summary>
+        public static string SettingMergeOnRename {
+            get {
+                return ResourceManager.GetString("SettingMergeOnRename", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Renaming something to a name that is already taken merges the two instead of being refused..
+        /// </summary>
+        public static string SettingMergeOnRenameHelp {
+            get {
+                return ResourceManager.GetString("SettingMergeOnRenameHelp", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Search delay.
+        /// </summary>
+        public static string SettingSearchDelayMilliseconds {
+            get {
+                return ResourceManager.GetString("SettingSearchDelayMilliseconds", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to How many milliseconds the search waits after the last key before it looks, from 0 to 2000. 0 searches on every key..
+        /// </summary>
+        public static string SettingSearchDelayMillisecondsHelp {
+            get {
+                return ResourceManager.GetString("SettingSearchDelayMillisecondsHelp", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Light or dark. It is kept on this phone only..
+        /// </summary>
+        public static string ThemeHelp {
+            get {
+                return ResourceManager.GetString("ThemeHelp", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Songs on this phone.
+        /// </summary>
+        public static string StorageSongs {
+            get {
+                return ResourceManager.GetString("StorageSongs", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to How many of the songs in your library are downloaded to this phone and can be played offline..
+        /// </summary>
+        public static string StorageSongsHelp {
+            get {
+                return ResourceManager.GetString("StorageSongsHelp", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to {0} of {1}.
+        /// </summary>
+        public static string StorageSongCount {
+            get {
+                return ResourceManager.GetString("StorageSongCount", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Space used.
+        /// </summary>
+        public static string StorageUsed {
+            get {
+                return ResourceManager.GetString("StorageUsed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to The space the downloaded songs on this phone take..
+        /// </summary>
+        public static string StorageUsedHelp {
+            get {
+                return ResourceManager.GetString("StorageUsedHelp", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Space free.
+        /// </summary>
+        public static string StorageFree {
+            get {
+                return ResourceManager.GetString("StorageFree", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to The space left on this phone..
+        /// </summary>
+        public static string StorageFreeHelp {
+            get {
+                return ResourceManager.GetString("StorageFreeHelp", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Reset preferences.
+        /// </summary>
+        public static string ResetPreferencesButton {
+            get {
+                return ResourceManager.GetString("ResetPreferencesButton", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Confirm reset.
+        /// </summary>
+        public static string ResetPreferencesConfirm {
+            get {
+                return ResourceManager.GetString("ResetPreferencesConfirm", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Delete local data.
+        /// </summary>
+        public static string DeleteAllDataButton {
+            get {
+                return ResourceManager.GetString("DeleteAllDataButton", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Delete the local data on this phone?.
+        /// </summary>
+        public static string DeleteAllDataTitle {
+            get {
+                return ResourceManager.GetString("DeleteAllDataTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to This signs you out and removes your downloaded songs, saved queue, saved servers and preferences. Nothing is deleted from your library on the server..
+        /// </summary>
+        public static string DeleteAllDataDetail {
+            get {
+                return ResourceManager.GetString("DeleteAllDataDetail", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to This cannot be undone..
+        /// </summary>
+        public static string DeleteAllDataWarning {
+            get {
+                return ResourceManager.GetString("DeleteAllDataWarning", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Yes, delete local data.
+        /// </summary>
+        public static string DeleteAllDataAccept {
+            get {
+                return ResourceManager.GetString("DeleteAllDataAccept", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Confirm deleting.
+        /// </summary>
+        public static string DeleteAllDataConfirm {
+            get {
+                return ResourceManager.GetString("DeleteAllDataConfirm", resourceCulture);
             }
         }
     }
