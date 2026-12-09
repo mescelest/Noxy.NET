@@ -168,10 +168,6 @@
     <value>Open the player</value>
         <comment>The accessible name of the part of the mini player that opens the full player.</comment>
   </data>
-    <data name="AlbumsTitle" xml:space="preserve">
-    <value>Albums</value>
-        <comment>The title of the page that lists the albums.</comment>
-  </data>
     <data name="AlbumGone" xml:space="preserve">
     <value>This album no longer exists.</value>
         <comment>The album page when the album was deleted or merged into another.</comment>
@@ -320,14 +316,6 @@
     <value>Moving playback to {0}...</value>
         <comment>The device button while playback moves to another device; the argument is its name.</comment>
   </data>
-    <data name="DevicePickerPlayingOn" xml:space="preserve">
-    <value>Playing on {0}</value>
-        <comment>The device button while another device plays; the argument is its name.</comment>
-  </data>
-    <data name="DevicePickerThisDevice" xml:space="preserve">
-    <value>This device</value>
-        <comment>The device button while this phone plays.</comment>
-  </data>
     <data name="DevicePickerThisDeviceNamed" xml:space="preserve">
     <value>{0} (You)</value>
         <comment>A device in the list that is this phone; the argument is its name.</comment>
@@ -384,17 +372,9 @@
     <value>Delete</value>
         <comment>Deletes the playlist after a second press.</comment>
   </data>
-    <data name="PlaylistDeleteConfirm" xml:space="preserve">
-    <value>Confirm delete</value>
-        <comment>The delete button after its first press.</comment>
-  </data>
     <data name="SongRemoveFromPlaylist" xml:space="preserve">
     <value>Remove from playlist</value>
         <comment>Takes the song out of the open playlist.</comment>
-  </data>
-    <data name="SongDetails" xml:space="preserve">
-    <value>Details</value>
-        <comment>Opens the page about the song.</comment>
   </data>
     <data name="SongGone" xml:space="preserve">
     <value>This song is no longer in the library.</value>
@@ -416,32 +396,12 @@
     <value>Genre</value>
         <comment>A heading on the page of a song.</comment>
   </data>
-    <data name="SongDetailSubtitle" xml:space="preserve">
-    <value>Subtitle</value>
-        <comment>A heading on the page of a song.</comment>
-  </data>
-    <data name="SongDetailTrack" xml:space="preserve">
-    <value>Track</value>
-        <comment>A heading on the page of a song.</comment>
-  </data>
-    <data name="SongDetailDisc" xml:space="preserve">
-    <value>Disc</value>
-        <comment>A heading on the page of a song.</comment>
-  </data>
-    <data name="SongDetailYear" xml:space="preserve">
-    <value>Year</value>
-        <comment>A heading on the page of a song.</comment>
-  </data>
     <data name="SongDetailDuration" xml:space="preserve">
     <value>Length</value>
         <comment>A heading on the page of a song.</comment>
   </data>
     <data name="SongDetailSize" xml:space="preserve">
     <value>Size</value>
-        <comment>A heading on the page of a song.</comment>
-  </data>
-    <data name="SongDetailComment" xml:space="preserve">
-    <value>Comment</value>
         <comment>A heading on the page of a song.</comment>
   </data>
     <data name="ListSearch" xml:space="preserve">
@@ -616,10 +576,6 @@
     <value>Revoke</value>
         <comment>A text of the phone app.</comment>
   </data>
-    <data name="InvitesRevokeConfirm" xml:space="preserve">
-    <value>Confirm revoke</value>
-        <comment>A text of the phone app.</comment>
-  </data>
     <data name="InvitesDetail" xml:space="preserve">
     <value>{0}, expires {1}</value>
         <comment>A text of the phone app.</comment>
@@ -664,24 +620,12 @@
     <value>Remove</value>
         <comment>A text of the phone app.</comment>
   </data>
-    <data name="AdminSoftRemoveConfirm" xml:space="preserve">
-    <value>Confirm remove</value>
-        <comment>A text of the phone app.</comment>
-  </data>
     <data name="AdminRestore" xml:space="preserve">
     <value>Restore</value>
         <comment>A text of the phone app.</comment>
   </data>
-    <data name="AdminRestoreConfirm" xml:space="preserve">
-    <value>Confirm restore</value>
-        <comment>A text of the phone app.</comment>
-  </data>
     <data name="AdminHardRemove" xml:space="preserve">
     <value>Delete for good</value>
-        <comment>A text of the phone app.</comment>
-  </data>
-    <data name="AdminHardRemoveConfirm" xml:space="preserve">
-    <value>Cannot be undone: delete</value>
         <comment>A text of the phone app.</comment>
   </data>
     <data name="AdminRoleAdd" xml:space="preserve">
@@ -694,10 +638,6 @@
   </data>
     <data name="AdminRoleDelete" xml:space="preserve">
     <value>Delete</value>
-        <comment>A text of the phone app.</comment>
-  </data>
-    <data name="AdminRoleDeleteConfirm" xml:space="preserve">
-    <value>Confirm delete</value>
         <comment>A text of the phone app.</comment>
   </data>
     <data name="AdminRoleSave" xml:space="preserve">
@@ -1110,4 +1050,436 @@
     <data name="PlaylistMore" xml:space="preserve">
     <value>More for {0}</value>
     </data>
+    <data name="SongDiscard" xml:space="preserve">
+    <value>Discard changes</value>
+        <comment>The header of a song's page: puts the song back to what the library has.</comment>
+  </data>
+    <data name="SongSave" xml:space="preserve">
+    <value>Save song</value>
+        <comment>The header of a song's page: saves the changes.</comment>
+  </data>
+    <data name="SongKindArtist" xml:space="preserve">
+    <value>artist</value>
+        <comment>The kind of an item a song has, in a sentence.</comment>
+  </data>
+    <data name="SongKindAlbum" xml:space="preserve">
+    <value>album</value>
+        <comment>The kind of an item a song has, in a sentence.</comment>
+  </data>
+    <data name="SongKindGenre" xml:space="preserve">
+    <value>genre</value>
+        <comment>The kind of an item a song has, in a sentence.</comment>
+  </data>
+    <data name="SongPickSearchArtist" xml:space="preserve">
+    <value>Search artists</value>
+        <comment>The placeholder of the search in the artist picker.</comment>
+  </data>
+    <data name="SongPickSearchAlbum" xml:space="preserve">
+    <value>Search albums</value>
+        <comment>The placeholder of the search in the album picker.</comment>
+  </data>
+    <data name="SongPickSearchGenre" xml:space="preserve">
+    <value>Search genres</value>
+        <comment>The placeholder of the search in the genre picker.</comment>
+  </data>
+    <data name="SongPickTitle" xml:space="preserve">
+    <value>Set {0}</value>
+        <comment>The heading of the picker of a song's artists, album or genres; {0} is the kind.</comment>
+  </data>
+    <data name="SongPickAdd" xml:space="preserve">
+    <value>Add {0}</value>
+        <comment>Makes a new artist, album or genre in the picker; {0} is the kind.</comment>
+  </data>
+    <data name="SongPickNoAlbum" xml:space="preserve">
+    <value>[No album]</value>
+        <comment>The album choice that gives the song no album.</comment>
+  </data>
+    <data name="SongPickNoMatch" xml:space="preserve">
+    <value>Nothing matches your search.</value>
+        <comment>The picker when the search finds nothing.</comment>
+  </data>
+    <data name="SongPickDone" xml:space="preserve">
+    <value>Done</value>
+        <comment>Hands the choice of the picker to the song's page.</comment>
+  </data>
+    <data name="SongPickCount" xml:space="preserve">
+    <value>{0} songs</value>
+        <comment>How many songs an item has.</comment>
+  </data>
+    <data name="SongPickCountOne" xml:space="preserve">
+    <value>{0} song</value>
+        <comment>How many songs an item has, when it is one.</comment>
+  </data>
+    <data name="SongItemCreate" xml:space="preserve">
+    <value>Add</value>
+        <comment>Makes the new artist, album or genre.</comment>
+  </data>
+    <data name="SongItemCancel" xml:space="preserve">
+    <value>Cancel</value>
+        <comment>Goes back from the new item to the picker.</comment>
+  </data>
+    <data name="SongItemWeightHint" xml:space="preserve">
+    <value>Higher weights come first in the list of a song. 0 to 1000.</value>
+        <comment>Under the weight field of a new artist or genre.</comment>
+  </data>
+    <data name="SongItemNone" xml:space="preserve">
+    <value>[No {0}]</value>
+        <comment>A song has no artist, album or genre; {0} is the kind.</comment>
+  </data>
+    <data name="SongChoose" xml:space="preserve">
+    <value>Choose {0}</value>
+        <comment>Opens the picker of a song's artists, album or genres; {0} is the label.</comment>
+  </data>
+    <data name="SongSaved" xml:space="preserve">
+    <value>The song was saved.</value>
+        <comment>Shown after a song's page was saved.</comment>
+  </data>
+    <data name="SongSavePartial" xml:space="preserve">
+    <value>Not saved: {0}. Your other changes were saved.</value>
+        <comment>Shown when a part of a song's save failed; {0} lists the parts.</comment>
+  </data>
+    <data name="SongPartFields" xml:space="preserve">
+    <value>the details</value>
+        <comment>A part of a song's save that failed.</comment>
+  </data>
+    <data name="SongPartArtist" xml:space="preserve">
+    <value>the artists</value>
+        <comment>A part of a song's save that failed.</comment>
+  </data>
+    <data name="SongPartAlbum" xml:space="preserve">
+    <value>the album</value>
+        <comment>A part of a song's save that failed.</comment>
+  </data>
+    <data name="SongPartGenre" xml:space="preserve">
+    <value>the genres</value>
+        <comment>A part of a song's save that failed.</comment>
+  </data>
+    <data name="SongLeaveTitle" xml:space="preserve">
+    <value>Save your changes?</value>
+        <comment>The heading of the sheet that asks when a song's page is left with changes.</comment>
+  </data>
+    <data name="SongLeaveMessage" xml:space="preserve">
+    <value>The changes you made are not saved.</value>
+        <comment>The sheet that asks when a song's page is left with changes.</comment>
+  </data>
+    <data name="SongLeaveSave" xml:space="preserve">
+    <value>Save</value>
+        <comment>Saves the changes and leaves the song's page.</comment>
+  </data>
+    <data name="SongLeaveDiscard" xml:space="preserve">
+    <value>Discard</value>
+        <comment>Leaves the song's page without saving.</comment>
+  </data>
+    <data name="SongLeaveStay" xml:space="preserve">
+    <value>Stay</value>
+        <comment>Stays on the song's page.</comment>
+  </data>
+    <data name="SongPlaylists" xml:space="preserve">
+    <value>Playlists</value>
+        <comment>The heading of the playlists that hold the song.</comment>
+  </data>
+    <data name="SongPlaylistsLoading" xml:space="preserve">
+    <value>Loading…</value>
+        <comment>The playlists that hold the song are being read.</comment>
+  </data>
+    <data name="SongPlaylistsFailed" xml:space="preserve">
+    <value>The playlists could not be loaded.</value>
+        <comment>The playlists that hold the song could not be read.</comment>
+  </data>
+    <data name="SongPlaylistsNone" xml:space="preserve">
+    <value>No playlist holds this song.</value>
+        <comment>The song is in no playlist.</comment>
+  </data>
+    <data name="SongLyrics" xml:space="preserve">
+    <value>Lyrics</value>
+        <comment>The label of the lyrics of a song.</comment>
+  </data>
+    <data name="SongLyricsNone" xml:space="preserve">
+    <value>No lyrics</value>
+        <comment>The song has no lyrics.</comment>
+  </data>
+    <data name="SongLyricsEditor" xml:space="preserve">
+    <value>Edit lyrics</value>
+        <comment>The link to the lyrics editor, until the title of the lyrics is known.</comment>
+  </data>
+    <data name="SongLyricsOpen" xml:space="preserve">
+    <value>Go to the lyrics page</value>
+        <comment>Opens the page with all the lyrics, from the lyrics row of a song's page.</comment>
+  </data>
+    <data name="MetadataMenu" xml:space="preserve">
+    <value>Menu</value>
+        <comment>The button in the header of an artist, album or genre page that opens its menu.</comment>
+  </data>
+    <data name="MetadataMenuPlay" xml:space="preserve">
+    <value>Play</value>
+        <comment>Plays the songs of the artist, album or genre.</comment>
+  </data>
+    <data name="MetadataMenuEdit" xml:space="preserve">
+    <value>Edit {0}</value>
+        <comment>Opens the form that edits the artist, album or genre; {0} is the kind.</comment>
+  </data>
+    <data name="MetadataEditSave" xml:space="preserve">
+    <value>Save</value>
+        <comment>Saves the changes to the artist, album or genre.</comment>
+  </data>
+    <data name="MetadataEditArtists" xml:space="preserve">
+    <value>Artists</value>
+        <comment>The heading of the artists of an album in its form.</comment>
+  </data>
+    <data name="MetadataEditPicture" xml:space="preserve">
+    <value>Choose a picture</value>
+        <comment>The album's picture in its form: opens the picker of pictures.</comment>
+  </data>
+    <data name="MetadataEditHeading" xml:space="preserve">
+    <value>Edit: {0}</value>
+        <comment>The heading of the sheet while an artist, album or genre is edited; {0} is its name.</comment>
+  </data>
+    <data name="MetadataMenuDelete" xml:space="preserve">
+    <value>Delete {0}</value>
+        <comment>Deletes the artist, album or genre; {0} is the kind. It asks for a second tap.</comment>
+  </data>
+    <data name="LyricsOverviewEmpty" xml:space="preserve">
+    <value>No lyrics yet</value>
+        <comment>Shown on the lyrics overview when no lyrics are saved.</comment>
+  </data>
+    <data name="LyricsOverviewNoMatches" xml:space="preserve">
+    <value>No lyrics match</value>
+        <comment>Shown when the search matches no lyrics.</comment>
+  </data>
+    <data name="LyricsOverviewSongsOne" xml:space="preserve">
+    <value>1 song</value>
+        <comment>The number of songs coupled to a set of lyrics, one.</comment>
+  </data>
+    <data name="LyricsOverviewSongs" xml:space="preserve">
+    <value>{0} songs</value>
+        <comment>The number of songs coupled to a set of lyrics; {0} is the count.</comment>
+  </data>
+    <data name="LyricsOverviewNoSongs" xml:space="preserve">
+    <value>No songs</value>
+        <comment>A set of lyrics that no song uses.</comment>
+  </data>
+    <data name="LyricsOverviewPlain" xml:space="preserve">
+    <value>Plain text</value>
+        <comment>A set of lyrics without times.</comment>
+  </data>
+    <data name="LyricsOverviewTimed" xml:space="preserve">
+    <value>Timed</value>
+        <comment>A set of lyrics with times.</comment>
+  </data>
+    <data name="LyricsRowMenu" xml:space="preserve">
+    <value>Lyrics menu</value>
+        <comment>Label of the button of a row that opens its menu.</comment>
+  </data>
+    <data name="LyricsRowEdit" xml:space="preserve">
+    <value>Edit lyrics</value>
+        <comment>Opens the editor of the lyrics.</comment>
+  </data>
+    <data name="LyricsRowDelete" xml:space="preserve">
+    <value>Delete lyrics</value>
+        <comment>Deletes the lyrics; asks for a second tap.</comment>
+  </data>
+    <data name="LyricsLinePlaceholder" xml:space="preserve">
+    <value>(empty line)</value>
+        <comment>Shown in the text box of an empty line.</comment>
+  </data>
+    <data name="LyricsLineStamp" xml:space="preserve">
+    <value>Set to the song's time</value>
+        <comment>Sets the time of a line to where the song is now.</comment>
+  </data>
+    <data name="LyricsLineMenu" xml:space="preserve">
+    <value>Line menu</value>
+        <comment>Label of the button of a line that opens its menu.</comment>
+  </data>
+    <data name="LyricsLineDrag" xml:space="preserve">
+    <value>Drag to move the line</value>
+        <comment>Label of the handle of a line.</comment>
+  </data>
+    <data name="LyricsLineHeading" xml:space="preserve">
+    <value>Line {0}</value>
+        <comment>Heading of the menu of a line; {0} is its number.</comment>
+  </data>
+    <data name="LyricsTimeEarlier" xml:space="preserve">
+    <value>Earlier</value>
+        <comment>Moves the time of a line back a step.</comment>
+  </data>
+    <data name="LyricsTimeLater" xml:space="preserve">
+    <value>Later</value>
+        <comment>Moves the time of a line forward a step.</comment>
+  </data>
+    <data name="LyricsTimeLabel" xml:space="preserve">
+    <value>Time of the line</value>
+        <comment>Label of the time box of a line.</comment>
+  </data>
+    <data name="LyricsTimePlaceholder" xml:space="preserve">
+    <value>0:00.00</value>
+        <comment>Shown in an empty time box.</comment>
+  </data>
+    <data name="LyricsInsertBefore" xml:space="preserve">
+    <value>Insert line before</value>
+        <comment>Adds an empty line before the line.</comment>
+  </data>
+    <data name="LyricsInsertAfter" xml:space="preserve">
+    <value>Insert line after</value>
+        <comment>Adds an empty line after the line.</comment>
+  </data>
+    <data name="LyricsPasteBefore" xml:space="preserve">
+    <value>Paste lines before</value>
+        <comment>Pastes lines before the line.</comment>
+  </data>
+    <data name="LyricsPasteAfter" xml:space="preserve">
+    <value>Paste lines after</value>
+        <comment>Pastes lines after the line.</comment>
+  </data>
+    <data name="LyricsClearTime" xml:space="preserve">
+    <value>Clear time</value>
+        <comment>Removes the time of the line.</comment>
+  </data>
+    <data name="LyricsLineDelete" xml:space="preserve">
+    <value>Delete line</value>
+        <comment>Deletes the line; asks for a second tap.</comment>
+  </data>
+    <data name="LyricsPasteHeading" xml:space="preserve">
+    <value>Paste lines</value>
+        <comment>Heading of the box where lines are pasted.</comment>
+  </data>
+    <data name="LyricsPasteHint" xml:space="preserve">
+    <value>One line of lyrics per line of text. Times in front of a line, like [01:23.45], are kept.</value>
+        <comment>Explains the box where lines are pasted.</comment>
+  </data>
+    <data name="LyricsPasteApply" xml:space="preserve">
+    <value>Paste</value>
+        <comment>Adds the pasted lines.</comment>
+  </data>
+    <data name="LyricsPasteCancel" xml:space="preserve">
+    <value>Cancel</value>
+        <comment>Closes the box without pasting.</comment>
+  </data>
+    <data name="LyricsAddLine" xml:space="preserve">
+    <value>Add line</value>
+        <comment>Adds an empty line at the end.</comment>
+  </data>
+    <data name="LyricsPasteEnd" xml:space="preserve">
+    <value>Paste lines</value>
+        <comment>Pastes lines at the end.</comment>
+  </data>
+    <data name="LyricsEditEmpty" xml:space="preserve">
+    <value>No lines yet</value>
+        <comment>Shown in the editor when there are no lines.</comment>
+  </data>
+    <data name="LyricsDetailsMenu" xml:space="preserve">
+    <value>Lyrics details</value>
+        <comment>Label of the header button that opens the details of the lyrics.</comment>
+  </data>
+    <data name="LyricsDetailsHeading" xml:space="preserve">
+    <value>Details</value>
+        <comment>Heading of the details of the lyrics.</comment>
+  </data>
+    <data name="LyricsFieldTitle" xml:space="preserve">
+    <value>Title</value>
+        <comment>Field of the lyrics.</comment>
+  </data>
+    <data name="LyricsFieldArtist" xml:space="preserve">
+    <value>Artist</value>
+        <comment>Field of the lyrics.</comment>
+  </data>
+    <data name="LyricsFieldAlbum" xml:space="preserve">
+    <value>Album</value>
+        <comment>Field of the lyrics.</comment>
+  </data>
+    <data name="LyricsFieldAuthor" xml:space="preserve">
+    <value>Author</value>
+        <comment>Field of the lyrics file.</comment>
+  </data>
+    <data name="LyricsFieldMadeBy" xml:space="preserve">
+    <value>Made by</value>
+        <comment>Field of the lyrics file.</comment>
+  </data>
+    <data name="LyricsFieldOffset" xml:space="preserve">
+    <value>Offset (ms)</value>
+        <comment>Field of the lyrics file: how far all times are moved, in milliseconds.</comment>
+  </data>
+    <data name="LyricsDetailsSongs" xml:space="preserve">
+    <value>Songs</value>
+        <comment>Heading of the songs coupled to the lyrics.</comment>
+  </data>
+    <data name="LyricsDetailsNoSongs" xml:space="preserve">
+    <value>No songs use these lyrics yet.</value>
+        <comment>Shown when no song is coupled.</comment>
+  </data>
+    <data name="LyricsPlaySong" xml:space="preserve">
+    <value>Play {0}</value>
+        <comment>Plays a song to set times against it; {0} is its title.</comment>
+  </data>
+    <data name="LyricsPauseSong" xml:space="preserve">
+    <value>Pause {0}</value>
+        <comment>Pauses the song; {0} is its title.</comment>
+  </data>
+    <data name="LyricsShiftLabel" xml:space="preserve">
+    <value>Move all times (seconds)</value>
+        <comment>Field for moving every time of the lyrics.</comment>
+  </data>
+    <data name="LyricsShiftApply" xml:space="preserve">
+    <value>Move</value>
+        <comment>Applies the move to every time.</comment>
+  </data>
+    <data name="LyricsSaved" xml:space="preserve">
+    <value>Lyrics saved</value>
+        <comment>Toast after the lyrics were saved.</comment>
+  </data>
+    <data name="LyricsConflict" xml:space="preserve">
+    <value>Other lyrics already have this title, artist and album.</value>
+        <comment>Toast when saving is refused because of a duplicate.</comment>
+  </data>
+    <data name="LyricsLoadFailed" xml:space="preserve">
+    <value>The lyrics could not be loaded.</value>
+        <comment>Shown when the lyrics cannot be read.</comment>
+  </data>
+    <data name="LyricsLoading" xml:space="preserve">
+    <value>Loading lyrics</value>
+        <comment>Label of the loader while the lyrics are read.</comment>
+  </data>
+    <data name="LyricsDetailsActions" xml:space="preserve">
+    <value>Actions</value>
+        <comment>Heading of the group of actions on the lyrics in the details sheet.</comment>
+  </data>
+    <data name="LyricsSelectLines" xml:space="preserve">
+    <value>Select lines</value>
+        <comment>Header button that starts selecting and reordering lines.</comment>
+  </data>
+    <data name="LyricsSelectLine" xml:space="preserve">
+    <value>Select line {0}</value>
+        <comment>Label of the box that selects a line; {0} is its number.</comment>
+  </data>
+    <data name="LyricsRemoveSelected" xml:space="preserve">
+    <value>Delete selected lines</value>
+        <comment>Header button that deletes the selected lines; asks for a second tap.</comment>
+  </data>
+    <data name="LyricsShiftSelected" xml:space="preserve">
+    <value>Move times of selected lines</value>
+        <comment>Header button that opens the box for moving the times of the selected lines.</comment>
+  </data>
+    <data name="LyricsShiftHeading" xml:space="preserve">
+    <value>Move times of {0} lines</value>
+        <comment>Heading of the box for moving times; {0} is the number of selected lines.</comment>
+  </data>
+    <data name="LyricsShiftHeadingOne" xml:space="preserve">
+    <value>Move time of 1 line</value>
+        <comment>Heading of the box for moving times of one selected line.</comment>
+  </data>
+    <data name="LyricsShiftHint" xml:space="preserve">
+    <value>Seconds, later with a plus sign, earlier with a minus sign: for example -1.5.</value>
+        <comment>Explains the box for moving times.</comment>
+  </data>
+    <data name="LyricsSelectAll" xml:space="preserve">
+    <value>Select all</value>
+        <comment>Selects every line.</comment>
+  </data>
+    <data name="LyricsSelectedCount" xml:space="preserve">
+    <value>{0} selected</value>
+        <comment>Shown beside the select-all box: how many lines are selected.</comment>
+  </data>
+    <data name="LyricsLineLabel" xml:space="preserve">
+    <value>Text of the line</value>
+        <comment>Label of the text box of a line.</comment>
+  </data>
 </root>

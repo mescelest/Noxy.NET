@@ -16,7 +16,11 @@
     private bool IsSelectingCurrent => IsSelecting ?? false;
 
     private string Icon => IsSelectingCurrent ? "close" : "checklist";
-    private string Label => IsSelectingCurrent ? AndroidTexts.QueueSelectDone : AndroidTexts.QueueSelect;
+    // What is selected, when it is not songs.
+    [Parameter]
+    public string? Text { get; set; }
+
+    private string Label => IsSelectingCurrent ? AndroidTexts.QueueSelectDone : Text ?? AndroidTexts.QueueSelect;
 
     // Selecting is a step in the history, so Android's back leaves it too.
     private async Task Click()

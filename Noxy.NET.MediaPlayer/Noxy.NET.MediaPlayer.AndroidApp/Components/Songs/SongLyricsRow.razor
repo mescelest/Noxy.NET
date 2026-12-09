@@ -1,0 +1,58 @@
+@inject ILyricsService ServiceLyrics
+@inject NavigationManager Navigation
+@inherits BaseComponentElement
+
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    <div class="text">
+        <dt>@AndroidTexts.SongLyrics</dt>
+        <dd>
+            @if (LyricsID is not null)
+            {
+                <span>@TitleText</span>
+            }
+            else
+            {
+                <span class="none">@AndroidTexts.SongLyricsNone</span>
+            }
+        </dd>
+    </div>
+    <Button Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@AndroidTexts.SongLyricsOpen" title="@AndroidTexts.SongLyricsOpen" @onclick="OpenLyricsPage">
+        <MaterialIcon Icon="arrow_forward" Size="IconSizeEnum.Small"/>
+    </Button>
+</div>
+
+@code {
+
+    // The lyrics coupled to the song, or none.
+    [Parameter]
+    public Guid? LyricsID { get; set; }
+
+    private string? _title;
+    private Guid? _titleFor;
+
+    // The title of the lyrics; until it is known (or when the list cannot be read) the text says what it is.
+    private string TitleText => _title ?? AndroidTexts.SongLyricsEditor;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (LyricsID is not { } id || _titleFor == id) return;
+
+        _titleFor = id;
+        _title = null;
+        try
+        {
+            List<ResponseLyrics> list = await ServiceLyrics.GetList();
+            if (_titleFor == id) _title = list.FirstOrDefault(x => x.ID == id)?.Title;
+        }
+        catch (Exception exception) when (exception is ApiException or HttpRequestException or ServerAddressMissingException)
+        {
+            _title = null;
+        }
+    }
+
+    private void OpenLyricsPage()
+    {
+        Navigation.NavigateTo("lyrics-editor");
+    }
+
+}

@@ -1,0 +1,250 @@
+@inject ISongSaveService ServiceSongSave
+@inject IToastService ServiceToast
+@inject SongEditSession Session
+@inject NavigationManager Navigation
+@inject IJSRuntime JS
+@inherits BaseComponentElementFluxor
+@implements IDisposable
+
+<NavigationLock OnBeforeInternalNavigation="OnLeaving"/>
+
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    <div class="head">
+        <AlbumArt AlbumID="CoverAlbumID"/>
+    </div>
+
+    <SongFieldsForm FormContext="_formContext" OnSubmit="SubmitHandler"/>
+
+    <SongCard>
+        <dl class="relations">
+            <SongRelationRow Kind="MetadataKindEnum.Artist" Label="@AndroidTexts.SongDetailArtist" IDList="IDListOf(MetadataKindEnum.Artist)" IsPending="_edit.IsPending(MetadataKindEnum.Artist)" OnEdit="() => OpenPicker(ArtistKey)"/>
+            <SongRelationRow Kind="MetadataKindEnum.Album" Label="@AndroidTexts.SongDetailAlbum" IDList="IDListOf(MetadataKindEnum.Album)" IsPending="_edit.IsPending(MetadataKindEnum.Album)" OnEdit="() => OpenPicker(AlbumKey)"/>
+            <SongRelationRow Kind="MetadataKindEnum.Genre" Label="@AndroidTexts.SongDetailGenre" IDList="IDListOf(MetadataKindEnum.Genre)" IsPending="_edit.IsPending(MetadataKindEnum.Genre)" OnEdit="() => OpenPicker(GenreKey)"/>
+            <SongLyricsRow LyricsID="_edit.Song.LyricsID"/>
+            <div class="facts">
+                <SongDetailText Label="@AndroidTexts.SongDetailDuration" Value="@DurationText"/>
+                <SongDetailText Label="@AndroidTexts.SongDetailSize" Value="@SizeText"/>
+            </div>
+        </dl>
+    </SongCard>
+
+    <SongCard>
+        <SongPlaylistSection MediaFileID="_edit.Song.ID"/>
+    </SongCard>
+
+    <MetadataPickerSheet Kind="MetadataKindEnum.Artist" MenuKey="@ArtistKey" InitialModel="_edit.Model(MetadataKindEnum.Artist)" OnChosen="model => Chosen(MetadataKindEnum.Artist, model)"/>
+    <MetadataPickerSheet Kind="MetadataKindEnum.Album" MenuKey="@AlbumKey" InitialModel="_edit.Model(MetadataKindEnum.Album)" OnChosen="model => Chosen(MetadataKindEnum.Album, model)"/>
+    <MetadataPickerSheet Kind="MetadataKindEnum.Genre" MenuKey="@GenreKey" InitialModel="_edit.Model(MetadataKindEnum.Genre)" OnChosen="model => Chosen(MetadataKindEnum.Genre, model)"/>
+
+    <LeaveSongSheet IsOpen="IsLeaveOpen" CanSave="CanSave" OnSave="SaveAndLeave" OnDiscard="LeaveAnyway" OnStay="Stay"/>
+</div>
+
+@code {
+
+    private const string ArtistKey = "song-pick-artist";
+    private const string AlbumKey = "song-pick-album";
+    private const string GenreKey = "song-pick-genre";
+
+    // The song as the library has it now: a newer version of it goes under what is being edited.
+    [Parameter, EditorRequired]
+    public ResponseMediaFile Song { get; set; } = null!;
+
+    // Set by the first parameters, and kept in step with the song after.
+    private SongEdit _edit = null!;
+    private WebFormContext<FormModelEditMedia> _formContext = null!;
+    private bool _isSaving;
+    private bool _isLeaving;
+    private string? _leaveTarget;
+
+    private bool IsLeaveOpen => Navigation.IsRowMenuOpen(LeaveSongSheet.Key);
+
+    // Typing counts as soon as it starts: the value reaches the edit when the user leaves the field, which a tap on the buttons does first.
+    private bool CanSave => (_edit.IsDirty || _formContext.HasPendingInput) && !_isSaving;
+
+    // The picture is the one of the album as it is chosen now, saved or not.
+    private Guid? CoverAlbumID => _edit.Model(MetadataKindEnum.Album).ChosenIDList().Select(x => (Guid?)x).FirstOrDefault();
+
+    private string? DurationText => _edit.Song.Duration.ToDurationText();
+    private string? SizeText => _edit.Song.SizeBytes.ToSizeText();
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        _edit = new(Song);
+        _formContext = NewFormContext(_edit);
+        Navigation.LocationChanged += OnLocationChanged;
+    }
+
+    protected override void OnParametersSet()
+    {
+        base.OnParametersSet();
+        FollowSong();
+        PublishSession();
+    }
+
+    private List<Guid> IDListOf(MetadataKindEnum kind) => _edit.Model(kind).ChosenIDList();
+
+    // The edit follows the song: another song starts a new edit, a newer version of the same song goes under what is being edited.
+    private void FollowSong()
+    {
+        if (_edit.Song.ID != Song.ID)
+        {
+            // Another song: what was decided about leaving the last one does not carry over.
+            _isLeaving = false;
+            _leaveTarget = null;
+        }
+
+        SetEdit(SongEdit.Follow(_edit, Song));
+    }
+
+    private void SetEdit(SongEdit edit)
+    {
+        if (ReferenceEquals(edit, _edit)) return;
+
+        _formContext.Changed -= FormChangedHandler;
+        _edit = edit;
+        _formContext = NewFormContext(edit);
+        PublishSession();
+    }
+
+    private WebFormContext<FormModelEditMedia> NewFormContext(SongEdit edit)
+    {
+        WebFormContext<FormModelEditMedia> context = new(edit.Form);
+        context.Changed += FormChangedHandler;
+
+        return context;
+    }
+
+    // The header's buttons follow what is typed.
+    private void FormChangedHandler(IWebFormContext<FormModelEditMedia> context)
+    {
+        PublishSession();
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs args)
+    {
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    private void PublishSession()
+    {
+        Session.Set(CanSave, _isSaving, Save, Discard);
+    }
+
+    private void OpenPicker(string key)
+    {
+        Navigation.OpenRowMenu(key);
+    }
+
+    // The picker hands the choice back; nothing is saved by it.
+    private void Chosen(MetadataKindEnum kind, MetadataSetModel model)
+    {
+        _edit.SetModel(kind, model);
+        PublishSession();
+    }
+
+    // The edit goes back to what the library has; nothing was written.
+    private void Discard()
+    {
+        SetEdit(new(Song));
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    private Task SubmitHandler(WebFormContext<FormModelEditMedia> context) => SaveWithResult();
+
+    private async Task Save()
+    {
+        await SaveWithResult();
+    }
+
+    // Everything that differs is saved. What went through is shown; what did not stays as an edit, and the toast says which part it was.
+    private async Task<bool> SaveWithResult()
+    {
+        if (_isSaving || !_formContext.Validate()) return false;
+
+        SongEdit edit = _edit;
+        _isSaving = true;
+        PublishSession();
+        try
+        {
+            List<SongSavePartEnum> changedList = edit.ChangedPartList;
+            SongSaveResult result = await ServiceSongSave.Save(edit);
+            if (result.IsSuccess)
+            {
+                // The library hands the saved song down next; until then the edit is what was saved.
+                SetEdit(new(Song));
+                ServiceToast.ShowSuccess(AndroidTexts.SongSaved);
+
+                return true;
+            }
+
+            List<SongSavePartEnum> savedList = [.. changedList.Except(result.FailedList)];
+            SetEdit(edit.Rebased(Song, savedList));
+            ServiceToast.ShowWarning(string.Format(AndroidTexts.SongSavePartial, PartListText(result.FailedList)));
+
+            return false;
+        }
+        catch (Exception exception)
+        {
+            // Something the service does not count as a failed part: what is saved so far is on the server, the edit stays as it is.
+            ServiceToast.ShowError(exception.ToActionMessage());
+
+            return false;
+        }
+        finally
+        {
+            _isSaving = false;
+            PublishSession();
+            await InvokeAsync(StateHasChanged);
+        }
+    }
+
+    private static string PartListText(List<SongSavePartEnum> partList) => string.Join(", ", partList.Select(PartText));
+
+    private static string PartText(SongSavePartEnum part) => part switch
+    {
+            SongSavePartEnum.Fields => AndroidTexts.SongPartFields,
+            SongSavePartEnum.Artist => AndroidTexts.SongPartArtist,
+            SongSavePartEnum.Album => AndroidTexts.SongPartAlbum,
+            SongSavePartEnum.Genre => AndroidTexts.SongPartGenre,
+            _ => throw new InvalidEnumArgumentException(nameof(part), (int)part, typeof(SongSavePartEnum))
+    };
+
+    // Leaving with changes that are not saved asks first. A step to the address already open (a sheet opening or closing, Android's back from one) is not leaving.
+    private async Task OnLeaving(LocationChangingContext context)
+    {
+        if (_isLeaving || !_edit.IsDirty || context.TargetLocation == Navigation.Uri) return;
+
+        context.PreventNavigation();
+        _leaveTarget = context.TargetLocation;
+        Navigation.OpenRowMenu(LeaveSongSheet.Key);
+        await InvokeAsync(StateHasChanged);
+    }
+
+    // Save in the sheet: the page is left once everything went through; a part that failed keeps the user here.
+    private async Task SaveAndLeave()
+    {
+        if (await SaveWithResult()) LeaveAnyway();
+    }
+
+    // The sheet's step in the history is taken by the place left for.
+    private void LeaveAnyway()
+    {
+        _isLeaving = true;
+        if (_leaveTarget is not null) Navigation.NavigateTo(_leaveTarget, new NavigationOptions { ReplaceHistoryEntry = true });
+    }
+
+    private async Task Stay()
+    {
+        await JS.InvokeVoidAsync("history.back");
+    }
+
+    public void Dispose()
+    {
+        Navigation.LocationChanged -= OnLocationChanged;
+        _formContext.Changed -= FormChangedHandler;
+        Session.Clear();
+    }
+
+}

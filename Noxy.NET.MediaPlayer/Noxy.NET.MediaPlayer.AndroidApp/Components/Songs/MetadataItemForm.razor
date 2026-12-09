@@ -1,0 +1,179 @@
+@inject IMetadataActionService ServiceMetadataAction
+@inject IPicturePicker ServicePicturePicker
+@inject IToastService ServiceToast
+@inject IState<FeatureMetadataListState> StateMetadataList
+@inherits BaseComponentElementFluxor
+
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    <WebForm T="FormModelMetadataItem" Context="_context" OnSubmit="Submit">
+        @if (HasArtists)
+        {
+            <div class="identity">
+                <button type="button" class="picture" title="@AndroidTexts.MetadataEditPicture" aria-label="@AndroidTexts.MetadataEditPicture" @onclick="ChoosePicture">
+                    <AlbumArt AlbumID="ItemID" PreviewUri="@_previewUri" Size="var(--size-art-xl)"/>
+                    <span class="badge"><MaterialIcon Icon="edit" Size="IconSizeEnum.ExtraSmall"/></span>
+                </button>
+                <div class="name">
+                    <InputGroupText @bind-Value="_context.Model.Name"/>
+                </div>
+            </div>
+            <div class="artists">
+                <span class="heading">@AndroidTexts.MetadataEditArtists</span>
+                <InputControlText Type="WebFormInputTextTypeEnum.Search" OnInputDelay="0" placeholder="@AndroidTexts.SongPickSearchArtist" aria-label="@AndroidTexts.SongPickSearchArtist" @bind-Value:get="_artistSearch" @bind-Value:set="ChangeArtistSearch"/>
+                <MetadataCheckList ItemList="ShownArtistList" StateOf="ArtistStateOf" OnToggle="ToggleArtist"/>
+            </div>
+        }
+        else
+        {
+            <div class="fields">
+                <InputGroupText @bind-Value="_context.Model.Name"/>
+                <InputGroupInteger @bind-Value="_context.Model.Weight" Description="@AndroidTexts.SongItemWeightHint"/>
+            </div>
+        }
+        <div class="actions">
+            <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" @onclick="Cancel">@AndroidTexts.SongItemCancel</Button>
+            <Button Type="@HTMLButtonTypeEnum.Submit" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" Loading="@_context.IsSubmitting">@SubmitText</Button>
+        </div>
+    </WebForm>
+</div>
+
+@code {
+
+    [Parameter, EditorRequired]
+    public MetadataKindEnum Kind { get; set; }
+
+    // The item to edit; unset, the form makes a new one.
+    [Parameter]
+    public Guid? ItemID { get; set; }
+
+    // The ID of the item that was made or saved.
+    [Parameter, EditorRequired]
+    public EventCallback<Guid> OnSaved { get; set; }
+
+    [Parameter, EditorRequired]
+    public EventCallback OnCancel { get; set; }
+
+    private WebFormContext<FormModelMetadataItem> _context = new(new());
+    private int _originalWeight = MetadataWeight.Default;
+    private string _artistSearch = string.Empty;
+
+    // The picture the user chose and has not saved yet, and the address that shows it in the form.
+    private PickedPicture? _picture;
+    private string? _previewUri;
+
+    // An album has artists and a picture; an artist or a genre has a weight.
+    private bool HasArtists => Kind == MetadataKindEnum.Album;
+    private string SubmitText => ItemID is null ? AndroidTexts.SongItemCreate : AndroidTexts.MetadataEditSave;
+    private List<MetadataItem> ShownArtistList => StateMetadataList.Value.ItemListOf(MetadataKindEnum.Artist).FilterByName(_artistSearch);
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        _context = new(BuildModel());
+    }
+
+    private FormModelMetadataItem BuildModel()
+    {
+        if (ItemID is not { } id) return new();
+
+        MetadataItem? item = StateMetadataList.Value.ItemListOf(Kind).FirstOrDefault(x => x.ID == id);
+        _originalWeight = item?.Weight ?? MetadataWeight.Default;
+        FormModelMetadataItem model = new() { Name = item?.Name ?? string.Empty, Weight = _originalWeight };
+        if (HasArtists && StateMetadataList.Value.AlbumList.FirstOrDefault(x => x.ID == id) is { } album) model.ArtistIDSet = [.. album.ArtistIDList];
+
+        return model;
+    }
+
+    private MetadataCheckStateEnum ArtistStateOf(Guid artistID) => _context.Model.ArtistIDSet.Contains(artistID) ? MetadataCheckStateEnum.Checked : MetadataCheckStateEnum.Unchecked;
+
+    private void ToggleArtist(Guid artistID)
+    {
+        if (!_context.Model.ArtistIDSet.Remove(artistID)) _context.Model.ArtistIDSet.Add(artistID);
+    }
+
+    private void ChangeArtistSearch(string? search)
+    {
+        _artistSearch = search ?? string.Empty;
+    }
+
+    private Task Cancel() => OnCancel.InvokeAsync();
+
+    // The picture is chosen in the dialog of the platform, not the file chooser of the web view.
+    private async Task ChoosePicture()
+    {
+        try
+        {
+            if (await ServicePicturePicker.Pick() is not { } picture) return;
+
+            _picture = picture;
+            _previewUri = $"data:{picture.ContentType};base64,{Convert.ToBase64String(picture.Bytes)}";
+        }
+        catch (IOException exception)
+        {
+            ServiceToast.ShowError(exception.ToActionMessage());
+        }
+    }
+
+    private async Task Submit(WebFormContext<FormModelMetadataItem> context)
+    {
+        string name = context.Model.Name.Trim();
+        List<Guid>? albumArtistIDList = HasArtists ? [.. context.Model.ArtistIDSet] : null;
+        Guid id;
+
+        try
+        {
+            if (ItemID is { } existingID)
+            {
+                await ServiceMetadataAction.Rename(Kind, existingID, name, albumArtistIDList);
+                id = existingID;
+            }
+            else
+            {
+                id = await ServiceMetadataAction.Create(Kind, name, albumArtistIDList);
+            }
+        }
+        catch (Exception exception) when (exception is ApiException or HttpRequestException)
+        {
+            // A refusal, such as a name another item already has, belongs to the form.
+            context.HandleException(exception);
+            return;
+        }
+
+        await SendWeight(context, id);
+        await SendPicture(id);
+        await OnSaved.InvokeAsync(id);
+    }
+
+    // The item is saved by now, so a weight or a picture that cannot be sent is a toast and not a failed form: it can be set again from the edit form.
+    private async Task SendWeight(WebFormContext<FormModelMetadataItem> context, Guid id)
+    {
+        if (HasArtists) return;
+
+        int weight = context.Model.Weight ?? MetadataWeight.Default;
+        if (weight == _originalWeight) return;
+
+        try
+        {
+            await ServiceMetadataAction.SetWeight(Kind, id, weight);
+        }
+        catch (Exception exception) when (exception is ApiException or HttpRequestException)
+        {
+            ServiceToast.ShowError(exception.ToActionMessage());
+        }
+    }
+
+    private async Task SendPicture(Guid albumID)
+    {
+        if (!HasArtists || _picture is not { } picture) return;
+
+        try
+        {
+            await ServiceMetadataAction.SetAlbumArt(albumID, picture.Bytes, picture.ContentType);
+        }
+        catch (Exception exception) when (exception is ApiException or HttpRequestException)
+        {
+            ServiceToast.ShowError(exception.ToActionMessage());
+        }
+    }
+
+}

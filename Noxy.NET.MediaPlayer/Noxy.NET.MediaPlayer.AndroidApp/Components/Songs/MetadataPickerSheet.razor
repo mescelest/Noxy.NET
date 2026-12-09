@@ -1,0 +1,180 @@
+@inject IState<FeatureMetadataListState> StateMetadataList
+@inject NavigationManager Navigation
+@inject IJSRuntime JS
+@inherits BaseComponentElementFluxor
+@implements IDisposable
+
+<BottomSheet @attributes="AdditionalAttributes" class="@CssClass" IsOpen="IsOpen" Label="@TitleText">
+    <h2>@TitleText</h2>
+    @if (IsOpen)
+    {
+        @if (_isCreating)
+        {
+            <MetadataItemForm Kind="Kind" OnSaved="Created" OnCancel="CancelCreating"/>
+        }
+        else
+        {
+            <div class="tool-row">
+                <InputControlText class="search" Type="WebFormInputTextTypeEnum.Search" OnInputDelay="0" placeholder="@SearchText" aria-label="@SearchText" @bind-Value:get="_search" @bind-Value:set="ChangeSearch"/>
+                <Button Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@AddText" title="@AddText" @onclick="StartCreating">
+                    <MaterialIcon Icon="add" Size="IconSizeEnum.Medium"/>
+                </Button>
+            </div>
+            <div class="list">
+                @if (IsAlbum)
+                {
+                    <button type="button" class="album-row" data-selected="@_model.IsNoAlbumChosen" aria-pressed="@_model.IsNoAlbumChosen" @onclick="ChooseNoAlbum">
+                        <Ellipsis class="name" Text="@AndroidTexts.SongPickNoAlbum"/>
+                    </button>
+                    @foreach (MetadataItem item in ShownList)
+                    {
+                        Guid itemID = item.ID;
+                        <button @key="itemID" type="button" class="album-row" data-selected="@IsChosenAlbum(itemID)" aria-pressed="@IsChosenAlbum(itemID)" @onclick="() => ChooseAlbum(itemID)">
+                            <Ellipsis class="name" Text="@item.Name"/>
+                        </button>
+                    }
+
+                    @if (ShownList.Count == 0)
+                    {
+                        <p class="empty">@AndroidTexts.SongPickNoMatch</p>
+                    }
+                }
+                else
+                {
+                    <MetadataCheckList ItemList="ShownList" StateOf="_model.StateOf" OnToggle="ToggleItem"/>
+                }
+            </div>
+            <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" @onclick="Done">@AndroidTexts.SongPickDone</Button>
+        }
+    }
+</BottomSheet>
+
+@code {
+
+    [Parameter, EditorRequired]
+    public MetadataKindEnum Kind { get; set; }
+
+    // Names the sheet among the menus of the page; the page opens it with Navigation.OpenRowMenu.
+    [Parameter, EditorRequired]
+    public string MenuKey { get; set; } = string.Empty;
+
+    // The choice made so far: the sheet starts from a copy of it, so closing without Done leaves it as it was.
+    [Parameter, EditorRequired]
+    public MetadataSetModel InitialModel { get; set; } = null!;
+
+    // Done hands the choice over; nothing is saved from here.
+    [Parameter]
+    public EventCallback<MetadataSetModel> OnChosen { get; set; }
+
+    private string _search = string.Empty;
+    private bool _isCreating;
+    private bool _wasOpen;
+    private MetadataSetModel _model = new(MetadataKindEnum.Artist, []);
+
+    private bool IsOpen => Navigation.IsRowMenuOpen(MenuKey);
+    private bool IsAlbum => Kind == MetadataKindEnum.Album;
+    private List<MetadataItem> ShownList => StateMetadataList.Value.ItemListOf(Kind).FilterByName(_search);
+    private string KindWord => KindWordOf(Kind);
+    private string TitleText => string.Format(AndroidTexts.SongPickTitle, KindWord);
+    private string AddText => string.Format(AndroidTexts.SongPickAdd, KindWord);
+
+    private string SearchText => Kind switch
+    {
+            MetadataKindEnum.Artist => AndroidTexts.SongPickSearchArtist,
+            MetadataKindEnum.Album => AndroidTexts.SongPickSearchAlbum,
+            MetadataKindEnum.Genre => AndroidTexts.SongPickSearchGenre,
+            _ => throw new InvalidEnumArgumentException(nameof(Kind), (int)Kind, typeof(MetadataKindEnum))
+    };
+
+    private static string KindWordOf(MetadataKindEnum kind) => kind switch
+    {
+            MetadataKindEnum.Artist => AndroidTexts.SongKindArtist,
+            MetadataKindEnum.Album => AndroidTexts.SongKindAlbum,
+            MetadataKindEnum.Genre => AndroidTexts.SongKindGenre,
+            _ => throw new InvalidEnumArgumentException(nameof(kind), (int)kind, typeof(MetadataKindEnum))
+    };
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        Navigation.LocationChanged += OnLocationChanged;
+    }
+
+    // The model is taken each time the sheet opens, from the choice as the page has it then.
+    protected override void OnParametersSet()
+    {
+        base.OnParametersSet();
+        Sync();
+    }
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs args)
+    {
+        Sync();
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    private void Sync()
+    {
+        if (IsOpen && !_wasOpen) _model = InitialModel.Clone();
+        if (!IsOpen)
+        {
+            _search = string.Empty;
+            _isCreating = false;
+        }
+
+        _wasOpen = IsOpen;
+    }
+
+    private bool IsChosenAlbum(Guid itemID) => _model.StateOf(itemID) == MetadataCheckStateEnum.Checked;
+
+    private void ChangeSearch(string? search)
+    {
+        _search = search ?? string.Empty;
+    }
+
+    private void ToggleItem(Guid itemID)
+    {
+        _model.Toggle(itemID);
+    }
+
+    private void ChooseAlbum(Guid albumID)
+    {
+        _model.Choose(albumID);
+    }
+
+    private void ChooseNoAlbum()
+    {
+        _model.Choose(null);
+    }
+
+    private void StartCreating()
+    {
+        _isCreating = true;
+    }
+
+    private void CancelCreating()
+    {
+        _isCreating = false;
+    }
+
+    // The item that was just made is chosen at once: ticked, or the album.
+    private void Created(Guid itemID)
+    {
+        if (IsAlbum) _model.Choose(itemID);
+        else if (_model.StateOf(itemID) != MetadataCheckStateEnum.Checked) _model.Toggle(itemID);
+
+        _isCreating = false;
+    }
+
+    private async Task Done()
+    {
+        await OnChosen.InvokeAsync(_model);
+        await JS.InvokeVoidAsync("history.back");
+    }
+
+    public void Dispose()
+    {
+        Navigation.LocationChanged -= OnLocationChanged;
+    }
+
+}

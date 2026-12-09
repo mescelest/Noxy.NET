@@ -1,0 +1,27 @@
+.SongEditor {
+    display: flex;
+    flex-flow: column;
+    row-gap: var(--size-gap-sm);
+}
+
+/* The cover is as wide as the page, as the player's is. */
+.head ::deep > .AlbumArt {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    border-radius: var(--size-border-radius-lg);
+}
+
+/* Length and size share a line. */
+.facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--size-gap-xs);
+}
+
+.relations {
+    display: flex;
+    flex-flow: column;
+    row-gap: var(--size-gap-xs);
+    margin: 0;
+}

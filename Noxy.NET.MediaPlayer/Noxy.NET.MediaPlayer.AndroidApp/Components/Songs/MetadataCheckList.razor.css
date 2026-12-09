@@ -1,0 +1,25 @@
+.MetadataCheckList {
+    display: flex;
+    flex-flow: column;
+    row-gap: var(--size-gap-xxs);
+}
+
+.row {
+    flex: 0 0 auto;
+}
+
+.empty {
+    margin: 0;
+    color: var(--color-muted);
+}
+
+.row ::deep .name {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.row ::deep .count {
+    flex: 0 0 auto;
+    color: var(--color-muted);
+    font: var(--font-label);
+}

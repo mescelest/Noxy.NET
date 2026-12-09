@@ -2,7 +2,7 @@
 @inject NavigationManager Navigation
 @inherits BaseComponentElement
 
-<SongRow @attributes="AdditionalAttributes" class="@CssClass" Label="@AppTexts.SongLyrics" EditText="@AppTexts.SongLyricsOpen" OnEdit="OpenLyricsPage">
+<SongRow @attributes="AdditionalAttributes" class="@CssClass" Label="@AppTexts.SongLyrics" EditText="@AppTexts.SongLyricsOpen" Icon="arrow_forward" OnEdit="OpenLyricsPage">
     @if (LyricsID is { } id)
     {
         <button type="button" class="link" @onclick="() => OpenEditor(id)">

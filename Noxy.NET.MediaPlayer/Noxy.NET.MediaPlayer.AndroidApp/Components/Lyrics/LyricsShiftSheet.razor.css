@@ -1,0 +1,33 @@
+.heading {
+    flex: 0 0 auto;
+    margin: 0;
+    padding: var(--size-gap-xs) 0;
+    font: var(--font-body);
+}
+
+.body {
+    display: flex;
+    flex-flow: column;
+    row-gap: var(--size-gap-xs);
+    padding-top: var(--size-gap-xs);
+    border-top: var(--size-border-width-sm) solid var(--color-offset-primary-lg);
+}
+
+.hint {
+    margin: 0;
+    color: var(--color-muted);
+    font: var(--font-message);
+}
+
+.body ::deep > .TemplateInputControlTextual > input {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+.actions {
+    display: flex;
+    flex-flow: row;
+    justify-content: flex-end;
+    column-gap: var(--size-gap-xs);
+}

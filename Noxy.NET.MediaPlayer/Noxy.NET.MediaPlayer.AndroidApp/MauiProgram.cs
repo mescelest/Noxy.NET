@@ -38,6 +38,7 @@ public static class MauiProgram
         builder.Services.AddScoped<SelectedRows>();
         builder.Services.AddScoped<RoleListNotifier>();
         builder.Services.AddScoped<InviteListNotifier>();
+        builder.Services.AddScoped<SongEditSession>();
         builder.Services.AddSingleton<MediaKeyService>();
         builder.Services.AddSingleton<IMediaKeyService>(services => services.GetRequiredService<MediaKeyService>());
 

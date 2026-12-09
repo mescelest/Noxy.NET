@@ -1,0 +1,50 @@
+.LyricsEditor {
+    display: flex;
+    flex-flow: column;
+    flex: 1 1 0;
+    min-height: 0;
+}
+
+.LyricsEditor ::deep > .ReorderList > ul > .empty {
+    padding: var(--size-gap-md);
+    color: var(--color-muted);
+    text-align: center;
+}
+
+/* Under the lines, which scroll above it, so it is there however many lines there are. */
+.add-row {
+    display: flex;
+    flex: 0 0 auto;
+    flex-flow: row;
+    flex-wrap: wrap;
+    column-gap: var(--size-gap-xs);
+    row-gap: var(--size-gap-xs);
+    padding-block: var(--size-gap-xs);
+    border-top: var(--size-border-width-sm) dashed var(--color-offset-primary-lg);
+}
+
+/* The box of select all stands over the boxes of the lines. */
+.tools {
+    display: flex;
+    flex: 0 0 auto;
+    flex-flow: row;
+    align-items: center;
+    column-gap: var(--size-gap-xxs);
+    padding-block: var(--size-gap-xxs);
+    padding-inline-start: var(--size-border-width-md);
+    border-block-end: var(--size-border-width-sm) solid var(--color-offset-primary-lg);
+}
+
+.handle-space {
+    display: flex;
+    visibility: hidden;
+}
+
+.all {
+    flex: 1 1 auto;
+}
+
+.count {
+    color: var(--color-muted);
+    font: var(--font-message);
+}

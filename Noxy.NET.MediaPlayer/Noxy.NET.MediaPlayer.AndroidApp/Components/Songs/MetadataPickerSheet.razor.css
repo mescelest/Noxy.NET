@@ -1,0 +1,58 @@
+h2 {
+    flex: 0 0 auto;
+    margin: 0;
+    padding: 0 0 var(--size-gap-xs);
+    color: var(--color-muted);
+    font: var(--font-label);
+}
+
+.tool-row {
+    display: flex;
+    flex-flow: row;
+    flex: 0 0 auto;
+    align-items: center;
+    column-gap: var(--size-gap-xs);
+}
+
+.tool-row ::deep > .TemplateInputControlTextual > .search {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.list {
+    display: flex;
+    flex-flow: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    row-gap: var(--size-gap-xxs);
+    padding-block: var(--size-gap-xs);
+    overflow: auto;
+}
+
+.album-row {
+    display: flex;
+    flex-flow: row;
+    flex: 0 0 auto;
+    align-items: center;
+    padding: var(--size-gap-xxs);
+    border: none;
+    border-radius: var(--size-border-radius-lg);
+    background: none;
+    color: var(--color-complementary);
+    font: inherit;
+    text-align: start;
+}
+
+.album-row[data-selected] {
+    background: var(--color-offset-primary-md);
+}
+
+.album-row ::deep > .name {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.empty {
+    margin: 0;
+    color: var(--color-muted);
+}

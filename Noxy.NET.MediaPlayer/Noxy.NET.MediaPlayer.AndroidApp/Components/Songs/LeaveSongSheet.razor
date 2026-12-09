@@ -1,0 +1,35 @@
+@inherits BaseComponentElement
+
+<BottomSheet @attributes="AdditionalAttributes" class="@CssClass" IsOpen="IsOpen" Label="@AndroidTexts.SongLeaveTitle">
+    <h2>@AndroidTexts.SongLeaveTitle</h2>
+    <p>@AndroidTexts.SongLeaveMessage</p>
+    <div class="actions">
+        <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" @onclick="OnStay">@AndroidTexts.SongLeaveStay</Button>
+        <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Warning" @onclick="OnDiscard">@AndroidTexts.SongLeaveDiscard</Button>
+        <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" disabled="@IsSaveDisabled" @onclick="OnSave">@AndroidTexts.SongLeaveSave</Button>
+    </div>
+</BottomSheet>
+
+@code {
+
+    // Names the sheet among the menus of the page.
+    public const string Key = "song-leave";
+
+    [Parameter]
+    public bool? IsOpen { get; set; }
+
+    // Whether the song can be saved as it is.
+    [Parameter, EditorRequired]
+    public bool CanSave { get; set; }
+    private bool IsSaveDisabled => !CanSave;
+
+    [Parameter]
+    public EventCallback OnSave { get; set; }
+
+    [Parameter]
+    public EventCallback OnDiscard { get; set; }
+
+    [Parameter]
+    public EventCallback OnStay { get; set; }
+
+}

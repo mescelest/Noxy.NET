@@ -1,0 +1,18 @@
+h2 {
+    margin: 0;
+    padding: 0 0 var(--size-gap-xs);
+    color: var(--color-muted);
+    font: var(--font-label);
+}
+
+p {
+    margin: 0;
+    padding-block-end: var(--size-gap-sm);
+}
+
+.actions {
+    display: flex;
+    flex-flow: row;
+    justify-content: flex-end;
+    column-gap: var(--size-gap-xs);
+}

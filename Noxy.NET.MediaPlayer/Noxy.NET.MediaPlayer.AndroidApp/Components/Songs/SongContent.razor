@@ -1,0 +1,23 @@
+@inject IState<FeatureLibraryState> StateLibrary
+@inherits BaseComponentElementFluxor
+
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    @if (Song is { } song)
+    {
+        <SongEditor Song="song"/>
+    }
+    else
+    {
+        <EmptyState Title="@AndroidTexts.SongGone"/>
+    }
+</div>
+
+@code {
+
+    [Parameter, EditorRequired]
+    public Guid ID { get; set; }
+
+    // The song as the library has it now; none when it is gone (deleted from another device, say).
+    private ResponseMediaFile? Song => StateLibrary.Value.MediaList.FirstOrDefault(x => x.ID == ID);
+
+}

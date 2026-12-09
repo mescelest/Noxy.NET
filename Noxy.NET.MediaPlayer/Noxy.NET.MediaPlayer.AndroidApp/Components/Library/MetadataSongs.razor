@@ -2,6 +2,7 @@
 @inject IState<FeatureLibraryState> StateLibrary
 @inject IPlaybackControlService ServicePlaybackControl
 @inject IToastService ServiceToast
+@inject IJSRuntime JS
 @inherits BaseComponentElementFluxor
 
 <div @attributes="AdditionalAttributes" class="@CssClass">
@@ -20,6 +21,7 @@
     {
         <h1>@Item.Name</h1>
         <SongList FileList="_list.ShownList" OnPlay="Play"/>
+        <MetadataMenu Kind="Kind" ID="ID" HasSongs="_list.ShownList.Count > 0" OnPlay="PlayFirst"/>
     }
 </div>
 
@@ -59,14 +61,44 @@
             _ => throw new InvalidEnumArgumentException(nameof(Kind), (int)Kind, typeof(MetadataKindEnum))
     };
 
+    private bool _hadItem;
+    private bool _isLeaving;
+
+    // The item was there and is gone (deleted here or on another device): the page has nothing left to show, so it goes back, as a playlist's page does.
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        await base.OnAfterRenderAsync(firstRender);
+        if (Item is not null)
+        {
+            _hadItem = true;
+            return;
+        }
+
+        if (!_hadItem || _isLeaving) return;
+
+        _isLeaving = true;
+        await JS.InvokeVoidAsync("history.back");
+    }
+
     protected override void OnParametersSet()
     {
         base.OnParametersSet();
 
         // Another item: nothing of the one before is kept. The songs follow the Library.
-        if (_list.Kind != Kind || _list.ID != ID) _list = new(Kind, ID);
+        if (_list.Kind != Kind || _list.ID != ID)
+        {
+            _list = new(Kind, ID);
+            _hadItem = false;
+            _isLeaving = false;
+        }
 
         _list.Follow(StateLibrary.Value.MediaList);
+    }
+
+    // Play from the menu: the first song of the list as shown.
+    private async Task PlayFirst()
+    {
+        if (_list.ShownList.FirstOrDefault() is { } first) await Play(first.ID);
     }
 
     // The played list is what the page shows: the songs of the item, in the order shown.

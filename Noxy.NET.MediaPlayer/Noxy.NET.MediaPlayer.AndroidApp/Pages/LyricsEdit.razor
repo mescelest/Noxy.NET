@@ -1,0 +1,17 @@
+@page "/lyrics-editor/{Id:guid}"
+@inherits BaseComponentPage
+
+<div class="@CssClass">
+    <LyricsEditor ID="Id" IsSelecting="IsSelecting"/>
+</div>
+
+@code {
+
+    // The ID of the lyrics.
+    [Parameter, EditorRequired]
+    public Guid Id { get; set; }
+
+    [SupplyParameterFromQuery(Name = SelectModeButton.SelectParameter)]
+    private bool? IsSelecting { get; set; }
+
+}

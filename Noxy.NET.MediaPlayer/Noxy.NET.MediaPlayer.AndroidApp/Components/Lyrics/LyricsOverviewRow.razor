@@ -1,0 +1,40 @@
+@inherits BaseComponentElement
+
+<li @attributes="AdditionalAttributes" class="@CssClass">
+    <button class="open" type="button" @onclick="Open">
+        <span class="title text-ellipsis">@Lyrics.Title</span>
+        <span class="detail text-ellipsis">@DetailText</span>
+    </button>
+    <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" IsIcon="true" title="@AndroidTexts.LyricsRowMenu" aria-label="@AndroidTexts.LyricsRowMenu" @onclick="Menu">
+        <MaterialIcon Icon="more_vert" Size="IconSizeEnum.Medium"/>
+    </Button>
+</li>
+
+@code {
+
+    [Parameter, EditorRequired]
+    public ResponseLyrics Lyrics { get; set; } = null!;
+
+    [Parameter]
+    public EventCallback<Guid> OnOpen { get; set; }
+
+    [Parameter]
+    public EventCallback<Guid> OnMenu { get; set; }
+
+    private string SongsText => Lyrics.SongCount switch
+    {
+            0 => AndroidTexts.LyricsOverviewNoSongs,
+            1 => AndroidTexts.LyricsOverviewSongsOne,
+            _ => string.Format(AndroidTexts.LyricsOverviewSongs, Lyrics.SongCount)
+    };
+
+    private string TimedText => Lyrics.IsTimed ? AndroidTexts.LyricsOverviewTimed : AndroidTexts.LyricsOverviewPlain;
+
+    // The artist and the album, then the songs and whether it is timed.
+    private string DetailText => string.Join(" · ", new[] { Lyrics.Artist, Lyrics.Album, SongsText, TimedText }.Where(x => !string.IsNullOrWhiteSpace(x)));
+
+    private Task Open() => OnOpen.InvokeAsync(Lyrics.ID);
+
+    private Task Menu() => OnMenu.InvokeAsync(Lyrics.ID);
+
+}

@@ -1,0 +1,27 @@
+.heading {
+    flex: 0 0 auto;
+    margin: 0;
+    padding: 0 0 var(--size-gap-xs);
+    color: var(--color-muted);
+    font: var(--font-label);
+}
+
+.choices {
+    display: flex;
+    flex-flow: column;
+    flex: 0 1 auto;
+    min-height: 0;
+    padding-top: var(--size-gap-xs);
+    border-top: var(--size-border-width-sm) solid var(--color-offset-primary-lg);
+}
+
+.block {
+    display: flex;
+    flex-flow: column;
+    flex: 0 0 auto;
+    padding-bottom: var(--size-gap-md);
+}
+
+.removals {
+    padding-bottom: 0;
+}

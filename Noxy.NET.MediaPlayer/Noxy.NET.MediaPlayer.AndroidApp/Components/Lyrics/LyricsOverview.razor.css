@@ -1,0 +1,28 @@
+.LyricsOverview {
+    display: flex;
+    flex-flow: column;
+    flex: 1 1 auto;
+    row-gap: var(--size-gap-sm);
+}
+
+ul {
+    display: flex;
+    flex-flow: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.heading {
+    flex: 0 0 auto;
+    margin: 0;
+    padding: 0 0 var(--size-gap-xs);
+    font: var(--font-body);
+}
+
+.choices {
+    display: flex;
+    flex-flow: column;
+    padding-top: var(--size-gap-xs);
+    border-top: var(--size-border-width-sm) solid var(--color-offset-primary-lg);
+}

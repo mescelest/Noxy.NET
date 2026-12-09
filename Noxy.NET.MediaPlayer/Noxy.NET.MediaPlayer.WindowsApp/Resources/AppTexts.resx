@@ -60,34 +60,6 @@
     <value>Delete {0} songs</value>
         <comment>The menu of the Library and of a playlist's entries. For a ticked group; {0} is how many.</comment>
   </data>
-    <data name="MediaFileCountOne" xml:space="preserve">
-    <value>{0} media file</value>
-        <comment>A count inside a sentence, for exactly one.</comment>
-  </data>
-    <data name="MediaFileCountMany" xml:space="preserve">
-    <value>{0} media files</value>
-        <comment>A count inside a sentence, for any other number.</comment>
-  </data>
-    <data name="ConfirmDeleteTitle" xml:space="preserve">
-    <value>Delete from library</value>
-        <comment>The title of the confirmation of deleting.</comment>
-  </data>
-    <data name="ConfirmDeleteMessage" xml:space="preserve">
-    <value>Delete {0} from your library?</value>
-        <comment>{0} is a count of media files.</comment>
-  </data>
-    <data name="ConfirmDeleteAccept" xml:space="preserve">
-    <value>Delete</value>
-        <comment>The accept button of the delete confirmation.</comment>
-  </data>
-    <data name="ConfirmHiddenOne" xml:space="preserve">
-    <value>1 of them is hidden by the current search.</value>
-        <comment>Added to a confirmation when the search hides one of the ticked rows.</comment>
-  </data>
-    <data name="ConfirmHiddenMany" xml:space="preserve">
-    <value>{0} of them are hidden by the current search.</value>
-        <comment>Added to a confirmation when the search hides some of the ticked rows.</comment>
-  </data>
     <data name="ChooserNoPlaylists" xml:space="preserve">
     <value>You have no playlists yet.</value>
         <comment>In the dialog that asks which playlist.</comment>
@@ -101,7 +73,7 @@
         <comment>The menu of a playlist.</comment>
   </data>
     <data name="PlaylistEdit" xml:space="preserve">
-    <value>Edit…</value>
+    <value>Edit playlist</value>
         <comment>The menu of a playlist.</comment>
   </data>
     <data name="PlaylistDelete" xml:space="preserve">
@@ -426,7 +398,7 @@ Nothing is deleted from your library on the server.</value>
         <comment>The explanation under the prefetch count setting.</comment>
   </data>
     <data name="LibraryEdit" xml:space="preserve">
-    <value>Edit…</value>
+    <value>Edit song details</value>
         <comment>The edit item of a song's context menu.</comment>
   </data>
     <data name="MetadataDialogWeightHint" xml:space="preserve">

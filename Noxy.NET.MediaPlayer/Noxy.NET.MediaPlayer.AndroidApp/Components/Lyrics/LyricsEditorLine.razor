@@ -1,0 +1,103 @@
+@inherits BaseComponentElement
+
+<li @attributes="AdditionalAttributes" class="@CssClass" data-item="@Line.Key" data-movable data-current="@IsActiveCurrent" data-selected="@IsSelectedCurrent">
+    <div class="top" @oncontextmenu="OpenMenu" @oncontextmenu:preventDefault>
+        <span class="lead">
+            @if (IsSelectingCurrent)
+            {
+                <span class="handle" data-handle title="@AndroidTexts.LyricsLineDrag">
+                    <MaterialIcon Icon="drag_indicator" Size="IconSizeEnum.Medium"/>
+                </span>
+                <InputControlCheckbox Option="true" aria-label="@SelectLabel" @bind-Value:get="IsSelectedCurrent" @bind-Value:set="ChangeSelected"/>
+            }
+            else
+            {
+                <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" IsIcon="true" title="@AndroidTexts.LyricsLineStamp" aria-label="@AndroidTexts.LyricsLineStamp" disabled="@IsStampDisabled"
+                        @onclick="Stamp">
+                    <MaterialIcon Icon="timer" Size="IconSizeEnum.Small"/>
+                </Button>
+            }
+        </span>
+        <LyricsTimeField Time="Line.Time" StepMilliseconds="StepMilliseconds" TimeChanged="ChangeTime"/>
+        <span class="trail">
+            @if (!IsSelectingCurrent)
+            {
+                <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" IsIcon="true" title="@AndroidTexts.LyricsLineMenu" aria-label="@AndroidTexts.LyricsLineMenu" @onclick="OpenMenu">
+                    <MaterialIcon Icon="more_vert" Size="IconSizeEnum.Small"/>
+                </Button>
+            }
+        </span>
+    </div>
+    <div class="text" @oninput="Typed">
+        <InputControlText class="text-input" placeholder="@AndroidTexts.LyricsLinePlaceholder" aria-label="@AndroidTexts.LyricsLineLabel" @bind-Value:get="Line.Text" @bind-Value:set="ChangeText"/>
+    </div>
+</li>
+
+@code {
+
+    [Parameter, EditorRequired]
+    public LyricsDraftLine Line { get; set; } = null!;
+
+    // The line the song is at, by the times of the lines.
+    [Parameter]
+    public bool? IsActive { get; set; }
+    private bool IsActiveCurrent => IsActive ?? false;
+
+    // The select mode: the handle for dragging and the box for selecting show, and the stamp and the menu do not.
+    [Parameter]
+    public bool? IsSelecting { get; set; }
+    private bool IsSelectingCurrent => IsSelecting ?? false;
+
+    [Parameter]
+    public bool? IsSelected { get; set; }
+    private bool IsSelectedCurrent => IsSelected ?? false;
+
+    // The line was selected or not; the number of the line is in the label.
+    [Parameter]
+    public EventCallback<Guid> OnToggle { get; set; }
+
+    [Parameter]
+    public int? Number { get; set; }
+    private string SelectLabel => string.Format(AndroidTexts.LyricsSelectLine, Number ?? 0);
+
+    // Whether a song is loaded, so there is a position to stamp.
+    [Parameter]
+    public bool? CanStamp { get; set; }
+    private bool IsStampDisabled => !(CanStamp ?? false);
+
+    [Parameter]
+    public int? StepMilliseconds { get; set; }
+
+    // The time or the text was changed; the page draws again.
+    [Parameter]
+    public EventCallback OnChanged { get; set; }
+
+    // Something is typed in the text that has not been left yet, so the line does not have it.
+    [Parameter]
+    public EventCallback OnTyped { get; set; }
+
+    [Parameter]
+    public EventCallback OnStamp { get; set; }
+
+    // The menu button, or a long press on the line outside its text.
+    [Parameter]
+    public EventCallback<Guid> OnMenu { get; set; }
+
+    private Task Typed() => OnTyped.InvokeAsync();
+    private Task Stamp() => OnStamp.InvokeAsync();
+    private Task OpenMenu() => IsSelectingCurrent ? Task.CompletedTask : OnMenu.InvokeAsync(Line.Key);
+    private Task ChangeSelected(bool _) => OnToggle.InvokeAsync(Line.Key);
+
+    private async Task ChangeTime(TimeSpan? time)
+    {
+        Line.Time = time;
+        await OnChanged.InvokeAsync();
+    }
+
+    private async Task ChangeText(string? text)
+    {
+        Line.Text = text ?? string.Empty;
+        await OnChanged.InvokeAsync();
+    }
+
+}

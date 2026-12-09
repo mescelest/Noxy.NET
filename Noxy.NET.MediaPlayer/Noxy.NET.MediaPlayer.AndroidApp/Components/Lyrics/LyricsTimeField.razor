@@ -1,0 +1,74 @@
+@inherits BaseComponentElement
+
+<div @attributes="AdditionalAttributes" class="@CssClass" data-invalid="@_isInvalid">
+    <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" IsIcon="true" title="@AndroidTexts.LyricsTimeEarlier" aria-label="@AndroidTexts.LyricsTimeEarlier" @onclick="StepEarlier">
+        <MaterialIcon Icon="remove" Size="IconSizeEnum.Small"/>
+    </Button>
+    <InputControlText class="time" Size="8" placeholder="@AndroidTexts.LyricsTimePlaceholder" aria-label="@AndroidTexts.LyricsTimeLabel" @bind-Value:get="_text" @bind-Value:set="ChangeText"/>
+    <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" IsIcon="true" title="@AndroidTexts.LyricsTimeLater" aria-label="@AndroidTexts.LyricsTimeLater" @onclick="StepLater">
+        <MaterialIcon Icon="add" Size="IconSizeEnum.Small"/>
+    </Button>
+</div>
+
+@code {
+
+    // The time of the line; none for a line that is only text.
+    [Parameter]
+    public TimeSpan? Time { get; set; }
+
+    [Parameter]
+    public EventCallback<TimeSpan?> TimeChanged { get; set; }
+
+    // How far one step moves the time (the setting), in milliseconds.
+    [Parameter]
+    public int? StepMilliseconds { get; set; }
+    private int StepMillisecondsCurrent => StepMilliseconds ?? 1000;
+
+    // What the box shows: the time, or what was typed that is not a time (so it can be corrected).
+    private string _text = string.Empty;
+    private bool _isInvalid;
+    private TimeSpan? _shownTime;
+
+    private Task StepEarlier() => Step(-1);
+    private Task StepLater() => Step(1);
+
+    private static string TextOf(TimeSpan? time) => time is { } value ? LyricsTime.Format(value) : string.Empty;
+
+    protected override void OnParametersSet()
+    {
+        // A time that came from outside (a stamp, a move, a step) replaces what is typed.
+        if (_shownTime == Time && (_isInvalid || _text == TextOf(Time))) return;
+
+        _shownTime = Time;
+        _text = TextOf(Time);
+        _isInvalid = false;
+    }
+
+    // The box was left: an empty box is no time, a time is that time, anything else is marked and not used.
+    private async Task ChangeText(string? text)
+    {
+        _text = text ?? string.Empty;
+        if (string.IsNullOrWhiteSpace(_text))
+        {
+            _isInvalid = false;
+            await Apply(null);
+            return;
+        }
+
+        _isInvalid = !LyricsTime.TryParse(_text, out TimeSpan time);
+        if (!_isInvalid) await Apply(time);
+    }
+
+    private Task Step(int direction)
+    {
+        return Apply(LyricsTime.Step(Time, TimeSpan.FromMilliseconds(direction * StepMillisecondsCurrent)));
+    }
+
+    private async Task Apply(TimeSpan? time)
+    {
+        _shownTime = time;
+        _text = TextOf(time);
+        await TimeChanged.InvokeAsync(time);
+    }
+
+}

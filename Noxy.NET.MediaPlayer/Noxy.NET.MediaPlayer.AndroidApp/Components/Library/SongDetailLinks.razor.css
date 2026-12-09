@@ -7,3 +7,9 @@ dd {
     margin: 0;
     overflow-wrap: anywhere;
 }
+
+/* A name is text, as in the Windows app. */
+a {
+    color: inherit;
+    text-decoration: none;
+}

@@ -55,6 +55,36 @@
             </Button>
         }
     }
+    @if (Location.IsMetadata)
+    {
+        <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" IsIcon="true" title="@AndroidTexts.MetadataMenu" aria-label="@AndroidTexts.MetadataMenu" @onclick="OpenMetadataMenu">
+            <MaterialIcon Icon="more_vert" Size="IconSizeEnum.Medium"/>
+        </Button>
+    }
+    @if (Location.IsSong)
+    {
+        <SongEditButtons/>
+    }
+    @if (Location.IsLyricsEdit)
+    {
+        @if (Location.IsSelecting)
+        {
+            <LyricsShiftSelectedButton/>
+            <RemoveSelectedButton Label="@AndroidTexts.LyricsRemoveSelected"/>
+        }
+        else
+        {
+            <SongEditButtons/>
+        }
+
+        <SelectModeButton IsSelecting="Location.IsSelecting" Text="@AndroidTexts.LyricsSelectLines"/>
+        @if (!Location.IsSelecting)
+        {
+            <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" IsIcon="true" title="@AndroidTexts.LyricsDetailsMenu" aria-label="@AndroidTexts.LyricsDetailsMenu" @onclick="OpenLyricsDetails">
+                <MaterialIcon Icon="more_vert" Size="IconSizeEnum.Medium"/>
+            </Button>
+        }
+    }
     @if (Location.IsLyrics)
     {
         <LyricsTextSizeButtons/>
@@ -123,6 +153,16 @@
     private void OpenPlaylistMenu()
     {
         Navigation.OpenPlaylistMenu();
+    }
+
+    private void OpenLyricsDetails()
+    {
+        Navigation.OpenRowMenu(LyricsEditor.DetailsKey);
+    }
+
+    private void OpenMetadataMenu()
+    {
+        Navigation.OpenMetadataMenu();
     }
 
     private async Task CloseMenu()

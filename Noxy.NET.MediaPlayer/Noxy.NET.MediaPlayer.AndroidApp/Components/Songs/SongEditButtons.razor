@@ -1,0 +1,42 @@
+@inject SongEditSession Session
+@inherits BaseComponentElement
+@implements IDisposable
+
+<span @attributes="AdditionalAttributes" class="@CssClass">
+    <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" IsIcon="true" title="@AndroidTexts.SongDiscard" aria-label="@AndroidTexts.SongDiscard" disabled="@IsDisabled" @onclick="Discard">
+        <MaterialIcon Icon="undo" Size="IconSizeEnum.Medium"/>
+    </Button>
+    <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.Highlight" IsIcon="true" Loading="@Session.IsSaving" title="@AndroidTexts.SongSave" aria-label="@AndroidTexts.SongSave" disabled="@IsDisabled"
+            @onclick="Save">
+        <MaterialIcon Icon="save" Size="IconSizeEnum.Medium"/>
+    </Button>
+</span>
+
+@code {
+
+    private bool IsDisabled => !Session.CanSave || Session.IsSaving;
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        Session.Changed += OnSessionChanged;
+    }
+
+    private void OnSessionChanged()
+    {
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    private Task Save() => Session.Save();
+
+    private void Discard()
+    {
+        Session.Discard();
+    }
+
+    public void Dispose()
+    {
+        Session.Changed -= OnSessionChanged;
+    }
+
+}

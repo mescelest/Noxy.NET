@@ -1,0 +1,154 @@
+@inject IState<FeatureMetadataListState> StateMetadataList
+@inherits BaseComponentElement
+
+<BottomSheet @attributes="AdditionalAttributes" class="@CssClass" IsOpen="IsOpen" Label="@AndroidTexts.LyricsDetailsMenu">
+    @if (IsOpenCurrent)
+    {
+        <h2 class="heading">@AndroidTexts.LyricsDetailsHeading</h2>
+        <div class="body" @oninput="Typed">
+            <label class="field">
+                <span class="label">@AndroidTexts.LyricsFieldTitle</span>
+                <InputControlText @bind-Value:get="@TitleText" @bind-Value:set="ChangeTitle"/>
+            </label>
+            <label class="field">
+                <span class="label">@AndroidTexts.LyricsFieldArtist</span>
+                <InputControlText @bind-Value:get="@ArtistText" @bind-Value:set="ChangeArtist"/>
+            </label>
+            <label class="field">
+                <span class="label">@AndroidTexts.LyricsFieldAlbum</span>
+                <InputControlText @bind-Value:get="@AlbumText" @bind-Value:set="ChangeAlbum"/>
+            </label>
+            <label class="field">
+                <span class="label">@AndroidTexts.LyricsFieldAuthor</span>
+                <InputControlText @bind-Value:get="@AuthorText" @bind-Value:set="ChangeAuthor"/>
+            </label>
+            <label class="field">
+                <span class="label">@AndroidTexts.LyricsFieldMadeBy</span>
+                <InputControlText @bind-Value:get="@MadeByText" @bind-Value:set="ChangeMadeBy"/>
+            </label>
+            <label class="field">
+                <span class="label">@AndroidTexts.LyricsFieldOffset</span>
+                <InputControlInteger Value="Draft.OffsetMilliseconds" ValueChanged="ChangeOffset"/>
+            </label>
+            <h2 class="heading">@AndroidTexts.LyricsDetailsSongs</h2>
+            @if (SongList.Count == 0)
+            {
+                <p class="muted">@AndroidTexts.LyricsDetailsNoSongs</p>
+            }
+            else
+            {
+                <ul class="songs">
+                    @foreach (ResponseMediaFile song in SongList)
+                    {
+                        <li @key="song.ID">
+                            <Button Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" aria-label="@PlayLabelOf(song)" title="@PlayLabelOf(song)"
+                                    @onclick="() => OnTogglePlay.InvokeAsync(song.ID)">
+                                <MaterialIcon Icon="@PlayIconOf(song)" Size="IconSizeEnum.Small"/>
+                            </Button>
+                            <span class="song">
+                                <span class="name text-ellipsis">@song.Title</span>
+                                <span class="detail text-ellipsis">@DetailOf(song)</span>
+                            </span>
+                        </li>
+                    }
+                </ul>
+            }
+
+            <h2 class="heading">@AndroidTexts.LyricsDetailsActions</h2>
+            <div class="field">
+                <span class="label">@AndroidTexts.LyricsShiftLabel</span>
+                <span class="shift">
+                    <InputControlText aria-label="@AndroidTexts.LyricsShiftLabel" @bind-Value:get="_shiftText" @bind-Value:set="ChangeShift"/>
+                    <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" disabled="@IsShiftDisabled" @onclick="ApplyShift">@AndroidTexts.LyricsShiftApply</Button>
+                </span>
+            </div>
+        </div>
+    }
+</BottomSheet>
+
+@code {
+
+    [Parameter]
+    public bool? IsOpen { get; set; }
+    private bool IsOpenCurrent => IsOpen ?? false;
+
+    [Parameter, EditorRequired]
+    public LyricsDraft Draft { get; set; } = null!;
+
+    // The songs the lyrics are coupled to, as this device knows them.
+    [Parameter, AllowNull]
+    public IReadOnlyList<ResponseMediaFile> SongList { get => field ??= []; set; }
+
+    // The song the temporary player has, and whether it plays.
+    [Parameter]
+    public Guid? PlayingMediaFileID { get; set; }
+
+    [Parameter]
+    public bool? IsPlaying { get; set; }
+    private bool IsPlayingCurrent => IsPlaying ?? false;
+
+    // A field was changed; the page draws again.
+    [Parameter]
+    public EventCallback OnChanged { get; set; }
+
+    // Something is typed in a field that has not been left yet.
+    [Parameter]
+    public EventCallback OnTyped { get; set; }
+
+    // Every time moves by the span.
+    [Parameter]
+    public EventCallback<TimeSpan> OnShift { get; set; }
+
+    [Parameter]
+    public EventCallback<Guid> OnTogglePlay { get; set; }
+
+    private string _shiftText = string.Empty;
+
+    private string TitleText => Draft.Title ?? string.Empty;
+    private string ArtistText => Draft.Artist ?? string.Empty;
+    private string AlbumText => Draft.Album ?? string.Empty;
+    private string AuthorText => Draft.Author ?? string.Empty;
+    private string MadeByText => Draft.MadeBy ?? string.Empty;
+
+    private bool IsShiftDisabled => !new LyricsShiftText(_shiftText).TryGetDelta(out _);
+
+    private bool IsPlayingSong(ResponseMediaFile song) => IsPlayingCurrent && PlayingMediaFileID == song.ID;
+    private string PlayLabelOf(ResponseMediaFile song) => string.Format(IsPlayingSong(song) ? AndroidTexts.LyricsPauseSong : AndroidTexts.LyricsPlaySong, song.Title);
+    private string PlayIconOf(ResponseMediaFile song) => IsPlayingSong(song) ? "pause" : "play_arrow";
+
+    // The first artist and the album.
+    private string DetailOf(ResponseMediaFile song)
+    {
+        string? artist = song.ArtistIDList.Count > 0 && StateMetadataList.Value.ItemMapOf(MetadataKindEnum.Artist).TryGetValue(song.ArtistIDList[0], out MetadataItem? item) ? item.Name : song.Artist.ToNameText();
+
+        return string.Join(" · ", new[] { artist, song.Album }.Where(x => !string.IsNullOrWhiteSpace(x)));
+    }
+
+    private Task Typed() => OnTyped.InvokeAsync();
+    private Task ChangeTitle(string? value) => Set(() => Draft.Title = value);
+    private Task ChangeArtist(string? value) => Set(() => Draft.Artist = value);
+    private Task ChangeAlbum(string? value) => Set(() => Draft.Album = value);
+    private Task ChangeAuthor(string? value) => Set(() => Draft.Author = value);
+    private Task ChangeMadeBy(string? value) => Set(() => Draft.MadeBy = value);
+    private Task ChangeOffset(int? value) => Set(() => Draft.OffsetMilliseconds = value);
+
+    private void ChangeShift(string? value)
+    {
+        _shiftText = value ?? string.Empty;
+    }
+
+    private async Task ApplyShift()
+    {
+        if (!new LyricsShiftText(_shiftText).TryGetDelta(out TimeSpan delta)) return;
+
+        _shiftText = string.Empty;
+        await OnShift.InvokeAsync(delta);
+    }
+
+    private async Task Set(Action change)
+    {
+        change();
+        await OnChanged.InvokeAsync();
+    }
+
+}

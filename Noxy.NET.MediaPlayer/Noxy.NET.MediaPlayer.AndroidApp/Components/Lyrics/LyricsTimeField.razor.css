@@ -1,0 +1,17 @@
+.LyricsTimeField {
+    display: flex;
+    flex-flow: row;
+    flex: 0 0 auto;
+    align-items: center;
+}
+
+/* The box is as wide as a time, between its two buttons. */
+.LyricsTimeField ::deep > .TemplateInputControlTextual > .time {
+    width: 10ch;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+
+.LyricsTimeField[data-invalid] ::deep > .TemplateInputControlTextual {
+    border-color: var(--color-error);
+}

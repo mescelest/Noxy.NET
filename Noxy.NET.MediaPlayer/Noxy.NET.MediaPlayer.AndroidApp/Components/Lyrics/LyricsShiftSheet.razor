@@ -1,0 +1,63 @@
+@inject IJSRuntime JS
+@inherits BaseComponentElement
+
+<BottomSheet @attributes="AdditionalAttributes" class="@CssClass" IsOpen="IsOpen" Label="@AndroidTexts.LyricsShiftSelected">
+    @if (IsOpenCurrent)
+    {
+        <h2 class="heading">@HeadingText</h2>
+        <div class="body">
+            <p class="hint">@AndroidTexts.LyricsShiftHint</p>
+            <InputControlText aria-label="@AndroidTexts.LyricsShiftLabel" @bind-Value:get="_text" @bind-Value:set="ChangeText"/>
+            <div class="actions">
+                <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" @onclick="Close">@AndroidTexts.LyricsPasteCancel</Button>
+                <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" disabled="@IsApplyDisabled" @onclick="Apply">@AndroidTexts.LyricsShiftApply</Button>
+            </div>
+        </div>
+    }
+</BottomSheet>
+
+@code {
+
+    [Parameter]
+    public bool? IsOpen { get; set; }
+    private bool IsOpenCurrent => IsOpen ?? false;
+
+    // How many lines are selected.
+    [Parameter]
+    public int? Count { get; set; }
+    private int CountCurrent => Count ?? 0;
+
+    // The move, once the sheet has closed.
+    [Parameter]
+    public EventCallback<TimeSpan> OnShift { get; set; }
+
+    private string _text = string.Empty;
+
+    private string HeadingText => CountCurrent == 1 ? AndroidTexts.LyricsShiftHeadingOne : string.Format(AndroidTexts.LyricsShiftHeading, CountCurrent);
+    private bool IsApplyDisabled => !new LyricsShiftText(_text).TryGetDelta(out _);
+
+    protected override void OnParametersSet()
+    {
+        base.OnParametersSet();
+        if (!IsOpenCurrent) _text = string.Empty;
+    }
+
+    private void ChangeText(string? text)
+    {
+        _text = text ?? string.Empty;
+    }
+
+    private async Task Close()
+    {
+        if (IsOpenCurrent) await JS.InvokeVoidAsync("history.back");
+    }
+
+    private async Task Apply()
+    {
+        if (!new LyricsShiftText(_text).TryGetDelta(out TimeSpan delta)) return;
+
+        await Close();
+        await OnShift.InvokeAsync(delta);
+    }
+
+}

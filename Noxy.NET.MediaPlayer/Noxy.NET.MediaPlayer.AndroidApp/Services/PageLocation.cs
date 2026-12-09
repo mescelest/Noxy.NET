@@ -8,9 +8,17 @@ public record PageLocation(string Path)
     private string Segment => Path.Split('/', '?', '#')[0];
 
     // A page reached from another one: it has a way back instead of the menu.
-    public bool IsDrilled => Segment is "album" or "artist" or "genre" or "playlist" or "song";
+    public bool IsDrilled => Segment is "album" or "artist" or "genre" or "playlist" or "song" || IsLyricsEdit;
+
+    public bool IsSong => Segment is "song";
+
+    // The page of an artist, an album or a genre.
+    public bool IsMetadata => Segment is "artist" or "album" or "genre";
 
     public bool IsLyrics => Segment is "lyrics";
+
+    // The editor of one set of lyrics, as against the overview of them all.
+    public bool IsLyricsEdit => Segment is "lyrics-editor" && Path.Split('/', '?', '#') is [_, { Length: > 0 }, ..];
 
     public bool IsLibrary => Segment is "songs";
 
@@ -25,7 +33,7 @@ public record PageLocation(string Path)
     public string? AdminTab => IsAdmin && Path.Split('/', '?', '#') is [_, { Length: > 0 } tab, ..] ? tab : null;
 
     // The queue or a playlist in its mode for removing and reordering.
-    public bool IsSelecting => (IsQueue || PlaylistID is not null) && Path.Contains("select=true", StringComparison.OrdinalIgnoreCase);
+    public bool IsSelecting => (IsQueue || PlaylistID is not null || IsLyricsEdit) && Path.Contains("select=true", StringComparison.OrdinalIgnoreCase);
 
     // The playlist whose page this is.
     public Guid? PlaylistID => Segment is "playlist" && Path.Split('/', '?', '#') is [_, var id, ..] && Guid.TryParse(id, out Guid parsed) ? parsed : null;
@@ -38,7 +46,7 @@ public record PageLocation(string Path)
         "queue" => AndroidTexts.QueueTitle,
         "search" => AndroidTexts.NavSearch,
         "lyrics" => AndroidTexts.LyricsTitle,
-        "lyrics-editor" => AndroidTexts.LyricsEditorTitle,
+        "lyrics-editor" => IsLyricsEdit ? AndroidTexts.LyricsEditorTitle : AndroidTexts.LyricsTitle,
         "organiser" => AndroidTexts.OrganiserTitle,
         "invites" => AndroidTexts.InvitesTitle,
         "admin" => AndroidTexts.AdminTitle,

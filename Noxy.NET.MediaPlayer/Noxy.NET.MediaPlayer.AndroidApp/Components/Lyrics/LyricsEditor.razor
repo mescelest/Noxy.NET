@@ -1,0 +1,478 @@
+@inject ILyricsService ServiceLyrics
+@inject IPlayerService ServicePlayer
+@inject ISettingService ServiceSetting
+@inject IState<FeatureLibraryState> StateLibrary
+@inject IToastService ServiceToast
+@inject SongEditSession Session
+@inject SelectedRows Selected
+@inject NavigationManager Navigation
+@inject IJSRuntime JS
+@inherits BaseComponentElementFluxor
+@using Noxy.NET.MediaPlayer.Application.Requests.Lyrics
+@implements IDisposable
+
+<NavigationLock OnBeforeInternalNavigation="OnLeaving"/>
+
+<div @ref="_root" @attributes="AdditionalAttributes" class="@CssClass">
+    @if (_draft is null)
+    {
+        @if (_isLoadFailed)
+        {
+            <MessageBox MessageList="LoadFailedMessageList" Status="StatusEnum.Warning"/>
+        }
+        else
+        {
+            <Loader Loading="true" Label="@AndroidTexts.LyricsLoading"/>
+        }
+    }
+    else
+    {
+        @if (IsSelectingCurrent)
+        {
+            <div class="tools">
+                <span class="handle-space" aria-hidden="true">
+                    <MaterialIcon Icon="drag_indicator" Size="IconSizeEnum.Medium"/>
+                </span>
+                <InputControlCheckbox Option="true" aria-label="@AndroidTexts.LyricsSelectAll" @bind-Value:get="IsAllSelected" @bind-Value:set="ChangeAllSelected"/>
+                <span class="all">@AndroidTexts.LyricsSelectAll</span>
+                <span class="count">@SelectedCountText</span>
+            </div>
+        }
+
+        <ReorderList OnDrop="Drop">
+            <ul>
+                @for (int index = 0; index < _draft.LineList.Count; index++)
+                {
+                    LyricsDraftLine line = _draft.LineList[index];
+                    <LyricsEditorLine @key="line.Key" Line="line" Number="index + 1" IsActive="IsActiveLine(line)" CanStamp="_canStamp" StepMilliseconds="_stepMilliseconds" IsSelecting="IsSelectingCurrent" IsSelected="Selected.Contains(line.Key)" OnToggle="Selected.Toggle"
+                                      OnChanged="FieldChanged" OnTyped="Typed" OnStamp="() => Stamp(line.Key)" OnMenu="OpenLineMenu"/>
+                }
+                @if (_draft.LineList.Count == 0)
+                {
+                    <li class="empty">@AndroidTexts.LyricsEditEmpty</li>
+                }
+            </ul>
+        </ReorderList>
+
+        @if (!IsSelectingCurrent)
+        {
+            <div class="add-row">
+                <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" @onclick="AddLine">
+                    <MaterialIcon Icon="add" Size="IconSizeEnum.Small"/>@AndroidTexts.LyricsAddLine</Button>
+                <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" @onclick="PasteAtEnd">
+                    <MaterialIcon Icon="content_paste" Size="IconSizeEnum.Small"/>@AndroidTexts.LyricsPasteEnd</Button>
+            </div>
+        }
+
+        <LyricsLineSheet IsOpen="IsLineMenuOpen" LineNumber="MenuLineNumber" OnInsert="Insert" OnPaste="Paste" OnClearTime="ClearTime" OnDelete="Delete"/>
+        <LyricsShiftSheet IsOpen="IsShiftOpen" Count="Selected.Count" OnShift="ShiftSelected"/>
+        <LyricsDetailsSheet IsOpen="IsDetailsOpen" Draft="_draft" SongList="SongList" PlayingMediaFileID="ServicePlayer.TemporaryMediaFileID" IsPlaying="ServicePlayer.IsPlaying" OnChanged="FieldChanged" OnTyped="Typed" OnShift="Shift" OnTogglePlay="TogglePlay"/>
+        <LeaveSongSheet IsOpen="IsLeaveOpen" CanSave="CanSave" OnSave="SaveAndLeave" OnDiscard="LeaveAnyway" OnStay="Stay"/>
+    }
+</div>
+
+@code {
+
+    // The sheets of the page, named among its menus. The header's button opens the details.
+    public const string DetailsKey = "lyrics-details";
+    public const string ShiftKey = "lyrics-shift";
+    private const string LineKey = "lyrics-line";
+
+    [Parameter, EditorRequired]
+    public Guid ID { get; set; }
+
+    // The select mode: the lines are dragged by a handle and ticked, for deleting and moving their times.
+    [Parameter]
+    public bool? IsSelecting { get; set; }
+    private bool IsSelectingCurrent => IsSelecting ?? false;
+
+    private ResponseLyricsSource? _source;
+    private LyricsDraft? _draft;
+    private bool _isLoadFailed;
+    private bool _isSaving;
+
+    // Something is typed in a field that has not been left yet, so the draft does not know about it.
+    private bool _isTyping;
+    private bool _isLeaving;
+    private string? _leaveTarget;
+
+    private ElementReference _root;
+
+    // The line whose menu is open, and the line that was just added, which gets the cursor.
+    private Guid _menuKey;
+    private Guid? _focusKey;
+
+    private bool _canStamp;
+    private bool _isPlaying;
+    private Guid? _temporaryMediaFileID;
+    private int _stepMilliseconds = 1000;
+    private int _stampDecimals = SettingCatalog.LyricsStampDecimals.Default;
+
+    private bool IsLineMenuOpen => Navigation.IsRowMenuOpen(LineKey);
+    private bool IsDetailsOpen => Navigation.IsRowMenuOpen(DetailsKey);
+    private bool IsShiftOpen => Navigation.IsRowMenuOpen(ShiftKey);
+    private List<Guid> ShownKeyList => _draft is null ? [] : [.. _draft.LineList.Select(x => x.Key)];
+    private bool IsAllSelected => ShownKeyList.Count > 0 && ShownKeyList.All(Selected.Contains);
+    private string SelectedCountText => Selected.Count == 0 ? string.Empty : string.Format(AndroidTexts.LyricsSelectedCount, Selected.Count);
+    private bool IsLeaveOpen => Navigation.IsRowMenuOpen(LeaveSongSheet.Key);
+    private int MenuLineNumber => _draft is null ? 0 : _draft.IndexOf(_menuKey) + 1;
+
+    private string[] LoadFailedMessageList => [AndroidTexts.LyricsLoadFailed];
+
+    private bool HasChanges => _isTyping || _draft is { IsDirty: true };
+
+    // Saving needs a title and something to save.
+    private bool CanSave => _draft is not null && HasChanges && !string.IsNullOrWhiteSpace(_draft.Title) && !_isSaving;
+
+    // The songs the lyrics are coupled to, as this device knows them.
+    private IReadOnlyList<ResponseMediaFile> SongList => (List<ResponseMediaFile>)[.. StateLibrary.Value.MediaList.Where(x => x.LyricsID == ID).OrderBy(x => x.Title, StringComparer.OrdinalIgnoreCase)];
+
+    // The line the song is at, while a song is loaded to set times against.
+    private Guid? CurrentKey => _canStamp ? _draft?.CurrentKeyAt(ServicePlayer.Position) : null;
+    private bool IsActiveLine(LyricsDraftLine line) => line.Key == CurrentKey;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync();
+
+        _stepMilliseconds = await ServiceSetting.GetLyricsStepMilliseconds();
+        _stampDecimals = await ServiceSetting.GetLyricsStampDecimals();
+        _canStamp = !ServicePlayer.IsDisabled;
+        ServicePlayer.Changed += OnPlayerChanged;
+        Navigation.LocationChanged += OnLocationChanged;
+        Selected.Attach(RemoveLines);
+        Selected.Changed += OnSelectionChanged;
+
+        await Load();
+        PublishSession();
+    }
+
+    // The text of the file is the lines and the other headers; the title, artist and album are the lyrics' own, so they win over a header of the file.
+    private async Task Load()
+    {
+        try
+        {
+            _source = await ServiceLyrics.GetSource(ID);
+            _draft = Build(_source);
+        }
+        catch (Exception exception) when (exception is ApiException or HttpRequestException)
+        {
+            _isLoadFailed = true;
+            ServiceToast.ShowError(exception.ToActionMessage());
+        }
+    }
+
+    private static LyricsDraft Build(ResponseLyricsSource source)
+    {
+        LyricsDraft draft = LyricsDraft.FromText(source.Text);
+        draft.Title = source.Title;
+        draft.Artist = source.Artist;
+        draft.Album = source.Album;
+        draft.MarkSaved();
+
+        return draft;
+    }
+
+    private void PublishSession()
+    {
+        Session.Set(CanSave, _isSaving, Save, Discard);
+    }
+
+    protected override void OnParametersSet()
+    {
+        base.OnParametersSet();
+        if (!IsSelectingCurrent) Selected.Clear();
+    }
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs args)
+    {
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    private void OnSelectionChanged()
+    {
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    private void ChangeAllSelected(bool _)
+    {
+        if (IsAllSelected) Selected.Clear();
+        else Selected.AddRange(ShownKeyList);
+    }
+
+    // The trash button of the header asks for the selected lines to go.
+    private Task RemoveLines(List<Guid> keyList)
+    {
+        if (_draft is null) return Task.CompletedTask;
+
+        foreach (Guid key in keyList) _draft.Remove(key);
+
+        PublishSession();
+        _ = InvokeAsync(StateHasChanged);
+
+        return Task.CompletedTask;
+    }
+
+    // The times of the selected lines, in the order of the list.
+    private void ShiftSelected(TimeSpan delta)
+    {
+        _draft?.Shift(ShownKeyList.Where(Selected.Contains), delta);
+        PublishSession();
+    }
+
+    // The lines are drawn again only when something that shows changes, not for every tick of the position.
+    private void OnPlayerChanged()
+    {
+        bool canStamp = !ServicePlayer.IsDisabled;
+        bool isPlaying = ServicePlayer.IsPlaying;
+        Guid? temporaryMediaFileID = ServicePlayer.TemporaryMediaFileID;
+        bool isCurrentSame = !canStamp ? _currentKey is null : _draft is null || _draft.CurrentKeyAt(ServicePlayer.Position) == _currentKey;
+        if (canStamp == _canStamp && isPlaying == _isPlaying && temporaryMediaFileID == _temporaryMediaFileID && isCurrentSame) return;
+
+        _canStamp = canStamp;
+        _isPlaying = isPlaying;
+        _temporaryMediaFileID = temporaryMediaFileID;
+        _currentKey = CurrentKey;
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    // The line the song was at when the lines were last drawn.
+    private Guid? _currentKey;
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        base.OnAfterRender(firstRender);
+        _currentKey = CurrentKey;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        await base.OnAfterRenderAsync(firstRender);
+        if (_focusKey is not { } key) return;
+
+        _focusKey = null;
+        IJSObjectReference module = await JS.InvokeAsync<IJSObjectReference>("import", JS.GetComponentPath(typeof(LyricsEditor), local: true));
+        try
+        {
+            await module.InvokeVoidAsync("FocusLine", _root, key);
+            await module.DisposeAsync();
+        }
+        catch (JSDisconnectedException) { }
+        catch (JSException) { }
+    }
+
+    private void Typed()
+    {
+        _isTyping = true;
+        PublishSession();
+    }
+
+    private void FieldChanged()
+    {
+        _isTyping = false;
+        PublishSession();
+    }
+
+    // The line gets the time of the song as it is now.
+    private void Stamp(Guid key)
+    {
+        if (_draft is null || !_canStamp) return;
+
+        _draft.Stamp(key, ServicePlayer.Position, _stampDecimals);
+        PublishSession();
+    }
+
+    private void OpenLineMenu(Guid key)
+    {
+        _menuKey = key;
+        Navigation.OpenRowMenu(LineKey);
+    }
+
+    private void Insert(bool after)
+    {
+        if (_draft is null || _draft.IndexOf(_menuKey) is not (>= 0 and var index)) return;
+
+        _focusKey = _draft.Add(string.Empty, after ? index + 1 : index).Key;
+        PublishSession();
+    }
+
+    private void Paste((string Text, bool After) paste)
+    {
+        if (_draft is null || _draft.IndexOf(_menuKey) is not (>= 0 and var index)) return;
+
+        _draft.Paste(paste.Text, paste.After ? index + 1 : index);
+        PublishSession();
+    }
+
+    private void ClearTime()
+    {
+        _draft?.ClearTime([_menuKey]);
+        PublishSession();
+    }
+
+    private void Delete()
+    {
+        _draft?.Remove(_menuKey);
+        PublishSession();
+    }
+
+    // The row under the lines adds an empty one at the end, with the cursor in it.
+    private void AddLine()
+    {
+        if (_draft is null) return;
+
+        _focusKey = _draft.Add(string.Empty).Key;
+        PublishSession();
+    }
+
+    private void PasteAtEnd()
+    {
+        if (_draft is null) return;
+
+        _menuKey = _draft.LineList.Count > 0 ? _draft.LineList[^1].Key : Guid.Empty;
+        Navigation.OpenRowMenu(LineKey);
+    }
+
+    private void Shift(TimeSpan delta)
+    {
+        _draft?.Shift(_draft.LineList.Select(x => x.Key), delta);
+        PublishSession();
+    }
+
+    // A line was dropped before or after another.
+    private void Drop((Guid ItemID, Guid TargetID, bool After) drop)
+    {
+        if (_draft is null) return;
+
+        int from = _draft.IndexOf(drop.ItemID);
+        int target = _draft.IndexOf(drop.TargetID);
+        if (from < 0 || target < 0) return;
+
+        // The index the line has once it is taken out of the list.
+        if (from < target) target--;
+
+        _draft.Move(drop.ItemID, drop.After ? target + 1 : target);
+        PublishSession();
+    }
+
+    // A song of the lyrics plays outside the queue so the lines can be stamped against it: its button plays it, pauses it or plays it on.
+    private async Task TogglePlay(Guid mediaFileID)
+    {
+        try
+        {
+            if (ServicePlayer.TemporaryMediaFileID != mediaFileID) await ServicePlayer.PlayTemporary(mediaFileID);
+            else if (ServicePlayer.IsPlaying) await ServicePlayer.Pause();
+            else await ServicePlayer.Resume();
+        }
+        catch (Exception exception) when (exception is ApiException or HttpRequestException)
+        {
+            ServiceToast.ShowError(exception.ToActionMessage());
+        }
+    }
+
+    private void Discard()
+    {
+        if (_source is null) return;
+
+        _draft = Build(_source);
+        _isTyping = false;
+        PublishSession();
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    private async Task Save()
+    {
+        await SaveWithResult();
+    }
+
+    private async Task<bool> SaveWithResult()
+    {
+        if (_draft is null || _isSaving || !CanSave) return false;
+
+        _isSaving = true;
+        PublishSession();
+        try
+        {
+            await ServiceLyrics.Update(ID, new RequestUpdateLyrics { Title = _draft.Title ?? string.Empty, Artist = _draft.Artist, Album = _draft.Album, Text = _draft.ToText(), ReplaceExisting = false });
+            _draft.MarkSaved();
+            _isTyping = false;
+            _source = await ServiceLyrics.GetSource(ID);
+            ServiceToast.ShowSuccess(AndroidTexts.LyricsSaved);
+
+            return true;
+        }
+        catch (ApiException exception) when (exception.Status == HttpStatusCode.Conflict)
+        {
+            ServiceToast.ShowWarning(AndroidTexts.LyricsConflict);
+
+            return false;
+        }
+        catch (Exception exception) when (exception is ApiException or HttpRequestException)
+        {
+            ServiceToast.ShowError(exception.ToActionMessage());
+
+            return false;
+        }
+        finally
+        {
+            _isSaving = false;
+            PublishSession();
+            await InvokeAsync(StateHasChanged);
+        }
+    }
+
+    // The select mode is in the address, so going into it or out of it is no leaving either.
+    private bool IsSamePage(string target) => new Uri(target).AbsolutePath == new Uri(Navigation.Uri).AbsolutePath;
+
+    // Leaving with changes that are not saved asks first. A step to the address already open (a sheet opening or closing, Android's back from one) is not leaving.
+    private async Task OnLeaving(LocationChangingContext context)
+    {
+        if (_isLeaving || !HasChanges || IsSamePage(context.TargetLocation)) return;
+
+        context.PreventNavigation();
+        _leaveTarget = context.TargetLocation;
+        Navigation.OpenRowMenu(LeaveSongSheet.Key);
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private async Task SaveAndLeave()
+    {
+        if (await SaveWithResult()) LeaveAnyway();
+    }
+
+    // The sheet's step in the history is taken by the place left for.
+    private void LeaveAnyway()
+    {
+        _isLeaving = true;
+        if (_leaveTarget is not null) Navigation.NavigateTo(_leaveTarget, new NavigationOptions { ReplaceHistoryEntry = true });
+    }
+
+    private async Task Stay()
+    {
+        await JS.InvokeVoidAsync("history.back");
+    }
+
+    public void Dispose()
+    {
+        Selected.Changed -= OnSelectionChanged;
+        Selected.Detach(RemoveLines);
+    }
+
+    protected override async ValueTask DisposeAsyncCore(bool disposing)
+    {
+        ServicePlayer.Changed -= OnPlayerChanged;
+        Navigation.LocationChanged -= OnLocationChanged;
+        Session.Clear();
+        try
+        {
+            await ServicePlayer.EndTemporary();
+        }
+        catch (Exception exception) when (exception is ApiException or HttpRequestException)
+        {
+            ServiceToast.ShowError(exception.ToActionMessage());
+        }
+
+        await base.DisposeAsyncCore(disposing);
+    }
+
+}

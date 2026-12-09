@@ -258,51 +258,6 @@ namespace Noxy.NET.MediaPlayer.WindowsApp.Resources {
         }
         
         /// <summary>
-        ///     Looks up a localized string similar to Delete.
-        /// </summary>
-        public static string ConfirmDeleteAccept {
-            get {
-                return ResourceManager.GetString("ConfirmDeleteAccept", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///     Looks up a localized string similar to Delete {0} from your library?.
-        /// </summary>
-        public static string ConfirmDeleteMessage {
-            get {
-                return ResourceManager.GetString("ConfirmDeleteMessage", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///     Looks up a localized string similar to Delete from library.
-        /// </summary>
-        public static string ConfirmDeleteTitle {
-            get {
-                return ResourceManager.GetString("ConfirmDeleteTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///     Looks up a localized string similar to {0} of them are hidden by the current search..
-        /// </summary>
-        public static string ConfirmHiddenMany {
-            get {
-                return ResourceManager.GetString("ConfirmHiddenMany", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///     Looks up a localized string similar to 1 of them is hidden by the current search..
-        /// </summary>
-        public static string ConfirmHiddenOne {
-            get {
-                return ResourceManager.GetString("ConfirmHiddenOne", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///     Looks up a localized string similar to Continue.
         /// </summary>
         public static string ContinueTitle {
@@ -826,7 +781,7 @@ namespace Noxy.NET.MediaPlayer.WindowsApp.Resources {
         }
         
         /// <summary>
-        ///     Looks up a localized string similar to Edit….
+        ///     Looks up a localized string similar to Edit song details.
         /// </summary>
         public static string LibraryEdit {
             get {
@@ -1714,24 +1669,6 @@ namespace Noxy.NET.MediaPlayer.WindowsApp.Resources {
         }
         
         /// <summary>
-        ///     Looks up a localized string similar to {0} media files.
-        /// </summary>
-        public static string MediaFileCountMany {
-            get {
-                return ResourceManager.GetString("MediaFileCountMany", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///     Looks up a localized string similar to {0} media file.
-        /// </summary>
-        public static string MediaFileCountOne {
-            get {
-                return ResourceManager.GetString("MediaFileCountOne", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///     Looks up a localized string similar to Artists.
         /// </summary>
         public static string MetadataDialogArtists {
@@ -2614,7 +2551,7 @@ public static string PlaylistMarkDownloaded {
         }
         
         /// <summary>
-        ///     Looks up a localized string similar to Edit….
+        ///     Looks up a localized string similar to Edit playlist.
         /// </summary>
         public static string PlaylistEdit {
             get {

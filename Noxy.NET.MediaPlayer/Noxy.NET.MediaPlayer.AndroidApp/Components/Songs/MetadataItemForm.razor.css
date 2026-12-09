@@ -1,0 +1,60 @@
+.identity {
+    display: flex;
+    flex-flow: row;
+    align-items: flex-start;
+    column-gap: var(--size-gap-sm);
+}
+
+.name {
+    flex: 1 1 auto;
+    min-width: 0;
+    --input-flex: 1 1 auto;
+}
+
+/* The picture is a button: a tap on it picks a picture, and a small pencil in its corner says so. */
+.picture {
+    position: relative;
+    display: flex;
+    flex: 0 0 auto;
+    padding: 0;
+    border: none;
+    border-radius: var(--size-border-radius-md);
+    background: transparent;
+}
+
+.badge {
+    position: absolute;
+    right: var(--size-gap-xxxs);
+    bottom: var(--size-gap-xxxs);
+    display: flex;
+    padding: var(--size-gap-tiny);
+    border: var(--size-border-width-sm) solid var(--color-offset-primary-lg);
+    border-radius: 50%;
+    background: var(--color-primary);
+    color: var(--color-complementary);
+}
+
+.artists {
+    display: flex;
+    flex-flow: column;
+    row-gap: var(--size-gap-xs);
+}
+
+.heading {
+    color: var(--color-muted);
+    font: var(--font-message);
+}
+
+.actions {
+    display: flex;
+    flex-flow: row;
+    justify-content: flex-end;
+    column-gap: var(--size-gap-xs);
+}
+
+.fields {
+    --input-flex: 1 1 auto;
+    display: flex;
+    flex-flow: column;
+    row-gap: var(--size-gap-xs);
+}

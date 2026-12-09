@@ -1,0 +1,121 @@
+@inject IState<FeatureMetadataListState> StateMetadataList
+@inject NavigationManager Navigation
+@inject IJSRuntime JS
+@inject IMetadataActionService ServiceMetadataAction
+@inject IToastService ServiceToast
+@inherits BaseComponentElementFluxor
+
+<BottomSheet @attributes="AdditionalAttributes" class="@CssClass" IsOpen="IsOpen" Label="@AndroidTexts.MetadataMenu">
+    @if (IsOpen && Item is { } item)
+    {
+        <h2 class="heading text-ellipsis">@HeadingOf(item)</h2>
+        @if (_isEditing)
+        {
+            <div class="choices">
+                <MetadataItemForm Kind="Kind" ItemID="ID" OnSaved="Saved" OnCancel="Close"/>
+            </div>
+        }
+        else
+        {
+            <div class="choices">
+                <div class="block">
+                    <MenuButton Icon="play_arrow" Text="@AndroidTexts.MetadataMenuPlay" Disabled="@IsPlayDisabled" OnClick="Play"/>
+                    <MenuButton Icon="edit" Text="@EditText" OnClick="StartEdit"/>
+                </div>
+                <div class="block removals">
+                    <MenuConfirmButton Icon="delete" Text="@DeleteText" OnConfirm="Delete"/>
+                </div>
+            </div>
+        }
+    }
+</BottomSheet>
+
+@code {
+
+    [Parameter, EditorRequired]
+    public MetadataKindEnum Kind { get; set; }
+
+    [Parameter, EditorRequired]
+    public Guid ID { get; set; }
+
+    // Whether there is a song to play.
+    [Parameter]
+    public bool? HasSongs { get; set; }
+    private bool IsPlayDisabled => !(HasSongs ?? false);
+
+    // The page plays; the menu only says that Play was chosen.
+    [Parameter]
+    public EventCallback OnPlay { get; set; }
+
+    private bool _isEditing;
+
+    private bool IsOpen => Navigation.IsMetadataMenuOpen;
+    private MetadataItem? Item => StateMetadataList.Value.ItemMapOf(Kind).GetValueOrDefault(ID);
+
+    private string KindWord => Kind switch
+    {
+            MetadataKindEnum.Artist => AndroidTexts.SongKindArtist,
+            MetadataKindEnum.Album => AndroidTexts.SongKindAlbum,
+            MetadataKindEnum.Genre => AndroidTexts.SongKindGenre,
+            _ => throw new InvalidEnumArgumentException(nameof(Kind), (int)Kind, typeof(MetadataKindEnum))
+    };
+
+    private string EditText => string.Format(AndroidTexts.MetadataMenuEdit, KindWord);
+    private string DeleteText => string.Format(AndroidTexts.MetadataMenuDelete, KindWord);
+
+    // The name; while it is edited, the heading says so.
+    private string HeadingOf(MetadataItem item) => _isEditing ? string.Format(AndroidTexts.MetadataEditHeading, item.Name) : item.Name;
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        Navigation.LocationChanged += OnLocationChanged;
+    }
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs args)
+    {
+        if (!IsOpen) _isEditing = false;
+
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    private void StartEdit()
+    {
+        _isEditing = true;
+    }
+
+    private async Task Close()
+    {
+        if (IsOpen) await JS.InvokeVoidAsync("history.back");
+    }
+
+    private Task Saved(Guid id) => Close();
+
+    // The menu is a step of its own: it is left first, so that the page can leave once the item is gone.
+    private async Task Delete()
+    {
+        await Close();
+        try
+        {
+            await ServiceMetadataAction.Delete(Kind, ID);
+        }
+        catch (Exception exception)
+        {
+            ServiceToast.ShowError(exception.ToActionMessage());
+        }
+    }
+
+    // The menu is a step of its own: it is left first.
+    private async Task Play()
+    {
+        await Close();
+        await OnPlay.InvokeAsync();
+    }
+
+    protected override async ValueTask DisposeAsyncCore(bool disposing)
+    {
+        Navigation.LocationChanged -= OnLocationChanged;
+        await base.DisposeAsyncCore(disposing);
+    }
+
+}

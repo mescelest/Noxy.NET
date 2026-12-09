@@ -35,6 +35,14 @@ public class SelectedRows
         Changed?.Invoke();
     }
 
+    // Ticks all of the rows at once, so the lists and buttons that follow the selection draw once, not once for each row.
+    public void AddRange(IEnumerable<Guid> idList)
+    {
+        int before = _set.Count;
+        _set.UnionWith(idList);
+        if (_set.Count != before) Changed?.Invoke();
+    }
+
     // Forgets the rows that are no longer there.
     public void Keep(IEnumerable<Guid> idList)
     {

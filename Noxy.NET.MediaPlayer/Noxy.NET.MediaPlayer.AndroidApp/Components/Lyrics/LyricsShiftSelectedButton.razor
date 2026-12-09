@@ -1,0 +1,36 @@
+@inject SelectedRows Selected
+@inject NavigationManager Navigation
+@inherits BaseComponentElement
+@implements IDisposable
+
+<Button @attributes="AdditionalAttributes" class="@CssClass" Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" IsIcon="true" title="@AndroidTexts.LyricsShiftSelected"
+        aria-label="@AndroidTexts.LyricsShiftSelected" disabled="@HasNone" @onclick="Open">
+    <MaterialIcon Icon="more_time" Size="IconSizeEnum.Medium"/>
+</Button>
+
+@code {
+
+    private bool HasNone => Selected.Count == 0;
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        Selected.Changed += OnSelectionChanged;
+    }
+
+    private void OnSelectionChanged()
+    {
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    private void Open()
+    {
+        Navigation.OpenRowMenu(LyricsEditor.ShiftKey);
+    }
+
+    public void Dispose()
+    {
+        Selected.Changed -= OnSelectionChanged;
+    }
+
+}

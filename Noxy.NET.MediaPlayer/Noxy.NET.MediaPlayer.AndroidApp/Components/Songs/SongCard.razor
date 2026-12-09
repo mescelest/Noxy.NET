@@ -1,0 +1,12 @@
+@inherits BaseComponentElement
+
+<section @attributes="AdditionalAttributes" class="@CssClass">
+    @ChildContent
+</section>
+
+@code {
+
+    [Parameter, EditorRequired]
+    public RenderFragment? ChildContent { get; set; }
+
+}

@@ -1,0 +1,68 @@
+/* Two lines of fixed height: the controls, then the text, which takes the whole width. */
+.LyricsEditorLine {
+    display: flex;
+    flex-flow: column;
+    flex: 0 0 auto;
+    row-gap: var(--size-gap-xxs);
+    padding-block: var(--size-gap-sm);
+    border-inline-start: var(--size-border-width-md) solid transparent;
+    border-block-end: var(--size-border-width-sm) solid var(--color-offset-primary-lg);
+    /* A long press opens the menu, so it must not select the text. */
+    user-select: none;
+}
+
+/* A selected line has a faint highlight. */
+.LyricsEditorLine[data-selected] {
+    background: var(--color-offset-primary-sm);
+}
+
+/* The line the song is at has only the bar. */
+.LyricsEditorLine[data-current] {
+    border-inline-start-color: var(--color-theme);
+}
+
+/* The time is in the middle of the line, with what comes before it and after it of one width. */
+.top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: var(--size-gap-xxs);
+}
+
+.lead {
+    display: flex;
+    flex-flow: row;
+    align-items: center;
+    column-gap: var(--size-gap-xxs);
+}
+
+.trail {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.handle {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-muted);
+    /* The finger drags the handle, not the page. */
+    touch-action: none;
+}
+
+.text {
+    display: flex;
+    flex: 0 0 auto;
+    padding-inline: var(--size-gap-xxs);
+}
+
+.text ::deep > .TemplateInputControlTextual {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.text ::deep > .TemplateInputControlTextual > .text-input {
+    width: 100%;
+    user-select: text;
+}

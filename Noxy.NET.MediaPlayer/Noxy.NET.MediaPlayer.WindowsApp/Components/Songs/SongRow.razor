@@ -1,11 +1,11 @@
 @inherits BaseComponentElement
 
-@* One line of the header of the song page: the label, what the song has, and the pencil after it (what it opens is the caller's). *@
+@* One line of the header of the song page: the label, what the song has, and the button after it (a pencil, or the icon the caller gives) (what it opens is the caller's). *@
 <div @attributes="AdditionalAttributes" class="@CssClass" data-pending="@IsPendingCurrent">
     <span class="label">@Label:</span>
     <span class="items">@ChildContent</span>
     <Button Type="@HTMLButtonTypeEnum.Button" class="edit" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@EditText" title="@EditText" @onclick="ClickEditHandler">
-        <MaterialIcon class="pencil" Icon="edit" Size="IconSizeEnum.ExtraSmall"/>
+        <MaterialIcon class="@IconClass" Icon="@IconCurrent" Size="IconSizeEnum.ExtraSmall"/>
     </Button>
     @if (IsPendingCurrent)
     {
@@ -15,10 +15,12 @@
 
 @code {
 
+    private const string PencilIcon = "edit";
+
     [Parameter, EditorRequired]
     public string Label { get; set; }
 
-    // The tooltip and label of the pencil.
+    // The tooltip and label of the button.
     [Parameter, EditorRequired]
     public string EditText { get; set; }
 
@@ -30,6 +32,14 @@
     [Parameter]
     public bool? IsPending { get; set; }
     private bool IsPendingCurrent => IsPending ?? false;
+
+    // The icon of the button: the pencil, unless the line opens something rather than edits it here (an arrow).
+    [Parameter]
+    public string? Icon { get; set; }
+    private string IconCurrent => Icon ?? PencilIcon;
+
+    // Only the pencil is drawn high in its box. Never null: a class that is passed as null breaks the component's attributes.
+    private string IconClass => IconCurrent == PencilIcon ? "pencil" : string.Empty;
 
     [Parameter]
     public EventCallback OnEdit { get; set; }

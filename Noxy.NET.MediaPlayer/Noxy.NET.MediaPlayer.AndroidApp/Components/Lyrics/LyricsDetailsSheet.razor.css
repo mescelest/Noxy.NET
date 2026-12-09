@@ -1,0 +1,86 @@
+.heading {
+    flex: 0 0 auto;
+    margin: 0;
+    padding: var(--size-gap-xs) 0;
+    font: var(--font-body);
+}
+
+.body {
+    display: flex;
+    flex-flow: column;
+    row-gap: var(--size-gap-xs);
+    --input-flex: 1 1 auto;
+}
+
+.field {
+    display: flex;
+    flex-flow: column;
+    row-gap: var(--size-gap-tiny);
+}
+
+.label {
+    color: var(--color-muted);
+    font: var(--font-message);
+}
+
+/* A field fills the sheet, and in the row of the move the box takes what the button leaves. */
+.field ::deep > .TemplateInputControlTextual,
+.field ::deep > .shift {
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+.shift ::deep > .TemplateInputControlTextual {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+/* The box inside is as wide as the one around it. */
+.field ::deep > .TemplateInputControlTextual > input,
+.shift ::deep > .TemplateInputControlTextual > input {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+.shift {
+    display: flex;
+    flex-flow: row;
+    align-items: center;
+    column-gap: var(--size-gap-xs);
+}
+
+.muted {
+    margin: 0;
+    color: var(--color-muted);
+}
+
+.songs {
+    display: flex;
+    flex-flow: column;
+    row-gap: var(--size-gap-xs);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.songs > li {
+    display: flex;
+    flex-flow: row;
+    align-items: center;
+    column-gap: var(--size-gap-xs);
+}
+
+.song {
+    display: flex;
+    flex-flow: column;
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.detail {
+    color: var(--color-muted);
+    font: var(--font-message);
+}

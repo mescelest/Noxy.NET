@@ -1,0 +1,137 @@
+@inject ILyricsService ServiceLyrics
+@inject IToastService ServiceToast
+@inject NavigationManager Navigation
+@inject IJSRuntime JS
+@inherits BaseComponentElementFluxor
+@implements IDisposable
+
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    @if (_rowList is null)
+    {
+        <Loader Loading="true" Label="@AndroidTexts.LyricsLoading"/>
+    }
+    else if (_rowList.Count == 0)
+    {
+        <EmptyState Title="@AndroidTexts.LyricsOverviewEmpty"/>
+    }
+    else
+    {
+        <SearchField Label="@AndroidTexts.ListSearch" Value="@_query.Search" ValueChanged="ChangeSearch"/>
+        @if (_shownList.Count == 0)
+        {
+            <EmptyState Title="@AndroidTexts.LyricsOverviewNoMatches"/>
+        }
+        else
+        {
+            <ul>
+                @foreach (ResponseLyrics lyrics in _shownList)
+                {
+                    <LyricsOverviewRow @key="lyrics.ID" Lyrics="lyrics" OnOpen="Open" OnMenu="OpenMenu"/>
+                }
+            </ul>
+        }
+    }
+
+    <BottomSheet IsOpen="IsMenuOpen" Label="@AndroidTexts.LyricsRowMenu">
+        <h2 class="heading text-ellipsis">@MenuTitle</h2>
+        <div class="choices">
+            <MenuButton Icon="edit" Text="@AndroidTexts.LyricsRowEdit" OnClick="EditChosen"/>
+            <MenuConfirmButton Icon="delete" Text="@AndroidTexts.LyricsRowDelete" OnConfirm="DeleteChosen"/>
+        </div>
+    </BottomSheet>
+</div>
+
+@code {
+
+    private const string MenuKey = "lyrics-row";
+
+    private List<ResponseLyrics>? _rowList;
+    private LyricsListQuery _query = LyricsListQuery.Default;
+    private List<ResponseLyrics> _shownList = [];
+    private Guid _menuID;
+
+    private bool IsMenuOpen => Navigation.IsRowMenuOpen(MenuKey);
+    private string MenuTitle => _rowList?.FirstOrDefault(x => x.ID == _menuID)?.Title ?? string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync();
+        Navigation.LocationChanged += OnLocationChanged;
+        await Load();
+    }
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs args)
+    {
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    private async Task Load()
+    {
+        try
+        {
+            _rowList = await ServiceLyrics.GetList();
+        }
+        catch (Exception exception) when (exception is ApiException or HttpRequestException)
+        {
+            _rowList = [];
+            ServiceToast.ShowError(exception.ToActionMessage());
+        }
+
+        Rebuild();
+    }
+
+    private void Rebuild()
+    {
+        _shownList = _query.Apply(_rowList ?? []);
+    }
+
+    private void ChangeSearch(string search)
+    {
+        _query = _query.WithSearch(search);
+        Rebuild();
+    }
+
+    private void Open(Guid id)
+    {
+        Navigation.NavigateTo($"lyrics-editor/{id}");
+    }
+
+    private void OpenMenu(Guid id)
+    {
+        _menuID = id;
+        Navigation.OpenRowMenu(MenuKey);
+    }
+
+    private async Task Close()
+    {
+        if (IsMenuOpen) await JS.InvokeVoidAsync("history.back");
+    }
+
+    // The menu is a step of its own: it is left first.
+    private async Task EditChosen()
+    {
+        await Close();
+        Open(_menuID);
+    }
+
+    private async Task DeleteChosen()
+    {
+        await Close();
+        try
+        {
+            await ServiceLyrics.Delete([_menuID]);
+        }
+        catch (Exception exception) when (exception is ApiException or HttpRequestException)
+        {
+            ServiceToast.ShowError(exception.ToActionMessage());
+        }
+
+        await Load();
+    }
+
+    public void Dispose()
+    {
+        Navigation.LocationChanged -= OnLocationChanged;
+    }
+
+}

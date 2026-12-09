@@ -1,0 +1,131 @@
+@inject IJSRuntime JS
+@inherits BaseComponentElement
+
+<BottomSheet @attributes="AdditionalAttributes" class="@CssClass" IsOpen="IsOpen" Label="@AndroidTexts.LyricsLineMenu">
+    @if (IsOpenCurrent)
+    {
+        <h2 class="heading text-ellipsis">@HeadingText</h2>
+        @if (_isPasting)
+        {
+            <div class="choices">
+                <p class="hint">@AndroidTexts.LyricsPasteHint</p>
+                <textarea class="paste" rows="6" aria-label="@AndroidTexts.LyricsPasteHeading" @bind="_pasteText" @bind:event="oninput"></textarea>
+                <div class="actions">
+                    <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" @onclick="CancelPaste">@AndroidTexts.LyricsPasteCancel</Button>
+                    <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" disabled="@IsPasteDisabled" @onclick="ApplyPaste">@AndroidTexts.LyricsPasteApply</Button>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="choices">
+                <div class="block">
+                    <MenuButton Icon="vertical_align_top" Text="@AndroidTexts.LyricsInsertBefore" OnClick="InsertBefore"/>
+                    <MenuButton Icon="vertical_align_bottom" Text="@AndroidTexts.LyricsInsertAfter" OnClick="InsertAfter"/>
+                    <MenuButton Icon="content_paste" Text="@AndroidTexts.LyricsPasteBefore" OnClick="PasteBefore"/>
+                    <MenuButton Icon="content_paste_go" Text="@AndroidTexts.LyricsPasteAfter" OnClick="PasteAfter"/>
+                    <MenuButton Icon="timer_off" Text="@AndroidTexts.LyricsClearTime" OnClick="ClearTime"/>
+                </div>
+                <div class="block removals">
+                    <MenuConfirmButton Icon="delete" Text="@AndroidTexts.LyricsLineDelete" OnConfirm="Delete"/>
+                </div>
+            </div>
+        }
+    }
+</BottomSheet>
+
+@code {
+
+    [Parameter]
+    public bool? IsOpen { get; set; }
+    private bool IsOpenCurrent => IsOpen ?? false;
+
+    // The place of the line in the list, from one.
+    [Parameter]
+    public int? LineNumber { get; set; }
+    private int LineNumberCurrent => LineNumber ?? 0;
+
+    [Parameter]
+    public EventCallback<bool> OnInsert { get; set; }
+
+    // The text to paste, and whether it goes after the line.
+    [Parameter]
+    public EventCallback<(string Text, bool After)> OnPaste { get; set; }
+
+    [Parameter]
+    public EventCallback OnClearTime { get; set; }
+
+    [Parameter]
+    public EventCallback OnDelete { get; set; }
+
+    private bool _isPasting;
+    private bool _pasteAfter;
+    private string _pasteText = string.Empty;
+
+    private string HeadingText => string.Format(AndroidTexts.LyricsLineHeading, LineNumberCurrent);
+    private bool IsPasteDisabled => string.IsNullOrWhiteSpace(_pasteText);
+
+    protected override void OnParametersSet()
+    {
+        base.OnParametersSet();
+        if (IsOpenCurrent) return;
+
+        _isPasting = false;
+        _pasteText = string.Empty;
+    }
+
+    // The menu is a step of its own: it is left first, then the page does what was chosen.
+    private async Task Close()
+    {
+        if (IsOpenCurrent) await JS.InvokeVoidAsync("history.back");
+    }
+
+    private async Task InsertBefore()
+    {
+        await Close();
+        await OnInsert.InvokeAsync(false);
+    }
+
+    private async Task InsertAfter()
+    {
+        await Close();
+        await OnInsert.InvokeAsync(true);
+    }
+
+    private void PasteBefore()
+    {
+        _pasteAfter = false;
+        _isPasting = true;
+    }
+
+    private void PasteAfter()
+    {
+        _pasteAfter = true;
+        _isPasting = true;
+    }
+
+    private void CancelPaste()
+    {
+        _isPasting = false;
+    }
+
+    private async Task ApplyPaste()
+    {
+        string text = _pasteText;
+        await Close();
+        await OnPaste.InvokeAsync((text, _pasteAfter));
+    }
+
+    private async Task ClearTime()
+    {
+        await Close();
+        await OnClearTime.InvokeAsync();
+    }
+
+    private async Task Delete()
+    {
+        await Close();
+        await OnDelete.InvokeAsync();
+    }
+
+}

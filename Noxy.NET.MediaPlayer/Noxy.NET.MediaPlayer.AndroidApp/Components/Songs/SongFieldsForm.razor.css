@@ -1,0 +1,37 @@
+.fields {
+    /* The fields fill the width of the page. */
+    --input-flex: 1 1 auto;
+    display: flex;
+    flex-flow: column;
+    row-gap: var(--size-gap-xs);
+}
+
+/* Three equal columns that never grow past the screen. */
+.numbers {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: var(--size-gap-xs);
+}
+
+/* The labels are as small and faded as the labels of the rows below. */
+.fields ::deep > .InputGroupText > .TemplateInputGroup > .wrapper > .title,
+.fields ::deep > .InputGroupTextArea > .TemplateInputGroup > .wrapper > .title,
+.numbers ::deep > .InputGroupInteger > .TemplateInputGroup > .wrapper > .title {
+    color: var(--color-muted);
+    font: var(--font-message);
+}
+
+.fields ::deep > .InputGroupText > .TemplateInputGroup > .wrapper > .title > b,
+.fields ::deep > .InputGroupTextArea > .TemplateInputGroup > .wrapper > .title > b,
+.numbers ::deep > .InputGroupInteger > .TemplateInputGroup > .wrapper > .title > b {
+    font-weight: inherit;
+}
+
+.numbers ::deep > .InputGroupInteger > .TemplateInputGroup > .wrapper > .control > .InputElementInteger {
+    min-width: 0;
+    width: 100%;
+}
+
+.fields ::deep > .InputGroupTextArea > .TemplateInputGroup > .wrapper > .control > .InputElementTextArea {
+    resize: none;
+}

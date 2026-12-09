@@ -1,0 +1,25 @@
+.SongLyricsRow {
+    display: flex;
+    flex-flow: row;
+    align-items: center;
+    column-gap: var(--size-gap-xs);
+}
+
+.text {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+dt {
+    color: var(--color-muted);
+    font: var(--font-message);
+}
+
+dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.none {
+    color: var(--color-muted);
+}

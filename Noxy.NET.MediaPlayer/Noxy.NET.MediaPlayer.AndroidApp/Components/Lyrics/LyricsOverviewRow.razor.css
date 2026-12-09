@@ -1,0 +1,33 @@
+.LyricsOverviewRow {
+    display: flex;
+    flex-flow: row;
+    flex: 0 0 auto;
+    align-items: center;
+    height: var(--size-control-xl);
+    column-gap: var(--size-gap-xxs);
+}
+
+.open {
+    display: flex;
+    flex-flow: column;
+    flex: 1 1 auto;
+    justify-content: center;
+    row-gap: var(--size-gap-tiny);
+    min-width: 0;
+    height: 100%;
+    padding: 0;
+    border: none;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+}
+
+.title {
+    font: var(--font-body);
+}
+
+.detail {
+    color: var(--color-muted);
+    font: var(--font-message);
+}
