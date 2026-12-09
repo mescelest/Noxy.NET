@@ -1,0 +1,470 @@
+{
+  "$id": "1",
+  "ColorList": {
+    "$id": "2",
+    "$values": [
+      {
+        "$id": "3",
+        "Type": "Border",
+        "Color": {
+          "$id": "4",
+          "Name": "Tier 1",
+          "Red": 235,
+          "Green": 35,
+          "Blue": 40,
+          "Alpha": 255,
+          "ID": "0058f991-ff69-4320-bb81-2399a3ddc88f"
+        }
+      },
+      {
+        "$id": "5",
+        "Type": "Border",
+        "Color": {
+          "$id": "6",
+          "Name": "Tier 2",
+          "Red": 240,
+          "Green": 90,
+          "Blue": 35,
+          "Alpha": 255,
+          "ID": "29f15a0a-4913-47d1-b88a-cd18a1574120"
+        }
+      },
+      {
+        "$id": "7",
+        "Type": "Border",
+        "Color": {
+          "$id": "8",
+          "Name": "Tier 3",
+          "Red": 165,
+          "Green": 95,
+          "Blue": 235,
+          "Alpha": 255,
+          "ID": "a3530b05-2b2a-4111-8ba1-07f35839f05a"
+        }
+      },
+      {
+        "$id": "9",
+        "Type": "Border",
+        "Color": {
+          "$id": "10",
+          "Name": "Tier 4",
+          "Red": 50,
+          "Green": 95,
+          "Blue": 255,
+          "Alpha": 255,
+          "ID": "90cd8727-e441-4e94-8f78-cc9a53b7ab4a"
+        }
+      },
+      {
+        "$id": "11",
+        "Type": "Border",
+        "Color": {
+          "$id": "12",
+          "Name": "Tier 5",
+          "Red": 70,
+          "Green": 190,
+          "Blue": 50,
+          "Alpha": 255,
+          "ID": "91de62e1-72ed-4351-98d1-e76d0c814491"
+        }
+      }
+    ]
+  },
+  "Group": {
+    "$id": "13",
+    "Name": "Currency",
+    "BlockList": {
+      "$id": "14",
+      "$values": [
+        {
+          "$id": "15",
+          "Name": "Tier 1",
+          "IsShow": true,
+          "ClassList": {
+            "$id": "16",
+            "$values": []
+          },
+          "BaseTypeList": {
+            "$id": "17",
+            "$values": [
+              "Mirror of Kalandra",
+              "Hinekora\u0027s Lock",
+              "Fracturing Orb",
+              "Divine Orb",
+              "Perfect Chaos Orb",
+              "Perfect Exalted Orb",
+              "Ancient Collarbone",
+              "Ancient Jawbone",
+              "Ancient Rib",
+              "Altered Collarbone",
+              "Perfect Flux",
+              "Olroth\u0027s Crest of the Sun",
+              "Revered Starlit Ore",
+              "Veridical Starlit Ore",
+              "Warding Starlit Ore",
+              "Venerable Starlit Ore",
+              "Architect\u0027s Orb",
+              "Vaal Cultivation Orb",
+              "Crystallised Corruption",
+              "Vaal Catalysing Infuser",
+              "Core Destabiliser"
+            ]
+          },
+          "RuleList": {
+            "$id": "18",
+            "$values": [
+              {
+                "$id": "19",
+                "$type": "FilterColor",
+                "Value": {
+                  "$id": "20",
+                  "Name": "Tier 1",
+                  "Red": 235,
+                  "Green": 35,
+                  "Blue": 40,
+                  "Alpha": 255,
+                  "ID": "0058f991-ff69-4320-bb81-2399a3ddc88f"
+                },
+                "Keyword": "SetBorderColor",
+                "ID": "019eff30-f5a3-7e28-835a-0914e6108a91"
+              },
+              {
+                "$id": "21",
+                "$type": "FilterFontSize",
+                "Value": {
+                  "$id": "22",
+                  "Value": 45,
+                  "ID": "019eff36-eb1b-74aa-a6b9-61dfcc5de899"
+                },
+                "Keyword": "SetFontSize",
+                "ID": "019eff30-f64a-7dca-a2f7-18601372d44e"
+              },
+              {
+                "$id": "23",
+                "$type": "FilterBeamEffect",
+                "Value": {
+                  "$id": "24",
+                  "Color": "Yellow",
+                  "IsTemporary": false
+                },
+                "Keyword": "PlayEffect",
+                "ID": "019eff30-f721-7f98-b731-8353400ea1b2"
+              },
+              {
+                "$id": "25",
+                "$type": "FilterMinimapIcon",
+                "Value": {
+                  "$id": "26",
+                  "Color": "Yellow",
+                  "Size": "Medium",
+                  "Shape": "Diamond"
+                },
+                "Keyword": "MinimapIcon",
+                "ID": "019eff38-a9cc-708d-bf49-222a55f8cddc"
+              }
+            ]
+          },
+          "ID": "019eff30-2474-7794-8c4d-84bb037b3e64"
+        },
+        {
+          "$id": "27",
+          "Name": "Tier 2",
+          "IsShow": true,
+          "ClassList": {
+            "$id": "28",
+            "$values": []
+          },
+          "BaseTypeList": {
+            "$id": "29",
+            "$values": [
+              "Orb of Annulment",
+              "Greater Chaos Orb",
+              "Perfect Regal Orb",
+              "Perfect Jeweller\u0027s Orb",
+              "Cryptic Key",
+              "Chaos Orb",
+              "Exceptional Verisium",
+              "Blazing Flux",
+              "Void Flux",
+              "Crackling Flux",
+              "Chilling Flux",
+              "Medved\u0027s Crest of the Circle",
+              "Vorana\u0027s Crest of the Scythe",
+              "Uhtred\u0027s Crest of the Chalice",
+              "Ancient Infuser",
+              "Orb of Extraction",
+              "Vaal Blacksmith\u0027s Infuser",
+              "Vaal Armourer\u0027s Infuser"
+            ]
+          },
+          "RuleList": {
+            "$id": "30",
+            "$values": [
+              {
+                "$id": "31",
+                "$type": "FilterColor",
+                "Value": {
+                  "$id": "32",
+                  "Name": "Tier 2",
+                  "Red": 240,
+                  "Green": 90,
+                  "Blue": 35,
+                  "Alpha": 255,
+                  "ID": "29f15a0a-4913-47d1-b88a-cd18a1574120"
+                },
+                "Keyword": "SetBorderColor",
+                "ID": "0f8b32c2-0b2a-4b28-a374-56c6f66d1817"
+              },
+              {
+                "$id": "33",
+                "$type": "FilterFontSize",
+                "Value": {
+                  "$id": "34",
+                  "Value": 42,
+                  "ID": "019eff36-eb1b-74aa-a6b9-61dfcc5de899"
+                },
+                "Keyword": "SetFontSize",
+                "ID": "414bcddd-878b-4e03-b2e7-9a5079c0f734"
+              },
+              {
+                "$id": "35",
+                "$type": "FilterBeamEffect",
+                "Value": {
+                  "$id": "36",
+                  "Color": "Yellow",
+                  "IsTemporary": true
+                },
+                "Keyword": "PlayEffect",
+                "ID": "0553d5c1-445e-4d77-a808-5d18e9ab5c34"
+              },
+              {
+                "$id": "37",
+                "$type": "FilterMinimapIcon",
+                "Value": {
+                  "$id": "38",
+                  "Color": "Yellow",
+                  "Size": "Small",
+                  "Shape": "Diamond"
+                },
+                "Keyword": "MinimapIcon",
+                "ID": "c9571799-ffb7-442d-93fc-799195d547c8"
+              }
+            ]
+          },
+          "ID": "1ff67d67-b62e-4be1-a48a-581dd11b3951"
+        },
+        {
+          "$id": "39",
+          "Name": "Tier 3",
+          "IsShow": true,
+          "ClassList": {
+            "$id": "40",
+            "$values": []
+          },
+          "BaseTypeList": {
+            "$id": "41",
+            "$values": [
+              "Perfect Orb of Augmentation",
+              "Perfect Orb of Transmutation",
+              "Orb of Chance",
+              "Greater Exalted Orb",
+              "Preserved Jawbone",
+              "Preserved Collarbone",
+              "Preserved Rib",
+              "Preserved Vertebrae",
+              "Preserved Cranium"
+            ]
+          },
+          "RuleList": {
+            "$id": "42",
+            "$values": [
+              {
+                "$id": "43",
+                "$type": "FilterColor",
+                "Value": {
+                  "$id": "44",
+                  "Name": "Tier 3",
+                  "Red": 165,
+                  "Green": 95,
+                  "Blue": 235,
+                  "Alpha": 255,
+                  "ID": "a3530b05-2b2a-4111-8ba1-07f35839f05a"
+                },
+                "Keyword": "SetBorderColor",
+                "ID": "0c2c78ba-acd3-4e61-a995-e77962a708b3"
+              },
+              {
+                "$id": "45",
+                "$type": "FilterFontSize",
+                "Value": {
+                  "$id": "46",
+                  "Value": 40,
+                  "ID": "019eff36-eb1b-74aa-a6b9-61dfcc5de899"
+                },
+                "Keyword": "SetFontSize",
+                "ID": "dffe4d3a-8bbc-4b1a-8f21-7a0f16c1f617"
+              }
+            ]
+          },
+          "ID": "01aacf7c-3319-4cf2-a752-7fcd1d5a1493"
+        },
+        {
+          "$id": "47",
+          "Name": "Tier 4",
+          "IsShow": true,
+          "ClassList": {
+            "$id": "48",
+            "$values": []
+          },
+          "BaseTypeList": {
+            "$id": "49",
+            "$values": [
+              "Vaal Orb",
+              "Orb of Alchemy",
+              "Orb of Chance",
+              "Greater Jeweller\u0027s Orb",
+              "Lesser Jeweller\u0027s Orb",
+              "Greater Orb of Transmutation",
+              "Greater Orb of Augmentation",
+              "Greater Regal Orb",
+              "Exalted Orb",
+              "Gemcutter\u0027s Prism",
+              "Artificer\u0027s Orb",
+              "Glassblower\u0027s Bauble",
+              "Blacksmith\u0027s Whetstone",
+              "Arcanist\u0027s Etcher",
+              "Armourer\u0027s Scrap",
+              "Chance Shard",
+              "Gnawed Collarbone",
+              "Gnawed Jawbone",
+              "Gnawed Rib",
+              "Verisium",
+              "Vaal Arcanist\u0027s Infuser",
+              "Vaal Siphoner"
+            ]
+          },
+          "RuleList": {
+            "$id": "50",
+            "$values": [
+              {
+                "$id": "51",
+                "$type": "FilterColor",
+                "Value": {
+                  "$id": "52",
+                  "Name": "Tier 4",
+                  "Red": 50,
+                  "Green": 95,
+                  "Blue": 255,
+                  "Alpha": 255,
+                  "ID": "90cd8727-e441-4e94-8f78-cc9a53b7ab4a"
+                },
+                "Keyword": "SetBorderColor",
+                "ID": "7b36a346-9f74-464d-a625-aa9310e5a93d"
+              },
+              {
+                "$id": "53",
+                "$type": "FilterFontSize",
+                "Value": {
+                  "$id": "54",
+                  "Value": 38,
+                  "ID": "019eff36-eb1b-74aa-a6b9-61dfcc5de899"
+                },
+                "Keyword": "SetFontSize",
+                "ID": "65a8f289-299d-4e51-8b3a-1b5239280eac"
+              }
+            ]
+          },
+          "ID": "518b84a6-34ac-4619-b0e0-b44116def866"
+        },
+        {
+          "$id": "55",
+          "Name": "Tier 5",
+          "IsShow": false,
+          "ClassList": {
+            "$id": "56",
+            "$values": []
+          },
+          "BaseTypeList": {
+            "$id": "57",
+            "$values": [
+              "Orb of Augmentation",
+              "Orb of Transmutation",
+              "Regal Orb",
+              "Transmutation Shard",
+              "Scroll of Wisdom",
+              "Regal Shard",
+              "Chance Shard",
+              "Artificer\u0027s Shard"
+            ]
+          },
+          "RuleList": {
+            "$id": "58",
+            "$values": [
+              {
+                "$id": "59",
+                "$type": "FilterColor",
+                "Value": {
+                  "$id": "60",
+                  "Name": "Tier 5",
+                  "Red": 70,
+                  "Green": 190,
+                  "Blue": 50,
+                  "Alpha": 255,
+                  "ID": "91de62e1-72ed-4351-98d1-e76d0c814491"
+                },
+                "Keyword": "SetBorderColor",
+                "ID": "82d3ad4d-9591-4769-ad0d-91fc373be92b"
+              },
+              {
+                "$id": "61",
+                "$type": "FilterFontSize",
+                "Value": {
+                  "$id": "62",
+                  "Value": 32,
+                  "ID": "019eff36-eb1b-74aa-a6b9-61dfcc5de899"
+                },
+                "Keyword": "SetFontSize",
+                "ID": "28c41f60-2358-4125-94f1-56820610b3b2"
+              }
+            ]
+          },
+          "ID": "4f676a9d-03da-4a5a-a870-cc80d813033c"
+        },
+        {
+          "$id": "63",
+          "Name": "Gold \u003C 1000",
+          "IsShow": false,
+          "ClassList": {
+            "$id": "64",
+            "$values": []
+          },
+          "BaseTypeList": {
+            "$id": "65",
+            "$values": [
+              "Gold"
+            ]
+          },
+          "RuleList": {
+            "$id": "66",
+            "$values": [
+              {
+                "$id": "67",
+                "$type": "FilterComparatorInt",
+                "Value": {
+                  "$id": "68",
+                  "Value": 1000,
+                  "FilterComparatorType": "LessThan",
+                  "ID": "019eff41-4db5-7bb6-b3fa-8e15a95bd8b8"
+                },
+                "Keyword": "StackSize",
+                "ID": "019eff41-1ff3-7297-9152-4286ea661832"
+              }
+            ]
+          },
+          "ID": "019eff40-eeb9-7f8a-84b9-244482a44ff8"
+        }
+      ]
+    },
+    "ID": "019eff30-2473-7769-8e55-3396b8c02fbd"
+  }
+}

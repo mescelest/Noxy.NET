@@ -1,0 +1,31 @@
+@inject IState<FilterShellState> StateShell
+@inject IDispatcher Dispatcher
+@inherits BaseComponentElementFluxor
+
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    @if (HasLeftToggle)
+    {
+        <Button Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" title="Filter" aria-label="Filter" aria-expanded="@ExpandedLeft" @onclick="ClickLeftHandler">
+            <MaterialIcon Icon="left_panel_open" Size="IconSizeEnum.Small"/>
+        </Button>
+    }
+    <div class="spacer"></div>
+    @if (HasRightToggle)
+    {
+        <Button Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" title="Editor" aria-label="Editor" aria-expanded="@ExpandedRight" @onclick="ClickRightHandler">
+            <MaterialIcon Icon="right_panel_open" Size="IconSizeEnum.Small"/>
+        </Button>
+    }
+</div>
+
+@code {
+
+    private bool HasLeftToggle => StateShell.Value.HasLeftToggle;
+    private bool HasRightToggle => StateShell.Value.HasRightToggle;
+    private string ExpandedLeft => StateShell.Value.LeftOpen ? "true" : "false";
+    private string ExpandedRight => StateShell.Value.RightOpen ? "true" : "false";
+
+    private void ClickLeftHandler() => Dispatcher.Dispatch(new ShellLeftToggledAction());
+    private void ClickRightHandler() => Dispatcher.Dispatch(new ShellRightToggledAction());
+
+}

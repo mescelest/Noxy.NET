@@ -1,0 +1,4 @@
+/* The wrapper only holds the menu, which takes no room of its own. As a box it would still be one more item in a row, with a gap before it. */
+.GroupContextMenu {
+    display: contents;
+}

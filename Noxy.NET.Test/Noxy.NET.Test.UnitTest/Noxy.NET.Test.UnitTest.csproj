@@ -23,8 +23,13 @@
     </ItemGroup>
 
     <ItemGroup>
-        <ProjectReference Include="..\..\Noxy.NET.Shared\Noxy.NET.Shared.csproj"/>
-        <ProjectReference Include="..\..\Noxy.NET.UI\Noxy.NET.UI.Shared\Noxy.NET.UI.Shared.csproj"/>
+        <ProjectReference Include="..\..\Shared\Noxy.NET.Shared\Noxy.NET.Shared.csproj"/>
+        <ProjectReference Include="..\..\Shared\Noxy.NET.Shared.UI\Noxy.NET.Shared.UI.csproj"/>
+        <ProjectReference Include="..\..\Noxy.NET.PoE2ItemFilter\Noxy.NET.PoE2ItemFilter.Domain\Noxy.NET.PoE2ItemFilter.Domain.csproj"/>
+        <ProjectReference Include="..\..\Noxy.NET.PoE2ItemFilter\Noxy.NET.PoE2ItemFilter.Application\Noxy.NET.PoE2ItemFilter.Application.csproj"/>
+        <ProjectReference Include="..\..\Noxy.NET.PoE2ItemFilter\Noxy.NET.PoE2ItemFilter.Persistence\Noxy.NET.PoE2ItemFilter.Persistence.csproj"/>
+        <ProjectReference Include="..\..\Noxy.NET.PoE2ItemFilter\Noxy.NET.PoE2ItemFilter.Storage\Noxy.NET.PoE2ItemFilter.Storage.csproj"/>
+        <ProjectReference Include="..\..\Noxy.NET.PoE2ItemFilter\Noxy.NET.PoE2ItemFilter.Presentation\Noxy.NET.PoE2ItemFilter.Presentation.csproj"/>
         <ProjectReference Include="..\..\Noxy.NET.MediaPlayer\Noxy.NET.MediaPlayer.Application\Noxy.NET.MediaPlayer.Application.csproj"/>
         <ProjectReference Include="..\..\Noxy.NET.MediaPlayer\Noxy.NET.MediaPlayer.Presentation\Noxy.NET.MediaPlayer.Presentation.csproj"/>
         <ProjectReference Include="..\..\Noxy.NET.MediaPlayer\Noxy.NET.MediaPlayer.Storage\Noxy.NET.MediaPlayer.Storage.csproj"/>

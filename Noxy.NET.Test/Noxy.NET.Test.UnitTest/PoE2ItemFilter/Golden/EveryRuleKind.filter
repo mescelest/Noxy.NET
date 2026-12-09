@@ -1,0 +1,46 @@
+# EveryRuleKind
+
+## Everything
+
+Show
+    Class == "Currency" "Gems"
+    BaseType == "Divine Orb" "Hinekora's Lock"
+    SetTextColor 200 200 200
+    SetBorderColor 0 0 0 0
+    SetBackgroundColor 11 11 11 230
+    SetFontSize 32
+    PlayEffect Red
+    MinimapIcon 2 Red Circle
+    Rarity = Normal
+    AreaLevel = 0
+    DropLevel = 0
+    ItemLevel = 0
+    WaystoneTier = 0
+    GemLevel = 0
+    BaseArmour = 0
+    BaseEnergyShield = 0
+    BaseEvasion = 0
+    BaseWard = 0
+    Height = 0
+    Width = 0
+    Quality = 0
+    Sockets = 0
+    StackSize = 0
+    Corrupted True
+    Mirrored True
+    FracturedItem True
+    Identified True
+    IsVaalUnique True
+    TwiceCorrupted True
+    AlwaysShow True
+    PlayAlertSound 1
+    PlayAlertSoundPositional 1
+    CustomAlertSound
+    CustomAlertSoundOptional
+    DisableDropSound
+    EnableDropSound
+
+Hide
+
+Show
+

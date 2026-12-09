@@ -1,0 +1,18 @@
+@page "/group/{ID:guid}"
+@page "/group/{ID:guid}/block/{BlockID:guid}"
+
+@layout AppLayout
+
+<PageTitle>Group - Magpie</PageTitle>
+
+<GroupPage GroupID="ID" BlockID="BlockID"/>
+
+@code {
+
+    [Parameter]
+    public Guid ID { get; set; }
+
+    [Parameter]
+    public Guid? BlockID { get; set; }
+
+}

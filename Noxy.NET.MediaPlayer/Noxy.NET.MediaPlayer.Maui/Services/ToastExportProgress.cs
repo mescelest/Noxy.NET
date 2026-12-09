@@ -1,8 +1,8 @@
 using Noxy.NET.MediaPlayer.Maui.Resources;
 using Noxy.NET.MediaPlayer.Presentation.Interfaces.Services;
-using Noxy.NET.UI.Enums;
-using Noxy.NET.UI.Interfaces;
-using Noxy.NET.UI.Models;
+using Noxy.NET.Shared.UI.Enums;
+using Noxy.NET.Shared.UI.Interfaces;
+using Noxy.NET.Shared.UI.Models;
 
 namespace Noxy.NET.MediaPlayer.Maui.Services;
 

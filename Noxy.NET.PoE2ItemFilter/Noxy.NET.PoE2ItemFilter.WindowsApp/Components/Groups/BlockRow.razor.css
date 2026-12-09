@@ -1,0 +1,80 @@
+/* A fixed height: every block is one row, whatever it holds. */
+.BlockRow {
+    display: flex;
+    align-items: center;
+    column-gap: var(--size-gap-xxs);
+    height: var(--size-control-xl);
+    padding-inline: var(--size-gap-xs) var(--size-gap-xxs);
+    border: var(--size-border-width-sm) solid var(--color-offset-primary-lg);
+    border-radius: var(--size-border-radius-md);
+    background: var(--color-offset-primary-sm);
+}
+
+.BlockRow:hover {
+    background: var(--color-offset-primary-md);
+}
+
+.BlockRow[data-selected] {
+    border-color: var(--color-highlight);
+    background: var(--color-offset-primary-md);
+}
+
+.select {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    column-gap: var(--size-gap-xs);
+    min-width: 0;
+    height: 100%;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: var(--color-complementary);
+    font: var(--font-body);
+    text-align: start;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+/* The chip is the name of the block: it takes what the other two leave. */
+.select ::deep > .chip {
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 50%;
+}
+
+.select ::deep > .visibility {
+    flex: 0 0 auto;
+    color: var(--color-muted);
+}
+
+.summary {
+    flex: 1 1 auto;
+    color: var(--color-muted);
+    font: var(--font-label);
+}
+
+/* Hidden until the BlockRow is hovered or has focus inside, but never removed, so a keyboard or screen reader still reaches it and the BlockRow keeps its height. */
+.BlockRow ::deep .more {
+    flex: 0 0 auto;
+    min-width: var(--size-control-xs);
+    min-height: var(--size-control-xs);
+    opacity: 0;
+}
+
+.BlockRow:hover ::deep .more, .BlockRow:focus-within ::deep .more, .BlockRow[data-selected] ::deep .more, .BlockRow ::deep .more[data-popover-open] {
+    opacity: 1;
+}
+
+/* With no hover to reveal it (touch) or no room to hover over (narrow), it is always shown. */
+@container style(--layout-narrow: 1) {
+    .BlockRow ::deep .more {
+        opacity: 1;
+    }
+}
+
+@container style(--layout-touch: 1) {
+    .BlockRow ::deep .more {
+        opacity: 1;
+    }
+}

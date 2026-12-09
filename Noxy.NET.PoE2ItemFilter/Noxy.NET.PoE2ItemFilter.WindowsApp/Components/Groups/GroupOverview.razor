@@ -1,0 +1,35 @@
+@inject IStateSelection<FilterFeatureState, ImmutableArray<Guid>> GroupIDSelection
+@inject IDispatcher Dispatcher
+@inherits BaseComponentElementFluxor
+
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    @if (HasGroups)
+    {
+        <CardGrid class="grid">
+            @foreach (Guid groupID in GroupIDSelection.Value)
+            {
+                <GroupCard @key="groupID" GroupID="groupID"/>
+            }
+        </CardGrid>
+    }
+    else
+    {
+        <EmptyState Title="No groups yet" Description="A group holds the blocks of one part of your filter.">
+            <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" @onclick="ClickAddGroupHandler">Add group</Button>
+        </EmptyState>
+    }
+</div>
+
+@code {
+
+    private bool HasGroups => GroupIDSelection.Value.Length > 0;
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        GroupIDSelection.Select(FilterFeatureState.SelectGroupIDList());
+    }
+
+    private void ClickAddGroupHandler() => Dispatcher.Dispatch(new FilterFeatureReducers.SetGroupAction(FilterGroup.Default));
+
+}

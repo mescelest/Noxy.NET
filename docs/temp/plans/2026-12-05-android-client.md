@@ -6,7 +6,7 @@
 
 **Architecture:** New `Noxy.NET.MediaPlayer.Maui` library holds the MAUI-based contract implementations that work on both platforms. `WindowsApp` becomes Windows-only. New `Noxy.NET.MediaPlayer.AndroidApp` holds the phone UI and Android platform services. Fluxor state and `PlayerService` stay in `Presentation`.
 
-**Tech Stack:** .NET MAUI Blazor Hybrid, Fluxor, `Noxy.NET.UI.Shared`, xunit v3.
+**Tech Stack:** .NET MAUI Blazor Hybrid, Fluxor, `Noxy.NET.Shared.UI`, xunit v3.
 
 **Spec:** `docs/specs/mediaplayer/2026-12-05-android-client-design.md`. Remote playback behaviour: `docs/specs/mediaplayer/2026-11-16-remote-playback-design.md`.
 
@@ -38,7 +38,7 @@
 
 ## Phase 2: Android shell
 
-- [ ] **2.1** Create `Noxy.NET.MediaPlayer.AndroidApp` (`net10.0-android`, min SDK 24, debug sideload only), referencing `Presentation`, `Storage`, `Maui`, `Noxy.NET.UI.Shared`, `Shared.Fluxor`. Add to the solution.
+- [ ] **2.1** Create `Noxy.NET.MediaPlayer.AndroidApp` (`net10.0-android`, min SDK 24, debug sideload only), referencing `Presentation`, `Storage`, `Maui`, `Noxy.NET.Shared.UI`, `Shared.Fluxor`. Add to the solution.
 - [ ] **2.2** `MauiProgram`: register Fluxor, `AddPresentation…` extensions as `WindowsApp` does (copy the wiring, not the state), `AddMauiServices()`, and an `IGoogleSignInService` placeholder that reports unavailable until 2.4. Read `WindowsApp/MauiProgram.cs` for the exact order.
 - [ ] **2.3** Phone layout: `Routes`, main layout with bottom navigation and a mini-player slot; pages for server address, login and an empty library. Invoke `blazor-scoped-css` before the CSS. Ask before adding CSS variables.
 - [ ] **2.4** Google sign-in spike on a real device: system browser with PKCE and a custom-scheme redirect (intent filter in the manifest). User creates the Android OAuth client; add its ID to `Google:ClientIdList` in the API settings. Keep the placeholder if the spike fails and report why.

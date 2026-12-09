@@ -1,0 +1,44 @@
+.BlockRuleEditor {
+    padding: var(--size-gap-sm);
+}
+
+.toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    column-gap: var(--size-gap-xs);
+    padding-bottom: var(--size-gap-xs);
+    border-bottom: var(--size-border-width-md) solid var(--color-offset-primary-lg);
+}
+
+.BlockRuleEditor ::deep > .list {
+    display: flex;
+    flex-flow: column;
+}
+
+/* The keyword and what it is set to lie above each other: the sidebar is too narrow for them side by side. */
+.row {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr) max-content;
+    align-items: start;
+    column-gap: var(--size-gap-xs);
+    padding: var(--size-gap-xxs);
+}
+
+.row:nth-of-type(2n+1) {
+    background-color: var(--color-offset-primary-sm);
+}
+
+.body {
+    display: flex;
+    flex-flow: column;
+    row-gap: var(--size-gap-xxs);
+    min-width: 0;
+}
+
+.sortable-handle {
+    display: flex;
+    align-items: center;
+    height: var(--size-control-sm);
+    cursor: grab;
+}

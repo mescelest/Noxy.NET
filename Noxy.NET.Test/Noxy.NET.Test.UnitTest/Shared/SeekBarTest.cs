@@ -1,4 +1,4 @@
-using Noxy.NET.UI.Components.Elements;
+using Noxy.NET.Shared.UI.Components.Elements;
 
 namespace Noxy.NET.Test.Shared;
 

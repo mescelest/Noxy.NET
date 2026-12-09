@@ -1,0 +1,142 @@
+@inject IState<FilterFeatureState> StateFilter
+@inject IDispatcher Dispatcher
+@inject NavigationManager Navigation
+@inherits BaseComponentElementFluxor
+
+<nav @attributes="AdditionalAttributes" class="@CssClass" aria-label="Filter overview">
+    <div class="head">
+        <h2 class="name text-ellipsis" title="@FilterName">@FilterName</h2>
+        <Button Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="Compile and save" title="Compile and save" disabled="@IsLoading" @onclick="ClickCompileHandler">
+            <MaterialIcon Icon="save" Size="IconSizeEnum.ExtraSmall"/>
+        </Button>
+        <Button Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="Filter actions" title="Filter actions" aria-haspopup="menu" popovertarget="@MenuID">
+            <MaterialIcon Icon="more_vert" Size="IconSizeEnum.ExtraSmall"/>
+        </Button>
+        <ContextMenu ID="@MenuID" ItemList="MenuItemList"/>
+    </div>
+
+    <div class="group-list">
+        <div class="group-list-header">
+            <span class="text-ellipsis">Groups</span>
+            <Button class="group-list-header-button" Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="Add group" title="Add group" @onclick="ClickAddGroupHandler">
+                <MaterialIcon Icon="add" Size="IconSizeEnum.ExtraSmall"/>
+            </Button>
+        </div>
+
+        <SortableList T="FilterGroup" class="group-sortable" HandleClass="sortable-item" FilterSelector="dialog, [popover]" List="GroupList" KeySelector="KeyOf" OnUpdate="MoveHandler" Context="entry">
+            @{ FilterGroup row = entry.Item; }
+            <div @key="row.ID" class="group-item sortable-item">
+                <div class="group-row" data-active="@IsOpen(row)" @oncontextmenu="args => OpenGroupMenu(args, row.ID)" @oncontextmenu:preventDefault>
+                    <a class="link" href="@HrefOf(row)">
+                        <MaterialIcon Icon="@FolderIconOf(row)" Size="IconSizeEnum.Small"/>
+                        <Ellipsis Text="@NameOf(row)"/>
+                    </a>
+                    <Button class="more" Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@ActionsLabelOf(row)" aria-haspopup="menu" popovertarget="@MenuIDOf(row)">
+                        <MaterialIcon Icon="more_vert" Size="IconSizeEnum.ExtraSmall"/>
+                    </Button>
+                    <GroupContextMenu @ref="_menuMap[row.ID]" GroupID="row.ID" Place="@GroupContextMenu.PlaceSidebar"/>
+                </div>
+
+                @if (IsOpen(row))
+                {
+                    <div class="block-tree">
+                        @foreach (FilterBlock block in row.BlockList)
+                        {
+                            <a @key="block.ID" class="block-link" data-active="@IsBlockActive(row, block)" href="@BlockHrefOf(row, block)">
+                                <MaterialIcon Icon="@VisibilityIconOf(block)" Size="IconSizeEnum.ExtraSmall"/>
+                                <Ellipsis Text="@NameOf(block)"/>
+                            </a>
+                        }
+                    </div>
+                }
+            </div>
+        </SortableList>
+    </div>
+</nav>
+
+@code {
+
+    private const string MenuID = "filter-menu";
+
+    private string FilterName => StateFilter.Value.Filter.Name;
+    private bool IsLoading => StateFilter.Value.IsLoading;
+    private List<FilterGroup> GroupList => [.. StateFilter.Value.Filter.GroupList];
+
+    private List<ContextMenuItem> MenuItemList =>
+    [
+            ContextMenuItem.Item("Import group", Run(new FilterFeatureReducers.ImportGroupAction()), icon: "file_open"),
+            ContextMenuItem.Item("Import filter (JSON)", Run(new FilterFeatureReducers.ImportFilterAction()), icon: "folder_open"),
+            ContextMenuItem.Separator(),
+            ContextMenuItem.Item("Export filter (JSON)", Run(new FilterFeatureReducers.ExportFilterAction()), icon: "download")
+    ];
+
+    // What the address of the page names: the group that is open, and the block of it that is shown.
+    private FilterLocation Location => FilterLocation.Of(Navigation.ToBaseRelativePath(Navigation.Uri));
+
+    private static string HrefOf(FilterGroup group) => FilterLocation.GroupPath(group.ID);
+    private static string BlockHrefOf(FilterGroup group, FilterBlock block) => FilterLocation.BlockPath(group.ID, block.ID);
+
+    private bool IsOpen(FilterGroup group) => Location.GroupID == group.ID;
+    private bool IsBlockActive(FilterGroup group, FilterBlock block) => group.BlockOrFirst(Location.BlockID)?.ID == block.ID;
+    private string FolderIconOf(FilterGroup group) => IsOpen(group) ? "folder_open" : "folder";
+    private static string VisibilityIconOf(FilterBlock block) => block.IsShow ? "visibility" : "visibility_off";
+
+    private readonly Dictionary<Guid, GroupContextMenu> _menuMap = [];
+
+    private static string MenuIDOf(FilterGroup group) => GroupContextMenu.MenuID(group.ID, GroupContextMenu.PlaceSidebar);
+    private static string ActionsLabelOf(FilterGroup group) => $"Actions for {NameOf(group)}";
+
+    private async Task OpenGroupMenu(MouseEventArgs args, Guid groupID)
+    {
+        if (!_menuMap.TryGetValue(groupID, out GroupContextMenu? menu)) return;
+
+        await menu.OpenAt(args);
+    }
+
+    private static string NameOf(FilterGroup group) => string.IsNullOrWhiteSpace(group.Name) ? "Unnamed group" : group.Name;
+    private static string NameOf(FilterBlock block) => string.IsNullOrWhiteSpace(block.Name) ? "Unnamed block" : block.Name;
+
+    private static object KeyOf(FilterGroup group, int index) => group.ID;
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        Navigation.LocationChanged += LocationChangedHandler;
+    }
+
+    protected override async ValueTask DisposeAsyncCore(bool disposing)
+    {
+        if (disposing)
+        {
+            Navigation.LocationChanged -= LocationChangedHandler;
+        }
+
+        await base.DisposeAsyncCore(disposing);
+    }
+
+    // The open group and the marked block depend on the page, and a sidebar over the content has done its work once a page is chosen.
+    private void LocationChangedHandler(object? sender, LocationChangedEventArgs args)
+    {
+        Dispatcher.Dispatch(new ShellNavigatedAction());
+        InvokeAsync(StateHasChanged);
+    }
+
+    private Func<Task> Run(object action)
+    {
+        return () =>
+        {
+            Dispatcher.Dispatch(action);
+            return Task.CompletedTask;
+        };
+    }
+
+    private void ClickCompileHandler() => Dispatcher.Dispatch(new FilterFeatureReducers.SaveFilterAction());
+    private void ClickAddGroupHandler() => Dispatcher.Dispatch(new FilterFeatureReducers.SetGroupAction(FilterGroup.Default));
+
+    private void MoveHandler((int IndexOld, int IndexNew) indices)
+    {
+        FilterGroup group = GroupList[indices.IndexOld];
+        Dispatcher.Dispatch(new FilterFeatureReducers.MoveGroupToIndexAction(group.ID, indices.IndexNew));
+    }
+
+}

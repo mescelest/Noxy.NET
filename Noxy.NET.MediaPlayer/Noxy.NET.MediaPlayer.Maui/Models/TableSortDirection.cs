@@ -1,5 +1,5 @@
 using Noxy.NET.MediaPlayer.Presentation.Models;
-using Noxy.NET.UI.Enums;
+using Noxy.NET.Shared.UI.Enums;
 
 namespace Noxy.NET.MediaPlayer.Maui.Models;
 

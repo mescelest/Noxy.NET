@@ -97,7 +97,8 @@ Failures even if it technically works:
 5. The existing hand-made backdrops (`ActionsMenu`, `DevicePicker`) are deleted.
 
 6. **The playlist "⋯" context button in the sidebar.**
-   - **The button:** a small icon button (`more_horiz`) at the end of each playlist's row in the sidebar's playlist list, in the wireframe `None` button style. It is hidden until the pointer is over the row, and shows while the row or the button has keyboard focus. With no hover (touch, or a narrow window) it is always shown, since there is nothing to hover. The row link keeps its width, so showing the button does not move the name.
+    - **The button:** a small icon button (`more_vert`) at the end of each playlist's row in the sidebar's playlist list, in the wireframe `None` button style. It is hidden until the pointer is over the row, and shows while the row or the button has keyboard
+      focus. With no hover (touch, or a narrow window) it is always shown, since there is nothing to hover. The row link keeps its width, so showing the button does not move the name.
    - **Opening:** clicking the button opens the context menu next to it. A right-click on the row, or a long-press, opens the same menu at that point. The button's click must not also follow the row's link.
    - **The menu** (user-facing wording, my proposal, built from what the playlist services already do):
      - **Play:** starts the playlist.

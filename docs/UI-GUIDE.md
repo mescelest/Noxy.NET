@@ -41,4 +41,35 @@ Everything below is wired and tested. The components in `Noxy.NET.MediaPlayer.Ap
 
 ## Not built
 
-Android, browse by genre/artist/album, cover art, the YouTube and Bandcamp integrations. `UI` libraries (`Noxy.NET.UI.*`) are shared with the entity management apps: changes to `Table`, `Collapsible` and the others affect those too.
+Android, browse by genre/artist/album, cover art, the YouTube and Bandcamp integrations. `UI` libraries (`Noxy.NET.Shared.UI.*`) are shared with the entity management apps: changes to `Table`, `Collapsible` and the others affect those too.
+
+---
+
+# Magpie (`Noxy.NET.PoE2ItemFilter.WindowsApp`)
+
+The shell and pages of the filter editor. Design: `docs/specs/poe2itemfilter/2026-12-09-desktop-ui-design.md`.
+
+## Shell and breakpoints
+
+- `AppLayout` holds the left sidebar (`FilterSidebar`), the main area (the page) and the right sidebar (`RightSidebar`). Which sidebars are open lives in `FilterShellState` (`Presentation/Features/Shell`); the reducers there are unit-tested.
+- Three layouts, set in `wwwroot/css/breakpoints.css` (`--layout-medium` at 80rem, `--layout-narrow` at 45rem). `BreakpointWatcher` reads the flags and `AppLayout` dispatches `ShellLayoutChangedAction`. Wide: both sidebars beside the main area, always shown,
+  no toggle buttons. Medium: the left sidebar always shown; the right one slides in over the content (toggle button at the end of the bar). Narrow: the main area only; either sidebar slides in over it, one at a time. A scrim dims the content while an overlay
+  sidebar is open, and a click on it closes the sidebar. The rules are in `FilterShellState` and its reducers.
+- Dark only: `variables.css` sets `color-scheme: dark`. `--font-family-game` is the one Magpie-only variable (the preview chip's in-game font).
+
+## Pages and components
+
+| Where                                                      | What                                                                                                                                                                                              |
+|------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `Pages/Home`                                               | the overview: `GroupOverview` (a `CardGrid` of `GroupCard`s; two or three columns as the main area widens)                                                                                        |
+| `Pages/Group` (`/group/{id}` and `/group/{id}/block/{id}`) | `GroupPage`: name, add block, `GroupBlockList` of draggable `BlockRow`s (links to the block), and the `BlockInspector` of the chosen block below it (the first block when the address names none) |
+| `Layouts/FilterSidebar`                                    | filter name, Compile and save, actions menu, the group list (a click opens the group; the open group lists its blocks indented under it; drag to reorder; "⋮" menu on hover or when active)       |
+| `Layouts/RightSidebar`                                     | the colors (`ColorEditor`), which belong to the whole filter                                                                                                                                      |
+| `Inspector/BaseTypePicker`                                 | the dialog: search, categories, items; edits a `BaseTypeDraft` and applies on Apply only                                                                                                          |
+
+## Rules this app follows
+
+- Frequent actions are ghost icon buttons; the rest sit in a `ContextMenu` behind a "more" button. Deleting asks by `ConfirmText` (click again).
+- A group card summarises (counts, preview chips); nothing nests in a collapsible. Wording of counts comes from `CountText`.
+- `StyleRuleTest` (Magpie copy in `Noxy.NET.Test.UnitTest/PoE2ItemFilter`) fails on colour, font, duration or size literals in component styles.
+- Ctrl+S compiles and saves, Ctrl+E exports the JSON (`HotkeyWatcher`).

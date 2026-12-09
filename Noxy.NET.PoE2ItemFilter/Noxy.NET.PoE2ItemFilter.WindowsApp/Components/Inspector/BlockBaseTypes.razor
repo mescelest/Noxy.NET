@@ -1,0 +1,63 @@
+@inject IStateSelection<FilterFeatureState, FilterBlock> BlockSelection
+@inject IDispatcher Dispatcher
+@inherits BaseComponentElementFluxor
+
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    <div class="bar">
+        <span class="count">@CountTextCurrent</span>
+        <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" @onclick="ClickChooseHandler">
+            <MaterialIcon Icon="checklist" Size="IconSizeEnum.Small"/>
+            Choose
+        </Button>
+        <Button Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="Clear all base types" title="Clear all" disabled="@IsClearDisabled" @onclick="ClickClearHandler">
+            <MaterialIcon Icon="delete_sweep" Size="IconSizeEnum.Small"/>
+        </Button>
+    </div>
+
+    <div class="chips">
+        @foreach (string baseType in BaseTypeList)
+        {
+            <BaseTypeChip @key="baseType" Text="@baseType" OnRemove="() => Remove(baseType)"/>
+        }
+    </div>
+
+    <BaseTypePicker @bind-Open="_isPickerOpen" GroupID="GroupID" BlockID="BlockID"/>
+</div>
+
+@code {
+
+    [Parameter, EditorRequired]
+    public Guid GroupID { get; set; }
+
+    [Parameter, EditorRequired]
+    public Guid BlockID { get; set; }
+
+    private bool _isPickerOpen;
+
+    private FilterBlock Block => BlockSelection.Value;
+    private IEnumerable<string> BaseTypeList => Block.BaseTypeList.Order();
+    private bool IsClearDisabled => Block.BaseTypeCount == 0;
+    private string CountTextCurrent => CountText.Of(Block.BaseTypeCount, "base type");
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        Select();
+    }
+
+    private void Select() => BlockSelection.Select(FilterFeatureState.SelectBlock(GroupID, BlockID));
+
+    private void ClickChooseHandler() => _isPickerOpen = true;
+
+    private void ClickClearHandler() => Set([]);
+
+    private void Remove(string baseType)
+    {
+        HashSet<string> list = [.. Block.BaseTypeList];
+        list.Remove(baseType);
+        Set(list);
+    }
+
+    private void Set(HashSet<string> list) => Dispatcher.Dispatch(new FilterFeatureReducers.SetBlockAction(GroupID, Block with { BaseTypeList = list }));
+
+}

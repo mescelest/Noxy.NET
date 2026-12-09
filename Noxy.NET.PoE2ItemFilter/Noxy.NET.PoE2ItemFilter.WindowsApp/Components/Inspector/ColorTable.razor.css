@@ -1,0 +1,39 @@
+/* The name takes what the color and the button leave. The header and every row use the columns of the table, so they line up. */
+.ColorTable {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) max-content max-content;
+    align-content: start;
+    column-gap: var(--size-gap-xs);
+    row-gap: var(--size-gap-xxs);
+    padding: var(--size-gap-sm);
+}
+
+.head, .row {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-items: center;
+}
+
+.head {
+    padding-bottom: var(--size-gap-xxxs);
+    border-bottom: var(--size-border-width-sm) solid var(--color-offset-primary-lg);
+    color: var(--color-muted);
+    font: var(--font-label);
+}
+
+/* A fixed height: every color is one row. */
+.row {
+    height: var(--size-control-md);
+}
+
+/* The name field fills its column instead of keeping the width of its size attribute. */
+.ColorTable ::deep > .row > .TemplateInputControlTextual {
+    min-width: 0;
+}
+
+.ColorTable ::deep > .row > .TemplateInputControlTextual > input {
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
+}

@@ -4,8 +4,8 @@ using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.JSInterop;
+using Noxy.NET.Shared.UI.Components.Elements;
 using Noxy.NET.Test.Shared.Fakes;
-using Noxy.NET.UI.Components.Elements;
 
 namespace Noxy.NET.Test.Shared;
 

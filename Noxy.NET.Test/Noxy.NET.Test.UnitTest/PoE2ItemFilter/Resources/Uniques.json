@@ -1,0 +1,88 @@
+{
+  "$id": "1",
+  "ColorList": {
+    "$id": "2",
+    "$values": [
+      {
+        "$id": "3",
+        "Type": "Border",
+        "Color": {
+          "$id": "4",
+          "Name": "Tier 3",
+          "Red": 165,
+          "Green": 95,
+          "Blue": 235,
+          "Alpha": 255,
+          "ID": "6ea2f874-9d24-4fd2-9449-6aed3994e195"
+        }
+      }
+    ]
+  },
+  "Group": {
+    "$id": "5",
+    "Name": "Uniques",
+    "BlockList": {
+      "$id": "6",
+      "$values": [
+        {
+          "$id": "7",
+          "Name": "Uniques",
+          "IsShow": true,
+          "ClassList": {
+            "$id": "8",
+            "$values": []
+          },
+          "BaseTypeList": {
+            "$id": "9",
+            "$values": []
+          },
+          "RuleList": {
+            "$id": "10",
+            "$values": [
+              {
+                "$id": "11",
+                "$type": "FilterColor",
+                "Value": {
+                  "$id": "12",
+                  "Name": "Tier 3",
+                  "Red": 165,
+                  "Green": 95,
+                  "Blue": 235,
+                  "Alpha": 255,
+                  "ID": "6ea2f874-9d24-4fd2-9449-6aed3994e195"
+                },
+                "Keyword": "SetBorderColor",
+                "ID": "019f003f-0dc5-79e8-9e7a-8edb31500249"
+              },
+              {
+                "$id": "13",
+                "$type": "FilterFontSize",
+                "Value": {
+                  "$id": "14",
+                  "Value": 40,
+                  "ID": "019f003f-3453-76f0-9d3a-39b9504eb5d7"
+                },
+                "Keyword": "SetFontSize",
+                "ID": "019f003f-127e-7237-a142-6cb865a93e87"
+              },
+              {
+                "$id": "15",
+                "$type": "FilterComparatorRarity",
+                "Value": {
+                  "$id": "16",
+                  "Value": "Unique",
+                  "FilterComparatorType": "Equal",
+                  "ID": "019f003f-568d-74b0-aaf9-f6c86b39c946"
+                },
+                "Keyword": "Rarity",
+                "ID": "019f003f-1423-743d-84a2-f0d806f9287c"
+              }
+            ]
+          },
+          "ID": "019f003a-b0b0-7e9b-8b69-b12b08d094f2"
+        }
+      ]
+    },
+    "ID": "019f003a-b0b0-723c-a319-1086414d3454"
+  }
+}

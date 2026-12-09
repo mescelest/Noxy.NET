@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <Nullable>enable</Nullable>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Title>Noxy.NET.PoE2ItemFilter.Application</Title>
+        <Authors>Noxy.NET</Authors>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\Noxy.NET.PoE2ItemFilter.Domain\Noxy.NET.PoE2ItemFilter.Domain.csproj"/>
+    </ItemGroup>
+
+</Project>

@@ -1,0 +1,36 @@
+# LiquidEmotions
+
+## Custom Colors
+### Border
+#
+# Tier 1: 235 35 40 (#EB2328FF)
+# Tier 2: 240 90 35 (#F05A23FF)
+# Tier 3: 165 95 235 (#A55FEBFF)
+# Tier 4: 50 95 255 (#325FFFFF)
+#
+## Liquid Emotions
+
+Show
+    BaseType == "Ancient Potent Liquid Contempt" "Ancient Potent Liquid Ferocity" "Ancient Potent Liquid Melancholy"
+    SetBorderColor 235 35 40
+    SetFontSize 45
+    PlayEffect Blue
+    MinimapIcon 1 Blue Square
+
+Show
+    BaseType == "Ancient Concentrated Liquid Fear" "Ancient Concentrated Liquid Isolation" "Ancient Concentrated Liquid Suffering" "Concentrated Liquid Isolation" "Concentrated Liquid Fear" "Concentrated Liquid Suffering"
+    SetBorderColor 240 90 35
+    SetFontSize 42
+    PlayEffect Blue Temp
+    MinimapIcon 2 Blue Square
+
+Show
+    BaseType == "Ancient Liquid Despair" "Ancient Liquid Disgust" "Ancient Liquid Envy" "Ancient Liquid Paranoia" "Liquid Envy" "Liquid Paranoia" "Liquid Despair" "Liquid Disgust"
+    SetBorderColor 165 95 235
+    SetFontSize 40
+
+Show
+    BaseType == "Ancient Diluted Liquid Ire" "Ancient Diluted Liquid Greed" "Ancient Diluted Liquid Guilt" "Diluted Liquid Greed" "Diluted Liquid Ire" "Diluted Liquid Guilt"
+    SetBorderColor 50 95 255
+    SetFontSize 38
+

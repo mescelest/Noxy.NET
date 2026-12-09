@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <Nullable>enable</Nullable>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Title>Noxy.NET.PoE2ItemFilter.Presentation</Title>
+        <Authors>Noxy.NET</Authors>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Fluxor" Version="6.11.0"/>
+        <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.15"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\..\Shared\Noxy.NET.Shared\Noxy.NET.Shared.csproj"/>
+        <ProjectReference Include="..\Noxy.NET.PoE2ItemFilter.Application\Noxy.NET.PoE2ItemFilter.Application.csproj"/>
+    </ItemGroup>
+
+</Project>

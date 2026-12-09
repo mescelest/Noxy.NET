@@ -23,7 +23,7 @@
     </ItemGroup>
 
     <ItemGroup>
-        <ProjectReference Include="..\..\Noxy.NET.Shared\Noxy.NET.Shared.csproj"/>
+        <ProjectReference Include="..\..\Shared\Noxy.NET.Shared\Noxy.NET.Shared.csproj"/>
         <ProjectReference Include="..\Noxy.NET.MediaPlayer.Application\Noxy.NET.MediaPlayer.Application.csproj"/>
         <ProjectReference Include="..\Noxy.NET.MediaPlayer.Domain\Noxy.NET.MediaPlayer.Domain.csproj"/>
     </ItemGroup>

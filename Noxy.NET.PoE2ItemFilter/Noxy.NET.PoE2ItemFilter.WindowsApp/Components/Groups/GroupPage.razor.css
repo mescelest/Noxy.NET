@@ -1,0 +1,29 @@
+.GroupPage {
+    display: flex;
+    flex-flow: column;
+    flex: 1 1 auto;
+    row-gap: var(--size-gap-md);
+    padding-block: var(--size-gap-md);
+}
+
+/* The head and the list keep the space at the sides; the editor below them runs to the edges, as the tabs of the sidebars do. */
+.GroupPage ::deep > .GroupBlockList {
+    margin-inline: var(--size-gap-md);
+}
+
+.head {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    column-gap: var(--size-gap-xs);
+    padding-inline: var(--size-gap-md);
+}
+
+.back {
+    display: flex;
+    color: var(--color-complementary);
+}
+
+.GroupPage ::deep > .head > .name {
+    flex: 1 1 auto;
+}

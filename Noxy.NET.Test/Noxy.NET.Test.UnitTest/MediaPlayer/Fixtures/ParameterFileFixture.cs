@@ -10,13 +10,16 @@ public static partial class ParameterFileFixture
         string root = StyleFileFixture.RepositoryRoot();
         char separator = Path.DirectorySeparatorChar;
 
-        return new[] { "Noxy.NET.UI", "Noxy.NET.MediaPlayer" }
-            .SelectMany(folder => Directory.EnumerateFiles(Path.Combine(root, folder), "*.*", SearchOption.AllDirectories))
+        return new[] { "Noxy.NET.Shared.UI", "Noxy.NET.Shared.UI.Fluxor", "Noxy.NET.MediaPlayer" }
+            .SelectMany(folder => Directory.EnumerateFiles(Path.Combine(root, FolderOf(folder)), "*.*", SearchOption.AllDirectories))
             .Where(x => x.EndsWith(".razor", StringComparison.Ordinal) || x.EndsWith(".cs", StringComparison.Ordinal))
             .Where(x => !x.Contains($"{separator}bin{separator}") && !x.Contains($"{separator}obj{separator}") && !x.Contains($"{separator}lib{separator}"))
             .Order()
             .ToList();
     }
+
+    // The shared libraries live in the Shared folder; the apps are in a folder of their own name.
+    private static string FolderOf(string project) => project.StartsWith("Noxy.NET.Shared", StringComparison.Ordinal) ? Path.Combine("Shared", project) : project;
 
     // An optional parameter whose type is a non-nullable value type. Every enum in the repo is named "...Enum", so the name suffix is enough to recognise one.
     public static List<string> OptionalValueTypeList(string source)

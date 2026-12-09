@@ -1,0 +1,13 @@
+/* The ground the items lie on in the game: one surface behind the previews, so the colors of a block are seen against it. */
+.PreviewGround {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    padding: var(--size-gap-xxs);
+    border-radius: var(--size-border-radius-md);
+    background-image: url('./itembg.png');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}

@@ -1,0 +1,382 @@
+{
+  "$id": "1",
+  "ColorList": {
+    "$id": "2",
+    "$values": [
+      {
+        "$id": "3",
+        "Type": "Border",
+        "Color": {
+          "$id": "4",
+          "Name": "Tier 1",
+          "Red": 235,
+          "Green": 35,
+          "Blue": 40,
+          "Alpha": 255,
+          "ID": "5019494f-eac9-45c2-bc51-bda32cf35d2b"
+        }
+      },
+      {
+        "$id": "5",
+        "Type": "Border",
+        "Color": {
+          "$id": "6",
+          "Name": "Tier 2",
+          "Red": 240,
+          "Green": 90,
+          "Blue": 35,
+          "Alpha": 255,
+          "ID": "37aaec01-ed42-4b78-b238-4797641dcad9"
+        }
+      },
+      {
+        "$id": "7",
+        "Type": "Border",
+        "Color": {
+          "$id": "8",
+          "Name": "Tier 3",
+          "Red": 165,
+          "Green": 95,
+          "Blue": 235,
+          "Alpha": 255,
+          "ID": "72653483-c698-47bd-90cf-9a70f08cbf14"
+        }
+      },
+      {
+        "$id": "9",
+        "Type": "Border",
+        "Color": {
+          "$id": "10",
+          "Name": "Tier 4",
+          "Red": 50,
+          "Green": 95,
+          "Blue": 255,
+          "Alpha": 255,
+          "ID": "6620a776-4bdf-4329-9481-de53eaf1b416"
+        }
+      }
+    ]
+  },
+  "Group": {
+    "$id": "11",
+    "Name": "Essences",
+    "BlockList": {
+      "$id": "12",
+      "$values": [
+        {
+          "$id": "13",
+          "Name": "Tier 1",
+          "IsShow": true,
+          "ClassList": {
+            "$id": "14",
+            "$values": []
+          },
+          "BaseTypeList": {
+            "$id": "15",
+            "$values": [
+              "Essence of the Abyss",
+              "Essence of the Breach",
+              "Essence of Hysteria",
+              "Essence of Horror",
+              "Essence of Insanity",
+              "Essence of Delirium",
+              "Perfect Essence of Abrasion",
+              "Perfect Essence of Alacrity",
+              "Perfect Essence of Battle",
+              "Perfect Essence of Command",
+              "Perfect Essence of Electricity",
+              "Perfect Essence of Enhancement",
+              "Perfect Essence of Flames",
+              "Perfect Essence of Grounding",
+              "Perfect Essence of Haste",
+              "Perfect Essence of Ice",
+              "Perfect Essence of Insulation",
+              "Perfect Essence of Opulence",
+              "Perfect Essence of Ruin",
+              "Perfect Essence of Seeking",
+              "Perfect Essence of Sorcery",
+              "Perfect Essence of Thawing",
+              "Perfect Essence of the Body",
+              "Perfect Essence of the Infinite",
+              "Perfect Essence of the Mind"
+            ]
+          },
+          "RuleList": {
+            "$id": "16",
+            "$values": [
+              {
+                "$id": "17",
+                "$type": "FilterColor",
+                "Value": {
+                  "$id": "18",
+                  "Name": "Tier 1",
+                  "Red": 235,
+                  "Green": 35,
+                  "Blue": 40,
+                  "Alpha": 255,
+                  "ID": "5019494f-eac9-45c2-bc51-bda32cf35d2b"
+                },
+                "Keyword": "SetBorderColor",
+                "ID": "019f0027-6def-7f0a-a532-b7fc9fe4babb"
+              },
+              {
+                "$id": "19",
+                "$type": "FilterFontSize",
+                "Value": {
+                  "$id": "20",
+                  "Value": 45,
+                  "ID": "019f0027-a917-79ab-98aa-3bae444a249d"
+                },
+                "Keyword": "SetFontSize",
+                "ID": "019f0027-6f5a-7657-bfec-2c2bba36af98"
+              },
+              {
+                "$id": "21",
+                "$type": "FilterBeamEffect",
+                "Value": {
+                  "$id": "22",
+                  "Color": "Blue",
+                  "IsTemporary": false
+                },
+                "Keyword": "PlayEffect",
+                "ID": "019f0027-7005-7e4f-bb9b-4fcd54f9673e"
+              },
+              {
+                "$id": "23",
+                "$type": "FilterMinimapIcon",
+                "Value": {
+                  "$id": "24",
+                  "Color": "Blue",
+                  "Size": "Medium",
+                  "Shape": "Square"
+                },
+                "Keyword": "MinimapIcon",
+                "ID": "019f0027-73f5-76ab-a3e2-4a9705762294"
+              }
+            ]
+          },
+          "ID": "019f0027-461b-7df7-a616-0b70ab5f4a61"
+        },
+        {
+          "$id": "25",
+          "Name": "Tier 2",
+          "IsShow": true,
+          "ClassList": {
+            "$id": "26",
+            "$values": []
+          },
+          "BaseTypeList": {
+            "$id": "27",
+            "$values": [
+              "Greater Essence of Abrasion",
+              "Greater Essence of Alacrity",
+              "Greater Essence of Battle",
+              "Greater Essence of Command",
+              "Greater Essence of Electricity",
+              "Greater Essence of Enhancement",
+              "Greater Essence of Flames",
+              "Greater Essence of Grounding",
+              "Greater Essence of Haste",
+              "Greater Essence of Ice",
+              "Greater Essence of Insulation",
+              "Greater Essence of Opulence",
+              "Greater Essence of Ruin",
+              "Greater Essence of Seeking",
+              "Greater Essence of Sorcery",
+              "Greater Essence of Thawing",
+              "Greater Essence of the Body",
+              "Greater Essence of the Infinite",
+              "Greater Essence of the Mind"
+            ]
+          },
+          "RuleList": {
+            "$id": "28",
+            "$values": [
+              {
+                "$id": "29",
+                "$type": "FilterColor",
+                "Value": {
+                  "$id": "30",
+                  "Name": "Tier 2",
+                  "Red": 240,
+                  "Green": 90,
+                  "Blue": 35,
+                  "Alpha": 255,
+                  "ID": "37aaec01-ed42-4b78-b238-4797641dcad9"
+                },
+                "Keyword": "SetBorderColor",
+                "ID": "1db35d67-04d4-40d1-8f39-f4a57265426c"
+              },
+              {
+                "$id": "31",
+                "$type": "FilterFontSize",
+                "Value": {
+                  "$id": "32",
+                  "Value": 42,
+                  "ID": "019f0027-a917-79ab-98aa-3bae444a249d"
+                },
+                "Keyword": "SetFontSize",
+                "ID": "0443287b-a2db-40d4-8c90-88d143575bac"
+              },
+              {
+                "$id": "33",
+                "$type": "FilterBeamEffect",
+                "Value": {
+                  "$id": "34",
+                  "Color": "Blue",
+                  "IsTemporary": true
+                },
+                "Keyword": "PlayEffect",
+                "ID": "4b4b2af5-f0e7-46b5-8ff8-c97c396de160"
+              },
+              {
+                "$id": "35",
+                "$type": "FilterMinimapIcon",
+                "Value": {
+                  "$id": "36",
+                  "Color": "Blue",
+                  "Size": "Small",
+                  "Shape": "Square"
+                },
+                "Keyword": "MinimapIcon",
+                "ID": "996e3150-c8ee-43fa-88d1-f684666967a7"
+              }
+            ]
+          },
+          "ID": "e95774e3-2548-408e-843b-b3128dacbd2c"
+        },
+        {
+          "$id": "37",
+          "Name": "Tier 3",
+          "IsShow": true,
+          "ClassList": {
+            "$id": "38",
+            "$values": []
+          },
+          "BaseTypeList": {
+            "$id": "39",
+            "$values": [
+              "Essence of Abrasion",
+              "Essence of Alacrity",
+              "Essence of Battle",
+              "Essence of Command",
+              "Essence of Electricity",
+              "Essence of Enhancement",
+              "Essence of Flames",
+              "Essence of Grounding",
+              "Essence of Haste",
+              "Essence of Ice",
+              "Essence of Insulation",
+              "Essence of Opulence",
+              "Essence of Ruin",
+              "Essence of Seeking",
+              "Essence of Sorcery",
+              "Essence of Thawing",
+              "Essence of the Body",
+              "Essence of the Infinite",
+              "Essence of the Mind"
+            ]
+          },
+          "RuleList": {
+            "$id": "40",
+            "$values": [
+              {
+                "$id": "41",
+                "$type": "FilterColor",
+                "Value": {
+                  "$id": "42",
+                  "Name": "Tier 3",
+                  "Red": 165,
+                  "Green": 95,
+                  "Blue": 235,
+                  "Alpha": 255,
+                  "ID": "72653483-c698-47bd-90cf-9a70f08cbf14"
+                },
+                "Keyword": "SetBorderColor",
+                "ID": "8c779d33-84b5-4926-8b47-d907bd4cd47e"
+              },
+              {
+                "$id": "43",
+                "$type": "FilterFontSize",
+                "Value": {
+                  "$id": "44",
+                  "Value": 40,
+                  "ID": "019f0027-a917-79ab-98aa-3bae444a249d"
+                },
+                "Keyword": "SetFontSize",
+                "ID": "ae5a9903-c380-4419-a8be-0e8237a70e8b"
+              }
+            ]
+          },
+          "ID": "928de2be-5183-45fb-8463-a47dcf5b2b7b"
+        },
+        {
+          "$id": "45",
+          "Name": "Tier 4",
+          "IsShow": true,
+          "ClassList": {
+            "$id": "46",
+            "$values": []
+          },
+          "BaseTypeList": {
+            "$id": "47",
+            "$values": [
+              "Lesser Essence of Abrasion",
+              "Lesser Essence of Alacrity",
+              "Lesser Essence of Battle",
+              "Lesser Essence of Command",
+              "Lesser Essence of Electricity",
+              "Lesser Essence of Enhancement",
+              "Lesser Essence of Flames",
+              "Lesser Essence of Grounding",
+              "Lesser Essence of Haste",
+              "Lesser Essence of Ice",
+              "Lesser Essence of Insulation",
+              "Lesser Essence of Opulence",
+              "Lesser Essence of Ruin",
+              "Lesser Essence of Seeking",
+              "Lesser Essence of Sorcery",
+              "Lesser Essence of Thawing",
+              "Lesser Essence of the Body",
+              "Lesser Essence of the Infinite",
+              "Lesser Essence of the Mind"
+            ]
+          },
+          "RuleList": {
+            "$id": "48",
+            "$values": [
+              {
+                "$id": "49",
+                "$type": "FilterColor",
+                "Value": {
+                  "$id": "50",
+                  "Name": "Tier 4",
+                  "Red": 50,
+                  "Green": 95,
+                  "Blue": 255,
+                  "Alpha": 255,
+                  "ID": "6620a776-4bdf-4329-9481-de53eaf1b416"
+                },
+                "Keyword": "SetBorderColor",
+                "ID": "d0051592-9636-4dde-8645-525de8e0c350"
+              },
+              {
+                "$id": "51",
+                "$type": "FilterFontSize",
+                "Value": {
+                  "$id": "52",
+                  "Value": 38,
+                  "ID": "019f0027-a917-79ab-98aa-3bae444a249d"
+                },
+                "Keyword": "SetFontSize",
+                "ID": "0197d15b-edeb-4b25-a64c-e22af6fc524e"
+              }
+            ]
+          },
+          "ID": "c6f23c11-059f-49b7-9007-1fe705a727c0"
+        }
+      ]
+    },
+    "ID": "019f0027-461b-78cf-bd2f-72079365517f"
+  }
+}

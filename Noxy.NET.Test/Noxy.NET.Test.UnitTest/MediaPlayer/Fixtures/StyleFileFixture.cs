@@ -5,6 +5,9 @@ namespace Noxy.NET.Test.MediaPlayer.Fixtures;
 
 public static partial class StyleFileFixture
 {
+    // The folder of an app under the solution folder; the rules are the same for every app, so the scanners take any.
+    public const string MediaPlayerApp = "Noxy.NET.MediaPlayer/Noxy.NET.MediaPlayer.WindowsApp";
+
     private static readonly string[] AllowedColourWordList = ["transparent", "currentcolor", "inherit", "initial", "unset", "none"];
 
     private static readonly string[] ColourWordList =
@@ -16,9 +19,9 @@ public static partial class StyleFileFixture
     private static readonly string[] DurationPropertyList = ["transition", "animation", "transition-duration", "animation-duration", "transition-delay", "animation-delay"];
 
     // Every style file of the App that is not one of the two that may hold literals.
-    public static List<string> ComponentStylePathList()
+    public static List<string> ComponentStylePathList(string app = MediaPlayerApp)
     {
-        string appFolder = Path.Combine(RepositoryRoot(), "Noxy.NET.MediaPlayer", "Noxy.NET.MediaPlayer.WindowsApp");
+        string appFolder = Path.Combine(RepositoryRoot(), app);
         char separator = Path.DirectorySeparatorChar;
 
         return Directory.EnumerateFiles(appFolder, "*.css", SearchOption.AllDirectories)
@@ -29,22 +32,22 @@ public static partial class StyleFileFixture
     }
 
     // A style file the App holds literals in on purpose, found by its name.
-    public static string AppStylePath(string fileName)
+    public static string AppStylePath(string fileName, string app = MediaPlayerApp)
     {
-        string appFolder = Path.Combine(RepositoryRoot(), "Noxy.NET.MediaPlayer", "Noxy.NET.MediaPlayer.WindowsApp");
+        string appFolder = Path.Combine(RepositoryRoot(), app);
 
         return Directory.EnumerateFiles(appFolder, fileName, SearchOption.AllDirectories).First(x => x.Contains($"{Path.DirectorySeparatorChar}wwwroot{Path.DirectorySeparatorChar}css{Path.DirectorySeparatorChar}"));
     }
 
     // The UI libraries the app references (the others are not referenced and may read variables the app does not define).
-    private static readonly string[] UsedUiLibraryList = ["Shared", "Shared.Fluxor"];
+    private static readonly string[] UsedUiLibraryList = ["Noxy.NET.Shared.UI", "Noxy.NET.Shared.UI.Fluxor"];
 
     public static List<string> UiStylePathList()
     {
-        string uiFolder = Path.Combine(RepositoryRoot(), "Noxy.NET.UI");
+        string root = RepositoryRoot();
         char separator = Path.DirectorySeparatorChar;
 
-        return UsedUiLibraryList.SelectMany(library => Directory.EnumerateFiles(Path.Combine(uiFolder, $"Noxy.NET.UI.{library}"), "*.css", SearchOption.AllDirectories))
+        return UsedUiLibraryList.SelectMany(library => Directory.EnumerateFiles(Path.Combine(root, "Shared", library), "*.css", SearchOption.AllDirectories))
             .Where(x => !x.Contains($"{separator}bin{separator}") && !x.Contains($"{separator}obj{separator}"))
             .Order()
             .ToList();

@@ -13,7 +13,7 @@ on a selected row on every selected row).
 
 ## Design
 
-- One component, `RowMenuButton` (`Components/Scaffolding`): a ghost `more_horiz` icon button with a label, `OnClick` carrying the `MouseEventArgs`. A click and a double click on it do not reach the row (no select, no play). The component is the last cell of
+- One component, `RowMenuButton` (`Components/Scaffolding`): a ghost `more_vert` icon button with a label, `OnClick` carrying the `MouseEventArgs`. A click and a double click on it do not reach the row (no select, no play). The component is the last cell of
   the row.
 - Each table gets one more track after its columns, `calc(var(--size-control-xs) + var(--size-gap-xxxs))` wide (the button and 4 px) (`TableLayout.TrackMenu`, `ToGridTemplateWithMenu()`), and an empty header cell above it. The space is always there, so nothing
   moves when the button shows.

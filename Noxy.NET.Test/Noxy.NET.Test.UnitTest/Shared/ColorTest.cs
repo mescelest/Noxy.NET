@@ -1,6 +1,6 @@
 using System.Globalization;
-using Noxy.NET.UI.Models.Abstractions;
-using Noxy.NET.UI.Models.Colors;
+using Noxy.NET.Shared.UI.Models.Abstractions;
+using Noxy.NET.Shared.UI.Models.Colors;
 
 namespace Noxy.NET.Test.Shared;
 

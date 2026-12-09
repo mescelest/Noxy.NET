@@ -1,0 +1,100 @@
+/* The whole card opens the group: the link of the title is stretched over it, and the actions lie above that. */
+.GroupCard {
+    position: relative;
+    display: flex;
+    flex-flow: column;
+    row-gap: var(--size-gap-xs);
+    padding: var(--size-gap-md);
+    padding-block-start: var(--size-gap-xs);
+    border: var(--size-border-width-sm) solid var(--color-offset-primary-lg);
+    border-radius: var(--size-border-radius-lg);
+    background: var(--color-offset-primary-sm);
+}
+
+.GroupCard:hover, .GroupCard:focus-within {
+    border-color: var(--color-highlight);
+}
+
+.head {
+    display: flex;
+    align-items: center;
+    column-gap: var(--size-gap-xxs);
+    /* As high as a small button, so the header stays short. */
+    box-sizing: content-box;
+    min-height: var(--size-control-sm);
+    padding-bottom: var(--size-gap-xs);
+    border-bottom: var(--size-border-width-md) solid var(--color-offset-primary-lg);
+}
+
+.title {
+    flex: 1 1 auto;
+    min-width: 0;
+    color: var(--color-complementary);
+    text-decoration: none;
+}
+
+.title::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+}
+
+.title h3 {
+    font-size: var(--size-text-h3);
+}
+
+.actions {
+    position: relative;
+    z-index: 1;
+    flex: 0 0 auto;
+}
+
+.counts, .split {
+    color: var(--color-muted);
+    font: var(--font-label);
+}
+
+/* A fixed height, so cards with few and many blocks line up in the grid. */
+.GroupCard ::deep > .chips {
+    display: flex;
+    flex-flow: row wrap;
+    align-items: center;
+    justify-content: flex-start;
+    align-content: flex-start;
+    gap: var(--size-gap-xxs);
+    min-height: var(--size-control-lg);
+}
+
+/* On the ground, not on the card, so it is not the muted color of the card's text. */
+.more-count {
+    padding: var(--size-gap-tiny) var(--size-gap-xxs);
+    border-radius: var(--size-border-radius-sm);
+    background: color-mix(in srgb, var(--color-dark) 70%, transparent);
+    color: var(--color-complementary);
+    font: var(--font-label);
+}
+
+/* Hidden until the GroupCard is hovered or has focus inside, but never removed, so a keyboard or screen reader still reaches it and the GroupCard keeps its height. */
+.GroupCard ::deep .more {
+    flex: 0 0 auto;
+    min-width: var(--size-control-xs);
+    min-height: var(--size-control-xs);
+    opacity: 0;
+}
+
+.GroupCard:hover ::deep .more, .GroupCard:focus-within ::deep .more, .GroupCard ::deep .more[data-popover-open] {
+    opacity: 1;
+}
+
+/* With no hover to reveal it (touch) or no room to hover over (narrow), it is always shown. */
+@container style(--layout-narrow: 1) {
+    .GroupCard ::deep .more {
+        opacity: 1;
+    }
+}
+
+@container style(--layout-touch: 1) {
+    .GroupCard ::deep .more {
+        opacity: 1;
+    }
+}

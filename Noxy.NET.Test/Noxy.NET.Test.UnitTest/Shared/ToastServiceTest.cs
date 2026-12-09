@@ -1,7 +1,7 @@
+using Noxy.NET.Shared.UI.Enums;
+using Noxy.NET.Shared.UI.Models;
+using Noxy.NET.Shared.UI.Services;
 using Noxy.NET.Test.MediaPlayer.Fakes;
-using Noxy.NET.UI.Enums;
-using Noxy.NET.UI.Models;
-using Noxy.NET.UI.Services;
 
 namespace Noxy.NET.Test.Shared;
 

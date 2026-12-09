@@ -1,0 +1,63 @@
+.BlockInspector {
+    display: flex;
+    flex-flow: column;
+    flex: 0 0 auto;
+    border-top: var(--size-border-width-sm) solid var(--color-offset-primary-lg);
+}
+
+.head {
+    display: flex;
+    flex: 0 0 auto;
+    padding: var(--size-gap-sm) var(--size-gap-md);
+    align-items: center;
+    column-gap: var(--size-gap-xs);
+}
+
+.BlockInspector ::deep > .head > .name {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+/* The preview has the size it has in the game's ground, however long the name: the name is cut inside it. */
+.BlockInspector ::deep > .head > .chip {
+    flex: 0 0 auto;
+    width: calc(var(--size-column) * 0.8);
+    height: var(--size-control-xl);
+}
+
+.BlockInspector ::deep > .inspector-tab-list {
+    flex: 1 1 auto;
+    min-height: 0;
+    grid-template-rows: auto minmax(0, 1fr);
+}
+
+/* The tabs are the ones of the organiser: a line under each, the chosen one in the strong colour; every tab is as wide as the others. */
+.BlockInspector ::deep > .inspector-tab-list > .tab-list > .tab {
+    flex: 1 1 0;
+    min-width: 0;
+    border-bottom: var(--size-border-width-sm) solid var(--color-muted);
+}
+
+.BlockInspector ::deep > .inspector-tab-list > .tab-list > .tab[data-selected] {
+    border-bottom: var(--size-border-width-sm) solid var(--color-complementary);
+}
+
+.BlockInspector ::deep > .inspector-tab-list > .tab-list > .tab[data-selected] > button {
+    color: var(--color-complementary);
+}
+
+.BlockInspector ::deep > .inspector-tab-list > .tab-list > .tab > button {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: var(--size-gap-xxs);
+    color: var(--color-muted);
+    font: var(--font-divider);
+    white-space: normal;
+}
+
+/* The panel of the chosen tab has no space of its own: what is in it has, so the line above it can run to the edge. Not the hidden panels: a display of its own would show them. */
+.BlockInspector ::deep > .inspector-tab-list > .tab-panel:not([hidden]) {
+    display: flex;
+    flex-flow: column;
+    min-height: 0;
+}

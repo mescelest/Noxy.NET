@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
-using Noxy.NET.UI.Components.InputGroups;
-using Noxy.NET.UI.Models.Forms;
+using Noxy.NET.Shared.UI.Components.InputGroups;
+using Noxy.NET.Shared.UI.Models.Forms;
 
 namespace Noxy.NET.Test.Shared;
 

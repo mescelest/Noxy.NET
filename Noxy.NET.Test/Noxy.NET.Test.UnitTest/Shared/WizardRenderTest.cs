@@ -3,8 +3,8 @@ using Microsoft.AspNetCore.Components.Rendering;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
-using Noxy.NET.UI.Components.Containers;
-using Noxy.NET.UI.Models;
+using Noxy.NET.Shared.UI.Components.Containers;
+using Noxy.NET.Shared.UI.Models;
 
 namespace Noxy.NET.Test.Shared;
 

@@ -1,0 +1,33 @@
+@inject IDispatcher Dispatcher
+@inherits BaseComponentElement
+
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    <TabSet class="color-tab-list" Label="Color types">
+        @foreach (FilterColorTypeEnum type in Enum.GetValues<FilterColorTypeEnum>())
+        {
+            <TabPage @key="type" Title="@TitleOf(type)">
+                <ChildContent>
+                    <ColorTable Type="type"/>
+                </ChildContent>
+                <EndContent>
+                    <Button Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@AddLabelOf(type)" title="@AddLabelOf(type)" @onclick="() => ClickAddHandler(type)">
+                        <MaterialIcon Icon="add" Size="IconSizeEnum.ExtraExtraSmall"/>
+                    </Button>
+                </EndContent>
+            </TabPage>
+        }
+    </TabSet>
+</div>
+
+@code {
+
+    private static string TitleOf(FilterColorTypeEnum type) => $"{type.ToText()} color";
+    private static string AddLabelOf(FilterColorTypeEnum type) => $"Add {TitleOf(type).ToLowerInvariant()}";
+
+    private void ClickAddHandler(FilterColorTypeEnum type)
+    {
+        FilterColor freshColor = new() { Name = "", Red = 255, Green = 255, Blue = 255, Alpha = 255 };
+        Dispatcher.Dispatch(new FilterFeatureReducers.SetColorAction(type, freshColor));
+    }
+
+}

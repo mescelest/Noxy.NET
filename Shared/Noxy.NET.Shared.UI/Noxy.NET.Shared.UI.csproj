@@ -1,0 +1,78 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <Nullable>enable</Nullable>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
+        <Version>0.1.20</Version>
+        <Authors>Noxy.NET</Authors>
+        <Title>Noxy.NET.Shared.UI</Title>
+        <PackageLicenseExpression>MIT</PackageLicenseExpression>
+        <PackageReadmeFile>README.md</PackageReadmeFile>
+        <RootNamespace>Noxy.NET.Shared.UI</RootNamespace>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <None Include="README.md" Pack="true" PackagePath=""/>
+    </ItemGroup>
+
+
+    <ItemGroup>
+        <SupportedPlatform Include="browser"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\Noxy.NET.Shared\Noxy.NET.Shared.csproj"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <UpToDateCheckInput Remove="Templates\TemplateStatus.razor"/>
+        <UpToDateCheckInput Remove="Components\Forms\InputElements\InputElementCheckbox.razor"/>
+        <UpToDateCheckInput Remove="Components\Forms\InputElements\InputElementCheckboxSet.razor"/>
+        <UpToDateCheckInput Remove="Components\Forms\InputElements\InputElementColor.razor"/>
+        <UpToDateCheckInput Remove="Components\Forms\InputElements\InputElementDate.razor"/>
+        <UpToDateCheckInput Remove="Components\Forms\InputElements\InputElementDecimal.razor"/>
+        <UpToDateCheckInput Remove="Components\Forms\InputElements\InputElementInteger.razor"/>
+        <UpToDateCheckInput Remove="Components\Forms\InputElements\InputElementPassword.razor"/>
+        <UpToDateCheckInput Remove="Components\Forms\InputElements\InputElementRadio.razor"/>
+        <UpToDateCheckInput Remove="Components\Forms\InputElements\InputElementRadioSet.razor"/>
+        <UpToDateCheckInput Remove="Components\Forms\InputElements\InputElementRange.razor"/>
+        <UpToDateCheckInput Remove="Components\Forms\InputElements\InputElementSelect.razor"/>
+        <UpToDateCheckInput Remove="Components\Forms\InputElements\InputElementText.razor"/>
+        <UpToDateCheckInput Remove="Components\Forms\InputElements\InputElementTextArea.razor"/>
+        <UpToDateCheckInput Remove="Components\Forms\InputGroups\InputGroupCheckbox.razor"/>
+        <UpToDateCheckInput Remove="Components\Forms\InputGroups\InputGroupCheckboxSet.razor"/>
+        <UpToDateCheckInput Remove="Components\Forms\InputGroups\InputGroupDate.razor"/>
+        <UpToDateCheckInput Remove="Components\Forms\InputGroups\InputGroupDecimal.razor"/>
+        <UpToDateCheckInput Remove="Components\Forms\InputGroups\InputGroupInteger.razor"/>
+        <UpToDateCheckInput Remove="Components\Forms\InputGroups\InputGroupPassword.razor"/>
+        <UpToDateCheckInput Remove="Components\Forms\InputGroups\InputGroupRadio.razor"/>
+        <UpToDateCheckInput Remove="Components\Forms\InputGroups\InputGroupRadioSet.razor"/>
+        <UpToDateCheckInput Remove="Components\Forms\InputGroups\InputGroupSelect.razor"/>
+        <UpToDateCheckInput Remove="Components\Forms\InputGroups\InputGroupText.razor"/>
+        <UpToDateCheckInput Remove="Components\Forms\InputGroups\InputGroupTextArea.razor"/>
+        <UpToDateCheckInput Remove="Components\Forms\InputVisuals\InputVisualCheckbox.razor"/>
+        <UpToDateCheckInput Remove="Components\Forms\InputVisuals\InputVisualRadio.razor"/>
+        <UpToDateCheckInput Remove="Components\Forms\Templates\TemplateInputControlSelect.razor"/>
+        <UpToDateCheckInput Remove="Components\Forms\Templates\TemplateInputControlTextual.razor"/>
+        <UpToDateCheckInput Remove="Components\Forms\Templates\TemplateInputGroup.razor"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="10.0.15"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <Content Update="Components\InputGroups\InputGroupCheckbox.razor.css">
+            <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+        </Content>
+        <Content Update="Components\InputGroups\InputGroupRadioSet.razor.css">
+            <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+        </Content>
+        <Content Update="Components\InputGroups\InputGroupRadio.razor.css">
+            <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+        </Content>
+    </ItemGroup>
+
+</Project>

@@ -1,0 +1,292 @@
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+@inherits BaseComponentElement
+
+<CascadingValue Value="this" IsFixed="true">
+    @ChildContent
+</CascadingValue>
+
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    @if (IsArrowShown)
+    {
+        <button type="button" class="tab-scroll tab-scroll-back" tabindex="-1" aria-label="@ScrollBackLabelCurrent" disabled="@IsScrollBackDisabled" @onclick="ClickScrollBackHandler">
+            @PreviousContentCurrent
+        </button>
+    }
+
+    <div @ref="_listElement" role="tablist" aria-label="@Label" class="tab-list" @onkeydown="HandleKeyDown">
+        @foreach (TabPage item in _pages)
+        {
+            <div @ref="_tabReferences[item]" class="tab" data-selected="@IsSelected(item)">
+                <button type="button" class="tab-button" id="@TabIDOf(item)" tabindex="@TabIndexOf(item)"
+                        role="tab" aria-selected="@AriaSelectedOf(item)" aria-controls="@PanelIDOf(item)" @onclick="() => ActivatePage(item)">
+                    @item.Title
+                </button>
+                @if (!string.IsNullOrWhiteSpace(item.Link))
+                {
+                    <a href="@item.Link" target="_blank" class="tab-link" aria-label="@item.LinkLabelCurrent">
+                        @if (item.LinkContent != null)
+                        {
+                            @item.LinkContent
+                        }
+                        else
+                        {
+                            <span aria-hidden="true">⇾</span>
+                        }
+                    </a>
+                }
+            </div>
+        }
+    </div>
+
+    @if (IsArrowShown)
+    {
+        <button type="button" class="tab-scroll tab-scroll-next" tabindex="-1" aria-label="@ScrollForwardLabelCurrent" disabled="@IsScrollForwardDisabled" @onclick="ClickScrollForwardHandler">
+            @NextContentCurrent
+        </button>
+    }
+
+    @if (_activePage?.EndContent is not null)
+    {
+        <div class="tab-end">
+            @_activePage.EndContent
+        </div>
+    }
+
+    @foreach (TabPage item in _pages)
+    {
+        <div class="tab-panel" id="@PanelIDOf(item)" role="tabpanel" hidden="@IsHidden(item)" aria-labelledby="@TabIDOf(item)">
+            @if (IsSelected(item))
+            {
+                @item.ChildContent
+            }
+        </div>
+    }
+</div>
+
+@code {
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter]
+    public RenderFragment<bool>? Arrow { get; set; }
+
+    [Parameter]
+    public string? Label { get; set; }
+
+    [Parameter]
+    public bool? ShowArrows { get; set; }
+    private bool ShowArrowsCurrent => ShowArrows ?? true;
+
+    [Parameter]
+    public RenderFragment? PreviousContent { get; set; }
+    private RenderFragment PreviousContentCurrent => PreviousContent ?? DefaultPrevious;
+
+    [Parameter]
+    public RenderFragment? NextContent { get; set; }
+    private RenderFragment NextContentCurrent => NextContent ?? DefaultNext;
+
+    [Parameter]
+    public string? ScrollBackLabel { get; set; }
+    private string ScrollBackLabelCurrent => ScrollBackLabel ?? DefaultScrollBackLabel;
+
+    [Parameter]
+    public string? ScrollForwardLabel { get; set; }
+    private string ScrollForwardLabelCurrent => ScrollForwardLabel ?? DefaultScrollForwardLabel;
+
+    private const string DefaultScrollBackLabel = "Scroll tabs back";
+    private const string DefaultScrollForwardLabel = "Scroll tabs forward";
+    private static readonly RenderFragment DefaultPrevious = builder => builder.AddContent(0, "‹");
+    private static readonly RenderFragment DefaultNext = builder => builder.AddContent(0, "›");
+
+    private const string FunctionWatch = "Watch";
+    private const string FunctionUnwatch = "Unwatch";
+    private const string FunctionScroll = "Scroll";
+    private const string FunctionScrollToTab = "ScrollToTab";
+    private const int DirectionBack = -1;
+    private const int DirectionForward = 1;
+
+    private const string KeyNext = "ArrowRight";
+    private const string KeyPrevious = "ArrowLeft";
+    private const string KeyFirst = "Home";
+    private const string KeyLast = "End";
+
+    private readonly List<TabPage> _pages = [];
+    private TabPage? _activePage;
+
+    private readonly Dictionary<TabPage, ElementReference> _tabReferences = new();
+
+    private ElementReference _listElement;
+    private IJSObjectReference? _module;
+    private DotNetObjectReference<TabSet>? _reference;
+    private bool _isOverflowing;
+    private bool _canScrollBack;
+    private bool _canScrollForward;
+    private bool _isScrollToActivePending = true;
+    private bool _disposed;
+
+    private bool IsHidden(TabPage page) => page != _activePage;
+    private bool IsSelected(TabPage page) => page == _activePage;
+    private string AriaSelectedOf(TabPage page) => IsSelected(page) ? "true" : "false";
+    private int TabIndexOf(TabPage page) => IsSelected(page) ? 0 : -1;
+    private bool IsArrowShown => ShowArrowsCurrent && _isOverflowing;
+    private bool IsScrollBackDisabled => !_canScrollBack;
+    private bool IsScrollForwardDisabled => !_canScrollForward;
+    private Task ClickScrollBackHandler() => Scroll(DirectionBack);
+    private Task ClickScrollForwardHandler() => Scroll(DirectionForward);
+
+    private static string TabIDOf(TabPage page) => $"tab-{page.ID}";
+    private static string PanelIDOf(TabPage page) => $"panel-{page.ID}";
+
+    protected override async Task OnAfterFirstRenderAsync()
+    {
+        await base.OnAfterFirstRenderAsync();
+
+        if (_disposed) return;
+
+        IJSObjectReference module = await JS.InvokeAsync<IJSObjectReference>("import", JS.GetComponentPath(typeof(TabSet)));
+
+        // The component can be disposed while the module loads: then nobody else releases it.
+        if (_disposed)
+        {
+            await ReleaseModule(module);
+            return;
+        }
+
+        _module = module;
+        _reference = DotNetObjectReference.Create(this);
+        await _module.InvokeVoidAsync(FunctionWatch, _listElement, _reference, nameof(OverflowChanged));
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        await base.OnAfterRenderAsync(firstRender);
+
+        // The tab that was chosen is brought into view when it is partly hidden.
+        if (!_isScrollToActivePending || _module is null || _disposed) return;
+        if (_activePage is null || !_tabReferences.TryGetValue(_activePage, out ElementReference tab)) return;
+
+        _isScrollToActivePending = false;
+        await _module.InvokeVoidAsync(FunctionScrollToTab, tab);
+    }
+
+    [JSInvokable]
+    public Task OverflowChanged(bool isOverflowing, bool canScrollBack, bool canScrollForward)
+    {
+        _isOverflowing = isOverflowing;
+        _canScrollBack = canScrollBack;
+        _canScrollForward = canScrollForward;
+
+        return InvokeAsync(StateHasChanged);
+    }
+
+    private async Task Scroll(int direction)
+    {
+        if (_module is null || _disposed) return;
+
+        await _module.InvokeVoidAsync(FunctionScroll, _listElement, direction);
+    }
+
+    public void AddPage(TabPage page)
+    {
+        _pages.Add(page);
+        if (_pages.Count == 1)
+        {
+            _activePage = page;
+        }
+
+        StateHasChanged();
+    }
+
+    // Draws the tab list again: a page's title changed.
+    public void Refresh()
+    {
+        InvokeAsync(StateHasChanged);
+    }
+
+    public void RemovePage(TabPage page)
+    {
+        int index = _pages.IndexOf(page);
+        if (index < 0) return;
+
+        _pages.RemoveAt(index);
+        _tabReferences.Remove(page);
+        if (_activePage == page)
+        {
+            _activePage = _pages.Count > 0 ? _pages[Math.Min(index, _pages.Count - 1)] : null;
+        }
+
+        InvokeAsync(StateHasChanged);
+    }
+
+    private void ActivatePage(TabPage page)
+    {
+        _activePage = page;
+        _isScrollToActivePending = true;
+        StateHasChanged();
+    }
+
+    private async Task HandleKeyDown(KeyboardEventArgs e)
+    {
+        if (_activePage == null || _pages.Count <= 1) return;
+
+        int currentIndex = _pages.IndexOf(_activePage);
+        int nextIndex;
+
+        switch (e.Key)
+        {
+            case KeyNext:
+                nextIndex = (currentIndex + 1) % _pages.Count;
+                break;
+            case KeyPrevious:
+                nextIndex = (currentIndex - 1 + _pages.Count) % _pages.Count;
+                break;
+            case KeyFirst:
+                nextIndex = 0;
+                break;
+            case KeyLast:
+                nextIndex = _pages.Count - 1;
+                break;
+            default:
+                return;
+        }
+
+        TabPage nextPages = _pages[nextIndex];
+        ActivatePage(nextPages);
+
+        // WCAG Focus Management: Shift physical keyboard focus to the new tab
+        if (_tabReferences.TryGetValue(nextPages, out ElementReference elementRef))
+        {
+            await elementRef.FocusAsync();
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_disposed) return;
+
+        _disposed = true;
+        _pages.Clear();
+        _tabReferences.Clear();
+        if (_module is not null)
+        {
+            await ReleaseModule(_module);
+        }
+
+        _reference?.Dispose();
+    }
+
+    // The watching is stopped before the module is let go, so nothing calls into the reference afterwards.
+    private async Task ReleaseModule(IJSObjectReference module)
+    {
+        try
+        {
+            await module.InvokeVoidAsync(FunctionUnwatch, _listElement);
+            await module.DisposeAsync();
+        }
+        catch (JSDisconnectedException) { }
+        catch (JSException) { }
+    }
+
+}

@@ -1,0 +1,14 @@
+# Uniques
+
+## Custom Colors
+### Border
+#
+# Tier 3: 165 95 235 (#A55FEBFF)
+#
+## Uniques
+
+Show
+    SetBorderColor 165 95 235
+    SetFontSize 40
+    Rarity = Unique
+

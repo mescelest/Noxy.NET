@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Components;
-using Noxy.NET.UI.Components.InputElements;
-using Noxy.NET.UI.Models.Forms;
+using Noxy.NET.Shared.UI.Components.InputElements;
+using Noxy.NET.Shared.UI.Models.Forms;
 
 namespace Noxy.NET.Test.Shared;
 

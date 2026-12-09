@@ -6,7 +6,7 @@
 
 **Architecture:** A new anonymous `GET /Auth/Status` identifies a Noxy MediaPlayer server. `IAuthApiClient.Probe(address)` asks it. `IServerAddressStorage` gets a *trying* address (in use, not in the saved list) that `SessionService` confirms after a successful sign-in. `ServerPicker` and `ServerManageDialog` are rebuilt on those.
 
-**Tech Stack:** ASP.NET Core API, `Presentation` (plain library), MAUI Blazor Hybrid App, `Noxy.NET.UI.Shared` (`InputGroupAutosuggest`), xunit v3.
+**Tech Stack:** ASP.NET Core API, `Presentation` (plain library), MAUI Blazor Hybrid App, `Noxy.NET.Shared.UI` (`InputGroupAutosuggest`), xunit v3.
 
 **Spec:** `docs/specs/mediaplayer/2026-12-05-server-dialog-design.md`
 
@@ -99,7 +99,7 @@
 
 **Files:**
 - Modify: `App/Components/Settings/ServerPicker.razor` and `.razor.css`, `App/Resources/AppTexts.resx` and `.Designer.cs`
-- Read first: `Noxy.NET.UI.Shared/Components/InputElements/InputElementAutosuggest.razor` (how a free-typed value and `OnSearch` reach the owner; extend the shared component only if it cannot take free text, and say so)
+- Read first: `Noxy.NET.Shared.UI/Components/InputElements/InputElementAutosuggest.razor` (how a free-typed value and `OnSearch` reach the owner; extend the shared component only if it cannot take free text, and say so)
 
 **Interfaces:**
 - Consumes: `IServerAddressStorage` (`GetAddress`, `GetAddressList`, `TryAddress`, `ClearAddress`, `SetAddress`, `Changed`), `ServerAddressCheck.Check`, `PresentationConstants.ServerCheckDelayMilliseconds`.

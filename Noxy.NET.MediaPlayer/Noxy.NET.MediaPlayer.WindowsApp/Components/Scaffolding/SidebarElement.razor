@@ -51,7 +51,7 @@
                 <PlaylistMarkIcon Mark="MarkOf(row)"/>
                 <Button class="more" Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@ActionsLabelOf(row)" aria-haspopup="menu"
                         popovertarget="@MenuIDOf(row)">
-                    <MaterialIcon Icon="more_horiz" Size="IconSizeEnum.Small"/>
+                    <MaterialIcon Icon="more_vert" Size="IconSizeEnum.Small"/>
                 </Button>
                 <PlaylistContextMenu @ref="_menuMap[row.ID]" Playlist="row" Place="@PlaylistContextMenu.PlaceSidebar"/>
             </div>

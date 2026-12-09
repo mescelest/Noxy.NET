@@ -1,0 +1,12 @@
+@inherits BaseComponentElement
+
+<span @attributes="AdditionalAttributes" class="@CssClass" style="@Preview.Style" title="@Preview.Name">@Preview.Name</span>
+
+@code {
+
+    [Parameter, EditorRequired]
+    public FilterBlock Block { get; set; } = FilterBlock.Default;
+
+    private BlockPreview Preview => new(Block);
+
+}

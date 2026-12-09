@@ -1,0 +1,95 @@
+@inject IDispatcher Dispatcher
+@inject IStateSelection<FilterFeatureState, FilterBlock> BlockSelection
+@inherits BaseComponentElementFluxor
+
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    <div class="toolbar">
+        <InputControlCheckbox class="visibility" Option="true" aria-label="Block visibility" @bind-Value:get="Block.IsShow" @bind-Value:set="OnCheckboxShowChange">
+            <span class="label">@VisibilityText</span>
+        </InputControlCheckbox>
+        <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" @onclick="OnButtonRuleAddClick">
+            <MaterialIcon Icon="add" Size="IconSizeEnum.Small"/>
+            Add rule
+        </Button>
+    </div>
+
+    <SortableList class="list" List="EditableRuleList" KeySelector="GetRowKey" HandleClass="sortable-handle" DragClass="row" OnUpdate="OnSortableListUpdate">
+        <div @key="context.Item.ID" class="row">
+            <div class="sortable-handle">
+                <MaterialIcon Icon="drag_handle" Size="IconSizeEnum.ExtraSmall"/>
+            </div>
+            <div class="body">
+                <InputControlSelect TOption="FilterKeywordEnum" OptionList="_availableKeywords" @bind-Value:get="context.Item.Keyword" @bind-Value:set="v => OnSelectRuleKeywordChange(context.Item.ID, v)">
+                    <ChildContent Context="keyword">
+                        @keyword.ToTextString()
+                    </ChildContent>
+                </InputControlSelect>
+                <RuleComponentDispatcher GroupID="GroupID" BlockID="BlockID" Rule="context.Item"/>
+            </div>
+            <Button Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="Remove rule" title="Remove rule" @onclick="() => OnButtonRuleRemoveClick(context.Item.ID)">
+                <MaterialIcon Icon="close" Size="IconSizeEnum.Small"/>
+            </Button>
+        </div>
+    </SortableList>
+</div>
+
+@code {
+
+    [Parameter, EditorRequired]
+    public Guid GroupID { get; set; }
+
+    [Parameter, EditorRequired]
+    public Guid BlockID { get; set; }
+
+    // Only the conditions are added and removed here; the styling has its own tab, where every type is there already.
+    private readonly HashSet<FilterKeywordEnum> _availableKeywords = [.. Enum.GetValues<FilterKeywordEnum>().Where(keyword => !keyword.IsStyling)];
+
+    private string VisibilityText => Block.IsShow ? "Show" : "Hide";
+    private FilterBlock Block => BlockSelection.Value;
+    private IReadOnlyList<FilterRule> EditableRuleList => [.. Block.RuleList.Where(IsOfKind)];
+
+    private static bool IsOfKind(FilterRule rule) => !rule.Keyword.IsStyling;
+
+    private static object GetRowKey(FilterRule rule, int index) => rule.ID;
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+
+        BlockSelection.Select(FilterFeatureState.SelectBlock(GroupID, BlockID));
+    }
+
+
+    private void OnCheckboxShowChange(bool value)
+    {
+        Dispatcher.Dispatch(new FilterFeatureReducers.SetBlockAction(GroupID, Block with { IsShow = value }));
+    }
+
+    private void OnButtonRuleAddClick()
+    {
+        Dispatcher.Dispatch(new FilterFeatureReducers.SetRuleAction(GroupID, BlockID, FilterRule.DefaultCondition));
+    }
+
+    private void OnSelectRuleKeywordChange(Guid ruleId, FilterKeywordEnum keyword)
+    {
+        FilterRule rule = FilterRule.FromKeyword(keyword) with { ID = ruleId };
+        Dispatcher.Dispatch(new FilterFeatureReducers.SetRuleAction(GroupID, BlockID, rule));
+    }
+
+    private void OnButtonRuleRemoveClick(Guid ruleId)
+    {
+        Dispatcher.Dispatch(new FilterFeatureReducers.RemoveRuleAction(GroupID, BlockID, ruleId));
+    }
+
+    private void OnSortableListUpdate((int IndexOld, int IndexNew) indices)
+    {
+        // The list shows the rules of one kind; the block keeps all of them in one order, so the place is that of the rule it is dropped on.
+        IReadOnlyList<FilterRule> shownList = EditableRuleList;
+        FilterRule ruleToMove = shownList[indices.IndexOld];
+        FilterRule ruleAtPlace = shownList[indices.IndexNew];
+        int indexInBlock = Block.RuleList.ToList().FindIndex(rule => rule.ID == ruleAtPlace.ID);
+
+        Dispatcher.Dispatch(new FilterFeatureReducers.MoveRuleAction(GroupID, BlockID, ruleToMove.ID, indexInBlock));
+    }
+
+}

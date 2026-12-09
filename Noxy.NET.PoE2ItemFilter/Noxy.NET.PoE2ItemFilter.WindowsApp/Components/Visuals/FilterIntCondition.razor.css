@@ -1,0 +1,7 @@
+﻿.FilterIntCondition {
+    display: flex;
+    flex: 1 1 auto;
+    flex-flow: row;
+    column-gap: var(--size-gap-xs);
+    flex-wrap: wrap;
+}

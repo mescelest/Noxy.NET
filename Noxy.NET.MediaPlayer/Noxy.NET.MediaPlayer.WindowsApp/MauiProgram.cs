@@ -6,6 +6,7 @@ using Noxy.NET.MediaPlayer.Maui.Extensions;
 using Noxy.NET.MediaPlayer.Presentation;
 using Noxy.NET.MediaPlayer.Presentation.Interfaces.Services;
 using Noxy.NET.MediaPlayer.WindowsApp.Services;
+using Noxy.NET.Shared.Windows;
 // ReSharper disable once RedundantUsingDirective
 using Microsoft.AspNetCore.Components.WebView.Maui;
 
@@ -36,10 +37,10 @@ public static class MauiProgram
         builder.Services.AddSingleton<AudioOutputStore>();
         builder.Services.AddSingleton<IAudioPlayer, AudioPlayer>();
         builder.Services.AddSingleton<MediaKeyService>();
-        builder.Services.AddSingleton<WindowStateKeeper>();
+        builder.Services.AddSingleton<IWindowPlacementStorage, DevicePreferenceWindowPlacementStorage>();
         builder.Services.AddSingleton<IMediaKeyService>(services => services.GetRequiredService<MediaKeyService>());
         builder.ConfigureLifecycleEvents(events => events.AddWindows(windows => windows.OnWindowCreated(window => IPlatformApplication.Current?.Services.GetRequiredService<MediaKeyService>().Attach(window))));
-        builder.ConfigureLifecycleEvents(events => events.AddWindows(windows => windows.OnWindowCreated(window => IPlatformApplication.Current?.Services.GetRequiredService<WindowStateKeeper>().Attach(window))));
+        builder.AddWindowStateKeeper(PresentationConstants.WindowMinimumWidth);
 
         // Windows refuses a file dragged in from outside the window (the "can't drop here" cursor) unless the WinUI web view allows drops; MAUI before 10.0.120 leaves it off.
         BlazorWebViewHandler.BlazorWebViewMapper.AppendToMapping(nameof(UIElement.AllowDrop), (handler, _) => handler.PlatformView.AllowDrop = true);

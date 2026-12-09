@@ -1,0 +1,46 @@
+# Currency
+
+## Custom Colors
+### Border
+#
+# Tier 1: 235 35 40 (#EB2328FF)
+# Tier 2: 240 90 35 (#F05A23FF)
+# Tier 3: 165 95 235 (#A55FEBFF)
+# Tier 4: 50 95 255 (#325FFFFF)
+# Tier 5: 70 190 50 (#46BE32FF)
+#
+## Currency
+
+Show
+    BaseType == "Mirror of Kalandra" "Hinekora's Lock" "Fracturing Orb" "Divine Orb" "Perfect Chaos Orb" "Perfect Exalted Orb" "Ancient Collarbone" "Ancient Jawbone" "Ancient Rib" "Altered Collarbone" "Perfect Flux" "Olroth's Crest of the Sun" "Revered Starlit Ore" "Veridical Starlit Ore" "Warding Starlit Ore" "Venerable Starlit Ore" "Architect's Orb" "Vaal Cultivation Orb" "Crystallised Corruption" "Vaal Catalysing Infuser" "Core Destabiliser"
+    SetBorderColor 235 35 40
+    SetFontSize 45
+    PlayEffect Yellow
+    MinimapIcon 1 Yellow Diamond
+
+Show
+    BaseType == "Orb of Annulment" "Greater Chaos Orb" "Perfect Regal Orb" "Perfect Jeweller's Orb" "Cryptic Key" "Chaos Orb" "Exceptional Verisium" "Blazing Flux" "Void Flux" "Crackling Flux" "Chilling Flux" "Medved's Crest of the Circle" "Vorana's Crest of the Scythe" "Uhtred's Crest of the Chalice" "Ancient Infuser" "Orb of Extraction" "Vaal Blacksmith's Infuser" "Vaal Armourer's Infuser"
+    SetBorderColor 240 90 35
+    SetFontSize 42
+    PlayEffect Yellow Temp
+    MinimapIcon 2 Yellow Diamond
+
+Show
+    BaseType == "Perfect Orb of Augmentation" "Perfect Orb of Transmutation" "Orb of Chance" "Greater Exalted Orb" "Preserved Jawbone" "Preserved Collarbone" "Preserved Rib" "Preserved Vertebrae" "Preserved Cranium"
+    SetBorderColor 165 95 235
+    SetFontSize 40
+
+Show
+    BaseType == "Vaal Orb" "Orb of Alchemy" "Orb of Chance" "Greater Jeweller's Orb" "Lesser Jeweller's Orb" "Greater Orb of Transmutation" "Greater Orb of Augmentation" "Greater Regal Orb" "Exalted Orb" "Gemcutter's Prism" "Artificer's Orb" "Glassblower's Bauble" "Blacksmith's Whetstone" "Arcanist's Etcher" "Armourer's Scrap" "Chance Shard" "Gnawed Collarbone" "Gnawed Jawbone" "Gnawed Rib" "Verisium" "Vaal Arcanist's Infuser" "Vaal Siphoner"
+    SetBorderColor 50 95 255
+    SetFontSize 38
+
+Hide
+    BaseType == "Orb of Augmentation" "Orb of Transmutation" "Regal Orb" "Transmutation Shard" "Scroll of Wisdom" "Regal Shard" "Chance Shard" "Artificer's Shard"
+    SetBorderColor 70 190 50
+    SetFontSize 32
+
+Hide
+    BaseType == "Gold"
+    StackSize < 1000
+

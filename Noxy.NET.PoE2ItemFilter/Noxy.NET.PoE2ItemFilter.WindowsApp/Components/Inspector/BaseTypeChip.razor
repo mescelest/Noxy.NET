@@ -1,0 +1,22 @@
+@inherits BaseComponentElement
+
+<span @attributes="AdditionalAttributes" class="@CssClass">
+    <span class="text text-ellipsis" title="@Text">@Text</span>
+    <button type="button" class="remove" aria-label="@RemoveLabel" title="@RemoveLabel" @onclick="ClickRemoveHandler">
+        <MaterialIcon Icon="close" Size="IconSizeEnum.ExtraExtraSmall"/>
+    </button>
+</span>
+
+@code {
+
+    [Parameter, EditorRequired]
+    public string Text { get; set; } = string.Empty;
+
+    [Parameter]
+    public EventCallback OnRemove { get; set; }
+
+    private string RemoveLabel => $"Remove {Text}";
+
+    private Task ClickRemoveHandler() => OnRemove.InvokeAsync();
+
+}

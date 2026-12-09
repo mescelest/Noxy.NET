@@ -1,0 +1,74 @@
+@inject IStateSelection<FilterFeatureState, FilterBlock> BlockSelection
+@inject NavigationManager Navigation
+@inject IDispatcher Dispatcher
+@inherits BaseComponentElementFluxor
+
+<div @attributes="AdditionalAttributes" class="@CssClass" data-selected="@IsSelected">
+    <a class="select" href="@Href" aria-current="@AriaCurrent">
+        <PreviewGround class="chip">
+            <BlockPreviewChip Block="Block"/>
+        </PreviewGround>
+        <MaterialIcon class="visibility" Icon="@VisibilityIcon" Size="IconSizeEnum.Small" title="@VisibilityText" aria-label="@VisibilityText"/>
+        <span class="summary text-ellipsis">@SummaryText</span>
+    </a>
+
+    <Button class="more" Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="Block actions" aria-haspopup="menu" popovertarget="@MenuID">
+        <MaterialIcon Icon="more_vert" Size="IconSizeEnum.ExtraSmall"/>
+    </Button>
+    <ContextMenu ID="@MenuID" ItemList="MenuItemList"/>
+</div>
+
+@code {
+
+    [Parameter, EditorRequired]
+    public Guid GroupID { get; set; }
+
+    [Parameter, EditorRequired]
+    public Guid BlockID { get; set; }
+
+    // The block whose editor is shown below the list.
+    [Parameter]
+    public bool IsSelected { get; set; }
+
+    private FilterBlock Block => BlockSelection.Value;
+    private string Href => FilterLocation.BlockPath(GroupID, BlockID);
+    private string? AriaCurrent => IsSelected ? "true" : null;
+    private string MenuID => $"block-menu-{BlockID:N}";
+    private string VisibilityIcon => Block.IsShow ? "visibility" : "visibility_off";
+    private string VisibilityText => Block.IsShow ? "Show" : "Hide";
+    private string SummaryText => $"{CountText.Of(Block.RuleCount, "rule")} · {CountText.Of(Block.BaseTypeCount, "base type")}";
+
+    private List<ContextMenuItem> MenuItemList =>
+    [
+        ContextMenuItem.Item("Clone", Run(new FilterFeatureReducers.CloneBlockAction(GroupID, BlockID)), icon: "content_copy"),
+        ContextMenuItem.Separator(),
+        ContextMenuItem.Item("Delete", Delete, isDestructive: true, icon: "delete", confirmText: "Click again to delete")
+    ];
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        Select();
+    }
+
+    private void Select() => BlockSelection.Select(FilterFeatureState.SelectBlock(GroupID, BlockID));
+
+    private Task Delete()
+    {
+        // The editor of a block that is gone has nothing to show: the page of the group names no block, so the first one is edited.
+        if (IsSelected) Navigation.NavigateTo(FilterLocation.GroupPath(GroupID));
+
+        Dispatcher.Dispatch(new FilterFeatureReducers.RemoveBlockAction(GroupID, BlockID));
+        return Task.CompletedTask;
+    }
+
+    private Func<Task> Run(object action)
+    {
+        return () =>
+        {
+            Dispatcher.Dispatch(action);
+            return Task.CompletedTask;
+        };
+    }
+
+}

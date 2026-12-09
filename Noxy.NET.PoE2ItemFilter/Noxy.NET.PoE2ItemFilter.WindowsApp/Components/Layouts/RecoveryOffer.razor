@@ -1,0 +1,29 @@
+@inject IDispatcher Dispatcher
+@inject IState<FilterRecoveryState> State
+@inherits BaseComponentElementFluxor
+
+@if (Offer is not null)
+{
+    <section @attributes="AdditionalAttributes" class="@CssClass" role="alertdialog" aria-label="Recover your filter">
+        <p class="offer-text">@TextOffer</p>
+        <div class="offer-actions">
+            <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" @onclick="OnButtonRestoreClick">Restore</Button>
+            <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" @onclick="OnButtonDiscardClick">Discard</Button>
+        </div>
+    </section>
+}
+
+@code {
+
+    private RecoveryCopy? Offer => State.Value.Offer;
+
+    private string TextOffer => $"A filter called \"{Offer?.Filter.Name}\" was open when Magpie last closed, and was not saved to a file. It was kept on {Offer?.SavedAt.ToLocalTime():f}.";
+
+    private void OnButtonRestoreClick()
+    {
+        if (Offer is not null) Dispatcher.Dispatch(new RecoveryRestoreAction(Offer));
+    }
+
+    private void OnButtonDiscardClick() => Dispatcher.Dispatch(new RecoveryDiscardAction());
+
+}

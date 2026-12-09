@@ -1,0 +1,38 @@
+@inject IState<FilterFeatureState> StateFilter
+@inject IDispatcher Dispatcher
+@inherits BaseComponentElementFluxor
+
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    @if (HasBlocks)
+    {
+        <SortableList T="FilterBlock" class="list" List="BlockList" KeySelector="KeyOf" HandleClass="sortable-item" FilterSelector="dialog, [popover]" OnUpdate="MoveHandler" Context="entry">
+            <BlockRow @key="entry.Item.ID" class="sortable-item" GroupID="GroupID" BlockID="entry.Item.ID" IsSelected="@(entry.Item.ID == SelectedBlockID)"/>
+        </SortableList>
+    }
+    else
+    {
+        <EmptyState Title="No blocks yet" Description="A block says how the items it matches are shown or hidden."/>
+    }
+</div>
+
+@code {
+
+    [Parameter, EditorRequired]
+    public Guid GroupID { get; set; }
+
+    // The block whose editor is shown below the list.
+    [Parameter]
+    public Guid? SelectedBlockID { get; set; }
+
+    private IReadOnlyList<FilterBlock> BlockList => FilterFeatureState.SelectGroup(GroupID)(StateFilter.Value).BlockList;
+    private bool HasBlocks => BlockList.Count > 0;
+
+    private static object KeyOf(FilterBlock block, int index) => block.ID;
+
+    private void MoveHandler((int IndexOld, int IndexNew) indices)
+    {
+        FilterBlock block = BlockList[indices.IndexOld];
+        Dispatcher.Dispatch(new FilterFeatureReducers.MoveBlockAction(GroupID, block.ID, indices.IndexNew));
+    }
+
+}

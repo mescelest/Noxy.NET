@@ -1,0 +1,36 @@
+# Essences
+
+## Custom Colors
+### Border
+#
+# Tier 1: 235 35 40 (#EB2328FF)
+# Tier 2: 240 90 35 (#F05A23FF)
+# Tier 3: 165 95 235 (#A55FEBFF)
+# Tier 4: 50 95 255 (#325FFFFF)
+#
+## Essences
+
+Show
+    BaseType == "Essence of the Abyss" "Essence of the Breach" "Essence of Hysteria" "Essence of Horror" "Essence of Insanity" "Essence of Delirium" "Perfect Essence of Abrasion" "Perfect Essence of Alacrity" "Perfect Essence of Battle" "Perfect Essence of Command" "Perfect Essence of Electricity" "Perfect Essence of Enhancement" "Perfect Essence of Flames" "Perfect Essence of Grounding" "Perfect Essence of Haste" "Perfect Essence of Ice" "Perfect Essence of Insulation" "Perfect Essence of Opulence" "Perfect Essence of Ruin" "Perfect Essence of Seeking" "Perfect Essence of Sorcery" "Perfect Essence of Thawing" "Perfect Essence of the Body" "Perfect Essence of the Infinite" "Perfect Essence of the Mind"
+    SetBorderColor 235 35 40
+    SetFontSize 45
+    PlayEffect Blue
+    MinimapIcon 1 Blue Square
+
+Show
+    BaseType == "Greater Essence of Abrasion" "Greater Essence of Alacrity" "Greater Essence of Battle" "Greater Essence of Command" "Greater Essence of Electricity" "Greater Essence of Enhancement" "Greater Essence of Flames" "Greater Essence of Grounding" "Greater Essence of Haste" "Greater Essence of Ice" "Greater Essence of Insulation" "Greater Essence of Opulence" "Greater Essence of Ruin" "Greater Essence of Seeking" "Greater Essence of Sorcery" "Greater Essence of Thawing" "Greater Essence of the Body" "Greater Essence of the Infinite" "Greater Essence of the Mind"
+    SetBorderColor 240 90 35
+    SetFontSize 42
+    PlayEffect Blue Temp
+    MinimapIcon 2 Blue Square
+
+Show
+    BaseType == "Essence of Abrasion" "Essence of Alacrity" "Essence of Battle" "Essence of Command" "Essence of Electricity" "Essence of Enhancement" "Essence of Flames" "Essence of Grounding" "Essence of Haste" "Essence of Ice" "Essence of Insulation" "Essence of Opulence" "Essence of Ruin" "Essence of Seeking" "Essence of Sorcery" "Essence of Thawing" "Essence of the Body" "Essence of the Infinite" "Essence of the Mind"
+    SetBorderColor 165 95 235
+    SetFontSize 40
+
+Show
+    BaseType == "Lesser Essence of Abrasion" "Lesser Essence of Alacrity" "Lesser Essence of Battle" "Lesser Essence of Command" "Lesser Essence of Electricity" "Lesser Essence of Enhancement" "Lesser Essence of Flames" "Lesser Essence of Grounding" "Lesser Essence of Haste" "Lesser Essence of Ice" "Lesser Essence of Insulation" "Lesser Essence of Opulence" "Lesser Essence of Ruin" "Lesser Essence of Seeking" "Lesser Essence of Sorcery" "Lesser Essence of Thawing" "Lesser Essence of the Body" "Lesser Essence of the Infinite" "Lesser Essence of the Mind"
+    SetBorderColor 50 95 255
+    SetFontSize 38
+

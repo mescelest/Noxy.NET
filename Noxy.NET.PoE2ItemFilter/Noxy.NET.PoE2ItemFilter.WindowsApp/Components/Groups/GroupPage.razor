@@ -1,0 +1,57 @@
+@inject IState<FilterFeatureState> StateFilter
+@inject IDispatcher Dispatcher
+@inherits BaseComponentElementFluxor
+
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    @if (Exists)
+    {
+        <header class="head">
+            <a class="back" href="" title="Back to the overview" aria-label="Back to the overview">
+                <MaterialIcon Icon="arrow_back" Size="IconSizeEnum.Small"/>
+            </a>
+            <InputControlText class="name" Size="20" @bind-Value:get="@Name" @bind-Value:set="ChangeNameHandler"/>
+            <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" @onclick="ClickAddBlockHandler">
+                <MaterialIcon Icon="add" Size="IconSizeEnum.Small"/>
+                Add block
+            </Button>
+        </header>
+
+        <GroupBlockList GroupID="GroupID" SelectedBlockID="@SelectedBlock?.ID"/>
+
+        @if (SelectedBlock is not null)
+        {
+            <BlockInspector @key="SelectedBlock.ID" GroupID="GroupID" BlockID="SelectedBlock.ID"/>
+        }
+    }
+    else
+    {
+        <EmptyState Title="This group is not in the filter" Description="It may have been deleted.">
+            <a href="">Back to the overview</a>
+        </EmptyState>
+    }
+</div>
+
+@code {
+
+    [Parameter, EditorRequired]
+    public Guid GroupID { get; set; }
+
+    // The block the address names; without one, or when it is not in this group, the first block of the group is edited.
+    [Parameter]
+    public Guid? BlockID { get; set; }
+
+    private bool Exists => FilterFeatureState.SelectGroupExists(GroupID)(StateFilter.Value);
+    private string Name => FilterFeatureState.SelectGroupName(GroupID)(StateFilter.Value);
+    private FilterBlock? SelectedBlock => FilterFeatureState.SelectGroup(GroupID)(StateFilter.Value).BlockOrFirst(BlockID);
+
+    private void ChangeNameHandler(string? value)
+    {
+        FilterGroup? group = StateFilter.Value.Filter.GroupList.FirstOrDefault(x => x.ID == GroupID);
+        if (group is null) return;
+
+        Dispatcher.Dispatch(new FilterFeatureReducers.SetGroupAction(group with { Name = value ?? string.Empty }));
+    }
+
+    private void ClickAddBlockHandler() => Dispatcher.Dispatch(new FilterFeatureReducers.SetBlockAction(GroupID, FilterBlock.Default));
+
+}

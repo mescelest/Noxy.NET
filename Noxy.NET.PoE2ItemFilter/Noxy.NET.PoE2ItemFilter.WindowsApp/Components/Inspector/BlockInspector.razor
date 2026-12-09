@@ -1,0 +1,51 @@
+@inject IStateSelection<FilterFeatureState, FilterBlock> BlockSelection
+@inject IDispatcher Dispatcher
+@inherits BaseComponentElementFluxor
+
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    <div class="head">
+        <InputControlText class="name" Size="16" aria-label="Block name" @bind-Value:get="@Block.Name" @bind-Value:set="ChangeNameHandler"/>
+        <PreviewGround class="chip">
+            <BlockPreviewChip Block="Block"/>
+        </PreviewGround>
+    </div>
+
+    <TabSet class="inspector-tab-list" Label="Block">
+        <TabPage Title="@RulesTitle">
+            <BlockRuleEditor GroupID="GroupID" BlockID="BlockID"/>
+        </TabPage>
+        <TabPage Title="@BaseTypesTitle">
+            <BlockBaseTypes GroupID="GroupID" BlockID="BlockID"/>
+        </TabPage>
+        <TabPage Title="@StylingTitle">
+            <BlockStylingEditor GroupID="GroupID" BlockID="BlockID"/>
+        </TabPage>
+    </TabSet>
+</div>
+
+@code {
+
+    [Parameter, EditorRequired]
+    public Guid GroupID { get; set; }
+
+    [Parameter, EditorRequired]
+    public Guid BlockID { get; set; }
+
+    private FilterBlock Block => BlockSelection.Value;
+    private string RulesTitle => CountTitle("Rules", Block.ConditionRuleCount);
+    private string StylingTitle => CountTitle("Styling", Block.StylingRuleCount);
+    private string BaseTypesTitle => CountTitle("Base types", Block.BaseTypeCount);
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        Select();
+    }
+
+    private void Select() => BlockSelection.Select(FilterFeatureState.SelectBlock(GroupID, BlockID));
+
+    private static string CountTitle(string title, int count) => count == 0 ? title : $"{title} ({count})";
+
+    private void ChangeNameHandler(string? value) => Dispatcher.Dispatch(new FilterFeatureReducers.SetBlockAction(GroupID, Block with { Name = value ?? string.Empty }));
+
+}

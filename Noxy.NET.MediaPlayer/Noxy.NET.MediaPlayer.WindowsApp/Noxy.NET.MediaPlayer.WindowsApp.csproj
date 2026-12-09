@@ -18,6 +18,8 @@
         <MauiXamlInflator>SourceGen</MauiXamlInflator>
 
         <ApplicationTitle>NoxyPlayer</ApplicationTitle>
+        <!-- The file that is run and shipped: NoxyPlayer.exe, like the title. The bundle of the scoped styles is named after it (see index.html). -->
+        <AssemblyName>NoxyPlayer</AssemblyName>
 
         <!-- Also the package name of the Android OAuth client in Google Cloud Console -->
         <ApplicationId>com.noxy.net.mediaplayer</ApplicationId>
@@ -33,6 +35,14 @@
         <!-- CsWinRT generates the marshalling code for the .NET collection types (such as the sets the table takes) with unsafe code, for trimming and AOT. -->
         <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     </PropertyGroup>
+
+    <ItemGroup>
+        <!-- The name of the assembly is not its root namespace: the paths of the scripts of the components (JSRuntimeExtensions.GetComponentPath) are the folders below the root namespace. -->
+        <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+            <_Parameter1>RootNamespace</_Parameter1>
+            <_Parameter2>$(RootNamespace)</_Parameter2>
+        </AssemblyAttribute>
+    </ItemGroup>
 
     <ItemGroup>
         <!-- The designer is a source file the IDE regenerates when the resx is saved. The build does not generate it for this project. -->
@@ -69,9 +79,10 @@
     </ItemGroup>
 
     <ItemGroup>
-        <ProjectReference Include="..\..\Noxy.NET.Shared\Noxy.NET.Shared.csproj"/>
-        <ProjectReference Include="..\..\Noxy.NET.UI\Noxy.NET.UI.Shared\Noxy.NET.UI.Shared.csproj"/>
-        <ProjectReference Include="..\..\Noxy.NET.UI\Noxy.NET.UI.Shared.Fluxor\Noxy.NET.UI.Shared.Fluxor.csproj"/>
+        <ProjectReference Include="..\..\Shared\Noxy.NET.Shared\Noxy.NET.Shared.csproj"/>
+        <ProjectReference Include="..\..\Shared\Noxy.NET.Shared.UI\Noxy.NET.Shared.UI.csproj"/>
+        <ProjectReference Include="..\..\Shared\Noxy.NET.Shared.UI.Fluxor\Noxy.NET.Shared.UI.Fluxor.csproj"/>
+        <ProjectReference Include="..\..\Shared\Noxy.NET.Shared.Windows\Noxy.NET.Shared.Windows.csproj"/>
         <ProjectReference Include="..\Noxy.NET.MediaPlayer.Maui\Noxy.NET.MediaPlayer.Maui.csproj"/>
         <ProjectReference Include="..\Noxy.NET.MediaPlayer.Presentation\Noxy.NET.MediaPlayer.Presentation.csproj"/>
         <ProjectReference Include="..\Noxy.NET.MediaPlayer.Storage\Noxy.NET.MediaPlayer.Storage.csproj"/>

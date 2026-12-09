@@ -1,0 +1,93 @@
+.toolbar {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    column-gap: var(--size-gap-sm);
+}
+
+.toolbar ::deep > .InputControlText {
+    flex: 1 1 auto;
+}
+
+.count {
+    color: var(--color-muted);
+    font: var(--font-label);
+}
+
+.body {
+    display: flex;
+    flex: 1 1 auto;
+    column-gap: var(--size-gap-sm);
+    min-height: 0;
+}
+
+.categories {
+    display: flex;
+    flex: 0 0 auto;
+    flex-flow: column;
+    row-gap: var(--size-gap-tiny);
+    width: var(--size-column);
+    overflow: auto;
+}
+
+.category {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: space-between;
+    column-gap: var(--size-gap-xs);
+    min-height: var(--size-control-sm);
+    padding-inline: var(--size-gap-xs);
+    border: none;
+    border-radius: var(--size-border-radius-md);
+    background: transparent;
+    color: var(--color-complementary);
+    font: var(--font-body);
+    text-align: start;
+    cursor: pointer;
+}
+
+.category:hover {
+    background: var(--color-offset-primary-md);
+}
+
+.category[data-selected] {
+    background: var(--color-offset-primary-lg);
+}
+
+.category-count {
+    flex: 0 0 auto;
+    color: var(--color-muted);
+    font: var(--font-label);
+}
+
+.items {
+    display: flex;
+    flex: 1 1 auto;
+    flex-flow: column;
+    row-gap: var(--size-gap-xxs);
+    min-width: 0;
+    min-height: 0;
+}
+
+.items-head {
+    display: flex;
+    flex: 0 0 auto;
+    column-gap: var(--size-gap-xxs);
+}
+
+.item-list {
+    display: flex;
+    flex: 1 1 auto;
+    flex-flow: column;
+    row-gap: var(--size-gap-xxs);
+    min-height: 0;
+    overflow: auto;
+}
+
+.actions {
+    display: flex;
+    flex: 0 0 auto;
+    justify-content: flex-end;
+    column-gap: var(--size-gap-xs);
+}

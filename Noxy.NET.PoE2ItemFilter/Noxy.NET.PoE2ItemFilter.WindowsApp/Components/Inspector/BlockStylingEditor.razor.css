@@ -1,0 +1,33 @@
+/* One line for each type: its name, then its control. Every line uses the two columns of the editor, so the controls start at the same place. */
+.BlockStylingEditor {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    align-content: start;
+    column-gap: var(--size-gap-md);
+    row-gap: var(--size-gap-xs);
+    padding: var(--size-gap-sm);
+}
+
+.row {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-items: center;
+    min-height: var(--size-control-md);
+}
+
+.label {
+    color: var(--color-complementary);
+    font: var(--font-body);
+}
+
+.choice-list {
+    display: flex;
+    flex-flow: row wrap;
+    column-gap: var(--size-gap-md);
+}
+
+/* An unticked type shows its default, dimmed, and cannot be used. */
+.row:not([data-enabled]) .control {
+    opacity: 0.5;
+}

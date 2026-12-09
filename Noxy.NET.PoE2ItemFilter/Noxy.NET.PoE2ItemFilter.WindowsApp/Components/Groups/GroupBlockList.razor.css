@@ -1,0 +1,14 @@
+/* The list shows a few blocks and scrolls beyond that, so the editor below it stays in view. Every row has the same height. */
+.GroupBlockList {
+    display: flex;
+    flex-flow: column;
+    flex: 0 0 auto;
+    max-height: calc(var(--size-control-xl) * 4.5);
+    overflow: auto;
+}
+
+.GroupBlockList ::deep > .list {
+    display: flex;
+    flex-flow: column;
+    row-gap: var(--size-gap-xxs);
+}

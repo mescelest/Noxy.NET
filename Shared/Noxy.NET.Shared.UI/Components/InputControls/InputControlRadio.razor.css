@@ -1,0 +1,69 @@
+.InputControlRadio {
+    display: flex;
+    /* Only the button and the text can be pressed, not the rest of the row a flex column would stretch it across. */
+    width: fit-content;
+    column-gap: var(--size-gap-xxs, 0.5rem);
+    align-items: center;
+    cursor: pointer;
+}
+
+.InputControlRadio[data-disabled] {
+    color: var(--color-disabled, #7F7F7F);
+}
+
+.InputControlRadio[data-disabled] .visual {
+    background-color: var(--color-offset-primary-lg, color-mix(in srgb, transparent 80%, var(--color-complementary, #000000)));
+    border-color: var(--color-disabled, #7F7F7F);
+    cursor: not-allowed;
+}
+
+.InputControlRadio:not([data-disabled]):hover .visual {
+    border-color: var(--color-highlight, #0073EC);
+    box-shadow: 0 0 10px 0 var(--color-offset-primary-lg, color-mix(in srgb, transparent 80%, var(--color-complementary, #000000))) inset;
+}
+
+.visual {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--size-control-choice, var(--size-control-xxs, 1.5rem));
+    height: var(--size-control-choice, var(--size-control-xxs, 1.5rem));
+    color: var(--color-muted, #767676);
+    border: var(--size-border-width-md, 2px) solid var(--color-border, var(--color-complementary, #000000));
+    border-radius: 50%;
+    background-color: var(--color-primary, #FFFFFF);
+    box-sizing: border-box;
+}
+
+/* A radio button is marked by a dot, and only while it is the chosen one. */
+.tick {
+    display: none;
+}
+
+.visual[data-checked]::after {
+    content: "";
+    width: 40%;
+    height: 40%;
+    border-radius: 50%;
+    background-color: currentColor;
+}
+
+.InputControlRadio:not([data-disabled]) .visual[data-checked] {
+    border-color: var(--color-theme, var(--color-highlight, #0073EC));
+    background-color: var(--color-theme, var(--color-highlight, #0073EC));
+    color: var(--color-on-theme, var(--color-on-highlight, #FFFFFF));
+}
+
+.InputControlRadio:not([data-disabled]):focus-within .visual {
+    outline: var(--size-border-width-md, 2px) solid var(--color-highlight, #0073EC);
+    outline-offset: var(--size-gap-tiny, 2px);
+}
+
+.InputControlRadio ::deep > .InputElementRadio {
+    position: fixed;
+    top: -100%;
+    left: -100%;
+    opacity: 0;
+    width: 0;
+    height: 0;
+}

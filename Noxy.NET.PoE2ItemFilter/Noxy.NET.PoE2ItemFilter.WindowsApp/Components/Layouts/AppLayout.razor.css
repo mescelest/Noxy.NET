@@ -1,0 +1,90 @@
+.AppLayout {
+    position: relative;
+    display: flex;
+    flex-flow: row;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+}
+
+aside {
+    display: flex;
+    flex-flow: column;
+    flex: 0 0 auto;
+    background: var(--color-primary);
+    overflow: auto;
+}
+
+aside.left {
+    width: var(--size-layout-sidebar);
+    border-right: var(--size-border-width-sm) solid var(--color-offset-primary-md);
+}
+
+/* The editor of a block has a keyword and its controls on every row, so it is wider than the filter, but no wider than the rows need. */
+aside.right {
+    width: calc(var(--size-column) * 1.4);
+    border-left: var(--size-border-width-sm) solid var(--color-offset-primary-md);
+}
+
+aside:not([data-open]) {
+    display: none;
+}
+
+.center {
+    display: flex;
+    flex-flow: column;
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.bar {
+    display: flex;
+    flex: 0 0 auto;
+    padding: var(--size-gap-xxxs) var(--size-gap-xxs);
+    border-bottom: var(--size-border-width-sm) solid var(--color-offset-primary-md);
+}
+
+main {
+    display: flex;
+    flex-flow: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+}
+
+.scrim {
+    display: none;
+}
+
+/* The left sidebar stays above the scrim: in the medium layout only the content is dimmed. */
+aside.left {
+    position: relative;
+    z-index: 2;
+}
+
+/* A sidebar that lies over the content instead of beside it. */
+.AppLayout[data-left-overlay] aside.left,
+.AppLayout[data-right-overlay] aside.right {
+    position: absolute;
+    inset-block: 0;
+    z-index: 2;
+}
+
+.AppLayout[data-left-overlay] aside.left {
+    inset-inline-start: 0;
+}
+
+.AppLayout[data-right-overlay] aside.right {
+    inset-inline-end: 0;
+}
+
+.scrim[data-open] {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    padding: 0;
+    border: none;
+    background: color-mix(in srgb, var(--color-dark) 60%, transparent);
+    cursor: default;
+}

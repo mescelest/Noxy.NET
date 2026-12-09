@@ -1,0 +1,84 @@
+@layout MainLayout
+@inject IState<FilterShellState> StateShell
+@inject IDispatcher Dispatcher
+@inherits BaseComponentLayoutFluxor
+
+@* The two flags are set by breakpoints.css: narrow is inside medium, so narrow wins. *@
+<BreakpointWatcher Flag="--layout-narrow" OnChanged="ChangeNarrowHandler"/>
+<BreakpointWatcher Flag="--layout-medium" OnChanged="ChangeMediumHandler"/>
+<HotkeyWatcher/>
+
+<div class="@CssClass" data-left-overlay="@IsLeftOverlay" data-right-overlay="@IsRightOverlay">
+    <aside class="left" data-open="@LeftOpen" aria-label="Filter">
+        <FilterSidebar/>
+    </aside>
+
+    <div class="center">
+        @if (HasToggle)
+        {
+            <header class="bar">
+                <SidebarToggleButtons/>
+            </header>
+        }
+
+        <main>
+            @Body
+        </main>
+    </div>
+
+    <aside class="right" data-open="@RightOpen" aria-label="Editor">
+        <RightSidebar/>
+    </aside>
+
+    <button type="button" class="scrim" data-open="@IsScrimShown" tabindex="-1" aria-hidden="true" @onclick="ClickScrimHandler"></button>
+</div>
+
+@code {
+
+    private bool _isNarrow;
+    private bool _isMedium;
+    private FilterShellLayoutEnum _layout = FilterShellLayoutEnum.Wide;
+
+    private bool LeftOpen => StateShell.Value.LeftOpen;
+    private bool RightOpen => StateShell.Value.RightOpen;
+    private bool IsLeftOverlay => StateShell.Value.IsLeftOverlay;
+    private bool IsRightOverlay => StateShell.Value.IsRightOverlay;
+    private bool IsScrimShown => StateShell.Value.IsScrimShown;
+    private bool HasToggle => StateShell.Value.HasLeftToggle || StateShell.Value.HasRightToggle;
+
+    private void ChangeNarrowHandler(bool isSet)
+    {
+        _isNarrow = isSet;
+        Apply();
+    }
+
+    private void ChangeMediumHandler(bool isSet)
+    {
+        _isMedium = isSet;
+        Apply();
+    }
+
+    private void Apply()
+    {
+        FilterShellLayoutEnum layout = LayoutOf(_isNarrow, _isMedium);
+        if (layout == _layout) return;
+
+        _layout = layout;
+        Dispatcher.Dispatch(new ShellLayoutChangedAction(layout));
+    }
+
+    private static FilterShellLayoutEnum LayoutOf(bool isNarrow, bool isMedium)
+    {
+        if (isNarrow) return FilterShellLayoutEnum.Narrow;
+        if (isMedium) return FilterShellLayoutEnum.Medium;
+
+        return FilterShellLayoutEnum.Wide;
+    }
+
+    private void ClickScrimHandler()
+    {
+        if (IsLeftOverlay && LeftOpen) Dispatcher.Dispatch(new ShellLeftToggledAction());
+        if (IsRightOverlay && RightOpen) Dispatcher.Dispatch(new ShellRightToggledAction());
+    }
+
+}

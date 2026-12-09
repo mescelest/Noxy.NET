@@ -1,0 +1,323 @@
+{
+  "$id": "1",
+  "ColorList": {
+    "$id": "2",
+    "$values": [
+      {
+        "$id": "3",
+        "Type": "Border",
+        "Color": {
+          "$id": "4",
+          "Name": "Tier 1",
+          "Red": 235,
+          "Green": 35,
+          "Blue": 40,
+          "Alpha": 255,
+          "ID": "5019494f-eac9-45c2-bc51-bda32cf35d2b"
+        }
+      },
+      {
+        "$id": "5",
+        "Type": "Border",
+        "Color": {
+          "$id": "6",
+          "Name": "Tier 2",
+          "Red": 240,
+          "Green": 90,
+          "Blue": 35,
+          "Alpha": 255,
+          "ID": "37aaec01-ed42-4b78-b238-4797641dcad9"
+        }
+      },
+      {
+        "$id": "7",
+        "Type": "Border",
+        "Color": {
+          "$id": "8",
+          "Name": "Tier 3",
+          "Red": 165,
+          "Green": 95,
+          "Blue": 235,
+          "Alpha": 255,
+          "ID": "72653483-c698-47bd-90cf-9a70f08cbf14"
+        }
+      },
+      {
+        "$id": "9",
+        "Type": "Border",
+        "Color": {
+          "$id": "10",
+          "Name": "Tier 4",
+          "Red": 50,
+          "Green": 95,
+          "Blue": 255,
+          "Alpha": 255,
+          "ID": "6620a776-4bdf-4329-9481-de53eaf1b416"
+        }
+      }
+    ]
+  },
+  "Group": {
+    "$id": "11",
+    "Name": "Liquid Emotions",
+    "BlockList": {
+      "$id": "12",
+      "$values": [
+        {
+          "$id": "13",
+          "Name": "Tier 1",
+          "IsShow": true,
+          "ClassList": {
+            "$id": "14",
+            "$values": []
+          },
+          "BaseTypeList": {
+            "$id": "15",
+            "$values": [
+              "Ancient Potent Liquid Contempt",
+              "Ancient Potent Liquid Ferocity",
+              "Ancient Potent Liquid Melancholy"
+            ]
+          },
+          "RuleList": {
+            "$id": "16",
+            "$values": [
+              {
+                "$id": "17",
+                "$type": "FilterColor",
+                "Value": {
+                  "$id": "18",
+                  "Name": "Tier 1",
+                  "Red": 235,
+                  "Green": 35,
+                  "Blue": 40,
+                  "Alpha": 255,
+                  "ID": "5019494f-eac9-45c2-bc51-bda32cf35d2b"
+                },
+                "Keyword": "SetBorderColor",
+                "ID": "eff9a039-226a-4611-8c10-9e9e997bfabd"
+              },
+              {
+                "$id": "19",
+                "$type": "FilterFontSize",
+                "Value": {
+                  "$id": "20",
+                  "Value": 45,
+                  "ID": "019f0027-a917-79ab-98aa-3bae444a249d"
+                },
+                "Keyword": "SetFontSize",
+                "ID": "37f4cba1-36a0-4e95-871b-cef66d5e74b4"
+              },
+              {
+                "$id": "21",
+                "$type": "FilterBeamEffect",
+                "Value": {
+                  "$id": "22",
+                  "Color": "Blue",
+                  "IsTemporary": false
+                },
+                "Keyword": "PlayEffect",
+                "ID": "fc07bf92-6b9b-4495-8a49-d020abaad6e6"
+              },
+              {
+                "$id": "23",
+                "$type": "FilterMinimapIcon",
+                "Value": {
+                  "$id": "24",
+                  "Color": "Blue",
+                  "Size": "Medium",
+                  "Shape": "Square"
+                },
+                "Keyword": "MinimapIcon",
+                "ID": "827e2acc-ce4c-40df-920b-eaef47795a2e"
+              }
+            ]
+          },
+          "ID": "8a88b3fd-f978-4438-8da0-4ef50072f81d"
+        },
+        {
+          "$id": "25",
+          "Name": "Tier 2",
+          "IsShow": true,
+          "ClassList": {
+            "$id": "26",
+            "$values": []
+          },
+          "BaseTypeList": {
+            "$id": "27",
+            "$values": [
+              "Ancient Concentrated Liquid Fear",
+              "Ancient Concentrated Liquid Isolation",
+              "Ancient Concentrated Liquid Suffering",
+              "Concentrated Liquid Isolation",
+              "Concentrated Liquid Fear",
+              "Concentrated Liquid Suffering"
+            ]
+          },
+          "RuleList": {
+            "$id": "28",
+            "$values": [
+              {
+                "$id": "29",
+                "$type": "FilterColor",
+                "Value": {
+                  "$id": "30",
+                  "Name": "Tier 2",
+                  "Red": 240,
+                  "Green": 90,
+                  "Blue": 35,
+                  "Alpha": 255,
+                  "ID": "37aaec01-ed42-4b78-b238-4797641dcad9"
+                },
+                "Keyword": "SetBorderColor",
+                "ID": "3effc28b-f1f3-49d5-bce2-7eb28a363ef5"
+              },
+              {
+                "$id": "31",
+                "$type": "FilterFontSize",
+                "Value": {
+                  "$id": "32",
+                  "Value": 42,
+                  "ID": "019f0027-a917-79ab-98aa-3bae444a249d"
+                },
+                "Keyword": "SetFontSize",
+                "ID": "25c5c28d-a7d6-47cd-be46-cad3c52ac468"
+              },
+              {
+                "$id": "33",
+                "$type": "FilterBeamEffect",
+                "Value": {
+                  "$id": "34",
+                  "Color": "Blue",
+                  "IsTemporary": true
+                },
+                "Keyword": "PlayEffect",
+                "ID": "2380e977-3926-48b0-849c-4d77965c5769"
+              },
+              {
+                "$id": "35",
+                "$type": "FilterMinimapIcon",
+                "Value": {
+                  "$id": "36",
+                  "Color": "Blue",
+                  "Size": "Small",
+                  "Shape": "Square"
+                },
+                "Keyword": "MinimapIcon",
+                "ID": "6dbab675-b9c4-4ec7-9e07-24d9bc810ac7"
+              }
+            ]
+          },
+          "ID": "3ba92dee-19ac-4451-abcc-d0f6cbb2f94c"
+        },
+        {
+          "$id": "37",
+          "Name": "Tier 3",
+          "IsShow": true,
+          "ClassList": {
+            "$id": "38",
+            "$values": []
+          },
+          "BaseTypeList": {
+            "$id": "39",
+            "$values": [
+              "Ancient Liquid Despair",
+              "Ancient Liquid Disgust",
+              "Ancient Liquid Envy",
+              "Ancient Liquid Paranoia",
+              "Liquid Envy",
+              "Liquid Paranoia",
+              "Liquid Despair",
+              "Liquid Disgust"
+            ]
+          },
+          "RuleList": {
+            "$id": "40",
+            "$values": [
+              {
+                "$id": "41",
+                "$type": "FilterColor",
+                "Value": {
+                  "$id": "42",
+                  "Name": "Tier 3",
+                  "Red": 165,
+                  "Green": 95,
+                  "Blue": 235,
+                  "Alpha": 255,
+                  "ID": "72653483-c698-47bd-90cf-9a70f08cbf14"
+                },
+                "Keyword": "SetBorderColor",
+                "ID": "fd7d67b2-d1e1-498a-a552-826e492cc70c"
+              },
+              {
+                "$id": "43",
+                "$type": "FilterFontSize",
+                "Value": {
+                  "$id": "44",
+                  "Value": 40,
+                  "ID": "019f0027-a917-79ab-98aa-3bae444a249d"
+                },
+                "Keyword": "SetFontSize",
+                "ID": "c637f56d-0fc0-4f05-acbf-311a4d485fd4"
+              }
+            ]
+          },
+          "ID": "00e194ae-1032-4358-af2e-4dba662dbce1"
+        },
+        {
+          "$id": "45",
+          "Name": "Tier 4",
+          "IsShow": true,
+          "ClassList": {
+            "$id": "46",
+            "$values": []
+          },
+          "BaseTypeList": {
+            "$id": "47",
+            "$values": [
+              "Ancient Diluted Liquid Ire",
+              "Ancient Diluted Liquid Greed",
+              "Ancient Diluted Liquid Guilt",
+              "Diluted Liquid Greed",
+              "Diluted Liquid Ire",
+              "Diluted Liquid Guilt"
+            ]
+          },
+          "RuleList": {
+            "$id": "48",
+            "$values": [
+              {
+                "$id": "49",
+                "$type": "FilterColor",
+                "Value": {
+                  "$id": "50",
+                  "Name": "Tier 4",
+                  "Red": 50,
+                  "Green": 95,
+                  "Blue": 255,
+                  "Alpha": 255,
+                  "ID": "6620a776-4bdf-4329-9481-de53eaf1b416"
+                },
+                "Keyword": "SetBorderColor",
+                "ID": "607cafcb-b175-4f6a-8ba7-52363d42d541"
+              },
+              {
+                "$id": "51",
+                "$type": "FilterFontSize",
+                "Value": {
+                  "$id": "52",
+                  "Value": 38,
+                  "ID": "019f0027-a917-79ab-98aa-3bae444a249d"
+                },
+                "Keyword": "SetFontSize",
+                "ID": "dab12586-8e6c-44f7-b4c6-dc95ca01b9a1"
+              }
+            ]
+          },
+          "ID": "22f156e7-e232-4d3f-9fce-b0b70013c037"
+        }
+      ]
+    },
+    "ID": "9145bb93-da68-462c-8034-80d09c66e170"
+  }
+}

@@ -1,5 +1,5 @@
+using Noxy.NET.Shared.UI.Extensions;
 using Noxy.NET.Test.Shared.Fakes;
-using Noxy.NET.UI.Extensions;
 
 namespace Noxy.NET.Test.Shared;
 

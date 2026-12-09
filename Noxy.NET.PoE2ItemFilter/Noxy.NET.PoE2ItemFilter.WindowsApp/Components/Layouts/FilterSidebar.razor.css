@@ -1,0 +1,155 @@
+.FilterSidebar {
+    display: flex;
+    flex-flow: column;
+    row-gap: var(--size-gap-sm);
+    padding: var(--size-gap-sm);
+}
+
+.head {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    column-gap: var(--size-gap-xxs);
+    padding-inline-start: var(--size-gap-xs);
+}
+
+.name {
+    flex: 1 1 auto;
+    font-size: var(--size-text-h3);
+}
+
+.group-list {
+    display: flex;
+    flex: 0 0 auto;
+    flex-flow: column;
+    row-gap: var(--size-gap-tiny);
+}
+
+.group-list-header {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: space-between;
+    column-gap: var(--size-gap-xs);
+    height: var(--size-sidebar-header);
+    padding: var(--size-gap-xxxs) var(--size-gap-tiny);
+    padding-inline-start: var(--size-gap-xs);
+    margin-block-end: var(--size-gap-xxxs);
+    border-bottom: var(--size-border-width-sm) solid var(--color-offset-primary-lg);
+    color: var(--color-muted);
+    font: var(--font-label);
+    text-transform: uppercase;
+}
+
+.group-list-header ::deep > .group-list-header-button {
+    min-width: var(--size-control-xs);
+    min-height: var(--size-control-xs);
+}
+
+/* The sortable list is the wrapper of the rows, so it takes the place of the list's own column. */
+.group-list ::deep > .group-sortable {
+    display: flex;
+    flex-flow: column;
+    row-gap: var(--size-gap-tiny);
+}
+
+.group-item.sortable-ghost {
+    opacity: 0.4;
+}
+
+.group-item {
+    display: flex;
+    flex-flow: column;
+    row-gap: var(--size-gap-tiny);
+}
+
+/* The blocks of the open group, indented under it like the files of a folder. */
+.block-tree {
+    display: flex;
+    flex-flow: column;
+    row-gap: var(--size-gap-tiny);
+    padding-inline-start: var(--size-gap-md);
+}
+
+.block-link {
+    display: flex;
+    align-items: center;
+    column-gap: var(--size-gap-xs);
+    min-height: var(--size-control-xs);
+    padding: var(--size-gap-tiny) var(--size-gap-xs);
+    border-radius: var(--size-border-radius-md);
+    color: var(--color-complementary);
+    text-decoration: none;
+    overflow: hidden;
+}
+
+.block-link:hover {
+    background: var(--color-offset-primary-md);
+}
+
+.block-link[data-active] {
+    background: var(--color-offset-primary-lg);
+}
+
+.block-link:focus-visible {
+    outline: var(--size-border-width-md) solid var(--color-highlight);
+}
+
+/* The row is the element that lights up, so the "more" button is inside the highlight. */
+.group-row {
+    display: flex;
+    align-items: center;
+    padding-inline-end: var(--size-gap-xxxs);
+    border-radius: var(--size-border-radius-md);
+}
+
+.group-row:hover, .group-row:focus-within, .group-row:has([data-popover-open]) {
+    background: var(--color-offset-primary-md);
+}
+
+.group-row[data-active] {
+    background: var(--color-offset-primary-lg);
+}
+
+.group-row ::deep > .link {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    column-gap: var(--size-gap-xs);
+    min-width: 0;
+    min-height: var(--size-control-sm);
+    padding: var(--size-gap-xxs) var(--size-gap-xs);
+    border-radius: var(--size-border-radius-md);
+    color: var(--color-complementary);
+    text-decoration: none;
+}
+
+/* The ring of the keyboard focus. The rows light up under focus too, but that is the colour of the hover and of the open page: only a ring tells where the focus is. */
+.group-row ::deep > .link:focus-visible {
+    outline: var(--size-border-width-md) solid var(--color-highlight);
+}
+
+/* Hidden until the row is hovered or has focus inside, but never removed, so a keyboard or screen reader still reaches it. */
+.group-row ::deep > .more {
+    flex: 0 0 auto;
+    min-width: var(--size-control-xs);
+    min-height: var(--size-control-xs);
+    opacity: 0;
+}
+
+.group-row:hover ::deep > .more, .group-row:focus-within ::deep > .more, .group-row[data-active] ::deep > .more, .group-row ::deep > .more[data-popover-open] {
+    opacity: 1;
+}
+
+/* With no hover to reveal it (touch) or no room to hover over (narrow), it is always shown. */
+@container style(--layout-narrow: 1) {
+    .group-row ::deep > .more {
+        opacity: 1;
+    }
+}
+
+@container style(--layout-touch: 1) {
+    .group-row ::deep > .more {
+        opacity: 1;
+    }
+}

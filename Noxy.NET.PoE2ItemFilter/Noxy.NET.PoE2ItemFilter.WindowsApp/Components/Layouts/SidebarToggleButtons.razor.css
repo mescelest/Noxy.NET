@@ -1,0 +1,9 @@
+/* The left button is at the start of the bar and the right one at its end; the spacer keeps the right one there when the left one is not shown. */
+.SidebarToggleButtons {
+    display: flex;
+    flex: 1 1 auto;
+}
+
+.spacer {
+    flex: 1 1 auto;
+}
