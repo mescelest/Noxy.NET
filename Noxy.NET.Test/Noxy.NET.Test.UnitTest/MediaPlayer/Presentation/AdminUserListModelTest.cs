@@ -113,6 +113,18 @@ public class AdminUserListModelTest
 
     private static List<string> EmailsOf(List<ResponseUser> list) => [.. list.Select(x => x.Email)];
 
+    [Theory]
+    [InlineData("", "anna@x.com,bo@x.com")]
+    [InlineData("  ANNA ", "anna@x.com")]
+    [InlineData("editor", "bo@x.com")]
+    [InlineData("nobody", "")]
+    public void Matching_LooksInTheEmailAndTheRole_IgnoringCase(string search, string expected)
+    {
+        List<ResponseUser> list = [Named("anna@x.com"), Named("bo@x.com", "Editor")];
+
+        Assert.Equal(expected, string.Join(',', EmailsOf(AdminUserListModel.Matching(list, search))));
+    }
+
     [Fact]
     public void Sorted_ByEmail_IgnoresCase()
     {

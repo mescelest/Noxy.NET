@@ -1,6 +1,7 @@
 @inject IState<FeaturePlaylistListState> StatePlaylistList
 @inject IPlaylistService ServicePlaylist
 @inject IToastService ServiceToast
+@inject IPlaylistMarkService ServiceMark
 @inherits BaseComponentElementFluxor
 
 <nav @attributes="AdditionalAttributes" class="@CssClass" aria-label="@AppTexts.SidebarMain">
@@ -44,9 +45,10 @@
             @{ ResponsePlaylist row = entry.Item; }
             <div @key="row.ID" class="playlist-row sortable-item" @oncontextmenu="args => OpenPlaylistMenu(args, row.ID)" @oncontextmenu:preventDefault>
                 <NavLink class="link" href="@HrefOf(row)" @onclick="OnNavigate">
-                    <PlaylistArt Hue="row.ArtHueCurrent"/>
+                    <PlaylistArt Hue="row.ArtHueCurrent" Playlist="row"/>
                     <Ellipsis Text="@row.Name"/>
                 </NavLink>
+                <PlaylistMarkIcon Mark="MarkOf(row)"/>
                 <Button class="more" Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@ActionsLabelOf(row)" aria-haspopup="menu"
                         popovertarget="@MenuIDOf(row)">
                     <MaterialIcon Icon="more_horiz" Size="IconSizeEnum.Small"/>
@@ -70,6 +72,41 @@
 
     // The order the user saved; while a drop is being saved, the order the user just made, so the row does not jump back.
     private List<ResponsePlaylist> PlaylistList => _droppedList ?? StatePlaylistList.Value.PlaylistList.OrderByPosition();
+
+    private Dictionary<Guid, PlaylistMarkEnum> _markMap = [];
+
+    private PlaylistMarkEnum MarkOf(ResponsePlaylist row) => _markMap.GetValueOrDefault(row.ID);
+
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync();
+        ServiceMark.Changed += OnMarksChanged;
+        await LoadMarks();
+    }
+
+    private void OnMarksChanged()
+    {
+        _ = InvokeAsync(async () =>
+        {
+            await LoadMarks();
+            StateHasChanged();
+        });
+    }
+
+    private async Task LoadMarks()
+    {
+        _markMap = await ServiceMark.Get(StatePlaylistList.Value.PlaylistList);
+    }
+
+    protected override async ValueTask DisposeAsyncCore(bool disposing)
+    {
+        if (disposing)
+        {
+            ServiceMark.Changed -= OnMarksChanged;
+        }
+
+        await base.DisposeAsyncCore(disposing);
+    }
 
     private static string HrefOf(ResponsePlaylist row) => $"playlist/{row.ID}";
     private static string ActionsLabelOf(ResponsePlaylist row) => string.Format(AppTexts.SidebarPlaylistActions, row.Name);

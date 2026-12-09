@@ -168,12 +168,12 @@ public class AlbumArtFlowTest
         await Upload(api, user, Track("One", "Pictured", Png(100, 100)), "one.mp3", 1);
         ResponseAlbum album = await WaitForPicture(api, user, "Pictured");
         IArtStorageService storage = factory.Services.GetRequiredService<IArtStorageService>();
-        using (Stream? stream = storage.OpenAlbumArt(album.ID)) Assert.NotNull(stream);
+        using (Stream? stream = storage.OpenArt(album.ID)) Assert.NotNull(stream);
 
         HttpResponseMessage response = await api.SendJson(user.Token, HttpMethod.Delete, $"/Album/{album.ID}");
 
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
-        Assert.Null(storage.OpenAlbumArt(album.ID));
+        Assert.Null(storage.OpenArt(album.ID));
     }
 
     [Fact]
@@ -191,7 +191,7 @@ public class AlbumArtFlowTest
         HttpResponseMessage response = await api.SendJson(user.Token, HttpMethod.Post, $"/Album/{source.ID}/Merge", $$"""{"targetID":"{{target.ID}}"}""");
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Null(storage.OpenAlbumArt(source.ID));
-        Assert.NotNull(storage.OpenAlbumArt(target.ID));
+        Assert.Null(storage.OpenArt(source.ID));
+        Assert.NotNull(storage.OpenArt(target.ID));
     }
 }

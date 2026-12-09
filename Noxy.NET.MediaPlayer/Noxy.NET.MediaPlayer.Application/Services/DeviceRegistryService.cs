@@ -59,6 +59,14 @@ public class DeviceRegistryService(IOptions<ConfigRemote> configRemote) : IDevic
         return sessionID;
     }
 
+    public void Rename(Guid userID, Guid deviceID, string name)
+    {
+        lock (_lock)
+        {
+            if (_deviceMapByUser.TryGetValue(userID, out Dictionary<Guid, RegisteredDevice>? deviceMap) && deviceMap.TryGetValue(deviceID, out RegisteredDevice? device)) device.Name = name.Trim();
+        }
+    }
+
     // Removes the device only when the connection is still its current one: a replaced connection's late disconnect changes nothing.
     public async Task Disconnect(string connectionID)
     {

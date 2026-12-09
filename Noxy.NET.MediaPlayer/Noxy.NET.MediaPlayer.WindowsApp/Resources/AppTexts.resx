@@ -104,10 +104,6 @@
     <value>Edit…</value>
         <comment>The menu of a playlist.</comment>
   </data>
-    <data name="PlaylistRefresh" xml:space="preserve">
-    <value>Refresh</value>
-        <comment>The menu of a playlist.</comment>
-  </data>
     <data name="PlaylistDelete" xml:space="preserve">
     <value>Delete playlist</value>
         <comment>The menu of a playlist.</comment>
@@ -2297,4 +2293,13 @@ Nothing is deleted from your library on the server.</value>
     <value>System default</value>
         <comment>The audio output choice that follows Windows.</comment>
   </data>
+    <data name="PlaylistMarkPlaying" xml:space="preserve">
+    <value>Playing</value>
+    </data>
+    <data name="PlaylistMarkDownloading" xml:space="preserve">
+    <value>Downloading</value>
+    </data>
+    <data name="PlaylistMarkDownloaded" xml:space="preserve">
+    <value>Downloaded</value>
+    </data>
 </root>

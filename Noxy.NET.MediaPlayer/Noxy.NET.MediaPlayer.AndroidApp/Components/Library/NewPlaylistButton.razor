@@ -1,4 +1,7 @@
+@inject NavigationManager Navigation
+@inject IJSRuntime JS
 @inherits BaseComponentElement
+@implements IDisposable
 
 <div @attributes="AdditionalAttributes" class="@CssClass">
     @if (IsIconOnlyCurrent)
@@ -9,15 +12,15 @@
     }
     else
     {
-        <Button Type="@HTMLButtonTypeEnum.Button" @onclick="ClickOpen">@AndroidTexts.PlaylistNew</Button>
+        <Button class="labelled" Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" @onclick="ClickOpen">@AndroidTexts.PlaylistNew</Button>
     }
-    <Dialog Open="_isOpen" OpenChanged="HandleOpenChanged">
+    <BottomSheet IsOpen="IsOpen" Label="@AndroidTexts.PlaylistNew">
         <h2>@AndroidTexts.PlaylistNew</h2>
-        @if (_isOpen)
+        @if (IsOpen)
         {
             <NewPlaylistForm OnCreated="Close"/>
         }
-    </Dialog>
+    </BottomSheet>
 </div>
 
 @code {
@@ -27,21 +30,35 @@
     public bool? IsIconOnly { get; set; }
     private bool IsIconOnlyCurrent => IsIconOnly ?? false;
 
-    private bool _isOpen;
+    // Names the sheet among the menus of the page. A page can have the plus in the header and the button with words, and only the one that was tapped opens.
+    private string Key => IsIconOnlyCurrent ? "new-playlist" : "new-playlist-page";
+
+    private bool IsOpen => Navigation.IsRowMenuOpen(Key);
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        Navigation.LocationChanged += OnLocationChanged;
+    }
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs args)
+    {
+        _ = InvokeAsync(StateHasChanged);
+    }
 
     private void ClickOpen()
     {
-        _isOpen = true;
+        if (!IsOpen) Navigation.OpenRowMenu(Key);
     }
 
-    private void HandleOpenChanged(bool open)
+    private async Task Close()
     {
-        _isOpen = open;
+        if (IsOpen) await JS.InvokeVoidAsync("history.back");
     }
 
-    private void Close()
+    public void Dispose()
     {
-        _isOpen = false;
+        Navigation.LocationChanged -= OnLocationChanged;
     }
 
 }

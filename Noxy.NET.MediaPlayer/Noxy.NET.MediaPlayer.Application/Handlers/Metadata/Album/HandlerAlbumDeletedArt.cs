@@ -9,7 +9,7 @@ public class HandlerAlbumDeletedArt(IArtStorageService serviceArtStorage) : INot
 {
     public ValueTask Handle(NotificationAlbumDeleted notification, CancellationToken cancellationToken)
     {
-        serviceArtStorage.DeleteAlbumArt(notification.ID);
+        serviceArtStorage.DeleteArt(notification.ID);
         return ValueTask.CompletedTask;
     }
 }

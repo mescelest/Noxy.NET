@@ -13,6 +13,9 @@ public interface IMediaKeyService
 
     event Action? StopPressed;
 
+    // The position was dragged in the system controls.
+    event Action<TimeSpan>? SeekRequested;
+
     // What the overlay shows. Applied at once when the platform is ready, otherwise as soon as it is.
     void SetState(MediaKeyState state);
 }

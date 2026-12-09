@@ -380,4 +380,10 @@
     <value>System</value>
         <comment>What the invited by column says for an account nobody invited: the administrator's own, one made while sign-up was open, or one from before invites.</comment>
   </data>
+    <data name="PlaylistPictureChoose" xml:space="preserve">
+    <value>Choose picture</value>
+    </data>
+    <data name="PlaylistPictureRemove" xml:space="preserve">
+    <value>Remove picture</value>
+    </data>
 </root>

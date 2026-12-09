@@ -1,0 +1,49 @@
+.PlaylistPictureTile {
+    position: relative;
+    display: flex;
+    flex: 0 0 auto;
+}
+
+/* The picture is a button, as on the album dialog: a click on it picks a picture, and a small pencil in its corner says so. */
+.picture {
+    position: relative;
+    display: flex;
+    padding: 0;
+    border: none;
+    border-radius: var(--size-border-radius-md);
+    background: transparent;
+    cursor: pointer;
+}
+
+.picture:focus-visible {
+    outline: var(--size-border-width-md) solid var(--color-highlight);
+}
+
+.badge {
+    position: absolute;
+    right: var(--size-gap-xxxs);
+    display: flex;
+    padding: var(--size-gap-tiny);
+    border: var(--size-border-width-sm) solid var(--color-offset-primary-lg);
+    border-radius: 50%;
+    background: var(--color-primary);
+    color: var(--color-complementary);
+}
+
+.edit {
+    bottom: var(--size-gap-xxxs);
+}
+
+.remove {
+    top: var(--size-gap-xxxs);
+    cursor: pointer;
+}
+
+.picture:hover .edit,
+.picture:focus-visible .edit,
+.remove:hover,
+.remove:focus-visible {
+    border-color: var(--color-highlight);
+    background: var(--color-highlight);
+    color: var(--color-on-highlight);
+}

@@ -28,4 +28,6 @@ public sealed class FakeArtService : IArtService
     {
         Changed?.Invoke();
     }
+
+    public Task<string?> GetPlaylistArtUri(Guid playlistID, DateTime version) => Task.FromResult<string?>(null);
 }

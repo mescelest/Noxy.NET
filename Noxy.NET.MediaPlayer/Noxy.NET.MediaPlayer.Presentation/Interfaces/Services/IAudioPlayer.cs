@@ -15,6 +15,9 @@ public interface IAudioPlayer
     // The file could not be opened or decoded. The text says why and holds no path.
     event Action<string>? Failed;
 
+    // The output went away (headphones pulled out or disconnected) and the player paused itself. Nothing that was about to play may start.
+    event Action? OutputLost;
+
     TimeSpan Position { get; }
 
     TimeSpan Duration { get; }

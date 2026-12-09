@@ -55,6 +55,9 @@ public class AudioPlayer : IAudioPlayer
 
     public event Action<string>? Failed;
 
+    // Not watched for on Windows.
+    public event Action? OutputLost { add { } remove { } }
+
     // A position still waiting for the file to open counts as the position: what is reported to the other devices of a session must not be the start of the file.
     public TimeSpan Position
     {

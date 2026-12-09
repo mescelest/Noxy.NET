@@ -1,24 +1,28 @@
 @inject IPlaylistService ServicePlaylist
+@inject IState<FeaturePlaylistListState> StatePlaylistList
 @inject IToastService ServiceToast
 @inject IJSRuntime JS
 @inherits BaseComponentElement
 
 <BottomSheet @attributes="AdditionalAttributes" class="@CssClass" IsOpen="IsOpenCurrent" Label="@AndroidTexts.PlaylistMenu">
-    @if (IsOpenCurrent)
+    @if (IsOpenCurrent && Playlist is { } playlist)
     {
+        <PlaylistMenuHeading Playlist="playlist"/>
         <div class="choices">
-            @if (_isRenaming)
+            @if (_isEditing)
             {
-                <h2>@AndroidTexts.PlaylistRename</h2>
-                <RenamePlaylistForm ID="ID" Name="@Name" OnRenamed="Close"/>
+                <EditPlaylistForm Playlist="playlist" OnSaved="Close"/>
             }
             else
             {
-                <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" @onclick="StartRename">@AndroidTexts.PlaylistRename</Button>
-                <ButtonConfirm Status="StatusEnum.Error" Appearance="ButtonAppearanceEnum.Ghost" OnConfirm="Delete">
-                    <ChildContent>@AndroidTexts.PlaylistDelete</ChildContent>
-                    <ConfirmContent>@AndroidTexts.PlaylistDeleteConfirm</ConfirmContent>
-                </ButtonConfirm>
+                <div class="block">
+                    <MenuButton Icon="play_arrow" Text="@AndroidTexts.PlaylistPlay" OnClick="Play"/>
+                    <MenuButton Icon="download" Text="@AndroidTexts.PlaylistDownloadAll" OnClick="DownloadAll"/>
+                    <MenuButton Icon="edit" Text="@AndroidTexts.PlaylistEdit" OnClick="StartEdit"/>
+                </div>
+                <div class="block removals">
+                    <MenuConfirmButton Icon="delete" Text="@AndroidTexts.PlaylistDelete" OnConfirm="Delete"/>
+                </div>
             }
         </div>
     }
@@ -29,24 +33,23 @@
     [Parameter, EditorRequired]
     public Guid ID { get; set; }
 
-    [Parameter, EditorRequired]
-    public string Name { get; set; } = string.Empty;
-
     [Parameter]
     public bool? IsOpen { get; set; }
     private bool IsOpenCurrent => IsOpen ?? false;
 
-    private bool _isRenaming;
+    private bool _isEditing;
+
+    private ResponsePlaylist? Playlist => StatePlaylistList.Value.PlaylistList.FirstOrDefault(x => x.ID == ID);
 
     protected override void OnParametersSet()
     {
         base.OnParametersSet();
-        if (!IsOpenCurrent) _isRenaming = false;
+        if (!IsOpenCurrent) _isEditing = false;
     }
 
-    private void StartRename()
+    private void StartEdit()
     {
-        _isRenaming = true;
+        _isEditing = true;
     }
 
     private async Task Close()
@@ -58,9 +61,35 @@
     {
         // The menu is a step of its own: it is left first, so that the page can leave once the playlist is gone.
         await Close();
+        await Run(() => ServicePlaylist.Delete(ID));
+    }
+
+    // The songs are asked for first: a playlist that was never opened on this device has none held.
+    private async Task Play()
+    {
+        await Close();
+        await Run(async () =>
+        {
+            await ServicePlaylist.Open(ID);
+            await ServicePlaylist.Play(ID);
+        });
+    }
+
+    private async Task DownloadAll()
+    {
+        await Close();
+        await Run(async () =>
+        {
+            await ServicePlaylist.Open(ID);
+            await ServicePlaylist.DownloadAll(ID);
+        });
+    }
+
+    private async Task Run(Func<Task> action)
+    {
         try
         {
-            await ServicePlaylist.Delete(ID);
+            await action();
         }
         catch (Exception exception)
         {

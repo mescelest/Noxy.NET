@@ -18,7 +18,7 @@
     {
         @if (!IsSelectingCurrent)
         {
-            <PlaylistSummary Name="@Name" Hue="Hue" FileList="FileList" OnPlay="PlayAll"/>
+            <PlaylistSummary Name="@Name" Hue="Hue" Playlist="Summary" FileList="FileList" OnPlay="PlayAll"/>
         }
         @if (_detail.EntryList.Count == 0)
         {
@@ -39,7 +39,7 @@
             <SongList FileList="FileList" OnPlay="Play" OnRemoveAt="RemoveAt"/>
         }
 
-        <PlaylistMenu ID="ID" Name="@Name" IsOpen="Navigation.IsPlaylistMenuOpen"/>
+        <PlaylistMenu ID="ID" IsOpen="Navigation.IsPlaylistMenuOpen"/>
     }
 </div>
 
@@ -56,7 +56,8 @@
     private const float RowPitch = 60;
 
 
-    private int Hue => StatePlaylistList.Value.PlaylistList.FirstOrDefault(x => x.ID == ID)?.ArtHueCurrent ?? 0;
+    private ResponsePlaylist? Summary => StatePlaylistList.Value.PlaylistList.FirstOrDefault(x => x.ID == ID);
+    private int Hue => Summary?.ArtHueCurrent ?? 0;
     private List<ResponsePlaylistEntry> EntryList => _detail is null ? [] : [.. _detail.EntryList.OrderBy(x => x.Position)];
 
     // The list of playlists has a new name as soon as it is saved; the held detail only after the next sync.

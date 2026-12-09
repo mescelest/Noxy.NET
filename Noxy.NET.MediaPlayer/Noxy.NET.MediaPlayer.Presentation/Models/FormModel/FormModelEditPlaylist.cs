@@ -17,6 +17,8 @@ public class FormModelEditPlaylist
     // The chosen hue, or null for the default one.
     public int? ArtHue { get; set; }
 
+    public PlaylistPictureChoice Picture { get; set; } = PlaylistPictureChoice.Keep;
+
     // What goes into the update: nothing when the choice is the one the playlist already had, the hue when another was chosen, a null to go back to the default.
     public Optional<int?> GetArtHueChange(int? original)
     {

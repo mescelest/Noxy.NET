@@ -37,6 +37,17 @@ public class DeviceRegistryServiceTest
     }
 
     [Fact]
+    public async Task Rename_ChangesTheNameOfARegisteredDevice()
+    {
+        RequestRegisterDevice request = Request();
+        await _service.Register(UserID, request, "c1");
+
+        _service.Rename(UserID, request.DeviceID, "  Kitchen  ");
+
+        Assert.Equal("Kitchen", Assert.Single(_service.GetDeviceList(UserID)).Name);
+    }
+
+    [Fact]
     public async Task Register_StoresTheNameTrimmed()
     {
         await _service.Register(UserID, Request(name: "  Laptop  "), "c1");

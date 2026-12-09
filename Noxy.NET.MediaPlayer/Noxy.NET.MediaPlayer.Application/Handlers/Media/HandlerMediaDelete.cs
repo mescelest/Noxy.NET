@@ -60,7 +60,7 @@ public class HandlerMediaDelete(IUnitOfWorkFactory factoryUnitOfWork, IFileStora
 
             playlist.TimeModified = now;
             uow.Playlist.UpdatePlaylist(playlist);
-            updatedList.Add(playlist.ToResponse(playlist.EntryList.Count));
+            updatedList.Add(playlist.ToResponse(playlist.EntryList.Count, await uow.Playlist.GetDuration([.. playlist.EntryList.Select(x => x.MediaFileID)], cancellationToken)));
         }
 
         return updatedList;

@@ -7,9 +7,9 @@ using Noxy.NET.MediaPlayer.Domain.Entities;
 
 namespace Noxy.NET.MediaPlayer.Application.Handlers.Metadata.Album;
 
-public class HandlerAlbumArt(IUnitOfWorkFactory factoryUnitOfWork, IETagService serviceETag, IArtStorageService serviceArtStorage) : IQueryHandler<QueryAlbumArt, AlbumArtPicture?>
+public class HandlerAlbumArt(IUnitOfWorkFactory factoryUnitOfWork, IETagService serviceETag, IArtStorageService serviceArtStorage) : IQueryHandler<QueryAlbumArt, ArtPicture?>
 {
-    public async ValueTask<AlbumArtPicture?> Handle(QueryAlbumArt query, CancellationToken cancellationToken)
+    public async ValueTask<ArtPicture?> Handle(QueryAlbumArt query, CancellationToken cancellationToken)
     {
         EntityAlbum? album;
         await using (IUnitOfWork uow = factoryUnitOfWork.Create())
@@ -23,7 +23,7 @@ public class HandlerAlbumArt(IUnitOfWorkFactory factoryUnitOfWork, IETagService 
         string eTag = serviceETag.Compute([(album.ID, timeArtModified)]);
         if (!string.IsNullOrWhiteSpace(query.IfNoneMatch) && serviceETag.Matches(query.IfNoneMatch, eTag)) return new(eTag, null);
 
-        await using Stream? stream = serviceArtStorage.OpenAlbumArt(album.ID);
+        await using Stream? stream = serviceArtStorage.OpenArt(album.ID);
         if (stream is null) return null;
 
         using MemoryStream copy = new();

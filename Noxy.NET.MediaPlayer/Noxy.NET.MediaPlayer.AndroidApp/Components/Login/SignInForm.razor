@@ -7,7 +7,7 @@
     <WebForm T="FormModelSignIn" Context="_context" OnSubmit="Submit">
         <InputGroupText @bind-Value="_context.Model.Email"/>
         <InputGroupPassword @bind-Value="_context.Model.Password"/>
-        <Button Type="@HTMLButtonTypeEnum.Submit" Status="StatusEnum.Highlight" Loading="@_context.IsSubmitting">@AndroidTexts.LoginSignIn</Button>
+        <Button Type="@HTMLButtonTypeEnum.Submit" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" Loading="@_context.IsSubmitting">@AndroidTexts.LoginSignIn</Button>
     </WebForm>
 </div>
 

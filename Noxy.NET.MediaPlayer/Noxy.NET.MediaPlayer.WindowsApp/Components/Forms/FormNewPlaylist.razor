@@ -1,4 +1,5 @@
 @inject IPlaylistService ServicePlaylist
+@inject IToastService ServiceToast
 @inject IState<FeaturePlaylistListState> StatePlaylistList
 @inherits BaseComponentElement
 
@@ -8,7 +9,7 @@
         <InputControlCheckbox Option="true" @bind-Value="_context.Model.AllowDuplicates">
             <span>@AppTexts.EditPlaylistAllowDuplicates</span>
         </InputControlCheckbox>
-        <PlaylistColorPicker @bind-Value="_context.Model.ArtHue"/>
+        <PlaylistColorPicker @bind-Value="_context.Model.ArtHue" @bind-Picture="_context.Model.Picture"/>
         <div class="actions">
             <Button Type="@HTMLButtonTypeEnum.Submit" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" Loading="@LoadingCurrent">@AppTexts.NewPlaylistCreate</Button>
         </div>
@@ -36,6 +37,19 @@
     private async Task Submit(WebFormContext<FormModelNewPlaylist> context)
     {
         ResponsePlaylist playlist = await ServicePlaylist.Create(context.Model.Name, context.Model.AllowDuplicates, context.Model.ArtHue);
+        if (context.Model.Picture.Picked is { } picture)
+        {
+            // The playlist is made by now: a picture that fails is said, and the form is done all the same.
+            try
+            {
+                await ServicePlaylist.SetArt(playlist.ID, picture);
+            }
+            catch (Exception exception)
+            {
+                ServiceToast.ShowError(exception.ToActionMessage());
+            }
+        }
+
         await OnSubmit.InvokeAsync(playlist.ID);
     }
 

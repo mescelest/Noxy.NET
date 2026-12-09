@@ -64,6 +64,14 @@ public sealed class FakeAudioPlayer : IAudioPlayer
 
     public event Action<string>? Failed;
 
+    public event Action? OutputLost;
+
+    public void RaiseOutputLost()
+    {
+        IsPlaying = false;
+        OutputLost?.Invoke();
+    }
+
     public void RaiseEnded()
     {
         IsPlaying = false;

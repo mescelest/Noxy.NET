@@ -1,5 +1,7 @@
 @inject IState<FeaturePlaylistListState> StatePlaylistList
+@inject IPlaylistMarkService ServiceMark
 @inherits BaseComponentElementFluxor
+@implements IAsyncDisposable
 
 @if (PlaylistList.Count == 0)
 {
@@ -11,7 +13,7 @@ else
     <ul @attributes="AdditionalAttributes" class="@CssClass">
         @foreach (ResponsePlaylist playlist in ShownList)
         {
-            <PlaylistRow @key="playlist.ID" Playlist="playlist"/>
+            <PlaylistRow @key="playlist.ID" Playlist="playlist" Mark="MarkOf(playlist)"/>
         }
     </ul>
 }
@@ -24,6 +26,37 @@ else
     private string _search = string.Empty;
 
     private List<ResponsePlaylist> ShownList => [.. PlaylistList.Where(x => x.Name.Contains(_search, StringComparison.CurrentCultureIgnoreCase))];
+
+    private Dictionary<Guid, PlaylistMarkEnum> _markMap = [];
+
+    private PlaylistMarkEnum MarkOf(ResponsePlaylist playlist) => _markMap.GetValueOrDefault(playlist.ID);
+
+    private void OnMarksChanged()
+    {
+        _ = InvokeAsync(async () =>
+        {
+            await LoadMarks();
+            StateHasChanged();
+        });
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync();
+        ServiceMark.Changed += OnMarksChanged;
+        await LoadMarks();
+    }
+
+    private async Task LoadMarks()
+    {
+        _markMap = await ServiceMark.Get(PlaylistList);
+    }
+
+    public new async ValueTask DisposeAsync()
+    {
+        ServiceMark.Changed -= OnMarksChanged;
+        await base.DisposeAsync();
+    }
 
     private void ChangeSearch(string search)
     {

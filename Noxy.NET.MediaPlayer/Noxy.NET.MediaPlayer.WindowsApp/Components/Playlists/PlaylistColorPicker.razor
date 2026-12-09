@@ -2,7 +2,7 @@
 
 <div @attributes="AdditionalAttributes" class="@CssClass" role="group" aria-label="@AppTexts.PlaylistColor">
     <span class="label">@AppTexts.PlaylistColor</span>
-    <PlaylistArt class="preview" Hue="HueCurrent" Size="var(--size-art-xl)" IconSize="IconSizeEnum.Large"/>
+    <PlaylistPictureTile class="preview" Hue="HueCurrent" Playlist="Playlist" Value="PictureCurrent" ValueChanged="PictureChanged"/>
     <div class="choices" role="radiogroup" aria-label="@AppTexts.PlaylistColor">
         @foreach (int hue in PlaylistArtHue.ChoiceList)
         {
@@ -23,6 +23,17 @@
     // The hue the playlist has while none is chosen, which the preview shows. A playlist that is not made yet has none.
     [Parameter]
     public int? DefaultHue { get; set; }
+
+    // The playlist being edited, whose picture the preview shows.
+    [Parameter]
+    public ResponsePlaylist? Playlist { get; set; }
+
+    [Parameter]
+    public PlaylistPictureChoice? Picture { get; set; }
+    private PlaylistPictureChoice PictureCurrent => Picture ?? PlaylistPictureChoice.Keep;
+
+    [Parameter, EditorRequired]
+    public EventCallback<PlaylistPictureChoice> PictureChanged { get; set; }
 
     private int HueCurrent => Value ?? DefaultHue ?? PlaylistArtHue.Min;
     private bool IsChosen(int hue) => Value == hue;

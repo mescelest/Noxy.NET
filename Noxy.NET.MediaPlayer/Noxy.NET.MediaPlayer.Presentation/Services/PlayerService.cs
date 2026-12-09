@@ -52,8 +52,14 @@ public class PlayerService(
 
     private bool _loaded;
 
+    // The song in the audio player. The queue can be replaced under it (a session that was joined), and then it is not the one to resume.
+    private Guid _loadedMediaFileID;
+
     // A play was asked for and no pause since. The device reports Playing only after it has opened and buffered the file, a moment after Play returned, so this, not the device, tells a file that is about to play from one that is paused: a tag write must not let go of it.
     private bool _isPlayRequested;
+
+    // The start that was under way when the output went away: it loads its file and does not play it.
+    private int? _silencedVersion;
 
     // The file was let go of for a tag write and has not been loaded again; a play that was asked for meanwhile makes the reload play.
     private bool _isReleased;
@@ -326,8 +332,22 @@ public class PlayerService(
         _changed?.Invoke();
     }
 
+    public async Task Unload()
+    {
+        await StopPlayback();
+    }
+
     public async Task<bool> Resume()
     {
+        bool isStale;
+        Guid? currentID = Current?.MediaFileID;
+        lock (_lock) isStale = (_loaded || _isReleased) && currentID is not null && currentID != _loadedMediaFileID;
+        if (isStale)
+        {
+            await PlayCurrent();
+            return true;
+        }
+
         lock (_lock)
         {
             // Let go of for a tag write: the reload plays, so the request is not lost.
@@ -787,11 +807,12 @@ public class PlayerService(
                 if (_loadFailed || version != _version) return;
 
                 _loaded = true;
-                _isPlayRequested = play;
+                _loadedMediaFileID = item.MediaFileID;
+                _isPlayRequested = play && _silencedVersion != version;
             }
 
             await playerAudio.SetVolume(await OutputVolume(item.MediaFileID, await ResolveVolume()));
-            if (play) await playerAudio.Play();
+            if (play && _silencedVersion != version) await playerAudio.Play();
             _changed?.Invoke();
 
             await Prefetch();
@@ -998,6 +1019,7 @@ public class PlayerService(
             if (version != _version) return;
 
             _loaded = true;
+            _loadedMediaFileID = item.MediaFileID;
             _isPlayRequested = true;
         }
 
@@ -1255,6 +1277,17 @@ public class PlayerService(
             Fire(OnFailed);
         };
         playerAudio.Changed += () => _changed?.Invoke();
+        playerAudio.OutputLost += () =>
+        {
+            lock (_lock)
+            {
+                _isPlayRequested = false;
+                _playAfterReload = false;
+                _silencedVersion = _version;
+            }
+
+            _changed?.Invoke();
+        };
         serviceDownload.Changed += () => Fire(RefreshStates);
         serviceDownload.Changed += () => Fire(Preload);
         serviceSync.LibraryDiffApplied += _ => Fire(RefreshStates);

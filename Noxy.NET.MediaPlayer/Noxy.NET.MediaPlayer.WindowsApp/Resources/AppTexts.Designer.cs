@@ -2571,6 +2571,24 @@ namespace Noxy.NET.MediaPlayer.WindowsApp.Resources {
         /// <summary>
         ///     Looks up a localized string similar to Delete playlist.
         /// </summary>
+public static string PlaylistMarkPlaying {
+            get {
+                return ResourceManager.GetString("PlaylistMarkPlaying", resourceCulture);
+            }
+        }
+        
+public static string PlaylistMarkDownloading {
+            get {
+                return ResourceManager.GetString("PlaylistMarkDownloading", resourceCulture);
+            }
+        }
+        
+public static string PlaylistMarkDownloaded {
+            get {
+                return ResourceManager.GetString("PlaylistMarkDownloaded", resourceCulture);
+            }
+        }
+        
         public static string PlaylistDelete {
             get {
                 return ResourceManager.GetString("PlaylistDelete", resourceCulture);
@@ -2637,15 +2655,6 @@ namespace Noxy.NET.MediaPlayer.WindowsApp.Resources {
         public static string PlaylistPlay {
             get {
                 return ResourceManager.GetString("PlaylistPlay", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///     Looks up a localized string similar to Refresh.
-        /// </summary>
-        public static string PlaylistRefresh {
-            get {
-                return ResourceManager.GetString("PlaylistRefresh", resourceCulture);
             }
         }
         

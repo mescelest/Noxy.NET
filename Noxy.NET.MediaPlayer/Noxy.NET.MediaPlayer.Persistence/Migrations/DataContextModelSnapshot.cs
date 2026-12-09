@@ -653,6 +653,9 @@ namespace Noxy.NET.MediaPlayer.Persistence.Migrations
                     b.Property<int>("Position")
                         .HasColumnType("INTEGER");
 
+                    b.Property<DateTime?>("TimeArtModified")
+                        .HasColumnType("TEXT");
+
                     b.Property<DateTime>("TimeCreated")
                         .HasColumnType("TEXT");
 

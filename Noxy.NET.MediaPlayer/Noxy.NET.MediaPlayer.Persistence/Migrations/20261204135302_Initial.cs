@@ -250,6 +250,7 @@ namespace Noxy.NET.MediaPlayer.Persistence.Migrations
                     TimeModified = table.Column<DateTime>(type: "TEXT", nullable: false),
                     TimeLastPlayed = table.Column<DateTime>(type: "TEXT", nullable: true),
                     ArtHue = table.Column<int>(type: "INTEGER", nullable: true),
+                    TimeArtModified = table.Column<DateTime>(type: "TEXT", nullable: true),
                     TimeCreated = table.Column<DateTime>(type: "TEXT", nullable: false)
                 },
                 constraints: table =>

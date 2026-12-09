@@ -41,6 +41,8 @@ public class MediaKeyService : IMediaKeyService
 
     public event Action? StopPressed;
 
+    public event Action<TimeSpan>? SeekRequested;
+
     public void SetState(MediaKeyState state)
     {
         lock (_lock) _state = state;
@@ -150,13 +152,15 @@ public class MediaKeyService : IMediaKeyService
 
         PlaybackStateCode code = state.IsPlaying ? PlaybackStateCode.Playing : PlaybackStateCode.Paused;
         PlaybackState.Builder playback = new PlaybackState.Builder()!
-            .SetActions(PlaybackState.ActionPlay | PlaybackState.ActionPause | PlaybackState.ActionPlayPause | PlaybackState.ActionSkipToNext | PlaybackState.ActionSkipToPrevious | PlaybackState.ActionStop)!
-            .SetState(code, PlaybackState.PlaybackPositionUnknown, 1f)!;
+            .SetActions(PlaybackState.ActionPlay | PlaybackState.ActionPause | PlaybackState.ActionPlayPause | PlaybackState.ActionSkipToNext | PlaybackState.ActionSkipToPrevious | PlaybackState.ActionStop | PlaybackState.ActionSeekTo)!
+            // The speed is what the system counts the position on with: none while paused.
+            .SetState(code, (long)state.Position.TotalMilliseconds, state.IsPlaying ? 1f : 0f)!;
         session.SetPlaybackState(playback.Build());
 
         MediaMetadata.Builder metadata = new MediaMetadata.Builder()!
             .PutString(MediaMetadata.MetadataKeyTitle, state.Title)!
-            .PutString(MediaMetadata.MetadataKeyArtist, state.Artist)!;
+            .PutString(MediaMetadata.MetadataKeyArtist, state.Artist)!
+            .PutLong(MediaMetadata.MetadataKeyDuration, (long)state.Duration.TotalMilliseconds)!;
         session.SetMetadata(metadata.Build());
     }
 
@@ -187,6 +191,8 @@ public class MediaKeyService : IMediaKeyService
         public override void OnSkipToPrevious() => owner.PreviousPressed?.Invoke();
 
         public override void OnStop() => owner.StopPressed?.Invoke();
+
+        public override void OnSeekTo(long pos) => owner.SeekRequested?.Invoke(TimeSpan.FromMilliseconds(pos));
 
         private bool IsPlaying
         {

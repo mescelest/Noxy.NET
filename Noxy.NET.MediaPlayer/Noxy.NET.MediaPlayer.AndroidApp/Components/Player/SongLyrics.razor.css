@@ -10,7 +10,7 @@
     display: flex;
     flex-flow: column;
     flex: 1 1 0;
-    row-gap: var(--size-gap-sm);
+    row-gap: calc(var(--size-gap-md) * var(--lyrics-scale, 1));
     min-height: 0;
     overflow-y: auto;
     container-type: size;
@@ -31,6 +31,8 @@
     color: var(--color-muted);
     font: var(--font-body);
     font-size: calc(var(--size-text-h5) * var(--lyrics-scale, 1));
+    /* A number, so it follows the font size: the lines of a wrapped line stay apart at every scale. */
+    line-height: 1.4;
     overflow-wrap: anywhere;
 }
 

@@ -2,7 +2,10 @@
     display: flex;
     flex-flow: row;
     flex: 0 0 auto;
+    align-items: center;
+    column-gap: var(--size-gap-xs);
     height: var(--size-control-xl);
+    user-select: none;
 }
 
 .PlaylistRow a {

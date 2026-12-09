@@ -17,7 +17,7 @@
         <nav class="tabs">
             @foreach (AdminSectionEnum item in SectionList)
             {
-                <a href="@HrefOf(item)" data-current="@IsCurrent(item)">@TextOf(item)</a>
+                <a href="@HrefOf(item)" data-current="@IsCurrent(item)">@AdminSectionText.Of(item)</a>
             }
         </nav>
         @switch (section)
@@ -58,17 +58,6 @@
 
     private bool IsCurrent(AdminSectionEnum section) => Current == section;
     private static string HrefOf(AdminSectionEnum section) => $"admin/{AdminSection.SegmentOf(section)}";
-
-    private static string TextOf(AdminSectionEnum section)
-    {
-        return section switch
-        {
-                AdminSectionEnum.Users => AndroidTexts.AdminUsers,
-                AdminSectionEnum.Roles => AndroidTexts.AdminRoles,
-                AdminSectionEnum.Settings => AndroidTexts.AdminServer,
-                _ => throw new InvalidEnumArgumentException(nameof(section), (int)section, typeof(AdminSectionEnum))
-        };
-    }
 
     protected override void OnInitialized()
     {

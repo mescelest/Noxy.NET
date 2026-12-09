@@ -1,5 +1,22 @@
+/* As the song menu: the heading stays, and this scrolls under a line that goes from edge to edge. */
 .choices {
     display: flex;
     flex-flow: column;
-    row-gap: var(--size-gap-xs);
+    flex: 0 1 auto;
+    min-height: 0;
+    margin-inline: calc(-1 * var(--size-gap-xs));
+    padding: var(--size-gap-xs) var(--size-gap-xs) 0;
+    border-top: var(--size-border-width-sm) solid var(--color-offset-primary-lg);
+    overflow: auto;
+}
+
+.block {
+    display: flex;
+    flex-flow: column;
+    flex: 0 0 auto;
+    padding-bottom: var(--size-gap-md);
+}
+
+.removals {
+    padding-bottom: 0;
 }

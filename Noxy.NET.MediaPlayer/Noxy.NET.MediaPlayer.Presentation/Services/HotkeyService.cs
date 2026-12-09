@@ -24,6 +24,20 @@ public class HotkeyService : IHotkeyService
             media.NextPressed += () => _ = Raise(HotkeyCatalog.MediaNext.Key);
             media.PreviousPressed += () => _ = Raise(HotkeyCatalog.MediaPrevious.Key);
             media.StopPressed += () => _ = Raise(HotkeyCatalog.MediaStop.Key);
+            media.SeekRequested += position => _ = Seek(position);
+        }
+    }
+
+    // A seek from the platform has nobody to throw to.
+    private async Task Seek(TimeSpan position)
+    {
+        try
+        {
+            await _serviceControl.Seek(position);
+        }
+        catch (Exception exception)
+        {
+            _logger.LogWarning(exception, "The seek to {Position} could not be handled.", position);
         }
     }
 

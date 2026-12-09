@@ -73,6 +73,9 @@ public interface IPlayerService
 
     Task Pause();
 
+    // Stops and lets go of the loaded file. The queue stays.
+    Task Unload();
+
     // Does nothing when nothing is loaded. True when a loaded media file was resumed; the player may not report playing yet, so IsPlaying cannot tell.
     Task<bool> Resume();
 

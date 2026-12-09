@@ -1,7 +1,11 @@
 @inject IAdminService ServiceAdmin
 @inject IState<FeatureRightsState> StateRights
 @inject IToastService ServiceToast
+@inject RoleListNotifier Notifier
+@inject NavigationManager Navigation
+@inject IJSRuntime JS
 @inherits BaseComponentElementFluxor
+@implements IAsyncDisposable
 
 <div @attributes="AdditionalAttributes" class="@CssClass">
     <MessageBox MessageList="_messageList" Status="StatusEnum.Error"/>
@@ -9,18 +13,17 @@
     {
         <Loader Loading="true" Label="@AndroidTexts.MetadataLoading"/>
     }
-    <Button Type="@HTMLButtonTypeEnum.Button" Status="StatusEnum.Highlight" @onclick="ClickAdd">@AndroidTexts.AdminRoleAdd</Button>
     @foreach (ResponseRole role in _roleList)
     {
         <AdminRoleCard @key="role.ID" Role="role" CanEdit="CanEdit(role)" CanDelete="CanDelete(role)" OnEdit="Edit" OnDelete="Delete"/>
     }
-    <Dialog Open="_isOpen" OpenChanged="HandleOpenChanged">
+    <BottomSheet IsOpen="IsEditing" Label="@AndroidTexts.AdminRole">
         <h2>@AndroidTexts.AdminRole</h2>
-        @if (_isOpen)
+        @if (IsEditing && _editing is not null)
         {
-            <AdminRoleForm Role="_editing" OnSaved="Saved"/>
+            <AdminRoleForm @key="_editing.ID" Role="_editing" OnSaved="Saved"/>
         }
-    </Dialog>
+    </BottomSheet>
 </div>
 
 @code {
@@ -30,7 +33,10 @@
     private List<string> _messageList = [];
     private Guid? _defaultRoleID;
     private ResponseRole? _editing;
-    private bool _isOpen;
+
+    private const string EditKey = "edit-role";
+
+    private bool IsEditing => Navigation.IsRowMenuOpen(EditKey);
 
     // An administrator's role is ignored by the server, so it protects nothing here either.
     private string? CallerRoleName => StateRights.Value.IsAdministrator ? null : StateRights.Value.RoleName;
@@ -41,7 +47,30 @@
     protected override async Task OnInitializedAsync()
     {
         await base.OnInitializedAsync();
+        Notifier.Changed += OnRoleAdded;
+        Navigation.LocationChanged += OnLocationChanged;
         await Load();
+    }
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs args)
+    {
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    private void OnRoleAdded()
+    {
+        _ = InvokeAsync(async () =>
+        {
+            await Load();
+            StateHasChanged();
+        });
+    }
+
+    public new async ValueTask DisposeAsync()
+    {
+        Notifier.Changed -= OnRoleAdded;
+        Navigation.LocationChanged -= OnLocationChanged;
+        await base.DisposeAsync();
     }
 
     private async Task Load()
@@ -60,26 +89,15 @@
         _isLoading = false;
     }
 
-    private void ClickAdd()
-    {
-        _editing = null;
-        _isOpen = true;
-    }
-
     private void Edit(ResponseRole role)
     {
         _editing = role;
-        _isOpen = true;
-    }
-
-    private void HandleOpenChanged(bool open)
-    {
-        _isOpen = open;
+        Navigation.ReplaceRowMenu(EditKey);
     }
 
     private async Task Saved()
     {
-        _isOpen = false;
+        if (IsEditing) await JS.InvokeVoidAsync("history.back");
         await Load();
     }
 

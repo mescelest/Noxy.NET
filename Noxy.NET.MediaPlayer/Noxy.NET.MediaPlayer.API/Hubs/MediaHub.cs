@@ -35,6 +35,17 @@ public class MediaHub(IDeviceRegistryService serviceDeviceRegistry, ILiveSession
         return serviceLiveSession.GetSessionList(userID);
     }
 
+    [HubMethodName(nameof(MediaHubMethodEnum.RenameDevice))]
+    public async Task RenameDevice(string name)
+    {
+        (Guid userID, Guid deviceID) = RequireDevice();
+        // The name rules are the ones of registering.
+        new RequestRegisterDevice { DeviceID = deviceID, Name = name }.EnsureValid(Context.GetHttpContext()?.RequestServices);
+
+        serviceDeviceRegistry.Rename(userID, deviceID, name);
+        await serviceLiveSession.AnnounceSessionList(userID);
+    }
+
     [HubMethodName(nameof(MediaHubMethodEnum.JoinSession))]
     public async Task<bool> JoinSession(Guid sessionID)
     {

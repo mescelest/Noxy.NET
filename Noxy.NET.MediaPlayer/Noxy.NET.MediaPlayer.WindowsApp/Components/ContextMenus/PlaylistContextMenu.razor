@@ -36,7 +36,6 @@
             ContextMenuItem.Item(AppTexts.PlaylistPlay, () => Run(() => ServicePlaylist.Play(Playlist.ID)), icon: "play_arrow"),
             ContextMenuItem.Item(AppTexts.PlaylistDownloadAll, () => Run(() => ServicePlaylist.DownloadAll(Playlist.ID)), icon: "download"),
             ContextMenuItem.Item(AppTexts.PlaylistEdit, Edit, icon: "edit"),
-            ContextMenuItem.Item(AppTexts.PlaylistRefresh, () => Run(() => ServicePlaylist.Refresh(Playlist.ID)), icon: "refresh"),
             ContextMenuItem.Separator(),
             ContextMenuItem.Item(AppTexts.PlaylistDelete, Delete, isDestructive: true, icon: "delete", confirmText: AppTexts.ConfirmActionAgain)
     ];

@@ -1,11 +1,16 @@
 @inject IPlaylistService ServicePlaylist
+@inject IToastService ServiceToast
 @inject IState<FeaturePlaylistListState> StatePlaylistList
 @inherits BaseComponentElement
 
 <div @attributes="AdditionalAttributes" class="@CssClass">
     <WebForm T="FormModelNewPlaylist" Context="_context" ResetAfterSubmit="true" OnSubmit="Submit">
         <InputGroupText @bind-Value="_context.Model.Name"/>
-        <Button Type="@HTMLButtonTypeEnum.Submit" Status="StatusEnum.Highlight" Loading="@_context.IsSubmitting">@AndroidTexts.PlaylistCreate</Button>
+        <InputControlCheckbox Option="true" @bind-Value="_context.Model.AllowDuplicates">
+            <span>@PresentationTexts.FieldAllowDuplicates</span>
+        </InputControlCheckbox>
+        <PlaylistColorPicker @bind-Value="_context.Model.ArtHue" @bind-Picture="_context.Model.Picture"/>
+        <Button Type="@HTMLButtonTypeEnum.Submit" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" Loading="@_context.IsSubmitting">@AndroidTexts.PlaylistCreate</Button>
     </WebForm>
 </div>
 
@@ -27,6 +32,19 @@
     private async Task Submit(WebFormContext<FormModelNewPlaylist> context)
     {
         ResponsePlaylist playlist = await ServicePlaylist.Create(context.Model.Name, context.Model.AllowDuplicates, context.Model.ArtHue);
+        if (context.Model.Picture.Picked is { } picture)
+        {
+            // The playlist is made by now: a picture that fails is said, and the form is done all the same.
+            try
+            {
+                await ServicePlaylist.SetArt(playlist.ID, picture);
+            }
+            catch (Exception exception)
+            {
+                ServiceToast.ShowError(exception.ToActionMessage());
+            }
+        }
+
         await OnCreated.InvokeAsync(playlist.ID);
     }
 

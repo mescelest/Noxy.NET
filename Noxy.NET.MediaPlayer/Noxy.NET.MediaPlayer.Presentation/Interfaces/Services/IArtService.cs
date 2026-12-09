@@ -10,4 +10,7 @@ public interface IArtService
 
     // The same picture as bytes (a JPEG), with the same cases for null: no album, no picture, or not available now.
     Task<byte[]?> GetAlbumArt(Guid albumID);
+
+    // A playlist's own picture, in the version the playlist says it has. Cached and null as an album's is.
+    Task<string?> GetPlaylistArtUri(Guid playlistID, DateTime version);
 }

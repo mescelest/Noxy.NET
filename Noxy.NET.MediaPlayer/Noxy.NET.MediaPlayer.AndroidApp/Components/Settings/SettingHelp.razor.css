@@ -3,6 +3,16 @@
     flex: 0 0 auto;
 }
 
-.text {
-    font: var(--font-message);
+h2 {
+    margin: 0;
+    padding: var(--size-gap-xxs) var(--size-gap-xs);
+    color: var(--color-muted);
+    font: var(--font-label);
+}
+
+p {
+    margin: 0;
+    padding: 0 var(--size-gap-xs) var(--size-gap-md);
+    color: var(--color-muted);
+    font: var(--font-body);
 }

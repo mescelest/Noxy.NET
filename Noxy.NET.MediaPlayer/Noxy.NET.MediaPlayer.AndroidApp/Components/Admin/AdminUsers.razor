@@ -9,9 +9,17 @@
     {
         <Loader Loading="true" Label="@AndroidTexts.MetadataLoading"/>
     }
-    @foreach (ResponseUser user in _userList)
+    else
     {
-        <AdminUserCard @key="user.ID" User="user" CanEditRole="CanEditRoleOf(user)" RoleOptionList="RoleOptionListOf(user)" ActionList="ActionListOf(user)" IsBlocked="IsBlocked(user)" OnRoleChanged="ChangeRole" OnAction="Act"/>
+        <SearchField Label="@AndroidTexts.ListSearch" @bind-Value="_search"/>
+    }
+    @if (IsNothingFound)
+    {
+        <EmptyState Title="@AndroidTexts.SearchNoMatch"/>
+    }
+    @foreach (ResponseUser user in ShownList)
+    {
+        <AdminUserCard @key="user.ID" User="user" IsCaller="IsCaller(user)" CanEditRole="CanEditRoleOf(user)" RoleOptionList="RoleOptionListOf(user)" ActionList="ActionListOf(user)" IsBlocked="IsBlocked(user)" OnRoleChanged="ChangeRole" OnAction="Act"/>
     }
 </div>
 
@@ -21,10 +29,14 @@
     private bool _isLoading = true;
     private List<ResponseRole> _roleList = [];
     private List<string> _messageList = [];
+    private string _search = string.Empty;
 
     private RightSet Rights => StateRights.Value.Rights;
     private bool CanManageUsers => Rights.Has(RightEnum.ManageUsers);
+    private List<ResponseUser> ShownList => AdminUserListModel.Matching(_userList, _search);
+    private bool IsNothingFound => _userList.Count > 0 && ShownList.Count == 0;
 
+    private bool IsCaller(ResponseUser user) => AdminUserListModel.IsCaller(user, StateRights.Value.Email);
     private bool CanEditRoleOf(ResponseUser user) => CanManageUsers && AdminUserListModel.CanEditRole(user, StateRights.Value.Email);
     private List<(Guid? ID, string Name)> RoleOptionListOf(ResponseUser user) => AdminUserListModel.RoleOptionListFor(user.RoleID, _roleList, AdminUserListModel.RoleChoicesFor(Rights, _roleList));
     private List<UserRemovalActionEnum> ActionListOf(ResponseUser user) => UserRemovalModel.ActionsFor(user, Rights);

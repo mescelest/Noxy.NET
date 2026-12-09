@@ -118,6 +118,15 @@ public sealed class FakePlayerService : IPlayerService
     // When set, a resume does not show as playing at once, as the real player that is still starting.
     public bool ResumeIsSlow { get; set; }
 
+    public Task Unload()
+    {
+        CallList.Add("Unload");
+        IsLoaded = false;
+        IsPlaying = false;
+
+        return Task.CompletedTask;
+    }
+
     public Task<bool> Resume()
     {
         CallList.Add("Resume");

@@ -55,9 +55,10 @@ public class HandlerPlaylistUpdate(IUnitOfWorkFactory factoryUnitOfWork, IPublis
         }
 
         // An edit that changes nothing leaves the modified time alone, so it can't change the ETag or push anything.
-        if (!changed) return playlist.ToResponse(playlist.EntryList.Count);
+        TimeSpan duration = await uow.Playlist.GetDuration([.. playlist.EntryList.Select(x => x.MediaFileID)], cancellationToken);
+        if (!changed) return playlist.ToResponse(playlist.EntryList.Count, duration);
 
         await Save(uow, command.UserID, playlist, cancellationToken);
-        return playlist.ToResponse(playlist.EntryList.Count);
+        return playlist.ToResponse(playlist.EntryList.Count, duration);
     }
 }

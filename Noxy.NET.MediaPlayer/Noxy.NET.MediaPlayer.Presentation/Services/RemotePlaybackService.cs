@@ -135,6 +135,8 @@ public class RemotePlaybackService : IRemotePlaybackService
         }
     }
 
+    public TimeSpan LeftPosition { get; private set; }
+
     public TimeSpan GetPosition()
     {
         lock (_lock)
@@ -148,6 +150,15 @@ public class RemotePlaybackService : IRemotePlaybackService
 
             return TimeSpan.FromSeconds(_floorSeconds);
         }
+    }
+
+    // Called under the lock. Where the session was is kept: this device carries on from there.
+    private void ForgetRemote()
+    {
+        if (_remote is null) return;
+
+        LeftPosition = GetPosition();
+        _remote = null;
     }
 
     public async Task Register()
@@ -216,6 +227,22 @@ public class RemotePlaybackService : IRemotePlaybackService
         }
     }
 
+    public async Task Rename()
+    {
+        if (!_serviceMediaHub.IsConnected) return;
+
+        string name = await _serviceDevice.GetName();
+        try
+        {
+            await _serviceMediaHub.Send(MediaHubMethodEnum.RenameDevice, name);
+        }
+        catch (Exception exception)
+        {
+            // The name is kept and the next registration sends it, so a refusal or a dead connection is not the user's to hear of.
+            _logger.LogWarning(exception, "The new device name could not be sent.");
+        }
+    }
+
     public async Task<bool> Join(Guid sessionID)
     {
         return await _serviceMediaHub.Invoke<bool>(MediaHubMethodEnum.JoinSession, sessionID);
@@ -229,7 +256,7 @@ public class RemotePlaybackService : IRemotePlaybackService
         lock (_lock)
         {
             _ownSessionID = null;
-            _remote = null;
+            ForgetRemote();
             _activeDeviceID = null;
             _hasSession = false;
             _floorSeconds = 0;
@@ -273,7 +300,7 @@ public class RemotePlaybackService : IRemotePlaybackService
         // A session this device is no longer in has nothing to show.
         if (left || own is null)
         {
-            _remote = null;
+            ForgetRemote();
             _floorSeconds = 0;
         }
     }
@@ -310,7 +337,7 @@ public class RemotePlaybackService : IRemotePlaybackService
     {
         lock (_lock)
         {
-            _remote = null;
+            ForgetRemote();
             _activeDeviceID = null;
             _hasSession = false;
             _floorSeconds = 0;
@@ -323,7 +350,7 @@ public class RemotePlaybackService : IRemotePlaybackService
     {
         lock (_lock)
         {
-            _remote = null;
+            ForgetRemote();
             _activeDeviceID = null;
             _hasSession = false;
             _sessionList = [];

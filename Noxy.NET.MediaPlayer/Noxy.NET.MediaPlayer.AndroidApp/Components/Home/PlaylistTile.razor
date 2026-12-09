@@ -1,0 +1,39 @@
+@inject NavigationManager Navigation
+@inherits BaseComponentElement
+
+<li @attributes="AdditionalAttributes" class="@CssClass" @oncontextmenu="OpenMenu" @oncontextmenu:preventDefault>
+    <a href="@Route">
+        <span class="cover">
+            <PlaylistArt Hue="Playlist.ArtHueCurrent" Playlist="Playlist" Size="100%" IconSize="IconSizeEnum.ExtraExtraLarge"/>
+            <span class="summary">
+                <span>@CountText</span>
+                <span>@DurationText</span>
+            </span>
+        </span>
+        <span class="foot">
+            <span class="name text-ellipsis">@Playlist.Name</span>
+            <PlaylistMarkIcon Mark="MarkCurrent"/>
+        </span>
+    </a>
+    <PlaylistItemMenu ID="Playlist.ID"/>
+</li>
+
+@code {
+
+    [Parameter, EditorRequired]
+    public ResponsePlaylist Playlist { get; set; } = null!;
+
+    [Parameter]
+    public PlaylistMarkEnum? Mark { get; set; }
+    private PlaylistMarkEnum MarkCurrent => Mark ?? PlaylistMarkEnum.None;
+
+    private void OpenMenu()
+    {
+        if (!Navigation.IsRowMenuOpen(Playlist.ID.ToString())) Navigation.OpenRowMenu(Playlist.ID.ToString());
+    }
+
+    private string Route => $"playlist/{Playlist.ID}";
+    private string CountText => Playlist.EntryCount.ToCountText(AndroidTexts.SongCountOne, AndroidTexts.SongCountMany);
+    private string DurationText => ((TimeSpan?)Playlist.Duration).ToDurationText();
+
+}

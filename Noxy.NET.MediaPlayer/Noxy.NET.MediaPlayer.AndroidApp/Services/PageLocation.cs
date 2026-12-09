@@ -18,6 +18,12 @@ public record PageLocation(string Path)
 
     public bool IsQueue => Segment is "queue";
 
+    public bool IsAdmin => Segment is "admin";
+    public bool IsInvites => Segment is "invites";
+
+    // The part of the address that names the tab of the administration; none on its first page.
+    public string? AdminTab => IsAdmin && Path.Split('/', '?', '#') is [_, { Length: > 0 } tab, ..] ? tab : null;
+
     // The queue or a playlist in its mode for removing and reordering.
     public bool IsSelecting => (IsQueue || PlaylistID is not null) && Path.Contains("select=true", StringComparison.OrdinalIgnoreCase);
 

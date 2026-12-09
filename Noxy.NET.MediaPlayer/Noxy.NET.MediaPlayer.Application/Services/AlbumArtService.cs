@@ -41,12 +41,12 @@ public class AlbumArtService(
 
             try
             {
-                await using Stream? source = serviceArtStorage.OpenAlbumArt(fromAlbumID);
+                await using Stream? source = serviceArtStorage.OpenArt(fromAlbumID);
                 if (source is null) return false;
 
                 using MemoryStream bytes = new();
                 await source.CopyToAsync(bytes, cancellationToken);
-                await serviceArtStorage.SaveAlbumArt(toAlbumID, bytes.ToArray(), cancellationToken);
+                await serviceArtStorage.SaveArt(toAlbumID, bytes.ToArray(), cancellationToken);
             }
             catch (IOException)
             {
@@ -104,7 +104,7 @@ public class AlbumArtService(
             byte[]? thumbnail = serviceThumbnail.CreateThumbnail(picture);
             if (thumbnail is null) return AlbumArtStoreResultEnum.NotAnImage;
 
-            await serviceArtStorage.SaveAlbumArt(albumID, thumbnail, cancellationToken);
+            await serviceArtStorage.SaveArt(albumID, thumbnail, cancellationToken);
 
             // The modified time moves with it: a device only takes a pushed album whose modified time is newer than the one it holds.
             DateTime now = time.GetUtcNow().UtcDateTime;

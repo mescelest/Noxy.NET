@@ -22,6 +22,9 @@ public class MediaKeyService : IMediaKeyService
 
     public event Action? StopPressed;
 
+    // The overlay of Windows is given no timeline, so it has nothing to drag.
+    public event Action<TimeSpan>? SeekRequested { add { } remove { } }
+
     // Called once the window exists. The interop gives the controls of a window, which an unpackaged app has no other way to get.
     public void Attach(Window window)
     {

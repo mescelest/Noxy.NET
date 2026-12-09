@@ -55,6 +55,7 @@ public static class ServiceCollectionExtensions
             services.AddSingleton<ILibraryActionService, LibraryActionService>();
             services.AddSingleton<IQueueActionService, QueueActionService>();
             services.AddSingleton<IPlaylistService, PlaylistService>();
+            services.AddSingleton<IPlaylistMarkService, PlaylistMarkService>();
             services.AddSingleton<ILyricsService, LyricsService>();
             services.AddSingleton<IExportService, ExportService>();
             services.AddSingleton<IMediaEditService, MediaEditService>();

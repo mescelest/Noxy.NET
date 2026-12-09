@@ -67,6 +67,15 @@ public class HotkeyServiceTest
     }
 
     [Fact]
+    public async Task ASeekFromTheSystemControls_Seeks()
+    {
+        _media.RaiseSeek(TimeSpan.FromSeconds(42));
+        await WaitForCalls(1);
+
+        Assert.Equal([$"Seek {TimeSpan.FromSeconds(42)}"], _control.CallList);
+    }
+
+    [Fact]
     public async Task APlatformWithNoMediaKeys_StillHandlesSpace()
     {
         HotkeyService hotkey = new(_control, [], new FakeLogger<HotkeyService>());

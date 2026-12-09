@@ -28,6 +28,8 @@ public class PlaybackReporterService(IPlayerService servicePlayer, IQueueService
     private int _claimCount;
     private long _stateRevision;
     private Signature? _last;
+    private bool _wasController;
+
     private bool _wasPlaying;
 
     // Edits applied while a claim is on its way: they follow the claim when it is accepted, and are dropped when it is refused.
@@ -103,7 +105,32 @@ public class PlaybackReporterService(IPlayerService servicePlayer, IQueueService
     // The queue may only change underneath this device (a media file deleted, a playlist edited) while it plays.
     private void OnRemoteChanged()
     {
-        serviceQueue.OwnsPlayback = serviceRemote.Role != PlaybackRoleEnum.Controller;
+        PlaybackRoleEnum role = serviceRemote.Role;
+        serviceQueue.OwnsPlayback = role != PlaybackRoleEnum.Controller;
+
+        bool stoppedControlling;
+        lock (_lock)
+        {
+            stoppedControlling = _wasController && role == PlaybackRoleEnum.Local;
+            _wasController = role == PlaybackRoleEnum.Controller;
+        }
+
+        // The session's queue stays on screen: it is what play continues from now, not the copy saved before the session was joined.
+        if (stoppedControlling) _ = TakeOver(serviceRemote.LeftPosition);
+    }
+
+    // This device's own song is let go of, so play loads the one on screen, where the session was.
+    private async Task TakeOver(TimeSpan position)
+    {
+        try
+        {
+            await servicePlayer.Unload();
+            await serviceQueue.SaveLocalCopy(position.TotalSeconds);
+        }
+        catch (Exception exception)
+        {
+            logger.LogWarning("The queue of the left session could not be kept ({ExceptionType}).", exception.GetType().Name);
+        }
     }
 
     // A device that was playing when it (re)connected asks for the active role; one that is not playing has only registered.

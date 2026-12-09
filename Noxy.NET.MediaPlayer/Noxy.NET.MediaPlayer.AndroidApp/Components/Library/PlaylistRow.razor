@@ -1,13 +1,19 @@
+@inject NavigationManager Navigation
 @inherits BaseComponentElement
 
-<li @attributes="AdditionalAttributes" class="@CssClass">
+<li @attributes="AdditionalAttributes" class="@CssClass" @oncontextmenu="OpenMenu" @oncontextmenu:preventDefault>
     <a href="@Route">
-        <PlaylistArt Hue="Playlist.ArtHueCurrent" Size="var(--size-art-md)"/>
+        <PlaylistArt Hue="Playlist.ArtHueCurrent" Playlist="Playlist" Size="var(--size-art-md)"/>
         <span class="text">
             <span class="name text-ellipsis">@Playlist.Name</span>
             <span class="count">@CountText</span>
         </span>
     </a>
+    <PlaylistMarkIcon Mark="MarkCurrent"/>
+    <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" IsIcon="true" title="@MoreText" aria-label="@MoreText" @onclick="OpenMenu">
+        <MaterialIcon Icon="more_vert" Size="IconSizeEnum.Medium"/>
+    </Button>
+    <PlaylistItemMenu ID="Playlist.ID"/>
 </li>
 
 @code {
@@ -15,6 +21,16 @@
     [Parameter, EditorRequired]
     public ResponsePlaylist Playlist { get; set; } = null!;
 
+    [Parameter]
+    public PlaylistMarkEnum? Mark { get; set; }
+    private PlaylistMarkEnum MarkCurrent => Mark ?? PlaylistMarkEnum.None;
+
+    private void OpenMenu()
+    {
+        if (!Navigation.IsRowMenuOpen(Playlist.ID.ToString())) Navigation.OpenRowMenu(Playlist.ID.ToString());
+    }
+
+    private string MoreText => string.Format(AndroidTexts.PlaylistMore, Playlist.Name);
     private string Route => $"playlist/{Playlist.ID}";
     private string CountText => Playlist.EntryCount.ToCountText(AndroidTexts.SongCountOne, AndroidTexts.SongCountMany);
 

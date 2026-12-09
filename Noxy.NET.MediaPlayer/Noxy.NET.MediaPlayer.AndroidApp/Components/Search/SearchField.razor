@@ -1,6 +1,8 @@
+@inject IJSRuntime JS
 @inherits BaseComponentElement
+@implements IAsyncDisposable
 
-<div @attributes="AdditionalAttributes" class="@CssClass">
+<div @ref="_root" @attributes="AdditionalAttributes" class="@CssClass" @onkeydown="HandleKey">
     <MaterialIcon Icon="search" Size="IconSizeEnum.Small"/>
     <InputControlText Type="WebFormInputTextTypeEnum.Search" OnInputDelay="0" class="search" placeholder="@Label" aria-label="@Label" @bind-Value:get="Value" @bind-Value:set="Change"/>
 </div>
@@ -17,9 +19,35 @@
     [Parameter, EditorRequired]
     public string Label { get; set; } = string.Empty;
 
+    private ElementReference _root;
+    private IJSObjectReference? _module;
+
     private async Task Change(string? value)
     {
         await ValueChanged.InvokeAsync(value ?? string.Empty);
+    }
+
+    // The search key of the keyboard is Enter. The results are there already, so all it has left to do is close the keyboard.
+    private async Task HandleKey(KeyboardEventArgs args)
+    {
+        if (args.Key != "Enter") return;
+
+        _module ??= await JS.InvokeAsync<IJSObjectReference>("import", JS.GetComponentPath(typeof(SearchField), local: true));
+        await _module.InvokeVoidAsync("CloseKeyboard", _root);
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_module is null) return;
+
+        try
+        {
+            await _module.DisposeAsync();
+        }
+        catch (JSDisconnectedException)
+        {
+            // The page is gone, and the module with it.
+        }
     }
 
 }

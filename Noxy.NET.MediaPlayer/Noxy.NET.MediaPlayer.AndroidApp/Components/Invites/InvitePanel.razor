@@ -3,6 +3,7 @@
 @inject IState<FeatureRightsState> StateRights
 @inject IDispatcher Dispatcher
 @inject IToastService ServiceToast
+@inject InviteListNotifier Notifier
 @inherits BaseComponentElementFluxor
 
 <div @attributes="AdditionalAttributes" class="@CssClass">
@@ -22,11 +23,6 @@
             <Loader Loading="true" Label="@AndroidTexts.MetadataLoading"/>
         }
 
-        @if (_options is not null)
-        {
-            <InviteForm Options="_options" OnCreated="Load"/>
-        }
-
         @foreach (ResponseInvite invite in _inviteList)
         {
             <InviteRow @key="invite.ID" Invite="invite" Code="@ServiceAdmin.InviteCodeOf(invite.ID)" OnCopy="Copy" OnRevoke="Revoke"/>
@@ -38,21 +34,35 @@
 
     private List<ResponseInvite> _inviteList = [];
     private bool _isLoading = true;
-    private ResponseInviteOptions? _options;
     private List<string> _messageList = [];
 
     protected override async Task OnInitializedAsync()
     {
         await base.OnInitializedAsync();
+        Notifier.Changed += OnInvited;
         Dispatcher.Dispatch(new ActionRightsLoad());
         await Load();
+    }
+
+    private void OnInvited()
+    {
+        _ = InvokeAsync(async () =>
+        {
+            await Load();
+            StateHasChanged();
+        });
+    }
+
+    protected override async ValueTask DisposeAsyncCore(bool disposing)
+    {
+        if (disposing) Notifier.Changed -= OnInvited;
+        await base.DisposeAsyncCore(disposing);
     }
 
     private async Task Load()
     {
         try
         {
-            _options ??= await ServiceAdmin.GetInviteOptions();
             _inviteList = await ServiceAdmin.GetInviteList();
             _messageList = [];
         }

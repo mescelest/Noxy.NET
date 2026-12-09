@@ -103,6 +103,13 @@ public interface IApiClient
     // PUT /Album/{id}/Art: the picture becomes the album's (any image the server can read, at most 10 MB); every device is told by the hub. A refusal is thrown (ApiException).
     Task SetAlbumArt(Guid id, byte[] picture, string contentType);
 
+    // GET, PUT and DELETE /Playlist/{id}/Art. The writes answer with the playlist as it now is.
+    Task<byte[]?> GetPlaylistArt(Guid id);
+
+    Task<ResponsePlaylist> SetPlaylistArt(Guid id, byte[] picture, string contentType);
+
+    Task<ResponsePlaylist> RemovePlaylistArt(Guid id);
+
     // POST /{kind}/{id}/Merge: every media file of the item goes to the target and the item is removed; the target keeps its own name and artists. The answer is the target as it is now.
     Task<ResponseArtist> MergeArtist(Guid id, RequestMergeItem request);
 

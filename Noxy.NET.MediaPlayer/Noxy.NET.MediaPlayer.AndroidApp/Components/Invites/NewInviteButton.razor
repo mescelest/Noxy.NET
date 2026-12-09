@@ -1,0 +1,67 @@
+@inject IAdminService ServiceAdmin
+@inject IToastService ServiceToast
+@inject InviteListNotifier Notifier
+@inject NavigationManager Navigation
+@inject IJSRuntime JS
+@inherits BaseComponentElement
+@implements IDisposable
+
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" IsIcon="true" title="@AndroidTexts.InvitesAdd" aria-label="@AndroidTexts.InvitesAdd" @onclick="ClickOpen">
+        <MaterialIcon Icon="add" Size="IconSizeEnum.Medium"/>
+    </Button>
+    <BottomSheet IsOpen="IsOpen" Label="@AndroidTexts.InvitesAdd">
+        <h2>@AndroidTexts.InvitesAdd</h2>
+        @if (IsOpen && _options is not null)
+        {
+            <InviteForm Options="_options" OnCreated="Created"/>
+        }
+    </BottomSheet>
+</div>
+
+@code {
+
+    // Names the sheet among the menus of the page.
+    private const string Key = "new-invite";
+
+    private ResponseInviteOptions? _options;
+
+    private bool IsOpen => Navigation.IsRowMenuOpen(Key);
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        Navigation.LocationChanged += OnLocationChanged;
+    }
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs args)
+    {
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    // The sheet opens once there is something to choose from.
+    private async Task ClickOpen()
+    {
+        try
+        {
+            _options ??= await ServiceAdmin.GetInviteOptions();
+            if (!IsOpen) Navigation.OpenRowMenu(Key);
+        }
+        catch (Exception exception)
+        {
+            ServiceToast.ShowError(exception.ToActionMessage());
+        }
+    }
+
+    private async Task Created()
+    {
+        if (IsOpen) await JS.InvokeVoidAsync("history.back");
+        Notifier.Raise();
+    }
+
+    public void Dispose()
+    {
+        Navigation.LocationChanged -= OnLocationChanged;
+    }
+
+}

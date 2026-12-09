@@ -20,7 +20,7 @@ public abstract class BaseHandlerPlaylistChange<TCommand, TResponse>(IUnitOfWork
         uow.Playlist.UpdatePlaylist(playlist);
         await uow.Commit(cancellationToken);
 
-        ResponsePlaylist pushed = playlist.ToResponse(playlist.EntryList.Count);
+        ResponsePlaylist pushed = playlist.ToResponse(playlist.EntryList.Count, await uow.Playlist.GetDuration([.. playlist.EntryList.Select(x => x.MediaFileID)], cancellationToken));
         await publisher.Publish(new NotificationPlaylistUpdated(userID, pushed), cancellationToken);
     }
 }

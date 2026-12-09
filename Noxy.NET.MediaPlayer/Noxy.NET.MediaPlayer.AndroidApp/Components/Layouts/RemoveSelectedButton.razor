@@ -2,9 +2,14 @@
 @inherits BaseComponentElement
 @implements IDisposable
 
-<Button @attributes="AdditionalAttributes" class="@CssClass" Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.Error" IsIcon="true" title="@Label" aria-label="@Label" disabled="@HasNone" @onclick="Remove">
-    <MaterialIcon Icon="delete" Size="IconSizeEnum.Medium"/>
-</Button>
+<ButtonConfirm @attributes="AdditionalAttributes" class="@CssClass" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.Error" IsIcon="true" title="@Label" aria-label="@Label" disabled="@HasNone" OnConfirm="Remove">
+    <ChildContent>
+        <MaterialIcon Icon="delete" Size="IconSizeEnum.Medium"/>
+    </ChildContent>
+    <ConfirmContent>
+        <MaterialIcon Icon="check" Size="IconSizeEnum.Medium"/>
+    </ConfirmContent>
+</ButtonConfirm>
 
 @code {
 

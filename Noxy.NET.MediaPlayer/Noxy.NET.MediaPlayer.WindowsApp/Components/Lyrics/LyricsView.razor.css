@@ -12,7 +12,7 @@
 .lines {
     display: flex;
     flex-flow: column;
-    row-gap: var(--size-gap-sm);
+    row-gap: calc(var(--size-gap-md) * var(--lyrics-scale, 1));
     width: 100%;
     max-width: calc(var(--size-column) * 2);
     margin-inline: auto;
@@ -27,6 +27,8 @@
     font: var(--font-body);
     /* The size the user chose (the page sets the scale, 1 for the usual size). */
     font-size: calc(var(--size-text-h2) * var(--lyrics-scale, 1));
+    /* A number, so it follows the font size: the lines of a wrapped line stay apart at every scale. */
+    line-height: 1.4;
     overflow-wrap: anywhere;
 }
 

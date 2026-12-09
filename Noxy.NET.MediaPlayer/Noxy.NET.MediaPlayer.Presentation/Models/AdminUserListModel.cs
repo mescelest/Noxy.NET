@@ -66,6 +66,14 @@ public static class AdminUserListModel
         return user.IsAdministrator ? PresentationTexts.UserAdministrator : user.RoleName ?? PresentationTexts.UserNoRole;
     }
 
+    // The users whose email or role holds what was searched for; all of them for an empty search.
+    public static List<ResponseUser> Matching(IEnumerable<ResponseUser> userList, string search)
+    {
+        string text = search.Trim();
+
+        return [.. userList.Where(x => x.Email.Contains(text, StringComparison.CurrentCultureIgnoreCase) || RoleTextOf(x).Contains(text, StringComparison.CurrentCultureIgnoreCase))];
+    }
+
     // The users in the order of the sort. Role and inviter sort as the text of the cell, so what is on the screen is in order.
     public static List<ResponseUser> Sorted(IEnumerable<ResponseUser> userList, TableSort<AdminUserSortEnum> sort)
     {

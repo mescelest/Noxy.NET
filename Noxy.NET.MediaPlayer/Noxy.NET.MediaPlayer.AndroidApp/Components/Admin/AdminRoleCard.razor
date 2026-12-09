@@ -1,22 +1,17 @@
 @inherits BaseComponentElement
 
-<div @attributes="AdditionalAttributes" class="@CssClass">
-    <span class="text-ellipsis">@Role.Name</span>
-    <span class="detail">@DetailText</span>
-    <div class="actions">
+<AdminRow @attributes="AdditionalAttributes" class="@CssClass" ID="Role.ID" Title="@Role.Name" Detail="@DetailText" HasMenu="HasMenu">
+    <MenuContent Context="close">
         @if (CanEdit)
         {
-            <Button Type="@HTMLButtonTypeEnum.Button" @onclick="ClickEdit">@AndroidTexts.AdminRoleEdit</Button>
+            <MenuButton Icon="edit" Text="@AndroidTexts.AdminRoleEdit" OnClick="ClickEdit"/>
         }
         @if (CanDelete)
         {
-            <ButtonConfirm Status="StatusEnum.Error" OnConfirm="ClickDelete">
-                <ChildContent>@AndroidTexts.AdminRoleDelete</ChildContent>
-                <ConfirmContent>@AndroidTexts.AdminRoleDeleteConfirm</ConfirmContent>
-            </ButtonConfirm>
+            <MenuConfirmButton Icon="delete" Text="@AndroidTexts.AdminRoleDelete" OnConfirm="() => ClickDelete(close)"/>
         }
-    </div>
-</div>
+    </MenuContent>
+</AdminRow>
 
 @code {
 
@@ -35,6 +30,7 @@
     [Parameter, EditorRequired]
     public EventCallback<Guid> OnDelete { get; set; }
 
+    private bool HasMenu => CanEdit || CanDelete;
     private string DetailText => string.Format(AndroidTexts.AdminRoleDetail, Role.UserCount, string.Join(", ", AdminRoleModel.RightTextList(Role)));
 
     private async Task ClickEdit()
@@ -42,8 +38,9 @@
         await OnEdit.InvokeAsync(Role);
     }
 
-    private async Task ClickDelete()
+    private async Task ClickDelete(Func<Task> close)
     {
+        await close();
         await OnDelete.InvokeAsync(Role.ID);
     }
 

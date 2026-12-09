@@ -43,4 +43,7 @@ public interface ILiveSessionService
 
     // A command was sent: the idle countdown of the device's session starts over.
     void Touch(Guid userID, Guid deviceID);
+
+    // Tells every device of the account the sessions again, after something they show changed (a device name).
+    Task AnnounceSessionList(Guid userID);
 }

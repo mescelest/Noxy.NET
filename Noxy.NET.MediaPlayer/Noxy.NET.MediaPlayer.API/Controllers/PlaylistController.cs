@@ -2,6 +2,7 @@ using Mediator;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Net.Http.Headers;
 using Noxy.NET.MediaPlayer.Application.Commands.Playlist;
+using Noxy.NET.MediaPlayer.Application.Models.Metadata;
 using Noxy.NET.MediaPlayer.Application.Models.Playlist;
 using Noxy.NET.MediaPlayer.Application.Queries.Playlist;
 using Noxy.NET.MediaPlayer.Application.Requests.Playlist;
@@ -17,6 +18,11 @@ public class PlaylistController(IMediator mediator) : UserControllerBase
     private const string EntryListRoute = $"{IdRoute}/EntryList";
     private const string EntryRoute = $"{IdRoute}/Entry";
 
+    private const string ArtRoute = $"{IdRoute}/Art";
+    private const string ArtContentType = "image/jpeg";
+    private const int MaxArtBytes = 10 * 1024 * 1024;
+
+    private static readonly string ArtCacheControl = new CacheControlHeaderValue { Private = true }.ToString();
     private static readonly string CacheControl = new CacheControlHeaderValue { Private = true, NoCache = true }.ToString();
 
     // The playlists without their entries, for a device's start-up diff. A matching If-None-Match gets a 304 and no body.
@@ -45,6 +51,38 @@ public class PlaylistController(IMediator mediator) : UserControllerBase
         if (view.Detail is null) return StatusCode(StatusCodes.Status304NotModified);
 
         return view.Detail;
+    }
+
+    // The playlist's own picture. A matching If-None-Match gets a 304; an unknown playlist, another user's or one with no picture gets a 404.
+    [HttpGet(ArtRoute)]
+    public async Task<ActionResult> GetArt(Guid id, CancellationToken cancellationToken)
+    {
+        ArtPicture? picture = await mediator.Send(new QueryPlaylistArt(UserID, id, Request.Headers.IfNoneMatch.ToString()), cancellationToken);
+        if (picture is null) return NotFound();
+
+        Response.Headers.ETag = picture.ETag;
+        Response.Headers.CacheControl = ArtCacheControl;
+
+        if (picture.Bytes is null) return StatusCode(StatusCodes.Status304NotModified);
+
+        return File(picture.Bytes, ArtContentType);
+    }
+
+    // Sets the picture from the body, an image of any kind the server can read (at most 10 MB).
+    [HttpPut(ArtRoute)]
+    [RequestSizeLimit(MaxArtBytes)]
+    public async Task<ActionResult<ResponsePlaylist>> SetArt(Guid id, CancellationToken cancellationToken)
+    {
+        using MemoryStream copy = new();
+        await Request.Body.CopyToAsync(copy, cancellationToken);
+
+        return await mediator.Send(new CommandPlaylistArtSet(UserID, id, copy.ToArray()), cancellationToken);
+    }
+
+    [HttpDelete(ArtRoute)]
+    public async Task<ActionResult<ResponsePlaylist>> RemoveArt(Guid id, CancellationToken cancellationToken)
+    {
+        return await mediator.Send(new CommandPlaylistArtSet(UserID, id, null), cancellationToken);
     }
 
     [HttpPost]

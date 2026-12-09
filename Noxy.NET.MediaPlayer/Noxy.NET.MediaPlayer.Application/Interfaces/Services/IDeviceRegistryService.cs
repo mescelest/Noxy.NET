@@ -11,6 +11,9 @@ public interface IDeviceRegistryService
     // Adds the device or replaces its earlier connection. Returns the session the device is in afterwards: the one it was already in when it only changed connection, otherwise null.
     Task<Guid?> Register(Guid userID, RequestRegisterDevice request, string connectionID);
 
+    // Gives an online device another name. A device that is not online is ignored.
+    void Rename(Guid userID, Guid deviceID, string name);
+
     Task Disconnect(string connectionID);
 
     // Every online device of the account with the session it is in (null for none).

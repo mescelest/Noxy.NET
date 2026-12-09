@@ -50,9 +50,9 @@ public class ArtStorageServiceTest : IDisposable
         Guid albumID = Guid.NewGuid();
         byte[] jpeg = [0xFF, 0xD8, 1, 2, 3];
 
-        await service.SaveAlbumArt(albumID, jpeg, TestContext.Current.CancellationToken);
+        await service.SaveArt(albumID, jpeg, TestContext.Current.CancellationToken);
 
-        Assert.Equal(jpeg, ReadAll(service.OpenAlbumArt(albumID)));
+        Assert.Equal(jpeg, ReadAll(service.OpenArt(albumID)));
     }
 
     [Fact]
@@ -60,17 +60,17 @@ public class ArtStorageServiceTest : IDisposable
     {
         ArtStorageService service = Create();
         Guid albumID = Guid.NewGuid();
-        await service.SaveAlbumArt(albumID, [1, 2, 3], TestContext.Current.CancellationToken);
+        await service.SaveArt(albumID, [1, 2, 3], TestContext.Current.CancellationToken);
 
-        await service.SaveAlbumArt(albumID, [9, 8], TestContext.Current.CancellationToken);
+        await service.SaveArt(albumID, [9, 8], TestContext.Current.CancellationToken);
 
-        Assert.Equal([9, 8], ReadAll(service.OpenAlbumArt(albumID)));
+        Assert.Equal([9, 8], ReadAll(service.OpenArt(albumID)));
     }
 
     [Fact]
     public void OpenAlbumArt_OfAnUnknownAlbum_ReturnsNull()
     {
-        Assert.Null(Create().OpenAlbumArt(Guid.NewGuid()));
+        Assert.Null(Create().OpenArt(Guid.NewGuid()));
     }
 
     [Fact]
@@ -78,19 +78,19 @@ public class ArtStorageServiceTest : IDisposable
     {
         ArtStorageService service = Create();
         Guid albumID = Guid.NewGuid();
-        await service.SaveAlbumArt(albumID, [1], TestContext.Current.CancellationToken);
+        await service.SaveArt(albumID, [1], TestContext.Current.CancellationToken);
 
-        service.DeleteAlbumArt(albumID);
-        service.DeleteAlbumArt(albumID);
+        service.DeleteArt(albumID);
+        service.DeleteArt(albumID);
 
-        Assert.Null(service.OpenAlbumArt(albumID));
+        Assert.Null(service.OpenArt(albumID));
         Assert.Empty(Directory.GetFiles(AlbumFolder()));
     }
 
     [Fact]
     public void DeleteAlbumArt_OfAnUnknownAlbum_IsHarmless()
     {
-        Create().DeleteAlbumArt(Guid.NewGuid());
+        Create().DeleteArt(Guid.NewGuid());
     }
 
     [Fact]
@@ -99,8 +99,8 @@ public class ArtStorageServiceTest : IDisposable
         ArtStorageService service = Create();
         Guid albumID = Guid.NewGuid();
 
-        await service.SaveAlbumArt(albumID, [1, 2], TestContext.Current.CancellationToken);
-        await service.SaveAlbumArt(albumID, [3, 4], TestContext.Current.CancellationToken);
+        await service.SaveArt(albumID, [1, 2], TestContext.Current.CancellationToken);
+        await service.SaveArt(albumID, [3, 4], TestContext.Current.CancellationToken);
 
         string[] files = Directory.GetFiles(AlbumFolder());
         Assert.Single(files);
@@ -114,10 +114,10 @@ public class ArtStorageServiceTest : IDisposable
         Guid albumID = Guid.NewGuid();
         File.WriteAllBytes(Path.Combine(AlbumFolder(), $"{albumID}.jpg.tmp"), [1]);
 
-        Assert.Null(service.OpenAlbumArt(albumID));
+        Assert.Null(service.OpenArt(albumID));
 
-        await service.SaveAlbumArt(albumID, [5, 6], TestContext.Current.CancellationToken);
-        Assert.Equal([5, 6], ReadAll(service.OpenAlbumArt(albumID)));
+        await service.SaveArt(albumID, [5, 6], TestContext.Current.CancellationToken);
+        Assert.Equal([5, 6], ReadAll(service.OpenArt(albumID)));
     }
 
     [Fact]
@@ -125,12 +125,12 @@ public class ArtStorageServiceTest : IDisposable
     {
         ArtStorageService service = Create();
         Guid albumID = Guid.NewGuid();
-        await service.SaveAlbumArt(albumID, [1, 2], TestContext.Current.CancellationToken);
+        await service.SaveArt(albumID, [1, 2], TestContext.Current.CancellationToken);
 
-        using Stream? reader = service.OpenAlbumArt(albumID);
-        await service.SaveAlbumArt(albumID, [3, 4], TestContext.Current.CancellationToken);
+        using Stream? reader = service.OpenArt(albumID);
+        await service.SaveArt(albumID, [3, 4], TestContext.Current.CancellationToken);
 
-        Assert.Equal([3, 4], ReadAll(service.OpenAlbumArt(albumID)));
+        Assert.Equal([3, 4], ReadAll(service.OpenArt(albumID)));
     }
 
     [Fact]
@@ -140,7 +140,7 @@ public class ArtStorageServiceTest : IDisposable
         ArtStorageService service = Create();
         Guid albumID = Guid.CreateVersion7();
 
-        await service.SaveAlbumArt(albumID, [1, 2], TestContext.Current.CancellationToken);
+        await service.SaveArt(albumID, [1, 2], TestContext.Current.CancellationToken);
 
         Assert.True(File.Exists(Path.Combine(_root, "covers", $"{albumID}.jpg")));
         Assert.False(Directory.Exists(Path.Combine(_root, "albumart")));

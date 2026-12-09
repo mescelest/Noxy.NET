@@ -46,15 +46,28 @@ public class ArtService : IArtService
         if (_readyMap.TryGetValue(albumID, out (DateTime Version, string Uri) ready) && ready.Version == current) return ready.Uri;
         if (_missingMap.TryGetValue(albumID, out DateTime missing) && missing == current) return null;
 
-        // Calls for the same picture share the one request.
-        Lazy<Task<string?>> loading = _loadingMap.GetOrAdd((albumID, current), key => new(() => Load(key.AlbumID, key.Version)));
+        return await Share(albumID, current, _clientApi.GetAlbumArt);
+    }
+
+    public async Task<string?> GetPlaylistArtUri(Guid playlistID, DateTime version)
+    {
+        if (_readyMap.TryGetValue(playlistID, out (DateTime Version, string Uri) ready) && ready.Version == version) return ready.Uri;
+        if (_missingMap.TryGetValue(playlistID, out DateTime missing) && missing == version) return null;
+
+        return await Share(playlistID, version, _clientApi.GetPlaylistArt);
+    }
+
+    // Calls for the same picture share the one request.
+    private async Task<string?> Share(Guid id, DateTime version, Func<Guid, Task<byte[]?>> download)
+    {
+        Lazy<Task<string?>> loading = _loadingMap.GetOrAdd((id, version), key => new(() => Load(key.AlbumID, key.Version, download)));
         try
         {
             return await loading.Value;
         }
         finally
         {
-            _loadingMap.TryRemove(new KeyValuePair<(Guid AlbumID, DateTime Version), Lazy<Task<string?>>>((albumID, current), loading));
+            _loadingMap.TryRemove(new KeyValuePair<(Guid AlbumID, DateTime Version), Lazy<Task<string?>>>((id, version), loading));
         }
     }
 
@@ -66,14 +79,14 @@ public class ArtService : IArtService
     }
 
     // Never throws for a picture that cannot be had: the caller shows the default tile.
-    private async Task<string?> Load(Guid albumID, DateTime version)
+    private async Task<string?> Load(Guid albumID, DateTime version, Func<Guid, Task<byte[]?>> download)
     {
         try
         {
             byte[]? bytes = await _storeArtCache.Get(albumID, version);
             if (bytes is null)
             {
-                bytes = await _clientApi.GetAlbumArt(albumID);
+                bytes = await download(albumID);
                 if (bytes is null)
                 {
                     _missingMap[albumID] = version;

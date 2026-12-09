@@ -5,7 +5,7 @@
     @if (_isEditing)
     {
         <InputControlText aria-label="@AndroidTexts.LoginServerLabel" OnInputDelay="0" @bind-Value:get="_draft" @bind-Value:set="ChangeDraft"/>
-        <Button Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Status="StatusEnum.Highlight" aria-label="@AndroidTexts.ServerSave" @onclick="Save">
+        <Button Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" aria-label="@AndroidTexts.ServerSave" @onclick="Save">
             <MaterialIcon Icon="check" Size="IconSizeEnum.Small"/>
         </Button>
         <MessageBox class="messages" MessageList="_messageList" Status="StatusEnum.Error"/>

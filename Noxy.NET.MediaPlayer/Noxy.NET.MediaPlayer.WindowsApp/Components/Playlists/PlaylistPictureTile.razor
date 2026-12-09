@@ -1,0 +1,51 @@
+@inject IPicturePicker ServicePicturePicker
+@inject IToastService ServiceToast
+@inherits BaseComponentElement
+
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    <button type="button" class="picture" title="@PresentationTexts.PlaylistPictureChoose" aria-label="@PresentationTexts.PlaylistPictureChoose" @onclick="Choose">
+        <PlaylistArt Hue="Hue" Playlist="PreviewPlaylist" PreviewUri="@Value.PreviewUri" Size="var(--size-art-xl)" IconSize="IconSizeEnum.Large"/>
+        <span class="badge edit"><MaterialIcon Icon="edit" Size="IconSizeEnum.ExtraSmall"/></span>
+    </button>
+    @if (CanRemove)
+    {
+        <button type="button" class="badge remove" title="@PresentationTexts.PlaylistPictureRemove" aria-label="@PresentationTexts.PlaylistPictureRemove" @onclick="Remove">
+            <MaterialIcon Icon="close" Size="IconSizeEnum.ExtraSmall"/>
+        </button>
+    }
+</div>
+
+@code {
+
+    // The colour of the tile while there is no picture.
+    [Parameter, EditorRequired]
+    public int Hue { get; set; }
+
+    // The playlist being edited. One that is not made yet has none.
+    [Parameter]
+    public ResponsePlaylist? Playlist { get; set; }
+
+    [Parameter, EditorRequired]
+    public PlaylistPictureChoice Value { get; set; } = PlaylistPictureChoice.Keep;
+
+    [Parameter, EditorRequired]
+    public EventCallback<PlaylistPictureChoice> ValueChanged { get; set; }
+
+    private bool CanRemove => Value.ShowsPicture(Playlist?.TimeArtModified is not null);
+    private ResponsePlaylist? PreviewPlaylist => Value.IsRemoved ? null : Playlist;
+
+    private async Task Choose()
+    {
+        try
+        {
+            if (await ServicePicturePicker.Pick() is { } picked) await ValueChanged.InvokeAsync(PlaylistPictureChoice.Of(picked));
+        }
+        catch (Exception exception)
+        {
+            ServiceToast.ShowError(exception.ToActionMessage());
+        }
+    }
+
+    private Task Remove() => ValueChanged.InvokeAsync(PlaylistPictureChoice.Removed);
+
+}

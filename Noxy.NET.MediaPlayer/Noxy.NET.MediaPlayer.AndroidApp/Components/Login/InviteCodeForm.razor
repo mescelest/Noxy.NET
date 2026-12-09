@@ -3,7 +3,7 @@
 <div @attributes="AdditionalAttributes" class="@CssClass">
     <WebForm T="FormModelInviteCode" Context="_context" OnSubmit="Submit">
         <InputGroupText DisplayName="@AndroidTexts.InviteCodeLabel" @bind-Value="_context.Model.Code"/>
-        <Button Type="@HTMLButtonTypeEnum.Submit" Status="StatusEnum.Highlight" Loading="@_context.IsSubmitting">@AndroidTexts.InviteCodeSubmit</Button>
+        <Button Type="@HTMLButtonTypeEnum.Submit" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" Loading="@_context.IsSubmitting">@AndroidTexts.InviteCodeSubmit</Button>
     </WebForm>
 </div>
 

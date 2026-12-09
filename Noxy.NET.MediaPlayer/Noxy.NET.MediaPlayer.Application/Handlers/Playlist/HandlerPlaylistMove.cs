@@ -40,6 +40,6 @@ public class HandlerPlaylistMove(IUnitOfWorkFactory factoryUnitOfWork, IPublishe
 
     private static List<ResponsePlaylist> ToResponseList(List<PlaylistSummary> list)
     {
-        return [.. list.Select(x => x.Playlist.ToResponse(x.EntryCount))];
+        return [.. list.Select(x => x.Playlist.ToResponse(x.EntryCount, x.Duration))];
     }
 }

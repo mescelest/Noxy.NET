@@ -23,7 +23,7 @@
             {
                 Guid playlistID = playlist.ID;
                 <button @key="playlistID" type="button" class="playlist" @onclick="() => Open(playlistID)">
-                    <PlaylistArt Hue="playlist.ArtHueCurrent"/>
+                    <PlaylistArt Hue="playlist.ArtHueCurrent" Playlist="playlist"/>
                     <Ellipsis class="name" Text="@playlist.Name"/>
                 </button>
             }

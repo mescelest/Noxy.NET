@@ -1,0 +1,49 @@
+@inject IPlaylistService ServicePlaylist
+@inherits BaseComponentElement
+
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    <WebForm T="FormModelEditPlaylist" Context="_context" OnSubmit="Submit">
+        <InputGroupText @bind-Value="_context.Model.Name"/>
+        <InputControlCheckbox Option="true" @bind-Value="_context.Model.AllowDuplicates">
+            <span>@PresentationTexts.FieldAllowDuplicates</span>
+        </InputControlCheckbox>
+        <PlaylistColorPicker DefaultHue="Playlist.ArtHueDefault" @bind-Value="_context.Model.ArtHue" Playlist="Playlist" @bind-Picture="_context.Model.Picture"/>
+        <Button Type="@HTMLButtonTypeEnum.Submit" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" Loading="@_context.IsSubmitting">@AndroidTexts.PlaylistSave</Button>
+    </WebForm>
+</div>
+
+@code {
+
+    [Parameter, EditorRequired]
+    public ResponsePlaylist Playlist { get; set; } = null!;
+
+    [Parameter, EditorRequired]
+    public EventCallback OnSaved { get; set; }
+
+    private WebFormContext<FormModelEditPlaylist> _context = new(new());
+
+    private bool HasPicture => Playlist.TimeArtModified is not null;
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        _context = new(new() { Name = Playlist.Name, AllowDuplicates = Playlist.AllowDuplicates, ArtHue = Playlist.ArtHue });
+    }
+
+    private async Task Submit(WebFormContext<FormModelEditPlaylist> context)
+    {
+        try
+        {
+            await ServicePlaylist.Edit(Playlist.ID, context.Model.Name, context.Model.AllowDuplicates, context.Model.GetArtHueChange(Playlist.ArtHue));
+            if (context.Model.Picture.IsChange(HasPicture)) await ServicePlaylist.SetArt(Playlist.ID, context.Model.Picture.Picked);
+        }
+        catch (Exception exception) when (exception is ApiException or HttpRequestException)
+        {
+            context.HandleException(exception);
+            return;
+        }
+
+        await OnSaved.InvokeAsync();
+    }
+
+}

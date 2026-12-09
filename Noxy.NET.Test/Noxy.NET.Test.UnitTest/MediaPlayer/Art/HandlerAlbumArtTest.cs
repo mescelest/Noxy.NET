@@ -30,7 +30,7 @@ public class HandlerAlbumArtTest
         return album;
     }
 
-    private Task<AlbumArtPicture?> Get(Guid albumID, string? ifNoneMatch = null, Guid? userID = null)
+    private Task<ArtPicture?> Get(Guid albumID, string? ifNoneMatch = null, Guid? userID = null)
     {
         return _handler.Handle(new(userID ?? UserID, albumID, ifNoneMatch), Token).AsTask();
     }
@@ -40,7 +40,7 @@ public class HandlerAlbumArtTest
     {
         EntityAlbum album = Seed(timeArtModified: ArtTime, picture: [1, 2, 3]);
 
-        AlbumArtPicture? picture = await Get(album.ID);
+        ArtPicture? picture = await Get(album.ID);
 
         Assert.NotNull(picture);
         Assert.Equal<byte[]?>([1, 2, 3], picture.Bytes);
@@ -51,10 +51,10 @@ public class HandlerAlbumArtTest
     public async Task Handle_AMatchingIfNoneMatch_ReturnsTheETagAndNoBytes()
     {
         EntityAlbum album = Seed(timeArtModified: ArtTime, picture: [1, 2, 3]);
-        AlbumArtPicture? first = await Get(album.ID);
+        ArtPicture? first = await Get(album.ID);
         Assert.NotNull(first);
 
-        AlbumArtPicture? second = await Get(album.ID, first.ETag);
+        ArtPicture? second = await Get(album.ID, first.ETag);
 
         Assert.NotNull(second);
         Assert.Equal(first.ETag, second.ETag);
@@ -65,11 +65,11 @@ public class HandlerAlbumArtTest
     public async Task Handle_TheETagFollowsTheArtTime_AndAStaleOneGetsTheBytes()
     {
         EntityAlbum album = Seed(timeArtModified: ArtTime, picture: [1, 2, 3]);
-        AlbumArtPicture? before = await Get(album.ID);
+        ArtPicture? before = await Get(album.ID);
         Assert.NotNull(before);
 
         album.TimeArtModified = ArtTime.AddMinutes(1);
-        AlbumArtPicture? after = await Get(album.ID, before.ETag);
+        ArtPicture? after = await Get(album.ID, before.ETag);
 
         Assert.NotNull(after);
         Assert.NotEqual(before.ETag, after.ETag);

@@ -39,7 +39,7 @@ public class AlbumController(IMediator mediator) : UserControllerBase
     [HttpGet($"{IdRoute}/Art")]
     public async Task<ActionResult> GetArt(Guid id, CancellationToken cancellationToken)
     {
-        AlbumArtPicture? picture = await mediator.Send(new QueryAlbumArt(UserID, id, Request.Headers.IfNoneMatch.ToString()), cancellationToken);
+        ArtPicture? picture = await mediator.Send(new QueryAlbumArt(UserID, id, Request.Headers.IfNoneMatch.ToString()), cancellationToken);
         if (picture is null) return NotFound();
 
         Response.Headers.ETag = picture.ETag;

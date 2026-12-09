@@ -42,7 +42,7 @@
         {
             <ul>
                 <Virtualize Items="ItemListOf(kind)" ItemSize="RowPitch" OverscanCount="10" SpacerElement="li" Context="item">
-                    <SearchRow @key="item.ID" Item="item" Hue="HueOf(item)" OnPlay="Play"/>
+                    <SearchRow @key="item.ID" Item="item" Playlist="PlaylistOf(item)" OnPlay="Play"/>
                 </Virtualize>
             </ul>
         }
@@ -68,7 +68,7 @@
                 <ul>
                     @foreach (SearchItem item in itemList.Take(ShownPerGroup))
                     {
-                        <SearchRow @key="item.ID" Item="item" Hue="HueOf(item)" OnPlay="Play"/>
+                        <SearchRow @key="item.ID" Item="item" Playlist="PlaylistOf(item)" OnPlay="Play"/>
                     }
                 </ul>
                 @if (HasMore(itemList))
@@ -114,7 +114,7 @@
     private bool IsNothing => Group is { } kind ? ItemListOf(kind).Count == 0 : Result.IsEmpty;
     private static bool HasMore(List<SearchItem> itemList) => itemList.Count > ShownPerGroup;
     private string HeadingOf(SearchItemKindEnum kind) => string.Format(AndroidTexts.SearchGroupHeading, TitleOf(kind), ItemListOf(kind).Count);
-    private int? HueOf(SearchItem item) => StatePlaylistList.Value.PlaylistList.FirstOrDefault(x => x.ID == item.ID)?.ArtHueCurrent;
+    private ResponsePlaylist? PlaylistOf(SearchItem item) => StatePlaylistList.Value.PlaylistList.FirstOrDefault(x => x.ID == item.ID);
     private static string ShowAllText(List<SearchItem> itemList) => string.Format(AndroidTexts.SearchShowAll, itemList.Count);
 
     private List<SearchItem> ItemListOf(SearchItemKindEnum kind) => kind switch

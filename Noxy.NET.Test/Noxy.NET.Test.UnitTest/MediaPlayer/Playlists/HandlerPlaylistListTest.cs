@@ -274,6 +274,18 @@ public class HandlerPlaylistListTest
     }
 
     [Fact]
+    public async Task Handle_AMatchingIfNoneMatch_IsStaleAfterTheDurationChanges()
+    {
+        Seed(entryCount: 1);
+        string eTag = (await Library()).ETag;
+
+        EntityMediaFile file = _store.MediaFileList.Single();
+        file.Metadata = new() { MediaFileID = file.ID, Title = "Song", Duration = TimeSpan.FromMinutes(3) };
+
+        Assert.NotNull((await Library(eTag)).PlaylistList);
+    }
+
+    [Fact]
     public async Task Handle_APlaylistWithNoChosenHue_HasNullArtHue()
     {
         Seed();

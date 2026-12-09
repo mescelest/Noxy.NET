@@ -1,4 +1,5 @@
 @inject IDeviceService ServiceDevice
+@inject IRemotePlaybackService ServiceRemote
 @inject IToastService ServiceToast
 @inherits BaseComponentElement
 
@@ -26,6 +27,7 @@
         try
         {
             await ServiceDevice.SetName(name);
+            await ServiceRemote.Rename();
             _name = await ServiceDevice.GetName();
             _messageList = [];
             ServiceToast.ShowSuccess(AppTexts.DeviceNameSaved);

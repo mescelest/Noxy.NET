@@ -4,11 +4,11 @@
 
 <div @attributes="AdditionalAttributes" class="@CssClass">
     <WebForm T="FormModelInvite" Context="_context" OnSubmit="Add">
-        <InputGroupText @bind-Value="_context.Model.Email"/>
-        <InputGroupSelect TOption="int" OptionList="_expirySet" @bind-Value="_context.Model.ExpiryMinutes">
+        <InputGroupText class="email" @bind-Value="_context.Model.Email"/>
+        <InputGroupSelect class="expiry" TOption="int" OptionList="_expirySet" @bind-Value="_context.Model.ExpiryMinutes">
             <ChildContent Context="minutes">@InviteListModel.ExpiryTextOf(minutes)</ChildContent>
         </InputGroupSelect>
-        <Button Type="@HTMLButtonTypeEnum.Submit" Status="StatusEnum.Highlight" Loading="@_context.IsSubmitting">@AndroidTexts.InvitesAdd</Button>
+        <Button Type="@HTMLButtonTypeEnum.Submit" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" Loading="@_context.IsSubmitting">@AndroidTexts.InvitesAdd</Button>
     </WebForm>
 </div>
 

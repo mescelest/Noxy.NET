@@ -78,6 +78,38 @@ public class RemotePlaybackServiceTest
     #region -- Registering --
 
     [Fact]
+    public async Task Rename_SendsTheStoredName()
+    {
+        await Connect();
+        await _serviceDevice.SetName("Kitchen");
+
+        await _service.Rename();
+
+        Assert.Equal("Kitchen", Assert.Single(_hub.ArgumentList(MediaHubMethodEnum.RenameDevice)));
+    }
+
+    [Fact]
+    public async Task Rename_WhenTheHubIsNotUp_SendsNothing()
+    {
+        _hub.IsConnected = false;
+
+        await _service.Rename();
+
+        Assert.Empty(_hub.ArgumentList(MediaHubMethodEnum.RenameDevice));
+    }
+
+    [Fact]
+    public async Task Rename_WhenTheServerRefusesOrTheConnectionDies_DoesNotThrow()
+    {
+        await Connect();
+        _hub.InvokeHandler = (_, _) => throw new TimeoutException();
+
+        await _service.Rename();
+
+        Assert.Single(_hub.ArgumentList(MediaHubMethodEnum.RenameDevice));
+    }
+
+    [Fact]
     public async Task Register_SendsTheDeviceIDAndName_OnEveryConnection()
     {
         Guid me = await Connect();
@@ -242,6 +274,18 @@ public class RemotePlaybackServiceTest
         await ConnectWith(SessionOf(Device(me, "Me", false), Device(Guid.NewGuid(), "Phone", true)), Running(), Running());
 
         Assert.Empty(promptList);
+    }
+
+    [Fact]
+    public async Task Leave_KeepsWhereTheSessionWas()
+    {
+        await Connect(Device(Guid.NewGuid(), "Phone", true));
+        _hub.RaisePlayerStateChanged(State(_service.ActiveDeviceID, 1, true, 10));
+        _time.Now = _time.Now.AddSeconds(5);
+
+        await _service.Leave();
+
+        Assert.Equal(TimeSpan.FromSeconds(15), _service.LeftPosition);
     }
 
     [Fact]

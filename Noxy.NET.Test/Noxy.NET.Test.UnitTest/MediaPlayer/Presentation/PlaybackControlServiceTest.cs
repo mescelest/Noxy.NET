@@ -690,6 +690,21 @@ public class PlaybackControlServiceTest
     }
 
     [Fact]
+    public async Task Play_WithNothingLoaded_ContinuesFromTheSavedPosition()
+    {
+        _remote.Role = PlaybackRoleEnum.Local;
+        QueueItem item = new(Guid.NewGuid(), Guid.NewGuid());
+        _queue.Queue = LiveQueue.From(new() { QueueRevision = 1, Source = null, HistoryList = [], Current = item, UserQueueList = [], SourceList = [] }, 10);
+        _player.Current = item;
+        _player.IsLoaded = false;
+        _queue.LocalCopyPosition = TimeSpan.FromSeconds(40);
+
+        await _control.Play();
+
+        Assert.Equal(1, _queue.LoadLocalCopyCount);
+    }
+
+    [Fact]
     public void CanContinue_IsFalse_ForAController()
     {
         _remote.Role = PlaybackRoleEnum.Controller;

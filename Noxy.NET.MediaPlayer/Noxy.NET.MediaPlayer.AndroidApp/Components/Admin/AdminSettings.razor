@@ -10,19 +10,23 @@
     {
         <Loader Loading="true" Label="@AndroidTexts.MetadataLoading"/>
     }
-    @if (!_isLoading && CanManageUsers)
+    else
     {
-        <span>@AndroidTexts.AdminDefaultRole</span>
-        <InputControlSelect @key="(nameof(ResponseRole), _revision)" TOption="Guid?" aria-label="@AndroidTexts.AdminDefaultRole" OptionList="DefaultOptionIDSet" Value="@_defaultRoleID" ValueChanged="ChangeDefaultRole">
-            @DefaultNameOf(context)
-        </InputControlSelect>
-    }
-    @if (StateRights.Value.IsAdministrator)
-    {
-        <span>@AndroidTexts.AdminRegistration</span>
-        <InputControlSelect @key="(nameof(RegistrationModeEnum), _revision)" TOption="RegistrationModeEnum" aria-label="@AndroidTexts.AdminRegistration" OptionList="ModeSet" Value="@StateRights.Value.Mode" ValueChanged="ChangeMode">
-            @ModeTitleOf(context)
-        </InputControlSelect>
+        @if (CanManageUsers)
+        {
+            <span>@AndroidTexts.AdminDefaultRole</span>
+            <InputControlSelect @key="(nameof(ResponseRole), _revision)" TOption="Guid?" aria-label="@AndroidTexts.AdminDefaultRole" OptionList="DefaultOptionIDSet" Value="@_defaultRoleID" ValueChanged="ChangeDefaultRole">
+                @DefaultNameOf(context)
+            </InputControlSelect>
+        }
+
+        @if (StateRights.Value.IsAdministrator)
+        {
+            <span>@AndroidTexts.AdminRegistration</span>
+            <InputControlSelect @key="(nameof(RegistrationModeEnum), _revision)" TOption="RegistrationModeEnum" aria-label="@AndroidTexts.AdminRegistration" OptionList="ModeSet" Value="@StateRights.Value.Mode" ValueChanged="ChangeMode">
+                @ModeTitleOf(context)
+            </InputControlSelect>
+        }
     }
 </div>
 

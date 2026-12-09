@@ -33,6 +33,8 @@ public class TablePlaylist : BaseTable
 
     public int? ArtHue { get; set; }
 
+    public DateTime? TimeArtModified { get; set; }
+
 
     public List<TablePlaylistEntry> EntryList { get; set; } = [];
 }

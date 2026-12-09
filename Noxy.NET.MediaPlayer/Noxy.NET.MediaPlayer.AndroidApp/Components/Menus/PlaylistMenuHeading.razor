@@ -1,0 +1,18 @@
+@inherits BaseComponentElement
+
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    <PlaylistArt Hue="Playlist.ArtHueCurrent" Playlist="Playlist" Size="var(--size-control-lg)"/>
+    <div class="names">
+        <span class="title text-ellipsis">@Playlist.Name</span>
+        <span class="count text-ellipsis">@CountText</span>
+    </div>
+</div>
+
+@code {
+
+    [Parameter, EditorRequired]
+    public ResponsePlaylist Playlist { get; set; } = null!;
+
+    private string CountText => Playlist.EntryCount.ToCountText(AndroidTexts.SongCountOne, AndroidTexts.SongCountMany);
+
+}

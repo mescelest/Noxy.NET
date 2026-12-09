@@ -14,9 +14,12 @@ public class UserDataRemovalService(IDbContextFactory<DataContext> contextFactor
         List<string> stagedFileList = await context.MediaUploadJob.Where(x => x.UserID == userID).Select(x => x.StagedFileName).ToListAsync(cancellationToken);
         List<Guid> albumIDList = await context.Album.Where(x => x.UserID == userID).Select(x => x.ID).ToListAsync(cancellationToken);
 
+        List<Guid> playlistIDList = await context.Playlist.Where(x => x.UserID == userID).Select(x => x.ID).ToListAsync(cancellationToken);
+
         foreach (string fileName in libraryFileList) storageFile.Delete(fileName);
         foreach (string fileName in stagedFileList) storageFile.DeleteStaged(fileName);
-        foreach (Guid albumID in albumIDList) storageArt.DeleteAlbumArt(albumID);
+        foreach (Guid albumID in albumIDList) storageArt.DeleteArt(albumID);
+        foreach (Guid playlistID in playlistIDList) storageArt.DeleteArt(playlistID);
 
         // Every table below the user cascades to its children (entries, links, metadata), so one delete per owned table is enough.
         await context.Playlist.Where(x => x.UserID == userID).ExecuteDeleteAsync(cancellationToken);

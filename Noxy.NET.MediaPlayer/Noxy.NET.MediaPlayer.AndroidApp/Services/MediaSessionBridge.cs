@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Fluxor;
 using Noxy.NET.MediaPlayer.Presentation.Extensions;
 using Noxy.NET.MediaPlayer.Presentation.Features.Library;
@@ -18,6 +19,7 @@ public class MediaSessionBridge(
     private readonly Lock _lock = new();
     private bool _started;
     private MediaKeyState? _last;
+    private long _lastTime;
 
     public void Start()
     {
@@ -43,13 +45,14 @@ public class MediaSessionBridge(
     private void Apply()
     {
         PlaybackDisplay display = reader.Read();
-        MediaKeyState state = new(display.IsPlaying, display.Title, display.Artist.ToNameText());
+        MediaKeyState state = new(display.IsPlaying, display.Title, display.Artist.ToNameText(), display.Position, display.Duration);
 
         lock (_lock)
         {
-            if (state == _last) return;
+            if (_last is not null && !_last.IsOutdatedBy(state, Stopwatch.GetElapsedTime(_lastTime))) return;
 
             _last = state;
+            _lastTime = Stopwatch.GetTimestamp();
         }
 
         foreach (IMediaKeyService service in serviceMediaKeyList) service.SetState(state);

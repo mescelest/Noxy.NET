@@ -372,9 +372,9 @@
     <value>Playlist {0}</value>
         <comment>The name a new playlist starts with; the argument is its number.</comment>
   </data>
-    <data name="PlaylistRename" xml:space="preserve">
-    <value>Rename</value>
-        <comment>Opens the form that renames the playlist.</comment>
+    <data name="PlaylistEdit" xml:space="preserve">
+    <value>Edit playlist</value>
+        <comment>Opens the form that edits the playlist.</comment>
   </data>
     <data name="PlaylistSave" xml:space="preserve">
     <value>Save</value>
@@ -645,8 +645,20 @@
         <comment>A text of the phone app.</comment>
   </data>
     <data name="AdminUserDetail" xml:space="preserve">
-    <value>{0} · {1} · invited by {2}</value>
+    <value>{0} · invited by {1}</value>
         <comment>A text of the phone app.</comment>
+  </data>
+    <data name="AdminUserYou" xml:space="preserve">
+    <value>You</value>
+        <comment>In place of the role on your own row of the users.</comment>
+  </data>
+    <data name="AdminRowMenu" xml:space="preserve">
+    <value>Options</value>
+        <comment>The menu button of an invitation, role or user.</comment>
+  </data>
+    <data name="AdminTitleSection" xml:space="preserve">
+    <value>{0} - {1}</value>
+        <comment>The header of the administration: its name, then the open tab.</comment>
   </data>
     <data name="AdminSoftRemove" xml:space="preserve">
     <value>Remove</value>
@@ -1072,4 +1084,30 @@
     <value>Confirm deleting</value>
         <comment>A text of the phone settings.</comment>
   </data>
+    <data name="PlaylistColor" xml:space="preserve">
+    <value>Colour</value>
+        <comment>The label of the colour choice of the playlist forms.</comment>
+  </data>
+    <data name="PlaylistColorHue" xml:space="preserve">
+    <value>Colour at {0} degrees</value>
+        <comment>The name of one colour swatch for a screen reader; {0} is its place on the colour wheel.</comment>
+  </data>
+    <data name="PlaylistMarkPlaying" xml:space="preserve">
+    <value>Playing</value>
+    </data>
+    <data name="PlaylistMarkDownloading" xml:space="preserve">
+    <value>Downloading</value>
+    </data>
+    <data name="PlaylistMarkDownloaded" xml:space="preserve">
+    <value>Downloaded</value>
+    </data>
+    <data name="PlaylistPlay" xml:space="preserve">
+    <value>Play</value>
+    </data>
+    <data name="PlaylistDownloadAll" xml:space="preserve">
+    <value>Download all</value>
+    </data>
+    <data name="PlaylistMore" xml:space="preserve">
+    <value>More for {0}</value>
+    </data>
 </root>

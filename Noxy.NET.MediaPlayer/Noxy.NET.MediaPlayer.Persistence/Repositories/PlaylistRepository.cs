@@ -35,14 +35,27 @@ public class PlaylistRepository(DataContext context, IEntityToTableMapper mapper
         return table is null ? null : mapperT2E.Map(table);
     }
 
+    public async Task<TimeSpan> GetDuration(IReadOnlyCollection<Guid> mediaFileIDList, CancellationToken cancellationToken = default)
+    {
+        Dictionary<Guid, TimeSpan?> durationMap = await context.MediaFile.AsNoTracking()
+            .Where(x => mediaFileIDList.Contains(x.ID))
+            .Select(x => new { x.ID, x.Metadata!.Duration })
+            .ToDictionaryAsync(x => x.ID, x => x.Duration, cancellationToken);
+
+        return Total(mediaFileIDList.Select(x => durationMap.GetValueOrDefault(x)));
+    }
+
+    // Added up here: the database cannot sum a time.
+    private static TimeSpan Total(IEnumerable<TimeSpan?> durationList) => TimeSpan.FromTicks(durationList.Sum(x => x?.Ticks ?? 0));
+
     public async Task<PlaylistSummary?> FindPlaylistSummary(Guid id, Guid userID, CancellationToken cancellationToken = default)
     {
         var found = await context.Playlist.AsNoTracking()
             .Where(x => x.ID == id && x.UserID == userID)
-            .Select(x => new { Table = x, EntryCount = x.EntryList.Count })
+            .Select(x => new { Table = x, EntryCount = x.EntryList.Count, DurationList = x.EntryList.Select(y => y.MediaFile!.Metadata!.Duration).ToList() })
             .FirstOrDefaultAsync(cancellationToken);
 
-        return found is null ? null : new PlaylistSummary(mapperT2E.Map(found.Table), found.EntryCount);
+        return found is null ? null : new PlaylistSummary(mapperT2E.Map(found.Table), found.EntryCount, Total(found.DurationList));
     }
 
     public async Task<List<PlaylistSummary>> GetPlaylistSummaryList(Guid userID, CancellationToken cancellationToken = default)
@@ -52,18 +65,20 @@ public class PlaylistRepository(DataContext context, IEntityToTableMapper mapper
             .OrderBy(x => x.Position)
             .ThenByDescending(x => x.TimeCreated)
             .ThenByDescending(x => x.ID)
-            .Select(x => new { Table = x, EntryCount = x.EntryList.Count })
+            .Select(x => new { Table = x, EntryCount = x.EntryList.Count, DurationList = x.EntryList.Select(y => y.MediaFile!.Metadata!.Duration).ToList() })
             .ToListAsync(cancellationToken);
 
-        return [.. list.Select(x => new PlaylistSummary(mapperT2E.Map(x.Table), x.EntryCount))];
+        return [.. list.Select(x => new PlaylistSummary(mapperT2E.Map(x.Table), x.EntryCount, Total(x.DurationList)))];
     }
 
     public async Task<List<PlaylistStamp>> GetPlaylistStampList(Guid userID, CancellationToken cancellationToken = default)
     {
-        return await context.Playlist.AsNoTracking()
+        var list = await context.Playlist.AsNoTracking()
             .Where(x => x.UserID == userID)
-            .Select(x => new PlaylistStamp(x.ID, x.TimeModified, x.TimeLastPlayed, x.Position, x.ArtHue))
+            .Select(x => new { x.ID, x.TimeModified, x.TimeLastPlayed, x.Position, x.ArtHue, DurationList = x.EntryList.Select(y => y.MediaFile!.Metadata!.Duration).ToList() })
             .ToListAsync(cancellationToken);
+
+        return [.. list.Select(x => new PlaylistStamp(x.ID, x.TimeModified, x.TimeLastPlayed, x.Position, x.ArtHue, Total(x.DurationList)))];
     }
 
     public async Task<List<PlaylistStamp>> GetEntryMediaFileStampList(Guid playlistID, Guid userID, CancellationToken cancellationToken = default)

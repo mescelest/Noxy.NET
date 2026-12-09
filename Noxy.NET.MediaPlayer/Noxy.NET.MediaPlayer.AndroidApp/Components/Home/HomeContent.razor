@@ -1,5 +1,4 @@
 @inject IHomeService ServiceHome
-@inject IPlaylistService ServicePlaylist
 @inject IPlaybackControlService ServiceControl
 @inject IPlayerService ServicePlayer
 @inject IRemotePlaybackService ServiceRemote
@@ -7,6 +6,7 @@
 @inject IQueueService ServiceQueue
 @inject IToastService ServiceToast
 @inject NavigationManager Navigation
+@inject IPlaylistMarkService ServiceMark
 @inherits BaseComponentElement
 @implements IDisposable
 
@@ -28,7 +28,7 @@
                 <ul>
                     @foreach (ResponsePlaylist playlist in _model.RecentList)
                     {
-                        <PlaylistPlayRow @key="playlist.ID" Playlist="playlist" OnPlay="Play"/>
+                        <PlaylistTile @key="playlist.ID" Playlist="playlist" Mark="MarkOf(playlist)"/>
                     }
                 </ul>
             </section>
@@ -45,6 +45,9 @@
 
     private HomeModel? _model;
     private (Guid? ItemID, bool IsPlaying) _lastPlayer;
+    private Dictionary<Guid, PlaylistMarkEnum> _markMap = [];
+
+    private PlaylistMarkEnum MarkOf(ResponsePlaylist playlist) => _markMap.GetValueOrDefault(playlist.ID);
 
     protected override async Task OnInitializedAsync()
     {
@@ -52,6 +55,7 @@
         ServiceRemote.Changed += OnChanged;
         ServiceQueue.Changed += OnChanged;
         ServicePlayer.Changed += OnPlayerChanged;
+        ServiceMark.Changed += OnChanged;
         await Load();
     }
 
@@ -59,13 +63,6 @@
     private Task Continue() => Run(async () =>
     {
         if (await ServiceControl.Continue()) Navigation.OpenPlayer();
-    });
-
-    // The player opens once the playlist has started; after a failure the page stays, under its message.
-    private Task Play(Guid id) => Run(async () =>
-    {
-        await ServicePlaylist.Play(id);
-        Navigation.OpenPlayer();
     });
 
     // The player raises Changed for every tick of the position: the page only follows a change of the current item or of playing.
@@ -94,6 +91,7 @@
         try
         {
             _model = await ServiceHome.Get();
+            _markMap = await ServiceMark.Get(_model.RecentList);
         }
         catch (Exception exception)
         {
@@ -119,6 +117,7 @@
         ServiceRemote.Changed -= OnChanged;
         ServiceQueue.Changed -= OnChanged;
         ServicePlayer.Changed -= OnPlayerChanged;
+        ServiceMark.Changed -= OnChanged;
     }
 
 }

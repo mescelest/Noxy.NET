@@ -1,7 +1,7 @@
 @inherits BaseComponentElement
 
 <div @attributes="AdditionalAttributes" class="@CssClass">
-    <PlaylistArt Hue="Hue" Size="var(--size-art-lg)" IconSize="IconSizeEnum.Medium"/>
+    <PlaylistArt Hue="Hue" Playlist="Playlist" Size="var(--size-art-lg)" IconSize="IconSizeEnum.Medium"/>
     <span class="text">
         <span class="count">@CountText</span>
         <span class="time">@TimeText</span>
@@ -18,6 +18,9 @@
 
     [Parameter, EditorRequired]
     public int Hue { get; set; }
+
+    [Parameter, EditorRequired]
+    public ResponsePlaylist? Playlist { get; set; }
 
     [Parameter, EditorRequired]
     public List<ResponseMediaFile> FileList { get; set; } = [];

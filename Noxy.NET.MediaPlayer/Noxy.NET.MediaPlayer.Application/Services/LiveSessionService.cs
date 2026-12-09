@@ -272,6 +272,11 @@ public class LiveSessionService : ILiveSessionService
         lock (_lock) return SessionOf(userID, deviceID)?.SessionID;
     }
 
+    public async Task AnnounceSessionList(Guid userID)
+    {
+        await _publisher.Publish(new NotificationSessionListChanged(userID, GetSessionList(userID)));
+    }
+
     public List<ResponseSession> GetSessionList(Guid userID)
     {
         lock (_lock) return BuildSessionList(userID);

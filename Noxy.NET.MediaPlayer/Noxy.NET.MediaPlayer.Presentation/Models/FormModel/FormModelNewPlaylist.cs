@@ -14,4 +14,6 @@ public class FormModelNewPlaylist
 
     // The chosen hue, or null for the default one.
     public int? ArtHue { get; set; }
+
+    public PlaylistPictureChoice Picture { get; set; } = PlaylistPictureChoice.Keep;
 }

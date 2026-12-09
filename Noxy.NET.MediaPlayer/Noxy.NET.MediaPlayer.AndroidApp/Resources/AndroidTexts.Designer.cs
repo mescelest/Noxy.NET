@@ -521,6 +521,18 @@ namespace Noxy.NET.MediaPlayer.AndroidApp.Resources {
         /// <summary>
         ///     Looks up a localized string similar to Play {0}.
         /// </summary>
+public static string PlaylistColor {
+            get {
+                return ResourceManager.GetString("PlaylistColor", resourceCulture);
+            }
+        }
+        
+public static string PlaylistColorHue {
+            get {
+                return ResourceManager.GetString("PlaylistColorHue", resourceCulture);
+            }
+        }
+        
         public static string HomePlaylistPlay {
             get {
                 return ResourceManager.GetString("HomePlaylistPlay", resourceCulture);
@@ -1142,9 +1154,9 @@ namespace Noxy.NET.MediaPlayer.AndroidApp.Resources {
         /// <summary>
         ///     Looks up a localized string similar to Rename.
         /// </summary>
-        public static string PlaylistRename {
+        public static string PlaylistEdit {
             get {
-                return ResourceManager.GetString("PlaylistRename", resourceCulture);
+                return ResourceManager.GetString("PlaylistEdit", resourceCulture);
             }
         }
 
@@ -1160,6 +1172,42 @@ namespace Noxy.NET.MediaPlayer.AndroidApp.Resources {
         /// <summary>
         ///     Looks up a localized string similar to Delete.
         /// </summary>
+        public static string PlaylistMarkPlaying {
+            get {
+                return ResourceManager.GetString("PlaylistMarkPlaying", resourceCulture);
+            }
+        }
+        
+        public static string PlaylistMarkDownloading {
+            get {
+                return ResourceManager.GetString("PlaylistMarkDownloading", resourceCulture);
+            }
+        }
+        
+        public static string PlaylistMarkDownloaded {
+            get {
+                return ResourceManager.GetString("PlaylistMarkDownloaded", resourceCulture);
+            }
+        }
+        
+        public static string PlaylistPlay {
+            get {
+                return ResourceManager.GetString("PlaylistPlay", resourceCulture);
+            }
+        }
+        
+        public static string PlaylistDownloadAll {
+            get {
+                return ResourceManager.GetString("PlaylistDownloadAll", resourceCulture);
+            }
+        }
+        
+        public static string PlaylistMore {
+            get {
+                return ResourceManager.GetString("PlaylistMore", resourceCulture);
+            }
+        }
+        
         public static string PlaylistDelete {
             get {
                 return ResourceManager.GetString("PlaylistDelete", resourceCulture);
@@ -1752,11 +1800,38 @@ namespace Noxy.NET.MediaPlayer.AndroidApp.Resources {
         }
 
         /// <summary>
-        ///     Looks up a localized string similar to {0} · {1} · invited by {2}.
+        ///     Looks up a localized string similar to {0} · invited by {1}.
         /// </summary>
         public static string AdminUserDetail {
             get {
                 return ResourceManager.GetString("AdminUserDetail", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to You.
+        /// </summary>
+        public static string AdminUserYou {
+            get {
+                return ResourceManager.GetString("AdminUserYou", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Options.
+        /// </summary>
+        public static string AdminRowMenu {
+            get {
+                return ResourceManager.GetString("AdminRowMenu", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to {0} - {1}.
+        /// </summary>
+        public static string AdminTitleSection {
+            get {
+                return ResourceManager.GetString("AdminTitleSection", resourceCulture);
             }
         }
 

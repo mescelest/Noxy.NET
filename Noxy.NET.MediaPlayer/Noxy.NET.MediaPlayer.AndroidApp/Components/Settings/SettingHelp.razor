@@ -1,22 +1,53 @@
+@inject NavigationManager Navigation
 @inherits BaseComponentElement
+@implements IDisposable
 
 <span @attributes="AdditionalAttributes" class="@CssClass">
-    <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" IsIcon="true" title="@AndroidTexts.SettingHelpButton" aria-label="@AndroidTexts.SettingHelpButton" popovertarget="@PopoverID">
+    <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" IsIcon="true" title="@AndroidTexts.SettingHelpButton" aria-label="@AndroidTexts.SettingHelpButton" @onclick="Open">
         <MaterialIcon Icon="help" Size="IconSizeEnum.Small"/>
     </Button>
-    <Popover ID="@PopoverID" Side="PlacementSideEnum.Bottom" Align="PlacementAlignEnum.Start" class="text PopoverSurface">@Text</Popover>
+    <BottomSheet IsOpen="IsOpen" Label="@Label">
+        <h2>@Label</h2>
+        <p>@Text</p>
+    </BottomSheet>
 </span>
 
 @code {
+
+    // The name of the setting, heading the help.
+    [Parameter, EditorRequired]
+    public string Label { get; set; } = string.Empty;
 
     // What the setting does.
     [Parameter, EditorRequired]
     public string Text { get; set; } = string.Empty;
 
-    // The setting this explains; the popover needs an ID of its own for the button to name.
+    // The setting this explains; it names the menu among those of the page.
     [Parameter, EditorRequired]
     public string SettingKey { get; set; } = string.Empty;
 
-    private string PopoverID => $"help-{SettingKey}";
+    private string MenuKey => $"help-{SettingKey}";
+    private bool IsOpen => Navigation.IsRowMenuOpen(MenuKey);
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        Navigation.LocationChanged += OnLocationChanged;
+    }
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs args)
+    {
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    private void Open()
+    {
+        Navigation.OpenRowMenu(MenuKey);
+    }
+
+    public void Dispose()
+    {
+        Navigation.LocationChanged -= OnLocationChanged;
+    }
 
 }

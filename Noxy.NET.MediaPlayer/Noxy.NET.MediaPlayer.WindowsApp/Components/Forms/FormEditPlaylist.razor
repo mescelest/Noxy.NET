@@ -7,7 +7,7 @@
         <InputControlCheckbox Option="true" @bind-Value="_context.Model.AllowDuplicates">
             <span>@AppTexts.EditPlaylistAllowDuplicates</span>
         </InputControlCheckbox>
-        <PlaylistColorPicker DefaultHue="Playlist.ArtHueDefault" @bind-Value="_context.Model.ArtHue"/>
+        <PlaylistColorPicker DefaultHue="Playlist.ArtHueDefault" @bind-Value="_context.Model.ArtHue" Playlist="Playlist" @bind-Picture="_context.Model.Picture"/>
         <div class="actions">
             <Button Type="@HTMLButtonTypeEnum.Submit" Status="StatusEnum.Highlight" Loading="@LoadingCurrent">@AppTexts.EditPlaylistSave</Button>
         </div>
@@ -28,6 +28,8 @@
 
     private WebFormContext<FormModelEditPlaylist> _context = new(new());
 
+    private bool HasPicture => Playlist.TimeArtModified is not null;
+
     protected override void OnInitialized()
     {
         base.OnInitialized();
@@ -39,6 +41,7 @@
         try
         {
             await ServicePlaylist.Edit(Playlist.ID, context.Model.Name, context.Model.AllowDuplicates, context.Model.GetArtHueChange(Playlist.ArtHue));
+            if (context.Model.Picture.IsChange(HasPicture)) await ServicePlaylist.SetArt(Playlist.ID, context.Model.Picture.Picked);
         }
         catch (Exception exception) when (exception is ApiException or HttpRequestException)
         {

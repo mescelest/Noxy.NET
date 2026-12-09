@@ -8,7 +8,7 @@
                 <AlbumArt AlbumID="Item.AlbumID" Size="var(--size-control-lg)"/>
                 break;
             case SearchItemKindEnum.Playlist:
-                <PlaylistArt Hue="HueCurrent" Size="var(--size-control-lg)"/>
+                <PlaylistArt Hue="HueCurrent" Playlist="Playlist" Size="var(--size-control-lg)"/>
                 break;
             case SearchItemKindEnum.Artist:
                 <span class="person" aria-hidden="true">
@@ -39,10 +39,10 @@
     [Parameter, EditorRequired]
     public SearchItem Item { get; set; } = null!;
 
-    // The colour of a playlist's tile.
+    // The playlist of a playlist row, for its tile.
     [Parameter]
-    public int? Hue { get; set; }
-    private int HueCurrent => Hue ?? 0;
+    public ResponsePlaylist? Playlist { get; set; }
+    private int HueCurrent => Playlist?.ArtHueCurrent ?? 0;
 
     [Parameter, EditorRequired]
     public EventCallback<SearchItem> OnPlay { get; set; }

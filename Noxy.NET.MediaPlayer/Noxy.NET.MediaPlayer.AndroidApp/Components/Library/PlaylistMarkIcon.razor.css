@@ -1,0 +1,10 @@
+/* The icons and colours of a song's state (FileStatusIcon). */
+.PlaylistMarkIcon {
+    display: inline-flex;
+    flex: 0 0 auto;
+    color: var(--color-success);
+}
+
+.PlaylistMarkIcon[data-state="Downloading"] {
+    color: var(--color-highlight);
+}

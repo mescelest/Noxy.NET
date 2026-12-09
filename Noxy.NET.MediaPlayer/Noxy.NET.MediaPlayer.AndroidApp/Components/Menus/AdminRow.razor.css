@@ -1,0 +1,47 @@
+/* The divider is what tells the rows apart: there is no art to do it. */
+.AdminRow {
+    display: flex;
+    flex-flow: column;
+    flex: 0 0 auto;
+    row-gap: var(--size-gap-xxs);
+    padding-block: var(--size-gap-xs);
+    border-bottom: var(--size-border-width-sm) solid var(--color-offset-primary-md);
+}
+
+.head {
+    display: flex;
+    flex-flow: row;
+    align-items: center;
+    column-gap: var(--size-gap-xs);
+    min-height: var(--size-control-lg);
+    /* A long press opens the menu, so it must not select the text. */
+    user-select: none;
+}
+
+.text {
+    display: flex;
+    flex-flow: column;
+    flex: 1 1 auto;
+    row-gap: var(--size-gap-tiny);
+    min-width: 0;
+}
+
+.aside {
+    display: flex;
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 45%;
+}
+
+.detail {
+    color: var(--color-muted);
+    font: var(--font-message);
+}
+
+h2 {
+    flex: 0 0 auto;
+    margin: 0;
+    padding: 0 var(--size-gap-xxs) var(--size-gap-xs);
+    color: var(--color-muted);
+    font: var(--font-label);
+}

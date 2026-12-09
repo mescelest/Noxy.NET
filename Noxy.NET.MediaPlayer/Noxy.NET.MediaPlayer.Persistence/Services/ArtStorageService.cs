@@ -17,7 +17,7 @@ public class ArtStorageService : IArtStorageService
         Directory.CreateDirectory(_albumFolder);
     }
 
-    public async Task SaveAlbumArt(Guid albumID, byte[] jpeg, CancellationToken cancellationToken = default)
+    public async Task SaveArt(Guid albumID, byte[] jpeg, CancellationToken cancellationToken = default)
     {
         string path = PathOf(albumID);
         string temporary = Path.Combine(_albumFolder, $"{Guid.CreateVersion7()}{TemporaryExtension}");
@@ -35,7 +35,7 @@ public class ArtStorageService : IArtStorageService
     }
 
     // The picture is small, so it is read whole and the file closed at once: Windows will not replace a file a reader still holds open.
-    public Stream? OpenAlbumArt(Guid albumID)
+    public Stream? OpenArt(Guid albumID)
     {
         try
         {
@@ -47,7 +47,7 @@ public class ArtStorageService : IArtStorageService
         }
     }
 
-    public void DeleteAlbumArt(Guid albumID)
+    public void DeleteArt(Guid albumID)
     {
         File.Delete(PathOf(albumID));
     }

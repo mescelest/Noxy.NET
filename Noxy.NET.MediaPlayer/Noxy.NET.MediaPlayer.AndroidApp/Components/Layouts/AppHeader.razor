@@ -2,6 +2,7 @@
 @inject IJSRuntime JS
 @inject IState<FeatureSessionState> StateSession
 @inject IState<FeaturePlaylistListState> StatePlaylistList
+@inject IState<FeatureRightsState> StateRights
 @inherits BaseComponentElementFluxor
 @implements IAsyncDisposable
 
@@ -21,6 +22,14 @@
     @if (Location.IsPlaylistList)
     {
         <NewPlaylistButton IsIconOnly="true"/>
+    }
+    @if (AdminTab == AdminSectionEnum.Roles)
+    {
+        <NewRoleButton/>
+    }
+    @if (CanAddInvite)
+    {
+        <NewInviteButton/>
     }
     @if (Location.IsQueue)
     {
@@ -60,9 +69,31 @@
     private const string MenuState = "menu";
 
     private PageLocation Location => new(Navigation.ToBaseRelativePath(Navigation.Uri));
-    // A playlist's page is headed by its name.
-    private string Title => Location.PlaylistID is { } id && StatePlaylistList.Value.PlaylistList.FirstOrDefault(x => x.ID == id) is { } playlist ? playlist.Name : Location.Title;
 
+    // The open tab of the administration, once the rights say which tabs there are.
+    private AdminSectionEnum? AdminTab
+    {
+        get
+        {
+            if (!Location.IsAdmin || !StateRights.Value.IsLoaded) return null;
+            if (Location.AdminTab is not { } named) return AdminSection.FirstFor(StateRights.Value.Rights);
+
+            return AdminSection.FromSegment(named) is { } section && AdminSection.ListFor(StateRights.Value.Rights).Contains(section) ? section : null;
+        }
+    }
+
+    // A playlist's page is headed by its name, the administration by its open tab.
+    private string Title
+    {
+        get
+        {
+            if (AdminTab is { } tab) return string.Format(AndroidTexts.AdminTitleSection, AndroidTexts.AdminTitle, AdminSectionText.Of(tab));
+
+            return Location.PlaylistID is { } id && StatePlaylistList.Value.PlaylistList.FirstOrDefault(x => x.ID == id) is { } playlist ? playlist.Name : Location.Title;
+        }
+    }
+
+    private bool CanAddInvite => Location.IsInvites && StateRights.Value.IsLoaded && StateRights.Value.Rights.CanInvite;
     private bool IsMenuOpen => Navigation.HistoryEntryState == MenuState;
     private string ButtonIcon => Location.IsDrilled ? "arrow_back" : "menu";
     private string ButtonLabel => Location.IsDrilled ? AndroidTexts.HeaderBack : AndroidTexts.HeaderMenu;

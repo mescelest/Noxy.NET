@@ -9,3 +9,10 @@
     background: var(--color-playlist-art);
     color: var(--color-on-playlist-art);
 }
+
+.PlaylistArt > img {
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    object-fit: cover;
+}

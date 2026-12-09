@@ -85,7 +85,7 @@ public sealed class FakePlaylistRepository(FakeStore store) : IPlaylistRepositor
     {
         EntityPlaylist? found = store.PlaylistList.FirstOrDefault(x => x.ID == id && x.UserID == userID);
 
-        return Task.FromResult(found is null ? null : new PlaylistSummary(Copy(found, false), found.EntryList.Count));
+        return Task.FromResult(found is null ? null : new PlaylistSummary(Copy(found, false), found.EntryList.Count, Duration(found)));
     }
 
     public Task<List<PlaylistSummary>> GetPlaylistSummaryList(Guid userID, CancellationToken cancellationToken = default)
@@ -95,15 +95,25 @@ public sealed class FakePlaylistRepository(FakeStore store) : IPlaylistRepositor
             .OrderBy(x => x.Position)
             .ThenByDescending(x => x.TimeCreated)
             .ThenByDescending(x => x.ID)
-            .Select(x => new PlaylistSummary(Copy(x, false), x.EntryList.Count))
+            .Select(x => new PlaylistSummary(Copy(x, false), x.EntryList.Count, Duration(x)))
             .ToList();
 
         return Task.FromResult(list);
     }
 
+    private TimeSpan Duration(EntityPlaylist playlist)
+    {
+        return TimeSpan.FromTicks(playlist.EntryList.Sum(entry => store.MediaFileList.FirstOrDefault(x => x.ID == entry.MediaFileID)?.Metadata?.Duration?.Ticks ?? 0));
+    }
+
+    public Task<TimeSpan> GetDuration(IReadOnlyCollection<Guid> mediaFileIDList, CancellationToken cancellationToken = default)
+    {
+        return Task.FromResult(TimeSpan.FromTicks(mediaFileIDList.Sum(id => store.MediaFileList.FirstOrDefault(x => x.ID == id)?.Metadata?.Duration?.Ticks ?? 0)));
+    }
+
     public Task<List<PlaylistStamp>> GetPlaylistStampList(Guid userID, CancellationToken cancellationToken = default)
     {
-        return Task.FromResult(store.PlaylistList.Where(x => x.UserID == userID).Select(x => new PlaylistStamp(x.ID, x.TimeModified, x.TimeLastPlayed, x.Position, x.ArtHue)).ToList());
+        return Task.FromResult(store.PlaylistList.Where(x => x.UserID == userID).Select(x => new PlaylistStamp(x.ID, x.TimeModified, x.TimeLastPlayed, x.Position, x.ArtHue, Duration(x))).ToList());
     }
 
     public Task<List<PlaylistStamp>> GetEntryMediaFileStampList(Guid playlistID, Guid userID, CancellationToken cancellationToken = default)

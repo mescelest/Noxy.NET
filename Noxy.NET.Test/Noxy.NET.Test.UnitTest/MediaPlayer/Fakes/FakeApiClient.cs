@@ -385,6 +385,12 @@ public sealed class FakeApiClient : IApiClient
 
     public static ResponseGenre GenreFor(Guid id, string name) => new() { ID = id, Name = name, MediaFileCount = 0, TimeModified = DateTime.UtcNow };
 
+    public Task<byte[]?> GetPlaylistArt(Guid id) => Task.FromResult<byte[]?>(null);
+
+    public Task<ResponsePlaylist> SetPlaylistArt(Guid id, byte[] picture, string contentType) => throw new NotSupportedException();
+
+    public Task<ResponsePlaylist> RemovePlaylistArt(Guid id) => throw new NotSupportedException();
+
     public List<(Guid ID, byte[] Picture, string ContentType)> SetAlbumArtRequestList { get; } = [];
 
     public Task SetAlbumArt(Guid id, byte[] picture, string contentType)

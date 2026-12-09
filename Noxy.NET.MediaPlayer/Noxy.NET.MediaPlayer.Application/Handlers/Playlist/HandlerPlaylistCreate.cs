@@ -52,7 +52,7 @@ public class HandlerPlaylistCreate(IUnitOfWorkFactory factoryUnitOfWork, IOption
         uow.Playlist.AddPlaylist(playlist);
         await uow.Commit(cancellationToken);
 
-        ResponsePlaylist response = playlist.ToResponse(0);
+        ResponsePlaylist response = playlist.ToResponse(0, TimeSpan.Zero);
         await publisher.Publish(new NotificationPlaylistUpdated(command.UserID, response), cancellationToken);
 
         // The other playlists moved down, which the update of the new one does not tell a device.

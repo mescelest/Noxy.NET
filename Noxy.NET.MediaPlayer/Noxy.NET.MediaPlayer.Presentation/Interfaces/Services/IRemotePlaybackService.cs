@@ -44,8 +44,14 @@ public interface IRemotePlaybackService
     // The reported position plus the time since it arrived while playing; never goes backwards between reports.
     TimeSpan GetPosition();
 
+    // Where the session was when this device last stopped seeing it (it left, the session ended, the connection dropped).
+    TimeSpan LeftPosition { get; }
+
     // Sends this device's ID and name and stores the session list. Done by itself on every connection; a device that is in no session then follows its join mode.
     Task Register();
+
+    // Sends the stored name of this device, for the other devices to show. Offline it does nothing: registering sends the name.
+    Task Rename();
 
     // The reporter calls this when the server accepted this device's claim, so the role is Active before the server's push arrives.
     void MarkActive();

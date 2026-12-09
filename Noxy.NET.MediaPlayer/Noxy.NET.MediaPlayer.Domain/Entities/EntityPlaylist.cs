@@ -18,6 +18,9 @@ public class EntityPlaylist : BaseEntity
     // The hue the user chose for the tile, 0 to 359. Null means the hue made from the ID.
     public int? ArtHue { get; set; }
 
+    // When the playlist's own picture was set. Null means it has none.
+    public DateTime? TimeArtModified { get; set; }
+
 
     public List<EntityPlaylistEntry> EntryList { get; set; } = [];
 

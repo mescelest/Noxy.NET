@@ -235,3 +235,17 @@ dialog[open] {
     color: var(--color-muted);
     font: var(--font-label);
 }
+
+/* No button is as wide as the page: a form's button is as wide as its text, at the end of the form. */
+.WebForm > fieldset > .Button {
+    align-self: flex-end;
+}
+
+.NewPlaylistButton > .labelled {
+    align-self: center;
+}
+
+/* The fields of a form are as wide as the form, not as wide as the browser makes a text box. */
+.WebForm {
+    --input-flex: 1 1 auto;
+}

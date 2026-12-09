@@ -27,6 +27,8 @@ public sealed class FakeRemotePlaybackService : IRemotePlaybackService
 
     public Guid? ActiveDeviceID { get; set; }
 
+    public TimeSpan LeftPosition { get; set; }
+
     public bool IsOnline { get; set; } = true;
 
     public bool HasSession { get; set; }
@@ -45,6 +47,8 @@ public sealed class FakeRemotePlaybackService : IRemotePlaybackService
     {
         return Position;
     }
+
+    public Task Rename() => Task.CompletedTask;
 
     public Task Register()
     {

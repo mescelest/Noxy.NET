@@ -13,7 +13,14 @@ public sealed class FakeMediaKeyService : IMediaKeyService
 
     public event Action? StopPressed;
 
+    public event Action<TimeSpan>? SeekRequested;
+
     public List<MediaKeyState> StateList { get; } = [];
+
+    public void RaiseSeek(TimeSpan position)
+    {
+        SeekRequested?.Invoke(position);
+    }
 
     public void SetState(MediaKeyState state)
     {

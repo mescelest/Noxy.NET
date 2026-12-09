@@ -78,6 +78,24 @@ public class HandlerPlaylistEntryListRemoveTest
         return _store.PlaylistList.Single(x => x.ID == playlistID);
     }
 
+    [Fact]
+    public async Task Handle_PushesTheDurationThatIsLeft()
+    {
+        List<Guid> mediaList = MediaFileList(3);
+        int seconds = 0;
+        foreach (EntityMediaFile file in _store.MediaFileList)
+        {
+            seconds += 10;
+            file.Metadata = new() { MediaFileID = file.ID, Title = "Song", Duration = TimeSpan.FromSeconds(seconds) };
+        }
+
+        Guid playlist = Create(mediaFileList: mediaList);
+
+        await Remove(playlist, Stored(playlist).EntryList[0].ID);
+
+        Assert.Equal(TimeSpan.FromSeconds(50), _publisher.PublishedList.OfType<NotificationPlaylistUpdated>().Single().Playlist.Duration);
+    }
+
     private List<Guid> EntryIDList(Guid playlistID)
     {
         return [.. Stored(playlistID).EntryList.OrderBy(x => x.Position).Select(x => x.ID)];

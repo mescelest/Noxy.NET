@@ -29,7 +29,7 @@ public class HandlerPlaylistPlayed(IUnitOfWorkFactory factoryUnitOfWork, IOption
         uow.Playlist.UpdatePlaylist(playlist);
         await uow.Commit(cancellationToken);
 
-        await publisher.Publish(new NotificationPlaylistUpdated(command.UserID, playlist.ToResponse(summary.EntryCount)), cancellationToken);
+        await publisher.Publish(new NotificationPlaylistUpdated(command.UserID, playlist.ToResponse(summary.EntryCount, summary.Duration)), cancellationToken);
         return Unit.Value;
     }
 }

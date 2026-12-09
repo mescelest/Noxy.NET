@@ -177,6 +177,7 @@ public class EntityToTableMapper : IEntityToTableMapper
             TimeModified = entity.TimeModified,
             TimeLastPlayed = entity.TimeLastPlayed,
             ArtHue = entity.ArtHue,
+            TimeArtModified = entity.TimeArtModified,
             EntryList = [.. entity.EntryList.Select(Map)]
         };
     }

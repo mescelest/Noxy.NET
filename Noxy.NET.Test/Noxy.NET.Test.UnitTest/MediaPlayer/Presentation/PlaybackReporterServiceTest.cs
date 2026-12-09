@@ -571,6 +571,21 @@ public class PlaybackReporterServiceTest
     }
 
     [Fact]
+    public async Task WhenThisDeviceStopsBeingAController_ItLetsGoOfItsOwnSong_AndSavesTheShownQueueAtTheSessionsPosition()
+    {
+        _remote.Role = PlaybackRoleEnum.Controller;
+        _remote.RaiseChanged();
+        _remote.LeftPosition = TimeSpan.FromSeconds(40);
+
+        _remote.Role = PlaybackRoleEnum.Local;
+        _remote.RaiseChanged();
+        await WaitUntil(() => _queue.SavedPositionList.Count == 1);
+
+        Assert.Equal([40.0], _queue.SavedPositionList);
+        Assert.Contains("Unload", _player.CallList);
+    }
+
+    [Fact]
     public async Task SaveNow_WithNothingLoaded_KeepsTheSavedPosition()
     {
         _player.IsLoaded = false;

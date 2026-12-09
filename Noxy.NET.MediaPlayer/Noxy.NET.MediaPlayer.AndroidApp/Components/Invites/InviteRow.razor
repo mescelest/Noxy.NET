@@ -1,22 +1,14 @@
 @inherits BaseComponentElement
 
-<div @attributes="AdditionalAttributes" class="@CssClass">
-    <span class="text-ellipsis">@Invite.Email</span>
-    <span class="detail">@DetailText</span>
-    @if (IsWaiting)
-    {
-        <div class="actions">
-            @if (Code is not null)
-            {
-                <Button Type="@HTMLButtonTypeEnum.Button" @onclick="Copy">@AndroidTexts.InvitesCopy</Button>
-            }
-            <ButtonConfirm Status="StatusEnum.Error" OnConfirm="Revoke">
-                <ChildContent>@AndroidTexts.InvitesRevoke</ChildContent>
-                <ConfirmContent>@AndroidTexts.InvitesRevokeConfirm</ConfirmContent>
-            </ButtonConfirm>
-        </div>
-    }
-</div>
+<AdminRow @attributes="AdditionalAttributes" class="@CssClass" ID="Invite.ID" Icon="mail" Title="@Invite.Email" Detail="@DetailText" HasMenu="IsWaiting">
+    <MenuContent Context="close">
+        @if (Code is not null)
+        {
+            <MenuButton Icon="content_copy" Text="@AndroidTexts.InvitesCopy" OnClick="() => Copy(close)"/>
+        }
+        <MenuConfirmButton Icon="block" Text="@AndroidTexts.InvitesRevoke" OnConfirm="() => Revoke(close)"/>
+    </MenuContent>
+</AdminRow>
 
 @code {
 
@@ -36,13 +28,15 @@
     private bool IsWaiting => Invite.Status == InviteStatusEnum.Waiting;
     private string DetailText => string.Format(AndroidTexts.InvitesDetail, InviteListModel.StatusTextOf(Invite), InviteListModel.ExpiresTextOf(Invite));
 
-    private async Task Copy()
+    private async Task Copy(Func<Task> close)
     {
+        await close();
         if (Code is not null) await OnCopy.InvokeAsync(Code);
     }
 
-    private async Task Revoke()
+    private async Task Revoke(Func<Task> close)
     {
+        await close();
         await OnRevoke.InvokeAsync(Invite.ID);
     }
 

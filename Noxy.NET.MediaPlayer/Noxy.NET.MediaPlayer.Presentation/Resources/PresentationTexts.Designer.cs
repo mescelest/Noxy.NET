@@ -278,6 +278,18 @@ namespace Noxy.NET.MediaPlayer.Presentation.Resources {
         /// <summary>
         ///     Looks up a localized string similar to Allow the same song twice.
         /// </summary>
+        public static string PlaylistPictureChoose {
+            get {
+                return ResourceManager.GetString("PlaylistPictureChoose", resourceCulture);
+            }
+        }
+        
+        public static string PlaylistPictureRemove {
+            get {
+                return ResourceManager.GetString("PlaylistPictureRemove", resourceCulture);
+            }
+        }
+        
         public static string FieldAllowDuplicates {
             get {
                 return ResourceManager.GetString("FieldAllowDuplicates", resourceCulture);

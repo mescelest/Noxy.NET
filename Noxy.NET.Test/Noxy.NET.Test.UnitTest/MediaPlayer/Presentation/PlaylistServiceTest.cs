@@ -124,10 +124,8 @@ public class PlaylistServiceTest
         (Guid id, _) = await HoldDetail(2);
 
         await _store.GetPlaylistDetail(id);
-        await _service.Refresh(id);
 
         Assert.Empty(_download.QueueMissingList);
-        Assert.Equal([id], _sync.PlaylistDetailSyncList);
     }
 
     [Fact]
@@ -203,6 +201,28 @@ public class PlaylistServiceTest
 
         Assert.Equal([2, 3], _sync.PlaylistLocalList.Select(x => x.EntryCount));
         Assert.Equal(before.EntryList.Select(x => x.ID), (await _store.GetPlaylistDetail(id))!.EntryList.Select(x => x.ID));
+    }
+
+    [Fact]
+    public async Task RemoveEntryList_ShowsTheShorterDurationAtOnce()
+    {
+        (Guid id, _) = await HoldDetail(0);
+        ResponsePlaylistDetail held = (await _store.GetPlaylistDetail(id))!;
+
+        ResponsePlaylistEntry Entry(int position, int seconds)
+        {
+            ResponseMediaFile media = new() { ID = Guid.CreateVersion7(), Title = "Media", ContentType = "audio/mpeg", SizeBytes = 1, Duration = TimeSpan.FromSeconds(seconds), TimeCreated = DateTime.UtcNow, TimeModified = DateTime.UtcNow };
+            return new() { ID = Guid.CreateVersion7(), MediaFileID = media.ID, Position = position, MediaFile = media };
+        }
+
+        held.EntryList.AddRange([Entry(0, 60), Entry(1, 150)]);
+        await _store.SavePlaylistDetail(held);
+        _api.WriteFailure = new HttpRequestException("down");
+        await _store.SavePlaylist(held);
+
+        await Assert.ThrowsAsync<HttpRequestException>(() => _service.RemoveEntryList(id, [held.EntryList[0].ID]));
+
+        Assert.Equal(TimeSpan.FromSeconds(150), _sync.PlaylistLocalList[0].Duration);
     }
 
     [Fact]

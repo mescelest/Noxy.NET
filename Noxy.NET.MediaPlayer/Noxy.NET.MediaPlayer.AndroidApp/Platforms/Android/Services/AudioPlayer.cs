@@ -48,6 +48,18 @@ public class AudioPlayer : Object, IAudioPlayer, AudioManager.IOnAudioFocusChang
     {
         _timer = new(_ => Changed?.Invoke(), null, Timeout.Infinite, Timeout.Infinite);
         _fadeTimer = new(_ => FadeStep(), null, Timeout.Infinite, Timeout.Infinite);
+
+        // Sent when the sound is about to move to the speaker: headphones pulled out or disconnected. The player lives as long as the app, so the receiver is never taken off.
+        IntentFilter noisy = new(AudioManager.ActionAudioBecomingNoisy);
+        if (OperatingSystem.IsAndroidVersionAtLeast(33)) Android.App.Application.Context.RegisterReceiver(new NoisyReceiver(this), noisy, ReceiverFlags.NotExported);
+        else Android.App.Application.Context.RegisterReceiver(new NoisyReceiver(this), noisy);
+    }
+
+    // A pause like one the user asked for: unlike a short loss of the audio focus, nothing resumes by itself afterwards.
+    private void PauseForNoise()
+    {
+        _ = Pause();
+        OutputLost?.Invoke();
     }
 
     public event Action? Changed;
@@ -57,6 +69,8 @@ public class AudioPlayer : Object, IAudioPlayer, AudioManager.IOnAudioFocusChang
     public event Action? Advanced;
 
     public event Action<string>? Failed;
+
+    public event Action? OutputLost;
 
     public TimeSpan Position => _current?.Position ?? TimeSpan.Zero;
 
@@ -562,6 +576,14 @@ public class AudioPlayer : Object, IAudioPlayer, AudioManager.IOnAudioFocusChang
                 lock (_lock) _resumeOnFocus = false;
                 PauseSlots();
                 break;
+        }
+    }
+
+    private sealed class NoisyReceiver(AudioPlayer owner) : BroadcastReceiver
+    {
+        public override void OnReceive(Context? context, Intent? intent)
+        {
+            if (intent?.Action == AudioManager.ActionAudioBecomingNoisy) owner.PauseForNoise();
         }
     }
 

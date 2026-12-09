@@ -141,6 +141,25 @@ public class PlayerServiceTest
         await _queue.Apply(new() { Edit = QueueEditEnum.AddToQueue, ItemID = Guid.NewGuid(), MediaFileID = mediaFileID });
     }
 
+    [Fact]
+    public async Task Resume_WhenTheQueueHasAnotherSongThanTheLoadedOne_PlaysTheQueuesSong()
+    {
+        Guid own = await AddMedia();
+        Guid other = await AddMedia();
+        await Start(own);
+        await _player.Pause();
+        ResponseQueue snapshot = _queue.GetSnapshot();
+        await _queue.ReplaceWithSnapshot(new()
+        {
+            QueueRevision = snapshot.QueueRevision + 1, Source = null, HistoryList = [], Current = new(Guid.NewGuid(), other), UserQueueList = [], SourceList = []
+        }, false);
+
+        Assert.True(await _player.Resume());
+
+        Assert.Equal(await PathOf(other), _audio.LoadedPath);
+        Assert.True(_audio.IsPlaying);
+    }
+
     private async Task PlayNext(Guid mediaFileID)
     {
         await _queue.Apply(new() { Edit = QueueEditEnum.PlayNext, ItemID = Guid.NewGuid(), MediaFileID = mediaFileID });
@@ -192,6 +211,29 @@ public class PlayerServiceTest
         Assert.False(_player.IsWaiting);
         Assert.Equal([$"Load {await PathOf(id)}"], LoadList);
         Assert.True(_audio.IsPlaying);
+    }
+
+    [Fact]
+    public async Task OutputLost_WhileTheSongIsStillDownloading_LoadsItWithoutPlaying()
+    {
+        Guid id = await AddMedia(false);
+        TaskCompletionSource gate = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        _download.EnsureHandler = async downloaded =>
+        {
+            await gate.Task;
+            _storeFile.Hold(downloaded, [1, 2, 3]);
+
+            return true;
+        };
+
+        Task play = Start(id);
+        await WaitUntil(() => _player.IsWaiting);
+        _audio.RaiseOutputLost();
+        gate.SetResult();
+        await play;
+
+        Assert.Single(LoadList);
+        Assert.DoesNotContain("Play", _audio.CallList);
     }
 
     [Fact]

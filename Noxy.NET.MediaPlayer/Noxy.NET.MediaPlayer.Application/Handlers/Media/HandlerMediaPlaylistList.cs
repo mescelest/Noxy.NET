@@ -19,6 +19,12 @@ public class HandlerMediaPlaylistList(IUnitOfWorkFactory factoryUnitOfWork) : IQ
 
         List<EntityPlaylist> playlistList = await uow.Playlist.GetPlaylistListByMediaFileID(query.UserID, query.ID, cancellationToken);
 
-        return [.. playlistList.Select(x => x.ToResponse(x.EntryList.Count))];
+        List<ResponsePlaylist> responseList = [];
+        foreach (EntityPlaylist playlist in playlistList)
+        {
+            responseList.Add(playlist.ToResponse(playlist.EntryList.Count, await uow.Playlist.GetDuration([.. playlist.EntryList.Select(x => x.MediaFileID)], cancellationToken)));
+        }
+
+        return responseList;
     }
 }

@@ -10,5 +10,6 @@ public enum MediaHubMethodEnum
     SendCommand,
     Transfer,
     JoinSession,
-    LeaveSession
+    LeaveSession,
+    RenameDevice
 }

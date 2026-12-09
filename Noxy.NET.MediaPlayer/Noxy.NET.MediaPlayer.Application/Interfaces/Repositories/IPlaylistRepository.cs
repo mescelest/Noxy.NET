@@ -20,6 +20,9 @@ public interface IPlaylistRepository
     // In the order of the user's own positions, 0 first, without entries.
     Task<List<PlaylistSummary>> GetPlaylistSummaryList(Guid userID, CancellationToken cancellationToken = default);
 
+    // How long the songs last together; a song named twice counts twice.
+    Task<TimeSpan> GetDuration(IReadOnlyCollection<Guid> mediaFileIDList, CancellationToken cancellationToken = default);
+
     Task<List<PlaylistStamp>> GetPlaylistStampList(Guid userID, CancellationToken cancellationToken = default);
 
     // The media file ID and the media file's modified time of every entry of the owner's playlist, a repeated media file once per entry. Empty for an unknown or another user's playlist.

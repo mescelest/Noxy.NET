@@ -346,6 +346,29 @@ public class ApiClient(HttpClient client, ISessionService serviceSession, IServe
         await EnsureSuccess(response);
     }
 
+    public async Task<byte[]?> GetPlaylistArt(Guid id)
+    {
+        using HttpResponseMessage response = await Send(HttpMethod.Get, $"{PlaylistPath}/{id}/{ArtSegment}", null, null);
+        if (response.StatusCode == HttpStatusCode.NotFound) return null;
+
+        await EnsureSuccess(response);
+        return await response.Content.ReadAsByteArrayAsync();
+    }
+
+    public async Task<ResponsePlaylist> SetPlaylistArt(Guid id, byte[] picture, string contentType)
+    {
+        using HttpResponseMessage response = await Send(HttpMethod.Put, $"{PlaylistPath}/{id}/{ArtSegment}", null, null, contentFactory: () => BuildPictureContent(picture, contentType));
+        await EnsureSuccess(response);
+        return await response.Content.ReadFromJsonAsync<ResponsePlaylist>() ?? throw new HttpRequestException("The server answered with no playlist.");
+    }
+
+    public async Task<ResponsePlaylist> RemovePlaylistArt(Guid id)
+    {
+        using HttpResponseMessage response = await Send(HttpMethod.Delete, $"{PlaylistPath}/{id}/{ArtSegment}", null, null);
+        await EnsureSuccess(response);
+        return await response.Content.ReadFromJsonAsync<ResponsePlaylist>() ?? throw new HttpRequestException("The server answered with no playlist.");
+    }
+
     public async Task MarkPlaylistPlayed(Guid id)
     {
         using HttpResponseMessage response = await Send(HttpMethod.Post, $"{PlaylistPath}/{id}/{PlayedSegment}", null, null);

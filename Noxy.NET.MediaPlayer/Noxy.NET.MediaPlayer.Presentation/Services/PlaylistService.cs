@@ -4,6 +4,7 @@ using Noxy.NET.MediaPlayer.Domain.Responses.Playlist;
 using Noxy.NET.MediaPlayer.Presentation.Enums;
 using Noxy.NET.MediaPlayer.Presentation.Interfaces.Services;
 using Noxy.NET.MediaPlayer.Presentation.Interfaces.Stores;
+using Noxy.NET.MediaPlayer.Presentation.Models;
 
 namespace Noxy.NET.MediaPlayer.Presentation.Services;
 
@@ -35,11 +36,6 @@ public class PlaylistService(IApiClient clientApi, ISyncService serviceSync, IDo
         await serviceSync.SyncPlaylistDetail(id);
     }
 
-    public async Task Refresh(Guid id)
-    {
-        await serviceSync.SyncPlaylistDetail(id);
-    }
-
     public async Task DownloadAll(Guid id)
     {
         await DownloadMissing(id);
@@ -63,6 +59,12 @@ public class PlaylistService(IApiClient clientApi, ISyncService serviceSync, IDo
     public async Task Edit(Guid id, string name, bool allowDuplicates, Optional<int?> artHue = default)
     {
         await Update(id, new() { Name = new(name.Trim()), AllowDuplicates = new(allowDuplicates), ArtHue = artHue });
+    }
+
+    public async Task SetArt(Guid id, PickedPicture? picture)
+    {
+        ResponsePlaylist answer = picture is null ? await clientApi.RemovePlaylistArt(id) : await clientApi.SetPlaylistArt(id, picture.Bytes, picture.ContentType);
+        await serviceSync.ApplyPlaylistUpdated(answer);
     }
 
     public async Task RemoveEntryList(Guid id, List<Guid> entryIDList)
@@ -179,10 +181,12 @@ public class PlaylistService(IApiClient clientApi, ISyncService serviceSync, IDo
             AllowDuplicates = detail.AllowDuplicates,
             Position = detail.Position,
             EntryCount = entryList.Count,
+            Duration = TimeSpan.FromTicks(entryList.Sum(x => x.MediaFile.Duration?.Ticks ?? 0)),
             TimeCreated = detail.TimeCreated,
             TimeModified = detail.TimeModified,
             TimeLastPlayed = detail.TimeLastPlayed,
             ArtHue = detail.ArtHue,
+            TimeArtModified = detail.TimeArtModified,
             EntryList = [.. entryList.Select((x, index) => new ResponsePlaylistEntry { ID = x.ID, MediaFileID = x.MediaFileID, Position = index, MediaFile = x.MediaFile })]
         };
 
@@ -206,10 +210,12 @@ public class PlaylistService(IApiClient clientApi, ISyncService serviceSync, IDo
             AllowDuplicates = allowDuplicates ?? playlist.AllowDuplicates,
             Position = position ?? playlist.Position,
             EntryCount = playlist.EntryCount,
+            Duration = playlist.Duration,
             TimeCreated = playlist.TimeCreated,
             TimeModified = playlist.TimeModified,
             TimeLastPlayed = playlist.TimeLastPlayed,
-            ArtHue = artHue.HasValue ? artHue.Value : playlist.ArtHue
+            ArtHue = artHue.HasValue ? artHue.Value : playlist.ArtHue,
+            TimeArtModified = playlist.TimeArtModified
         };
     }
 

@@ -91,14 +91,14 @@ public class EntityPlaylistExtensionTest
     public void ToResponse_CarriesTheLastPlayedTimeAsUtc_OrNullWhenNeverPlayed()
     {
         EntityPlaylist playlist = CreatePlaylist();
-        Assert.Null(playlist.ToResponse(0).TimeLastPlayed);
+        Assert.Null(playlist.ToResponse(0, TimeSpan.Zero).TimeLastPlayed);
         Assert.Null(playlist.ToDetailResponse().TimeLastPlayed);
 
         // The database hands the time back without a kind.
         playlist.TimeLastPlayed = new DateTime(2026, 5, 6, 7, 8, 9, DateTimeKind.Unspecified);
 
-        Assert.Equal(new DateTime(2026, 5, 6, 7, 8, 9, DateTimeKind.Utc), playlist.ToResponse(0).TimeLastPlayed);
-        Assert.Equal(DateTimeKind.Utc, playlist.ToResponse(0).TimeLastPlayed?.Kind);
+        Assert.Equal(new DateTime(2026, 5, 6, 7, 8, 9, DateTimeKind.Utc), playlist.ToResponse(0, TimeSpan.Zero).TimeLastPlayed);
+        Assert.Equal(DateTimeKind.Utc, playlist.ToResponse(0, TimeSpan.Zero).TimeLastPlayed?.Kind);
         Assert.Equal(DateTimeKind.Utc, playlist.ToDetailResponse().TimeLastPlayed?.Kind);
     }
 }

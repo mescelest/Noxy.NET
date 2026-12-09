@@ -1,0 +1,28 @@
+@inject NavigationManager Navigation
+@implements IDisposable
+
+<PlaylistMenu ID="ID" IsOpen="IsOpen"/>
+
+@code {
+
+    [Parameter, EditorRequired]
+    public Guid ID { get; set; }
+
+    private bool IsOpen => Navigation.IsRowMenuOpen(ID.ToString());
+
+    protected override void OnInitialized()
+    {
+        Navigation.LocationChanged += OnLocationChanged;
+    }
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs args)
+    {
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose()
+    {
+        Navigation.LocationChanged -= OnLocationChanged;
+    }
+
+}

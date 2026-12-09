@@ -1,32 +1,34 @@
 @inherits BaseComponentElement
 
-<div @attributes="AdditionalAttributes" class="@CssClass">
-    <span class="text-ellipsis">@User.Email</span>
-    <span class="detail">@DetailText</span>
-    @if (CanEditRoleCurrent)
-    {
-        <InputControlSelect TOption="Guid?" OptionList="OptionIDSet" aria-label="@AndroidTexts.AdminRole" Value="@User.RoleID" ValueChanged="ChangeRole">
-            @NameOf(context)
-        </InputControlSelect>
-    }
-    @if (HasActions)
-    {
-        <div class="actions">
-            @foreach (UserRemovalActionEnum action in ActionList)
-            {
-                <ButtonConfirm @key="action" Status="StatusOf(action)" OnConfirm="() => Act(action)">
-                    <ChildContent>@TextOf(action)</ChildContent>
-                    <ConfirmContent>@ConfirmTextOf(action)</ConfirmContent>
-                </ButtonConfirm>
-            }
-        </div>
-    }
-</div>
+<AdminRow @attributes="AdditionalAttributes" class="@CssClass" ID="User.ID" Title="@User.Email" Detail="@DetailText" HasMenu="HasActions">
+    <ChildContent>
+        @if (CanEditRoleCurrent)
+        {
+            <InputControlSelect TOption="Guid?" OptionList="OptionIDSet" aria-label="@AndroidTexts.AdminRole" Value="@User.RoleID" ValueChanged="ChangeRole">
+                @NameOf(context)
+            </InputControlSelect>
+        }
+        else
+        {
+            <span>@RoleText</span>
+        }
+    </ChildContent>
+    <MenuContent Context="close">
+        @foreach (UserRemovalActionEnum action in ActionList)
+        {
+            <MenuConfirmButton @key="action" Icon="@IconOf(action)" Text="@TextOf(action)" OnConfirm="() => Act(action, close)"/>
+        }
+    </MenuContent>
+</AdminRow>
 
 @code {
 
     [Parameter, EditorRequired]
     public ResponseUser User { get; set; } = null!;
+
+    // The row of the signed-in user.
+    [Parameter, EditorRequired]
+    public bool IsCaller { get; set; }
 
     [Parameter]
     public bool? CanEditRole { get; set; }
@@ -54,9 +56,21 @@
     private bool HasActions => !IsBlockedCurrent && ActionList.Count > 0;
     private HashSet<Guid?> OptionIDSet => [.. RoleOptionList.Select(x => x.ID)];
     private string NameOf(Guid? roleID) => RoleOptionList.FirstOrDefault(x => x.ID == roleID).Name ?? string.Empty;
-    private string DetailText => string.Format(AndroidTexts.AdminUserDetail, AdminUserListModel.RoleTextOf(User), AdminUserListModel.StateDetailOf(User), AdminUserListModel.InvitedByTextOf(User));
+    private string DetailText => string.Format(AndroidTexts.AdminUserDetail, AdminUserListModel.StateDetailOf(User), AdminUserListModel.InvitedByTextOf(User));
 
-    private static StatusEnum StatusOf(UserRemovalActionEnum action) => action == UserRemovalActionEnum.Restore ? StatusEnum.Highlight : StatusEnum.Error;
+    // Where the role cannot be chosen: your own row says it is you, any other names the role.
+    private string RoleText => IsCaller ? AndroidTexts.AdminUserYou : AdminUserListModel.RoleTextOf(User);
+
+    private static string IconOf(UserRemovalActionEnum action)
+    {
+        return action switch
+        {
+                UserRemovalActionEnum.SoftRemove => "person_remove",
+                UserRemovalActionEnum.Restore => "restore",
+                UserRemovalActionEnum.HardRemove => "delete_forever",
+                _ => throw new InvalidEnumArgumentException(nameof(action), (int)action, typeof(UserRemovalActionEnum))
+        };
+    }
 
     private static string TextOf(UserRemovalActionEnum action)
     {
@@ -69,24 +83,14 @@
         };
     }
 
-    private static string ConfirmTextOf(UserRemovalActionEnum action)
-    {
-        return action switch
-        {
-                UserRemovalActionEnum.SoftRemove => AndroidTexts.AdminSoftRemoveConfirm,
-                UserRemovalActionEnum.Restore => AndroidTexts.AdminRestoreConfirm,
-                UserRemovalActionEnum.HardRemove => AndroidTexts.AdminHardRemoveConfirm,
-                _ => throw new InvalidEnumArgumentException(nameof(action), (int)action, typeof(UserRemovalActionEnum))
-        };
-    }
-
     private async Task ChangeRole(Guid? roleID)
     {
         await OnRoleChanged.InvokeAsync((User.ID, roleID));
     }
 
-    private async Task Act(UserRemovalActionEnum action)
+    private async Task Act(UserRemovalActionEnum action, Func<Task> close)
     {
+        await close();
         await OnAction.InvokeAsync((User.ID, action));
     }
 

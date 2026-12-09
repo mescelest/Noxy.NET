@@ -1,0 +1,100 @@
+@inject NavigationManager Navigation
+@inject IJSRuntime JS
+@inherits BaseComponentElement
+@implements IDisposable
+
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    <div class="head" @oncontextmenu="OpenMenu" @oncontextmenu:preventDefault>
+        @if (Icon is not null)
+        {
+            <MaterialIcon Icon="@Icon" Size="IconSizeEnum.Medium"/>
+        }
+        <span class="text">
+            <span class="text-ellipsis">@Title</span>
+            <span class="detail">@Detail</span>
+        </span>
+        @if (ChildContent is not null)
+        {
+            <span class="aside">@ChildContent</span>
+        }
+        @if (HasMenuCurrent)
+        {
+            <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" IsIcon="true" title="@AndroidTexts.AdminRowMenu" aria-label="@AndroidTexts.AdminRowMenu" @onclick="OpenMenu">
+                <MaterialIcon Icon="more_vert" Size="IconSizeEnum.Medium"/>
+            </Button>
+        }
+    </div>
+    @if (HasMenuCurrent && MenuContent is not null)
+    {
+        <BottomSheet IsOpen="IsOpen" Label="@Title">
+            <h2 class="text-ellipsis">@Title</h2>
+            @* Made anew each time the menu opens, so a button left asking for its second tap does not stay so. *@
+            <div class="choices" @key="_openCount">
+                @MenuContent(Close)
+            </div>
+        </BottomSheet>
+    }
+</div>
+
+@code {
+
+    // Names this row among the rows of the page.
+    [Parameter, EditorRequired]
+    public Guid ID { get; set; }
+
+    // Before the title; none by default, the divider tells the rows apart.
+    [Parameter]
+    public string? Icon { get; set; }
+
+    [Parameter, EditorRequired]
+    public string Title { get; set; } = string.Empty;
+
+    [Parameter, EditorRequired]
+    public string Detail { get; set; } = string.Empty;
+
+    [Parameter]
+    public bool? HasMenu { get; set; }
+    private bool HasMenuCurrent => HasMenu ?? false;
+
+    // At the end of the row, before the menu button.
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    // The choices of the menu. Each is given the way to close the menu, which it takes before acting.
+    [Parameter]
+    public RenderFragment<Func<Task>>? MenuContent { get; set; }
+
+    private int _openCount;
+
+    private bool IsOpen => Navigation.IsRowMenuOpen(ID.ToString());
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        Navigation.LocationChanged += OnLocationChanged;
+    }
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs args)
+    {
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    private void OpenMenu()
+    {
+        if (!HasMenuCurrent || IsOpen) return;
+
+        _openCount++;
+        Navigation.OpenRowMenu(ID.ToString());
+    }
+
+    private async Task Close()
+    {
+        if (IsOpen) await JS.InvokeVoidAsync("history.back");
+    }
+
+    public void Dispose()
+    {
+        Navigation.LocationChanged -= OnLocationChanged;
+    }
+
+}

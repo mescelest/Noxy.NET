@@ -73,7 +73,7 @@ public class UserDataRemovalServiceTest : IDisposable
 
         await File.WriteAllBytesAsync(LibraryPath($"{tag}.mp3"), [1, 2, 3], Token);
         await File.WriteAllBytesAsync(StagingPath($"{tag}.staged"), [1, 2, 3], Token);
-        await _art.SaveAlbumArt(album.ID, [1, 2, 3], Token);
+        await _art.SaveArt(album.ID, [1, 2, 3], Token);
         return album.ID;
     }
 

@@ -1,0 +1,42 @@
+@inherits BaseComponentElement
+
+@if (Mark != PlaylistMarkEnum.None)
+{
+    <span @attributes="AdditionalAttributes" class="@CssClass" title="@Text" role="img" aria-label="@Text" data-state="@Mark">
+        @if (IsPlaying)
+        {
+            <PlayingIndicator/>
+        }
+        else
+        {
+            <MaterialIcon Icon="@Icon" Size="IconSizeEnum.Small"/>
+        }
+    </span>
+}
+
+@code {
+
+    [Parameter, EditorRequired]
+    public PlaylistMarkEnum Mark { get; set; }
+
+    private bool IsPlaying => Mark == PlaylistMarkEnum.Playing;
+
+    private string Icon => Mark switch
+    {
+            PlaylistMarkEnum.Playing => throw new InvalidOperationException("Playing is drawn by the playing indicator."),
+            PlaylistMarkEnum.Downloading => "downloading",
+            PlaylistMarkEnum.Downloaded => "check_circle",
+            PlaylistMarkEnum.None => throw new InvalidOperationException("Nothing is drawn for no mark."),
+            _ => throw new InvalidEnumArgumentException(nameof(Mark), (int)Mark, typeof(PlaylistMarkEnum))
+    };
+
+    private string Text => Mark switch
+    {
+            PlaylistMarkEnum.Playing => AppTexts.PlaylistMarkPlaying,
+            PlaylistMarkEnum.Downloading => AppTexts.PlaylistMarkDownloading,
+            PlaylistMarkEnum.Downloaded => AppTexts.PlaylistMarkDownloaded,
+            PlaylistMarkEnum.None => throw new InvalidOperationException("Nothing is drawn for no mark."),
+            _ => throw new InvalidEnumArgumentException(nameof(Mark), (int)Mark, typeof(PlaylistMarkEnum))
+    };
+
+}
