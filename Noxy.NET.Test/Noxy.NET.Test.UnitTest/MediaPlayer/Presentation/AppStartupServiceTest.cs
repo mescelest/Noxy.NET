@@ -340,6 +340,66 @@ public class AppStartupServiceTest
         Assert.DoesNotContain(_logger.EntryList, x => x.Message.Contains("secret"));
     }
 
+    // A PC wakes from sleep: the token refresh inside EnsureOwner finds no network.
+    [Fact]
+    public async Task Start_WhenTheNetworkIsDownWhileEnsuringTheOwner_LogsAWarning_DoesNotThrow_AndDoesNotSyncOrConnect()
+    {
+        _serviceLocalDataOwner.OnEnsureOwner = () => throw new HttpRequestException("A socket operation was attempted to an unreachable host.");
+
+        await _serviceStartup.Start();
+
+        Assert.Contains(_logger.EntryList, x => x.Level == LogLevel.Warning);
+        Assert.DoesNotContain(_logger.EntryList, x => x.Level == LogLevel.Error);
+        Assert.Empty(_serviceSync.CallList);
+        Assert.Equal(0, _serviceHub.StartCount);
+        Assert.True(_serviceStartup.HasRestored);
+    }
+
+    [Fact]
+    public async Task Start_WhenTheNetworkIsDownWhileEnsuringTheOwner_TriesAgainOnceTheNetworkIsBack()
+    {
+        _serviceLocalDataOwner.OnEnsureOwner = () => throw new HttpRequestException("A socket operation was attempted to an unreachable host.");
+        await _serviceStartup.Start();
+        await WaitUntil(() => _delay.PendingCount == 1);
+
+        _serviceLocalDataOwner.OnEnsureOwner = null;
+        _delay.ReleaseAll();
+
+        await WaitUntil(() => _serviceHub.StartCount == 1);
+        await WaitUntil(() => !_serviceStartup.IsRetrying);
+        Assert.Single(_delay.DelayList);
+    }
+
+    [Fact]
+    public async Task ARetryThatFindsNoNetworkWhileConnecting_KeepsRetryingWithGrowingDelays()
+    {
+        _serviceLocalDataOwner.OnEnsureOwner = () => throw new HttpRequestException("A socket operation was attempted to an unreachable host.");
+        await _serviceStartup.Start();
+        await WaitUntil(() => _delay.PendingCount == 1);
+
+        _delay.ReleaseAll();
+        await WaitUntil(() => _delay.PendingCount == 1 && _delay.DelayList.Count == 2);
+
+        Assert.Equal([5, 10], _delay.DelayList.Select(x => (int)x.TotalSeconds));
+        Assert.Equal(0, _serviceHub.StartCount);
+
+        _serviceLocalDataOwner.OnEnsureOwner = null;
+        _delay.ReleaseAll();
+
+        await WaitUntil(() => _serviceHub.StartCount == 1);
+    }
+
+    [Fact]
+    public async Task Connect_WhenTheNetworkIsDown_StartsTheRetryLoop()
+    {
+        _serviceLocalDataOwner.OnEnsureOwner = () => throw new HttpRequestException("A socket operation was attempted to an unreachable host.");
+
+        await _serviceStartup.Connect();
+
+        await WaitUntil(() => _delay.PendingCount == 1);
+        Assert.Equal(0, _serviceHub.StartCount);
+    }
+
     #endregion -- Offline start-up --
 
     [Fact]

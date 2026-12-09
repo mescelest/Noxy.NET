@@ -1,0 +1,35 @@
+.MetadataBrowseRow {
+    display: flex;
+    flex-flow: row;
+    flex: 0 0 auto;
+    align-items: center;
+    height: var(--size-control-xl);
+    column-gap: var(--size-gap-xxs);
+    user-select: none;
+}
+
+a {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    min-width: 0;
+    height: 100%;
+    color: inherit;
+    text-decoration: none;
+}
+
+.names {
+    display: flex;
+    flex-flow: column;
+    row-gap: var(--size-gap-tiny);
+    min-width: 0;
+}
+
+.title {
+    font: var(--font-body);
+}
+
+.count {
+    color: var(--color-muted);
+    font: var(--font-message);
+}

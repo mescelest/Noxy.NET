@@ -540,15 +540,6 @@ public static string PlaylistColorHue {
         }
 
         /// <summary>
-        ///     Looks up a localized string similar to Organiser.
-        /// </summary>
-        public static string OrganiserTitle {
-            get {
-                return ResourceManager.GetString("OrganiserTitle", resourceCulture);
-            }
-        }
-
-        /// <summary>
         ///     Looks up a localized string similar to Album.
         /// </summary>
         public static string AlbumTitle {
@@ -3398,6 +3389,186 @@ public static string PlaylistColorHue {
         public static string LyricsLineLabel {
             get {
                 return ResourceManager.GetString("LyricsLineLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Organiser.
+        /// </summary>
+        public static string MetadataBrowseTitle {
+            get {
+                return ResourceManager.GetString("MetadataBrowseTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Artists.
+        /// </summary>
+        public static string MetadataBrowseTabArtist {
+            get {
+                return ResourceManager.GetString("MetadataBrowseTabArtist", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Albums.
+        /// </summary>
+        public static string MetadataBrowseTabAlbum {
+            get {
+                return ResourceManager.GetString("MetadataBrowseTabAlbum", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Genres.
+        /// </summary>
+        public static string MetadataBrowseTabGenre {
+            get {
+                return ResourceManager.GetString("MetadataBrowseTabGenre", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to 1 song.
+        /// </summary>
+        public static string MetadataBrowseCountOne {
+            get {
+                return ResourceManager.GetString("MetadataBrowseCountOne", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to {0} songs.
+        /// </summary>
+        public static string MetadataBrowseCount {
+            get {
+                return ResourceManager.GetString("MetadataBrowseCount", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Nothing here yet.
+        /// </summary>
+        public static string MetadataBrowseEmpty {
+            get {
+                return ResourceManager.GetString("MetadataBrowseEmpty", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to No matches.
+        /// </summary>
+        public static string MetadataBrowseNoMatches {
+            get {
+                return ResourceManager.GetString("MetadataBrowseNoMatches", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Add {0}.
+        /// </summary>
+        public static string MetadataBrowseAdd {
+            get {
+                return ResourceManager.GetString("MetadataBrowseAdd", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to New {0}.
+        /// </summary>
+        public static string MetadataBrowseCreateHeading {
+            get {
+                return ResourceManager.GetString("MetadataBrowseCreateHeading", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Menu of {0}.
+        /// </summary>
+        public static string MetadataBrowseRowMenu {
+            get {
+                return ResourceManager.GetString("MetadataBrowseRowMenu", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Merge into….
+        /// </summary>
+        public static string MetadataBrowseMerge {
+            get {
+                return ResourceManager.GetString("MetadataBrowseMerge", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Merge {0} into….
+        /// </summary>
+        public static string MetadataBrowseMergeHeading {
+            get {
+                return ResourceManager.GetString("MetadataBrowseMergeHeading", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Merge {0} into {1}? The songs of {0} move to {1}, and {0} is removed..
+        /// </summary>
+        public static string MetadataBrowseMergeConfirm {
+            get {
+                return ResourceManager.GetString("MetadataBrowseMergeConfirm", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Merge.
+        /// </summary>
+        public static string MetadataBrowseMergeApply {
+            get {
+                return ResourceManager.GetString("MetadataBrowseMergeApply", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Back.
+        /// </summary>
+        public static string MetadataBrowseMergeBack {
+            get {
+                return ResourceManager.GetString("MetadataBrowseMergeBack", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Merge others into this….
+        /// </summary>
+        public static string MetadataBrowseMergeOthers {
+            get {
+                return ResourceManager.GetString("MetadataBrowseMergeOthers", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Merge into {0}.
+        /// </summary>
+        public static string MetadataBrowseMergeOthersHeading {
+            get {
+                return ResourceManager.GetString("MetadataBrowseMergeOthersHeading", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Merge {0} item into {1}? Its songs move to {1}, and it is removed..
+        /// </summary>
+        public static string MetadataBrowseMergeOthersConfirmOne {
+            get {
+                return ResourceManager.GetString("MetadataBrowseMergeOthersConfirmOne", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Merge {0} items into {1}? Their songs move to {1}, and they are removed..
+        /// </summary>
+        public static string MetadataBrowseMergeOthersConfirmMany {
+            get {
+                return ResourceManager.GetString("MetadataBrowseMergeOthersConfirmMany", resourceCulture);
             }
         }
     }

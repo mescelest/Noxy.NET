@@ -3,6 +3,7 @@ using Noxy.NET.MediaPlayer.Domain.Responses.Metadata;
 using Noxy.NET.MediaPlayer.Domain.Responses.Setting;
 using Noxy.NET.MediaPlayer.Presentation.Enums;
 using Noxy.NET.MediaPlayer.Presentation.Exceptions;
+using Noxy.NET.MediaPlayer.Presentation.Extensions;
 using Noxy.NET.MediaPlayer.Presentation.Interfaces.Services;
 using Noxy.NET.MediaPlayer.Presentation.Models;
 
@@ -83,14 +84,17 @@ public class AppStartupService(
         SetRestored();
 
         // NoSession and Rejected end here: the user signs in. Offline keeps what is on the device available and tries again by itself.
-        if (result == RestoreResultEnum.SignedIn) await ConnectToServer();
+        if (result == RestoreResultEnum.SignedIn)
+        {
+            if (await ConnectToServer()) StartRetryLoop();
+        }
         else if (result == RestoreResultEnum.Offline) StartRetryLoop();
     }
 
     public async Task Connect()
     {
         SetRestored();
-        await ConnectToServer();
+        if (await ConnectToServer()) StartRetryLoop();
     }
 
     // Tries again now instead of at the end of the wait. Nothing to do when no retry is under way.
@@ -111,8 +115,8 @@ public class AppStartupService(
         return Task.CompletedTask;
     }
 
-    // Signed in: the rest of start-up.
-    private async Task ConnectToServer()
+    // Signed in: the rest of start-up. Answers true when the server could not be reached (the network is down, or went down on the way): the caller tries again later, since nothing else will.
+    private async Task<bool> ConnectToServer()
     {
         try
         {
@@ -126,14 +130,26 @@ public class AppStartupService(
                 SyncSubject(nameof(ResponseGenre), serviceMetadataSync.SyncGenreList));
             await serviceHub.Start();
             lock (_retryLock) _connected = true;
+
+            return false;
         }
         catch (ServerAddressMissingException)
         {
             // First run: nothing to do until the user has entered a server address.
+            return false;
+        }
+        catch (Exception exception) when (exception.IsOfflineFailure)
+        {
+            // Expected, for example right after the PC wakes from sleep: no stack trace, the retry loop deals with it.
+            logger.LogWarning("Starting the app's connection to the server failed, the server could not be reached: {Reason}", exception.Message);
+
+            return true;
         }
         catch (Exception exception)
         {
             logger.LogError(exception, "Starting the app's connection to the server failed.");
+
+            return false;
         }
     }
 
@@ -175,7 +191,12 @@ public class AppStartupService(
                         continue;
                     // A manual sign-in may have connected while the loop waited: the syncs and the hub must not run twice for it.
                     case RestoreResultEnum.SignedIn when !IsConnected:
-                        await ConnectToServer();
+                        if (await ConnectToServer())
+                        {
+                            attempt++;
+                            continue;
+                        }
+
                         break;
                     case RestoreResultEnum.NoSession:
                     case RestoreResultEnum.Rejected:

@@ -680,10 +680,6 @@
     <value>Lyrics editor</value>
         <comment>The page that edits lyrics, in the menu and the header.</comment>
   </data>
-    <data name="OrganiserTitle" xml:space="preserve">
-    <value>Organiser</value>
-        <comment>The organiser page, in the menu and the header.</comment>
-  </data>
     <data name="AlbumTitle" xml:space="preserve">
     <value>Album</value>
         <comment>The header of the page of one album.</comment>
@@ -1481,5 +1477,85 @@
     <data name="LyricsLineLabel" xml:space="preserve">
     <value>Text of the line</value>
         <comment>Label of the text box of a line.</comment>
+  </data>
+    <data name="MetadataBrowseTitle" xml:space="preserve">
+    <value>Organiser</value>
+        <comment>Title of the page that lists every artist, album and genre.</comment>
+  </data>
+    <data name="MetadataBrowseTabArtist" xml:space="preserve">
+    <value>Artists</value>
+        <comment>Tab of the list of artists.</comment>
+  </data>
+    <data name="MetadataBrowseTabAlbum" xml:space="preserve">
+    <value>Albums</value>
+        <comment>Tab of the list of albums.</comment>
+  </data>
+    <data name="MetadataBrowseTabGenre" xml:space="preserve">
+    <value>Genres</value>
+        <comment>Tab of the list of genres.</comment>
+  </data>
+    <data name="MetadataBrowseCountOne" xml:space="preserve">
+    <value>1 song</value>
+        <comment>The number of songs of an artist, album or genre, one.</comment>
+  </data>
+    <data name="MetadataBrowseCount" xml:space="preserve">
+    <value>{0} songs</value>
+        <comment>The number of songs of an artist, album or genre; {0} is the count.</comment>
+  </data>
+    <data name="MetadataBrowseEmpty" xml:space="preserve">
+    <value>Nothing here yet</value>
+        <comment>Shown when there are no items of the tab's kind.</comment>
+  </data>
+    <data name="MetadataBrowseNoMatches" xml:space="preserve">
+    <value>No matches</value>
+        <comment>Shown when the search matches no item.</comment>
+  </data>
+    <data name="MetadataBrowseAdd" xml:space="preserve">
+    <value>Add {0}</value>
+        <comment>Button that creates an item; {0} is its kind (artist, album or genre).</comment>
+  </data>
+    <data name="MetadataBrowseCreateHeading" xml:space="preserve">
+    <value>New {0}</value>
+        <comment>Heading of the sheet that creates an item; {0} is its kind.</comment>
+  </data>
+    <data name="MetadataBrowseRowMenu" xml:space="preserve">
+    <value>Menu of {0}</value>
+        <comment>Label of the button of a row that opens its menu; {0} is the name.</comment>
+  </data>
+    <data name="MetadataBrowseMerge" xml:space="preserve">
+    <value>Merge into…</value>
+        <comment>Starts merging the item into another one.</comment>
+  </data>
+    <data name="MetadataBrowseMergeHeading" xml:space="preserve">
+    <value>Merge {0} into…</value>
+        <comment>Heading of the sheet where the item to merge into is chosen; {0} is the name.</comment>
+  </data>
+    <data name="MetadataBrowseMergeConfirm" xml:space="preserve">
+    <value>Merge {0} into {1}? The songs of {0} move to {1}, and {0} is removed.</value>
+        <comment>Asks for a last yes before a merge.</comment>
+  </data>
+    <data name="MetadataBrowseMergeApply" xml:space="preserve">
+    <value>Merge</value>
+        <comment>Merges the item into the chosen one.</comment>
+  </data>
+    <data name="MetadataBrowseMergeBack" xml:space="preserve">
+    <value>Back</value>
+        <comment>Goes back from the question to the list of items.</comment>
+  </data>
+    <data name="MetadataBrowseMergeOthers" xml:space="preserve">
+    <value>Merge others into this…</value>
+        <comment>Starts merging other items into the item.</comment>
+  </data>
+    <data name="MetadataBrowseMergeOthersHeading" xml:space="preserve">
+    <value>Merge into {0}</value>
+        <comment>Heading of the sheet where the items that merge into this one are ticked; {0} is the name.</comment>
+  </data>
+    <data name="MetadataBrowseMergeOthersConfirmOne" xml:space="preserve">
+    <value>Merge {0} item into {1}? Its songs move to {1}, and it is removed.</value>
+        <comment>Asks for a last yes before one item is merged into another; {0} is 1, {1} the name.</comment>
+  </data>
+    <data name="MetadataBrowseMergeOthersConfirmMany" xml:space="preserve">
+    <value>Merge {0} items into {1}? Their songs move to {1}, and they are removed.</value>
+        <comment>Asks for a last yes before several items are merged into another; {0} is the count, {1} the name.</comment>
   </data>
 </root>

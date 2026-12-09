@@ -1,0 +1,114 @@
+.MetadataBrowse {
+    display: flex;
+    flex-flow: column;
+    flex: 1 1 auto;
+    row-gap: var(--size-gap-sm);
+}
+
+.tabs {
+    display: flex;
+    flex-flow: row;
+    flex: 0 0 auto;
+    border-bottom: var(--size-border-width-sm) solid var(--color-offset-primary-md);
+}
+
+.tabs > a {
+    display: flex;
+    flex: 1 1 0;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--size-control-lg);
+    padding: 0;
+    border-bottom: var(--size-border-width-sm) solid transparent;
+    color: var(--color-muted);
+    font: var(--font-label);
+    text-decoration: none;
+}
+
+.tabs > a[data-current] {
+    border-bottom-color: var(--color-highlight);
+    color: var(--color-highlight);
+}
+
+ul {
+    display: flex;
+    flex-flow: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.heading {
+    flex: 0 0 auto;
+    margin: 0;
+    padding: 0 0 var(--size-gap-xs);
+    font: var(--font-body);
+}
+
+.choices {
+    display: flex;
+    flex-flow: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    padding-top: var(--size-gap-xs);
+    border-top: var(--size-border-width-sm) solid var(--color-offset-primary-lg);
+}
+
+.block {
+    display: flex;
+    flex-flow: column;
+    flex: 0 0 auto;
+    padding-bottom: var(--size-gap-md);
+}
+
+.removals {
+    padding-bottom: 0;
+}
+
+.question {
+    margin: 0;
+    padding-bottom: var(--size-gap-sm);
+}
+
+.actions {
+    display: flex;
+    flex-flow: row;
+    justify-content: flex-end;
+    column-gap: var(--size-gap-xs);
+}
+
+/* The list takes the room the sheet leaves and scrolls, so the button under it stays in view. */
+.list {
+    display: flex;
+    flex-flow: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    padding-block: var(--size-gap-xs);
+    overflow: auto;
+}
+
+.targets > li > button {
+    display: flex;
+    flex-flow: row;
+    align-items: center;
+    column-gap: var(--size-gap-xs);
+    width: 100%;
+    min-height: var(--size-control-lg);
+    padding: 0 var(--size-gap-xxs);
+    border: none;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+}
+
+.name {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.count {
+    flex: 0 0 auto;
+    color: var(--color-muted);
+    font: var(--font-message);
+}

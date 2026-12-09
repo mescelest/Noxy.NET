@@ -19,6 +19,10 @@
     {
         <UploadSongsButton IsIconOnly="true"/>
     }
+    @if (Location.IsOrganiser)
+    {
+        <NewMetadataButton/>
+    }
     @if (Location.IsPlaylistList)
     {
         <NewPlaylistButton IsIconOnly="true"/>

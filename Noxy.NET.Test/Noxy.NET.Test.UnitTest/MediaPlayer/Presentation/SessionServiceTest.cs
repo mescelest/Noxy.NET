@@ -394,6 +394,26 @@ public class SessionServiceTest
         Assert.Equal("refresh-1", _storageSession.RefreshToken);
     }
 
+    // A PC wakes from sleep: the access token ran out meanwhile and the network is not back yet.
+    [Fact]
+    public async Task GetAccessToken_WhenItExpiredAndTheNetworkIsDown_Throws_KeepsTheSession_AndWorksOnceTheNetworkIsBack()
+    {
+        await _service.SignIn("a@example.com", "pw");
+        Advance(TimeSpan.FromHours(2));
+        _clientAuthApi.Failure = new HttpRequestException("A socket operation was attempted to an unreachable host.");
+
+        await Assert.ThrowsAsync<HttpRequestException>(() => _service.GetAccessToken());
+        await Assert.ThrowsAsync<HttpRequestException>(() => _service.GetAccessToken());
+
+        Assert.True(_service.IsSignedIn);
+        Assert.Equal("refresh-1", _storageSession.RefreshToken);
+
+        _clientAuthApi.Failure = null;
+
+        Assert.NotNull(await _service.GetAccessToken());
+        Assert.Equal("refresh-2", _storageSession.RefreshToken);
+    }
+
     [Fact]
     public async Task SignOut_ClearsEverything()
     {

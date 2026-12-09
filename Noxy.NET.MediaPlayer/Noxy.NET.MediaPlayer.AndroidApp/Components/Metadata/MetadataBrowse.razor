@@ -1,0 +1,312 @@
+@inject IState<FeatureMetadataListState> StateMetadataList
+@inject NavigationManager Navigation
+@inject IJSRuntime JS
+@inject IMetadataActionService ServiceMetadataAction
+@inject IToastService ServiceToast
+@inherits BaseComponentElementFluxor
+@implements IDisposable
+
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    <nav class="tabs">
+        @foreach (MetadataKindEnum kind in KindList)
+        {
+            <a href="@HrefOf(kind)" data-current="@IsCurrentKind(kind)">@TabTextOf(kind)</a>
+        }
+    </nav>
+
+    <SearchField Label="@AndroidTexts.ListSearch" Value="@_search" ValueChanged="ChangeSearch"/>
+
+    @if (AllList.Count == 0)
+    {
+        <EmptyState Title="@AndroidTexts.MetadataBrowseEmpty"/>
+    }
+    else if (ShownList.Count == 0)
+    {
+        <EmptyState Title="@AndroidTexts.MetadataBrowseNoMatches"/>
+    }
+    else
+    {
+        <ul>
+            @foreach (MetadataItem item in ShownList)
+            {
+                <MetadataBrowseRow @key="item.ID" Kind="Kind" Item="item" OnMenu="OpenRowMenu"/>
+            }
+        </ul>
+    }
+
+    <BottomSheet IsOpen="IsRowOpen" Label="@AndroidTexts.MetadataMenu">
+        @if (IsRowOpen && _item is { } item)
+        {
+            <h2 class="heading text-ellipsis">@item.Name</h2>
+            <div class="choices">
+                <div class="block">
+                    <MenuButton Icon="call_merge" Text="@AndroidTexts.MetadataBrowseMerge" Disabled="@IsMergeDisabled" OnClick="OpenMerge"/>
+                    <MenuButton Icon="call_merge" Text="@AndroidTexts.MetadataBrowseMergeOthers" Disabled="@IsMergeDisabled" OnClick="OpenMergeOthers"/>
+                </div>
+                <div class="block removals">
+                    <MenuConfirmButton Icon="delete" Text="@DeleteText" OnConfirm="DeleteItem"/>
+                </div>
+            </div>
+        }
+    </BottomSheet>
+
+    <BottomSheet IsOpen="IsMergeOpen" Label="@AndroidTexts.MetadataBrowseMerge">
+        @if (IsMergeOpen && _item is { } source)
+        {
+            <h2 class="heading text-ellipsis">@MergeHeadingOf(source)</h2>
+            @if (_target is { } target)
+            {
+                <div class="choices">
+                    <p class="question">@MergeQuestionOf(source, target)</p>
+                    <div class="actions">
+                        <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" @onclick="BackToTargets">@AndroidTexts.MetadataBrowseMergeBack</Button>
+                        <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" @onclick="Merge">@AndroidTexts.MetadataBrowseMergeApply</Button>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="choices">
+                    <SearchField Label="@AndroidTexts.ListSearch" Value="@_mergeSearch" ValueChanged="ChangeMergeSearch"/>
+                    <div class="list">
+                        <ul class="targets">
+                            @foreach (MetadataItem candidate in MergeTargetList)
+                            {
+                                <li @key="candidate.ID">
+                                    <button type="button" @onclick="() => ChooseTarget(candidate)">
+                                        <span class="name text-ellipsis">@candidate.Name</span>
+                                        <span class="count">@CountTextOf(candidate)</span>
+                                    </button>
+                                </li>
+                            }
+                        </ul>
+                    </div>
+                </div>
+            }
+        }
+    </BottomSheet>
+
+    <BottomSheet IsOpen="IsMergeOthersOpen" Label="@AndroidTexts.MetadataBrowseMergeOthers">
+        @if (IsMergeOthersOpen && _item is { } keeper)
+        {
+            <h2 class="heading text-ellipsis">@MergeOthersHeadingOf(keeper)</h2>
+            <div class="choices">
+                @if (_isConfirmingOthers)
+                {
+                    <p class="question">@MergeOthersQuestionOf(keeper)</p>
+                    <div class="actions">
+                        <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" @onclick="BackToOthers">@AndroidTexts.MetadataBrowseMergeBack</Button>
+                        <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" @onclick="MergeOthers">@AndroidTexts.MetadataBrowseMergeApply</Button>
+                    </div>
+                }
+                else
+                {
+                    <SearchField Label="@AndroidTexts.ListSearch" Value="@_mergeSearch" ValueChanged="ChangeMergeSearch"/>
+                    <div class="list">
+                        <MetadataCheckList ItemList="MergeTargetList" StateOf="OtherStateOf" OnToggle="ToggleOther"/>
+                    </div>
+                    <div class="actions">
+                        <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" disabled="@IsNoneTicked" @onclick="ConfirmOthers">@AndroidTexts.MetadataBrowseMergeApply</Button>
+                    </div>
+                }
+            </div>
+        }
+    </BottomSheet>
+</div>
+
+@code {
+
+    private const string RowKey = "metadata-row";
+    private const string MergeKey = "metadata-merge";
+    private const string MergeOthersKey = "metadata-merge-others";
+
+    private static readonly MetadataKindEnum[] KindList = [MetadataKindEnum.Artist, MetadataKindEnum.Album, MetadataKindEnum.Genre];
+
+    private MetadataKindEnum _shownKind = MetadataKindEnum.Artist;
+    private string _search = string.Empty;
+    private string _mergeSearch = string.Empty;
+    private MetadataItem? _item;
+    private MetadataItem? _target;
+    private bool _isConfirmingOthers;
+    private readonly HashSet<Guid> _otherSet = [];
+
+    private bool IsRowOpen => Navigation.IsRowMenuOpen(RowKey);
+    private bool IsMergeOpen => Navigation.IsRowMenuOpen(MergeKey);
+    private bool IsMergeOthersOpen => Navigation.IsRowMenuOpen(MergeOthersKey);
+    private bool IsNoneTicked => _otherSet.Count == 0;
+    private MetadataKindEnum Kind => new PageLocation(Navigation.ToBaseRelativePath(Navigation.Uri)).OrganiserKind;
+
+    private List<MetadataItem> AllList => StateMetadataList.Value.ItemListOf(Kind);
+    private List<MetadataItem> ShownList => AllList.FilterByName(_search);
+    private bool IsMergeDisabled => AllList.Count < 2;
+
+    // The other items of the kind that match the search.
+    private List<MetadataItem> MergeTargetList => [.. AllList.Where(x => x.ID != _item?.ID).ToList().FilterByName(_mergeSearch)];
+
+    private bool IsCurrentKind(MetadataKindEnum kind) => kind == Kind;
+
+    private static string TabTextOf(MetadataKindEnum kind) => kind switch
+    {
+            MetadataKindEnum.Artist => AndroidTexts.MetadataBrowseTabArtist,
+            MetadataKindEnum.Album => AndroidTexts.MetadataBrowseTabAlbum,
+            MetadataKindEnum.Genre => AndroidTexts.MetadataBrowseTabGenre,
+            _ => throw new InvalidEnumArgumentException(nameof(kind), (int)kind, typeof(MetadataKindEnum))
+    };
+
+    private string KindWord => Kind switch
+    {
+            MetadataKindEnum.Artist => AndroidTexts.SongKindArtist,
+            MetadataKindEnum.Album => AndroidTexts.SongKindAlbum,
+            MetadataKindEnum.Genre => AndroidTexts.SongKindGenre,
+            _ => throw new InvalidEnumArgumentException(nameof(Kind), (int)Kind, typeof(MetadataKindEnum))
+    };
+
+    private static string HrefOf(MetadataKindEnum kind) => kind switch
+    {
+            MetadataKindEnum.Artist => "organiser/artist",
+            MetadataKindEnum.Album => "organiser/album",
+            MetadataKindEnum.Genre => "organiser/genre",
+            _ => throw new InvalidEnumArgumentException(nameof(kind), (int)kind, typeof(MetadataKindEnum))
+    };
+
+    private string DeleteText => string.Format(AndroidTexts.MetadataMenuDelete, KindWord);
+    private static string MergeHeadingOf(MetadataItem source) => string.Format(AndroidTexts.MetadataBrowseMergeHeading, source.Name);
+    private static string MergeQuestionOf(MetadataItem source, MetadataItem target) => string.Format(AndroidTexts.MetadataBrowseMergeConfirm, source.Name, target.Name);
+    private static string MergeOthersHeadingOf(MetadataItem keeper) => string.Format(AndroidTexts.MetadataBrowseMergeOthersHeading, keeper.Name);
+    private string MergeOthersQuestionOf(MetadataItem keeper) => _otherSet.Count.ToCountText(AndroidTexts.MetadataBrowseMergeOthersConfirmOne, AndroidTexts.MetadataBrowseMergeOthersConfirmMany, keeper.Name);
+    private MetadataCheckStateEnum OtherStateOf(Guid id) => _otherSet.Contains(id) ? MetadataCheckStateEnum.Checked : MetadataCheckStateEnum.Unchecked;
+    private static string CountTextOf(MetadataItem item) => item.MediaFileCount.ToCountText(AndroidTexts.MetadataBrowseCountOne, AndroidTexts.MetadataBrowseCount);
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        Navigation.LocationChanged += OnLocationChanged;
+    }
+
+    // Another tab starts with an empty search.
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs args)
+    {
+        if (Kind != _shownKind)
+        {
+            _shownKind = Kind;
+            _search = string.Empty;
+        }
+
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    private void ChangeSearch(string search)
+    {
+        _search = search;
+    }
+
+    private void ChangeMergeSearch(string search)
+    {
+        _mergeSearch = search;
+    }
+
+    private void OpenRowMenu(Guid id)
+    {
+        _item = AllList.FirstOrDefault(x => x.ID == id);
+        Navigation.OpenRowMenu(RowKey);
+    }
+
+    // The row's menu gives way to the list of items to merge into, so one step back closes it.
+    private void OpenMerge()
+    {
+        _target = null;
+        _mergeSearch = string.Empty;
+        Navigation.ReplaceRowMenu(MergeKey);
+    }
+
+    private void OpenMergeOthers()
+    {
+        _otherSet.Clear();
+        _isConfirmingOthers = false;
+        _mergeSearch = string.Empty;
+        Navigation.ReplaceRowMenu(MergeOthersKey);
+    }
+
+    private void ToggleOther(Guid id)
+    {
+        if (!_otherSet.Remove(id)) _otherSet.Add(id);
+    }
+
+    private void ConfirmOthers()
+    {
+        _isConfirmingOthers = true;
+    }
+
+    private void BackToOthers()
+    {
+        _isConfirmingOthers = false;
+    }
+
+    private async Task MergeOthers()
+    {
+        if (_item is not { } keeper || _otherSet.Count == 0) return;
+
+        List<Guid> sourceList = [.. _otherSet];
+        await Close();
+        try
+        {
+            await ServiceMetadataAction.MergeList(Kind, sourceList, keeper.ID);
+        }
+        catch (Exception exception)
+        {
+            ServiceToast.ShowError(exception.ToActionMessage());
+        }
+    }
+
+    private void ChooseTarget(MetadataItem target)
+    {
+        _target = target;
+    }
+
+    private void BackToTargets()
+    {
+        _target = null;
+    }
+
+    // The menus are steps of their own: each is left first.
+    private async Task Close()
+    {
+        await JS.InvokeVoidAsync("history.back");
+    }
+
+    private async Task DeleteItem()
+    {
+        if (_item is not { } item) return;
+
+        await Close();
+        try
+        {
+            await ServiceMetadataAction.Delete(Kind, item.ID);
+        }
+        catch (Exception exception)
+        {
+            ServiceToast.ShowError(exception.ToActionMessage());
+        }
+    }
+
+    private async Task Merge()
+    {
+        if (_item is not { } source || _target is not { } target) return;
+
+        await Close();
+        try
+        {
+            await ServiceMetadataAction.Merge(Kind, source.ID, target.ID);
+        }
+        catch (Exception exception)
+        {
+            ServiceToast.ShowError(exception.ToActionMessage());
+        }
+    }
+
+    public void Dispose()
+    {
+        Navigation.LocationChanged -= OnLocationChanged;
+    }
+
+}

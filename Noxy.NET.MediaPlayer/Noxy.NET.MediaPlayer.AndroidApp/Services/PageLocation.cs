@@ -1,4 +1,5 @@
 using Noxy.NET.MediaPlayer.AndroidApp.Resources;
+using Noxy.NET.MediaPlayer.Presentation.Enums;
 
 namespace Noxy.NET.MediaPlayer.AndroidApp.Services;
 
@@ -27,6 +28,18 @@ public record PageLocation(string Path)
     public bool IsQueue => Segment is "queue";
 
     public bool IsAdmin => Segment is "admin";
+    public bool IsOrganiser => Segment is "organiser";
+
+    // The tab of the organiser the address names; the artists when it names none.
+    public MetadataKindEnum OrganiserKind => IsOrganiser && Path.Split('/', '?', '#') is [_, var name, ..]
+        ? name switch
+        {
+            "album" => MetadataKindEnum.Album,
+            "genre" => MetadataKindEnum.Genre,
+            _ => MetadataKindEnum.Artist
+        }
+        : MetadataKindEnum.Artist;
+
     public bool IsInvites => Segment is "invites";
 
     // The part of the address that names the tab of the administration; none on its first page.
@@ -47,7 +60,7 @@ public record PageLocation(string Path)
         "search" => AndroidTexts.NavSearch,
         "lyrics" => AndroidTexts.LyricsTitle,
         "lyrics-editor" => IsLyricsEdit ? AndroidTexts.LyricsEditorTitle : AndroidTexts.LyricsTitle,
-        "organiser" => AndroidTexts.OrganiserTitle,
+        "organiser" => AndroidTexts.MetadataBrowseTitle,
         "invites" => AndroidTexts.InvitesTitle,
         "admin" => AndroidTexts.AdminTitle,
         "settings" => AndroidTexts.SettingsTitle,

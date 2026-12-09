@@ -1,7 +1,9 @@
 .MetadataCheckList {
     display: flex;
     flex-flow: column;
-    row-gap: var(--size-gap-xxs);
+    row-gap: var(--size-gap-tiny);
+    /* Room for the focus ring of a box, which a scrolling parent would cut off at the edge. */
+    padding-inline: var(--size-gap-xxs);
 }
 
 .row {
@@ -11,6 +13,12 @@
 .empty {
     margin: 0;
     color: var(--color-muted);
+}
+
+/* The box and the text sit as wide as they are, so a long name would push the count out of the sheet. */
+.row ::deep > .InputControlCheckbox {
+    width: 100%;
+    min-height: var(--size-control-sm);
 }
 
 .row ::deep .name {

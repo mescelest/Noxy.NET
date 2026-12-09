@@ -1,0 +1,68 @@
+@inject NavigationManager Navigation
+@inject IJSRuntime JS
+@inherits BaseComponentElement
+@implements IDisposable
+
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" IsIcon="true" title="@AddText" aria-label="@AddText" @onclick="ClickOpen">
+        <MaterialIcon Icon="add" Size="IconSizeEnum.Medium"/>
+    </Button>
+    <BottomSheet IsOpen="IsOpen" Label="@AddText">
+        @if (IsOpen)
+        {
+            <h2 class="heading text-ellipsis">@HeadingText</h2>
+            <MetadataItemForm Kind="Kind" OnSaved="Saved" OnCancel="Close"/>
+        }
+    </BottomSheet>
+</div>
+
+@code {
+
+    // Names the sheet among the menus of the page.
+    private const string Key = "metadata-create";
+
+    private bool IsOpen => Navigation.IsRowMenuOpen(Key);
+
+    // The tab the page shows is the kind of the new item.
+    private MetadataKindEnum Kind => new PageLocation(Navigation.ToBaseRelativePath(Navigation.Uri)).OrganiserKind;
+
+    private string KindWord => Kind switch
+    {
+            MetadataKindEnum.Artist => AndroidTexts.SongKindArtist,
+            MetadataKindEnum.Album => AndroidTexts.SongKindAlbum,
+            MetadataKindEnum.Genre => AndroidTexts.SongKindGenre,
+            _ => throw new InvalidEnumArgumentException(nameof(Kind), (int)Kind, typeof(MetadataKindEnum))
+    };
+
+    private string AddText => string.Format(AndroidTexts.MetadataBrowseAdd, KindWord);
+    private string HeadingText => string.Format(AndroidTexts.MetadataBrowseCreateHeading, KindWord);
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        Navigation.LocationChanged += OnLocationChanged;
+    }
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs args)
+    {
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    private void ClickOpen()
+    {
+        if (!IsOpen) Navigation.OpenRowMenu(Key);
+    }
+
+    private async Task Close()
+    {
+        if (IsOpen) await JS.InvokeVoidAsync("history.back");
+    }
+
+    private Task Saved(Guid id) => Close();
+
+    public void Dispose()
+    {
+        Navigation.LocationChanged -= OnLocationChanged;
+    }
+
+}

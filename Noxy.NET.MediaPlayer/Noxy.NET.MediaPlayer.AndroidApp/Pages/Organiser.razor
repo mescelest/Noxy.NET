@@ -1,5 +1,15 @@
 @page "/organiser"
+@page "/organiser/{Kind}"
 @inherits BaseComponentPage
 
 <div class="@CssClass">
+    <MetadataBrowse/>
 </div>
+
+@code {
+
+    // The tab, read from the address by the components that follow it.
+    [Parameter]
+    public string? Kind { get; set; }
+
+}

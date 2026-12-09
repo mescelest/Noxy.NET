@@ -1,0 +1,5 @@
+.heading {
+    margin: 0;
+    padding: 0 0 var(--size-gap-xs);
+    font: var(--font-body);
+}
