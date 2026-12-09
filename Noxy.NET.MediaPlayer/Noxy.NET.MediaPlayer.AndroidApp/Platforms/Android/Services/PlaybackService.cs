@@ -2,6 +2,7 @@ using Android.App;
 using Android.Content;
 using Android.Content.PM;
 using Android.OS;
+using OperationCanceledException = System.OperationCanceledException;
 
 // ReSharper disable once CheckNamespace
 namespace Noxy.NET.MediaPlayer.AndroidApp.Services;
@@ -13,7 +14,15 @@ public class PlaybackService : Service
     // How long closing may take before the process ends anyway.
     private static readonly TimeSpan CloseTimeout = TimeSpan.FromSeconds(4);
 
+    // How long the service stays in the foreground after a pause.
+    private static readonly TimeSpan PausedGrace = TimeSpan.FromMinutes(3);
+
     private static PlaybackService? _instance;
+
+    // The countdown after a pause, and whether a song played since the last time the service let go; under _releaseLock.
+    private static readonly Lock _releaseLock = new();
+    private static CancellationTokenSource? _release;
+    private static bool _isHeld;
 
     // A song played in this process. Not so in a process that the system, or the user, started after the one that played was killed.
     private static bool _hasPlayed;
@@ -69,6 +78,10 @@ public class PlaybackService : Service
     {
         _hasPlayed = true;
 
+        // A new pause gets its own grace time.
+        CancelRelease();
+        lock (_releaseLock) _isHeld = true;
+
         if (_instance is { } running)
         {
             running.Show();
@@ -78,24 +91,90 @@ public class PlaybackService : Service
         context.StartForegroundService(new Intent(context, typeof(PlaybackService)));
     }
 
-    // Playback paused: the notification stays, and can be swiped away, and the service is no longer in the foreground.
+    // Playback paused: the service stays in the foreground for the grace time, so the system keeps the app and its notification alive and the song can be resumed from it. When the time is up the notification stays, and can be swiped away, and the service is no longer in the foreground.
     public static void Update(Context context)
     {
         PlaybackService? running = _instance;
         if (running is null) return;
 
-        running.StopForeground(StopForegroundFlags.Detach);
-        (context.GetSystemService(NotificationService) as NotificationManager)?.Notify(MediaKeyService.NotificationId, MediaKeyService.Current?.BuildNotification());
+        bool isHeld;
+        lock (_releaseLock) isHeld = _isHeld;
+
+        if (!isHeld)
+        {
+            Release(running, context);
+            return;
+        }
+
+        running.Show();
+        ScheduleRelease(context);
     }
 
     // Nothing is loaded any more.
     public static void Remove()
     {
+        CancelRelease();
+
         PlaybackService? running = _instance;
         if (running is null) return;
 
         running.StopForeground(StopForegroundFlags.Remove);
         running.StopSelf();
+    }
+
+    private static void Release(PlaybackService running, Context context)
+    {
+        running.StopForeground(StopForegroundFlags.Detach);
+        (context.GetSystemService(NotificationService) as NotificationManager)?.Notify(MediaKeyService.NotificationId, MediaKeyService.Current?.BuildNotification());
+    }
+
+    // One countdown per pause: a state change while paused (a seek, a new title) does not start it again.
+    private static void ScheduleRelease(Context context)
+    {
+        CancellationTokenSource source;
+        lock (_releaseLock)
+        {
+            if (_release is not null) return;
+
+            source = new();
+            _release = source;
+        }
+
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                await Task.Delay(PausedGrace, source.Token);
+            }
+            catch (OperationCanceledException)
+            {
+                return;
+            }
+
+            lock (_releaseLock)
+            {
+                if (!ReferenceEquals(_release, source)) return;
+
+                _release = null;
+                _isHeld = false;
+            }
+
+            if (_instance is { } running) Release(running, context);
+        });
+    }
+
+    // Playing again, or nothing loaded: the countdown ends and sends nothing.
+    private static void CancelRelease()
+    {
+        CancellationTokenSource? source;
+        lock (_releaseLock)
+        {
+            source = _release;
+            _release = null;
+            _isHeld = false;
+        }
+
+        source?.Cancel();
     }
 
     private void Show()
