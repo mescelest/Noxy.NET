@@ -1,0 +1,4 @@
+/* The path takes the width of its column: it is what there is too little room for. */
+.InputGroupPath ::deep > .TemplateInputGroup > .wrapper > .control > .InputControlPath {
+    flex: 1 1 auto;
+}

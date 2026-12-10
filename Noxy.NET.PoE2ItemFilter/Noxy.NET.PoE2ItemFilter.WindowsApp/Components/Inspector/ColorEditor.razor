@@ -1,4 +1,4 @@
-@inject IDispatcher Dispatcher
+﻿@inject IDispatcher Dispatcher
 @inherits BaseComponentElement
 
 <div @attributes="AdditionalAttributes" class="@CssClass">
@@ -10,8 +10,9 @@
                     <ColorTable Type="type"/>
                 </ChildContent>
                 <EndContent>
-                    <Button Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@AddLabelOf(type)" title="@AddLabelOf(type)" @onclick="() => ClickAddHandler(type)">
-                        <MaterialIcon Icon="add" Size="IconSizeEnum.ExtraExtraSmall"/>
+                    <Button class="color-add-button" Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@AddLabelOf(type)" title="@AddLabelOf(type)"
+                            @onclick="() => ClickAddHandler(type)">
+                        <MaterialIcon Icon="add" Size="IconSizeEnum.ExtraSmall"/>
                     </Button>
                 </EndContent>
             </TabPage>

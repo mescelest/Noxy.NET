@@ -14,11 +14,6 @@
     background: var(--color-offset-primary-md);
 }
 
-.BlockRow[data-selected] {
-    border-color: var(--color-highlight);
-    background: var(--color-offset-primary-md);
-}
-
 .select {
     display: flex;
     flex: 1 1 auto;
@@ -48,6 +43,11 @@
     color: var(--color-muted);
 }
 
+.select ::deep > .outdated {
+    flex: 0 0 auto;
+    color: var(--color-warning);
+}
+
 .summary {
     flex: 1 1 auto;
     color: var(--color-muted);
@@ -62,7 +62,7 @@
     opacity: 0;
 }
 
-.BlockRow:hover ::deep .more, .BlockRow:focus-within ::deep .more, .BlockRow[data-selected] ::deep .more, .BlockRow ::deep .more[data-popover-open] {
+.BlockRow:hover ::deep .more, .BlockRow:focus-within ::deep .more, .BlockRow ::deep .more[data-popover-open] {
     opacity: 1;
 }
 

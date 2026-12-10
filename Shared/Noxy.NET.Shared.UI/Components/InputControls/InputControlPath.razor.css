@@ -1,0 +1,28 @@
+.InputControlPath {
+    display: flex;
+    column-gap: var(--size-gap-xxs, 0.5rem);
+    min-width: 0;
+}
+
+/* The end of a path says the most, so a long one loses its start: right to left puts the ellipsis there, and the bdi inside keeps the path itself in reading order. */
+.value {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: var(--size-control-input, var(--size-control-md, 2.625rem));
+    padding-inline: var(--size-gap-xxs, 0.5rem);
+    border: var(--size-border-width-sm, 1px) solid var(--color-border, var(--color-complementary, #000000));
+    border-radius: var(--size-border-radius-md, 0.25rem);
+    background-color: var(--color-input, #FFFFFF);
+    color: var(--color-on-input, #121212);
+    line-height: calc(var(--size-control-input, var(--size-control-md, 2.625rem)) - 2 * var(--size-border-width-sm, 1px));
+    box-sizing: border-box;
+    direction: rtl;
+    text-align: left;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.InputControlPath[data-missing] > .value {
+    border-color: var(--color-error, #E42B21);
+}

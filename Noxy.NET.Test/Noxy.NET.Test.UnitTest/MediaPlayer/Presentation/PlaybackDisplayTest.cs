@@ -164,4 +164,19 @@ public class PlaybackDisplayTest
         Assert.Null(PlaybackDisplay.Of(Snapshot(), null, TimeSpan.Zero, Library, ItemMap, null, false).AlbumID);
         Assert.Null(PlaybackDisplay.Of(Snapshot(), Remote(currentItemID: Guid.CreateVersion7()), TimeSpan.Zero, Library, ItemMap, "Phone", false).AlbumID);
     }
+
+    // The player bar opens the menu and the page of the song it shows.
+    [Fact]
+    public void Of_CarriesTheCurrentMedia_OnThisDevice_AndOnARemoteOne()
+    {
+        Assert.Equal(MediaID, PlaybackDisplay.Of(Snapshot(), null, TimeSpan.Zero, Library, ItemMap, null, false).MediaFileID);
+        Assert.Equal(MediaID, PlaybackDisplay.Of(Snapshot(), Remote(), TimeSpan.Zero, Library, ItemMap, "Phone", false).MediaFileID);
+    }
+
+    [Fact]
+    public void Of_WithNoCurrentMedia_OrOneThisDeviceDoesNotKnow_HasNoMediaFile()
+    {
+        Assert.Null(PlaybackDisplay.Of(Snapshot(hasCurrent: false), null, TimeSpan.Zero, Library, ItemMap, null, false).MediaFileID);
+        Assert.Null(PlaybackDisplay.Of(Snapshot(), Remote(currentItemID: Guid.CreateVersion7()), TimeSpan.Zero, Library, ItemMap, "Phone", false).MediaFileID);
+    }
 }

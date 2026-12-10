@@ -1,0 +1,66 @@
+@inject IState<SettingsState> StateSettings
+@inject IDispatcher Dispatcher
+@inherits BaseComponentElementFluxor
+
+<section @attributes="AdditionalAttributes" class="@CssClass" aria-label="Settings">
+    <header class="head">
+        <h2 class="title text-ellipsis">Settings</h2>
+        <span class="spacer"></span>
+        <Button class="action" Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="Settings actions" title="Settings actions" aria-haspopup="menu" popovertarget="@MenuID">
+            <MaterialIcon Icon="more_vert" Size="IconSizeEnum.ExtraSmall"/>
+        </Button>
+        <ContextMenu ID="@MenuID" ItemList="MenuItemList"/>
+    </header>
+
+    <div class="fields">
+        <InputGroupPath DisplayName="Path of Exile 2 folder" BrowseLabel="Choose the Path of Exile 2 folder" Value="@Settings.FolderGame" ValueChanged="ChangeFolderGameHandler"/>
+
+        <InputGroupPath DisplayName="Export folder" BrowseLabel="Choose the export folder" Value="@Settings.FolderExport" ValueChanged="ChangeFolderExportHandler" IsMissingExpected="IsExportFolderDefault"/>
+
+        <div class="option">
+            <InputControlCheckbox Option="true" @bind-Value:get="Settings.IsExportingOnSave" @bind-Value:set="ChangeExportingOnSaveHandler">
+                <span>Always export filter when saving</span>
+            </InputControlCheckbox>
+        </div>
+    </div>
+</section>
+
+@code {
+
+    private const string MenuID = "settings-menu";
+
+    private AppSettings Settings => StateSettings.Value.Settings;
+
+    // The default export folder is only made by the first export, so until then it is not a mistake that it is missing.
+    private bool IsExportFolderDefault => Settings.FolderExportOwn is null;
+
+    private List<ContextMenuItem> MenuItemList =>
+    [
+        ContextMenuItem.Item("Export settings", Run(new SettingsReducers.ExportSettingsAction()), icon: "download"),
+        ContextMenuItem.Item("Import settings", Run(new SettingsReducers.ImportSettingsAction()), icon: "file_open")
+    ];
+
+    private void ChangeFolderGameHandler(string? folder)
+    {
+        if (folder is not null) Set(Settings with { FolderGame = folder });
+    }
+
+    private void ChangeFolderExportHandler(string? folder)
+    {
+        if (folder is not null) Set(Settings.WithFolderExport(folder));
+    }
+
+    private void ChangeExportingOnSaveHandler(bool value) => Set(Settings with { IsExportingOnSave = value });
+
+    private void Set(AppSettings settings) => Dispatcher.Dispatch(new SettingsReducers.SetSettingsAction(settings));
+
+    private Func<Task> Run(object action)
+    {
+        return () =>
+        {
+            Dispatcher.Dispatch(action);
+            return Task.CompletedTask;
+        };
+    }
+
+}

@@ -1,9 +1,11 @@
-/* The list shows a few blocks and scrolls beyond that, so the editor below it stays in view. Every row has the same height. */
+/* The space around the rows is inside what scrolls, so the scrollbar is at the edge and starts at the line above. Every row has the same height. */
 .GroupBlockList {
     display: flex;
     flex-flow: column;
-    flex: 0 0 auto;
-    max-height: calc(var(--size-control-xl) * 4.5);
+    flex: 1 1 0;
+    min-height: 0;
+    padding: var(--size-gap-md);
+    box-sizing: border-box;
     overflow: auto;
 }
 

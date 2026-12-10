@@ -1,0 +1,75 @@
+/* A fixed height: every group is one row, as the blocks are on the page of a group. */
+.GroupRow {
+    display: flex;
+    align-items: center;
+    column-gap: var(--size-gap-xs);
+    height: var(--size-control-xl);
+    padding-inline: var(--size-gap-xs) var(--size-gap-xxs);
+    border: var(--size-border-width-sm) solid var(--color-offset-primary-lg);
+    border-radius: var(--size-border-radius-md);
+    background: var(--color-offset-primary-sm);
+    user-select: none;
+}
+
+.GroupRow:hover {
+    background: var(--color-offset-primary-md);
+}
+
+.GroupRow[data-selected] {
+    border-color: var(--color-highlight);
+    background: var(--color-offset-primary-md);
+}
+
+.open {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    column-gap: var(--size-gap-xs);
+    min-width: 0;
+    height: 100%;
+    color: var(--color-complementary);
+    text-decoration: none;
+}
+
+.name {
+    flex: 0 1 auto;
+    min-width: 0;
+}
+
+/* Right after the name, and takes the room up to the previews. */
+.summary {
+    flex: 1 1 auto;
+    min-width: 0;
+    color: var(--color-muted);
+    font: var(--font-label);
+}
+
+/* One line of previews; what does not fit is cut off rather than making the row taller. */
+.open ::deep > .chips {
+    display: flex;
+    flex: 0 1 auto;
+    flex-flow: row;
+    align-items: center;
+    justify-content: flex-end;
+    column-gap: var(--size-gap-xxs);
+    min-width: 0;
+    height: var(--size-control-input);
+    overflow: hidden;
+}
+
+.open ::deep > .outdated {
+    flex: 0 0 auto;
+    color: var(--color-warning);
+}
+
+.GroupRow ::deep > .more {
+    flex: 0 0 auto;
+    min-width: var(--size-control-xs);
+    min-height: var(--size-control-xs);
+}
+
+@container style(--layout-narrow: 1) {
+    .open ::deep > .chips {
+        display: none;
+    }
+}

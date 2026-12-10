@@ -85,6 +85,25 @@
     overflow: auto;
 }
 
+/* A fixed height: a row with a Swap button is as high as one without. */
+.item {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: space-between;
+    column-gap: var(--size-gap-xs);
+    height: var(--size-control-sm);
+}
+
+.item[data-outdated] {
+    color: var(--color-warning);
+}
+
+.item ::deep > .swap {
+    flex: 0 0 auto;
+    min-height: var(--size-control-xs);
+}
+
 .actions {
     display: flex;
     flex: 0 0 auto;

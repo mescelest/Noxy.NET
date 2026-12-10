@@ -1,6 +1,8 @@
 .FilterSidebar {
     display: flex;
     flex-flow: column;
+    flex: 1 1 auto;
+    min-height: 0;
     row-gap: var(--size-gap-sm);
     padding: var(--size-gap-sm);
 }
@@ -18,11 +20,38 @@
     font-size: var(--size-text-h3);
 }
 
-.group-list {
+.outdated-link {
     display: flex;
     flex: 0 0 auto;
+    align-items: center;
+    column-gap: var(--size-gap-xs);
+    min-height: var(--size-control-sm);
+    padding-inline: var(--size-gap-xs);
+    border: var(--size-border-width-sm) solid var(--color-warning-border);
+    border-radius: var(--size-border-radius-md);
+    background: var(--color-warning-subtle);
+    color: var(--color-warning);
+    text-decoration: none;
+}
+
+.outdated-link:focus-visible {
+    outline: var(--size-border-width-md) solid var(--color-highlight);
+}
+
+.block-link ::deep > .outdated-icon, .group-row ::deep > .link > .outdated-icon {
+    flex: 0 0 auto;
+    margin-inline-start: auto;
+    color: var(--color-warning);
+}
+
+/* Takes the room that is left and scrolls in it, so the link to the settings stays at the bottom. */
+.group-list {
+    display: flex;
+    flex: 1 1 0;
     flex-flow: column;
+    min-height: 0;
     row-gap: var(--size-gap-tiny);
+    overflow-y: auto;
 }
 
 .group-list-header {
@@ -152,4 +181,28 @@
     .group-row ::deep > .more {
         opacity: 1;
     }
+}
+
+.settings-link {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    column-gap: var(--size-gap-xs);
+    min-height: var(--size-control-sm);
+    padding: var(--size-gap-xxs) var(--size-gap-xs);
+    border-radius: var(--size-border-radius-md);
+    color: var(--color-complementary);
+    text-decoration: none;
+}
+
+.settings-link:hover {
+    background: var(--color-offset-primary-md);
+}
+
+.settings-link[data-active] {
+    background: var(--color-offset-primary-lg);
+}
+
+.settings-link:focus-visible {
+    outline: var(--size-border-width-md) solid var(--color-highlight);
 }

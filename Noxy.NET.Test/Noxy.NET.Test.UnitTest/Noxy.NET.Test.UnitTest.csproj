@@ -23,6 +23,7 @@
     </ItemGroup>
 
     <ItemGroup>
+        <ProjectReference Include="..\..\Noxy.NET.MusicTool\Noxy.NET.MusicTool\Noxy.NET.MusicTool.csproj"/>
         <ProjectReference Include="..\..\Shared\Noxy.NET.Shared\Noxy.NET.Shared.csproj"/>
         <ProjectReference Include="..\..\Shared\Noxy.NET.Shared.UI\Noxy.NET.Shared.UI.csproj"/>
         <ProjectReference Include="..\..\Noxy.NET.PoE2ItemFilter\Noxy.NET.PoE2ItemFilter.Domain\Noxy.NET.PoE2ItemFilter.Domain.csproj"/>

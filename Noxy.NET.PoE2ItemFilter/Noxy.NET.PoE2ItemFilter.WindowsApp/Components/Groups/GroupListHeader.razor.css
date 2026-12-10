@@ -1,0 +1,29 @@
+/* The checkbox lines up with those of the rows below: the same space before it as inside a row. */
+.GroupListHeader {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    column-gap: var(--size-gap-xs);
+    min-height: var(--size-control-md);
+    padding-inline: calc(var(--size-gap-xs) + var(--size-border-width-sm)) calc(var(--size-gap-xxs) + var(--size-border-width-sm));
+    border-bottom: var(--size-border-width-md) solid var(--color-offset-primary-lg);
+}
+
+.title {
+    font-size: var(--size-text-h3);
+}
+
+.counts {
+    color: var(--color-muted);
+    font: var(--font-label);
+}
+
+.spacer {
+    flex: 1 1 auto;
+}
+
+/* As small as the buttons on the rows below. */
+.GroupListHeader ::deep > .clear, .GroupListHeader ::deep > .add, .GroupListHeader ::deep > .more {
+    min-width: var(--size-control-xs);
+    min-height: var(--size-control-xs);
+}

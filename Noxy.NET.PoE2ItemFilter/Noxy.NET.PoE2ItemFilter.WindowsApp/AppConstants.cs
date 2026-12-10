@@ -10,4 +10,8 @@ public static class AppConstants
     public const string WindowPlacementKey = "windowPlacement";
 
     public const string FolderRecovery = "recovery";
+
+    public const string FileGameData = "gamedata.db";
+
+    public const string FileSettings = "settings.json";
 }

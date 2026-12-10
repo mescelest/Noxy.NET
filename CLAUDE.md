@@ -4,7 +4,8 @@
 
 These override the superpowers skills' defaults. Never create `docs/superpowers/`.
 
-- Specs: `docs/specs/<project>/YYYY-MM-DD-<topic>-design.md`, committed, with `<project>` one of `mediaplayer`, `entitymanagement`, `poe2itemfilter` or `shared` (the shared libraries, such as `Noxy.NET.Shared.UI`). `docs/UI-GUIDE.md` stays in the `docs/` root,
+- Specs: `docs/specs/<project>/YYYY-MM-DD-<topic>-design.md`, committed, with `<project>` one of `mediaplayer`, `entitymanagement`, `poe2itemfilter`, `musictool` or `shared` (the shared libraries, such as `Noxy.NET.Shared.UI`). `docs/UI-GUIDE.md` stays in the
+  `docs/` root,
   not in `specs/`.
 - Plans: `docs/temp/plans/YYYY-MM-DD-<feature-name>.md`, committed while the work is going on. Everything that matters lasting goes in the spec (add a "Built" section when the work is done); a finished plan is deleted, with its ledgers
   (`docs/temp/sdd/<plan-basename>/` and `docs/temp/ledger-*.md`).

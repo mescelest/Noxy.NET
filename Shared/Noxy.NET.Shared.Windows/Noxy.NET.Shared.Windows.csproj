@@ -24,6 +24,7 @@
 
     <ItemGroup>
         <ProjectReference Include="..\Noxy.NET.Shared\Noxy.NET.Shared.csproj"/>
+        <ProjectReference Include="..\Noxy.NET.Shared.UI\Noxy.NET.Shared.UI.csproj"/>
     </ItemGroup>
 
 </Project>

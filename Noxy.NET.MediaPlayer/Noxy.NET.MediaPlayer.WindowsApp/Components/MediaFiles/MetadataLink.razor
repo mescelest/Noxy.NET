@@ -8,7 +8,7 @@
        @onclick="args => ClickHandler(args, id)" @onclick:preventDefault @onclick:stopPropagation="OnSelect.HasDelegate"
        @onauxclick="IgnoreClick" @onauxclick:preventDefault
        @ondblclick="IgnoreClick" @ondblclick:stopPropagation
-       @oncontextmenu="IgnoreClick" @oncontextmenu:stopPropagation @oncontextmenu:preventDefault>@Text</a>
+       @oncontextmenu="args => OnContextMenu.InvokeAsync(args)" @oncontextmenu:stopPropagation @oncontextmenu:preventDefault>@Text</a>
 }
 else
 {
@@ -36,6 +36,10 @@ else
     // What a click does instead of going to the page (Organise filters by it). The click is then for the link only, the row does not take it.
     [Parameter]
     public EventCallback<Guid> OnSelect { get; set; }
+
+    // A right-click on the link, for a place that has a menu of its own for it. Unset, nothing happens: the click is not the row's.
+    [Parameter]
+    public EventCallback<MouseEventArgs> OnContextMenu { get; set; }
 
     // The ID the link goes to; null when the text is only text.
     private Guid? LinkedID => IsLinkedCurrent ? Id : null;

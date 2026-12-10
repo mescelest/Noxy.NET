@@ -74,9 +74,9 @@
           "BaseTypeList": {
             "$id": "15",
             "$values": [
-              "Ancient Potent Liquid Contempt",
-              "Ancient Potent Liquid Ferocity",
-              "Ancient Potent Liquid Melancholy"
+              "9a6c8933-4229-a35e-ad14-f08c504360cb",
+              "4cbc5d14-109e-fe53-8954-6f7c445fe4c3",
+              "238310af-49f4-db51-adb1-2cd171de3fc7"
             ]
           },
           "RuleList": {
@@ -146,12 +146,12 @@
           "BaseTypeList": {
             "$id": "27",
             "$values": [
-              "Ancient Concentrated Liquid Fear",
-              "Ancient Concentrated Liquid Isolation",
-              "Ancient Concentrated Liquid Suffering",
-              "Concentrated Liquid Isolation",
-              "Concentrated Liquid Fear",
-              "Concentrated Liquid Suffering"
+              "91e4ac76-289d-4557-b304-1ef53589d1b7",
+              "48a8e69e-9082-8d55-be59-1c01ff473559",
+              "ad17078d-d3b6-ba5c-8386-0f38f62d3b3b",
+              "a5313103-6772-c450-be22-e775297242f9",
+              "a7b80f73-e1d3-8057-8442-7fe3ccab8403",
+              "ad0906d0-019c-3e56-9770-3a45591d763f"
             ]
           },
           "RuleList": {
@@ -221,14 +221,14 @@
           "BaseTypeList": {
             "$id": "39",
             "$values": [
-              "Ancient Liquid Despair",
-              "Ancient Liquid Disgust",
-              "Ancient Liquid Envy",
-              "Ancient Liquid Paranoia",
-              "Liquid Envy",
-              "Liquid Paranoia",
-              "Liquid Despair",
-              "Liquid Disgust"
+              "22a2f9a9-4c9e-1f56-8975-d186ae2ce5c5",
+              "462338fb-4428-da5c-806e-32b7c708deed",
+              "3a26c85f-97ac-d15c-bc69-0e57f740c6a8",
+              "fe81599f-4934-7a55-b574-d962c79533d8",
+              "e4a287ed-afcf-c056-bbce-f6d5c6abd9d1",
+              "3ef89176-57fb-aa51-80ab-070d348973ff",
+              "f2a4595e-175c-d15c-8d16-9762c13b882a",
+              "77a63281-ebf1-6a54-bc38-c9e0d3e36229"
             ]
           },
           "RuleList": {
@@ -275,12 +275,12 @@
           "BaseTypeList": {
             "$id": "47",
             "$values": [
-              "Ancient Diluted Liquid Ire",
-              "Ancient Diluted Liquid Greed",
-              "Ancient Diluted Liquid Guilt",
-              "Diluted Liquid Greed",
-              "Diluted Liquid Ire",
-              "Diluted Liquid Guilt"
+              "0727831b-bd83-315c-b5ba-7176cd2fdb7d",
+              "2a56e3bf-1618-9d5b-9f60-d577d7236eac",
+              "af22a938-f195-f659-b670-6ca07f35cab1",
+              "59e28d71-5999-2853-8eb4-a3e9afec028f",
+              "98b2d08b-467f-4652-b0af-5cfadd5ce683",
+              "0764d6d2-b566-3b54-a44c-351ed150dd33"
             ]
           },
           "RuleList": {

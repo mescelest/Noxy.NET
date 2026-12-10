@@ -1,0 +1,54 @@
+@inject IDispatcher Dispatcher
+@inject NavigationManager Navigation
+@inherits BaseComponentElement
+
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    <ContextMenu ID="@MenuID(BlockID, Place)" ItemList="MenuItemList"/>
+</div>
+
+@code {
+
+    [Parameter, EditorRequired]
+    public Guid GroupID { get; set; }
+
+    [Parameter, EditorRequired]
+    public Guid BlockID { get; set; }
+
+    // Where the menu sits on the screen: an element ID may appear only once.
+    [Parameter, EditorRequired]
+    public string Place { get; set; } = string.Empty;
+
+    public const string PlaceRow = "row";
+    public const string PlacePage = "page";
+
+    // The "⋯" button of the block puts this in its popovertarget attribute.
+    public static string MenuID(Guid blockID, string place) => $"block-menu-{place}-{blockID:N}";
+
+    private List<ContextMenuItem> MenuItemList =>
+    [
+            ContextMenuItem.Item("Clone", Run(new FilterFeatureReducers.CloneBlockAction(GroupID, BlockID)), icon: "content_copy"),
+            ContextMenuItem.Item("Export", Run(new FilterFeatureReducers.ExportBlockAction(GroupID, BlockID)), icon: "download"),
+            ContextMenuItem.Separator(),
+            ContextMenuItem.Item("Delete", Delete, isDestructive: true, icon: "delete", confirmText: "Click again to delete")
+    ];
+
+    // On the page of the block that is deleted there is nothing left to show: back to its group.
+    private Task Delete()
+    {
+        bool isOnScreen = FilterLocation.Of(Navigation.ToBaseRelativePath(Navigation.Uri)).IsBlock(GroupID, BlockID);
+        if (isOnScreen) Navigation.NavigateTo(FilterLocation.GroupPath(GroupID));
+
+        Dispatcher.Dispatch(new FilterFeatureReducers.RemoveBlockAction(GroupID, BlockID));
+        return Task.CompletedTask;
+    }
+
+    private Func<Task> Run(object action)
+    {
+        return () =>
+        {
+            Dispatcher.Dispatch(action);
+            return Task.CompletedTask;
+        };
+    }
+
+}

@@ -16,6 +16,22 @@ public abstract class BaseInput : BaseComponentElement, IBaseInput
     [Parameter]
     public string? Name { get; set; }
 
+    // Told what is wrong with the value, and null when nothing is any more. The input only reports it: whoever holds the input says it to the user.
+    [Parameter]
+    public EventCallback<string?> OnError { get; set; }
+
+    private string? _errorReported;
+
+    // Raises OnError when the message is another one than last time, so it can be called whenever the value is looked at.
+    protected Task ReportError(string? message)
+    {
+        if (message == _errorReported) return Task.CompletedTask;
+
+        _errorReported = message;
+
+        return OnError.InvokeAsync(message);
+    }
+
     protected static string? GetFieldNameFromExpression<T>(Expression<Func<T>>? expression)
     {
         return expression?.Body switch

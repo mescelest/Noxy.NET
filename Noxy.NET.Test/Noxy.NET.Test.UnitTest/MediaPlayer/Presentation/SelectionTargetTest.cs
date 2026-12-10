@@ -1,4 +1,4 @@
-using Noxy.NET.MediaPlayer.Presentation.Models;
+using Noxy.NET.Models;
 
 namespace Noxy.NET.Test.MediaPlayer.Presentation;
 

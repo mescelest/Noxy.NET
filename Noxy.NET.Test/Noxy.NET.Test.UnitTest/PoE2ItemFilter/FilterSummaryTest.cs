@@ -11,7 +11,7 @@ public class FilterSummaryTest
         {
             IsShow = isShow,
             RuleList = [.. Enumerable.Range(0, ruleCount).Select(_ => FilterRule.Default)],
-            BaseTypeList = [.. Enumerable.Range(0, baseTypeCount).Select(i => $"Type {i}")]
+            BaseTypeList = [.. Enumerable.Range(0, baseTypeCount).Select(i => new BaseType(Guid.NewGuid(), $"Type {i}"))]
         };
     }
 

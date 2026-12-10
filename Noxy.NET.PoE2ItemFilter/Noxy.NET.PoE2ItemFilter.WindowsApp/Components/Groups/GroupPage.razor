@@ -6,22 +6,19 @@
     @if (Exists)
     {
         <header class="head">
-            <a class="back" href="" title="Back to the overview" aria-label="Back to the overview">
-                <MaterialIcon Icon="arrow_back" Size="IconSizeEnum.Small"/>
-            </a>
-            <InputControlText class="name" Size="20" @bind-Value:get="@Name" @bind-Value:set="ChangeNameHandler"/>
-            <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" @onclick="ClickAddBlockHandler">
-                <MaterialIcon Icon="add" Size="IconSizeEnum.Small"/>
-                Add block
+            <InputControlText class="name" Size="20" aria-label="Group name" @bind-Value:get="@Name" @bind-Value:set="ChangeNameHandler"/>
+            <span class="counts text-ellipsis">@CountsText</span>
+            <span class="spacer"></span>
+            <Button class="action" Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="Add block" title="Add block" @onclick="ClickAddBlockHandler">
+                <MaterialIcon Icon="add" Size="IconSizeEnum.ExtraSmall"/>
             </Button>
+            <Button class="action" Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="Group actions" title="Group actions" aria-haspopup="menu" popovertarget="@MenuID">
+                <MaterialIcon Icon="more_vert" Size="IconSizeEnum.ExtraSmall"/>
+            </Button>
+            <GroupContextMenu GroupID="GroupID" Place="@GroupContextMenu.PlaceHeader"/>
         </header>
 
-        <GroupBlockList GroupID="GroupID" SelectedBlockID="@SelectedBlock?.ID"/>
-
-        @if (SelectedBlock is not null)
-        {
-            <BlockInspector @key="SelectedBlock.ID" GroupID="GroupID" BlockID="SelectedBlock.ID"/>
-        }
+        <GroupBlockList GroupID="GroupID"/>
     }
     else
     {
@@ -36,13 +33,10 @@
     [Parameter, EditorRequired]
     public Guid GroupID { get; set; }
 
-    // The block the address names; without one, or when it is not in this group, the first block of the group is edited.
-    [Parameter]
-    public Guid? BlockID { get; set; }
-
     private bool Exists => FilterFeatureState.SelectGroupExists(GroupID)(StateFilter.Value);
     private string Name => FilterFeatureState.SelectGroupName(GroupID)(StateFilter.Value);
-    private FilterBlock? SelectedBlock => FilterFeatureState.SelectGroup(GroupID)(StateFilter.Value).BlockOrFirst(BlockID);
+    private string CountsText => CountText.Of(FilterFeatureState.SelectGroup(GroupID)(StateFilter.Value).BlockCount, "block");
+    private string MenuID => GroupContextMenu.MenuID(GroupID, GroupContextMenu.PlaceHeader);
 
     private void ChangeNameHandler(string? value)
     {

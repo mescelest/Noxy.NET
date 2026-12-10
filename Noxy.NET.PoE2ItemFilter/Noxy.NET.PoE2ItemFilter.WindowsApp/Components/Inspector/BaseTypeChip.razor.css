@@ -11,6 +11,12 @@
     font: var(--font-label);
 }
 
+.BaseTypeChip[data-outdated] {
+    border-color: var(--color-warning-border);
+    background: var(--color-warning-subtle);
+    color: var(--color-warning);
+}
+
 .text {
     min-width: 0;
 }

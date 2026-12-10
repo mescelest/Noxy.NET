@@ -7,15 +7,15 @@ using Noxy.NET.PoE2ItemFilter.Domain.Models;
 namespace Noxy.NET.PoE2ItemFilter.Storage;
 
 // JSON text for filters and groups, and the recovery copy as a file in a folder of the app.
-public class FilterStore(string folder) : IFilterStore
+public class FilterStore(string folder, IBaseTypeCatalog catalog) : IFilterStore
 {
     private const string FileNameRecovery = "recovery.json";
 
-    private static readonly JsonSerializerOptions Options = new()
+    private readonly JsonSerializerOptions _options = new()
     {
         WriteIndented = true,
         ReferenceHandler = ReferenceHandler.Preserve,
-        Converters = { new JsonStringEnumConverter() }
+        Converters = { new JsonStringEnumConverter(), new BaseTypeJsonConverter(catalog) }
     };
 
     // What is on disk: every part may be missing in a file that was damaged or made by something else.
@@ -31,21 +31,34 @@ public class FilterStore(string folder) : IFilterStore
 
     #region -- Files --
 
-    public string SerializeFilter(Filter filter) => JsonSerializer.Serialize(filter, Options);
+    public string SerializeFilter(Filter filter) => JsonSerializer.Serialize(filter, _options);
 
     public Filter? DeserializeFilter(string json) => Deserialize<Filter>(json);
 
-    public string SerializeGroup(FilterGroupExport package) => JsonSerializer.Serialize(package, Options);
+    public string SerializeGroup(FilterGroupExport package) => JsonSerializer.Serialize(package, _options);
 
-    public FilterGroupExport? DeserializeGroup(string json) => Deserialize<FilterGroupExport>(json);
+    public FilterGroupExport? DeserializeGroup(string json)
+    {
+        FilterGroupExport? package = Deserialize<FilterGroupExport>(json);
 
-    private static T? Deserialize<T>(string json) where T : class
+        // Any JSON object reads as a package with an empty group, so the file must say it holds one.
+        return package is not null && HasProperty(json, nameof(FilterGroupExport.Group)) ? package : null;
+    }
+
+    private static bool HasProperty(string json, string name)
+    {
+        using JsonDocument document = JsonDocument.Parse(json);
+
+        return document.RootElement.ValueKind == JsonValueKind.Object && document.RootElement.TryGetProperty(name, out _);
+    }
+
+    private T? Deserialize<T>(string json) where T : class
     {
         if (string.IsNullOrWhiteSpace(json)) return null;
 
         try
         {
-            return JsonSerializer.Deserialize<T>(json, Options);
+            return JsonSerializer.Deserialize<T>(json, _options);
         }
         catch (JsonException)
         {
@@ -54,6 +67,30 @@ public class FilterStore(string folder) : IFilterStore
     }
 
     #endregion -- Files --
+
+    public string SerializeBlock(FilterBlockExport package) => JsonSerializer.Serialize(package, _options);
+
+    public FilterBlockExport? DeserializeBlock(string json) => Deserialize<FilterBlockExport>(json);
+
+    public async Task<bool> WriteCompiled(string folder, string name, string text)
+    {
+        if (!Directory.Exists(folder)) return false;
+
+        await File.WriteAllTextAsync(Path.Combine(folder, $"{name}.filter"), text);
+
+        return true;
+    }
+
+    public async Task WriteExport(string folder, string name, string json)
+    {
+        PrepareFolder(folder);
+        await File.WriteAllTextAsync(Path.Combine(folder, $"{name}.json"), json);
+    }
+
+    public void PrepareFolder(string folder)
+    {
+        if (Directory.Exists(Path.GetDirectoryName(folder))) Directory.CreateDirectory(folder);
+    }
 
     #region -- Recovery copy --
 
@@ -69,7 +106,7 @@ public class FilterStore(string folder) : IFilterStore
 
             // Written beside the copy and moved over it: a crash while writing never leaves half a copy in place.
             string pathTemp = PathRecovery + ".tmp";
-            string json = JsonSerializer.Serialize(new RecoveryFile { Filter = filter, SavedAt = DateTimeOffset.UtcNow }, Options);
+            string json = JsonSerializer.Serialize(new RecoveryFile { Filter = filter, SavedAt = DateTimeOffset.UtcNow }, _options);
             await File.WriteAllTextAsync(pathTemp, json);
             File.Move(pathTemp, PathRecovery, overwrite: true);
         }

@@ -18,15 +18,20 @@
     min-height: 0;
 }
 
+/* The tabs are as high as the page header beside them (see PageHeader: a control, its padding and its line), so the line under the tabs and the line under the header are one line across the page. */
+.OrganiseSidebar ::deep > .organise-tab-list > .tab-list {
+    min-height: calc(var(--size-control-md) + 2 * var(--size-gap-sm) + var(--size-border-width-md));
+}
+
 /* The tabs are the ones of the sign-in screen: a line under each, the chosen one in the strong colour. */
 .OrganiseSidebar ::deep > .organise-tab-list > .tab-list > .tab {
     flex: 1 1 0;
     min-width: 0;
-    border-bottom: var(--size-border-width-sm) solid var(--color-muted);
+    border-bottom: var(--size-border-width-md) solid var(--color-offset-primary-lg);
 }
 
 .OrganiseSidebar ::deep > .organise-tab-list > .tab-list > .tab[data-selected] {
-    border-bottom: var(--size-border-width-sm) solid var(--color-complementary);
+    border-bottom: var(--size-border-width-md) solid var(--color-complementary);
 }
 
 .OrganiseSidebar ::deep > .organise-tab-list > .tab-list > .tab[data-selected] > button {

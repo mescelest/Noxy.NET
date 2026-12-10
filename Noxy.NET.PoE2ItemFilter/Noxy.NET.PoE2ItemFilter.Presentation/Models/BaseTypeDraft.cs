@@ -1,23 +1,31 @@
+using Noxy.NET.PoE2ItemFilter.Domain.Models;
+
 namespace Noxy.NET.PoE2ItemFilter.Presentation.Models;
 
 // The base types chosen in the dialog, kept apart from the block until the user applies them: closing the dialog any other way leaves the block as it was.
 public sealed class BaseTypeDraft
 {
-    public HashSet<string> Selected { get; }
+    private const string CategoryUnknown = "Unknown";
+
+    // What the block held when the dialog opened: an outdated item is offered only from here.
+    private readonly HashSet<BaseType> _original;
+
+    public HashSet<BaseType> Selected { get; }
 
     // Only the base types that contain this text are offered; empty or blank offers all.
     public string? Search { get; set; }
 
-    public BaseTypeDraft(IEnumerable<string> selected)
+    public BaseTypeDraft(IEnumerable<BaseType> selected)
     {
-        Selected = [.. selected];
+        _original = [.. selected];
+        Selected = [.. _original];
     }
 
-    public bool IsSelected(string baseType) => Selected.Contains(baseType);
+    public bool IsSelected(BaseType baseType) => Selected.Contains(baseType);
 
-    public int CountSelected(IEnumerable<string> baseTypeList) => baseTypeList.Count(Selected.Contains);
+    public int CountSelected(IEnumerable<BaseType> baseTypeList) => baseTypeList.Count(Selected.Contains);
 
-    public void Toggle(string baseType, bool isSelected)
+    public void Toggle(BaseType baseType, bool isSelected)
     {
         if (isSelected)
         {
@@ -29,9 +37,10 @@ public sealed class BaseTypeDraft
         }
     }
 
-    public void SetAll(IEnumerable<string> baseTypeList, bool isSelected)
+    // Selecting leaves outdated items as they are: they can be kept or ticked one by one, not picked up in bulk.
+    public void SetAll(IEnumerable<BaseType> baseTypeList, bool isSelected)
     {
-        foreach (string baseType in baseTypeList)
+        foreach (BaseType baseType in baseTypeList.Where(x => !isSelected || !x.IsOutdated))
         {
             Toggle(baseType, isSelected);
         }
@@ -39,18 +48,29 @@ public sealed class BaseTypeDraft
 
     public void Reset() => Selected.Clear();
 
-    // The categories of the catalog with the base types that match the search; a category with none is left out.
-    public IReadOnlyDictionary<string, IReadOnlyList<string>> Filter(IReadOnlyDictionary<string, IReadOnlyList<string>> catalog)
+    // The removed item gives its place to what replaced it. Without a replacement it stays.
+    public void Swap(BaseType baseType)
     {
-        if (string.IsNullOrWhiteSpace(Search)) return catalog;
+        if (baseType.Replacement is { } replacement && Selected.Remove(baseType)) Selected.Add(replacement);
+    }
 
-        Dictionary<string, IReadOnlyList<string>> result = [];
-        foreach ((string category, IReadOnlyList<string> baseTypeList) in catalog)
-        {
-            List<string> matchList = [.. baseTypeList.Where(x => x.Contains(Search, StringComparison.OrdinalIgnoreCase))];
-            if (matchList.Count > 0) result[category] = matchList;
-        }
+    // The categories with the base types the dialog offers: those that match the search, without outdated ones the block does not use. Items the game data has never heard of come last. A category with nothing is left out.
+    public IReadOnlyList<BaseTypeCategory> Filter(GameData data)
+    {
+        BaseTypeCategory unknown = new(CategoryUnknown, [.. _original.Where(x => data.Find(x.ID) is null)]);
 
-        return result;
+        return
+        [
+            .. data.BaseTypeCategoryList.Append(unknown)
+                .Select(category => category with { BaseTypeList = [.. category.BaseTypeList.Where(IsOffered)] })
+                .Where(category => category.BaseTypeList.Count > 0)
+        ];
+    }
+
+    private bool IsOffered(BaseType baseType)
+    {
+        if (baseType.IsOutdated && !_original.Contains(baseType)) return false;
+
+        return string.IsNullOrWhiteSpace(Search) || baseType.Name.Contains(Search, StringComparison.OrdinalIgnoreCase);
     }
 }

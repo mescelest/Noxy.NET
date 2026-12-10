@@ -31,12 +31,24 @@
     justify-content: center;
 }
 
-.track {
-    grid-area: track;
-}
-
 .artist {
     grid-area: artist;
     color: var(--color-muted);
     font: var(--font-label);
+}
+
+.cover {
+    display: flex;
+    color: inherit;
+}
+
+.name {
+    grid-area: track;
+    color: inherit;
+    text-decoration: none;
+}
+
+.name[href]:hover {
+    color: var(--color-highlight);
+    text-decoration: underline;
 }

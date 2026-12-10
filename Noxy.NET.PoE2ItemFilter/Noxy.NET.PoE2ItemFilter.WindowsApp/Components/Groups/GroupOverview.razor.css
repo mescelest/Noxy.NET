@@ -2,13 +2,12 @@
     display: flex;
     flex-flow: column;
     flex: 1 1 auto;
+    row-gap: var(--size-gap-md);
+    padding: var(--size-gap-md);
 }
 
-/* The cards go to two and three columns as the main area widens: the grid fits as many as the width of a column allows. */
-.GroupOverview ::deep > .grid {
-    flex: 1 1 auto;
-    align-content: start;
-    /* A card grows with the width up to a limit, and stays there: with few groups they do not stretch across the whole page. */
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--size-column)), calc(var(--size-column) * 1.5)));
-    justify-content: start;
+.GroupOverview ::deep > .list {
+    display: flex;
+    flex-flow: column;
+    row-gap: var(--size-gap-xxs);
 }

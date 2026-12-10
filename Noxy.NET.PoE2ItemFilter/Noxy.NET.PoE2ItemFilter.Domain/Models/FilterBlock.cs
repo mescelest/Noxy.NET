@@ -11,7 +11,7 @@ public record FilterBlock : FilterEntity
     public bool IsShow { get; set; } = true;
 
     public HashSet<string> ClassList { get; } = [];
-    public HashSet<string> BaseTypeList { get; init; } = [];
+    public HashSet<BaseType> BaseTypeList { get; init; } = [];
     public IReadOnlyList<FilterRule> RuleList { get; init; } = [];
 
     public static FilterBlock Default => new() { Name = "New block" };
@@ -111,6 +111,10 @@ public record FilterBlock : FilterEntity
 
     [JsonIgnore]
     public int BaseTypeCount => BaseTypeList.Count;
+
+    // How many of its base types the game no longer has.
+    [JsonIgnore]
+    public int OutdatedCount => BaseTypeList.Count(x => x.IsOutdated);
 
     protected FilterBlock(FilterBlock other) : base(other)
     {

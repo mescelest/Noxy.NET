@@ -3,7 +3,6 @@
 @inject IDispatcher Dispatcher
 @inherits BaseComponentLayoutFluxor
 
-@* The two flags are set by breakpoints.css: narrow is inside medium, so narrow wins. *@
 <BreakpointWatcher Flag="--layout-narrow" OnChanged="ChangeNarrowHandler"/>
 <BreakpointWatcher Flag="--layout-medium" OnChanged="ChangeMediumHandler"/>
 <HotkeyWatcher/>

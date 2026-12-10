@@ -3639,6 +3639,15 @@ public static string PlaylistMarkDownloaded {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Go to album.
+        /// </summary>
+        public static string PlayerOpenAlbum {
+            get {
+                return ResourceManager.GetString("PlayerOpenAlbum", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///     Looks up a localized string similar to Waiting for a download.
         /// </summary>
         public static string PlayerWaiting {

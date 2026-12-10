@@ -4,6 +4,8 @@ using Noxy.NET.PoE2ItemFilter.Domain.Models;
 using Noxy.NET.PoE2ItemFilter.Domain.Services;
 using Noxy.NET.PoE2ItemFilter.Storage;
 using Noxy.NET.Test.MediaPlayer.Fixtures;
+using Noxy.NET.Test.PoE2ItemFilter.Fakes;
+using static Noxy.NET.Test.PoE2ItemFilter.Fakes.SampleGameData;
 
 namespace Noxy.NET.Test.PoE2ItemFilter;
 
@@ -20,14 +22,14 @@ public class FilterCompilerTest
     [InlineData("LiquidEmotions")]
     public void Compile_ExampleGroup_MatchesGolden(string name)
     {
-        FilterGroupExport package = new FilterStore(Path.GetTempPath()).DeserializeGroup(File.ReadAllText(ResourcePath($"{name}.json")))!;
+        FilterGroupExport package = new FilterStore(Path.GetTempPath(), new FakeBaseTypeCatalog(Seed)).DeserializeGroup(File.ReadAllText(ResourcePath($"{name}.json")))!;
         Filter filter = new() { Name = name, GroupList = [package.Group] };
         foreach (FilterColorExport colorExport in package.ColorList)
         {
             filter.CustomColorCollection[colorExport.Type] = [.. filter.CustomColorCollection[colorExport.Type], colorExport.Color];
         }
 
-        AssertGolden($"Group{name}", new FilterCompilerService().Compile(filter));
+        AssertGolden($"Group{name}", new FilterCompilerService().Compile(filter).Text);
     }
 
     [Fact]
@@ -49,13 +51,80 @@ public class FilterCompilerTest
         FilterBlock shown = FilterBlock.Default with { Name = "Shown", IsShow = true, RuleList = ruleList };
         shown.ClassList.Add("Currency");
         shown.ClassList.Add("Gems");
-        shown.BaseTypeList.Add("Divine Orb");
-        shown.BaseTypeList.Add("Hinekora's Lock");
+        shown.BaseTypeList.Add(SeedBaseType("Divine Orb"));
+        shown.BaseTypeList.Add(SeedBaseType("Hinekora's Lock"));
         FilterBlock hidden = FilterBlock.Default with { Name = "Hidden", IsShow = false };
 
         Filter filter = new() { Name = "EveryRuleKind", GroupList = [FilterGroup.Default with { Name = "Everything", BlockList = [shown, hidden] }, FilterGroup.Default with { Name = string.Empty }] };
 
-        AssertGolden("EveryRuleKind", new FilterCompilerService().Compile(filter));
+        AssertGolden("EveryRuleKind", new FilterCompilerService().Compile(filter).Text);
+    }
+
+    private static FilterBlock BlockWith(params BaseType[] baseTypeList) => FilterBlock.Default with { BaseTypeList = [.. baseTypeList] };
+
+    private static FilterCompileResult CompileBlocks(params FilterBlock[] blockList)
+    {
+        Filter filter = new() { Name = "Test", GroupList = [FilterGroup.Default with { Name = "Group", BlockList = blockList }] };
+
+        return new FilterCompilerService().Compile(filter);
+    }
+
+    [Fact]
+    public void Compile_LeavesOutRemovedItems()
+    {
+        FilterCompileResult result = CompileBlocks(BlockWith(Warden, Old));
+
+        Assert.Contains("BaseType == \"Warden Bow\"", result.Text);
+        Assert.DoesNotContain("Old Bow", result.Text);
+        Assert.Equal(1, result.ItemsLeftOut);
+        Assert.Equal(0, result.BlocksSkipped);
+    }
+
+    // Without its BaseType line the block would match every item in the game.
+    [Fact]
+    public void Compile_BlockWithOnlyRemovedItems_IsSkipped()
+    {
+        FilterCompileResult result = CompileBlocks(BlockWith(Old, Relic));
+
+        Assert.DoesNotContain("Show", result.Text);
+        Assert.Equal(2, result.ItemsLeftOut);
+        Assert.Equal(1, result.BlocksSkipped);
+    }
+
+    [Fact]
+    public void Compile_SkipsItEvenWithClasses()
+    {
+        FilterBlock block = BlockWith(Data.Get(Guid.NewGuid()));
+        block.ClassList.Add("Bows");
+
+        FilterCompileResult result = CompileBlocks(block);
+
+        Assert.DoesNotContain("Class", result.Text);
+        Assert.Equal(1, result.BlocksSkipped);
+    }
+
+    [Fact]
+    public void Compile_BlockWithoutBaseTypes_IsKept()
+    {
+        FilterCompileResult result = CompileBlocks(BlockWith());
+
+        Assert.Contains("Show", result.Text);
+        Assert.Equal(0, result.BlocksSkipped);
+    }
+
+    [Fact]
+    public void Compile_TheSameRemovedItemInTwoBlocks_CountsOnce()
+    {
+        Assert.Equal(1, CompileBlocks(BlockWith(Old, Warden), BlockWith(Old, Short)).ItemsLeftOut);
+    }
+
+    [Fact]
+    public void Compile_RenamedItem_UsesTheNewName()
+    {
+        BaseType renamed = new GameData([WardenTerm with { Name = "Warden Longbow" }], []).Get(WardenTerm.ID);
+        Filter filter = new() { Name = "Test", GroupList = [FilterGroup.Default with { BlockList = [BlockWith(renamed)] }] };
+
+        Assert.Contains("BaseType == \"Warden Longbow\"", new FilterCompilerService().Compile(filter).Text);
     }
 
     private static string ResourcePath(string fileName) => Path.Combine(TestFolder(), "Resources", fileName);

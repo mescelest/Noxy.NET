@@ -23,6 +23,10 @@ public record FilterGroup : FilterEntity
     [JsonIgnore]
     public int HideCount => BlockList.Count(b => !b.IsShow);
 
+    // An item that several blocks use counts once.
+    [JsonIgnore]
+    public int OutdatedCount => BlockList.SelectMany(b => b.BaseTypeList).Distinct().Count(x => x.IsOutdated);
+
     protected FilterGroup(FilterGroup other) : base(other)
     {
         Name = other.Name;

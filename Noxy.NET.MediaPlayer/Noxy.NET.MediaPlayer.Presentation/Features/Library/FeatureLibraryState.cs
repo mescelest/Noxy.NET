@@ -2,7 +2,7 @@ using Fluxor;
 using Noxy.NET.MediaPlayer.Domain.Enums;
 using Noxy.NET.MediaPlayer.Domain.Responses.Media;
 using Noxy.NET.MediaPlayer.Presentation.Enums;
-using Noxy.NET.MediaPlayer.Presentation.Models;
+using Noxy.NET.Models;
 
 namespace Noxy.NET.MediaPlayer.Presentation.Features.Library;
 

@@ -1,6 +1,6 @@
 # Magpie (Noxy.NET.PoE2ItemFilter): modernize and ship as a Windows app
 
-Date: 2026-12-09. Status: step 1 built (restructure and Windows host); step 2 (desktop UI pass) built, see `2026-12-09-desktop-ui-design.md`.
+Date: 2026-12-09. Status: step 1 built (restructure and Windows host); step 2 (desktop UI pass) built, see `2026-12-09-desktop-ui-design.md`; step 3 (game-data database) built, see `2026-12-10-game-database-design.md`.
 
 ## Intent
 

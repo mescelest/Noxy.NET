@@ -1,0 +1,51 @@
+@inject IDispatcher Dispatcher
+@inherits BaseComponentElement
+
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    <ContextMenu @ref="_menu" ID="group-selection-menu" ItemList="MenuItemList"/>
+</div>
+
+@code {
+
+    // The ticked groups, in the order shown.
+    [Parameter, EditorRequired]
+    public List<Guid> GroupIDList { get; set; } = [];
+
+    private ContextMenu? _menu;
+
+    private int Count => GroupIDList.Count;
+
+    private List<ContextMenuItem> MenuItemList =>
+    [
+            ContextMenuItem.Item($"Export selected ({Count})", Export, icon: "download"),
+            ContextMenuItem.Item($"Clone selected ({Count})", Clone, icon: "content_copy"),
+            ContextMenuItem.Separator(),
+            ContextMenuItem.Item($"Delete selected ({Count})", Delete, isDestructive: true, icon: "delete", confirmText: "Click again to delete")
+    ];
+
+    public async Task OpenAt(MouseEventArgs args)
+    {
+        if (_menu is null) return;
+
+        await _menu.OpenAt(args);
+    }
+
+    private Task Export()
+    {
+        Dispatcher.Dispatch(new FilterFeatureReducers.ExportGroupsAction(GroupIDList));
+        return Task.CompletedTask;
+    }
+
+    private Task Clone()
+    {
+        foreach (Guid groupID in GroupIDList) Dispatcher.Dispatch(new FilterFeatureReducers.CloneGroupAction(groupID));
+        return Task.CompletedTask;
+    }
+
+    private Task Delete()
+    {
+        Dispatcher.Dispatch(new FilterFeatureReducers.RemoveGroupsAction(GroupIDList));
+        return Task.CompletedTask;
+    }
+
+}

@@ -8,9 +8,12 @@ public class FilterCompilerService
 {
     private static string Indent(int level) => new(' ', level * 4);
 
-    public string Compile(Filter filter)
+    // Base types the game no longer has are left out, because it may refuse a filter that names one.
+    public FilterCompileResult Compile(Filter filter)
     {
         StringBuilder sb = new();
+        HashSet<BaseType> leftOutSet = [];
+        int blocksSkipped = 0;
 
         sb.AppendLine($"# {filter.Name}");
         sb.AppendLine();
@@ -26,6 +29,16 @@ public class FilterCompilerService
 
             foreach (FilterBlock block in group.BlockList)
             {
+                leftOutSet.UnionWith(block.BaseTypeList.Where(x => x.IsOutdated));
+                List<string> baseTypeNameList = [.. block.BaseTypeList.Where(x => !x.IsOutdated).Select(x => x.Name)];
+
+                // A block that asked for certain base types and has none left would match far more without the line, so it is not written at all.
+                if (block.BaseTypeList.Count > 0 && baseTypeNameList.Count == 0)
+                {
+                    blocksSkipped++;
+                    continue;
+                }
+
                 sb.AppendLine(block.IsShow ? "Show" : "Hide");
 
                 if (block.ClassList.Count > 0)
@@ -34,9 +47,9 @@ public class FilterCompilerService
                     sb.AppendLine($"{Indent(1)}Class == {classes}");
                 }
 
-                if (block.BaseTypeList.Count > 0)
+                if (baseTypeNameList.Count > 0)
                 {
-                    string bases = string.Join(" ", block.BaseTypeList.Select(b => $"\"{b}\""));
+                    string bases = string.Join(" ", baseTypeNameList.Select(b => $"\"{b}\""));
                     sb.AppendLine($"{Indent(1)}BaseType == {bases}");
                 }
 
@@ -53,7 +66,7 @@ public class FilterCompilerService
             }
         }
 
-        return sb.ToString();
+        return new(sb.ToString(), leftOutSet.Count, blocksSkipped);
     }
 
     private static void WriteCustomColors(Filter filter, StringBuilder sb)

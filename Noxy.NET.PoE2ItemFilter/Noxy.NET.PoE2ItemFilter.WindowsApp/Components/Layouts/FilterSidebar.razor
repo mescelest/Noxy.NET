@@ -15,6 +15,14 @@
         <ContextMenu ID="@MenuID" ItemList="MenuItemList"/>
     </div>
 
+    @if (FirstOutdated is { } first)
+    {
+        <a class="outdated-link" href="@HrefOf(first)">
+            <MaterialIcon Icon="warning" Size="IconSizeEnum.Small"/>
+            <Ellipsis Text="@OutdatedText"/>
+        </a>
+    }
+
     <div class="group-list">
         <div class="group-list-header">
             <span class="text-ellipsis">Groups</span>
@@ -30,6 +38,10 @@
                     <a class="link" href="@HrefOf(row)">
                         <MaterialIcon Icon="@FolderIconOf(row)" Size="IconSizeEnum.Small"/>
                         <Ellipsis Text="@NameOf(row)"/>
+                        @if (HasOutdated(row))
+                        {
+                            <MaterialIcon class="outdated-icon" Icon="warning" Size="IconSizeEnum.ExtraSmall" title="Uses outdated items" aria-label="Uses outdated items"/>
+                        }
                     </a>
                     <Button class="more" Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@ActionsLabelOf(row)" aria-haspopup="menu" popovertarget="@MenuIDOf(row)">
                         <MaterialIcon Icon="more_vert" Size="IconSizeEnum.ExtraSmall"/>
@@ -45,6 +57,10 @@
                             <a @key="block.ID" class="block-link" data-active="@IsBlockActive(row, block)" href="@BlockHrefOf(row, block)">
                                 <MaterialIcon Icon="@VisibilityIconOf(block)" Size="IconSizeEnum.ExtraSmall"/>
                                 <Ellipsis Text="@NameOf(block)"/>
+                                @if (HasOutdated(block))
+                                {
+                                    <MaterialIcon class="outdated-icon" Icon="warning" Size="IconSizeEnum.ExtraSmall" title="Uses outdated items" aria-label="Uses outdated items"/>
+                                }
                             </a>
                         }
                     </div>
@@ -52,6 +68,11 @@
             </div>
         </SortableList>
     </div>
+
+    <a class="settings-link" data-active="@IsOnSettings" href="@SettingsHref">
+        <MaterialIcon Icon="settings" Size="IconSizeEnum.Small"/>
+        <span class="text-ellipsis">Settings</span>
+    </a>
 </nav>
 
 @code {
@@ -61,23 +82,32 @@
     private string FilterName => StateFilter.Value.Filter.Name;
     private bool IsLoading => StateFilter.Value.IsLoading;
     private List<FilterGroup> GroupList => [.. StateFilter.Value.Filter.GroupList];
+    private (Guid GroupID, Guid BlockID)? FirstOutdated => StateFilter.Value.Filter.FirstOutdated();
+    private string OutdatedText => CountText.Of(StateFilter.Value.Filter.OutdatedCount, "outdated item");
 
     private List<ContextMenuItem> MenuItemList =>
     [
-            ContextMenuItem.Item("Import group", Run(new FilterFeatureReducers.ImportGroupAction()), icon: "file_open"),
-            ContextMenuItem.Item("Import filter (JSON)", Run(new FilterFeatureReducers.ImportFilterAction()), icon: "folder_open"),
+        ContextMenuItem.Item("Import groups", Run(new FilterFeatureReducers.ImportGroupAction()), icon: "file_open"),
+        ContextMenuItem.Item("Import filter", Run(new FilterFeatureReducers.ImportFilterAction()), icon: "folder_open"),
             ContextMenuItem.Separator(),
-            ContextMenuItem.Item("Export filter (JSON)", Run(new FilterFeatureReducers.ExportFilterAction()), icon: "download")
+        ContextMenuItem.Item("Export filter", Run(new FilterFeatureReducers.ExportFilterAction()), icon: "download")
     ];
 
     // What the address of the page names: the group that is open, and the block of it that is shown.
     private FilterLocation Location => FilterLocation.Of(Navigation.ToBaseRelativePath(Navigation.Uri));
 
-    private static string HrefOf(FilterGroup group) => FilterLocation.GroupPath(group.ID);
-    private static string BlockHrefOf(FilterGroup group, FilterBlock block) => FilterLocation.BlockPath(group.ID, block.ID);
+    private string SettingsHref => FilterLocation.LinkToSettings(Navigation.ToBaseRelativePath(Navigation.Uri));
+    private bool IsOnSettings => SettingsHref.Length == 0;
+
+    private string HrefOf(FilterGroup group) => Location.LinkToGroup(group.ID);
+    private string BlockHrefOf(FilterGroup group, FilterBlock block) => Location.LinkToBlock(group.ID, block.ID);
+    private static string HrefOf((Guid GroupID, Guid BlockID) target) => FilterLocation.BlockPath(target.GroupID, target.BlockID);
+
+    private static bool HasOutdated(FilterGroup group) => group.OutdatedCount > 0;
+    private static bool HasOutdated(FilterBlock block) => block.OutdatedCount > 0;
 
     private bool IsOpen(FilterGroup group) => Location.GroupID == group.ID;
-    private bool IsBlockActive(FilterGroup group, FilterBlock block) => group.BlockOrFirst(Location.BlockID)?.ID == block.ID;
+    private bool IsBlockActive(FilterGroup group, FilterBlock block) => Location.IsBlock(group.ID, block.ID);
     private string FolderIconOf(FilterGroup group) => IsOpen(group) ? "folder_open" : "folder";
     private static string VisibilityIconOf(FilterBlock block) => block.IsShow ? "visibility" : "visibility_off";
 

@@ -1,21 +1,185 @@
+using Noxy.NET.PoE2ItemFilter.Domain.Enums;
 using Noxy.NET.PoE2ItemFilter.Domain.Models;
 using Noxy.NET.PoE2ItemFilter.Domain.Services;
 using Noxy.NET.PoE2ItemFilter.Presentation.Features;
+using Noxy.NET.Shared.UI.Enums;
+using Noxy.NET.Shared.UI.Models;
+using Noxy.NET.Shared.UI.Services;
 using Noxy.NET.Test.PoE2ItemFilter.Fakes;
 
 namespace Noxy.NET.Test.PoE2ItemFilter;
 
-public class FilterFeatureEffectsTest
+public class FilterFeatureEffectsTest : IDisposable
 {
+    public void Dispose() => _toasts.Dispose();
+
     private readonly FakeFileDialogs _dialogs = new();
     private readonly FakeFilterStore _store = new();
     private readonly FakeDispatcher _dispatcher = new();
     private readonly FakeState<FilterFeatureState> _state = new(new());
+    private readonly ToastService _toasts = new(TimeProvider.System);
+    private readonly FakeState<SettingsState> _settings = new(new(new() { FolderGame = "C:\\Game" }));
     private readonly FilterFeatureEffects _effects;
 
     public FilterFeatureEffectsTest()
     {
-        _effects = new(new FilterCompilerService(), _store, _dialogs, _state, _dispatcher);
+        _effects = new(new FilterCompilerService(), _store, _dialogs, _toasts, _state, _settings, _dispatcher);
+    }
+
+    private void SetBlocks(params BaseType[][] baseTypeListByBlock)
+    {
+        List<FilterBlock> blockList = [.. baseTypeListByBlock.Select(x => FilterBlock.Default with { BaseTypeList = [.. x] })];
+        _state.Set(_state.Value with { Filter = _state.Value.Filter with { GroupList = [FilterGroup.Default with { BlockList = blockList }] } });
+    }
+
+    private Toast WarningToast => Assert.Single(_toasts.GetVisibleList(), x => x.Status == StatusEnum.Warning);
+
+    [Fact]
+    public async Task SaveFilter_WithOutdatedItems_WarnsWhatWasLeftOut()
+    {
+        SetBlocks([SampleGameData.Warden, SampleGameData.Old], [SampleGameData.Relic]);
+
+        await _effects.HandleSaveFilterAction(new(), _dispatcher);
+
+        Assert.Equal("Left out of the compiled filter: 2 items, 1 block.", WarningToast.Message);
+    }
+
+    [Fact]
+    public async Task SaveFilter_WithoutASkippedBlock_DoesNotMentionBlocks()
+    {
+        SetBlocks([SampleGameData.Warden, SampleGameData.Old]);
+
+        await _effects.HandleSaveFilterAction(new(), _dispatcher);
+
+        Assert.Equal("Left out of the compiled filter: 1 item.", WarningToast.Message);
+    }
+
+    [Fact]
+    public async Task SaveFilter_WritesIntoTheGameFolder_WithoutADialog_AndSaysSo()
+    {
+        SetBlocks([SampleGameData.Warden]);
+
+        await _effects.HandleSaveFilterAction(new(), _dispatcher);
+
+        (string folder, string name, string text) = Assert.Single(_store.CompiledList);
+        Assert.Equal("C:\\Game", folder);
+        Assert.Equal("MyFilter", name);
+        Assert.Equal(new FilterCompilerService().Compile(_state.Value.Filter).Text, text);
+        Assert.Empty(_dialogs.SavedList);
+        Toast toast = Assert.Single(_toasts.GetVisibleList());
+        Assert.Equal("Saved MyFilter.filter to the Path of Exile 2 folder.", toast.Message);
+        Assert.Equal(StatusEnum.Success, toast.Status);
+        Assert.Equal(0, _store.DeleteCount);
+        Assert.IsType<FilterFeatureReducers.SaveFilterSuccessAction>(Assert.Single(_dispatcher.DispatchedList));
+    }
+
+    [Fact]
+    public async Task SaveFilter_WithExportOnSave_AlsoWritesTheJsonIntoTheExportFolder()
+    {
+        _settings.Set(new(_settings.Value.Settings with { IsExportingOnSave = true }));
+
+        await _effects.HandleSaveFilterAction(new(), _dispatcher);
+
+        (string folder, string name, string json) = Assert.Single(_store.ExportList);
+        Assert.Equal(_settings.Value.Settings.FolderExport, folder);
+        Assert.Equal("MyFilter", name);
+        Assert.Equal(_store.SerializeFilter(_state.Value.Filter), json);
+        Assert.Empty(_dialogs.SavedList);
+        Assert.Equal(1, _store.DeleteCount); // the file holds what is open, so the recovery copy is not needed
+    }
+
+    [Fact]
+    public async Task SaveFilter_WithoutExportOnSave_WritesNoJson()
+    {
+        await _effects.HandleSaveFilterAction(new(), _dispatcher);
+
+        Assert.Empty(_store.ExportList);
+    }
+
+    // Nothing was written, so nothing was left out of anything.
+    [Fact]
+    public async Task SaveFilter_WithoutTheGameFolder_OnlySaysToChooseIt()
+    {
+        _store.GameFolderExists = false;
+        SetBlocks([SampleGameData.Old]);
+
+        await _effects.HandleSaveFilterAction(new(), _dispatcher);
+
+        Toast toast = Assert.Single(_toasts.GetVisibleList());
+        Assert.Equal("The Path of Exile 2 folder does not exist. Choose it under Settings.", toast.Message);
+        Assert.Equal(StatusEnum.Error, toast.Status);
+    }
+
+    [Fact]
+    public async Task SaveFilter_ThatCannotBeWritten_SaysSo_AndEndsLoading()
+    {
+        _store.ThrowOnWriteCompiled = true;
+
+        await _effects.HandleSaveFilterAction(new(), _dispatcher);
+
+        Assert.Equal("The filter could not be saved: file is locked", Assert.Single(_toasts.GetVisibleList()).Message);
+        Assert.IsType<FilterFeatureReducers.LoadFailedAction>(Assert.Single(_dispatcher.DispatchedList));
+    }
+
+    [Fact]
+    public async Task EveryExportAndImport_OpensInTheExportFolder()
+    {
+        FilterGroup group = _state.Value.Filter.GroupList[0];
+
+        await _effects.HandleExportFilterAction(new(), _dispatcher);
+        await _effects.HandleExportGroupAction(new(group.ID), _dispatcher);
+        await _effects.HandleImportFilterAction(new(), _dispatcher);
+        await _effects.HandleImportGroupAction(new(), _dispatcher);
+        await _effects.HandleImportBlockAction(new(group.ID), _dispatcher);
+
+        Assert.Equal(5, _dialogs.FolderList.Count);
+        Assert.All(_dialogs.FolderList, x => Assert.Equal(_settings.Value.Settings.FolderExport, x));
+        Assert.Equal(2, _store.PreparedList.Count); // only an export makes the folder
+    }
+
+    [Fact]
+    public async Task ExportBlock_WritesTheBlockWithTheColorsItUses()
+    {
+        FilterColor color = _state.Value.Filter.GetColorList(FilterColorTypeEnum.Text)[0];
+        FilterBlock block = FilterBlock.Default with { Name = "Boss drops", RuleList = [new FilterRule<FilterColor?> { Value = color }] };
+        FilterGroup group = FilterGroup.Default with { BlockList = [block] };
+        _state.Set(_state.Value with { Filter = _state.Value.Filter with { GroupList = [group] } });
+
+        await _effects.HandleExportBlockAction(new(group.ID, block.ID), _dispatcher);
+
+        (string name, string extension, string content) = Assert.Single(_dialogs.SavedList);
+        Assert.Equal("MyFilter.Bossdrops", name);
+        Assert.Equal("json", extension);
+        FilterBlockExport read = _store.DeserializeBlock(content)!;
+        Assert.Equal("Boss drops", read.Block!.Name);
+        Assert.Equal(color.ID, Assert.Single(read.ColorList).Color.ID);
+    }
+
+    [Fact]
+    public async Task ImportBlock_AddsItToTheGroup()
+    {
+        Guid groupID = _state.Value.Filter.GroupList[0].ID;
+        _dialogs.TextToOpen = _store.SerializeBlock(new(FilterBlock.Default with { Name = "In" }, []));
+
+        await _effects.HandleImportBlockAction(new(groupID), _dispatcher);
+
+        FilterFeatureReducers.MergeBlockAndColorsAction merge = Assert.IsType<FilterFeatureReducers.MergeBlockAndColorsAction>(Assert.Single(_dispatcher.DispatchedList));
+        Assert.Equal(groupID, merge.GroupID);
+        Assert.Equal("In", merge.Block.Name);
+    }
+
+    // A group file is not a block, though both are JSON.
+    [Theory]
+    [InlineData(null)]
+    [InlineData("not json")]
+    [InlineData("{ \"Group\": {} }")]
+    public async Task ImportBlock_NothingUsable_AddsNothing(string? text)
+    {
+        _dialogs.TextToOpen = text;
+
+        await _effects.HandleImportBlockAction(new(Guid.NewGuid()), _dispatcher);
+
+        Assert.Empty(_dispatcher.DispatchedList);
     }
 
     private void SetName(string name) => _state.Set(_state.Value with { Filter = _state.Value.Filter with { Name = name } });
@@ -78,18 +242,6 @@ public class FilterFeatureEffectsTest
     }
 
     [Fact]
-    public async Task SaveFilter_WritesTheCompiledFilter_AndNeverTouchesRecovery()
-    {
-        await _effects.HandleSaveFilterAction(new(), _dispatcher);
-
-        (string name, string extension, string content) = Assert.Single(_dialogs.SavedList);
-        Assert.Equal("MyFilter", name);
-        Assert.Equal("filter", extension);
-        Assert.Equal(new FilterCompilerService().Compile(_state.Value.Filter), content);
-        Assert.Equal(0, _store.DeleteCount);
-    }
-
-    [Fact]
     public async Task ExportGroup_WritesTheGroupUnderFilterAndGroupName()
     {
         Guid id = _state.Value.Filter.GroupList[0].ID;
@@ -136,27 +288,77 @@ public class FilterFeatureEffectsTest
     }
 
     [Fact]
-    public async Task ImportGroup_ValidJson_MergesTheGroup_ThenEndsLoading()
+    public async Task ImportGroups_MergesEveryFile_ThenEndsLoading()
     {
-        FilterGroupExport package = new(FilterGroup.Default with { Name = "In" }, []);
-        _dialogs.TextToOpen = _store.SerializeGroup(package);
+        _dialogs.TextListToOpen = [_store.SerializeGroup(new(FilterGroup.Default with { Name = "One" }, [])), _store.SerializeGroup(new(FilterGroup.Default with { Name = "Two" }, []))];
 
         await _effects.HandleImportGroupAction(new(), _dispatcher);
 
-        Assert.Equal("In", Assert.IsType<FilterFeatureReducers.MergeGroupAndColorsAction>(_dispatcher.DispatchedList[0]).Group.Name);
-        Assert.IsType<FilterFeatureReducers.ImportGroupSuccessAction>(_dispatcher.DispatchedList[1]);
+        Assert.Equal(["One", "Two"], _dispatcher.DispatchedList.OfType<FilterFeatureReducers.MergeGroupAndColorsAction>().Select(x => x.Group.Name));
+        Assert.IsType<FilterFeatureReducers.ImportGroupSuccessAction>(_dispatcher.DispatchedList[^1]);
+        Assert.Empty(_toasts.GetVisibleList());
     }
 
-    [Theory]
-    [InlineData(null)]
-    [InlineData("  ")]
-    [InlineData("not json")]
-    public async Task ImportGroup_NothingUsable_MergesNothing(string? text)
+    [Fact]
+    public async Task ImportGroups_SkipsWhatIsNotAGroup_AndSaysSo()
     {
-        _dialogs.TextToOpen = text;
+        _dialogs.TextListToOpen = ["not json", "{}", _store.SerializeFilter(_state.Value.Filter), _store.SerializeGroup(new(FilterGroup.Default with { Name = "One" }, []))];
 
+        await _effects.HandleImportGroupAction(new(), _dispatcher);
+
+        Assert.Single(_dispatcher.DispatchedList.OfType<FilterFeatureReducers.MergeGroupAndColorsAction>());
+        Assert.Equal("Skipped 3 files that are not groups.", WarningToast.Message);
+    }
+
+    [Fact]
+    public async Task ImportGroups_Cancelled_OnlyEndsLoading()
+    {
         await _effects.HandleImportGroupAction(new(), _dispatcher);
 
         Assert.IsType<FilterFeatureReducers.ImportGroupSuccessAction>(Assert.Single(_dispatcher.DispatchedList));
+    }
+
+    private List<Guid> SetGroups(params string[] nameList)
+    {
+        List<FilterGroup> groupList = [.. nameList.Select(x => FilterGroup.Default with { Name = x })];
+        _state.Set(_state.Value with { Filter = _state.Value.Filter with { GroupList = groupList } });
+
+        return [.. groupList.Select(x => x.ID)];
+    }
+
+    [Fact]
+    public async Task ExportGroups_WritesOneFileForEach_IntoTheChosenFolder()
+    {
+        List<Guid> idList = SetGroups("Currency", "Gems", "Uniques");
+        _dialogs.FolderToPick = "D:\\Out";
+
+        await _effects.HandleExportGroupsAction(new([idList[0], idList[2]]), _dispatcher);
+
+        Assert.Equal(["MyFilter.Currency", "MyFilter.Uniques"], _store.ExportList.Select(x => x.Name));
+        Assert.All(_store.ExportList, x => Assert.Equal("D:\\Out", x.Folder));
+        Assert.Equal("Currency", _store.DeserializeGroup(_store.ExportList[0].Json)!.Group.Name);
+        Assert.Equal(_settings.Value.Settings.FolderExport, Assert.Single(_dialogs.FolderList));
+        Assert.Equal("Exported 2 groups.", Assert.Single(_toasts.GetVisibleList()).Message);
+    }
+
+    // Two groups may share a name, and the second must not overwrite the first.
+    [Fact]
+    public async Task ExportGroups_WithTheSameName_AreNumbered()
+    {
+        List<Guid> idList = SetGroups("Gems", "gems", "Gems");
+        _dialogs.FolderToPick = "D:\\Out";
+
+        await _effects.HandleExportGroupsAction(new(idList), _dispatcher);
+
+        Assert.Equal(["MyFilter.Gems", "MyFilter.gems (2)", "MyFilter.Gems (3)"], _store.ExportList.Select(x => x.Name));
+    }
+
+    [Fact]
+    public async Task ExportGroups_Cancelled_WritesNothing()
+    {
+        await _effects.HandleExportGroupsAction(new(SetGroups("Gems")), _dispatcher);
+
+        Assert.Empty(_store.ExportList);
+        Assert.Empty(_toasts.GetVisibleList());
     }
 }

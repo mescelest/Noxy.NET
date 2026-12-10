@@ -3,12 +3,18 @@
 @inherits BaseComponentElementFluxor
 
 <div @attributes="AdditionalAttributes" class="@CssClass">
-    <div class="head">
-        <InputControlText class="name" Size="16" aria-label="Block name" @bind-Value:get="@Block.Name" @bind-Value:set="ChangeNameHandler"/>
-        <PreviewGround class="chip">
-            <BlockPreviewChip Block="Block"/>
-        </PreviewGround>
-    </div>
+    <header class="head">
+        <InputControlText class="name" Size="20" aria-label="Block name" @bind-Value:get="@Block.Name" @bind-Value:set="ChangeNameHandler"/>
+        <span class="spacer"></span>
+        <Button class="action" Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="Block actions" title="Block actions" aria-haspopup="menu" popovertarget="@MenuID">
+            <MaterialIcon Icon="more_vert" Size="IconSizeEnum.ExtraSmall"/>
+        </Button>
+        <BlockContextMenu GroupID="GroupID" BlockID="BlockID" Place="@BlockContextMenu.PlacePage"/>
+    </header>
+
+    <PreviewGround class="preview">
+        <BlockPreviewChip Block="Block"/>
+    </PreviewGround>
 
     <TabSet class="inspector-tab-list" Label="Block">
         <TabPage Title="@RulesTitle">
@@ -32,6 +38,7 @@
     public Guid BlockID { get; set; }
 
     private FilterBlock Block => BlockSelection.Value;
+    private string MenuID => BlockContextMenu.MenuID(BlockID, BlockContextMenu.PlacePage);
     private string RulesTitle => CountTitle("Rules", Block.ConditionRuleCount);
     private string StylingTitle => CountTitle("Styling", Block.StylingRuleCount);
     private string BaseTypesTitle => CountTitle("Base types", Block.BaseTypeCount);

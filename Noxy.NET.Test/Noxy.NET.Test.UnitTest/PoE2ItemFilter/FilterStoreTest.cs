@@ -3,6 +3,7 @@ using Noxy.NET.PoE2ItemFilter.Domain.Models;
 using Noxy.NET.PoE2ItemFilter.Domain.Services;
 using Noxy.NET.PoE2ItemFilter.Storage;
 using Noxy.NET.Test.MediaPlayer.Fixtures;
+using Noxy.NET.Test.PoE2ItemFilter.Fakes;
 
 namespace Noxy.NET.Test.PoE2ItemFilter;
 
@@ -13,7 +14,7 @@ public class FilterStoreTest : IDisposable
 
     public FilterStoreTest()
     {
-        _store = new(_folder);
+        _store = new(_folder, new FakeBaseTypeCatalog(SampleGameData.Seed));
     }
 
     // Only the folder this test made for itself.
@@ -64,7 +65,7 @@ public class FilterStoreTest : IDisposable
 
         Assert.NotNull(read);
         FilterCompilerService compiler = new();
-        Assert.Equal(compiler.Compile(original), compiler.Compile(read));
+        Assert.Equal(compiler.Compile(original).Text, compiler.Compile(read).Text);
     }
 
     [Fact]
@@ -105,7 +106,7 @@ public class FilterStoreTest : IDisposable
         RecoveryCopy? copy = await _store.ReadRecovery();
 
         Assert.NotNull(copy);
-        Assert.Equal(new FilterCompilerService().Compile(filter), new FilterCompilerService().Compile(copy.Filter));
+        Assert.Equal(new FilterCompilerService().Compile(filter).Text, new FilterCompilerService().Compile(copy.Filter).Text);
         Assert.InRange(copy.SavedAt, before, DateTimeOffset.UtcNow.AddSeconds(1));
     }
 
@@ -167,4 +168,80 @@ public class FilterStoreTest : IDisposable
     }
 
     #endregion -- Recovery copy --
+
+    // The file holds the ID of a base type and nothing else about it: the name and whether the game still has it come from the game data when it is read.
+    [Fact]
+    public void BaseTypes_AreWrittenAsTheirIdsOnly_AndReadBackAsTheModels()
+    {
+        BaseType orb = SampleGameData.SeedBaseType("Divine Orb");
+        FilterBlock block = FilterBlock.Default with { BaseTypeList = [orb] };
+        FilterGroupExport package = new(FilterGroup.Default with { BlockList = [block] }, []);
+
+        string json = _store.SerializeGroup(package);
+        FilterGroupExport read = _store.DeserializeGroup(json)!;
+
+        Assert.Contains($"\"{orb.ID}\"", json);
+        Assert.DoesNotContain("Divine Orb", json);
+        Assert.Same(orb, Assert.Single(read.Group.BlockList[0].BaseTypeList));
+    }
+
+    [Fact]
+    public void ABaseTypeTheGameDataDoesNotKnow_IsKeptAndWrittenBackAsItWas()
+    {
+        Guid id = Guid.NewGuid();
+        FilterBlock block = FilterBlock.Default with { BaseTypeList = [SampleGameData.Seed.Get(id)] };
+
+        FilterGroupExport read = _store.DeserializeGroup(_store.SerializeGroup(new(FilterGroup.Default with { BlockList = [block] }, [])))!;
+
+        BaseType unknown = Assert.Single(read.Group.BlockList[0].BaseTypeList);
+        Assert.Equal(id, unknown.ID);
+        Assert.True(unknown.IsOutdated);
+    }
+
+    [Fact]
+    public async Task WriteCompiled_ReplacesTheFileOfThatName()
+    {
+        Directory.CreateDirectory(_folder);
+        string path = Path.Combine(_folder, "MyFilter.filter");
+        File.WriteAllText(path, "an older and much longer filter");
+
+        Assert.True(await _store.WriteCompiled(_folder, "MyFilter", "Show"));
+
+        Assert.Equal("Show"u8.ToArray(), File.ReadAllBytes(path)); // no byte order mark
+    }
+
+    // A missing game folder means the setting is wrong, so it is not made.
+    [Fact]
+    public async Task WriteCompiled_WithoutTheFolder_WritesNothing()
+    {
+        string missing = Path.Combine(_folder, "missing");
+
+        Assert.False(await _store.WriteCompiled(missing, "MyFilter", "Show"));
+        Assert.False(Directory.Exists(missing));
+    }
+
+    [Fact]
+    public async Task WriteExport_WritesTheJsonUnderTheName_MakingTheExportFolder()
+    {
+        Directory.CreateDirectory(_folder);
+        string folder = Path.Combine(_folder, "Magpie");
+
+        await _store.WriteExport(folder, "MyFilter", "{}");
+
+        Assert.Equal("{}", File.ReadAllText(Path.Combine(folder, "MyFilter.json")));
+    }
+
+    [Fact]
+    public void PrepareFolder_MakesTheFolder_OnlyInsideOneThatExists()
+    {
+        Directory.CreateDirectory(_folder);
+        string folder = Path.Combine(_folder, "Magpie");
+        string orphan = Path.Combine(_folder, "missing", "Magpie");
+
+        _store.PrepareFolder(folder);
+        _store.PrepareFolder(orphan);
+
+        Assert.True(Directory.Exists(folder));
+        Assert.False(Directory.Exists(Path.GetDirectoryName(orphan)));
+    }
 }

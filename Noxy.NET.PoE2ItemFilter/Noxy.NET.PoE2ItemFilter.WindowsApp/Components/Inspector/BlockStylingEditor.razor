@@ -130,14 +130,14 @@
 
     private void ChangeDropSoundHandler(FilterDropSoundEnum mode) => SetBlock(Block.WithDropSound(mode));
 
-    pri> Dispatcher.Dispatch(new FilterFeatureReducers.SetBlockAction(GroupID, blockeReducers.SetBlockAction(GroupID, block));
+    private void SetBlock(FilterBlock block) => Dispatcher.Dispatch(new FilterFeatureReducers.SetBlockAction(GroupID, block));
 
     private void ChangeEnabledHandler(FilterKeywordEnum keyword, bool isEnabled)
     {
         FilterRule? current = Block.RuleOf(keyword);
 
-   Dispatcher.Dispatch(new FilterFeatureReducers.SetRuleAction(GroupID, BlockID, FilterRule.FromKeyword(keyword)))ckID, FilterRule.FromKeyword(keyword)));
-        Dispatcher.Dispatch(new FilterFeatureReducers.RemoveRuleAction(GroupID, BlockID, current.ID))leAction(GroupID, BlockID, current.ID));
+        if (isEnabled && current is null) Dispatcher.Dispatch(new FilterFeatureReducers.SetRuleAction(GroupID, BlockID, FilterRule.FromKeyword(keyword)));
+        if (!isEnabled && current is not null) Dispatcher.Dispatch(new FilterFeatureReducers.RemoveRuleAction(GroupID, BlockID, current.ID));
     }
 
 }

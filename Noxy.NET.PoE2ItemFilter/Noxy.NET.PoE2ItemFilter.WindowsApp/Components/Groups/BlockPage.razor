@@ -1,0 +1,27 @@
+@inject IState<FilterFeatureState> StateFilter
+@inherits BaseComponentElementFluxor
+
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    @if (Exists)
+    {
+        <BlockInspector @key="BlockID" GroupID="GroupID" BlockID="BlockID"/>
+    }
+    else
+    {
+        <EmptyState Title="This block is not in the filter" Description="It may have been deleted.">
+            <a href="">Back to the overview</a>
+        </EmptyState>
+    }
+</div>
+
+@code {
+
+    [Parameter, EditorRequired]
+    public Guid GroupID { get; set; }
+
+    [Parameter, EditorRequired]
+    public Guid BlockID { get; set; }
+
+    private bool Exists => StateFilter.Value.Filter.TryGetBlock(GroupID, BlockID, out _, out _);
+
+}

@@ -1,0 +1,77 @@
+@inject IStateSelection<FilterFeatureState, FilterGroup> GroupSelection
+@inherits BaseComponentElementFluxor
+
+<div @attributes="AdditionalAttributes" class="@CssClass" id="@Group.ToGroupID()" data-selected="@IsSelectedCurrent" @oncontextmenu="ContextMenuHandler" @oncontextmenu:preventDefault>
+    <InputControlCheckbox Option="true" aria-label="@SelectLabel" @bind-Value:get="IsSelectedCurrent" @bind-Value:set="ChangeSelectedHandler"/>
+
+    <a class="open" href="@Href">
+        <span class="name text-ellipsis" title="@Name">@Name</span>
+        <span class="summary text-ellipsis">@SummaryText</span>
+        <PreviewGround class="chips">
+            @foreach (FilterBlock block in ShownBlockList)
+            {
+                <BlockPreviewChip @key="block.ID" Block="block"/>
+            }
+        </PreviewGround>
+        @if (HasOutdated)
+        {
+            <MaterialIcon class="outdated" Icon="warning" Size="IconSizeEnum.Small" title="Uses outdated items" aria-label="Uses outdated items"/>
+        }
+    </a>
+
+    <Button class="more" Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@ActionsLabel" aria-haspopup="menu" popovertarget="@MenuID">
+        <MaterialIcon Icon="more_vert" Size="IconSizeEnum.ExtraSmall"/>
+    </Button>
+    <GroupContextMenu @ref="_menu" GroupID="GroupID" Place="@GroupContextMenu.PlaceList"/>
+</div>
+
+@code {
+
+    [Parameter, EditorRequired]
+    public Guid GroupID { get; set; }
+
+    [Parameter]
+    public bool? IsSelected { get; set; }
+    private bool IsSelectedCurrent => IsSelected ?? false;
+
+    // Ticked along with others: a right-click then acts on all of them, not on this one.
+    [Parameter]
+    public bool? OpensSelectionMenu { get; set; }
+    private bool OpensSelectionMenuCurrent => OpensSelectionMenu ?? false;
+
+    [Parameter]
+    public EventCallback OnToggle { get; set; }
+
+    [Parameter]
+    public EventCallback<MouseEventArgs> OnSelectionMenu { get; set; }
+
+    // The previews shown on the row.
+    private const int ChipLimit = 3;
+
+    private GroupContextMenu? _menu;
+
+    private FilterGroup Group => GroupSelection.Value;
+    private string Name => string.IsNullOrWhiteSpace(Group.Name) ? "Unnamed group" : Group.Name;
+    private string Href => FilterLocation.GroupPath(GroupID);
+    private string MenuID => GroupContextMenu.MenuID(GroupID, GroupContextMenu.PlaceList);
+    private string ActionsLabel => $"Actions for {Name}";
+    private string SelectLabel => $"Select {Name}";
+    private string SummaryText => $"{CountText.Of(Group.BlockCount, "block")} · {CountText.Of(Group.RuleCount, "rule")}";
+    private IEnumerable<FilterBlock> ShownBlockList => Group.BlockList.Take(ChipLimit);
+    private bool HasOutdated => Group.OutdatedCount > 0;
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        GroupSelection.Select(FilterFeatureState.SelectGroup(GroupID));
+    }
+
+    private Task ChangeSelectedHandler(bool _) => OnToggle.InvokeAsync();
+
+    private async Task ContextMenuHandler(MouseEventArgs args)
+    {
+        if (OpensSelectionMenuCurrent) await OnSelectionMenu.InvokeAsync(args);
+        else if (_menu is not null) await _menu.OpenAt(args);
+    }
+
+}

@@ -4,3 +4,9 @@
     flex: 1 1 auto;
     min-height: 0;
 }
+
+/* The colors take the room of the sidebar and scroll in it. */
+.RightSidebar ::deep > .colors {
+    flex: 1 1 0;
+    overflow-y: auto;
+}

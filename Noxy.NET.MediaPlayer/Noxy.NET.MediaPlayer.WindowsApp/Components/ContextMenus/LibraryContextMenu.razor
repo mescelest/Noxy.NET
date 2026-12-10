@@ -9,7 +9,7 @@
 @inherits BaseComponentElementFluxor
 
 <div @attributes="AdditionalAttributes" class="@CssClass">
-    <ContextMenu @ref="_menu" ID="@MenuID" ItemList="ItemList" Side="PlacementSideEnum.Bottom" Align="PlacementAlignEnum.End" OnClose="CloseHandler"/>
+    <ContextMenu @ref="_menu" ID="@_menuID" ItemList="ItemList" Side="PlacementSideEnum.Bottom" Align="PlacementAlignEnum.End" OnClose="CloseHandler"/>
 
     <AddToPlaylistDialog @bind-Open="_choosingPlaylist" OnChosen="AddToPlaylist"/>
 
@@ -45,7 +45,8 @@
     [Parameter]
     public EventCallback OnPlaylistChanged { get; set; }
 
-    private const string MenuID = "library-context-menu";
+    // Its own for each one: the player bar has one at the same time as the page.
+    private readonly string _menuID = "library-context-menu-" + Guid.NewGuid().ToString("N");
 
     private static readonly List<MetadataKindEnum> MetadataKindList = [MetadataKindEnum.Artist, MetadataKindEnum.Album, MetadataKindEnum.Genre];
 

@@ -15,6 +15,7 @@
 
     <ItemGroup>
         <ProjectReference Include="..\..\Shared\Noxy.NET.Shared\Noxy.NET.Shared.csproj"/>
+        <ProjectReference Include="..\..\Shared\Noxy.NET.Shared.UI\Noxy.NET.Shared.UI.csproj"/>
         <ProjectReference Include="..\Noxy.NET.PoE2ItemFilter.Application\Noxy.NET.PoE2ItemFilter.Application.csproj"/>
     </ItemGroup>
 

@@ -87,27 +87,27 @@
           "BaseTypeList": {
             "$id": "17",
             "$values": [
-              "Mirror of Kalandra",
-              "Hinekora\u0027s Lock",
-              "Fracturing Orb",
-              "Divine Orb",
-              "Perfect Chaos Orb",
-              "Perfect Exalted Orb",
-              "Ancient Collarbone",
-              "Ancient Jawbone",
-              "Ancient Rib",
-              "Altered Collarbone",
-              "Perfect Flux",
-              "Olroth\u0027s Crest of the Sun",
-              "Revered Starlit Ore",
-              "Veridical Starlit Ore",
-              "Warding Starlit Ore",
-              "Venerable Starlit Ore",
-              "Architect\u0027s Orb",
-              "Vaal Cultivation Orb",
-              "Crystallised Corruption",
-              "Vaal Catalysing Infuser",
-              "Core Destabiliser"
+              "62897a65-2c29-f052-85f7-0da4414d3bef",
+              "6ccc5579-3e92-f05b-8d88-3feb85464afe",
+              "fa29a9a7-4bb6-3f53-acda-40eafc8c789e",
+              "845bef75-7aea-aa51-89f4-d3f8d403db2e",
+              "af36ae3c-50ac-4959-b642-a186f2938520",
+              "6ca4cc60-703b-1a55-bf06-1d058bc4161b",
+              "feee6ebc-d9b5-8b51-8f30-645f5d95ef9b",
+              "67c05273-d7ec-595a-98d1-c0840d0a2c09",
+              "c2c37ae9-5289-155b-8029-54758ec3290e",
+              "25e3904e-3374-1f57-a7dc-9d249d5ec77d",
+              "735943df-01f0-8d56-851b-982d4da0dbd7",
+              "407e8ede-e4e7-7e5a-8f28-60a7194819d8",
+              "12e98a50-7a69-605a-aa12-828a18f312f4",
+              "d0244d7b-350a-fe5d-81aa-a27dd4bdec65",
+              "23ab2445-9659-d256-bfd3-d0efbe7199d8",
+              "4df17f8c-c6df-2959-b6d8-f03c5520eff3",
+              "9f597565-f804-ae57-abf0-fa7002b3a629",
+              "bafbcb76-fdd9-615d-80a1-84024d4d990f",
+              "16b71994-9947-7354-95fe-d4b3d5851313",
+              "09390198-948b-895e-bbb7-1e5f8e8b6907",
+              "7d3a6525-1fe7-7254-806a-8e8da8e83eb4"
             ]
           },
           "RuleList": {
@@ -177,24 +177,24 @@
           "BaseTypeList": {
             "$id": "29",
             "$values": [
-              "Orb of Annulment",
-              "Greater Chaos Orb",
-              "Perfect Regal Orb",
-              "Perfect Jeweller\u0027s Orb",
-              "Cryptic Key",
-              "Chaos Orb",
-              "Exceptional Verisium",
-              "Blazing Flux",
-              "Void Flux",
-              "Crackling Flux",
-              "Chilling Flux",
-              "Medved\u0027s Crest of the Circle",
-              "Vorana\u0027s Crest of the Scythe",
-              "Uhtred\u0027s Crest of the Chalice",
-              "Ancient Infuser",
-              "Orb of Extraction",
-              "Vaal Blacksmith\u0027s Infuser",
-              "Vaal Armourer\u0027s Infuser"
+              "bfc9f364-c565-b951-8a56-a3db9cc4625a",
+              "62e47e81-ff05-ef5b-98e8-8586a7432e2b",
+              "8dcafa52-cc05-e959-bde0-20e1d668e546",
+              "dbf699f0-4e1c-fb5c-8bf8-dba17efb079c",
+              "f1a1935c-19bd-a65f-b455-4f43d7b92a68",
+              "88e0454a-96eb-d558-90c9-1b93108e3826",
+              "36e18a16-2f73-4157-9930-afb310182dae",
+              "cbb6df99-233c-9951-a59c-36892ab6fdde",
+              "8ee7b90c-3db0-445c-8dd4-13f9dac092dd",
+              "28f67daf-3437-195d-95de-f71489ce2c5b",
+              "5105cea1-1f79-5c5a-b0d3-566a3fd1f38d",
+              "9ad93619-c3ba-2d5e-8102-31ee1b7883b2",
+              "17d19ca3-2b9b-eb57-807f-5f9fb26ef43e",
+              "2c0135f4-12e4-d35f-904e-e2c5a03389fc",
+              "492e9bdd-f8d5-d65a-bf2e-2a3ef92aef05",
+              "676b3526-7ea4-4358-9ead-397cce35d049",
+              "a97268af-96a8-1f54-b36d-48e13cbf798a",
+              "8b0ec400-bff5-b85e-8b76-4d88cd6fd177"
             ]
           },
           "RuleList": {
@@ -264,15 +264,15 @@
           "BaseTypeList": {
             "$id": "41",
             "$values": [
-              "Perfect Orb of Augmentation",
-              "Perfect Orb of Transmutation",
-              "Orb of Chance",
-              "Greater Exalted Orb",
-              "Preserved Jawbone",
-              "Preserved Collarbone",
-              "Preserved Rib",
-              "Preserved Vertebrae",
-              "Preserved Cranium"
+              "c53df450-2732-9450-98be-f22fa6f24037",
+              "d032d1ea-00a2-f95a-9337-6cae9c478673",
+              "a0183502-7462-f259-8d4d-9a522e396ae1",
+              "64274752-e26d-5f53-8ccd-dcd8754629cc",
+              "5b2ea95f-28cf-895d-815b-4ace7599de86",
+              "aed9c621-db65-e35c-9293-fe33745ff50c",
+              "6ae3bf68-08dc-4654-87b4-541915edc699",
+              "78335ce9-17a1-8b58-9895-10f59e4c09d0",
+              "c1f6fce1-da1c-0e57-9ebd-62c150f6815b"
             ]
           },
           "RuleList": {
@@ -319,28 +319,28 @@
           "BaseTypeList": {
             "$id": "49",
             "$values": [
-              "Vaal Orb",
-              "Orb of Alchemy",
-              "Orb of Chance",
-              "Greater Jeweller\u0027s Orb",
-              "Lesser Jeweller\u0027s Orb",
-              "Greater Orb of Transmutation",
-              "Greater Orb of Augmentation",
-              "Greater Regal Orb",
-              "Exalted Orb",
-              "Gemcutter\u0027s Prism",
-              "Artificer\u0027s Orb",
-              "Glassblower\u0027s Bauble",
-              "Blacksmith\u0027s Whetstone",
-              "Arcanist\u0027s Etcher",
-              "Armourer\u0027s Scrap",
-              "Chance Shard",
-              "Gnawed Collarbone",
-              "Gnawed Jawbone",
-              "Gnawed Rib",
-              "Verisium",
-              "Vaal Arcanist\u0027s Infuser",
-              "Vaal Siphoner"
+              "891afb66-89b4-065f-bd39-0592c14cd96a",
+              "a5b90232-26b6-705f-97c7-ccc9f6e7d05b",
+              "a0183502-7462-f259-8d4d-9a522e396ae1",
+              "6b462b26-2a60-d957-8493-3a3b49678b49",
+              "831e655f-9b76-e85e-955a-533ba71cd766",
+              "3bc57e01-d653-7155-aa25-a3146f651c38",
+              "264c01b0-0768-125a-a30e-6629e6511309",
+              "846192d1-619a-6752-8a82-f12eb3350d0b",
+              "92831f8d-9ec7-ab54-97f3-8771911bf49d",
+              "ce44489c-7cbe-8152-ad73-ef504ef5721f",
+              "d6e966db-1c37-4f5d-bb88-c84bd49280a4",
+              "719e493c-0951-3d58-b009-e1172b52da04",
+              "245d6b24-219c-b05e-bf2c-eff1f532d886",
+              "eb30c7dc-c6d8-a95d-a1aa-d6b111557f34",
+              "a171bf87-4841-e75b-8235-61d5efde879f",
+              "0795c1cc-d4ca-7b54-be87-de57e75de25c",
+              "d59005df-cd66-4955-ab17-70ffea1ead50",
+              "0dfa8bce-37d7-9257-bf50-a6689db121b6",
+              "531b975c-1b81-8c53-829e-f7a4a9952932",
+              "7eb7f3ff-ce07-3e56-ae52-95dc7a9bd416",
+              "f6ecb743-cb23-1956-971e-bdce7f78a1d6",
+              "2e4c3385-688a-cc5f-8d2c-ca4d7a07bf48"
             ]
           },
           "RuleList": {
@@ -387,14 +387,14 @@
           "BaseTypeList": {
             "$id": "57",
             "$values": [
-              "Orb of Augmentation",
-              "Orb of Transmutation",
-              "Regal Orb",
-              "Transmutation Shard",
-              "Scroll of Wisdom",
-              "Regal Shard",
-              "Chance Shard",
-              "Artificer\u0027s Shard"
+              "cf4f2ad7-946b-f859-a9ae-3cc962011c7e",
+              "e29ce669-5048-875b-a0bc-fc5bd166e47b",
+              "982bb975-e264-6d56-bf7b-b208ec8d1a3b",
+              "9201bd64-151c-fb5b-8298-00ce009854cd",
+              "8415907b-73d9-bd5b-ab92-28c235579841",
+              "389d1484-93ea-5158-a130-31a4a5bd4919",
+              "0795c1cc-d4ca-7b54-be87-de57e75de25c",
+              "e7c0ec94-17d2-ae5e-8780-f7f36dbd650f"
             ]
           },
           "RuleList": {
@@ -441,7 +441,7 @@
           "BaseTypeList": {
             "$id": "65",
             "$values": [
-              "Gold"
+              "a043b63b-ac17-b454-b705-3c13807604f9"
             ]
           },
           "RuleList": {

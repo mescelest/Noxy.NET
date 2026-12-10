@@ -1,6 +1,7 @@
 @inject IState<FeaturePlayerState> StatePlayer
 @inject IState<FeatureLibraryState> StateLibrary
 @inject IState<FeatureSessionState> StateSession
+@inject IState<FeatureMetadataListState> StateMetadataList
 @inject IPlayerService ServicePlayer
 @inject IQueueService ServiceQueue
 @inject IPlaybackControlService ServiceControl
@@ -15,12 +16,14 @@
     <SeekBar Value="Display.Position.TotalSeconds" Max="DurationSeconds" Label="@AppTexts.PlayerPosition" OnInput="InputSeekHandler" OnChange="ChangeSeekHandler"/>
 
     <div class="content">
-        <MediaTrackInfo Display="Display"/>
+        <MediaTrackInfo Display="Display" ArtistList="ArtistList" OnContextMenu="OpenMenuHandler"/>
 
         <MediaTransportControls Display="Display" OnPrevious="ClickPreviousHandler" OnPlayPause="ClickPlayingHandler" OnNext="ClickNextHandler" OnShuffle="ChangeShuffle" OnRepeat="ChangeRepeat"/>
 
         <MediaOutputControls Display="Display" OnVolumePreview="PreviewVolume" OnVolumeChanged="ChangeVolume"/>
     </div>
+
+    <LibraryContextMenu @ref="_menu"/>
 
 </div>
 
@@ -35,6 +38,7 @@
     private const string PlayerBarProperty = "--size-layout-player-bar";
 
     private ElementReference _root;
+    private LibraryContextMenu? _menu;
     private IJSObjectReference? _module;
     private bool _isDisposed;
     private TimeSpan? _dragPosition;
@@ -60,6 +64,11 @@
     private Task ChangeRepeat(RepeatModeEnum mode) => Run(() => ServiceControl.SetRepeat(mode));
     private Task PreviewVolume(int volume) => Run(() => ServiceControl.PreviewVolume(volume));
     private Task ChangeVolume(int volume) => Run(() => ServiceControl.SetVolume(volume));
+
+    private List<MetadataItem> ArtistList => Display.MediaFileID is { } id ? MediaOf(id)?.ArtistIDList.ToItemList(StateMetadataList.Value.ItemMapOf(MetadataKindEnum.Artist)) ?? [] : [];
+
+    // The same menu a song has in the Library, for the song the bar shows.
+    private Task OpenMenuHandler(MouseEventArgs args) => _menu is not null && Display.MediaFileID is { } id ? _menu.OpenAt(args, id) : Task.CompletedTask;
 
     private ResponseMediaFile? MediaOf(Guid id)
     {

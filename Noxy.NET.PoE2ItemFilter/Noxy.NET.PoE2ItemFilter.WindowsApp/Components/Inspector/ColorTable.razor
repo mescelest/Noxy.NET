@@ -29,7 +29,6 @@
 
     private List<FilterColor> ColorList => [.. FilterFeatureState.SelectColorListByTab(Type)(FilterState.Value)];
 
-    // The ID carries the type: the same color may not be on screen twice, but the menus of the three tabs exist together.
     private string MenuIDOf(FilterColor color) => $"color-menu-{Type}-{color.ID:N}";
 
     private List<ContextMenuItem> MenuItemListOf(FilterColor color) =>

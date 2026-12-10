@@ -1,0 +1,28 @@
+/* Turned upside down with one child: the box then stays scrolled to the newest line without any script. */
+.OutputBox {
+    display: flex;
+    flex-direction: column-reverse;
+    flex: 1 1 0;
+    min-height: 0;
+    overflow: auto;
+    padding: var(--size-gap-xs);
+    border: var(--size-border-width-sm) solid var(--color-offset-primary-lg);
+    border-radius: var(--size-border-radius-lg);
+    background: var(--color-offset-primary-sm);
+}
+
+/* Keeps the lines at the top while they do not fill the box. */
+.lines {
+    margin-bottom: auto;
+    font-family: monospace;
+    font-size: var(--size-text-message);
+}
+
+.line {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.line[data-error] {
+    color: var(--color-error);
+}

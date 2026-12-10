@@ -1,0 +1,45 @@
+.SettingsPage {
+    display: flex;
+    flex-flow: column;
+    padding-block-start: var(--size-gap-md);
+}
+
+/* The same head as the one of a group. */
+.head {
+    display: flex;
+    align-items: center;
+    column-gap: var(--size-gap-xs);
+    min-height: var(--size-control-md);
+    padding-inline: var(--size-gap-md) calc(var(--size-gap-md) + var(--size-gap-xxs) + var(--size-border-width-sm));
+    padding-block-end: var(--size-gap-xs);
+    border-bottom: var(--size-border-width-md) solid var(--color-offset-primary-lg);
+}
+
+.title {
+    font-size: var(--size-text-h3);
+}
+
+.spacer {
+    flex: 1 1 auto;
+}
+
+.head ::deep > .action {
+    min-width: var(--size-control-xs);
+    min-height: var(--size-control-xs);
+}
+
+/* A path is read from end to end, but a field as wide as the window is not easier to read. */
+.fields {
+    display: flex;
+    flex-flow: column;
+    row-gap: var(--size-gap-sm);
+    box-sizing: border-box;
+    max-width: calc(var(--size-column) * 2.5);
+    padding: var(--size-gap-md);
+}
+
+.option {
+    display: flex;
+    align-items: center;
+    min-height: var(--size-control-sm);
+}

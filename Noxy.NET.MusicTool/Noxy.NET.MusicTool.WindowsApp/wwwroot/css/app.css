@@ -1,0 +1,80 @@
+/* Thin scrollbars with no track: only the thumb shows, faint until the pointer is over what scrolls. */
+* {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-scrollbar-thumb) transparent;
+}
+
+*:hover {
+    scrollbar-color: var(--color-scrollbar-thumb-hover) transparent;
+}
+
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+html {
+    display: flex;
+    flex-flow: column;
+    flex: 1 0 auto;
+    height: 100%;
+}
+
+body {
+    display: flex;
+    flex-flow: column;
+    flex: 1 1 auto;
+    margin: 0;
+    background: var(--color-primary);
+    color: var(--color-complementary);
+    font: var(--font-body);
+    overflow: auto;
+}
+
+#app {
+    display: flex;
+    flex-flow: column;
+    flex: 1 1 auto;
+    overflow: auto;
+}
+
+#blazor-error-ui {
+    display: none;
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    padding: var(--size-gap-xxs) var(--size-gap-sm);
+    background: var(--color-warning);
+    color: var(--color-dark);
+    z-index: 1000;
+}
+
+#blazor-error-ui .dismiss {
+    position: absolute;
+    top: var(--size-gap-xxs);
+    right: var(--size-gap-xs);
+    cursor: pointer;
+}
+
+@font-face {
+    font-family: "Material Symbols Outlined";
+    font-style: normal;
+    font-weight: 100 700;
+    font-display: block;
+    src: url("../fonts/MaterialSymbolsOutlined.woff2") format("woff2");
+}
+
+.material-symbols-outlined {
+    display: inline-block;
+    font-family: var(--font-family-icon);
+    font-style: normal;
+    font-weight: normal;
+    line-height: 1;
+    letter-spacing: normal;
+    text-transform: none;
+    white-space: nowrap;
+    word-wrap: normal;
+    direction: ltr;
+    font-feature-settings: "liga";
+    -webkit-font-smoothing: antialiased;
+}

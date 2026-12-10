@@ -120,6 +120,10 @@
     <value>Uploading {0} of {1} lyric files</value>
         <comment>The progress toast of an upload of lyrics files: {0} files have an answer, of {1}.</comment>
   </data>
+    <data name="PlayerOpenAlbum" xml:space="preserve">
+    <value>Go to album</value>
+        <comment>The name and tooltip of the album picture in the player bar, which opens the page of the album.</comment>
+  </data>
     <data name="PlayerWaiting" xml:space="preserve">
     <value>Waiting for a download</value>
         <comment>The name of the spinner over the album picture in the player bar while the next file is not on this device yet. It is read aloud and shown as a tooltip, not written on the bar.</comment>

@@ -35,6 +35,12 @@
     padding-inline: var(--size-gap-xxs);
 }
 
+/* The same size as the add button of the group list in the other sidebar. */
+.ColorEditor ::deep > .color-tab-list > .tab-end > .color-add-button {
+    min-width: var(--size-control-xs);
+    min-height: var(--size-control-xs);
+}
+
 /* The panel of the chosen tab has no space of its own: what is in it has, so the line above it can run to the edge. Not the hidden panels: a display of its own would show them. */
 .ColorEditor ::deep > .color-tab-list > .tab-panel:not([hidden]) {
     display: flex;

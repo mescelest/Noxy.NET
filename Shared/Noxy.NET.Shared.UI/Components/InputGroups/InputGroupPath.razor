@@ -1,0 +1,39 @@
+@inherits BaseInputGroup<string>
+
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    <TemplateInputGroup DisplayName="@DisplayNameCurrent" Description="@DescriptionCurrent" ErrorList="ShownErrorList">
+        <InputControlPath ID="@IDCurrent" Name="@GetName()" Kind="Kind" Extension="@Extension" BrowseLabel="@BrowseLabel" IsMissingExpected="IsMissingExpected" Disabled="Disabled"
+                          Value="@Value" ValueChanged="ValueChanged" ValueExpression="ValueExpression" OnError="ErrorHandler"/>
+    </TemplateInputGroup>
+</div>
+
+@code {
+
+    [Parameter]
+    public PathKindEnum? Kind { get; set; }
+
+    [Parameter]
+    public string? Extension { get; set; }
+
+    [Parameter]
+    public string? BrowseLabel { get; set; }
+
+    [Parameter]
+    public bool? IsMissingExpected { get; set; }
+
+    [Parameter]
+    public bool? Disabled { get; set; }
+
+    private string? _error;
+
+    // What the form says about the field, and what the input says about the path.
+    private List<string> ShownErrorList => _error is null ? [.. ErrorList ?? []] : [.. ErrorList ?? [], _error];
+
+    private Task ErrorHandler(string? message)
+    {
+        _error = message;
+
+        return ReportError(message);
+    }
+
+}

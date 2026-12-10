@@ -1,0 +1,118 @@
+@inject DownloadService Downloads
+@inject SettingsStore Settings
+@inherits BaseComponentElement
+@implements IDisposable
+
+<section @attributes="AdditionalAttributes" class="@CssClass" aria-label="Download">
+    <fieldset class="fields" disabled="@IsRunning">
+        <InputGroupText DisplayName="URL" @bind-Value="_url" InputAttributes="UrlAttributes"/>
+
+        <InputGroupPath DisplayName="Save to" BrowseLabel="Choose the save folder" Value="@_folderSave" ValueChanged="ChangeFolderSaveHandler" Disabled="IsRunning"/>
+
+        <div class="playlist">
+            <InputControlCheckbox Option="true" @bind-Value="_isPlaylist">
+                <span>Playlist</span>
+            </InputControlCheckbox>
+            <InputControlText Prefix="Songs" @bind-Value="_songs" OnInputDelay="0" aria-label="Songs" placeholder="All, or 1, 3, 5-8" disabled="@IsSongsDisabled"/>
+        </div>
+    </fieldset>
+
+    <div class="actions">
+        <Button Appearance="ButtonAppearanceEnum.Outline" disabled="@IsRunning" @onclick="ClickUpdateHandler">Update tools</Button>
+        <Button Appearance="ButtonAppearanceEnum.Outline" disabled="@IsRunDisabled" @onclick="ClickRunHandler">@RunLabel</Button>
+    </div>
+
+    <OutputBox LineList="_lineList"/>
+</section>
+
+@code {
+
+    private const int LineCountMaximum = 1000;
+
+    // The value is written on every key, so Run is enabled as soon as there is something to run.
+    private static readonly Dictionary<string, object> UrlAttributes = new() { ["OnInputDelay"] = 0, ["placeholder"] = "https://..." };
+
+    private readonly List<OutputLine> _lineList = [];
+    private CancellationTokenSource? _cancellation;
+    private string? _url;
+    private string? _folderSave;
+    private bool _isPlaylist;
+    private string? _songs;
+
+    private bool IsRunning => _cancellation is not null;
+
+    private bool IsSongsDisabled => !_isPlaylist;
+
+    private bool IsRunDisabled => !IsRunning && CreateRequest() is null;
+
+    private string RunLabel => IsRunning ? "Cancel" : "Run";
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        _folderSave = Settings.ReadFolderSave();
+    }
+
+    public void Dispose() => _cancellation?.Cancel();
+
+    // Null while something is missing or wrong, so there is nothing to run.
+    private DownloadRequest? CreateRequest()
+    {
+        if (string.IsNullOrWhiteSpace(_url) || string.IsNullOrWhiteSpace(_folderSave)) return null;
+        if (!_isPlaylist) return new(_url, _folderSave, false, SongSelection.All);
+
+        return SongSelection.TryParse(_songs, out SongSelection? songs) ? new(_url, _folderSave, true, songs) : null;
+    }
+
+    private void ChangeFolderSaveHandler(string? folder)
+    {
+        if (folder is null) return;
+
+        _folderSave = folder;
+        Settings.WriteFolderSave(folder);
+    }
+
+    private async Task ClickRunHandler()
+    {
+        if (_cancellation is not null)
+        {
+            await _cancellation.CancelAsync();
+            return;
+        }
+
+        if (CreateRequest() is { } request) await Start(token => Downloads.Run(request, Add, token));
+    }
+
+    private Task ClickUpdateHandler() => Start(token => Downloads.UpdateTools(Add, token));
+
+    private async Task Start(Func<CancellationToken, Task> run)
+    {
+        if (IsRunning) return;
+
+        _lineList.Clear();
+        using CancellationTokenSource cancellation = new();
+        _cancellation = cancellation;
+
+        try
+        {
+            // Off the thread of the window: moving the files and writing their tags would freeze it.
+            await Task.Run(() => run(cancellation.Token));
+        }
+        finally
+        {
+            _cancellation = null;
+        }
+    }
+
+    // Lines arrive on other threads.
+    private void Add(OutputLine line)
+    {
+        _ = InvokeAsync(() =>
+        {
+            _lineList.Add(line);
+            if (_lineList.Count > LineCountMaximum) _lineList.RemoveAt(0);
+            StateHasChanged();
+        });
+    }
+
+}

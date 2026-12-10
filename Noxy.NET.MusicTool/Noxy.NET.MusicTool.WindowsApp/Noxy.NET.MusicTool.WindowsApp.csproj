@@ -1,0 +1,73 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+    <PropertyGroup>
+        <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+
+        <OutputType>Exe</OutputType>
+        <RootNamespace>Noxy.NET.MusicTool.WindowsApp</RootNamespace>
+        <UseMaui>true</UseMaui>
+        <MauiVersion>10.0.130</MauiVersion>
+        <SingleProject>true</SingleProject>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <!-- Disable MAUI CSS handling so Blazor can handle it -->
+        <EnableDefaultCssItems>false</EnableDefaultCssItems>
+        <Nullable>enable</Nullable>
+        <!-- A tag that Razor cannot find as a component (a missing @using) compiles into a dead HTML element and only warns. -->
+        <WarningsAsErrors>$(WarningsAsErrors);RZ10012</WarningsAsErrors>
+        <MauiXamlInflator>SourceGen</MauiXamlInflator>
+
+        <ApplicationTitle>MusicTool</ApplicationTitle>
+        <!-- The file that is run and shipped. The bundle of the scoped styles is named after it (see index.html). -->
+        <AssemblyName>MusicTool</AssemblyName>
+
+        <ApplicationId>com.noxy.net.musictool</ApplicationId>
+
+        <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+        <ApplicationVersion>1</ApplicationVersion>
+
+        <!-- Unpackaged on Windows: runs without installing a package -->
+        <WindowsPackageType>None</WindowsPackageType>
+
+        <SupportedOSPlatformVersion>10.0.17763.0</SupportedOSPlatformVersion>
+        <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
+        <!-- CsWinRT generates the marshalling code for the .NET collection types with unsafe code, for trimming and AOT. -->
+        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <!-- The name of the assembly is not its root namespace: the paths of the scripts of the components (JSRuntimeExtensions.GetComponentPath) are the folders below the root namespace. -->
+        <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+            <_Parameter1>RootNamespace</_Parameter1>
+            <_Parameter2>$(RootNamespace)</_Parameter2>
+        </AssemblyAttribute>
+    </ItemGroup>
+
+    <ItemGroup>
+        <MauiIcon Include="Resources\AppIcon\appicon.png"/>
+        <MauiSplashScreen Include="Resources\Splash\splash.png" BaseSize="128,128"/>
+    </ItemGroup>
+
+    <!-- The programs the app runs. They are not in git: see Noxy.NET.MusicTool/README.md. -->
+    <ItemGroup>
+        <ToolFile Include="Tools\program.exe;Tools\deno.exe;Tools\ffmpeg.exe;Tools\ffprobe.exe"/>
+        <None Include="@(ToolFile)" Link="Tools\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"/>
+    </ItemGroup>
+
+    <Target Name="CheckTools" BeforeTargets="BeforeBuild">
+        <Error Condition="!Exists('%(ToolFile.Identity)')" Text="Missing %(ToolFile.Identity). See Noxy.NET.MusicTool/README.md."/>
+    </Target>
+
+    <ItemGroup>
+        <PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)"/>
+        <PackageReference Include="Microsoft.AspNetCore.Components.WebView.Maui" Version="$(MauiVersion)"/>
+        <PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="10.0.15"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\..\Shared\Noxy.NET.Shared\Noxy.NET.Shared.csproj"/>
+        <ProjectReference Include="..\..\Shared\Noxy.NET.Shared.UI\Noxy.NET.Shared.UI.csproj"/>
+        <ProjectReference Include="..\..\Shared\Noxy.NET.Shared.Windows\Noxy.NET.Shared.Windows.csproj"/>
+        <ProjectReference Include="..\Noxy.NET.MusicTool\Noxy.NET.MusicTool.csproj"/>
+    </ItemGroup>
+
+</Project>

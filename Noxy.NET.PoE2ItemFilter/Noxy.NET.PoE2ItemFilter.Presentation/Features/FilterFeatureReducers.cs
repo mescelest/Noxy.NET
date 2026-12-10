@@ -1,4 +1,4 @@
-﻿using Fluxor;
+using Fluxor;
 using Noxy.NET.Extensions;
 using Noxy.NET.PoE2ItemFilter.Domain.Enums;
 using Noxy.NET.PoE2ItemFilter.Domain.Models;
@@ -13,6 +13,8 @@ public static class FilterFeatureReducers
     public record SetGroupAction(FilterGroup Group);
     public record MoveGroupToIndexAction(Guid GroupID, int Index);
     public record RemoveGroupAction(Guid GroupID);
+    public record RemoveGroupsAction(List<Guid> GroupIDList);
+    public record ExportGroupsAction(List<Guid> GroupIDList);
     public record CloneGroupAction(Guid GroupID);
 
     public record SetBlockAction(Guid GroupID, FilterBlock Block);
@@ -33,6 +35,9 @@ public static class FilterFeatureReducers
     public record ExportGroupSuccessAction;
     public record ImportGroupAction;
     public record ImportGroupSuccessAction;
+    public record ExportBlockAction(Guid GroupID, Guid BlockID);
+    public record ImportBlockAction(Guid GroupID);
+    public record MergeBlockAndColorsAction(Guid GroupID, FilterBlock Block, List<FilterColorExport> ColorList);
     public record SaveFilterAction;
     public record SaveFilterSuccessAction;
 
@@ -98,16 +103,21 @@ public static class FilterFeatureReducers
     }
 
     [ReducerMethod]
+    public static FilterFeatureState ReduceRemoveGroups(FilterFeatureState state, RemoveGroupsAction action)
+    {
+        return state with
+        {
+            Filter = state.Filter with { GroupList = state.Filter.GroupList.Where(g => !action.GroupIDList.Contains(g.ID)).ToList() }
+        };
+    }
+
+    [ReducerMethod]
     public static FilterFeatureState ReduceCloneGroup(FilterFeatureState state, CloneGroupAction action)
     {
         int index = state.Filter.GroupList.FindIndex(g => g.ID == action.GroupID);
         if (index == -1) return state;
 
-        FilterGroup clonedGroup = state.Filter.GroupList[index] with
-        {
-            ID = Guid.NewGuid(),
-            BlockList = [.. state.Filter.GroupList[index].BlockList.Select(b => b with { ID = Guid.NewGuid(), RuleList = [.. b.RuleList.Select(r => r with { ID = Guid.NewGuid() })] })]
-        };
+        FilterGroup clonedGroup = WithNewIDs(state.Filter.GroupList[index]);
 
         return state with { Filter = state.Filter with { GroupList = state.Filter.GroupList.ToList().Step(l => l.Insert(index + 1, clonedGroup)) } };
     }
@@ -241,38 +251,69 @@ public static class FilterFeatureReducers
     [ReducerMethod]
     public static FilterFeatureState OnMergeGroupAndColors(FilterFeatureState state, MergeGroupAndColorsAction action)
     {
-        Dictionary<FilterColorTypeEnum, List<FilterColor>> collectionColor = state.Filter.CustomColorCollection.ToDictionary(kvp => kvp.Key, kvp => kvp.Value.ToList());
-        Dictionary<FilterColor, FilterColor> map = [];
-
-        foreach (FilterColorExport incoming in action.ColorList)
-        {
-            if (!collectionColor.TryGetValue(incoming.Type, out List<FilterColor>? list))
-            {
-                list = [];
-                collectionColor[incoming.Type] = list;
-            }
-
-            FilterColor? match = list.FirstOrDefault(color => color.ValueEquals(incoming.Color));
-            if (match is not null)
-            {
-                map[incoming.Color] = match;
-            }
-            else
-            {
-                map[incoming.Color] = incoming.Color with { ID = Guid.NewGuid() };
-                list.Add(map[incoming.Color]);
-            }
-        }
+        Dictionary<FilterColorTypeEnum, IReadOnlyList<FilterColor>> collectionColor = MergeColors(state.Filter, action.ColorList, out Dictionary<FilterColor, FilterColor> map);
 
         List<FilterBlock> listUpdated = [.. action.Group.BlockList.Select(block => block with { RuleList = [.. block.RuleList.Select(rule => MapRuleColorReferences(map, rule))] })];
+
+        // A group that is already here comes in as a copy of it.
+        FilterGroup group = action.Group with { BlockList = listUpdated };
+        if (state.Filter.GroupList.Any(g => g.ID == group.ID)) group = WithNewIDs(group);
 
         return state with
         {
             Filter = state.Filter with
             {
-                GroupList = [.. state.Filter.GroupList, action.Group with { BlockList = listUpdated }],
-                CustomColorCollection = collectionColor.ToDictionary(pair => pair.Key, IReadOnlyList<FilterColor> (pair) => pair.Value)
+                GroupList = [.. state.Filter.GroupList, group],
+                CustomColorCollection = collectionColor
             }
+        };
+    }
+
+    [ReducerMethod]
+    public static FilterFeatureState OnMergeBlockAndColors(FilterFeatureState state, MergeBlockAndColorsAction action)
+    {
+        Dictionary<FilterColorTypeEnum, IReadOnlyList<FilterColor>> collectionColor = MergeColors(state.Filter, action.ColorList, out Dictionary<FilterColor, FilterColor> map);
+
+        // New IDs: the block may come from this very filter.
+        FilterBlock block = action.Block with { ID = Guid.NewGuid(), RuleList = [.. action.Block.RuleList.Select(rule => MapRuleColorReferences(map, rule) with { ID = Guid.NewGuid() })] };
+        FilterFeatureState merged = state with { Filter = state.Filter with { CustomColorCollection = collectionColor } };
+
+        return UpdateGroupInState(merged, action.GroupID, g => g with { BlockList = [.. g.BlockList, block] });
+    }
+
+    // The colors of the filter with the incoming ones added. One of the same value as a color that is there is not added: the map says which color stands for each incoming one.
+    private static Dictionary<FilterColorTypeEnum, IReadOnlyList<FilterColor>> MergeColors(Filter filter, List<FilterColorExport> incomingList, out Dictionary<FilterColor, FilterColor> map)
+    {
+        Dictionary<FilterColorTypeEnum, List<FilterColor>> collection = filter.CustomColorCollection.ToDictionary(pair => pair.Key, pair => pair.Value.ToList());
+        map = [];
+
+        foreach (FilterColorExport incoming in incomingList)
+        {
+            if (!collection.TryGetValue(incoming.Type, out List<FilterColor>? list))
+            {
+                list = [];
+                collection[incoming.Type] = list;
+            }
+
+            FilterColor? match = list.FirstOrDefault(color => color.ValueEquals(incoming.Color));
+            if (match is null)
+            {
+                match = incoming.Color with { ID = Guid.NewGuid() };
+                list.Add(match);
+            }
+
+            map[incoming.Color] = match;
+        }
+
+        return collection.ToDictionary(pair => pair.Key, IReadOnlyList<FilterColor> (pair) => pair.Value);
+    }
+
+    private static FilterGroup WithNewIDs(FilterGroup group)
+    {
+        return group with
+        {
+            ID = Guid.NewGuid(),
+            BlockList = [.. group.BlockList.Select(b => b with { ID = Guid.NewGuid(), RuleList = [.. b.RuleList.Select(r => r with { ID = Guid.NewGuid() })] })]
         };
     }
 

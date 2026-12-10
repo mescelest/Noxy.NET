@@ -1,7 +1,11 @@
 @inherits BaseComponentElement
 
-<span @attributes="AdditionalAttributes" class="@CssClass">
-    <span class="text text-ellipsis" title="@Text">@Text</span>
+<span @attributes="AdditionalAttributes" class="@CssClass" data-outdated="@IsOutdated" title="@Tooltip">
+    @if (IsOutdated)
+    {
+        <MaterialIcon Icon="warning" Size="IconSizeEnum.ExtraExtraSmall" aria-label="@BaseType.Notice"/>
+    }
+    <span class="text text-ellipsis">@BaseType.Name</span>
     <button type="button" class="remove" aria-label="@RemoveLabel" title="@RemoveLabel" @onclick="ClickRemoveHandler">
         <MaterialIcon Icon="close" Size="IconSizeEnum.ExtraExtraSmall"/>
     </button>
@@ -10,12 +14,14 @@
 @code {
 
     [Parameter, EditorRequired]
-    public string Text { get; set; } = string.Empty;
+    public BaseType BaseType { get; set; } = null!;
 
     [Parameter]
     public EventCallback OnRemove { get; set; }
 
-    private string RemoveLabel => $"Remove {Text}";
+    private bool IsOutdated => BaseType.IsOutdated;
+    private string Tooltip => BaseType.Notice ?? BaseType.Name;
+    private string RemoveLabel => $"Remove {BaseType.Name}";
 
     private Task ClickRemoveHandler() => OnRemove.InvokeAsync();
 

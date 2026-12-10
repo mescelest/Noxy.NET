@@ -1,5 +1,5 @@
-using Noxy.NET.PoE2ItemFilter.Application.Interfaces;
-using Noxy.NET.PoE2ItemFilter.Persistence;
+using Noxy.NET.PoE2ItemFilter.Domain.Models;
+using Noxy.NET.Test.PoE2ItemFilter.Fakes;
 
 namespace Noxy.NET.Test.PoE2ItemFilter;
 
@@ -94,12 +94,10 @@ public class BaseTypeCatalogTest
         ["Evasion/Energy Shield: Boots"] = 9,
     };
 
-    private readonly IBaseTypeCatalog _catalog = new BaseTypeCatalog();
-
     [Fact]
     public void BaseTypes_HasTheSameGroupsAndSizesAsBefore()
     {
-        Dictionary<string, int> actual = _catalog.BaseTypes.ToDictionary(x => x.Key, x => x.Value.Count);
+        Dictionary<string, int> actual = SampleGameData.Seed.CategoryList.ToDictionary(x => x.Name, x => x.TermIDList.Count);
 
         Assert.Equal(ExpectedSizeByGroup.OrderBy(x => x.Key), actual.OrderBy(x => x.Key));
     }
@@ -107,9 +105,12 @@ public class BaseTypeCatalogTest
     [Fact]
     public void BaseTypes_NoGroupHasABlankOrRepeatedName()
     {
-        foreach ((string group, IReadOnlyList<string> nameList) in _catalog.BaseTypes)
+        GameData data = SampleGameData.Seed;
+
+        foreach (GameCategory category in data.CategoryList)
         {
-            Assert.False(nameList.Any(string.IsNullOrWhiteSpace), $"{group} has a blank name.");
+            List<string> nameList = [.. category.TermIDList.Select(id => data.Get(id).Name)];
+            Assert.False(nameList.Any(string.IsNullOrWhiteSpace), $"{category.Name} has a blank name.");
             Assert.Equal(nameList.Count, nameList.Distinct().Count());
         }
     }

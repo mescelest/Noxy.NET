@@ -21,6 +21,22 @@ public record Filter : FilterEntity
         { FilterColorTypeEnum.Background, [] }
     };
 
+    // An item that several blocks use counts once.
+    [JsonIgnore]
+    public int OutdatedCount => GroupList.SelectMany(g => g.BlockList).SelectMany(b => b.BaseTypeList).Distinct().Count(x => x.IsOutdated);
+
+    // The first block, in the order they are shown, that uses a base type the game no longer has.
+    public (Guid GroupID, Guid BlockID)? FirstOutdated()
+    {
+        foreach (FilterGroup group in GroupList)
+        {
+            FilterBlock? block = group.BlockList.FirstOrDefault(b => b.OutdatedCount > 0);
+            if (block is not null) return (group.ID, block.ID);
+        }
+
+        return null;
+    }
+
     protected Filter(Filter other) : base(other)
     {
         Name = other.Name;

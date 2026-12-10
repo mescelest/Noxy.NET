@@ -262,4 +262,48 @@ public class FilterFeatureReducersTest
     }
 
     #endregion -- Files --
+
+    // A block imported into the filter it came from must not share its ID with the one it came from.
+    [Fact]
+    public void MergeBlock_AddsItToTheGroupAsANewBlock_AndReusesAColorOfTheSameValue()
+    {
+        FilterColor mine = new() { Name = "Mine", Red = 1, Green = 2, Blue = 3 };
+        FilterColor theirs = new() { Name = "Theirs", Red = 1, Green = 2, Blue = 3 };
+        FilterBlock block = FilterBlock.Default with { RuleList = [new FilterRule<FilterColor?> { Value = theirs }] };
+        FilterGroup group = FilterGroup.Default with { BlockList = [block] };
+        FilterFeatureState state = new() { Filter = new() { GroupList = [group], CustomColorCollection = new() { [FilterColorTypeEnum.Text] = [mine] } } };
+
+        Filter result = FilterFeatureReducers.OnMergeBlockAndColors(state, new(group.ID, block, [new(FilterColorTypeEnum.Text, theirs)])).Filter;
+
+        List<FilterBlock> blockList = result.GroupList[0].BlockList.ToList();
+        Assert.Equal(2, blockList.Count);
+        Assert.NotEqual(block.ID, blockList[1].ID);
+        Assert.Equal(mine.ID, Assert.IsType<FilterRule<FilterColor?>>(Assert.Single(blockList[1].RuleList)).Value!.ID);
+        Assert.Single(result.CustomColorCollection[FilterColorTypeEnum.Text]);
+    }
+
+    // A group imported into the filter it came from must not share IDs with the one it came from: the screen tells them apart by ID.
+    [Fact]
+    public void MergeGroup_ThatIsAlreadyInTheFilter_ComesInAsACopyWithNewIDs()
+    {
+        FilterGroup group = FilterGroup.Default with { BlockList = [FilterBlock.Default] };
+        FilterFeatureState state = new() { Filter = new() { GroupList = [group] } };
+
+        List<FilterGroup> result = FilterFeatureReducers.OnMergeGroupAndColors(state, new(group, [])).Filter.GroupList;
+
+        Assert.Equal(2, result.Count);
+        Assert.NotEqual(result[0].ID, result[1].ID);
+        Assert.NotEqual(result[0].BlockList.First().ID, result[1].BlockList.First().ID);
+    }
+
+    [Fact]
+    public void RemoveGroups_RemovesExactlyThose()
+    {
+        List<FilterGroup> groupList = [FilterGroup.Default, FilterGroup.Default, FilterGroup.Default];
+        FilterFeatureState state = new() { Filter = new() { GroupList = groupList } };
+
+        List<FilterGroup> result = FilterFeatureReducers.ReduceRemoveGroups(state, new([groupList[0].ID, groupList[2].ID])).Filter.GroupList;
+
+        Assert.Equal(groupList[1].ID, Assert.Single(result).ID);
+    }
 }

@@ -1,0 +1,73 @@
+@inject IPathPicker PathPicker
+@inherits BaseInput<string>
+
+<div @attributes="AdditionalAttributes" class="@CssClass" data-missing="@IsMissing">
+    <span class="value" id="@IDCurrent" title="@Value"><bdi>@Value</bdi></span>
+    <Button class="browse" Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" aria-label="@BrowseLabelCurrent" title="@BrowseLabelCurrent" disabled="@DisabledCurrent"
+            @onclick="ClickBrowseHandler">
+        <MaterialIcon Icon="@Icon" Size="IconSizeEnum.ExtraSmall"/>
+    </Button>
+</div>
+
+@code {
+
+    [Parameter]
+    public PathKindEnum? Kind { get; set; }
+    private PathKindEnum KindCurrent => Kind ?? PathKindEnum.Folder;
+
+    // Which files the dialog offers, without a dot. Only for a file.
+    [Parameter]
+    public string? Extension { get; set; }
+
+    // The name of the button for assistive technology, and its tooltip.
+    [Parameter]
+    public string? BrowseLabel { get; set; }
+    private string BrowseLabelCurrent => BrowseLabel ?? DefaultBrowseLabel;
+
+    [Parameter]
+    public bool? Disabled { get; set; }
+    private bool DisabledCurrent => Disabled ?? false;
+
+    // For a path that will be made when it is first needed: it is not marked while it does not exist.
+    [Parameter]
+    public bool? IsMissingExpected { get; set; }
+    private bool IsMissingExpectedCurrent => IsMissingExpected ?? false;
+
+    private bool IsMissing => !IsMissingExpectedCurrent && !string.IsNullOrEmpty(Value) && !PathPicker.Exists(KindCurrent, Value);
+
+    private string DefaultBrowseLabel => KindCurrent switch
+    {
+            PathKindEnum.Folder => "Choose a folder",
+            PathKindEnum.File => "Choose a file",
+            _ => throw new ArgumentOutOfRangeException(nameof(Kind), KindCurrent, null)
+    };
+
+    private string Icon => KindCurrent switch
+    {
+            PathKindEnum.Folder => "folder_open",
+            PathKindEnum.File => "file_open",
+            _ => throw new ArgumentOutOfRangeException(nameof(Kind), KindCurrent, null)
+    };
+
+    private string MissingText => KindCurrent switch
+    {
+            PathKindEnum.Folder => "This folder does not exist.",
+            PathKindEnum.File => "This file does not exist.",
+            _ => throw new ArgumentOutOfRangeException(nameof(Kind), KindCurrent, null)
+    };
+
+    private string? ErrorText => IsMissing ? MissingText : null;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        await base.OnParametersSetAsync();
+        await ReportError(ErrorText);
+    }
+
+    private async Task ClickBrowseHandler()
+    {
+        string? path = await PathPicker.Pick(KindCurrent, Value, Extension);
+        if (path is not null) NotifyChange(path);
+    }
+
+}

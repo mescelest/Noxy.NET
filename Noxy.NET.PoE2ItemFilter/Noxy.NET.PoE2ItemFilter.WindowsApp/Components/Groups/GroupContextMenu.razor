@@ -17,6 +17,8 @@
 
     public const string PlaceSidebar = "sidebar";
     public const string PlaceCard = "card";
+    public const string PlaceList = "list";
+    public const string PlaceHeader = "header";
 
     private const string MenuIDPrefix = "group-menu-";
     private const string GroupPagePrefix = "group/";
@@ -30,6 +32,7 @@
     [
             ContextMenuItem.Item("Clone", Run(new FilterFeatureReducers.CloneGroupAction(GroupID)), icon: "content_copy"),
             ContextMenuItem.Item("Export", Run(new FilterFeatureReducers.ExportGroupAction(GroupID)), icon: "download"),
+            ContextMenuItem.Item("Import block", Run(new FilterFeatureReducers.ImportBlockAction(GroupID)), icon: "file_open"),
             ContextMenuItem.Separator(),
             ContextMenuItem.Item("Delete", Delete, isDestructive: true, icon: "delete", confirmText: "Click again to delete")
     ];

@@ -9,16 +9,22 @@
             <MaterialIcon Icon="checklist" Size="IconSizeEnum.Small"/>
             Choose
         </Button>
-        <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Error" disabled="@IsClearDisabled" @onclick="ClickClearHandler">
-            <MaterialIcon Icon="delete_sweep" Size="IconSizeEnum.Small"/>
-            Clear all
-        </Button>
+        <ButtonConfirm Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Error" disabled="@IsClearDisabled" OnConfirm="ClickClearHandler">
+            <ChildContent>
+                <MaterialIcon Icon="delete_sweep" Size="IconSizeEnum.Small"/>
+                Clear all
+            </ChildContent>
+            <ConfirmContent>
+                <MaterialIcon Icon="check" Size="IconSizeEnum.Small"/>
+                Confirm
+            </ConfirmContent>
+        </ButtonConfirm>
     </div>
 
     <div class="chips">
-        @foreach (string baseType in BaseTypeList)
+        @foreach (BaseType baseType in BaseTypeList)
         {
-            <BaseTypeChip @key="baseType" Text="@baseType" OnRemove="() => Remove(baseType)"/>
+            <BaseTypeChip @key="baseType.ID" BaseType="baseType" OnRemove="() => Remove(baseType)"/>
         }
     </div>
 
@@ -36,7 +42,7 @@
     private bool _isPickerOpen;
 
     private FilterBlock Block => BlockSelection.Value;
-    private IEnumerable<string> BaseTypeList => Block.BaseTypeList.Order();
+    private IEnumerable<BaseType> BaseTypeList => Block.BaseTypeList.OrderBy(x => x.Name);
     private bool IsClearDisabled => Block.BaseTypeCount == 0;
     private string CountTextCurrent => CountText.Of(Block.BaseTypeCount, "base type");
 
@@ -52,13 +58,13 @@
 
     private void ClickClearHandler() => Set([]);
 
-    private void Remove(string baseType)
+    private void Remove(BaseType baseType)
     {
-        HashSet<string> list = [.. Block.BaseTypeList];
+        HashSet<BaseType> list = [.. Block.BaseTypeList];
         list.Remove(baseType);
         Set(list);
     }
 
-    private void Set(HashSet<string> list) => Dispatcher.Dispatch(new FilterFeatureReducers.SetBlockAction(GroupID, Block with { BaseTypeList = list }));
+    private void Set(HashSet<BaseType> list) => Dispatcher.Dispatch(new FilterFeatureReducers.SetBlockAction(GroupID, Block with { BaseTypeList = list }));
 
 }

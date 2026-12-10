@@ -6,6 +6,7 @@ using Noxy.NET.PoE2ItemFilter.Presentation;
 using Noxy.NET.PoE2ItemFilter.Presentation.Features;
 using Noxy.NET.PoE2ItemFilter.Storage;
 using Noxy.NET.PoE2ItemFilter.WindowsApp.Services;
+using Noxy.NET.Shared.UI.Interfaces;
 using Noxy.NET.Shared.Windows;
 
 namespace Noxy.NET.PoE2ItemFilter.WindowsApp;
@@ -25,9 +26,11 @@ public static class MauiProgram
             options.ScanAssemblies(typeof(FilterFeatureState).Assembly);
         });
         builder.Services.AddPoE2ItemFilterPresentation();
-        builder.Services.AddSingleton<IFilterStore>(_ => new FilterStore(Path.Combine(FileSystem.AppDataDirectory, AppConstants.FolderRecovery)));
-        builder.Services.AddSingleton<IBaseTypeCatalog, BaseTypeCatalog>();
+        builder.Services.AddSingleton<IFilterStore>(services => new FilterStore(Path.Combine(FileSystem.AppDataDirectory, AppConstants.FolderRecovery), services.GetRequiredService<IBaseTypeCatalog>()));
+        builder.Services.AddSingleton<IBaseTypeCatalog>(_ => new BaseTypeCatalog(Path.Combine(FileSystem.AppDataDirectory, AppConstants.FileGameData)));
+        builder.Services.AddSingleton<ISettingsStore>(_ => new SettingsStore(Path.Combine(FileSystem.AppDataDirectory, AppConstants.FileSettings), Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "My Games", "Path of Exile 2")));
         builder.Services.AddSingleton<IFileDialogs, FileDialogs>();
+        builder.Services.AddSingleton<IPathPicker, PathPicker>();
         builder.Services.AddNoxyNETUICommonServices();
         builder.Services.AddNoxyNETCommonServices();
         builder.Services.AddSingleton<IWindowPlacementStorage, PreferenceWindowPlacementStorage>();

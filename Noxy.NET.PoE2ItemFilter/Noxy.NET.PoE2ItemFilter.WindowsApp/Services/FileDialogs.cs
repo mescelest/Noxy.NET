@@ -1,54 +1,39 @@
 using System.Text;
-using Windows.Storage;
-using Windows.Storage.Pickers;
 using Noxy.NET.PoE2ItemFilter.Application.Interfaces;
-using WinRT.Interop;
-using Window = Microsoft.UI.Xaml.Window;
+using Noxy.NET.Shared.Windows;
 
 namespace Noxy.NET.PoE2ItemFilter.WindowsApp.Services;
 
-// The dialogs of Windows. The pickers must run on the thread of the window.
+// The dialogs of Windows, and the reading and writing of what is picked in them.
 public class FileDialogs : IFileDialogs
 {
-    public Task<string?> OpenText(string title, string extension)
+    public async Task<string?> OpenText(string title, string extension, string folder)
     {
-        return MainThread.InvokeOnMainThreadAsync(async () =>
-        {
-            PickOptions options = new()
-            {
-                PickerTitle = title,
-                FileTypes = new(new Dictionary<DevicePlatform, IEnumerable<string>> { [DevicePlatform.WinUI] = [$".{extension}"] })
-            };
+        string? path = await ShellFileDialog.PickFile(folder, extension, title);
 
-            FileResult? result = await FilePicker.Default.PickAsync(options);
-
-            return result is null ? null : await File.ReadAllTextAsync(result.FullPath, Encoding.UTF8);
-        });
+        return path is null ? null : await File.ReadAllTextAsync(path, Encoding.UTF8);
     }
 
-    public Task<bool> SaveText(string suggestedName, string extension, string content)
+    public async Task<List<string>> OpenTextList(string title, string extension, string folder)
     {
-        return MainThread.InvokeOnMainThreadAsync(async () =>
+        List<string> textList = [];
+        foreach (string path in await ShellFileDialog.PickFiles(folder, extension, title))
         {
-            // With the extension in the name: a dot inside it ("v1.2") is not taken for the start of the extension.
-            FileSavePicker picker = new() { SuggestedFileName = $"{suggestedName}.{extension}" };
-            picker.FileTypeChoices.Add($"{extension} file", [$".{extension}"]);
+            textList.Add(await File.ReadAllTextAsync(path, Encoding.UTF8));
+        }
 
-            if (Microsoft.Maui.Controls.Application.Current?.Windows.FirstOrDefault()?.Handler?.PlatformView is not Window window)
-            {
-                throw new InvalidOperationException("There is no window to show the save dialog in.");
-            }
+        return textList;
+    }
 
-            InitializeWithWindow.Initialize(picker, WindowNative.GetWindowHandle(window));
+    public Task<string?> PickFolder(string title, string folder) => ShellFileDialog.PickFolder(folder, title);
 
-            StorageFile? file = await picker.PickSaveFileAsync();
-            if (file is null) return false;
+    public async Task<bool> SaveText(string suggestedName, string extension, string content, string folder)
+    {
+        string? path = await ShellFileDialog.PickSaveFile(suggestedName, extension, folder);
+        if (path is null) return false;
 
-            await using Stream target = await file.OpenStreamForWriteAsync();
-            target.SetLength(0);
-            await target.WriteAsync(new UTF8Encoding(false).GetBytes(content));
+        await File.WriteAllTextAsync(path, content, new UTF8Encoding(false));
 
-            return true;
-        });
+        return true;
     }
 }

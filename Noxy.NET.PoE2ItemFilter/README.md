@@ -10,7 +10,7 @@ Not affiliated with or endorsed by Grinding Gear Games.
 |----------------------------------------|-----------------------------------------------------------------------------------|
 | `Noxy.NET.PoE2ItemFilter.Domain`       | The filter model and the compiler that writes the `.filter` text                  |
 | `Noxy.NET.PoE2ItemFilter.Application`  | The interfaces the app needs (`IFilterStore`, `IFileDialogs`, `IBaseTypeCatalog`) |
-| `Noxy.NET.PoE2ItemFilter.Persistence`  | The base types the picker offers (a database later)                               |
+| `Noxy.NET.PoE2ItemFilter.Persistence`  | The base types of the game, in a SQLite database built by migrations              |
 | `Noxy.NET.PoE2ItemFilter.Storage`      | Filters as JSON files, and the recovery copy of the open filter                   |
 | `Noxy.NET.PoE2ItemFilter.Presentation` | State (Fluxor), effects, and the recovery watcher                                 |
 | `Noxy.NET.PoE2ItemFilter.WindowsApp`   | The MAUI Blazor host, the screens and the Windows file dialogs                    |
@@ -20,6 +20,39 @@ The shared libraries are in `Shared/` at the repository root.
 ## Recovery
 
 While a filter is open, a copy is written to `recovery/recovery.json` in the app data folder after a second without changes. It is removed after a successful JSON export, or when you choose Restore or Discard at the next start.
+
+## Updating the game data
+
+The base types live in `gamedata.db` in the app data folder. The app builds and updates it at start from the migrations in `Noxy.NET.PoE2ItemFilter.Persistence/Migrations`; it holds nothing of the user's, so it can be deleted at any time.
+
+A game patch is one new file there, with the current date and time in the `Migration` attribute:
+
+```csharp
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Migrations;
+using Noxy.NET.PoE2ItemFilter.Persistence.Changes;
+
+namespace Noxy.NET.PoE2ItemFilter.Persistence.Migrations;
+
+[DbContext(typeof(GameDataContext))]
+[Migration("20270115120000_Patch05")]
+public class Patch05 : GameDataMigration
+{
+    protected override void Describe(GameDataChangeList changes)
+    {
+        changes.Add("Weapons: Bows", "Storm Bow");
+        changes.Rename("Crude Bow", "Rough Bow");
+        changes.Deprecate("Shortbow", patch: "0.5", replacedBy: "Storm Bow");
+        changes.Deprecate("Warden Bow", patch: "0.5");
+    }
+}
+```
+
+- `Add` puts a base type in a picker category (a new category name makes a new category). Adding an existing one puts it in a second category.
+- `Rename` keeps its ID, so filters follow along without a change.
+- `Deprecate` never deletes. Filters that use it show a warning, and compiling leaves it out.
+
+Run the tests afterwards: they replay every patch and fail on a name that does not exist. If they say a new name gets the ID of an older base type (one that was renamed or removed), pass `idSource: "<name> 2"` to `Add`.
 
 ## Publish
 

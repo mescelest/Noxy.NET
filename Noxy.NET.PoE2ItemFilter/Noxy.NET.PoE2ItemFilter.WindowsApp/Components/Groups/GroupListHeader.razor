@@ -1,0 +1,78 @@
+@inject IDispatcher Dispatcher
+@inherits BaseComponentElement
+
+<header @attributes="AdditionalAttributes" class="@CssClass">
+    <InputControlCheckbox Option="true" aria-label="Select all groups" IsMixed="IsMixed" Disabled="IsEmpty" @bind-Value:get="IsAllSelectedCurrent" @bind-Value:set="ChangeAllHandler"/>
+    <h2 class="title">Groups</h2>
+    <span class="counts text-ellipsis">@CountsText</span>
+    @if (HasSelection)
+    {
+        <Button class="clear" Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="Clear selection" title="Clear selection" @onclick="ClickClearHandler">
+            <MaterialIcon Icon="close" Size="IconSizeEnum.ExtraSmall"/>
+        </Button>
+    }
+    <span class="spacer"></span>
+    <Button class="add" Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="Add group" title="Add group" @onclick="ClickAddHandler">
+        <MaterialIcon Icon="add" Size="IconSizeEnum.ExtraSmall"/>
+    </Button>
+    <Button class="more" Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="Group list actions" title="Group list actions" aria-haspopup="menu" popovertarget="@MenuID">
+        <MaterialIcon Icon="more_vert" Size="IconSizeEnum.ExtraSmall"/>
+    </Button>
+    <ContextMenu ID="@MenuID" ItemList="MenuItemList"/>
+</header>
+
+@code {
+
+    // Every group of the filter, in the order shown.
+    [Parameter, EditorRequired]
+    public List<Guid> GroupIDList { get; set; } = [];
+
+    [Parameter]
+    public int? SelectedCount { get; set; }
+    private int SelectedCountCurrent => SelectedCount ?? 0;
+
+    [Parameter]
+    public bool? IsAllSelected { get; set; }
+    private bool IsAllSelectedCurrent => IsAllSelected ?? false;
+
+    [Parameter]
+    public EventCallback OnToggleAll { get; set; }
+
+    [Parameter]
+    public EventCallback OnClearSelection { get; set; }
+
+    private const string MenuID = "group-list-menu";
+
+    private bool IsEmpty => GroupIDList.Count == 0;
+    private bool HasSelection => SelectedCountCurrent > 0;
+    private bool IsMixed => HasSelection && !IsAllSelectedCurrent;
+    private string CountsText => HasSelection ? $"{CountText.Of(GroupIDList.Count, "group")} · {SelectedCountCurrent} selected" : CountText.Of(GroupIDList.Count, "group");
+
+    private List<ContextMenuItem> MenuItemList
+    {
+        get
+        {
+            List<ContextMenuItem> list =
+            [
+                ContextMenuItem.Item("Import groups", Run(new FilterFeatureReducers.ImportGroupAction()), icon: "file_open")
+            ];
+            if (!IsEmpty) list.Add(ContextMenuItem.Item("Export all groups", Run(new FilterFeatureReducers.ExportGroupsAction(GroupIDList)), icon: "download"));
+
+            return list;
+        }
+    }
+
+    private Task ChangeAllHandler(bool _) => OnToggleAll.InvokeAsync();
+    private Task ClickClearHandler() => OnClearSelection.InvokeAsync();
+    private void ClickAddHandler() => Dispatcher.Dispatch(new FilterFeatureReducers.SetGroupAction(FilterGroup.Default));
+
+    private Func<Task> Run(object action)
+    {
+        return () =>
+        {
+            Dispatcher.Dispatch(action);
+            return Task.CompletedTask;
+        };
+    }
+
+}
