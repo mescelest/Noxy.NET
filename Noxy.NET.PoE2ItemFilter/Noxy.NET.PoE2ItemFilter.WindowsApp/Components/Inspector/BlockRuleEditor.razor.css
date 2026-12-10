@@ -1,14 +1,17 @@
+/* The table is as wide as the tab: the space at the sides is that of the toolbar and the rows, so the lines and the stripes of the rows reach the edges. */
 .BlockRuleEditor {
-    padding: var(--size-gap-sm);
+    display: flex;
+    flex-flow: column;
 }
 
+/* The same space around as the head of the other two tabs. */
 .toolbar {
     display: flex;
     align-items: center;
     justify-content: space-between;
     column-gap: var(--size-gap-xs);
-    padding-bottom: var(--size-gap-xs);
-    border-bottom: var(--size-border-width-md) solid var(--color-offset-primary-lg);
+    padding: var(--size-gap-sm);
+    border-bottom: var(--size-border-width-sm) solid var(--color-offset-primary-lg);
 }
 
 .BlockRuleEditor ::deep > .list {
@@ -16,29 +19,25 @@
     flex-flow: column;
 }
 
-/* The keyword and what it is set to lie above each other: the sidebar is too narrow for them side by side. */
+/* One line: the keyword and what it is set to, and the remove button at the end. The row is what is dragged. */
 .row {
     display: grid;
-    grid-template-columns: max-content minmax(0, 1fr) max-content;
-    align-items: start;
+    grid-template-columns: minmax(0, 1fr) max-content;
+    align-items: center;
     column-gap: var(--size-gap-xs);
-    padding: var(--size-gap-xxs);
+    padding: var(--size-gap-xxs) var(--size-gap-sm);
+    cursor: grab;
 }
 
 .row:nth-of-type(2n+1) {
     background-color: var(--color-offset-primary-sm);
 }
 
+/* The keyword takes a third of the line and what it is set to the rest, so the controls start at the same place in every row. */
 .body {
-    display: flex;
-    flex-flow: column;
-    row-gap: var(--size-gap-xxs);
-    min-width: 0;
-}
-
-.sortable-handle {
-    display: flex;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
     align-items: center;
-    height: var(--size-control-sm);
-    cursor: grab;
+    column-gap: var(--size-gap-xs);
+    min-width: 0;
 }

@@ -1,7 +1,9 @@
 @inject PlaybackDisplayReader Reader
 @inject IState<FeaturePlayerState> StatePlayer
 @inject IState<FeatureLibraryState> StateLibrary
+@inject AppVisibility Visibility
 @inherits BaseComponentElementFluxor
+@implements IAsyncDisposable
 
 <SongMenu @attributes="AdditionalAttributes" class="@CssClass" MediaFile="File" IsOpen="IsOpen" Label="@AndroidTexts.PlayerMenu"/>
 
@@ -23,6 +25,26 @@
         if (IsOpenCurrent && !_wasOpen) _fileID = Reader.MediaFileID;
 
         _wasOpen = IsOpenCurrent;
+    }
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        Visibility.Shown += OnShown;
+    }
+
+    // Nothing is drawn while the app is hidden, though the state goes on changing.
+    protected override bool ShouldRender() => Visibility.IsVisible;
+
+    private void OnShown()
+    {
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    public new async ValueTask DisposeAsync()
+    {
+        Visibility.Shown -= OnShown;
+        await base.DisposeAsync();
     }
 
 }

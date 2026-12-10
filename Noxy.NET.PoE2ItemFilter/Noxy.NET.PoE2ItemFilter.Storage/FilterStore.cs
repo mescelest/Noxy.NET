@@ -57,15 +57,26 @@ public class FilterStore(string folder) : IFilterStore
 
     #region -- Recovery copy --
 
+    // One write at a time: two slow writes would share the temporary file.
+    private readonly SemaphoreSlim _writeGate = new(1, 1);
+
     public async Task WriteRecovery(Filter filter)
     {
-        Directory.CreateDirectory(folder);
+        await _writeGate.WaitAsync();
+        try
+        {
+            Directory.CreateDirectory(folder);
 
-        // Written beside the copy and moved over it: a crash while writing never leaves half a copy in place.
-        string pathTemp = PathRecovery + ".tmp";
-        string json = JsonSerializer.Serialize(new RecoveryFile { Filter = filter, SavedAt = DateTimeOffset.UtcNow }, Options);
-        await File.WriteAllTextAsync(pathTemp, json);
-        File.Move(pathTemp, PathRecovery, overwrite: true);
+            // Written beside the copy and moved over it: a crash while writing never leaves half a copy in place.
+            string pathTemp = PathRecovery + ".tmp";
+            string json = JsonSerializer.Serialize(new RecoveryFile { Filter = filter, SavedAt = DateTimeOffset.UtcNow }, Options);
+            await File.WriteAllTextAsync(pathTemp, json);
+            File.Move(pathTemp, PathRecovery, overwrite: true);
+        }
+        finally
+        {
+            _writeGate.Release();
+        }
     }
 
     public async Task<RecoveryCopy?> ReadRecovery()
@@ -78,7 +89,7 @@ public class FilterStore(string folder) : IFilterStore
 
             return file is { Filter: not null, SavedAt: not null } ? new RecoveryCopy(file.Filter, file.SavedAt.Value) : null;
         }
-        catch (IOException)
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
             return null;
         }

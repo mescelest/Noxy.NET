@@ -5,12 +5,13 @@
 <div @attributes="AdditionalAttributes" class="@CssClass">
     <div class="bar">
         <span class="count">@CountTextCurrent</span>
-        <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" @onclick="ClickChooseHandler">
+        <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" @onclick="ClickChooseHandler">
             <MaterialIcon Icon="checklist" Size="IconSizeEnum.Small"/>
             Choose
         </Button>
-        <Button Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="Clear all base types" title="Clear all" disabled="@IsClearDisabled" @onclick="ClickClearHandler">
+        <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Error" disabled="@IsClearDisabled" @onclick="ClickClearHandler">
             <MaterialIcon Icon="delete_sweep" Size="IconSizeEnum.Small"/>
+            Clear all
         </Button>
     </div>
 

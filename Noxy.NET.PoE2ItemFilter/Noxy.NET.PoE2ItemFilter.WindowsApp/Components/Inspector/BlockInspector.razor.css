@@ -18,11 +18,11 @@
     min-width: 0;
 }
 
-/* The preview has the size it has in the game's ground, however long the name: the name is cut inside it. */
+/* The preview is the same width for every block and as high as the name field next to it, however long the name: the name is cut inside it. */
 .BlockInspector ::deep > .head > .chip {
     flex: 0 0 auto;
     width: calc(var(--size-column) * 0.8);
-    height: var(--size-control-xl);
+    height: var(--size-control-input);
 }
 
 .BlockInspector ::deep > .inspector-tab-list {

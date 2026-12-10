@@ -7,17 +7,14 @@
         <InputControlCheckbox class="visibility" Option="true" aria-label="Block visibility" @bind-Value:get="Block.IsShow" @bind-Value:set="OnCheckboxShowChange">
             <span class="label">@VisibilityText</span>
         </InputControlCheckbox>
-        <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" @onclick="OnButtonRuleAddClick">
+        <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" @onclick="OnButtonRuleAddClick">
             <MaterialIcon Icon="add" Size="IconSizeEnum.Small"/>
             Add rule
         </Button>
     </div>
 
-    <SortableList class="list" List="EditableRuleList" KeySelector="GetRowKey" HandleClass="sortable-handle" DragClass="row" OnUpdate="OnSortableListUpdate">
+    <SortableList class="list" List="EditableRuleList" KeySelector="GetRowKey" HandleClass="row" DragClass="row" FilterSelector="@ControlSelector" OnUpdate="OnSortableListUpdate">
         <div @key="context.Item.ID" class="row">
-            <div class="sortable-handle">
-                <MaterialIcon Icon="drag_handle" Size="IconSizeEnum.ExtraSmall"/>
-            </div>
             <div class="body">
                 <InputControlSelect TOption="FilterKeywordEnum" OptionList="_availableKeywords" @bind-Value:get="context.Item.Keyword" @bind-Value:set="v => OnSelectRuleKeywordChange(context.Item.ID, v)">
                     <ChildContent Context="keyword">
@@ -43,6 +40,9 @@
 
     // Only the conditions are added and removed here; the styling has its own tab, where every type is there already.
     private readonly HashSet<FilterKeywordEnum> _availableKeywords = [.. Enum.GetValues<FilterKeywordEnum>().Where(keyword => !keyword.IsStyling)];
+
+    // A press on a control is for the control (to focus it, to choose, to type); a press anywhere else on the row drags it.
+    private const string ControlSelector = "input, select, textarea, button, label, a, dialog, [popover]";
 
     private string VisibilityText => Block.IsShow ? "Show" : "Hide";
     private FilterBlock Block => BlockSelection.Value;

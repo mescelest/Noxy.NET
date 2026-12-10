@@ -21,10 +21,22 @@
     font: var(--font-body);
 }
 
+/* A choice has its name on top and the buttons under it on the left, and on the right how the chosen one is set. */
+.row.choice {
+    grid-template-columns: max-content minmax(0, 1fr);
+    column-gap: var(--size-gap-md);
+}
+
+.choice-group {
+    display: flex;
+    flex-flow: column;
+    row-gap: var(--size-gap-xxs);
+}
+
 .choice-list {
     display: flex;
-    flex-flow: row wrap;
-    column-gap: var(--size-gap-md);
+    flex-flow: column;
+    row-gap: var(--size-gap-xxs);
 }
 
 /* An unticked type shows its default, dimmed, and cannot be used. */

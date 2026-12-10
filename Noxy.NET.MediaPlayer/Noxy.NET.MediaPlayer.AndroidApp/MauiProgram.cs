@@ -4,6 +4,7 @@ using Noxy.NET.MediaPlayer.AndroidApp.Services;
 using Noxy.NET.MediaPlayer.Maui.Extensions;
 using Noxy.NET.MediaPlayer.Presentation;
 using Noxy.NET.MediaPlayer.Presentation.Interfaces.Services;
+using Noxy.NET.MediaPlayer.Presentation.Services;
 
 namespace Noxy.NET.MediaPlayer.AndroidApp;
 
@@ -31,6 +32,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<IGoogleSignInService, GoogleSignInService>();
         builder.Services.AddSingleton<IAudioPlayer, AudioPlayer>();
         builder.Services.AddSingleton<AudioOutput>();
+        builder.Services.AddSingleton<AppVisibility>();
         builder.Services.AddScoped<MediaSessionBridge>();
         builder.Services.AddSingleton<AppCloser>();
         builder.Services.AddScoped<PlaybackDisplayReader>();

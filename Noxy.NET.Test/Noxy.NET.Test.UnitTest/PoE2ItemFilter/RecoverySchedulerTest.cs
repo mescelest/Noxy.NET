@@ -68,14 +68,28 @@ public class RecoverySchedulerTest
     }
 
     [Fact]
-    public void Dispose_StopsAPendingWrite_AndLaterNotifiesDoNothing()
+    public void Dispose_WritesAPendingFilterAtOnce_AndLaterNotifiesDoNothing()
     {
         RecoveryScheduler scheduler = Make();
-        scheduler.Notify(new());
+        Filter pending = new() { Name = "Pending" };
+        scheduler.Notify(pending);
 
         scheduler.Dispose();
         scheduler.Notify(new());
         _time.Advance(Delay * 2);
+
+        Assert.Same(pending, Assert.Single(_writtenList));
+    }
+
+    [Fact]
+    public void Dispose_NothingPending_WritesNothing()
+    {
+        RecoveryScheduler scheduler = Make();
+        scheduler.Notify(new());
+        _time.Advance(Delay);
+        _writtenList.Clear();
+
+        scheduler.Dispose();
 
         Assert.Empty(_writtenList);
     }

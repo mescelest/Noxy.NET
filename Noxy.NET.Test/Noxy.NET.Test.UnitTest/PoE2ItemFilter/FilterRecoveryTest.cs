@@ -135,5 +135,36 @@ public class FilterRecoveryTest
         }
     }
 
+    [Fact]
+    public void Watcher_EditsMadeWhileTheOfferShowed_AreWrittenOnceTheOfferIsGone()
+    {
+        (FilterRecoveryWatcher watcher, FakeState<FilterFeatureState> state, FakeState<FilterRecoveryState> recovery, FakeTimeProvider time) = MakeWatcher(CopyOf("Offered"));
+        using (watcher)
+        {
+            Filter edited = state.Value.Filter with { Name = "Edited meanwhile" };
+            state.Set(state.Value with { Filter = edited });
+            time.Advance(TimeSpan.FromSeconds(2));
+            Assert.Empty(_store.WrittenList);
+
+            recovery.Set(new() { Offer = null });
+            time.Advance(TimeSpan.FromSeconds(1));
+
+            Assert.Same(edited, Assert.Single(_store.WrittenList));
+        }
+    }
+
+    [Fact]
+    public void Watcher_OfferGoesWithoutAnyEdit_WritesNothing()
+    {
+        (FilterRecoveryWatcher watcher, _, FakeState<FilterRecoveryState> recovery, FakeTimeProvider time) = MakeWatcher(CopyOf("Offered"));
+        using (watcher)
+        {
+            recovery.Set(new() { Offer = null });
+            time.Advance(TimeSpan.FromSeconds(2));
+
+            Assert.Empty(_store.WrittenList);
+        }
+    }
+
     #endregion -- Watcher --
 }

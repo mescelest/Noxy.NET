@@ -5,6 +5,7 @@
 @inject IState<FeatureLibraryState> StateLibrary
 @inject IToastService ServiceToast
 @inject IJSRuntime JS
+@inject AppVisibility Visibility
 @inherits BaseComponentElementFluxor
 @implements IAsyncDisposable
 
@@ -67,13 +68,10 @@
     // One clock for the song and the line: it follows this device's player and a controlled one alike.
     private async Task Tick(CancellationToken token)
     {
-        using PeriodicTimer timer = new(TimeSpan.FromMilliseconds(TickMilliseconds));
         try
         {
-            do
-            {
-                await InvokeAsync(Sync);
-            } while (await timer.WaitForNextTickAsync(token));
+            await InvokeAsync(Sync);
+            await Visibility.TickWhileVisible(TimeSpan.FromMilliseconds(TickMilliseconds), () => InvokeAsync(Sync), token);
         }
         catch (OperationCanceledException)
         {

@@ -45,13 +45,28 @@ public sealed class RecoveryScheduler(Func<Filter, Task> write, TimeSpan delay, 
         }
     }
 
+    // What is still waiting is written now: closing the window within the delay of the last edit must not lose it.
     public void Dispose()
     {
+        Filter? pending;
         lock (_lock)
         {
             _disposed = true;
             _timer?.Dispose();
             _timer = null;
+            pending = _latest;
+            _latest = null;
+        }
+
+        if (pending is null) return;
+
+        try
+        {
+            write(pending).GetAwaiter().GetResult();
+        }
+        catch (Exception)
+        {
+            // Closing must not fail because the copy could not be written.
         }
     }
 }

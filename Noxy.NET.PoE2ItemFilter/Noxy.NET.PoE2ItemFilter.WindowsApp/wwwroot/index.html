@@ -12,6 +12,19 @@
     <link rel="stylesheet" href="css/breakpoints.css"/>
     <link rel="stylesheet" href="Magpie.styles.css"/>
     <link rel="icon" href="data:,">
+    <script>
+        // A file dropped anywhere on the page would make the web view open it and replace the app. Magpie has no drop zones: files come in through the dialogs.
+        const isFileDrag = e => e.dataTransfer !== null && e.dataTransfer.types.includes("Files");
+        window.addEventListener("dragover", e => {
+            if (isFileDrag(e)) {
+                e.preventDefault();
+                e.dataTransfer.dropEffect = "none";
+            }
+        });
+        window.addEventListener("drop", e => {
+            if (isFileDrag(e)) e.preventDefault();
+        }, true);
+    </script>
 </head>
 
 <body>

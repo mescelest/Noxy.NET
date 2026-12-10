@@ -5,7 +5,7 @@
              xmlns:application="clr-namespace:Noxy.NET.MediaPlayer.AndroidApp.Application"
              x:Class="Noxy.NET.MediaPlayer.AndroidApp.MainPage">
 
-    <BlazorWebView HostPage="wwwroot/index.html">
+    <BlazorWebView x:Name="WebViewHost" HostPage="wwwroot/index.html">
         <BlazorWebView.RootComponents>
             <RootComponent Selector="#app" ComponentType="{x:Type application:Routes}" />
         </BlazorWebView.RootComponents>

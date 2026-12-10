@@ -7,6 +7,7 @@
 @inject IPlaybackControlService ServicePlaybackControl
 @inject IToastService ServiceToast
 @inject NavigationManager Navigation
+@inject AppVisibility Visibility
 @inherits BaseComponentElementFluxor
 @implements IAsyncDisposable
 
@@ -92,8 +93,17 @@
     {
         base.OnInitialized();
         ServiceRemote.Changed += OnRemoteChanged;
+        Visibility.Shown += OnShown;
         _tickSource = new();
         _ = Tick(_tickSource.Token);
+    }
+
+    // Nothing is drawn while the app is hidden, though the state goes on changing.
+    protected override bool ShouldRender() => Visibility.IsVisible;
+
+    private void OnShown()
+    {
+        _ = InvokeAsync(StateHasChanged);
     }
 
     private void OnRemoteChanged()
@@ -103,18 +113,19 @@
 
     private async Task Tick(CancellationToken token)
     {
-        using PeriodicTimer timer = new(TimeSpan.FromMilliseconds(TickMilliseconds));
         try
         {
-            while (await timer.WaitForNextTickAsync(token))
-            {
-                if (IsOpenCurrent && Display.IsPlaying && _dragPosition is null) await InvokeAsync(StateHasChanged);
-            }
+            await Visibility.TickWhileVisible(TimeSpan.FromMilliseconds(TickMilliseconds), Advance, token);
         }
         catch (OperationCanceledException)
         {
             // The player is closed.
         }
+    }
+
+    private async Task Advance()
+    {
+        if (IsOpenCurrent && Display.IsPlaying && _dragPosition is null) await InvokeAsync(StateHasChanged);
     }
 
     private void InputSeek(double seconds)
@@ -183,6 +194,7 @@
     public new async ValueTask DisposeAsync()
     {
         ServiceRemote.Changed -= OnRemoteChanged;
+        Visibility.Shown -= OnShown;
         _tickSource?.Cancel();
         _tickSource?.Dispose();
         await base.DisposeAsync();

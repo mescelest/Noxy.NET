@@ -30,7 +30,8 @@ public class FileDialogs : IFileDialogs
     {
         return MainThread.InvokeOnMainThreadAsync(async () =>
         {
-            FileSavePicker picker = new() { SuggestedFileName = suggestedName };
+            // With the extension in the name: a dot inside it ("v1.2") is not taken for the start of the extension.
+            FileSavePicker picker = new() { SuggestedFileName = $"{suggestedName}.{extension}" };
             picker.FileTypeChoices.Add($"{extension} file", [$".{extension}"]);
 
             if (Microsoft.Maui.Controls.Application.Current?.Windows.FirstOrDefault()?.Handler?.PlatformView is not Window window)

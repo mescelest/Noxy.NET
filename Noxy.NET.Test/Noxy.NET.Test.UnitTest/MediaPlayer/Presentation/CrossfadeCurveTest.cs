@@ -27,6 +27,19 @@ public class CrossfadeCurveTest
         Assert.Equal(1, power, Tolerance);
     }
 
+    // Remaining and the fade's length in seconds, then the wait in milliseconds.
+    [Theory]
+    [InlineData(180, 2, 1000)]
+    [InlineData(2.4, 2, 400)]
+    [InlineData(2, 2, 0)]
+    [InlineData(1, 2, 0)]
+    public void WaitBeforeFade_LastsUntilTheFadeIsDue_AtMostASecond(double remaining, double length, double expected)
+    {
+        TimeSpan wait = CrossfadeCurve.WaitBeforeFade(TimeSpan.FromSeconds(remaining), TimeSpan.FromSeconds(length));
+
+        Assert.Equal(expected, wait.TotalMilliseconds, Tolerance);
+    }
+
     [Theory]
     [InlineData(-0.5)]
     [InlineData(1.5)]

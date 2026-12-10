@@ -36,11 +36,11 @@
     cursor: pointer;
 }
 
-/* The chip is the name of the block: it takes what the other two leave. */
+/* The preview is the same width for every block and as high as an input, however long the name: the name is cut inside it. */
 .select ::deep > .chip {
-    flex: 0 1 auto;
-    min-width: 0;
-    max-width: 50%;
+    flex: 0 0 auto;
+    width: calc(var(--size-column) * 0.8);
+    height: var(--size-control-input);
 }
 
 .select ::deep > .visibility {

@@ -116,7 +116,8 @@ public class FilterFeatureEffects(FilterCompilerService compiler, IFilterStore s
         }
         catch (Exception)
         {
-            // ignored
+            // A locked file or a missing window must not leave the app loading for good.
+            successAction = new FilterFeatureReducers.LoadFailedAction();
         }
         finally
         {

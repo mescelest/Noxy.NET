@@ -34,6 +34,17 @@ public class FilterFeatureEffectsTest
     }
 
     [Fact]
+    public async Task ExportFilter_SavingThrows_EndsLoading_AndKeepsTheRecoveryCopy()
+    {
+        _dialogs.ThrowOnSave = true;
+
+        await _effects.HandleExportFilterAction(new(), _dispatcher);
+
+        Assert.Equal(0, _store.DeleteCount);
+        Assert.IsType<FilterFeatureReducers.LoadFailedAction>(Assert.Single(_dispatcher.DispatchedList));
+    }
+
+    [Fact]
     public async Task ExportFilter_Cancelled_KeepsTheRecoveryCopy_AndOnlyEndsLoading()
     {
         _dialogs.SaveResult = false;

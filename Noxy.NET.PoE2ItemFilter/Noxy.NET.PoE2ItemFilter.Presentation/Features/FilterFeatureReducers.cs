@@ -35,6 +35,9 @@ public static class FilterFeatureReducers
     public record ImportGroupSuccessAction;
     public record SaveFilterAction;
     public record SaveFilterSuccessAction;
+
+    // A file action that ended in an error (a locked file, no window): the loading state must not stay on.
+    public record LoadFailedAction;
     public record MergeGroupAndColorsAction(FilterGroup Group, List<FilterColorExport> ColorList);
 
     [ReducerMethod]
@@ -221,6 +224,12 @@ public static class FilterFeatureReducers
     public static FilterFeatureState ReduceSaveFilter(FilterFeatureState state, SaveFilterAction action)
     {
         return state with { IsLoading = true };
+    }
+
+    [ReducerMethod]
+    public static FilterFeatureState ReduceLoadFailed(FilterFeatureState state, LoadFailedAction action)
+    {
+        return state with { IsLoading = false };
     }
 
     [ReducerMethod]

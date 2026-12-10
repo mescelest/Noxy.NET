@@ -13,6 +13,7 @@ public sealed class FilterRecoveryWatcher : IDisposable
     private readonly IState<FilterRecoveryState> _stateRecovery;
     private readonly RecoveryScheduler _scheduler;
     private object? _lastFilter;
+    private bool _isUnwritten;
 
     public FilterRecoveryWatcher(IFilterStore store, IState<FilterFeatureState> stateFilter, IState<FilterRecoveryState> stateRecovery, TimeProvider timeProvider)
     {
@@ -25,21 +26,28 @@ public sealed class FilterRecoveryWatcher : IDisposable
     public void Start()
     {
         _stateFilter.StateChanged += OnStateChanged;
+        _stateRecovery.StateChanged += OnStateChanged;
     }
 
     private void OnStateChanged(object? sender, EventArgs e)
     {
-        if (ReferenceEquals(_lastFilter, _stateFilter.Value.Filter)) return;
+        if (!ReferenceEquals(_lastFilter, _stateFilter.Value.Filter))
+        {
+            _lastFilter = _stateFilter.Value.Filter;
+            _isUnwritten = true;
+        }
 
-        _lastFilter = _stateFilter.Value.Filter;
-        if (_stateRecovery.Value.Offer is not null) return;
+        // An edit made while the offer shows waits: it is written once the offer is gone, whether the user restored or discarded.
+        if (!_isUnwritten || _stateRecovery.Value.Offer is not null) return;
 
+        _isUnwritten = false;
         _scheduler.Notify(_stateFilter.Value.Filter);
     }
 
     public void Dispose()
     {
         _stateFilter.StateChanged -= OnStateChanged;
+        _stateRecovery.StateChanged -= OnStateChanged;
         _scheduler.Dispose();
     }
 }

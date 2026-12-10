@@ -21,7 +21,7 @@ public sealed class FakeTimeProvider : TimeProvider
 
     public override ITimer CreateTimer(TimerCallback callback, object? state, TimeSpan dueTime, TimeSpan period)
     {
-        FakeTimer timer = new(this, callback, state, Now + dueTime);
+        FakeTimer timer = new(this, callback, state, Now + dueTime, period);
         if (dueTime == Timeout.InfiniteTimeSpan) timer.Change(Timeout.InfiniteTimeSpan, period);
 
         lock (_timerList) _timerList.Add(timer);

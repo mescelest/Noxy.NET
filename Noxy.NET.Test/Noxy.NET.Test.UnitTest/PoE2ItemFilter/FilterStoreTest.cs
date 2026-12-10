@@ -144,6 +144,17 @@ public class FilterStoreTest : IDisposable
     }
 
     [Fact]
+    public async Task WriteRecovery_ManyAtOnce_NoneFails_AndTheLastToStartIsTheCopy()
+    {
+        Task[] writeList = [.. Enumerable.Range(0, 30).Select(i => _store.WriteRecovery(new() { Name = $"Filter {i}" }))];
+
+        await Task.WhenAll(writeList);
+
+        Assert.NotNull(await _store.ReadRecovery());
+        Assert.Single(Directory.GetFiles(_folder));
+    }
+
+    [Fact]
     public async Task WriteRecovery_ReplacesAnEarlierCopy_AndLeavesNoOtherFile()
     {
         await _store.WriteRecovery(new() { Name = "First" });

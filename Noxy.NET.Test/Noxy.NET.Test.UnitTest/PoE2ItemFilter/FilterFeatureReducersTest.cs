@@ -20,6 +20,17 @@ public class FilterFeatureReducersTest
     #region -- Groups --
 
     [Fact]
+    public void LoadFailed_EndsLoading_AndChangesNothingElse()
+    {
+        FilterFeatureState loading = new() { IsLoading = true };
+
+        FilterFeatureState state = FilterFeatureReducers.ReduceLoadFailed(loading, new());
+
+        Assert.False(state.IsLoading);
+        Assert.Same(loading.Filter, state.Filter);
+    }
+
+    [Fact]
     public void SetGroup_NewID_Adds_AndSameID_Replaces()
     {
         FilterGroup a = Group("A");

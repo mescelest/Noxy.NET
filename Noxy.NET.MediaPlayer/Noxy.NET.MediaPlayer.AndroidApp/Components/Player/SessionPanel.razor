@@ -5,6 +5,7 @@
 @inject IToastService ServiceToast
 @inject IState<FeaturePlayerState> StatePlayer
 @inject IState<FeatureLibraryState> StateLibrary
+@inject AppVisibility Visibility
 @inherits BaseComponentElementFluxor
 @implements IAsyncDisposable
 
@@ -99,6 +100,15 @@
         _thisName = await ServiceDevice.GetName();
         ServiceRemote.Changed += OnChanged;
         ServicePlaybackControl.TransferFailed += OnTransferFailed;
+        Visibility.Shown += OnShown;
+    }
+
+    // Nothing is drawn while the app is hidden, though the state goes on changing.
+    protected override bool ShouldRender() => Visibility.IsVisible;
+
+    private void OnShown()
+    {
+        _ = InvokeAsync(StateHasChanged);
     }
 
     private void OnChanged()
@@ -133,6 +143,7 @@
     {
         ServiceRemote.Changed -= OnChanged;
         ServicePlaybackControl.TransferFailed -= OnTransferFailed;
+        Visibility.Shown -= OnShown;
         await base.DisposeAsync();
     }
 

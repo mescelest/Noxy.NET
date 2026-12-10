@@ -454,7 +454,11 @@ public class AudioPlayer : Object, IAudioPlayer, AudioManager.IOnAudioFocusChang
 
         TimeSpan length = crossfade < duration ? crossfade : duration;
         TimeSpan remaining = duration - current.Position;
-        if (remaining > length) return;
+        if (remaining > length)
+        {
+            SleepFadeTimer(CrossfadeCurve.WaitBeforeFade(remaining, length));
+            return;
+        }
 
         if (remaining <= TimeSpan.Zero)
         {
@@ -505,6 +509,18 @@ public class AudioPlayer : Object, IAudioPlayer, AudioManager.IOnAudioFocusChang
     {
         Slot? current = _current;
         current?.SetVolume(current.Target);
+    }
+
+    // Ticking at the fade's pace through a whole song costs enough processor for Android to end the app in the background.
+    private void SleepFadeTimer(TimeSpan wait)
+    {
+        if (wait.TotalMilliseconds <= FadeIntervalMilliseconds) return;
+
+        // Inside the lock, so a pause that is being handled stops the timer after this and not before it.
+        lock (_lock)
+        {
+            if (IsPlaying) _fadeTimer.Change((int)wait.TotalMilliseconds, FadeIntervalMilliseconds);
+        }
     }
 
     // The fade is followed closely, so its timer runs only while there is something to fade: the loaded file plays, a file is ready after it, and there is a crossfade.

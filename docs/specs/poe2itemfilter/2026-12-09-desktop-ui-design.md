@@ -83,3 +83,9 @@ Not verified by running the app: everything visual (layouts, scrim, card reflow,
   a selected block; a page change closes a left sidebar that lies over the content.
 - Block rows have no drag handle: the whole row drags. The "⋮" of a group row, a block row and a card shows on hover, on focus and on the active row.
 - The preview chip lies on the game's ground texture (`itembg.png`), takes its block as a parameter, and sets only the block's colors and font size inline (`BlockPreview`).
+- The block editor has three tabs: Rules (conditions only), Base types and Styling. Styling lists every styling type already, so nothing is added: text, border and background color are a select that starts at `[Default]` (no rule); font size, beam effect and
+  minimap icon have a checkbox that adds or removes the rule; alert sound and drop sound are radio groups, because a block can only have one of each (`FilterBlock.WithAlertSound`, `WithDropSound`; `DisableDropSound` and `EnableDropSound` can never both be
+  set). The radios stand in a column under the name on the left, and the value of the chosen alert sound (its number or file) sits on the right.
+- A rule is one line: keyword and value, then remove; the whole row drags, except presses on a control (`FilterSelector`), so there is no handle. Header rows of the three tabs have the same padding; "Add rule" and "Choose" are highlighted outlined buttons,
+  "Clear all" a red outlined one.
+- Previews are the same width for every block (0.8 of a column) and as high as an input; the name is cut inside them. Cards on the homepage grow to 1.5 columns and no further.

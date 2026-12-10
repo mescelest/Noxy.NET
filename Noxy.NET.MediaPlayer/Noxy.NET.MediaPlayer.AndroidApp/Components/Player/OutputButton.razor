@@ -1,5 +1,6 @@
 @inject AudioOutput Output
 @inject IRemotePlaybackService ServiceRemote
+@inject AppVisibility Visibility
 @inherits BaseComponentElement
 @implements IDisposable
 
@@ -44,24 +45,25 @@
 
     private async Task Poll(CancellationToken token)
     {
-        using PeriodicTimer timer = new(TimeSpan.FromSeconds(PollSeconds));
         try
         {
-            while (await timer.WaitForNextTickAsync(token))
-            {
-                if (!IsOpenCurrent) continue;
-
-                AudioOutputInfo info = Output.Read();
-                if (info == _info) continue;
-
-                _info = info;
-                await InvokeAsync(StateHasChanged);
-            }
+            await Visibility.TickWhileVisible(TimeSpan.FromSeconds(PollSeconds), ReadOutput, token);
         }
         catch (OperationCanceledException)
         {
             // The player is gone.
         }
+    }
+
+    private async Task ReadOutput()
+    {
+        if (!IsOpenCurrent) return;
+
+        AudioOutputInfo info = Output.Read();
+        if (info == _info) return;
+
+        _info = info;
+        await InvokeAsync(StateHasChanged);
     }
 
     public void Dispose()
