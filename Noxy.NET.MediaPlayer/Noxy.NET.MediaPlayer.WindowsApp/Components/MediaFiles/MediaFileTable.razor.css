@@ -113,7 +113,8 @@
 .header-row > .resize {
     position: absolute;
     grid-row: 1;
-    inset-block: 0;
+    inset-block-start: calc(-1 * var(--size-gap-xxs));
+    inset-block-end: var(--size-gap-xxs);
     inset-inline-start: 0;
     z-index: 1;
     display: flex;
