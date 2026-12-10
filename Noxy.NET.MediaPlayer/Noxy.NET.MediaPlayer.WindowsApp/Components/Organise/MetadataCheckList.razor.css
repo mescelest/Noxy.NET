@@ -1,16 +1,14 @@
 /* The list scrolls inside its dialog, so many items do not make the dialog as tall as the window. */
 .MetadataCheckList {
-    display: flex;
-    flex-flow: column;
-    row-gap: var(--size-gap-tiny);
     flex: 1 1 auto;
     min-height: 0;
     overflow-y: auto;
 }
 
+/* The list is a plain block, so the spacers that stand for the rows out of view keep their height; the space between rows is therefore the rows' own. */
 .row {
     display: flex;
-    flex: 0 0 auto;
+    margin-block-end: var(--size-gap-tiny);
     border-radius: var(--size-border-radius-md);
 }
 

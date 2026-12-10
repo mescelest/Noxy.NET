@@ -32,10 +32,9 @@
     min-width: 0;
 }
 
+/* A plain block, not a flex column: the spacers that stand for the rows out of view must keep their height, and a flex column would shrink them. */
 .list {
-    display: flex;
     flex: 1 1 auto;
-    flex-flow: column;
     min-height: 0;
     overflow-y: auto;
 }

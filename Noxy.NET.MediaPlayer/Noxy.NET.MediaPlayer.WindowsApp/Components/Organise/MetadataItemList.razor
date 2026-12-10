@@ -33,10 +33,9 @@
     }
     else
     {
+        @* Only the rows in view are drawn: a library can have hundreds of artists and albums. *@
         <div class="list">
-            @foreach (MetadataItem item in ShownList)
-            {
-                MetadataItem row = item;
+            <Virtualize Items="ShownList" ItemSize="RowSize" Context="row">
                 <div @key="row.ID" class="item" data-item-id="@row.ID" data-filtered="@IsFiltered(row)" @oncontextmenu="args => OpenRowMenu(args, row)" @oncontextmenu:preventDefault>
                     <button type="button" class="name text-ellipsis" title="@FilterText(row)" @onclick="() => ClickFilterHandler(row)">@row.Name</button>
                     <span class="count">@CountText(row)</span>
@@ -45,7 +44,7 @@
                         <MaterialIcon Icon="more_vert" Size="IconSizeEnum.Small"/>
                     </Button>
                 </div>
-            }
+            </Virtualize>
         </div>
     }
 
@@ -62,6 +61,9 @@
 
     [Parameter, EditorRequired]
     public MetadataKindEnum Kind { get; set; }
+
+    // The height of a row in pixels, as the first guess before one is measured.
+    private const float RowSize = 37;
 
     private string _search = string.Empty;
     private bool _isEditing;

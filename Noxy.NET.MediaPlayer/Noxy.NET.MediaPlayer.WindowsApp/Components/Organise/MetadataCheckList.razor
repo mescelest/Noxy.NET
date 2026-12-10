@@ -1,16 +1,14 @@
 @inherits BaseComponentElement
 
 <div @attributes="AdditionalAttributes" class="@CssClass">
-    @foreach (MetadataItem item in ItemList)
-    {
-        Guid itemID = item.ID;
-        <div @key="itemID" class="row">
-            <InputControlCheckbox Option="true" IsMixed="IsMixed(itemID)" @bind-Value:get="@IsChecked(itemID)" @bind-Value:set="_ => ToggleHandler(itemID)">
+    <Virtualize Items="ItemList" ItemSize="RowSize" Context="item">
+        <div @key="item.ID" class="row">
+            <InputControlCheckbox Option="true" IsMixed="IsMixed(item.ID)" @bind-Value:get="@IsChecked(item.ID)" @bind-Value:set="_ => ToggleHandler(item.ID)">
                 <Ellipsis class="name" Text="@item.Name"/>
                 <span class="count">@CountText(item)</span>
             </InputControlCheckbox>
         </div>
-    }
+    </Virtualize>
     @if (ItemList.Count == 0)
     {
         <p class="empty">@AppTexts.MetadataPickerNoMatch</p>
@@ -30,6 +28,9 @@
     // An item was pressed anywhere on its row; the owner decides what that changes.
     [Parameter]
     public EventCallback<Guid> OnToggle { get; set; }
+
+    // The height of a row with the space under it, in pixels, as the first guess before one is measured.
+    private const float RowSize = 42;
 
     private bool IsChecked(Guid itemID) => StateOf(itemID) == MetadataCheckStateEnum.Checked;
     private bool IsMixed(Guid itemID) => StateOf(itemID) == MetadataCheckStateEnum.Mixed;
