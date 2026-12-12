@@ -1,0 +1,150 @@
+@inject IGenreSuggestionService ServiceGenreSuggestion
+@inject IState<FeatureMetadataListState> StateMetadataList
+@inject IToastService ServiceToast
+@inject NavigationManager Navigation
+@inject IJSRuntime JS
+@inherits BaseComponentElementFluxor
+@implements IDisposable
+
+<BottomSheet @attributes="AdditionalAttributes" class="@CssClass" IsOpen="IsOpen" Label="@AndroidTexts.GenreSuggestTitle">
+    <h2>@AndroidTexts.GenreSuggestTitle</h2>
+    @if (IsOpen)
+    {
+        <div class="list">
+            @if (_isLoading)
+            {
+                <Loader Loading="true" Label="@AndroidTexts.GenreSuggestTitle"/>
+            }
+            else if (_message is not null)
+            {
+                <p class="empty">@_message</p>
+            }
+            else
+            {
+                @foreach (string name in _nameList)
+                {
+                    <div @key="name" class="row">
+                        <InputControlCheckbox Option="true" @bind-Value:get="@IsTicked(name)" @bind-Value:set="_ => Toggle(name)">
+                            <Ellipsis class="name" Text="@name"/>
+                        </InputControlCheckbox>
+                    </div>
+                }
+            }
+        </div>
+        <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" disabled="@IsAddDisabled" Loading="@_isAdding" @onclick="Add">@AndroidTexts.GenreSuggestAdd</Button>
+    }
+</BottomSheet>
+
+@code {
+
+    // Names the sheet among the menus of the page; the page opens it with Navigation.OpenRowMenu.
+    [Parameter, EditorRequired]
+    public string MenuKey { get; set; } = string.Empty;
+
+    // The edit of the song the genres are suggested for.
+    [Parameter, EditorRequired]
+    public SongEdit Edit { get; set; } = null!;
+
+    // Genres were added to the edit: the page shows that there is something to save.
+    [Parameter]
+    public EventCallback OnChanged { get; set; }
+
+    private readonly HashSet<string> _tickedSet = [];
+    private List<string> _nameList = [];
+    private string? _message;
+    private bool _isLoading;
+    private bool _isAdding;
+    private bool _wasOpen;
+
+    // Which opening is being loaded: the answer to an earlier one is dropped.
+    private int _loadNumber;
+
+    private bool IsOpen => Navigation.IsRowMenuOpen(MenuKey);
+    private bool IsAddDisabled => _tickedSet.Count == 0 || _isAdding;
+    private List<MetadataItem> GenreList => StateMetadataList.Value.ItemListOf(MetadataKindEnum.Genre);
+
+    private bool IsTicked(string name) => _tickedSet.Contains(name);
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        Navigation.LocationChanged += OnLocationChanged;
+    }
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs args)
+    {
+        _ = InvokeAsync(Sync);
+    }
+
+    // Loads each time the sheet opens; closing it drops what is still on its way.
+    private async Task Sync()
+    {
+        bool isOpen = IsOpen;
+        if (isOpen == _wasOpen) return;
+
+        _wasOpen = isOpen;
+        if (isOpen) await Load();
+        else _loadNumber++;
+    }
+
+    private async Task Load()
+    {
+        int number = ++_loadNumber;
+        _tickedSet.Clear();
+        _nameList = [];
+        _message = null;
+        _isLoading = true;
+        StateHasChanged();
+
+        List<string> nameList = [];
+        string? message;
+        try
+        {
+            nameList = await ServiceGenreSuggestion.GetList(Edit, GenreList);
+            message = nameList.Count == 0 ? AndroidTexts.GenreSuggestNone : null;
+        }
+        catch (Exception)
+        {
+            message = AndroidTexts.GenreSuggestUnavailable;
+        }
+
+        if (number != _loadNumber) return;
+
+        _nameList = nameList;
+        _message = message;
+        _isLoading = false;
+        StateHasChanged();
+    }
+
+    private void Toggle(string name)
+    {
+        if (!_tickedSet.Remove(name)) _tickedSet.Add(name);
+    }
+
+    private async Task Add()
+    {
+        _isAdding = true;
+        try
+        {
+            await ServiceGenreSuggestion.Add(Edit, [.. _nameList.Where(IsTicked)], GenreList);
+        }
+        catch (Exception exception)
+        {
+            ServiceToast.ShowError(exception.ToActionMessage());
+            return;
+        }
+        finally
+        {
+            _isAdding = false;
+        }
+
+        await OnChanged.InvokeAsync();
+        await JS.InvokeVoidAsync("history.back");
+    }
+
+    public void Dispose()
+    {
+        Navigation.LocationChanged -= OnLocationChanged;
+    }
+
+}

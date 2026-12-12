@@ -1,0 +1,36 @@
+.list {
+    display: flex;
+    flex: 1 1 auto;
+    flex-flow: column;
+    row-gap: var(--size-gap-tiny);
+    min-height: 0;
+    overflow-y: auto;
+}
+
+.row {
+    display: flex;
+    flex: 0 0 auto;
+    border-radius: var(--size-border-radius-md);
+}
+
+.row:hover {
+    background: var(--color-offset-primary-md);
+}
+
+.row ::deep > .InputControlCheckbox {
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
+    padding: var(--size-gap-xxs) var(--size-gap-xs);
+    box-sizing: border-box;
+}
+
+.empty {
+    margin: 0;
+    color: var(--color-muted);
+}
+
+.actions {
+    display: flex;
+    justify-content: flex-end;
+}

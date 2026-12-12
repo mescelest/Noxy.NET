@@ -1,0 +1,38 @@
+@inject IGenreSuggestionService ServiceGenreSuggestion
+@inject IState<FeatureSessionState> StateSession
+@inject ILogger<GenreSuggestionButton> Logger
+@using Microsoft.Extensions.Logging
+@inherits BaseComponentElementFluxor
+
+@if (_isEnabled)
+{
+    <Button @attributes="AdditionalAttributes" class="@CssClass" Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@AppTexts.GenreSuggest" title="@AppTexts.GenreSuggest"
+            disabled="@StateSession.Value.IsOffline" @onclick="ClickHandler">
+        <MaterialIcon Icon="auto_awesome" Size="IconSizeEnum.ExtraSmall"/>
+    </Button>
+}
+
+@code {
+
+    [Parameter]
+    public EventCallback OnClick { get; set; }
+
+    private bool _isEnabled;
+
+    // The button is there only when the server offers suggestions. A server that cannot be asked offers none.
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync();
+        try
+        {
+            _isEnabled = (await ServiceGenreSuggestion.GetStatus()).IsEnabled;
+        }
+        catch (Exception exception)
+        {
+            Logger.LogWarning("Whether genres can be suggested could not be read ({ExceptionType}).", exception.GetType().Name);
+        }
+    }
+
+    private Task ClickHandler() => OnClick.InvokeAsync();
+
+}

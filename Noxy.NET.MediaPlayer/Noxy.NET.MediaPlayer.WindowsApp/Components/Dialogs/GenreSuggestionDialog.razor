@@ -1,0 +1,142 @@
+@inject IGenreSuggestionService ServiceGenreSuggestion
+@inject IState<FeatureMetadataListState> StateMetadataList
+@inject IToastService ServiceToast
+@inherits BaseComponentElementFluxor
+
+<Dialog @attributes="AdditionalAttributes" class="@CssClass" Size="DialogSizeEnum.Small" Height="DialogHeightEnum.Fixed" Open="Open" OpenChanged="HandleOpenChanged">
+    <h2>@AppTexts.GenreSuggestTitle</h2>
+    @if (Open)
+    {
+        <div class="list">
+            @if (_isLoading)
+            {
+                <Loader Loading="true" Label="@AppTexts.GenreSuggestTitle"/>
+            }
+            else if (_message is not null)
+            {
+                <p class="empty">@_message</p>
+            }
+            else
+            {
+                @foreach (string name in _nameList)
+                {
+                    <div @key="name" class="row">
+                        <InputControlCheckbox Option="true" @bind-Value:get="@IsTicked(name)" @bind-Value:set="_ => Toggle(name)">
+                            <Ellipsis class="name" Text="@name"/>
+                        </InputControlCheckbox>
+                    </div>
+                }
+            }
+        </div>
+        <div class="actions">
+            <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" disabled="@IsAddDisabled" Loading="@_isAdding" @onclick="ClickAddHandler">@AppTexts.GenreSuggestAdd</Button>
+        </div>
+    }
+</Dialog>
+
+@code {
+
+    [Parameter]
+    public bool Open { get; set; }
+
+    [Parameter]
+    public EventCallback<bool> OpenChanged { get; set; }
+
+    // The edit of the song the genres are suggested for.
+    [Parameter, EditorRequired]
+    public SongEdit Edit { get; set; }
+
+    // Genres were added to the edit: the page shows that there is something to save.
+    [Parameter]
+    public EventCallback OnChanged { get; set; }
+
+    private readonly HashSet<string> _tickedSet = [];
+    private List<string> _nameList = [];
+    private string? _message;
+    private bool _isLoading;
+    private bool _isAdding;
+    private bool _wasOpen;
+    private Guid _songID;
+
+    // Which opening is being loaded: the answer to an earlier one is dropped.
+    private int _loadNumber;
+
+    private bool IsAddDisabled => _tickedSet.Count == 0 || _isAdding;
+    private List<MetadataItem> GenreList => StateMetadataList.Value.ItemListOf(MetadataKindEnum.Genre);
+
+    private bool IsTicked(string name) => _tickedSet.Contains(name);
+
+    protected override async Task OnParametersSetAsync()
+    {
+        await base.OnParametersSetAsync();
+        bool isNew = Open && (!_wasOpen || _songID != Edit.Song.ID);
+        _wasOpen = Open;
+        if (isNew) await Load();
+    }
+
+    private async Task Load()
+    {
+        int number = ++_loadNumber;
+        _songID = Edit.Song.ID;
+        _tickedSet.Clear();
+        _nameList = [];
+        _message = null;
+        _isLoading = true;
+
+        List<string> nameList = [];
+        string? message;
+        try
+        {
+            nameList = await ServiceGenreSuggestion.GetList(Edit, GenreList);
+            message = nameList.Count == 0 ? AppTexts.GenreSuggestNone : null;
+        }
+        catch (Exception exception) when (exception is ApiException or HttpRequestException or ServerAddressMissingException or OperationCanceledException)
+        {
+            message = AppTexts.GenreSuggestUnavailable;
+        }
+
+        if (number != _loadNumber) return;
+
+        _nameList = nameList;
+        _message = message;
+        _isLoading = false;
+    }
+
+    private void Toggle(string name)
+    {
+        if (!_tickedSet.Remove(name)) _tickedSet.Add(name);
+    }
+
+    private async Task ClickAddHandler()
+    {
+        _isAdding = true;
+        try
+        {
+            await ServiceGenreSuggestion.Add(Edit, [.. _nameList.Where(IsTicked)], GenreList);
+        }
+        catch (Exception exception)
+        {
+            ServiceToast.ShowError(exception.ToActionMessage());
+            return;
+        }
+        finally
+        {
+            _isAdding = false;
+        }
+
+        await OnChanged.InvokeAsync();
+        await Close();
+    }
+
+    private Task HandleOpenChanged(bool open)
+    {
+        return open ? Task.CompletedTask : Close();
+    }
+
+    private async Task Close()
+    {
+        _loadNumber++;
+        await OpenChanged.InvokeAsync(false);
+    }
+
+}
