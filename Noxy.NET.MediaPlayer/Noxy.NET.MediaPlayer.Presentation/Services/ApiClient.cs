@@ -377,6 +377,21 @@ public class ApiClient(HttpClient client, ISessionService serviceSession, IServe
 
     #region -- Admin --
 
+    public async Task<ResponseGenreSuggestionStatus> GetGenreSuggestionStatus()
+    {
+        return await Read<ResponseGenreSuggestionStatus>($"{AdminPath}/GenreSuggestions");
+    }
+
+    public async Task SetGenreSuggestions(bool isEnabled)
+    {
+        await WriteNoContent(HttpMethod.Put, $"{AdminPath}/GenreSuggestions", new RequestGenreSuggestionSet { IsEnabled = isEnabled });
+    }
+
+    public async Task<List<string>> GetGenreSuggestionList(Guid mediaFileID)
+    {
+        return await Read<List<string>>($"{MediaPath}/{mediaFileID}/GenreSuggestionList");
+    }
+
     public async Task<ResponseMyRights> GetMyRights()
     {
         return await Read<ResponseMyRights>($"{AdminPath}/Rights/Mine");

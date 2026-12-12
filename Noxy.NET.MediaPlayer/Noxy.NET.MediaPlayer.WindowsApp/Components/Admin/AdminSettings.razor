@@ -1,4 +1,5 @@
 @inject IAdminService ServiceAdmin
+@inject IGenreSuggestionService ServiceGenreSuggestion
 @inject IState<FeatureRightsState> StateRights
 @inject IDispatcher Dispatcher
 @inject IToastService ServiceToast
@@ -39,6 +40,13 @@
                             <ChildContent Context="mode">@ModeTitleOf(mode)</ChildContent>
                         </InputControlSelect>
                     </div>
+                    @if (_isGenreAvailable)
+                    {
+                        <div class="setting">
+                            <SettingText Label="@AppTexts.AdminGenreSuggestions" Help="@AppTexts.AdminGenreSuggestionsHelp"/>
+                            <InputControlCheckbox @key="_genreRevision" Option="true" aria-label="@AppTexts.AdminGenreSuggestions" @bind-Value:get="_isGenreEnabled" @bind-Value:set="ChangeGenreSuggestions"/>
+                        </div>
+                    }
                 }
             </div>
         }
@@ -53,6 +61,9 @@
     private bool _isLoaded;
     private int _defaultRevision;
     private int _modeRevision;
+    private int _genreRevision;
+    private bool _isGenreAvailable;
+    private bool _isGenreEnabled;
 
     private RightSet Rights => StateRights.Value.Rights;
     private bool CanManageUsers => Rights.Has(RightEnum.ManageUsers);
@@ -87,6 +98,13 @@
                 _defaultRoleID = await ServiceAdmin.GetDefaultRole();
             }
 
+            if (IsAdministrator)
+            {
+                ResponseGenreSuggestionStatus status = await ServiceGenreSuggestion.GetStatus();
+                _isGenreAvailable = status.IsAvailable;
+                _isGenreEnabled = status.IsEnabled;
+            }
+
             _loadMessage = null;
             _isLoaded = true;
         }
@@ -108,6 +126,20 @@
         {
             ServiceToast.ShowError(exception.ToActionMessage());
             _defaultRevision++;
+        }
+    }
+
+    private async Task ChangeGenreSuggestions(bool isEnabled)
+    {
+        try
+        {
+            await ServiceGenreSuggestion.SetEnabled(isEnabled);
+            _isGenreEnabled = isEnabled;
+        }
+        catch (Exception exception) when (exception is ApiException or HttpRequestException or ServerAddressMissingException)
+        {
+            ServiceToast.ShowError(exception.ToActionMessage());
+            _genreRevision++;
         }
     }
 

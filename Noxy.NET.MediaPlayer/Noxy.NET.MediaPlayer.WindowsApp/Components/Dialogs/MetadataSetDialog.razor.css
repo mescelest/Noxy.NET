@@ -1,10 +1,12 @@
+/* A plain block, so the spacers that stand for the albums out of view keep their height; the space between rows is therefore the rows' own. */
 .list {
-    display: flex;
     flex: 1 1 auto;
-    flex-flow: column;
-    row-gap: var(--size-gap-tiny);
     min-height: 0;
     overflow-y: auto;
+}
+
+.list > .row {
+    margin-block-end: var(--size-gap-tiny);
 }
 
 .row {

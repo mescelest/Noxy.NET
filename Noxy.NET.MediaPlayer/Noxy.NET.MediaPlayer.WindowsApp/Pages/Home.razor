@@ -7,6 +7,7 @@
 @inject IRemotePlaybackService ServiceRemote
 @inject IQueueService ServiceQueue
 @inject IToastService ServiceToast
+@inject IPlaylistMarkService ServiceMark
 @inherits BaseComponentPage
 @implements IDisposable
 
@@ -30,7 +31,7 @@
                         @foreach (ResponsePlaylist playlist in _model.RecentList)
                         {
                             Guid id = playlist.ID;
-                            <PlaylistCard Playlist="playlist" OnPlay="() => Run(() => ServicePlaylist.Play(id))"/>
+                            <PlaylistCard Playlist="playlist" Mark="MarkOf(playlist)" OnPlay="() => Run(() => ServicePlaylist.Play(id))"/>
                         }
                     </ButtonList>
                 </Section>
@@ -59,6 +60,9 @@
 
     private HomeModel? _model;
     private bool _showNewPlaylistDialog;
+    private Dictionary<Guid, PlaylistMarkEnum> _markMap = [];
+
+    private PlaylistMarkEnum MarkOf(ResponsePlaylist playlist) => _markMap.GetValueOrDefault(playlist.ID);
 
     // The page never starts playback by itself: only a click here does.
     private Task Continue() => Run(() => ServiceControl.Continue());
@@ -74,6 +78,7 @@
         ServiceRemote.Changed += OnChanged;
         ServiceQueue.Changed += OnChanged;
         ServicePlayer.Changed += OnPlayerChanged;
+        ServiceMark.Changed += OnChanged;
         await Load();
     }
 
@@ -103,6 +108,7 @@
         try
         {
             _model = await ServiceHome.Get();
+            _markMap = await ServiceMark.Get(_model.RecentList);
         }
         catch (Exception exception)
         {
@@ -128,6 +134,7 @@
         ServiceRemote.Changed -= OnChanged;
         ServiceQueue.Changed -= OnChanged;
         ServicePlayer.Changed -= OnPlayerChanged;
+        ServiceMark.Changed -= OnChanged;
     }
 
 }

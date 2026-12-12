@@ -403,6 +403,27 @@ public class LiveSessionService : ILiveSessionService
         return sessionID;
     }
 
+    public async Task ReleaseActive(Guid userID, Guid deviceID)
+    {
+        List<object> notificationList;
+        lock (_lock)
+        {
+            LiveSession? session = SessionOf(userID, deviceID);
+            if (session is null || session.ActiveDeviceID != deviceID) return;
+
+            // The position stays as last reported: how long the device went on playing after that is unknown.
+            CancelGrace(session);
+            session.StateTime = _time.GetUtcNow().UtcDateTime;
+            session.IsPlaying = false;
+            session.ActiveDeviceID = null;
+            session.StateRevision = 0;
+            RefreshIdle(session);
+            notificationList = [new NotificationPlayerStateChanged(userID, session.SessionID, ToState(session)), new NotificationSessionListChanged(userID, BuildSessionList(userID))];
+        }
+
+        await PublishAll(notificationList);
+    }
+
     #endregion -- Join and leave --
 
     #region -- Transfer --

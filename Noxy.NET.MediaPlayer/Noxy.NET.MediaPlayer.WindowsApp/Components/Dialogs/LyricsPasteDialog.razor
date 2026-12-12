@@ -1,6 +1,6 @@
 @inherits BaseComponentElement
 
-<Dialog @attributes="AdditionalAttributes" class="@CssClass" Open="Open" OpenChanged="HandleOpenChanged">
+<Dialog @attributes="AdditionalAttributes" class="@CssClass" Size="DialogSizeEnum.Medium" Open="Open" OpenChanged="HandleOpenChanged">
     <h2>@AppTexts.LyricsPasteTitle</h2>
     <p>@AppTexts.LyricsPasteMessage</p>
     <InputControlTextArea Rows="10" aria-label="@AppTexts.LyricsPasteTitle" @bind-Value:get="_text" @bind-Value:set="ChangeText"/>

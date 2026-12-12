@@ -30,7 +30,11 @@ public class MediaHub(IDeviceRegistryService serviceDeviceRegistry, ILiveSession
         }
 
         sessionID ??= await serviceLiveSession.Rejoin(userID, request.DeviceID);
-        if (sessionID is not null) await SendSessionToCaller(userID, request.DeviceID);
+        if (sessionID is not null)
+        {
+            await serviceLiveSession.ReleaseActive(userID, request.DeviceID);
+            await SendSessionToCaller(userID, request.DeviceID);
+        }
 
         return serviceLiveSession.GetSessionList(userID);
     }

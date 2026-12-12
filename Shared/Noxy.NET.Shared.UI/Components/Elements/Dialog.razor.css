@@ -38,6 +38,11 @@
 }
 
 
+/* Small: always one column wide, still never wider than the window, so a short dialog keeps its width whatever it says. */
+.Dialog[data-size="small"] .content {
+    width: min(var(--size-column, 20rem), calc(100vw - 2 * var(--size-dialog-margin, var(--size-gap-xs, 0.75rem))));
+}
+
 /* Medium: always a column and a half wide, still never wider than the window. */
 .Dialog[data-size="medium"] .content {
     width: min(calc(var(--size-column, 20rem) * 1.5), calc(100vw - 2 * var(--size-dialog-margin, var(--size-gap-xs, 0.75rem))));

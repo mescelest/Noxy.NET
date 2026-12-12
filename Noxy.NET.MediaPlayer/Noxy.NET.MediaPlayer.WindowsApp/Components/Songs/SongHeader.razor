@@ -12,7 +12,11 @@
         <div class="relations">
             <SongRelationRow Kind="MetadataKindEnum.Artist" Label="@AppTexts.SongArtists" IDList="IDListOf(MetadataKindEnum.Artist)" IsPending="Edit.IsPending(MetadataKindEnum.Artist)" OnEdit="() => OpenPicker(MetadataKindEnum.Artist)"/>
             <SongRelationRow Kind="MetadataKindEnum.Album" Label="@AppTexts.SongAlbum" IDList="IDListOf(MetadataKindEnum.Album)" IsPending="Edit.IsPending(MetadataKindEnum.Album)" OnEdit="() => OpenPicker(MetadataKindEnum.Album)"/>
-            <SongRelationRow Kind="MetadataKindEnum.Genre" Label="@AppTexts.SongGenres" IDList="IDListOf(MetadataKindEnum.Genre)" IsPending="Edit.IsPending(MetadataKindEnum.Genre)" OnEdit="() => OpenPicker(MetadataKindEnum.Genre)"/>
+            <SongRelationRow Kind="MetadataKindEnum.Genre" Label="@AppTexts.SongGenres" IDList="IDListOf(MetadataKindEnum.Genre)" IsPending="Edit.IsPending(MetadataKindEnum.Genre)" OnEdit="() => OpenPicker(MetadataKindEnum.Genre)">
+                <ActionContent>
+                    <GenreSuggestionButton class="edit" OnClick="OpenSuggestions"/>
+                </ActionContent>
+            </SongRelationRow>
             <SongLyricsRow LyricsID="Edit.Song.LyricsID"/>
         </div>
     </div>
@@ -20,6 +24,7 @@
 </div>
 
 <MetadataSetDialog @bind-Open="_isPicking" Kind="_pickingKind" MediaFileIDList="_pickingIDList" InitialModel="_pickingModel" OnChosen="Chosen"/>
+<GenreSuggestionDialog @bind-Open="_isSuggesting" Edit="Edit" OnChanged="OnChanged"/>
 
 @code {
 
@@ -34,6 +39,7 @@
     public EventCallback OnChanged { get; set; }
 
     private bool _isPicking;
+    private bool _isSuggesting;
     private MetadataKindEnum _pickingKind;
     private List<Guid> _pickingIDList = [];
     private MetadataSetModel? _pickingModel;
@@ -52,6 +58,11 @@
         Edit.SetModel(_pickingKind, model);
 
         return OnChanged.InvokeAsync();
+    }
+
+    private void OpenSuggestions()
+    {
+        _isSuggesting = true;
     }
 
     private bool HasSubtitle => !string.IsNullOrWhiteSpace(Edit.Song.Subtitle);

@@ -5149,5 +5149,68 @@ public static string PlaylistMarkDownloaded {
                 return ResourceManager.GetString("SettingsOutputDefault", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Genre suggestions.
+        /// </summary>
+        public static string AdminGenreSuggestions {
+            get {
+                return ResourceManager.GetString("AdminGenreSuggestions", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Songs' titles, artists and albums are sent to MusicBrainz when someone asks for suggestions.
+        /// </summary>
+        public static string AdminGenreSuggestionsHelp {
+            get {
+                return ResourceManager.GetString("AdminGenreSuggestionsHelp", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Suggest genres.
+        /// </summary>
+        public static string GenreSuggest {
+            get {
+                return ResourceManager.GetString("GenreSuggest", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Add.
+        /// </summary>
+        public static string GenreSuggestAdd {
+            get {
+                return ResourceManager.GetString("GenreSuggestAdd", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to No suggestions found.
+        /// </summary>
+        public static string GenreSuggestNone {
+            get {
+                return ResourceManager.GetString("GenreSuggestNone", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Genre suggestions.
+        /// </summary>
+        public static string GenreSuggestTitle {
+            get {
+                return ResourceManager.GetString("GenreSuggestTitle", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Genre suggestions are not available right now.
+        /// </summary>
+        public static string GenreSuggestUnavailable {
+            get {
+                return ResourceManager.GetString("GenreSuggestUnavailable", resourceCulture);
+            }
+        }
     }
 }

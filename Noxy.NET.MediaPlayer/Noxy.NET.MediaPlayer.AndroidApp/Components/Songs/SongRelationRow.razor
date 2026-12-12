@@ -23,6 +23,7 @@
             }
         </dd>
     </div>
+    @ActionContent
     <Button Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@ChooseText" title="@ChooseText" @onclick="OnEdit">
         <MaterialIcon Icon="edit" Size="IconSizeEnum.Small"/>
     </Button>
@@ -47,6 +48,10 @@
 
     [Parameter]
     public EventCallback OnEdit { get; set; }
+
+    // More buttons, before the edit button.
+    [Parameter]
+    public RenderFragment? ActionContent { get; set; }
 
     // An ID the lists do not know (the item was deleted just now) is left out.
     private List<MetadataItem> ItemList => [.. IDList.Select(x => StateMetadataList.Value.ItemMapOf(Kind).GetValueOrDefault(x)).OfType<MetadataItem>()];

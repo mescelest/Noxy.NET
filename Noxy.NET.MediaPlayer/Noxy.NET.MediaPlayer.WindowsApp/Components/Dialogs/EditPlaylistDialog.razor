@@ -1,7 +1,7 @@
 @inject IState<FeaturePlaylistListState> StatePlaylistList
 @inherits BaseComponentElementFluxor
 
-<Dialog @attributes="AdditionalAttributes" class="@CssClass" Open="Open" OpenChanged="HandleOpenChanged">
+<Dialog @attributes="AdditionalAttributes" class="@CssClass" Size="DialogSizeEnum.Small" Open="Open" OpenChanged="HandleOpenChanged">
     <h2>@AppTexts.EditPlaylistTitle</h2>
     @if (ShownPlaylist is { } playlist)
     {

@@ -721,6 +721,25 @@ public sealed class FakeApiClient : IApiClient
         return AdminCall($"SetDefaultRole:{roleID}");
     }
 
+    public ResponseGenreSuggestionStatus GenreSuggestionStatus { get; set; } = new() { IsAvailable = true, IsEnabled = true };
+
+    public List<string> GenreSuggestionList { get; set; } = [];
+
+    public Task<ResponseGenreSuggestionStatus> GetGenreSuggestionStatus()
+    {
+        return Task.FromResult(GenreSuggestionStatus);
+    }
+
+    public Task SetGenreSuggestions(bool isEnabled)
+    {
+        return AdminCall($"SetGenreSuggestions:{isEnabled}");
+    }
+
+    public Task<List<string>> GetGenreSuggestionList(Guid mediaFileID)
+    {
+        return Task.FromResult(GenreSuggestionList);
+    }
+
     public Task SetRegistrationMode(RegistrationModeEnum mode)
     {
         return AdminCall($"SetRegistrationMode:{mode}");

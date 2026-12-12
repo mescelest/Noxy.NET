@@ -19,7 +19,11 @@
         <dl class="relations">
             <SongRelationRow Kind="MetadataKindEnum.Artist" Label="@AndroidTexts.SongDetailArtist" IDList="IDListOf(MetadataKindEnum.Artist)" IsPending="_edit.IsPending(MetadataKindEnum.Artist)" OnEdit="() => OpenPicker(ArtistKey)"/>
             <SongRelationRow Kind="MetadataKindEnum.Album" Label="@AndroidTexts.SongDetailAlbum" IDList="IDListOf(MetadataKindEnum.Album)" IsPending="_edit.IsPending(MetadataKindEnum.Album)" OnEdit="() => OpenPicker(AlbumKey)"/>
-            <SongRelationRow Kind="MetadataKindEnum.Genre" Label="@AndroidTexts.SongDetailGenre" IDList="IDListOf(MetadataKindEnum.Genre)" IsPending="_edit.IsPending(MetadataKindEnum.Genre)" OnEdit="() => OpenPicker(GenreKey)"/>
+            <SongRelationRow Kind="MetadataKindEnum.Genre" Label="@AndroidTexts.SongDetailGenre" IDList="IDListOf(MetadataKindEnum.Genre)" IsPending="_edit.IsPending(MetadataKindEnum.Genre)" OnEdit="() => OpenPicker(GenreKey)">
+                <ActionContent>
+                    <GenreSuggestionButton OnClick="OpenSuggestions"/>
+                </ActionContent>
+            </SongRelationRow>
             <SongLyricsRow LyricsID="_edit.Song.LyricsID"/>
             <div class="facts">
                 <SongDetailText Label="@AndroidTexts.SongDetailDuration" Value="@DurationText"/>
@@ -35,6 +39,7 @@
     <MetadataPickerSheet Kind="MetadataKindEnum.Artist" MenuKey="@ArtistKey" InitialModel="_edit.Model(MetadataKindEnum.Artist)" OnChosen="model => Chosen(MetadataKindEnum.Artist, model)"/>
     <MetadataPickerSheet Kind="MetadataKindEnum.Album" MenuKey="@AlbumKey" InitialModel="_edit.Model(MetadataKindEnum.Album)" OnChosen="model => Chosen(MetadataKindEnum.Album, model)"/>
     <MetadataPickerSheet Kind="MetadataKindEnum.Genre" MenuKey="@GenreKey" InitialModel="_edit.Model(MetadataKindEnum.Genre)" OnChosen="model => Chosen(MetadataKindEnum.Genre, model)"/>
+    <GenreSuggestionSheet MenuKey="@SuggestionKey" Edit="_edit" OnChanged="SuggestionsAdded"/>
 
     <LeaveSongSheet IsOpen="IsLeaveOpen" CanSave="CanSave" OnSave="SaveAndLeave" OnDiscard="LeaveAnyway" OnStay="Stay"/>
 </div>
@@ -44,6 +49,7 @@
     private const string ArtistKey = "song-pick-artist";
     private const string AlbumKey = "song-pick-album";
     private const string GenreKey = "song-pick-genre";
+    private const string SuggestionKey = "song-suggest-genre";
 
     // The song as the library has it now: a newer version of it goes under what is being edited.
     [Parameter, EditorRequired]
@@ -135,6 +141,16 @@
     private void OpenPicker(string key)
     {
         Navigation.OpenRowMenu(key);
+    }
+
+    private void OpenSuggestions()
+    {
+        Navigation.OpenRowMenu(SuggestionKey);
+    }
+
+    private void SuggestionsAdded()
+    {
+        PublishSession();
     }
 
     // The picker hands the choice back; nothing is saved by it.

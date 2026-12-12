@@ -1,4 +1,5 @@
-﻿using Noxy.NET.MediaPlayer.Domain.Models;
+﻿using Noxy.NET.MediaPlayer.Domain.Enums;
+using Noxy.NET.MediaPlayer.Domain.Models;
 using Noxy.NET.MediaPlayer.Domain.Responses.Media;
 using Noxy.NET.MediaPlayer.Domain.Responses.Playlist;
 using Noxy.NET.MediaPlayer.Presentation;
@@ -84,7 +85,9 @@ public class HomeServiceTest
     {
         ResponseMediaFile media = new() { ID = Guid.CreateVersion7(), Title = "Remote song", Artist = "Band", ContentType = "audio/mpeg", SizeBytes = 1, TimeCreated = Now, TimeModified = Now };
         await _store.SaveMediaFile(media);
-        _queue.Queue = LiveQueue.From(new() { QueueRevision = 1, Source = null, HistoryList = [], Current = new(Guid.CreateVersion7(), media.ID), UserQueueList = [], SourceList = [] }, 50);
+        QueueItem current = new(Guid.CreateVersion7(), media.ID);
+        _queue.Queue = LiveQueue.From(new() { QueueRevision = 1, Source = null, HistoryList = [], Current = current, UserQueueList = [], SourceList = [] }, 50);
+        _remote.Remote = PausedOn(current.ItemID);
         _remote.Role = PlaybackRoleEnum.Controller;
         _remote.Position = TimeSpan.FromSeconds(61);
         _control.CanContinue = true;
@@ -92,6 +95,29 @@ public class HomeServiceTest
         HomeModel model = await _service.Get();
 
         Assert.Equal(new("Remote song", "Band", 61, null, null), model.Continue);
+    }
+
+    [Fact]
+    public async Task Get_ForAController_WhenTheReportIsAboutAnotherSongThanTheQueues_HasNoContinue()
+    {
+        // When a song ends, the queue moving on and the report of the player arrive apart: the end of the old song must not be shown with the new one.
+        ResponseMediaFile media = await AddMedia("Next song");
+        _queue.Queue = LiveQueue.From(new() { QueueRevision = 2, Source = null, HistoryList = [], Current = new(Guid.CreateVersion7(), media.ID), UserQueueList = [], SourceList = [] }, 50);
+        _remote.Remote = PausedOn(Guid.CreateVersion7());
+        _remote.Role = PlaybackRoleEnum.Controller;
+        _remote.Position = TimeSpan.FromSeconds(228);
+        _control.CanContinue = true;
+
+        Assert.Null((await _service.Get()).Continue);
+    }
+
+    private static RemoteState PausedOn(Guid itemID)
+    {
+        return new(
+            new()
+            {
+                ActiveDeviceID = Guid.CreateVersion7(), StateRevision = 1, IsPlaying = false, PositionSeconds = 61, ServerTime = Now, Volume = 50, Shuffle = ShuffleModeEnum.Off, Repeat = RepeatModeEnum.No, CurrentItemID = itemID, Title = null, Artist = null
+            }, Now);
     }
 
     [Fact]

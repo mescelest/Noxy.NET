@@ -14,6 +14,8 @@ public class TableServerSetting : BaseTable
 
     public Guid? DefaultRoleID { get; set; }
 
+    public bool GenreSuggestionsEnabled { get; set; }
+
     [ForeignKey(nameof(DefaultRoleID))]
     public TableRole? DefaultRole { get; set; }
 }

@@ -1,7 +1,8 @@
 @inject IState<FeatureMetadataListState> StateMetadataList
 @inherits BaseComponentElementFluxor
 
-<SongRow @attributes="AdditionalAttributes" class="@CssClass" Label="@Label" EditText="@ChooseText" IsPending="IsPending" OnEdit="OnEdit">
+<SongRow @attributes="AdditionalAttributes" class="@CssClass" Label="@Label" EditText="@ChooseText" IsPending="IsPending" OnEdit="OnEdit" ActionContent="ActionContent">
+    <ChildContent>
     @if (ItemList.Count == 0)
     {
         <span class="none">@NoneText</span>
@@ -18,6 +19,7 @@
             <MetadataLink @key="item.ID" class="link" Kind="Kind" Id="item.ID" Text="@item.Name"/>
         }
     }
+    </ChildContent>
 </SongRow>
 
 @code {
@@ -38,6 +40,10 @@
 
     [Parameter]
     public EventCallback OnEdit { get; set; }
+
+    // More buttons, after the edit button.
+    [Parameter]
+    public RenderFragment? ActionContent { get; set; }
 
     // An ID the lists do not know (the item was deleted just now) is left out.
     private List<MetadataItem> ItemList => [.. IDList.Select(x => StateMetadataList.Value.ItemMapOf(Kind).GetValueOrDefault(x)).OfType<MetadataItem>()];

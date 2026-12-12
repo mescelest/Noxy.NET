@@ -40,6 +40,9 @@ public class HomeService(IMetadataStore storeMetadata, IPlaybackControlService s
     {
         if (serviceQueue.Queue.Current is not { } current || await storeMetadata.GetMediaFile(current.MediaFileID) is not { } media) return null;
 
+        // The queue and the player's report arrive apart: when a song ends, the queue can be on the next one while the report still stands at the end of the last. Read after the lookup, so a report that came in meanwhile counts.
+        if (serviceRemote.Remote?.State is not { IsPlaying: false } state || state.CurrentItemID != current.ItemID) return null;
+
         return new(media.Title, media.Artist, serviceRemote.GetPosition().TotalSeconds, media.AlbumID, media.Duration);
     }
 

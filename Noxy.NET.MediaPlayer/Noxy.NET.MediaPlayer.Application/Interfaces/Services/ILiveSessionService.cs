@@ -37,6 +37,9 @@ public interface ILiveSessionService
     // Puts a device that dropped out of a session less than the grace period ago back in it. Returns the session, or null.
     Task<Guid?> Rejoin(Guid userID, Guid deviceID);
 
+    // For a device that registers while it is the active one: nothing says it still plays (its app may have restarted), so the session is paused with nobody active. One that does still play claims right after.
+    Task ReleaseActive(Guid userID, Guid deviceID);
+
     // Moves playback inside the caller's session to another online member. Returns false when it is refused (no session, no active device, the target is offline, not in the session or already active, or another transfer is pending); true once it is under way.
     // The active device is asked for a final state, then the target is started with it and the queue, and the target must claim. A failure is pushed as a transfer failed notification and the old device stays active.
     Task<bool> Transfer(Guid userID, Guid callerDeviceID, Guid targetDeviceID, Func<Guid, Task> requestFinalState, Func<Guid, ResponsePlayerState, ResponseQueue, Task> startTarget);

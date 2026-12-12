@@ -189,8 +189,8 @@ public class RemotePlaybackService : IRemotePlaybackService
             }
         }
 
-        // The queue of a session this device was in and still is: it is a controller (or the active one) and takes it. With nobody active the device keeps its own copy, which is what "Play here" resumes.
-        if (pending is not null && ActiveDeviceID is not null) await ApplySnapshot(pending);
+        // The queue of a session this device was in and still is: it takes it when another device plays. With nobody active the device keeps its own copy, which is what "Play here" resumes. When it is the active one by now, it claimed while registering, and what was pushed before that is older than its own queue.
+        if (pending is not null && Role == PlaybackRoleEnum.Controller) await ApplySnapshot(pending);
 
         Changed?.Invoke();
         if (sessionList is null) return;

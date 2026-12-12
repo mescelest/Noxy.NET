@@ -2,7 +2,7 @@
 @inject IState<FeatureRightsState> StateRights
 @inherits BaseComponentElementFluxor
 
-<Dialog @attributes="AdditionalAttributes" class="@CssClass" Open="Open" OpenChanged="HandleOpenChanged">
+<Dialog @attributes="AdditionalAttributes" class="@CssClass" Size="DialogSizeEnum.Medium" Open="Open" OpenChanged="HandleOpenChanged">
     <h2>@TitleText</h2>
     @if (Open)
     {

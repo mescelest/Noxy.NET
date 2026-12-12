@@ -11,6 +11,7 @@ public interface IAdminRepository
     Task<EntityServerSetting> GetServerSetting(CancellationToken cancellationToken = default);
     Task SetRegistrationMode(RegistrationModeEnum mode, CancellationToken cancellationToken = default);
     Task SetDefaultRole(Guid? roleID, CancellationToken cancellationToken = default);
+    Task SetGenreSuggestionsEnabled(bool isEnabled, CancellationToken cancellationToken = default);
 
     #endregion -- Server settings --
 

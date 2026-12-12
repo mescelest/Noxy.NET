@@ -164,4 +164,24 @@ public class AdminController(IMediator mediator) : UserControllerBase
     }
 
     #endregion -- Registration --
+
+    #region -- Genre suggestions --
+
+    // Any signed-in user can ask, since the app uses it to decide whether to offer suggestions.
+    [HttpGet("GenreSuggestions")]
+    public async Task<ActionResult<ResponseGenreSuggestionStatus>> GetGenreSuggestionStatus(CancellationToken cancellationToken)
+    {
+        return await mediator.Send(new QueryGenreSuggestionStatus(), cancellationToken);
+    }
+
+    [Authorize(Policy = PolicyNames.Administrator)]
+    [HttpPut("GenreSuggestions")]
+    public async Task<ActionResult> SetGenreSuggestions(RequestGenreSuggestionSet request, CancellationToken cancellationToken)
+    {
+        await mediator.Send(request.ToCommand(), cancellationToken);
+
+        return NoContent();
+    }
+
+    #endregion -- Genre suggestions --
 }

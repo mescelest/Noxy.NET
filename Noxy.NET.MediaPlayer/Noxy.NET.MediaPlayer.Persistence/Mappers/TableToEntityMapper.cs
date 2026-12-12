@@ -86,7 +86,8 @@ public class TableToEntityMapper : ITableToEntityMapper
         return new()
         {
             RegistrationMode = table.RegistrationMode,
-            DefaultRoleID = table.DefaultRoleID
+            DefaultRoleID = table.DefaultRoleID,
+            GenreSuggestionsEnabled = table.GenreSuggestionsEnabled
         };
     }
 

@@ -2,7 +2,7 @@
 @inherits BaseComponentElement
 
 <TableBody @attributes="AdditionalAttributes" Loading="Loading">
-    <Virtualize TItem="(T Row, int Index)" Items="_indexedList" ItemSize="ItemSizeCurrent" Context="entry">
+    <Virtualize TItem="(T Row, int Index)" Items="_indexedList" ItemSize="ItemSizeCurrent" OverscanCount="OverscanCountCurrent" Context="entry">
         @ChildContent(entry)
     </Virtualize>
 </TableBody>
@@ -22,6 +22,11 @@
     [Parameter]
     public float? ItemSize { get; set; }
     private float ItemSizeCurrent => ItemSize ?? 48;
+
+    // How many rows are drawn beyond each edge of what is in view, so a quick scroll does not run into blank space.
+    [Parameter]
+    public int? OverscanCount { get; set; }
+    private int OverscanCountCurrent => OverscanCount ?? 3;
 
     private IReadOnlyList<T>? _indexedSource;
     private List<(T Row, int Index)> _indexedList = [];

@@ -2,9 +2,17 @@
 
 <div @attributes="AdditionalAttributes" class="@CssClass">
     <a class="open" href="@Href">
-        <span class="art"><MaterialIcon Icon="music_note" Size="IconSizeEnum.ExtraLarge"/></span>
-        <Ellipsis class="name" Text="@Playlist.Name"/>
-        <span class="meta">@EntryCountText</span>
+        <span class="cover">
+            <PlaylistArt Hue="Playlist.ArtHueCurrent" Playlist="Playlist" Size="100%" IconSize="IconSizeEnum.ExtraExtraLarge"/>
+            <span class="summary">
+                <span>@CountText</span>
+                <span>@DurationText</span>
+            </span>
+        </span>
+        <span class="foot">
+            <Ellipsis class="name" Text="@Playlist.Name"/>
+            <PlaylistMarkIcon Mark="MarkCurrent"/>
+        </span>
     </a>
     @if (OnPlay.HasDelegate)
     {
@@ -19,11 +27,17 @@
     [Parameter, EditorRequired]
     public ResponsePlaylist Playlist { get; set; }
 
+    // Whether the playlist is playing, downloading or downloaded.
+    [Parameter]
+    public PlaylistMarkEnum? Mark { get; set; }
+    private PlaylistMarkEnum MarkCurrent => Mark ?? PlaylistMarkEnum.None;
+
     [Parameter]
     public EventCallback OnPlay { get; set; }
 
     private string Href => $"playlist/{Playlist.ID}";
     private string PlayLabel => string.Format(AppTexts.PlaylistCardPlay, Playlist.Name);
-    private string EntryCountText => $"{Playlist.EntryCount} {(Playlist.EntryCount == 1 ? "file" : "files")}";
+    private string CountText => Playlist.EntryCount.ToCountText(AppTexts.OrganiseItemCountOne, AppTexts.OrganiseItemCount);
+    private string DurationText => ((TimeSpan?)Playlist.Duration).ToDurationText();
 
 }

@@ -5,6 +5,7 @@ namespace Noxy.NET.Shared.UI.Enums;
 public enum DialogSizeEnum
 {
     Default,
+    Small,
     Medium,
     Wide,
     Full
@@ -17,6 +18,7 @@ public static class DialogSizeEnumExtensions
         return value switch
         {
             DialogSizeEnum.Default => "default",
+            DialogSizeEnum.Small => "small",
             DialogSizeEnum.Medium => "medium",
             DialogSizeEnum.Wide => "wide",
             DialogSizeEnum.Full => "full",

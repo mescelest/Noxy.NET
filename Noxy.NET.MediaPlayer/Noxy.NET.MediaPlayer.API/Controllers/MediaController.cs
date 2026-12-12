@@ -29,6 +29,12 @@ public class MediaController(IMediator mediator, IOptions<ConfigStorage> configS
 
     private static readonly string LibraryCacheControl = new CacheControlHeaderValue { Private = true, NoCache = true }.ToString();
 
+    [HttpGet($"{IdRoute}/GenreSuggestionList")]
+    public async Task<ActionResult<List<string>>> GetGenreSuggestionList(Guid id, CancellationToken cancellationToken)
+    {
+        return await mediator.Send(new QueryGenreSuggestionList(UserID, id), cancellationToken);
+    }
+
     // Multipart so the file is streamed to disk instead of buffered. The optional "title" field must come before the "file" field.
     // Keep this action free of parameters: any parameter makes MVC read the form first, which consumes the body.
     [HttpPost]

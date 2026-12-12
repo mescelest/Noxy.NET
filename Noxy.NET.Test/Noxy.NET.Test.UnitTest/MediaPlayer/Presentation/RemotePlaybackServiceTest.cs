@@ -496,6 +496,25 @@ public class RemotePlaybackServiceTest
         Assert.Equal([(sessionQueue, false)], _queue.SnapshotList);
     }
 
+    // A device that reconnects while playing can have claimed the session before its registration is answered. The queue the server pushed before that claim is then the old one.
+    [Fact]
+    public async Task TheQueuePushedWhileRegistering_IsNotTaken_WhenThisDeviceIsTheActiveOneByThen()
+    {
+        Guid me = await _serviceDevice.GetDeviceID();
+        _hub.InvokeHandler = (method, _) =>
+        {
+            if (method != MediaHubMethodEnum.RegisterDevice) return null;
+
+            _hub.RaiseQueueSnapshot(Queue(4));
+            return (List<ResponseSession>)[SessionOf([Device(me, "Me", true)])];
+        };
+
+        _hub.RaiseConnected();
+
+        Assert.Equal(me, _service.ActiveDeviceID);
+        Assert.Empty(_queue.SnapshotList);
+    }
+
     [Fact]
     public async Task TheQueueOfASessionNobodyPlays_PushedWhileRegistering_IsNotTaken_SoThisDeviceKeepsItsOwnCopy()
     {

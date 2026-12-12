@@ -7,6 +7,7 @@
     <Button Type="@HTMLButtonTypeEnum.Button" class="edit" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@EditText" title="@EditText" @onclick="ClickEditHandler">
         <MaterialIcon class="@IconClass" Icon="@IconCurrent" Size="IconSizeEnum.ExtraSmall"/>
     </Button>
+    @ActionContent
     @if (IsPendingCurrent)
     {
         <MaterialIcon class="pending" Icon="fiber_manual_record" Size="IconSizeEnum.ExtraSmall" title="@AppTexts.SongPending"/>
@@ -27,6 +28,10 @@
     // What the song has, drawn beside the button.
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
+
+    // More buttons, after the edit button.
+    [Parameter]
+    public RenderFragment? ActionContent { get; set; }
 
     // The value waits for the save: it is marked.
     [Parameter]

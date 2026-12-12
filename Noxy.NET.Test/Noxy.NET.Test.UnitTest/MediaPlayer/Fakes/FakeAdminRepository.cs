@@ -37,6 +37,12 @@ public sealed class FakeAdminRepository(FakeStore store) : IAdminRepository
         return Task.CompletedTask;
     }
 
+    public Task SetGenreSuggestionsEnabled(bool isEnabled, CancellationToken cancellationToken = default)
+    {
+        store.ServerSetting.GenreSuggestionsEnabled = isEnabled;
+        return Task.CompletedTask;
+    }
+
     #endregion -- Server settings --
 
     #region -- Roles --

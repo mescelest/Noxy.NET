@@ -31,6 +31,7 @@ public class ApiExceptionHandler(IProblemDetailsService serviceProblemDetails) :
             InvalidRoleOperationException invalidRole => new(StatusCodes.Status400BadRequest, invalidRole.Message),
             InvalidInviteExpiryException => new(StatusCodes.Status400BadRequest, "The expiry is not one of the allowed choices."),
             GoogleLoginNotConfiguredException => new(StatusCodes.Status503ServiceUnavailable, "Google login is not configured."),
+            GenreSourceUnavailableException unavailable => new(StatusCodes.Status503ServiceUnavailable, unavailable.Message),
             UnsupportedMediaTypeException => new(StatusCodes.Status415UnsupportedMediaType, "The file type is not supported."),
             UploadQueueFullException => new(StatusCodes.Status429TooManyRequests, "The upload queue is full."),
             UploadInProgressException => new(StatusCodes.Status429TooManyRequests, "An upload is already in progress."),

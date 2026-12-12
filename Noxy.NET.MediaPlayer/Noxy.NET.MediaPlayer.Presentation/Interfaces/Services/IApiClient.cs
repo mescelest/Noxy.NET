@@ -154,6 +154,15 @@ public interface IApiClient
 
     #region -- Admin --
 
+    // Whether genre suggestions can be and are turned on (GET /Admin/GenreSuggestions); any signed-in user can ask.
+    Task<ResponseGenreSuggestionStatus> GetGenreSuggestionStatus();
+
+    // Administrators only.
+    Task SetGenreSuggestions(bool isEnabled);
+
+    // The genre names the server finds for the song (GET /Media/{id}/GenreSuggestionList).
+    Task<List<string>> GetGenreSuggestionList(Guid mediaFileID);
+
     // What the signed-in user may do (GET /Admin/Rights/Mine); any signed-in user can ask.
     Task<ResponseMyRights> GetMyRights();
 

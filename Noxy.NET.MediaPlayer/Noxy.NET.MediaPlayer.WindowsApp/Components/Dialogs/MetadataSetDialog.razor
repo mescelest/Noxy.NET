@@ -4,7 +4,7 @@
 @inject IToastService ServiceToast
 @inherits BaseComponentElementFluxor
 
-<Dialog @attributes="AdditionalAttributes" class="@CssClass" Height="DialogHeightEnum.Fixed" Open="Open" OpenChanged="HandleOpenChanged">
+<Dialog @attributes="AdditionalAttributes" class="@CssClass" Size="DialogSizeEnum.Medium" Height="DialogHeightEnum.Fixed" Open="Open" OpenChanged="HandleOpenChanged">
     <h2>@TitleText</h2>
     @if (Open)
     {
@@ -21,15 +21,13 @@
                     <AlbumArt Size="var(--size-art-lg)"/>
                     <Ellipsis class="name" Text="@AppTexts.MetadataSetNoAlbum"/>
                 </button>
-                @foreach (MetadataItem item in ShownList)
-                {
-                    Guid itemID = item.ID;
-                    <button @key="itemID" type="button" class="row album" data-selected="@IsChecked(itemID)" aria-pressed="@IsChecked(itemID)" @onclick="() => ClickAlbumHandler(itemID)">
-                        <AlbumArt AlbumID="itemID" Size="var(--size-art-lg)"/>
+                <Virtualize Items="ShownList" ItemSize="AlbumRowSize" OverscanCount="10" Context="item">
+                    <button @key="item.ID" type="button" class="row album" data-selected="@IsChecked(item.ID)" aria-pressed="@IsChecked(item.ID)" @onclick="() => ClickAlbumHandler(item.ID)">
+                        <AlbumArt AlbumID="item.ID" Size="var(--size-art-lg)"/>
                         <Ellipsis class="name" Text="@item.Name"/>
                         <span class="count">@CountText(item)</span>
                     </button>
-                }
+                </Virtualize>
             </div>
             @if (ShownList.Count == 0)
             {
@@ -71,6 +69,9 @@
     // Set, the dialog does not save: Done hands the choice to the caller, who decides what happens with it. Not set, Save writes the changes, as the Organise page does.
     [Parameter]
     public EventCallback<MetadataSetModel> OnChosen { get; set; }
+
+    // The height of an album row with the space under it, in pixels, as the first guess before one is measured.
+    private const float AlbumRowSize = 58;
 
     private string _search = string.Empty;
     private bool _isCreating;

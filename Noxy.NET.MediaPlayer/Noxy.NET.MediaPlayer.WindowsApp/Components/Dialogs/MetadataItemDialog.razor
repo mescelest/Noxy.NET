@@ -4,7 +4,7 @@
 @inject IPicturePicker ServicePicturePicker
 @inherits BaseComponentElementFluxor
 
-<Dialog @attributes="AdditionalAttributes" class="@CssClass" Height="HeightCurrent" Open="Open" OpenChanged="HandleOpenChanged">
+<Dialog @attributes="AdditionalAttributes" class="@CssClass" Size="DialogSizeEnum.Medium" Height="HeightCurrent" Open="Open" OpenChanged="HandleOpenChanged">
     <h2>@TitleText</h2>
     @if (Open)
     {

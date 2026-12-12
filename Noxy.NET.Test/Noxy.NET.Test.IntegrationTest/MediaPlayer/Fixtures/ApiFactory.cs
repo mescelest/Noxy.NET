@@ -1,8 +1,10 @@
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Noxy.NET.MediaPlayer.API.Configurations;
 using Noxy.NET.MediaPlayer.Application.Configurations;
@@ -20,8 +22,11 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
     private readonly string _directory = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString());
     private readonly Dictionary<string, string?> _settings;
 
-    public ApiFactory(Dictionary<string, string?>? overrides = null)
+    private readonly Action<IServiceCollection>? _replaceServices;
+
+    public ApiFactory(Dictionary<string, string?>? overrides = null, Action<IServiceCollection>? replaceServices = null)
     {
+        _replaceServices = replaceServices;
         Directory.CreateDirectory(_directory);
         string connectionString = $"Data Source={Path.Combine(_directory, "test.sqlite")}";
 
@@ -62,6 +67,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
     {
         builder.UseEnvironment(Environments.Development);
         builder.ConfigureAppConfiguration((_, config) => config.AddInMemoryCollection(_settings));
+        if (_replaceServices is not null) builder.ConfigureTestServices(_replaceServices);
     }
 
     protected override void Dispose(bool disposing)

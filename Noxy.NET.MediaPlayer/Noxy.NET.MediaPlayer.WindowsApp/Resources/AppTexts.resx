@@ -2278,4 +2278,32 @@ Nothing is deleted from your library on the server.</value>
     <data name="PlaylistMarkDownloaded" xml:space="preserve">
     <value>Downloaded</value>
     </data>
+    <data name="AdminGenreSuggestions" xml:space="preserve">
+    <value>Genre suggestions</value>
+        <comment>The label of the genre suggestions switch.</comment>
+  </data>
+    <data name="AdminGenreSuggestionsHelp" xml:space="preserve">
+    <value>Songs' titles, artists and albums are sent to MusicBrainz when someone asks for suggestions.</value>
+        <comment>The explanation under the genre suggestions switch.</comment>
+  </data>
+    <data name="GenreSuggest" xml:space="preserve">
+    <value>Suggest genres</value>
+        <comment>The button that opens the genre suggestions of a song.</comment>
+  </data>
+    <data name="GenreSuggestAdd" xml:space="preserve">
+    <value>Add</value>
+        <comment>The button that adds the ticked genres to the song.</comment>
+  </data>
+    <data name="GenreSuggestNone" xml:space="preserve">
+    <value>No suggestions found</value>
+        <comment>Shown when there is nothing to suggest for the song.</comment>
+  </data>
+    <data name="GenreSuggestTitle" xml:space="preserve">
+    <value>Genre suggestions</value>
+        <comment>The heading of the genre suggestions.</comment>
+  </data>
+    <data name="GenreSuggestUnavailable" xml:space="preserve">
+    <value>Genre suggestions are not available right now</value>
+        <comment>Shown when the suggestions could not be loaded.</comment>
+  </data>
 </root>

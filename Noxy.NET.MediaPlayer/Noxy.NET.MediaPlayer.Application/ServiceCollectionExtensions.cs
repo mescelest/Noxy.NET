@@ -1,4 +1,6 @@
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using Noxy.NET.MediaPlayer.Application.BackgroundServices;
 using Noxy.NET.MediaPlayer.Application.Configurations;
 using Noxy.NET.MediaPlayer.Application.Interfaces.Models.Upload;
@@ -73,6 +75,11 @@ public static class ServiceCollectionExtensions
                 .ValidateDataAnnotations()
                 .ValidateOnStart();
 
+            services.AddOptions<ConfigGenreSource>()
+                .BindConfiguration(ConfigGenreSource.SectionName)
+                .ValidateDataAnnotations()
+                .ValidateOnStart();
+
             services.AddOptions<ConfigGoogle>()
                 .BindConfiguration(ConfigGoogle.SectionName);
 
@@ -101,6 +108,10 @@ public static class ServiceCollectionExtensions
             services.AddSingleton<IInviteCodeService, InviteCodeService>();
             services.AddSingleton<IRegistrationGateService, RegistrationGateService>();
             services.AddSingleton<IGoogleTokenService, GoogleTokenService>();
+            // One instance, so every request to the source goes through its one gate and cache.
+            services.AddSingleton<IGenreSourceService>(provider => new MusicBrainzGenreSourceService(
+                new(new SocketsHttpHandler { PooledConnectionLifetime = TimeSpan.FromMinutes(15) }) { Timeout = TimeSpan.FromSeconds(10) },
+                provider.GetRequiredService<IOptions<ConfigGenreSource>>(), provider.GetRequiredService<TimeProvider>(), provider.GetRequiredService<ILogger<MusicBrainzGenreSourceService>>()));
             services.AddHostedService<CleanupService>();
             services.AddHostedService<SoftRemoveService>();
             services.AddHostedService<UploadWorker>();

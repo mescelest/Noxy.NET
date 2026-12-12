@@ -76,7 +76,7 @@
         }
         else
         {
-            <TableBodyVirtualize T="TableEntry" class="body" List="EntryList" ItemSize="48" Context="item">
+            <TableBodyVirtualize T="TableEntry" class="body" List="EntryList" ItemSize="48" OverscanCount="10" Context="item">
                 @if (item.Row.Heading is { } heading)
                 {
                     @* A heading is one row high like a row, and is nothing to click, drag, tick or play. *@

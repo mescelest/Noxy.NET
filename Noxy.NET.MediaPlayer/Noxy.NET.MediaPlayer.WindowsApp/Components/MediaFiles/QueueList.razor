@@ -28,7 +28,7 @@
             <div class="cell" role="columnheader"></div>
         </div>
 
-        <Virtualize Items="Model.RowList" ItemSize="RowSize" Context="row">
+        <Virtualize Items="Model.RowList" ItemSize="RowSize" OverscanCount="10" Context="row">
             @if (!row.Kind.IsItem)
             {
                 <div @key="row.Kind" class="divider" data-row role="presentation">@DividerText(row)</div>

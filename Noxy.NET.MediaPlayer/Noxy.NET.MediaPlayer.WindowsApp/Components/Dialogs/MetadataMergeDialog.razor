@@ -3,7 +3,7 @@
 @inject IToastService ServiceToast
 @inherits BaseComponentElementFluxor
 
-<Dialog @attributes="AdditionalAttributes" class="@CssClass" Height="DialogHeightEnum.Fixed" Open="Open" OpenChanged="HandleOpenChanged">
+<Dialog @attributes="AdditionalAttributes" class="@CssClass" Size="DialogSizeEnum.Medium" Height="DialogHeightEnum.Fixed" Open="Open" OpenChanged="HandleOpenChanged">
     <h2>@AppTexts.MetadataMenuMerge</h2>
     @if (Open)
     {

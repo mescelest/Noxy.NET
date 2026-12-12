@@ -33,6 +33,14 @@ public class AdminRepository(DataContext context, IEntityToTableMapper mapperE2T
             .ExecuteUpdateAsync(x => x.SetProperty(e => e.DefaultRoleID, roleID), cancellationToken);
     }
 
+    public async Task SetGenreSuggestionsEnabled(bool isEnabled, CancellationToken cancellationToken = default)
+    {
+        await EnsureServerSetting(cancellationToken);
+        await context.ServerSetting
+            .Where(x => x.ID == TableServerSetting.SingleID)
+            .ExecuteUpdateAsync(x => x.SetProperty(e => e.GenreSuggestionsEnabled, isEnabled), cancellationToken);
+    }
+
     // The row is made on first use, so reading before anything was saved needs no row.
     private async Task EnsureServerSetting(CancellationToken cancellationToken)
     {

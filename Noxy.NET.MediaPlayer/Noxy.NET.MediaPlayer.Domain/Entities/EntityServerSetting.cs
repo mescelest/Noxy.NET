@@ -9,4 +9,7 @@ public class EntityServerSetting
 
     /// <summary>The role new accounts get; null for none.</summary>
     public Guid? DefaultRoleID { get; set; }
+
+    /// <summary>Whether users are offered genre suggestions from an online source.</summary>
+    public bool GenreSuggestionsEnabled { get; set; }
 }

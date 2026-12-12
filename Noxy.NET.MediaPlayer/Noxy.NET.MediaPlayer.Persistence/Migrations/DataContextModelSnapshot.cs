@@ -165,6 +165,9 @@ namespace Noxy.NET.MediaPlayer.Persistence.Migrations
                     b.Property<Guid?>("DefaultRoleID")
                         .HasColumnType("TEXT");
 
+                    b.Property<bool>("GenreSuggestionsEnabled")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int>("RegistrationMode")
                         .HasColumnType("INTEGER");
 

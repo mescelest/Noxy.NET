@@ -61,6 +61,7 @@ public static class ServiceCollectionExtensions
             services.AddSingleton<IMediaEditService, MediaEditService>();
             services.AddSingleton<ISongSaveService, SongSaveService>();
             services.AddSingleton<IMetadataActionService, MetadataActionService>();
+            services.AddSingleton<IGenreSuggestionService, GenreSuggestionService>();
             services.AddSingleton<IHomeService, HomeService>();
             services.AddScoped<IStateBridgeService, StateBridgeService>();
             services.AddScoped<IDeviceResetService, DeviceResetService>();

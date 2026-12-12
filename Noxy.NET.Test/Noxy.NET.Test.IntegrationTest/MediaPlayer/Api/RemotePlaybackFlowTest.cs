@@ -333,6 +333,39 @@ public class RemotePlaybackFlowTest
         Assert.Equal(current, (await watcher.RequestSnapshot())?.Current);
     }
 
+    // An app that was restarted comes back not playing and says nothing more, so registering itself must end the "playing" the server remembers.
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task TheActiveDeviceComingBack_IsNoLongerPlayingOrActive_UntilItClaimsAgain(bool dropNoticed)
+    {
+        await using ApiFactory factory = Factory();
+        MediaApiClient api = new(factory);
+        ApiAccount user = await api.SignUp("a@example.com");
+        Guid mediaFileID = await new ApiSeeder(factory).SeedMediaFile(user.UserID);
+        Guid deviceID = Guid.CreateVersion7();
+        await using HubClient before = await HubClient.Connect(factory, user.Token, "Laptop", deviceID);
+        await using HubClient watcher = await HubClient.Connect(factory, user.Token, "Phone");
+        await before.Claim(ClaimRequest(mediaFileID, revision: 50));
+        await watcher.JoinSessionOf(before);
+        await watcher.Settle();
+        if (dropNoticed)
+        {
+            await before.Stop();
+            await watcher.Next<List<ResponseSession>>(MediaHubEventEnum.SessionListChanged);
+        }
+
+        await using HubClient after = await HubClient.Connect(factory, user.Token, "Laptop", deviceID);
+
+        ResponsePlayerState state = await watcher.Next<ResponsePlayerState>(MediaHubEventEnum.PlayerStateChanged);
+        Assert.Null(state.ActiveDeviceID);
+        Assert.False(state.IsPlaying);
+        Assert.True(await after.Claim(ClaimRequest(mediaFileID)));
+        ResponsePlayerState claimed = await watcher.Next<ResponsePlayerState>(MediaHubEventEnum.PlayerStateChanged);
+        Assert.Equal(deviceID, claimed.ActiveDeviceID);
+        Assert.True(claimed.IsPlaying);
+    }
+
     [Fact]
     public async Task TheSessionEndsAfterTheIdleTime_AndEveryDeviceGetsSessionEnded_AndNothingIsReadableAfter()
     {
