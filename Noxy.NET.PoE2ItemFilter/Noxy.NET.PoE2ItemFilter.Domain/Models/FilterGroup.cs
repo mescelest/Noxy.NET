@@ -1,4 +1,4 @@
-﻿using System.Diagnostics.CodeAnalysis;
+﻿using System.Collections.Immutable;
 using System.Text.Json.Serialization;
 using Noxy.NET.PoE2ItemFilter.Domain.Abstractions;
 
@@ -6,8 +6,8 @@ namespace Noxy.NET.PoE2ItemFilter.Domain.Models;
 
 public record FilterGroup : FilterEntity
 {
-    public string Name { get; set; } = string.Empty;
-    public IReadOnlyList<FilterBlock> BlockList { get; set; } = [];
+    public string Name { get; init; } = string.Empty;
+    public IReadOnlyList<FilterBlock> BlockList { get; init => field = value?.ToImmutableList() ?? ImmutableList<FilterBlock>.Empty; } = ImmutableList<FilterBlock>.Empty;
 
     public static FilterGroup Default => new() { Name = "New group", BlockList = [FilterBlock.Default] };
 
@@ -27,12 +27,6 @@ public record FilterGroup : FilterEntity
     [JsonIgnore]
     public int OutdatedCount => BlockList.SelectMany(b => b.BaseTypeList).Distinct().Count(x => x.IsOutdated);
 
-    protected FilterGroup(FilterGroup other) : base(other)
-    {
-        Name = other.Name;
-        BlockList = other.BlockList.Select(b => b with { }).ToList();
-    }
-
     // The block a group page edits: the one asked for, or else the first, so the editor is not empty while there is a block.
     public FilterBlock? BlockOrFirst(Guid? blockId)
     {
@@ -44,23 +38,26 @@ public record FilterGroup : FilterEntity
         return $"group-{ID}";
     }
 
-    public List<FilterBlock> AddBlock(FilterBlock newBlock)
+    // This group when it has no such block, or the change leaves the block as it is.
+    public FilterGroup WithBlock(Guid blockID, Func<FilterBlock, FilterBlock> change)
     {
-        return [.. BlockList, newBlock];
+        if (BlockList.FirstOrDefault(x => x.ID == blockID) is not { } block) return this;
+
+        FilterBlock changed = change(block);
+
+        return ReferenceEquals(changed, block) ? this : this with { BlockList = [.. BlockList.Select(x => ReferenceEquals(x, block) ? changed : x)] };
     }
 
-    public List<FilterBlock> RemoveBlock(Guid blockId)
+    // This group when the block cannot be moved there: no such block or place, or it is there already.
+    public FilterGroup WithBlockMovedTo(Guid blockID, int index)
     {
-        return BlockList.Where(b => b.ID != blockId).ToList();
+        ImmutableList<FilterBlock> list = BlockList.ToImmutableList();
+        int current = list.FindIndex(x => x.ID == blockID);
+        if (current == -1 || current == index || index < 0 || index >= list.Count) return this;
+
+        return this with { BlockList = list.RemoveAt(current).Insert(index, list[current]) };
     }
 
-    public bool TryReplaceBlock(FilterBlock block, [NotNullWhen(true)] out List<FilterBlock>? result)
-    {
-        result = null;
-
-        if (BlockList.All(b => b.ID != block.ID)) return false;
-        result = [.. BlockList.Select(b => b.ID == block.ID ? block : b)];
-
-        return true;
-    }
+    // The same group under new IDs, down to its rules: the screen tells them apart by ID.
+    public FilterGroup CopyWithNewIDs() => this with { ID = Guid.NewGuid(), BlockList = [.. BlockList.Select(x => x.CopyWithNewIDs())] };
 }

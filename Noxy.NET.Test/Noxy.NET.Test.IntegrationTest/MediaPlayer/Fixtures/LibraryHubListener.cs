@@ -1,6 +1,7 @@
 using System.Threading.Channels;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Http.Connections;
+using Microsoft.AspNetCore.SignalR;
 using Microsoft.AspNetCore.SignalR.Client;
 using Microsoft.AspNetCore.TestHost;
 using Noxy.NET.MediaPlayer.Application;
@@ -70,7 +71,18 @@ public sealed class LibraryHubListener : IAsyncDisposable
 
         LibraryHubListener listener = new(connection);
         await connection.StartAsync(TestContext.Current.CancellationToken);
+        await listener.WaitUntilReachable();
         return listener;
+    }
+
+    // The client counts as connected before the server has put the connection under its user, and a push sent in between reaches nobody. The server runs no method before it has, so one answered call closes the gap. The listener is no device, so this one is refused, which is an answer too.
+    private async Task WaitUntilReachable()
+    {
+        try
+        {
+            await _connection.InvokeAsync<object?>(nameof(MediaHubMethodEnum.RequestSnapshot), TestContext.Current.CancellationToken);
+        }
+        catch (HubException) { }
     }
 
     public async Task<(string Event, ResponseUploadResult Result)> Next()

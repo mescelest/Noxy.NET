@@ -1,4 +1,4 @@
-@inject IState<FilterFeatureState> StateFilter
+@inject IStateSelection<FilterState, bool> ExistsSelection
 @inherits BaseComponentElementFluxor
 
 <div @attributes="AdditionalAttributes" class="@CssClass">
@@ -22,6 +22,14 @@
     [Parameter, EditorRequired]
     public Guid BlockID { get; set; }
 
-    private bool Exists => StateFilter.Value.Filter.TryGetBlock(GroupID, BlockID, out _, out _);
+    private bool Exists => ExistsSelection.Value;
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+
+        Func<FilterState, FilterBlock?> selectBlock = FilterSelectors.SelectBlock(GroupID, BlockID);
+        ExistsSelection.Select(state => selectBlock(state) is not null);
+    }
 
 }

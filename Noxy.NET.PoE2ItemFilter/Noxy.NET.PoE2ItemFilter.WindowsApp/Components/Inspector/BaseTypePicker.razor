@@ -1,68 +1,71 @@
-@inject IStateSelection<FilterFeatureState, FilterBlock> BlockSelection
+@inject IStateSelection<FilterState, FilterBlock?> BlockSelection
 @inject IBaseTypeCatalog Catalog
 @inject IDispatcher Dispatcher
 @inherits BaseComponentElementFluxor
 
-<Dialog @attributes="AdditionalAttributes" class="@CssClass" Size="DialogSizeEnum.Wide" Height="DialogHeightEnum.Fixed" Open="Open" OpenChanged="ChangeOpenHandler">
-    <h2>Base types</h2>
-    @if (Open)
-    {
-        <div class="toolbar">
-            <InputControlText Type="WebFormInputTextTypeEnum.Search" OnInputDelay="200" placeholder="Search base types" aria-label="Search base types" @bind-Value:get="_draft.Search" @bind-Value:set="ChangeSearchHandler"/>
-            <span class="count">@CountTextCurrent</span>
-            <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" disabled="@IsResetDisabled" @onclick="ClickResetHandler">Reset all</Button>
-        </div>
-
-        <div class="body">
-            <nav class="categories" aria-label="Categories">
-                @foreach (BaseTypeCategory category in Shown)
-                {
-                    <button @key="category.Name" type="button" class="category" data-selected="@IsCategorySelected(category)" @onclick="() => ClickCategoryHandler(category)">
-                        <Ellipsis Text="@category.Name"/>
-                        <span class="category-count">@CategoryCountText(category)</span>
-                    </button>
-                }
-            </nav>
-
-            <div class="items">
-                @if (HasItems)
-                {
-                    <div class="items-head">
-                        <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" @onclick="ClickSelectAllHandler">Select all</Button>
-                        <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" @onclick="ClickClearCategoryHandler">Clear</Button>
-                    </div>
-                    <div class="item-list">
-                        @foreach ((int index, BaseType baseType) in ItemList.Index())
-                        {
-                            <div @key="baseType.ID" class="item" data-outdated="@baseType.IsOutdated" title="@baseType.Notice">
-                                <InputControlCheckbox ID="@ItemID(index)" Name="base-type" Option="true" @bind-Value:get="@_draft.IsSelected(baseType)" @bind-Value:set="value => _draft.Toggle(baseType, value)">
-                                    @if (baseType.IsOutdated)
-                                    {
-                                        <MaterialIcon Icon="warning" Size="IconSizeEnum.ExtraSmall" aria-label="@baseType.Notice"/>
-                                    }
-                                    <Ellipsis Text="@baseType.Name"/>
-                                </InputControlCheckbox>
-                                @if (CanSwap(baseType))
-                                {
-                                    <Button class="swap" Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@SwapLabel(baseType)" @onclick="() => ClickSwapHandler(baseType)">Swap</Button>
-                                }
-                            </div>
-                        }
-                    </div>
-                }
-                else
-                {
-                    <EmptyState Title="No base types match your search."/>
-                }
+@if (Exists)
+{
+    <Dialog @attributes="AdditionalAttributes" class="@CssClass" Size="DialogSizeEnum.Wide" Height="DialogHeightEnum.Fixed" Open="Open" OpenChanged="ChangeOpenHandler">
+        <h2>Base types</h2>
+        @if (Open)
+        {
+            <div class="toolbar">
+                <InputControlText Type="WebFormInputTextTypeEnum.Search" OnInputDelay="200" placeholder="Search base types" aria-label="Search base types" @bind-Value:get="_draft.Search" @bind-Value:set="ChangeSearchHandler"/>
+                <span class="count">@CountTextCurrent</span>
+                <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" disabled="@IsResetDisabled" @onclick="ClickResetHandler">Reset all</Button>
             </div>
-        </div>
 
-        <div class="actions">
-            <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" @onclick="ClickCancelHandler">Cancel</Button>
-            <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" @onclick="ClickApplyHandler">Apply</Button>
-        </div>
-    }
-</Dialog>
+            <div class="body">
+                <nav class="categories" aria-label="Categories">
+                    @foreach (BaseTypeCategory category in Shown)
+                    {
+                        <button @key="category.Name" type="button" class="category" data-selected="@IsCategorySelected(category)" @onclick="() => ClickCategoryHandler(category)">
+                            <Ellipsis Text="@category.Name"/>
+                            <span class="category-count">@CategoryCountText(category)</span>
+                        </button>
+                    }
+                </nav>
+
+                <div class="items">
+                    @if (HasItems)
+                    {
+                        <div class="items-head">
+                            <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" @onclick="ClickSelectAllHandler">Select all</Button>
+                            <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" @onclick="ClickClearCategoryHandler">Clear</Button>
+                        </div>
+                        <div class="item-list">
+                            @foreach ((int index, BaseType baseType) in ItemList.Index())
+                            {
+                                <div @key="baseType.ID" class="item" data-outdated="@baseType.IsOutdated" title="@baseType.Notice">
+                                    <InputControlCheckbox ID="@ItemID(index)" Name="base-type" Option="true" @bind-Value:get="@_draft.IsSelected(baseType)" @bind-Value:set="value => _draft.Toggle(baseType, value)">
+                                        @if (baseType.IsOutdated)
+                                        {
+                                            <MaterialIcon Icon="warning" Size="IconSizeEnum.ExtraSmall" aria-label="@baseType.Notice"/>
+                                        }
+                                        <Ellipsis Text="@baseType.Name"/>
+                                    </InputControlCheckbox>
+                                    @if (CanSwap(baseType))
+                                    {
+                                        <Button class="swap" Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@SwapLabel(baseType)" @onclick="() => ClickSwapHandler(baseType)">Swap</Button>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <EmptyState Title="No base types match your search."/>
+                    }
+                </div>
+            </div>
+
+            <div class="actions">
+                <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" @onclick="ClickCancelHandler">Cancel</Button>
+                <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" @onclick="ClickApplyHandler">Apply</Button>
+            </div>
+        }
+    </Dialog>
+}
 
 @code {
 
@@ -82,7 +85,8 @@
     private string? _category;
     private bool _wasOpen;
 
-    private FilterBlock Block => BlockSelection.Value;
+    private FilterBlock Block => BlockSelection.Value!;
+    private bool Exists => BlockSelection.Value is not null;
     private IReadOnlyList<BaseTypeCategory> Shown => _draft.Filter(Catalog.Data);
     private IReadOnlyList<BaseType> ItemList => CurrentCategory?.BaseTypeList ?? [];
     private bool HasItems => ItemList.Count > 0;
@@ -102,7 +106,7 @@
     protected override void OnParametersSet()
     {
         base.OnParametersSet();
-        if (Open && !_wasOpen)
+        if (Exists && Open && !_wasOpen)
         {
             _draft = new(Block.BaseTypeList);
             _category = null;
@@ -111,7 +115,7 @@
         _wasOpen = Open;
     }
 
-    private void Select() => BlockSelection.Select(FilterFeatureState.SelectBlock(GroupID, BlockID));
+    private void Select() => BlockSelection.Select(FilterSelectors.SelectBlock(GroupID, BlockID));
 
     private bool IsCategorySelected(BaseTypeCategory category) => category.Name == CurrentCategory?.Name;
     private string CategoryCountText(BaseTypeCategory category) => $"{_draft.CountSelected(category.BaseTypeList)}/{category.BaseTypeList.Count}";
@@ -131,7 +135,7 @@
 
     private Task ClickApplyHandler()
     {
-        Dispatcher.Dispatch(new FilterFeatureReducers.SetBlockAction(GroupID, Block with { BaseTypeList = _draft.Selected }));
+        Dispatcher.Dispatch(new SetBlockBaseTypesAction(GroupID, BlockID, [.. _draft.Selected]));
         return OpenChanged.InvokeAsync(false);
     }
 

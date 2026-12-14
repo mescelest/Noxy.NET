@@ -1,6 +1,7 @@
 using Noxy.NET.PoE2ItemFilter.Application.Models;
 using Noxy.NET.PoE2ItemFilter.Domain.Models;
 using Noxy.NET.PoE2ItemFilter.Presentation.Features;
+using Noxy.NET.PoE2ItemFilter.Presentation.Features.Editing;
 using Noxy.NET.PoE2ItemFilter.Presentation.Services;
 using Noxy.NET.Test.PoE2ItemFilter.Fakes;
 
@@ -63,7 +64,7 @@ public class FilterRecoveryTest
 
         await _effects.HandleRestore(new(copy), _dispatcher);
 
-        Assert.Same(copy.Filter, Assert.IsType<FilterFeatureReducers.ImportFilterSuccessAction>(Assert.Single(_dispatcher.DispatchedList)).RootFilter);
+        Assert.Same(copy.Filter, Assert.IsType<ReplaceFilterAction>(Assert.Single(_dispatcher.DispatchedList)).Filter);
         Assert.Equal(1, _store.DeleteCount);
         Assert.Null(_store.Copy);
     }
@@ -83,9 +84,9 @@ public class FilterRecoveryTest
 
     #region -- Watcher --
 
-    private (FilterRecoveryWatcher Watcher, FakeState<FilterFeatureState> State, FakeState<FilterRecoveryState> Recovery, FakeTimeProvider Time) MakeWatcher(RecoveryCopy? offer = null)
+    private (FilterRecoveryWatcher Watcher, FakeState<FilterState> State, FakeState<FilterRecoveryState> Recovery, FakeTimeProvider Time) MakeWatcher(RecoveryCopy? offer = null)
     {
-        FakeState<FilterFeatureState> state = new(new());
+        FakeState<FilterState> state = new(new());
         FakeState<FilterRecoveryState> recovery = new(new() { Offer = offer });
         FakeTimeProvider time = new();
         FilterRecoveryWatcher watcher = new(_store, state, recovery, time);
@@ -97,7 +98,7 @@ public class FilterRecoveryTest
     [Fact]
     public void Watcher_FilterChanges_WritesTheLatestAfterASecond()
     {
-        (FilterRecoveryWatcher watcher, FakeState<FilterFeatureState> state, _, FakeTimeProvider time) = MakeWatcher();
+        (FilterRecoveryWatcher watcher, FakeState<FilterState> state, _, FakeTimeProvider time) = MakeWatcher();
         using (watcher)
         {
             Filter changed = state.Value.Filter with { Name = "Changed" };
@@ -112,10 +113,10 @@ public class FilterRecoveryTest
     [Fact]
     public void Watcher_StateChangesWithoutANewFilter_WritesNothing()
     {
-        (FilterRecoveryWatcher watcher, FakeState<FilterFeatureState> state, _, FakeTimeProvider time) = MakeWatcher();
+        (FilterRecoveryWatcher watcher, FakeState<FilterState> state, _, FakeTimeProvider time) = MakeWatcher();
         using (watcher)
         {
-            state.Set(state.Value with { IsLoading = true });
+            state.Set(state.Value with { });
             time.Advance(TimeSpan.FromSeconds(2));
 
             Assert.Empty(_store.WrittenList);
@@ -125,7 +126,7 @@ public class FilterRecoveryTest
     [Fact]
     public void Watcher_OfferPending_NeverOverwritesTheOfferedCopy()
     {
-        (FilterRecoveryWatcher watcher, FakeState<FilterFeatureState> state, _, FakeTimeProvider time) = MakeWatcher(CopyOf("Offered"));
+        (FilterRecoveryWatcher watcher, FakeState<FilterState> state, _, FakeTimeProvider time) = MakeWatcher(CopyOf("Offered"));
         using (watcher)
         {
             state.Set(state.Value with { Filter = state.Value.Filter with { Name = "Empty default" } });
@@ -138,7 +139,7 @@ public class FilterRecoveryTest
     [Fact]
     public void Watcher_EditsMadeWhileTheOfferShowed_AreWrittenOnceTheOfferIsGone()
     {
-        (FilterRecoveryWatcher watcher, FakeState<FilterFeatureState> state, FakeState<FilterRecoveryState> recovery, FakeTimeProvider time) = MakeWatcher(CopyOf("Offered"));
+        (FilterRecoveryWatcher watcher, FakeState<FilterState> state, FakeState<FilterRecoveryState> recovery, FakeTimeProvider time) = MakeWatcher(CopyOf("Offered"));
         using (watcher)
         {
             Filter edited = state.Value.Filter with { Name = "Edited meanwhile" };

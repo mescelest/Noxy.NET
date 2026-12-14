@@ -33,7 +33,13 @@ public class FilterStore(string folder, IBaseTypeCatalog catalog) : IFilterStore
 
     public string SerializeFilter(Filter filter) => JsonSerializer.Serialize(filter, _options);
 
-    public Filter? DeserializeFilter(string json) => Deserialize<Filter>(json);
+    public Filter? DeserializeFilter(string json)
+    {
+        Filter? filter = Deserialize<Filter>(json);
+
+        // Any JSON object reads as an empty filter, a group or block export too, so the file must say it holds groups.
+        return filter is not null && HasProperty(json, nameof(Filter.GroupList)) ? filter : null;
+    }
 
     public string SerializeGroup(FilterGroupExport package) => JsonSerializer.Serialize(package, _options);
 

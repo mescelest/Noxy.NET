@@ -26,8 +26,8 @@
 
     private List<ContextMenuItem> MenuItemList =>
     [
-            ContextMenuItem.Item("Clone", Run(new FilterFeatureReducers.CloneBlockAction(GroupID, BlockID)), icon: "content_copy"),
-            ContextMenuItem.Item("Export", Run(new FilterFeatureReducers.ExportBlockAction(GroupID, BlockID)), icon: "download"),
+            ContextMenuItem.Item("Clone", Run(new CloneBlockAction(GroupID, BlockID)), icon: "content_copy"),
+            ContextMenuItem.Item("Export", Run(new ExportBlockAction(GroupID, BlockID)), icon: "download"),
             ContextMenuItem.Separator(),
             ContextMenuItem.Item("Delete", Delete, isDestructive: true, icon: "delete", confirmText: "Click again to delete")
     ];
@@ -38,7 +38,7 @@
         bool isOnScreen = FilterLocation.Of(Navigation.ToBaseRelativePath(Navigation.Uri)).IsBlock(GroupID, BlockID);
         if (isOnScreen) Navigation.NavigateTo(FilterLocation.GroupPath(GroupID));
 
-        Dispatcher.Dispatch(new FilterFeatureReducers.RemoveBlockAction(GroupID, BlockID));
+        Dispatcher.Dispatch(new RemoveBlockAction(GroupID, BlockID));
         return Task.CompletedTask;
     }
 

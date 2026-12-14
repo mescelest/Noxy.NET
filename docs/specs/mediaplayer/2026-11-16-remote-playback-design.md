@@ -90,6 +90,8 @@ A new synced user setting, `KeepQueuedItems` (boolean, default false). When a **
 - When the **active device goes offline**, after a short grace period the session is marked not playing (controllers show "device offline"), and the idle countdown starts. If it reconnects in time and nobody else took over, it is the active device again and reports its state; its queue, advanced while offline, replaces the session's copy.
 - **Reconnecting while playing locally** (the user's rule): if another online device is the active device and is playing, that one wins: the reconnecting device pauses and becomes a controller, showing the winner's queue. Otherwise the reconnecting device becomes (or stays) the active device, and its local queue becomes the session's (a new session when the old one was torn down).
 - A device that starts playing while nothing is active and it is connected opens a session and becomes active.
+- Registering answers the session list and, for a device still in a session, that session's queue and state (`ResponseRegistration`). They are not pushed ahead of the answer: the SignalR client can handle such a push after the answer, and the old queue would
+  then replace the reconnecting device's own.
 
 ### Teardown
 

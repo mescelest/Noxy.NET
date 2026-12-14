@@ -54,9 +54,9 @@
         {
             List<ContextMenuItem> list =
             [
-                ContextMenuItem.Item("Import groups", Run(new FilterFeatureReducers.ImportGroupAction()), icon: "file_open")
+                    ContextMenuItem.Item("Import groups", Run(new ImportGroupsAction()), icon: "file_open")
             ];
-            if (!IsEmpty) list.Add(ContextMenuItem.Item("Export all groups", Run(new FilterFeatureReducers.ExportGroupsAction(GroupIDList)), icon: "download"));
+            if (!IsEmpty) list.Add(ContextMenuItem.Item("Export all groups", Run(new ExportGroupsAction(GroupIDList)), icon: "download"));
 
             return list;
         }
@@ -64,7 +64,7 @@
 
     private Task ChangeAllHandler(bool _) => OnToggleAll.InvokeAsync();
     private Task ClickClearHandler() => OnClearSelection.InvokeAsync();
-    private void ClickAddHandler() => Dispatcher.Dispatch(new FilterFeatureReducers.SetGroupAction(FilterGroup.Default));
+    private void ClickAddHandler() => Dispatcher.Dispatch(new AddGroupAction());
 
     private Func<Task> Run(object action)
     {

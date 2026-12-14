@@ -1305,6 +1305,49 @@ public class PlayerServiceTest
         Assert.False(_fileUse.TryBeginWrite(id));
     }
 
+    // What is told to the server and to the screen while the file is being written is where the song is, not the start: a transfer at that moment takes it over from there.
+    [Fact]
+    public async Task ReleaseForWrite_APausedCurrentFile_KeepsItsPosition_UntilTheReloadHasSought()
+    {
+        Guid id = await AddMedia();
+        await Start(id);
+        await _player.Pause();
+        _audio.Position = TimeSpan.FromSeconds(42);
+
+        TimeSpan? released = await _player.ReleaseForWrite(id);
+        Assert.Equal(TimeSpan.FromSeconds(42), _player.Position);
+
+        // The reload is between the load and the seek: the device is at the start of the file.
+        TaskCompletionSource gate = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        _audio.VolumeGate = gate.Task;
+        _audio.CallList.Clear();
+        Task reload = _player.ReloadAfterWrite(id, released!.Value);
+        await WaitUntil(() => _audio.CallList.Any(x => x.StartsWith("SetVolume")));
+        Assert.Equal(TimeSpan.FromSeconds(42), _player.Position);
+
+        gate.SetResult();
+        await reload;
+
+        // Once reloaded, the device is the one that says where the song is.
+        _audio.Position = TimeSpan.FromSeconds(50);
+        Assert.Equal(TimeSpan.FromSeconds(50), _player.Position);
+    }
+
+    // A play that takes over while the file is away starts from where the device says, not from the held position.
+    [Fact]
+    public async Task ReleaseForWrite_ThenAnotherPlay_DropsTheHeldPosition()
+    {
+        List<Guid> idList = await AddMedia(2);
+        await Start(idList[0]);
+        await _player.Pause();
+        _audio.Position = TimeSpan.FromSeconds(42);
+        await _player.ReleaseForWrite(idList[0]);
+
+        await Start(idList[1]);
+
+        Assert.Equal(TimeSpan.Zero, _player.Position);
+    }
+
     [Fact]
     public async Task ReleaseForWrite_APlayingFile_IsNotLetGoOf()
     {
@@ -1336,6 +1379,27 @@ public class PlayerServiceTest
         Assert.Null(released);
         Assert.NotNull(_audio.LoadedPath);
         Assert.True(_audio.IsPlaying);
+    }
+
+    [Fact]
+    public async Task ReleaseForWrite_TheNextFile_WhileTheEndedOneGivesWayToIt_IsNotLetGoOf_AndThenPlays()
+    {
+        List<Guid> idList = await AddMedia(2);
+        await Start(idList[0]);
+        await WaitUntil(() => _audio.PreloadedPath is not null);
+        _fileUse.UseNext(null);
+
+        // A write of the next file is under way, so the start of it waits for the write: the queue has moved on to the file and the one that ended is still the loaded one.
+        Assert.True(_fileUse.TryBeginWrite(idList[1]));
+        _audio.RaiseEnded();
+        await WaitUntil(() => _player.Current?.MediaFileID == idList[1]);
+
+        TimeSpan? released = await _player.ReleaseForWrite(idList[1]);
+        _fileUse.EndWrite(idList[1]);
+        await WaitUntil(() => _audio.IsPlaying);
+
+        Assert.Null(released);
+        Assert.Equal(await PathOf(idList[1]), _audio.LoadedPath);
     }
 
     [Fact]

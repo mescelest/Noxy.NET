@@ -5,9 +5,9 @@ namespace Noxy.NET.MediaPlayer.Presentation.Features.Session;
 public static class FeatureSessionReducers
 {
     [ReducerMethod]
-    public static FeatureSessionState ReduceChanged(FeatureSessionState _, ActionSessionChanged action)
+    public static FeatureSessionState ReduceChanged(FeatureSessionState state, ActionSessionChanged action)
     {
-        return new()
+        FeatureSessionState next = new()
         {
             IsSignedIn = action.IsSignedIn,
             HasSession = action.HasSession,
@@ -15,5 +15,7 @@ public static class FeatureSessionReducers
             IsRetrying = action.IsRetrying,
             IsRestored = action.IsRestored
         };
+
+        return next == state ? state : next;
     }
 }

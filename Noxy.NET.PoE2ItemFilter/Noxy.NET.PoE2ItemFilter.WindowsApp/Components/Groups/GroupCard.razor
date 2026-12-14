@@ -1,34 +1,37 @@
-@inject IStateSelection<FilterFeatureState, FilterGroup> GroupSelection
+@inject IStateSelection<FilterState, FilterGroup?> GroupSelection
 @inherits BaseComponentElementFluxor
 
-<article @attributes="AdditionalAttributes" class="@CssClass" id="@Group.ToGroupID()" @oncontextmenu="OpenMenu" @oncontextmenu:preventDefault>
-    <div class="head">
-        <a class="title" href="@Href">
-            <h3 class="text-ellipsis" title="@Name">@Name</h3>
-        </a>
-        <div class="actions">
-            <Button class="more" Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@ActionsLabel" aria-haspopup="menu" popovertarget="@MenuID">
-                <MaterialIcon Icon="more_vert" Size="IconSizeEnum.ExtraSmall"/>
-            </Button>
-            <GroupContextMenu @ref="_menu" GroupID="GroupID" Place="@GroupContextMenu.PlaceCard"/>
+@if (Exists)
+{
+    <article @attributes="AdditionalAttributes" class="@CssClass" id="@Group.ToGroupID()" @oncontextmenu="OpenMenu" @oncontextmenu:preventDefault>
+        <div class="head">
+            <a class="title" href="@Href">
+                <h3 class="text-ellipsis" title="@Name">@Name</h3>
+            </a>
+            <div class="actions">
+                <Button class="more" Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@ActionsLabel" aria-haspopup="menu" popovertarget="@MenuID">
+                    <MaterialIcon Icon="more_vert" Size="IconSizeEnum.ExtraSmall"/>
+                </Button>
+                <GroupContextMenu @ref="_menu" GroupID="GroupID" Place="@GroupContextMenu.PlaceCard"/>
+            </div>
         </div>
-    </div>
 
-    <p class="counts">@CountsText</p>
+        <p class="counts">@CountsText</p>
 
-    <PreviewGround class="chips">
-        @foreach (FilterBlock block in ShownBlockList)
-        {
-            <BlockPreviewChip @key="block.ID" Block="block"/>
-        }
-        @if (HasHiddenBlocks)
-        {
-            <span class="more-count">+@HiddenBlockCount</span>
-        }
-    </PreviewGround>
+        <PreviewGround class="chips">
+            @foreach (FilterBlock block in ShownBlockList)
+            {
+                <BlockPreviewChip @key="block.ID" Block="block"/>
+            }
+            @if (HasHiddenBlocks)
+            {
+                <span class="more-count">+@HiddenBlockCount</span>
+            }
+        </PreviewGround>
 
-    <p class="split">Show @Group.ShowCount · Hide @Group.HideCount</p>
-</article>
+        <p class="split">Show @Group.ShowCount · Hide @Group.HideCount</p>
+    </article>
+}
 
 @code {
 
@@ -38,7 +41,8 @@
     // The chips shown before the rest is counted.
     private const int ChipLimit = 5;
 
-    private FilterGroup Group => GroupSelection.Value;
+    private FilterGroup Group => GroupSelection.Value!;
+    private bool Exists => GroupSelection.Value is not null;
     private string Name => string.IsNullOrWhiteSpace(Group.Name) ? "Unnamed group" : Group.Name;
     private string Href => $"group/{GroupID}";
     private string MenuID => GroupContextMenu.MenuID(GroupID, GroupContextMenu.PlaceCard);
@@ -53,7 +57,7 @@
     protected override void OnInitialized()
     {
         base.OnInitialized();
-        GroupSelection.Select(FilterFeatureState.SelectGroup(GroupID));
+        GroupSelection.Select(FilterSelectors.SelectGroup(GroupID));
     }
 
     private async Task OpenMenu(MouseEventArgs args)

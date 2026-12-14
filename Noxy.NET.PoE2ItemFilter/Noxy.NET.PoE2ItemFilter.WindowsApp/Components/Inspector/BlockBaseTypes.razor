@@ -1,35 +1,38 @@
-@inject IStateSelection<FilterFeatureState, FilterBlock> BlockSelection
+@inject IStateSelection<FilterState, FilterBlock?> BlockSelection
 @inject IDispatcher Dispatcher
 @inherits BaseComponentElementFluxor
 
-<div @attributes="AdditionalAttributes" class="@CssClass">
-    <div class="bar">
-        <span class="count">@CountTextCurrent</span>
-        <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" @onclick="ClickChooseHandler">
-            <MaterialIcon Icon="checklist" Size="IconSizeEnum.Small"/>
-            Choose
-        </Button>
-        <ButtonConfirm Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Error" disabled="@IsClearDisabled" OnConfirm="ClickClearHandler">
-            <ChildContent>
-                <MaterialIcon Icon="delete_sweep" Size="IconSizeEnum.Small"/>
-                Clear all
-            </ChildContent>
-            <ConfirmContent>
-                <MaterialIcon Icon="check" Size="IconSizeEnum.Small"/>
-                Confirm
-            </ConfirmContent>
-        </ButtonConfirm>
-    </div>
+@if (Exists)
+{
+    <div @attributes="AdditionalAttributes" class="@CssClass">
+        <div class="bar">
+            <span class="count">@CountTextCurrent</span>
+            <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" @onclick="ClickChooseHandler">
+                <MaterialIcon Icon="checklist" Size="IconSizeEnum.Small"/>
+                Choose
+            </Button>
+            <ButtonConfirm Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Error" disabled="@IsClearDisabled" OnConfirm="ClickClearHandler">
+                <ChildContent>
+                    <MaterialIcon Icon="delete_sweep" Size="IconSizeEnum.Small"/>
+                    Clear all
+                </ChildContent>
+                <ConfirmContent>
+                    <MaterialIcon Icon="check" Size="IconSizeEnum.Small"/>
+                    Confirm
+                </ConfirmContent>
+            </ButtonConfirm>
+        </div>
 
-    <div class="chips">
-        @foreach (BaseType baseType in BaseTypeList)
-        {
-            <BaseTypeChip @key="baseType.ID" BaseType="baseType" OnRemove="() => Remove(baseType)"/>
-        }
-    </div>
+        <div class="chips">
+            @foreach (BaseType baseType in BaseTypeList)
+            {
+                <BaseTypeChip @key="baseType.ID" BaseType="baseType" OnRemove="() => Remove(baseType)"/>
+            }
+        </div>
 
-    <BaseTypePicker @bind-Open="_isPickerOpen" GroupID="GroupID" BlockID="BlockID"/>
-</div>
+        <BaseTypePicker @bind-Open="_isPickerOpen" GroupID="GroupID" BlockID="BlockID"/>
+    </div>
+}
 
 @code {
 
@@ -41,7 +44,8 @@
 
     private bool _isPickerOpen;
 
-    private FilterBlock Block => BlockSelection.Value;
+    private FilterBlock Block => BlockSelection.Value!;
+    private bool Exists => BlockSelection.Value is not null;
     private IEnumerable<BaseType> BaseTypeList => Block.BaseTypeList.OrderBy(x => x.Name);
     private bool IsClearDisabled => Block.BaseTypeCount == 0;
     private string CountTextCurrent => CountText.Of(Block.BaseTypeCount, "base type");
@@ -52,19 +56,14 @@
         Select();
     }
 
-    private void Select() => BlockSelection.Select(FilterFeatureState.SelectBlock(GroupID, BlockID));
+    private void Select() => BlockSelection.Select(FilterSelectors.SelectBlock(GroupID, BlockID));
 
     private void ClickChooseHandler() => _isPickerOpen = true;
 
     private void ClickClearHandler() => Set([]);
 
-    private void Remove(BaseType baseType)
-    {
-        HashSet<BaseType> list = [.. Block.BaseTypeList];
-        list.Remove(baseType);
-        Set(list);
-    }
+    private void Remove(BaseType baseType) => Set([.. Block.BaseTypeList.Where(x => !x.Equals(baseType))]);
 
-    private void Set(HashSet<BaseType> list) => Dispatcher.Dispatch(new FilterFeatureReducers.SetBlockAction(GroupID, Block with { BaseTypeList = list }));
+    private void Set(IReadOnlyList<BaseType> list) => Dispatcher.Dispatch(new SetBlockBaseTypesAction(GroupID, BlockID, list));
 
 }

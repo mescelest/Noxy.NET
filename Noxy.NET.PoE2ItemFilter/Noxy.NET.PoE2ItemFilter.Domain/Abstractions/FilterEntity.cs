@@ -2,5 +2,5 @@
 
 public abstract record FilterEntity
 {
-    public Guid ID { get; set; } = Guid.CreateVersion7();
+    public Guid ID { get; init; } = Guid.CreateVersion7();
 }

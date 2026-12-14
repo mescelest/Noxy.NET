@@ -31,10 +31,6 @@ public class RemotePlaybackService : IRemotePlaybackService
     // Whether this connection has already settled what to do about the sessions that were running: it asks once, not on every list that follows.
     private bool _joinDecided;
 
-    // While registering, the server pushes the queue and the state of a session that is already live before it answers. The queue is held back until the answer says whether somebody is active.
-    private bool _registering;
-    private ResponseQueue? _pendingSnapshot;
-
     // The highest position shown for the current report window, so that a late report does not make the position jump back.
     private double _floorSeconds;
 
@@ -57,7 +53,7 @@ public class RemotePlaybackService : IRemotePlaybackService
         serviceMediaHub.SessionListChanged += OnSessionListChanged;
         serviceMediaHub.PlayerStateChanged += OnPlayerStateChanged;
         serviceMediaHub.QueueChanged += delta => Enqueue(() => serviceQueue.ApplyDelta(delta));
-        serviceMediaHub.QueueSnapshot += OnQueueSnapshot;
+        serviceMediaHub.QueueSnapshot += queue => Enqueue(() => ApplySnapshot(queue));
         serviceMediaHub.SessionEnded += OnSessionEnded;
         serviceMediaHub.TransferFailed += () => TransferFailed?.Invoke();
         serviceQueue.GapDetected += () => Enqueue(RequestSnapshot);
@@ -165,35 +161,26 @@ public class RemotePlaybackService : IRemotePlaybackService
     {
         Guid deviceID = await _serviceDevice.GetDeviceID();
         string name = await _serviceDevice.GetName();
-        lock (_lock)
-        {
-            _deviceID = deviceID;
-            _registering = true;
-            _pendingSnapshot = null;
-        }
+        lock (_lock) _deviceID = deviceID;
 
-        List<ResponseSession>? sessionList = null;
-        ResponseQueue? pending;
-        try
-        {
-            sessionList = await _serviceMediaHub.Invoke<List<ResponseSession>>(MediaHubMethodEnum.RegisterDevice, new RequestRegisterDevice { DeviceID = deviceID, Name = name });
-        }
-        finally
+        ResponseRegistration? registration = await _serviceMediaHub.Invoke<ResponseRegistration>(MediaHubMethodEnum.RegisterDevice, new RequestRegisterDevice { DeviceID = deviceID, Name = name });
+        if (registration is not null)
         {
             lock (_lock)
             {
-                _registering = false;
-                pending = _pendingSnapshot;
-                _pendingSnapshot = null;
-                if (sessionList is not null) SetSessionList(sessionList);
+                SetSessionList(registration.SessionList);
+
+                // A report that arrived while registering is newer than the one in the answer, and than the list's word on who is active.
+                if (_remote is { } held) _activeDeviceID = held.State.ActiveDeviceID;
+                else if (registration.State is { } state) ShowState(state);
             }
+
+            // The queue of a session this device was in and still is: it takes it when another device plays. With nobody active the device keeps its own copy, which is what "Play here" resumes. When it is the active one by now, it claimed while registering, and its own queue is newer.
+            if (registration.Queue is { } queue && Role == PlaybackRoleEnum.Controller) await ApplySnapshot(queue);
         }
 
-        // The queue of a session this device was in and still is: it takes it when another device plays. With nobody active the device keeps its own copy, which is what "Play here" resumes. When it is the active one by now, it claimed while registering, and what was pushed before that is older than its own queue.
-        if (pending is not null && Role == PlaybackRoleEnum.Controller) await ApplySnapshot(pending);
-
         Changed?.Invoke();
-        if (sessionList is null) return;
+        if (registration is null) return;
 
         Registered?.Invoke();
         await DecideJoin();
@@ -319,17 +306,23 @@ public class RemotePlaybackService : IRemotePlaybackService
         {
             if (_remote is { } held && held.State.ActiveDeviceID == state.ActiveDeviceID && state.StateRevision < held.State.StateRevision) return;
 
-            // A report that is behind what was shown by a moment is a delay; one that is further behind (or of another item) is a seek.
-            bool sameItem = _remote?.State.CurrentItemID == state.CurrentItemID;
-            double behind = _floorSeconds - state.PositionSeconds;
-            if (!(sameItem && behind is > 0 and <= PresentationConstants.RemotePositionToleranceSeconds)) _floorSeconds = state.PositionSeconds;
-
-            _remote = new(state, Now());
-            _activeDeviceID = state.ActiveDeviceID;
-            _hasSession = true;
+            ShowState(state);
         }
 
         Changed?.Invoke();
+    }
+
+    // Under _lock.
+    private void ShowState(ResponsePlayerState state)
+    {
+        // A report that is behind what was shown by a moment is a delay; one that is further behind (or of another item) is a seek.
+        bool sameItem = _remote?.State.CurrentItemID == state.CurrentItemID;
+        double behind = _floorSeconds - state.PositionSeconds;
+        if (!(sameItem && behind is > 0 and <= PresentationConstants.RemotePositionToleranceSeconds)) _floorSeconds = state.PositionSeconds;
+
+        _remote = new(state, Now());
+        _activeDeviceID = state.ActiveDeviceID;
+        _hasSession = true;
     }
 
     // The session is over: the state goes, the local copy of the queue stays.
@@ -359,20 +352,6 @@ public class RemotePlaybackService : IRemotePlaybackService
         }
 
         Changed?.Invoke();
-    }
-
-    private void OnQueueSnapshot(ResponseQueue queue)
-    {
-        lock (_lock)
-        {
-            if (_registering)
-            {
-                _pendingSnapshot = queue;
-                return;
-            }
-        }
-
-        Enqueue(() => ApplySnapshot(queue));
     }
 
     private async Task ApplySnapshot(ResponseQueue queue)

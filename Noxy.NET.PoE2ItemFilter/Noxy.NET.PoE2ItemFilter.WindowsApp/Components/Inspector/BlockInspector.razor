@@ -1,33 +1,36 @@
-@inject IStateSelection<FilterFeatureState, FilterBlock> BlockSelection
+@inject IStateSelection<FilterState, FilterBlock?> BlockSelection
 @inject IDispatcher Dispatcher
 @inherits BaseComponentElementFluxor
 
-<div @attributes="AdditionalAttributes" class="@CssClass">
-    <header class="head">
-        <InputControlText class="name" Size="20" aria-label="Block name" @bind-Value:get="@Block.Name" @bind-Value:set="ChangeNameHandler"/>
-        <span class="spacer"></span>
-        <Button class="action" Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="Block actions" title="Block actions" aria-haspopup="menu" popovertarget="@MenuID">
-            <MaterialIcon Icon="more_vert" Size="IconSizeEnum.ExtraSmall"/>
-        </Button>
-        <BlockContextMenu GroupID="GroupID" BlockID="BlockID" Place="@BlockContextMenu.PlacePage"/>
-    </header>
+@if (Exists)
+{
+    <div @attributes="AdditionalAttributes" class="@CssClass">
+        <header class="head">
+            <InputControlText class="name" Size="20" aria-label="Block name" @bind-Value:get="@Block.Name" @bind-Value:set="ChangeNameHandler"/>
+            <span class="spacer"></span>
+            <Button class="action" Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="Block actions" title="Block actions" aria-haspopup="menu" popovertarget="@MenuID">
+                <MaterialIcon Icon="more_vert" Size="IconSizeEnum.ExtraSmall"/>
+            </Button>
+            <BlockContextMenu GroupID="GroupID" BlockID="BlockID" Place="@BlockContextMenu.PlacePage"/>
+        </header>
 
-    <PreviewGround class="preview">
-        <BlockPreviewChip Block="Block"/>
-    </PreviewGround>
+        <PreviewGround class="preview">
+            <BlockPreviewChip Block="Block"/>
+        </PreviewGround>
 
-    <TabSet class="inspector-tab-list" Label="Block">
-        <TabPage Title="@RulesTitle">
-            <BlockRuleEditor GroupID="GroupID" BlockID="BlockID"/>
-        </TabPage>
-        <TabPage Title="@BaseTypesTitle">
-            <BlockBaseTypes GroupID="GroupID" BlockID="BlockID"/>
-        </TabPage>
-        <TabPage Title="@StylingTitle">
-            <BlockStylingEditor GroupID="GroupID" BlockID="BlockID"/>
-        </TabPage>
-    </TabSet>
-</div>
+        <TabSet class="inspector-tab-list" Label="Block">
+            <TabPage Title="@RulesTitle">
+                <BlockRuleEditor GroupID="GroupID" BlockID="BlockID"/>
+            </TabPage>
+            <TabPage Title="@BaseTypesTitle">
+                <BlockBaseTypes GroupID="GroupID" BlockID="BlockID"/>
+            </TabPage>
+            <TabPage Title="@StylingTitle">
+                <BlockStylingEditor GroupID="GroupID" BlockID="BlockID"/>
+            </TabPage>
+        </TabSet>
+    </div>
+}
 
 @code {
 
@@ -37,7 +40,8 @@
     [Parameter, EditorRequired]
     public Guid BlockID { get; set; }
 
-    private FilterBlock Block => BlockSelection.Value;
+    private FilterBlock Block => BlockSelection.Value!;
+    private bool Exists => BlockSelection.Value is not null;
     private string MenuID => BlockContextMenu.MenuID(BlockID, BlockContextMenu.PlacePage);
     private string RulesTitle => CountTitle("Rules", Block.ConditionRuleCount);
     private string StylingTitle => CountTitle("Styling", Block.StylingRuleCount);
@@ -49,10 +53,10 @@
         Select();
     }
 
-    private void Select() => BlockSelection.Select(FilterFeatureState.SelectBlock(GroupID, BlockID));
+    private void Select() => BlockSelection.Select(FilterSelectors.SelectBlock(GroupID, BlockID));
 
     private static string CountTitle(string title, int count) => count == 0 ? title : $"{title} ({count})";
 
-    private void ChangeNameHandler(string? value) => Dispatcher.Dispatch(new FilterFeatureReducers.SetBlockAction(GroupID, Block with { Name = value ?? string.Empty }));
+    private void ChangeNameHandler(string? value) => Dispatcher.Dispatch(new RenameBlockAction(GroupID, BlockID, value ?? string.Empty));
 
 }

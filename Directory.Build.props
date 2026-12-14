@@ -1,0 +1,11 @@
+<Project>
+
+    <!-- The .NET major version of the whole repo. Change it here when upgrading. -->
+    <PropertyGroup>
+        <DotNetMajor>11</DotNetMajor>
+        <NoxyTfm>net$(DotNetMajor).0</NoxyTfm>
+        <NoxyAndroidTfm>net$(DotNetMajor).0-android</NoxyAndroidTfm>
+        <NoxyWindowsTfm>net$(DotNetMajor).0-windows10.0.19041.0</NoxyWindowsTfm>
+    </PropertyGroup>
+
+</Project>

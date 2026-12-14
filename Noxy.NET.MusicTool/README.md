@@ -15,10 +15,10 @@ The app runs these programs, which are not in git. Put the x64 versions in `Noxy
 
 ## Publish
 
-Needs the .NET 10 SDK (the MAUI Windows build does not work with SDK 11 previews). From a folder whose `global.json` selects SDK 10:
+Needs the .NET 11 SDK with the MAUI workloads installed:
 
 ```
-dotnet publish Noxy.NET.MusicTool/Noxy.NET.MusicTool.WindowsApp/Noxy.NET.MusicTool.WindowsApp.csproj -c Release -f net10.0-windows10.0.19041.0 -r win-x64 --self-contained -o <output folder>
+dotnet publish Noxy.NET.MusicTool/Noxy.NET.MusicTool.WindowsApp/Noxy.NET.MusicTool.WindowsApp.csproj -c Release -f net11.0-windows10.0.19041.0 -r win-x64 --self-contained -o <output folder>
 ```
 
 The folder then holds `MusicTool.exe`, with the tools in `Tools/`.

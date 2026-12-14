@@ -5,8 +5,8 @@ namespace Noxy.NET.PoE2ItemFilter.Domain.Models;
 
 public record FilterComparatorInt : FilterEntity
 {
-    public int Value { get; set; }
-    public FilterComparatorTypeEnum FilterComparatorType { get; set; }
+    public int Value { get; init; }
+    public FilterComparatorTypeEnum FilterComparatorType { get; init; }
 
     public static FilterComparatorInt Default => new() { Value = 0 };
 

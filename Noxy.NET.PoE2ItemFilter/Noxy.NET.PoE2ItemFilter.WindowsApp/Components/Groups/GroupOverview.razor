@@ -1,4 +1,4 @@
-@inject IStateSelection<FilterFeatureState, ImmutableArray<Guid>> GroupIDSelection
+@inject IStateSelection<FilterState, IReadOnlyList<Guid>> GroupIDSelection
 @inject IDispatcher Dispatcher
 @inherits BaseComponentElementFluxor
 
@@ -27,7 +27,7 @@
     private GroupSelectionMenu? _selectionMenu;
 
     private List<Guid> GroupIDList => [.. GroupIDSelection.Value];
-    private bool HasGroups => GroupIDSelection.Value.Length > 0;
+    private bool HasGroups => GroupIDSelection.Value.Count > 0;
 
     // Without the ticks of groups that are gone.
     private RowSelection Selection => _selection.Keep(GroupIDList);
@@ -40,7 +40,7 @@
     protected override void OnInitialized()
     {
         base.OnInitialized();
-        GroupIDSelection.Select(FilterFeatureState.SelectGroupIDList());
+        GroupIDSelection.Select(FilterSelectors.SelectGroupIDList(), FilterSelectors.IsSameList);
     }
 
     private static object KeyOf(Guid groupID, int index) => groupID;
@@ -51,11 +51,11 @@
 
     private Task OpenSelectionMenu(MouseEventArgs args) => _selectionMenu is null ? Task.CompletedTask : _selectionMenu.OpenAt(args);
 
-    private void ClickAddGroupHandler() => Dispatcher.Dispatch(new FilterFeatureReducers.SetGroupAction(FilterGroup.Default));
+    private void ClickAddGroupHandler() => Dispatcher.Dispatch(new AddGroupAction());
 
     private void MoveHandler((int IndexOld, int IndexNew) indices)
     {
-        Dispatcher.Dispatch(new FilterFeatureReducers.MoveGroupToIndexAction(GroupIDList[indices.IndexOld], indices.IndexNew));
+        Dispatcher.Dispatch(new MoveGroupAction(GroupIDList[indices.IndexOld], indices.IndexNew));
     }
 
 }

@@ -1,34 +1,44 @@
-@inject IState<FilterFeatureState> StateFilter
+@inject IStateSelection<FilterState, FilterGroup?> GroupSelection
 @inject IDispatcher Dispatcher
 @inherits BaseComponentElementFluxor
 
-<div @attributes="AdditionalAttributes" class="@CssClass">
-    @if (HasBlocks)
-    {
-        <SortableList T="FilterBlock" class="list" List="BlockList" KeySelector="KeyOf" HandleClass="sortable-item" FilterSelector="dialog, [popover]" OnUpdate="MoveHandler" Context="entry">
-            <BlockRow @key="entry.Item.ID" class="sortable-item" GroupID="GroupID" BlockID="entry.Item.ID"/>
-        </SortableList>
-    }
-    else
-    {
-        <EmptyState Title="No blocks yet" Description="A block says how the items it matches are shown or hidden."/>
-    }
-</div>
+@if (Exists)
+{
+    <div @attributes="AdditionalAttributes" class="@CssClass">
+        @if (HasBlocks)
+        {
+            <SortableList T="FilterBlock" class="list" List="BlockList" KeySelector="KeyOf" HandleClass="sortable-item" FilterSelector="dialog, [popover]" OnUpdate="MoveHandler" Context="entry">
+                <BlockRow @key="entry.Item.ID" class="sortable-item" GroupID="GroupID" BlockID="entry.Item.ID"/>
+            </SortableList>
+        }
+        else
+        {
+            <EmptyState Title="No blocks yet" Description="A block says how the items it matches are shown or hidden."/>
+        }
+    </div>
+}
 
 @code {
 
     [Parameter, EditorRequired]
     public Guid GroupID { get; set; }
 
-    private IReadOnlyList<FilterBlock> BlockList => FilterFeatureState.SelectGroup(GroupID)(StateFilter.Value).BlockList;
+    private bool Exists => GroupSelection.Value is not null;
+    private IReadOnlyList<FilterBlock> BlockList => GroupSelection.Value!.BlockList;
     private bool HasBlocks => BlockList.Count > 0;
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        GroupSelection.Select(FilterSelectors.SelectGroup(GroupID));
+    }
 
     private static object KeyOf(FilterBlock block, int index) => block.ID;
 
     private void MoveHandler((int IndexOld, int IndexNew) indices)
     {
         FilterBlock block = BlockList[indices.IndexOld];
-        Dispatcher.Dispatch(new FilterFeatureReducers.MoveBlockAction(GroupID, block.ID, indices.IndexNew));
+        Dispatcher.Dispatch(new MoveBlockAction(GroupID, block.ID, indices.IndexNew));
     }
 
 }

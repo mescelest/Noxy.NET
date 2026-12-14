@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
-        <TargetFramework>net10.0</TargetFramework>
+        <TargetFramework>$(NoxyTfm)</TargetFramework>
         <Nullable>enable</Nullable>
         <ImplicitUsings>enable</ImplicitUsings>
         <Title>Noxy.NET.MediaPlayer.Presentation</Title>
@@ -28,10 +28,9 @@
     </ItemGroup>
 
     <ItemGroup>
-        <PackageReference Include="Fluxor" Version="6.11.0"/>
-        <PackageReference Include="Microsoft.AspNetCore.SignalR.Client" Version="10.0.15"/>
-        <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.15"/>
-        <PackageReference Include="Microsoft.Extensions.Http" Version="10.0.15"/>
+        <PackageReference Include="Fluxor"/>
+        <PackageReference Include="Microsoft.AspNetCore.SignalR.Client"/>
+        <PackageReference Include="Microsoft.Extensions.Http"/>
     </ItemGroup>
 
     <ItemGroup>

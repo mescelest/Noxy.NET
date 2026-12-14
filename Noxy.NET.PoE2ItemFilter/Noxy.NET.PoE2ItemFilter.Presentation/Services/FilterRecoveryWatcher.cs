@@ -1,6 +1,7 @@
 using Fluxor;
 using Noxy.NET.PoE2ItemFilter.Application.Interfaces;
 using Noxy.NET.PoE2ItemFilter.Presentation.Features;
+using Noxy.NET.PoE2ItemFilter.Presentation.Features.Editing;
 
 namespace Noxy.NET.PoE2ItemFilter.Presentation.Services;
 
@@ -9,13 +10,13 @@ public sealed class FilterRecoveryWatcher : IDisposable
 {
     private static readonly TimeSpan Delay = TimeSpan.FromSeconds(1);
 
-    private readonly IState<FilterFeatureState> _stateFilter;
+    private readonly IState<FilterState> _stateFilter;
     private readonly IState<FilterRecoveryState> _stateRecovery;
     private readonly RecoveryScheduler _scheduler;
     private object? _lastFilter;
     private bool _isUnwritten;
 
-    public FilterRecoveryWatcher(IFilterStore store, IState<FilterFeatureState> stateFilter, IState<FilterRecoveryState> stateRecovery, TimeProvider timeProvider)
+    public FilterRecoveryWatcher(IFilterStore store, IState<FilterState> stateFilter, IState<FilterRecoveryState> stateRecovery, TimeProvider timeProvider)
     {
         _stateFilter = stateFilter;
         _stateRecovery = stateRecovery;

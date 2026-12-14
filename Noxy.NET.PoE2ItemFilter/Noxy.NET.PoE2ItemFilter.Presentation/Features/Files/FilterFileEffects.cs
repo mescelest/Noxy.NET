@@ -3,12 +3,13 @@ using Noxy.NET.Extensions;
 using Noxy.NET.PoE2ItemFilter.Application.Interfaces;
 using Noxy.NET.PoE2ItemFilter.Domain.Models;
 using Noxy.NET.PoE2ItemFilter.Domain.Services;
+using Noxy.NET.PoE2ItemFilter.Presentation.Features.Editing;
 using Noxy.NET.PoE2ItemFilter.Presentation.Text;
 using Noxy.NET.Shared.UI.Interfaces;
 
-namespace Noxy.NET.PoE2ItemFilter.Presentation.Features;
+namespace Noxy.NET.PoE2ItemFilter.Presentation.Features.Files;
 
-public class FilterFeatureEffects(FilterCompilerService compiler, IFilterStore store, IFileDialogs dialogs, IToastService toasts, IState<FilterFeatureState> state, IState<SettingsState> settings, IDispatcher dispatcher)
+public class FilterFileEffects(FilterCompilerService compiler, IFilterStore store, IFileDialogs dialogs, IToastService toasts, IState<FilterState> state, IState<SettingsState> settings, IDispatcher dispatcher)
 {
     private const string DefaultFilterName = "filter";
     private const string DefaultGroupName = "group";
@@ -25,69 +26,54 @@ public class FilterFeatureEffects(FilterCompilerService compiler, IFilterStore s
     private string FolderExport => settings.Value.Settings.FolderExport;
 
     [EffectMethod]
-    public Task HandleExportGroupAction(FilterFeatureReducers.ExportGroupAction action, IDispatcher _)
+    public Task HandleExportGroupAction(ExportGroupAction action, IDispatcher _)
     {
-        return RunSafe(async () =>
+        return Run("The group could not be exported", async () =>
         {
-            FilterGroup targetGroup = FilterFeatureState.SelectGroup(action.GroupID)(state.Value);
-            if (targetGroup == FilterGroup.Default) return new FilterFeatureReducers.ExportGroupSuccessAction();
+            if (FilterSelectors.SelectGroup(action.GroupID)(state.Value) is not { } group) return;
 
-            FilterGroupExport package = new(targetGroup, ColorsUsedBy(targetGroup.BlockList));
-
-            await SaveExport($"{GetFilterName()}.{GetGroupName(targetGroup)}", store.SerializeGroup(package));
-            return new FilterFeatureReducers.ExportGroupSuccessAction();
+            FilterGroupExport package = new(group, ColorsUsedBy(group.BlockList));
+            await SaveExport($"{GetFilterName()}.{GetGroupName(group)}", store.SerializeGroup(package));
         });
     }
 
     // Any number of files at once. One that is not a group is skipped, and the rest come in.
     [EffectMethod]
-    public Task HandleImportGroupAction(FilterFeatureReducers.ImportGroupAction action, IDispatcher _)
+    public Task HandleImportGroupsAction(ImportGroupsAction action, IDispatcher _)
     {
-        return RunSafe(async () =>
+        return Run("The groups could not be imported", async () =>
         {
             int skipped = 0;
             foreach (string text in await dialogs.OpenTextList(TitleImportGroup, JsonExtension, FolderExport))
             {
-                if (store.DeserializeGroup(text) is { } package) dispatcher.Dispatch(new FilterFeatureReducers.MergeGroupAndColorsAction(package.Group, package.ColorList));
+                if (store.DeserializeGroup(text) is { } package) dispatcher.Dispatch(new MergeGroupAction(package.Group, package.ColorList));
                 else skipped++;
             }
 
             if (skipped > 0) toasts.ShowWarning($"Skipped {CountText.Of(skipped, "file")} that {(skipped == 1 ? "is not a group" : "are not groups")}.");
-
-            return new FilterFeatureReducers.ImportGroupSuccessAction();
         });
     }
 
     // One file for each group, so each can be imported on its own, into a folder the user picks once.
     [EffectMethod]
-    public Task HandleExportGroupsAction(FilterFeatureReducers.ExportGroupsAction action, IDispatcher _)
+    public Task HandleExportGroupsAction(ExportGroupsAction action, IDispatcher _)
     {
-        return RunSafe(async () =>
+        return Run("The groups could not be exported", async () =>
         {
             store.PrepareFolder(FolderExport);
             string? folder = await dialogs.PickFolder(TitleExportGroups, FolderExport);
-            if (folder is null) return null;
+            if (folder is null) return;
 
             List<FilterGroup> groupList = [.. state.Value.Filter.GroupList.Where(x => action.GroupIDList.Contains(x.ID))];
             HashSet<string> usedNameSet = new(StringComparer.OrdinalIgnoreCase);
 
-            try
+            foreach (FilterGroup group in groupList)
             {
-                foreach (FilterGroup group in groupList)
-                {
-                    string name = Unused($"{GetFilterName()}.{GetGroupName(group)}", usedNameSet);
-                    await store.WriteExport(folder, name, store.SerializeGroup(new(group, ColorsUsedBy(group.BlockList))));
-                }
-            }
-            catch (Exception e)
-            {
-                toasts.ShowError($"The groups could not be exported: {e.Message}");
-                return null;
+                string name = Unused($"{GetFilterName()}.{GetGroupName(group)}", usedNameSet);
+                await store.WriteExport(folder, name, store.SerializeGroup(new(group, ColorsUsedBy(group.BlockList))));
             }
 
             toasts.ShowSuccess($"Exported {CountText.Of(groupList.Count, "group")}.");
-
-            return null;
         });
     }
 
@@ -101,78 +87,64 @@ public class FilterFeatureEffects(FilterCompilerService compiler, IFilterStore s
     }
 
     [EffectMethod]
-    public Task HandleExportFilterAction(FilterFeatureReducers.ExportFilterAction action, IDispatcher _)
+    public Task HandleExportFilterAction(ExportFilterAction action, IDispatcher _)
     {
-        return RunSafe(async () =>
+        return Run("The filter could not be exported", async () =>
         {
             bool saved = await SaveExport(GetFilterName(), store.SerializeFilter(state.Value.Filter));
 
             // The file now holds what is open, so the copy kept for recovery is no longer needed.
             if (saved) await store.DeleteRecovery();
-
-            return new FilterFeatureReducers.ExportFilterSuccessAction();
         });
     }
 
     [EffectMethod]
-    public Task HandleImportFilterAction(FilterFeatureReducers.ImportFilterAction action, IDispatcher _)
+    public Task HandleImportFilterAction(ImportFilterAction action, IDispatcher _)
     {
-        return RunSafe(async () =>
+        const string failure = "The filter could not be imported";
+
+        return Run(failure, async () =>
         {
             string? text = await dialogs.OpenText(TitleImportFilter, JsonExtension, FolderExport);
-            Filter? imported = string.IsNullOrWhiteSpace(text) ? null : store.DeserializeFilter(text);
+            if (text is null) return;
 
-            return new FilterFeatureReducers.ImportFilterSuccessAction(imported ?? state.Value.Filter);
+            if (store.DeserializeFilter(text) is { } imported) dispatcher.Dispatch(new ReplaceFilterAction(imported));
+            else toasts.ShowError($"{failure}: the file is not a filter.");
         });
     }
 
     [EffectMethod]
-    public Task HandleExportBlockAction(FilterFeatureReducers.ExportBlockAction action, IDispatcher _)
+    public Task HandleExportBlockAction(ExportBlockAction action, IDispatcher _)
     {
-        return RunSafe(async () =>
+        return Run("The block could not be exported", async () =>
         {
-            if (!state.Value.Filter.TryGetBlock(action.GroupID, action.BlockID, out FilterGroup? _, out FilterBlock? block)) return null;
+            if (FilterSelectors.SelectBlock(action.GroupID, action.BlockID)(state.Value) is not { } block) return;
 
             FilterBlockExport package = new(block, ColorsUsedBy([block]));
             await SaveExport($"{GetFilterName()}.{GetBlockName(block)}", store.SerializeBlock(package));
-
-            return null;
         });
     }
 
     [EffectMethod]
-    public Task HandleImportBlockAction(FilterFeatureReducers.ImportBlockAction action, IDispatcher _)
+    public Task HandleImportBlockAction(ImportBlockAction action, IDispatcher _)
     {
-        return RunSafe(async () =>
+        const string failure = "The block could not be imported";
+
+        return Run(failure, async () =>
         {
             string? text = await dialogs.OpenText(TitleImportBlock, JsonExtension, FolderExport);
-            if (string.IsNullOrWhiteSpace(text)) return null;
+            if (text is null) return;
 
-            FilterBlockExport? package = store.DeserializeBlock(text);
-
-            return package?.Block is null ? null : new FilterFeatureReducers.MergeBlockAndColorsAction(action.GroupID, package.Block, package.ColorList);
+            if (store.DeserializeBlock(text) is { Block: { } block } package) dispatcher.Dispatch(new MergeBlockAction(action.GroupID, block, package.ColorList));
+            else toasts.ShowError($"{failure}: the file is not a block.");
         });
     }
 
     // Compile and save writes straight to where the game reads: no dialog.
     [EffectMethod]
-    public Task HandleSaveFilterAction(FilterFeatureReducers.SaveFilterAction action, IDispatcher _)
+    public Task HandleSaveFilterAction(SaveFilterAction action, IDispatcher _)
     {
-        return RunSafe(async () =>
-        {
-            try
-            {
-                await CompileAndSave();
-            }
-            catch (Exception e)
-            {
-                // Without a dialog there is nothing else to show that it went wrong.
-                toasts.ShowError($"The filter could not be saved: {e.Message}");
-                throw;
-            }
-
-            return new FilterFeatureReducers.SaveFilterSuccessAction();
-        });
+        return Run("The filter could not be saved", CompileAndSave);
     }
 
     private async Task CompileAndSave()
@@ -239,21 +211,20 @@ public class FilterFeatureEffects(FilterCompilerService compiler, IFilterStore s
         return !string.IsNullOrWhiteSpace(group.Name) ? group.Name.SanitizeFileName() : DefaultGroupName;
     }
 
-    private async Task RunSafe(Func<Task<object?>> process)
+    // A dialog and a disk can fail in many ways, and there is nowhere else to show that one did.
+    private async Task Run(string failureText, Func<Task> process)
     {
-        object? successAction = null;
         try
         {
-            successAction = await process();
+            await process();
         }
-        catch (Exception)
+        catch (Exception e)
         {
-            // A locked file or a missing window must not leave the app loading for good.
-            successAction = new FilterFeatureReducers.LoadFailedAction();
+            toasts.ShowError($"{failureText}: {e.Message}");
         }
         finally
         {
-            if (successAction is not null) dispatcher.Dispatch(successAction);
+            dispatcher.Dispatch(new FilterFileFinishedAction());
         }
     }
 }

@@ -1,66 +1,69 @@
 @inject IDispatcher Dispatcher
-@inject IStateSelection<FilterFeatureState, FilterBlock> BlockSelection
-@inject IStateSelection<FilterFeatureState, ImmutableDictionary<FilterColorTypeEnum, IReadOnlyList<FilterColor>>> ColorCollectionSelection
+@inject IStateSelection<FilterState, FilterBlock?> BlockSelection
+@inject IStateSelection<FilterState, IReadOnlyDictionary<FilterColorTypeEnum, IReadOnlyList<FilterColor>>> ColorCollectionSelection
 @inherits BaseComponentElementFluxor
 
 @* Every styling type is here, one on each line. A color has no tick: leaving it at the default is the same as not setting it. The others have one, and until it is ticked the control shows its default and cannot be used. *@
-<div @attributes="AdditionalAttributes" class="@CssClass">
-    @foreach (FilterKeywordEnum keyword in ColorKeywordList)
-    {
-        <div @key="keyword" class="row" role="group" aria-label="@keyword.ToTextString()">
-            <span class="label">@keyword.ToTextString()</span>
-            <InputControlSelect TOption="FilterColor" OptionList="ColorOptionListOf(keyword)" @bind-Value:get="ColorOf(keyword)" @bind-Value:set="v => ChangeColorHandler(keyword, v)">
-                @GetColorName(context)
-            </InputControlSelect>
-        </div>
-    }
-
-    @foreach (FilterKeywordEnum keyword in ToggleKeywordList)
-    {
-        <div @key="keyword" class="row" data-enabled="@IsEnabled(keyword)">
-            <InputControlCheckbox class="label" Option="true" @bind-Value:get="IsEnabled(keyword)" @bind-Value:set="v => ChangeEnabledHandler(keyword, v)">
-                @keyword.ToTextString()
-            </InputControlCheckbox>
-            <div class="control" inert="@(!IsEnabled(keyword))">
-                <RuleComponentDispatcher GroupID="GroupID" BlockID="BlockID" Rule="RuleOf(keyword)"/>
-            </div>
-        </div>
-    }
-
-    @* The four alert sounds are one say here, and so are the two drop sounds: a block cannot have more than one of each. *@
-    <div class="row choice" role="radiogroup" aria-label="Alert sound">
-        <div class="choice-group">
-            <span class="label">Alert Sound</span>
-            <div class="choice-list">
-                <InputControlRadio TOption="FilterKeywordEnum?" Name="@AlertSoundName" Option="@((FilterKeywordEnum?)null)" @bind-Value:get="AlertSoundKeyword" @bind-Value:set="ChangeAlertSoundHandler">None</InputControlRadio>
-                @foreach (FilterKeywordEnum keyword in AlertSoundKeywordList)
-                {
-                    <InputControlRadio @key="keyword" TOption="FilterKeywordEnum?" Name="@AlertSoundName" Option="@((FilterKeywordEnum?)keyword)" @bind-Value:get="AlertSoundKeyword"
-                                       @bind-Value:set="ChangeAlertSoundHandler">@keyword.ToTextString()</InputControlRadio>
-                }
-            </div>
-        </div>
-
-        @* How the chosen sound is set: its number, or its file. *@
-        @if (Block.AlertSound is not null)
+@if (Exists)
+{
+    <div @attributes="AdditionalAttributes" class="@CssClass">
+        @foreach (FilterKeywordEnum keyword in ColorKeywordList)
         {
-            <div class="control">
-                <RuleComponentDispatcher @key="Block.AlertSound.ID" GroupID="GroupID" BlockID="BlockID" Rule="Block.AlertSound"/>
+            <div @key="keyword" class="row" role="group" aria-label="@keyword.ToTextString()">
+                <span class="label">@keyword.ToTextString()</span>
+                <InputControlSelect TOption="FilterColor" OptionList="ColorOptionListOf(keyword)" @bind-Value:get="ColorOf(keyword)" @bind-Value:set="v => ChangeColorHandler(keyword, v)">
+                    @GetColorName(context)
+                </InputControlSelect>
             </div>
         }
-    </div>
 
-    <div class="row choice" role="radiogroup" aria-label="Drop sound">
-        <div class="choice-group">
-            <span class="label">Drop Sound</span>
-            <div class="choice-list">
-                <InputControlRadio TOption="FilterDropSoundEnum" Name="@DropSoundName" Option="FilterDropSoundEnum.Default" @bind-Value:get="Block.DropSound" @bind-Value:set="ChangeDropSoundHandler">Default</InputControlRadio>
-                <InputControlRadio TOption="FilterDropSoundEnum" Name="@DropSoundName" Option="FilterDropSoundEnum.Disabled" @bind-Value:get="Block.DropSound" @bind-Value:set="ChangeDropSoundHandler">Off</InputControlRadio>
-                <InputControlRadio TOption="FilterDropSoundEnum" Name="@DropSoundName" Option="FilterDropSoundEnum.Enabled" @bind-Value:get="Block.DropSound" @bind-Value:set="ChangeDropSoundHandler">On</InputControlRadio>
+        @foreach (FilterKeywordEnum keyword in ToggleKeywordList)
+        {
+            <div @key="keyword" class="row" data-enabled="@IsEnabled(keyword)">
+                <InputControlCheckbox class="label" Option="true" @bind-Value:get="IsEnabled(keyword)" @bind-Value:set="v => ChangeEnabledHandler(keyword, v)">
+                    @keyword.ToTextString()
+                </InputControlCheckbox>
+                <div class="control" inert="@(!IsEnabled(keyword))">
+                    <RuleComponentDispatcher GroupID="GroupID" BlockID="BlockID" Rule="RuleOf(keyword)"/>
+                </div>
+            </div>
+        }
+
+        @* The four alert sounds are one say here, and so are the two drop sounds: a block cannot have more than one of each. *@
+        <div class="row choice" role="radiogroup" aria-label="Alert sound">
+            <div class="choice-group">
+                <span class="label">Alert Sound</span>
+                <div class="choice-list">
+                    <InputControlRadio TOption="FilterKeywordEnum?" Name="@AlertSoundName" Option="@((FilterKeywordEnum?)null)" @bind-Value:get="AlertSoundKeyword" @bind-Value:set="ChangeAlertSoundHandler">None</InputControlRadio>
+                    @foreach (FilterKeywordEnum keyword in AlertSoundKeywordList)
+                    {
+                        <InputControlRadio @key="keyword" TOption="FilterKeywordEnum?" Name="@AlertSoundName" Option="@((FilterKeywordEnum?)keyword)" @bind-Value:get="AlertSoundKeyword"
+                                           @bind-Value:set="ChangeAlertSoundHandler">@keyword.ToTextString()</InputControlRadio>
+                    }
+                </div>
+            </div>
+
+            @* How the chosen sound is set: its number, or its file. *@
+            @if (Block.AlertSound is not null)
+            {
+                <div class="control">
+                    <RuleComponentDispatcher @key="Block.AlertSound.ID" GroupID="GroupID" BlockID="BlockID" Rule="Block.AlertSound"/>
+                </div>
+            }
+        </div>
+
+        <div class="row choice" role="radiogroup" aria-label="Drop sound">
+            <div class="choice-group">
+                <span class="label">Drop Sound</span>
+                <div class="choice-list">
+                    <InputControlRadio TOption="FilterDropSoundEnum" Name="@DropSoundName" Option="FilterDropSoundEnum.Default" @bind-Value:get="Block.DropSound" @bind-Value:set="ChangeDropSoundHandler">Default</InputControlRadio>
+                    <InputControlRadio TOption="FilterDropSoundEnum" Name="@DropSoundName" Option="FilterDropSoundEnum.Disabled" @bind-Value:get="Block.DropSound" @bind-Value:set="ChangeDropSoundHandler">Off</InputControlRadio>
+                    <InputControlRadio TOption="FilterDropSoundEnum" Name="@DropSoundName" Option="FilterDropSoundEnum.Enabled" @bind-Value:get="Block.DropSound" @bind-Value:set="ChangeDropSoundHandler">On</InputControlRadio>
+                </div>
             </div>
         </div>
     </div>
-</div>
+}
 
 @code {
 
@@ -86,7 +89,8 @@
             .. Enum.GetValues<FilterKeywordEnum>().Where(keyword => keyword.IsStyling && !ColorKeywordList.Contains(keyword) && keyword is not (FilterKeywordEnum.DisableDropSound or FilterKeywordEnum.EnableDropSound) && !AlertSoundKeywordList.Contains(keyword))
     ];
 
-    private FilterBlock Block => BlockSelection.Value;
+    private FilterBlock Block => BlockSelection.Value!;
+    private bool Exists => BlockSelection.Value is not null;
     private string DropSoundName => $"drop-sound-{BlockID:N}";
     private string AlertSoundName => $"alert-sound-{BlockID:N}";
     private FilterKeywordEnum? AlertSoundKeyword => Block.AlertSound?.Keyword;
@@ -120,24 +124,20 @@
     protected override void OnInitialized()
     {
         base.OnInitialized();
-        BlockSelection.Select(FilterFeatureState.SelectBlock(GroupID, BlockID));
-        ColorCollectionSelection.Select(FilterFeatureState.SelectCustomColorList());
+        BlockSelection.Select(FilterSelectors.SelectBlock(GroupID, BlockID));
+        ColorCollectionSelection.Select(FilterSelectors.SelectColorCollection());
     }
 
-    private void ChangeColorHandler(FilterKeywordEnum keyword, FilterColor? color) => SetBlock(Block.WithColor(keyword, color));
+    private void ChangeColorHandler(FilterKeywordEnum keyword, FilterColor? color) => Dispatcher.Dispatch(new SetBlockColorAction(GroupID, BlockID, keyword, color));
 
-    private void ChangeAlertSoundHandler(FilterKeywordEnum? keyword) => SetBlock(Block.WithAlertSound(keyword));
+    private void ChangeAlertSoundHandler(FilterKeywordEnum? keyword) => Dispatcher.Dispatch(new SetBlockAlertSoundAction(GroupID, BlockID, keyword));
 
-    private void ChangeDropSoundHandler(FilterDropSoundEnum mode) => SetBlock(Block.WithDropSound(mode));
-
-    private void SetBlock(FilterBlock block) => Dispatcher.Dispatch(new FilterFeatureReducers.SetBlockAction(GroupID, block));
+    private void ChangeDropSoundHandler(FilterDropSoundEnum mode) => Dispatcher.Dispatch(new SetBlockDropSoundAction(GroupID, BlockID, mode));
 
     private void ChangeEnabledHandler(FilterKeywordEnum keyword, bool isEnabled)
     {
-        FilterRule? current = Block.RuleOf(keyword);
-
-        if (isEnabled && current is null) Dispatcher.Dispatch(new FilterFeatureReducers.SetRuleAction(GroupID, BlockID, FilterRule.FromKeyword(keyword)));
-        if (!isEnabled && current is not null) Dispatcher.Dispatch(new FilterFeatureReducers.RemoveRuleAction(GroupID, BlockID, current.ID));
+        if (isEnabled) Dispatcher.Dispatch(new EnableRuleAction(GroupID, BlockID, keyword));
+        else if (Block.RuleOf(keyword) is { } current) Dispatcher.Dispatch(new RemoveRuleAction(GroupID, BlockID, current.ID));
     }
 
 }

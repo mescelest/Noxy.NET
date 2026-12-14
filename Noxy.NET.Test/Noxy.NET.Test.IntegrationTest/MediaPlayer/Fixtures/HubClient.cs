@@ -14,6 +14,7 @@ namespace Noxy.NET.Test.MediaPlayer.Fixtures;
 
 public sealed class HubClient : IAsyncDisposable
 {
+    private static readonly TimeSpan HandlerTime = TimeSpan.FromMilliseconds(100);
     private static readonly TimeSpan WaitTime = TimeSpan.FromSeconds(5);
 
     private readonly HubConnection _connection;
@@ -65,9 +66,9 @@ public sealed class HubClient : IAsyncDisposable
         return client;
     }
 
-    public async Task<List<ResponseSession>> Register()
+    public async Task<ResponseRegistration> Register()
     {
-        return await _connection.InvokeAsync<List<ResponseSession>>(nameof(MediaHubMethodEnum.RegisterDevice), new RequestRegisterDevice { DeviceID = DeviceID, Name = Name }, TestContext.Current.CancellationToken);
+        return await _connection.InvokeAsync<ResponseRegistration>(nameof(MediaHubMethodEnum.RegisterDevice), new RequestRegisterDevice { DeviceID = DeviceID, Name = Name }, TestContext.Current.CancellationToken);
     }
 
     public async Task<bool> Join(Guid sessionID)
@@ -83,7 +84,7 @@ public sealed class HubClient : IAsyncDisposable
     // Joins the session the other client is in, found in the list the server answers a registration with. Returns its ID.
     public async Task<Guid> JoinSessionOf(HubClient owner)
     {
-        List<ResponseSession> list = await Register();
+        List<ResponseSession> list = (await Register()).SessionList;
         Guid sessionID = list.Single(x => x.MemberList.Any(y => y.DeviceID == owner.DeviceID)).SessionID;
         Assert.True(await Join(sessionID));
 
@@ -164,10 +165,11 @@ public sealed class HubClient : IAsyncDisposable
         return _channelMap.Values.All(x => x.Reader.Count == 0);
     }
 
-    // Forgets the events of what just happened, so a test sees only what comes after. The server sends to one connection in order, so once a call of this client has returned, everything sent to it before has arrived.
+    // Forgets the events of what just happened, so a test sees only what comes after. The server sends to one connection in order, so once a call of this client has returned, everything sent to it before has arrived. It may not have been handled yet, since the client runs the handlers apart from the calls, so they get a moment.
     public async Task Settle()
     {
         await RequestSnapshot();
+        await Task.Delay(HandlerTime, TestContext.Current.CancellationToken);
         Drain();
     }
 

@@ -12,10 +12,26 @@ public sealed class FakeNetworkHandler(HttpMessageHandler inner) : DelegatingHan
 
     private int? _cutNextFileAfterBytes;
 
-    public List<(HttpMethod Method, string Path, string? IfNoneMatch, HttpStatusCode? Status)> RequestList { get; } = [];
+    private readonly List<(HttpMethod Method, string Path, string? IfNoneMatch, HttpStatusCode? Status)> _requestList = [];
+    private readonly List<string?> _fileRangeList = [];
+
+    // A copy, taken under the lock: the app's background work goes on sending while a test reads.
+    public List<(HttpMethod Method, string Path, string? IfNoneMatch, HttpStatusCode? Status)> RequestList
+    {
+        get
+        {
+            lock (_lock) return [.. _requestList];
+        }
+    }
 
     // The Range header (null when there was none) of every request for a media file's bytes, in order.
-    public List<string?> FileRangeList { get; } = [];
+    public List<string?> FileRangeList
+    {
+        get
+        {
+            lock (_lock) return [.. _fileRangeList];
+        }
+    }
 
     // The next file response delivers only this many bytes and then fails, once.
     public void CutNextFileResponseAfter(int bytes)
@@ -61,11 +77,11 @@ public sealed class FakeNetworkHandler(HttpMessageHandler inner) : DelegatingHan
             string path = request.RequestUri?.AbsolutePath ?? string.Empty;
             lock (_lock)
             {
-                RequestList.Add((request.Method, path, request.Headers.IfNoneMatch.FirstOrDefault()?.Tag, response.StatusCode));
+                _requestList.Add((request.Method, path, request.Headers.IfNoneMatch.FirstOrDefault()?.Tag, response.StatusCode));
 
                 if (path.EndsWith(FileSegment, StringComparison.Ordinal))
                 {
-                    FileRangeList.Add(request.Headers.Range?.ToString());
+                    _fileRangeList.Add(request.Headers.Range?.ToString());
 
                     if (_cutNextFileAfterBytes is { } bytes && response.IsSuccessStatusCode)
                     {

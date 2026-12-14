@@ -32,19 +32,19 @@
 
     private Task Export()
     {
-        Dispatcher.Dispatch(new FilterFeatureReducers.ExportGroupsAction(GroupIDList));
+        Dispatcher.Dispatch(new ExportGroupsAction(GroupIDList));
         return Task.CompletedTask;
     }
 
     private Task Clone()
     {
-        foreach (Guid groupID in GroupIDList) Dispatcher.Dispatch(new FilterFeatureReducers.CloneGroupAction(groupID));
+        foreach (Guid groupID in GroupIDList) Dispatcher.Dispatch(new CloneGroupAction(groupID));
         return Task.CompletedTask;
     }
 
     private Task Delete()
     {
-        Dispatcher.Dispatch(new FilterFeatureReducers.RemoveGroupsAction(GroupIDList));
+        Dispatcher.Dispatch(new RemoveGroupsAction(GroupIDList));
         return Task.CompletedTask;
     }
 

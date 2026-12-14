@@ -7,6 +7,6 @@ public static class FeatureDownloadReducers
     [ReducerMethod]
     public static FeatureDownloadState ReduceChanged(FeatureDownloadState state, ActionDownloadChanged action)
     {
-        return state with { Progress = action.Progress };
+        return state.Progress == action.Progress ? state : state with { Progress = action.Progress };
     }
 }

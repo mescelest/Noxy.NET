@@ -1,0 +1,48 @@
+<Project>
+    <PropertyGroup>
+        <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+        <!-- Lets a PackageVersion below also fix a transitive dependency (used for Microsoft.Bcl.Cryptography). -->
+        <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
+        <!-- Microsoft packages that ship with .NET (ASP.NET Core, EF Core, Extensions, ...). -->
+        <FrameworkPackageVersion>11.0.1</FrameworkPackageVersion>
+        <!-- Microsoft.Maui.Controls and the MAUI Blazor WebView. -->
+        <MauiVersion>11.0.20</MauiVersion>
+    </PropertyGroup>
+    <ItemGroup Label="Framework">
+        <PackageVersion Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="$(FrameworkPackageVersion)"/>
+        <PackageVersion Include="Microsoft.AspNetCore.Components.Web" Version="$(FrameworkPackageVersion)"/>
+        <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="$(FrameworkPackageVersion)"/>
+        <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="$(FrameworkPackageVersion)"/>
+        <PackageVersion Include="Microsoft.AspNetCore.SignalR.Client" Version="$(FrameworkPackageVersion)"/>
+        <PackageVersion Include="Microsoft.Bcl.Cryptography" Version="$(FrameworkPackageVersion)"/>
+        <PackageVersion Include="Microsoft.Data.Sqlite" Version="$(FrameworkPackageVersion)"/>
+        <PackageVersion Include="Microsoft.EntityFrameworkCore" Version="$(FrameworkPackageVersion)"/>
+        <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="$(FrameworkPackageVersion)"/>
+        <PackageVersion Include="Microsoft.EntityFrameworkCore.Sqlite" Version="$(FrameworkPackageVersion)"/>
+        <PackageVersion Include="Microsoft.EntityFrameworkCore.Sqlite.Core" Version="$(FrameworkPackageVersion)"/>
+        <PackageVersion Include="Microsoft.EntityFrameworkCore.Tools" Version="$(FrameworkPackageVersion)"/>
+        <PackageVersion Include="Microsoft.Extensions.Http" Version="$(FrameworkPackageVersion)"/>
+        <PackageVersion Include="Microsoft.Extensions.Logging.Debug" Version="$(FrameworkPackageVersion)"/>
+        <PackageVersion Include="Microsoft.Extensions.Options.ConfigurationExtensions" Version="$(FrameworkPackageVersion)"/>
+        <PackageVersion Include="Microsoft.Extensions.Options.DataAnnotations" Version="$(FrameworkPackageVersion)"/>
+        <PackageVersion Include="System.IO.Hashing" Version="$(FrameworkPackageVersion)"/>
+    </ItemGroup>
+    <ItemGroup Label="MAUI">
+        <PackageVersion Include="Microsoft.AspNetCore.Components.WebView.Maui" Version="$(MauiVersion)"/>
+        <PackageVersion Include="Microsoft.Maui.Controls" Version="$(MauiVersion)"/>
+    </ItemGroup>
+    <ItemGroup Label="Third party">
+        <PackageVersion Include="coverlet.collector" Version="10.1.1"/>
+        <PackageVersion Include="Fluxor" Version="6.11.0"/>
+        <PackageVersion Include="Fluxor.Blazor.Web" Version="6.11.0"/>
+        <PackageVersion Include="Google.Apis.Auth" Version="1.79.0"/>
+        <PackageVersion Include="Mediator.Abstractions" Version="3.0.2"/>
+        <PackageVersion Include="Mediator.SourceGenerator" Version="3.0.2"/>
+        <PackageVersion Include="Microsoft.IdentityModel.JsonWebTokens" Version="8.25.0"/>
+        <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.13.0"/>
+        <PackageVersion Include="SkiaSharp" Version="4.159.0"/>
+        <PackageVersion Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="4.159.0"/>
+        <PackageVersion Include="TagLibSharp" Version="2.3.0"/>
+        <PackageVersion Include="xunit.v3" Version="4.0.4"/>
+    </ItemGroup>
+</Project>

@@ -56,10 +56,10 @@ Run the tests afterwards: they replay every patch and fail on a name that does n
 
 ## Publish
 
-Needs the .NET 10 SDK (the MAUI Windows build does not work with SDK 11 previews). From a folder whose `global.json` selects SDK 10:
+Needs the .NET 11 SDK with the MAUI workloads installed:
 
 ```
-dotnet publish Noxy.NET.PoE2ItemFilter/Noxy.NET.PoE2ItemFilter.WindowsApp/Noxy.NET.PoE2ItemFilter.WindowsApp.csproj -c Release -f net10.0-windows10.0.19041.0 -r win-x64 --self-contained -o <output folder>
+dotnet publish Noxy.NET.PoE2ItemFilter/Noxy.NET.PoE2ItemFilter.WindowsApp/Noxy.NET.PoE2ItemFilter.WindowsApp.csproj -c Release -f net11.0-windows10.0.19041.0 -r win-x64 --self-contained -o <output folder>
 ```
 
 The folder then holds `Magpie.exe`.

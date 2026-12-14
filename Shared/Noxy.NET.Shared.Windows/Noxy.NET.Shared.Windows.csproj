@@ -1,14 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
-        <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+        <TargetFramework>$(NoxyWindowsTfm)</TargetFramework>
 
         <RootNamespace>Noxy.NET.Shared.Windows</RootNamespace>
         <!-- The apps are built for win-x64 (publish): the project resource file (.pri) is then looked for under that folder. -->
         <RuntimeIdentifiers>win-x64</RuntimeIdentifiers>
         <UseMaui>true</UseMaui>
         <!-- The same MAUI version as the apps that use this library -->
-        <MauiVersion>10.0.130</MauiVersion>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
         <Title>Noxy.NET.Shared.Windows</Title>
@@ -19,7 +18,7 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)"/>
+        <PackageReference Include="Microsoft.Maui.Controls"/>
     </ItemGroup>
 
     <ItemGroup>

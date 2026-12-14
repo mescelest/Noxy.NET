@@ -1,6 +1,7 @@
 using Fluxor;
 using Noxy.NET.PoE2ItemFilter.Application.Interfaces;
 using Noxy.NET.PoE2ItemFilter.Application.Models;
+using Noxy.NET.PoE2ItemFilter.Presentation.Features.Editing;
 
 namespace Noxy.NET.PoE2ItemFilter.Presentation.Features;
 
@@ -42,7 +43,7 @@ public class FilterRecoveryEffects(IFilterStore store)
     [EffectMethod]
     public async Task HandleRestore(RecoveryRestoreAction action, IDispatcher dispatcher)
     {
-        dispatcher.Dispatch(new FilterFeatureReducers.ImportFilterSuccessAction(action.Copy.Filter));
+        dispatcher.Dispatch(new ReplaceFilterAction(action.Copy.Filter));
         await store.DeleteRecovery();
     }
 

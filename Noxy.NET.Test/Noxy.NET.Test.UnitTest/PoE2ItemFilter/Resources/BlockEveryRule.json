@@ -1,0 +1,401 @@
+{
+  "$id": "1",
+  "ColorList": {
+    "$id": "2",
+    "$values": [
+      {
+        "$id": "3",
+        "Type": "Text",
+        "Color": {
+          "$id": "4",
+          "Name": "Shared text",
+          "Red": 1,
+          "Green": 2,
+          "Blue": 3,
+          "Alpha": 4,
+          "ID": "01a27485-7979-7c59-a9dc-232d1babb7b4"
+        }
+      },
+      {
+        "$id": "5",
+        "Type": "Border",
+        "Color": {
+          "$id": "6",
+          "Name": "Border",
+          "Red": 8,
+          "Green": 9,
+          "Blue": 10,
+          "Alpha": 255,
+          "ID": "01a27485-7979-7b9e-8ad5-333d4603aa21"
+        }
+      },
+      {
+        "$id": "7",
+        "Type": "Background",
+        "Color": {
+          "$id": "8",
+          "Name": "Back",
+          "Red": 14,
+          "Green": 15,
+          "Blue": 16,
+          "Alpha": 17,
+          "ID": "01a27485-7979-7456-8055-ff2d1f8fd0b3"
+        }
+      }
+    ]
+  },
+  "Block": {
+    "$id": "9",
+    "Name": "Every rule",
+    "IsShow": true,
+    "ClassList": {
+      "$id": "10",
+      "$values": []
+    },
+    "BaseTypeList": {
+      "$id": "11",
+      "$values": [
+        "22222222-2222-2222-2222-222222222222",
+        "11111111-1111-1111-1111-111111111111",
+        "33333333-3333-3333-3333-333333333333",
+        "44444444-4444-4444-4444-444444444444"
+      ]
+    },
+    "RuleList": {
+      "$id": "12",
+      "$values": [
+        {
+          "$id": "13",
+          "$type": "FilterColor",
+          "Value": {
+            "$ref": "4"
+          },
+          "Keyword": "SetTextColor",
+          "ID": "01a27485-79f7-7091-a7a9-f0975171ae7e"
+        },
+        {
+          "$id": "14",
+          "$type": "FilterColor",
+          "Value": {
+            "$ref": "6"
+          },
+          "Keyword": "SetBorderColor",
+          "ID": "01a27485-79f7-7d40-98ef-bd496163190c"
+        },
+        {
+          "$id": "15",
+          "$type": "FilterColor",
+          "Value": {
+            "$ref": "8"
+          },
+          "Keyword": "SetBackgroundColor",
+          "ID": "01a27485-79f7-73f7-b718-5c33d8d6f454"
+        },
+        {
+          "$id": "16",
+          "$type": "FilterFontSize",
+          "Value": {
+            "$id": "17",
+            "Value": 40,
+            "ID": "01a27485-79f7-726c-82de-85a1cbec5054"
+          },
+          "Keyword": "SetFontSize",
+          "ID": "01a27485-79f7-758f-a47b-0ef5a05a738a"
+        },
+        {
+          "$id": "18",
+          "$type": "FilterBeamEffect",
+          "Value": {
+            "$id": "19",
+            "Color": "Blue",
+            "IsTemporary": true
+          },
+          "Keyword": "PlayEffect",
+          "ID": "01a27485-79f7-7d76-973c-67573d6db1c1"
+        },
+        {
+          "$id": "20",
+          "$type": "FilterMinimapIcon",
+          "Value": {
+            "$id": "21",
+            "Color": "Green",
+            "Size": "Large",
+            "Shape": "Star"
+          },
+          "Keyword": "MinimapIcon",
+          "ID": "01a27485-79f7-7adf-8643-dcc7797898f8"
+        },
+        {
+          "$id": "22",
+          "$type": "FilterComparatorRarity",
+          "Value": {
+            "$id": "23",
+            "Value": "Unique",
+            "FilterComparatorType": "GreaterThan",
+            "ID": "01a27485-79f7-7c50-8c10-4115a933c653"
+          },
+          "Keyword": "Rarity",
+          "ID": "01a27485-79f7-7654-9f03-e5f71e8b0f7e"
+        },
+        {
+          "$id": "24",
+          "$type": "FilterComparatorInt",
+          "Value": {
+            "$id": "25",
+            "Value": 5,
+            "FilterComparatorType": "GreaterThanOrEqual",
+            "ID": "01a27485-79f7-747a-bb69-78152df56d09"
+          },
+          "Keyword": "AreaLevel",
+          "ID": "01a27485-79f7-7594-850c-9db58ce59617"
+        },
+        {
+          "$id": "26",
+          "$type": "FilterComparatorInt",
+          "Value": {
+            "$id": "27",
+            "Value": 5,
+            "FilterComparatorType": "GreaterThanOrEqual",
+            "ID": "01a27485-79f7-7d1b-8256-29481b2addfe"
+          },
+          "Keyword": "DropLevel",
+          "ID": "01a27485-79f7-7d4f-bbbb-47d8a3698e4c"
+        },
+        {
+          "$id": "28",
+          "$type": "FilterComparatorInt",
+          "Value": {
+            "$id": "29",
+            "Value": 5,
+            "FilterComparatorType": "GreaterThanOrEqual",
+            "ID": "01a27485-79f7-7b9a-a029-dcb0ae687b2e"
+          },
+          "Keyword": "ItemLevel",
+          "ID": "01a27485-79f7-72b2-87d3-3719253b435d"
+        },
+        {
+          "$id": "30",
+          "$type": "FilterComparatorInt",
+          "Value": {
+            "$id": "31",
+            "Value": 5,
+            "FilterComparatorType": "GreaterThanOrEqual",
+            "ID": "01a27485-79f7-73a2-953e-4cf569edf578"
+          },
+          "Keyword": "WaystoneTier",
+          "ID": "01a27485-79f7-7e2f-96de-4d6e71a68930"
+        },
+        {
+          "$id": "32",
+          "$type": "FilterComparatorInt",
+          "Value": {
+            "$id": "33",
+            "Value": 5,
+            "FilterComparatorType": "GreaterThanOrEqual",
+            "ID": "01a27485-79f7-79b4-b6d2-3860efc143ed"
+          },
+          "Keyword": "GemLevel",
+          "ID": "01a27485-79f7-75eb-8198-c2a6e8df74fe"
+        },
+        {
+          "$id": "34",
+          "$type": "FilterComparatorInt",
+          "Value": {
+            "$id": "35",
+            "Value": 5,
+            "FilterComparatorType": "GreaterThanOrEqual",
+            "ID": "01a27485-79f7-7df0-aedc-23a60da662a0"
+          },
+          "Keyword": "BaseArmour",
+          "ID": "01a27485-79f7-7ca8-a25e-5e354204d305"
+        },
+        {
+          "$id": "36",
+          "$type": "FilterComparatorInt",
+          "Value": {
+            "$id": "37",
+            "Value": 5,
+            "FilterComparatorType": "GreaterThanOrEqual",
+            "ID": "01a27485-79f7-7281-af9e-bf660f4ca147"
+          },
+          "Keyword": "BaseEnergyShield",
+          "ID": "01a27485-79f7-7060-8162-34d74eb5c173"
+        },
+        {
+          "$id": "38",
+          "$type": "FilterComparatorInt",
+          "Value": {
+            "$id": "39",
+            "Value": 5,
+            "FilterComparatorType": "GreaterThanOrEqual",
+            "ID": "01a27485-79f7-700b-ab4a-c4a2bae34f5a"
+          },
+          "Keyword": "BaseEvasion",
+          "ID": "01a27485-79f7-7a7e-8527-c22dd7c4abe4"
+        },
+        {
+          "$id": "40",
+          "$type": "FilterComparatorInt",
+          "Value": {
+            "$id": "41",
+            "Value": 5,
+            "FilterComparatorType": "GreaterThanOrEqual",
+            "ID": "01a27485-79f7-7a91-8473-9dfc4794ff22"
+          },
+          "Keyword": "BaseWard",
+          "ID": "01a27485-79f7-7786-94d8-66cd4b5a8158"
+        },
+        {
+          "$id": "42",
+          "$type": "FilterComparatorInt",
+          "Value": {
+            "$id": "43",
+            "Value": 5,
+            "FilterComparatorType": "GreaterThanOrEqual",
+            "ID": "01a27485-79f7-712f-8cd0-680999a06c61"
+          },
+          "Keyword": "Height",
+          "ID": "01a27485-79f7-7c36-b258-09b8a0bc1c23"
+        },
+        {
+          "$id": "44",
+          "$type": "FilterComparatorInt",
+          "Value": {
+            "$id": "45",
+            "Value": 5,
+            "FilterComparatorType": "GreaterThanOrEqual",
+            "ID": "01a27485-79f7-78a0-bd43-d2589c45419e"
+          },
+          "Keyword": "Width",
+          "ID": "01a27485-79f7-7dce-b4c2-ed7b81fa58d6"
+        },
+        {
+          "$id": "46",
+          "$type": "FilterComparatorInt",
+          "Value": {
+            "$id": "47",
+            "Value": 5,
+            "FilterComparatorType": "GreaterThanOrEqual",
+            "ID": "01a27485-79f7-74fb-bb66-07ff79cd2113"
+          },
+          "Keyword": "Quality",
+          "ID": "01a27485-79f7-7820-af5e-f87b1d184abc"
+        },
+        {
+          "$id": "48",
+          "$type": "FilterComparatorInt",
+          "Value": {
+            "$id": "49",
+            "Value": 5,
+            "FilterComparatorType": "GreaterThanOrEqual",
+            "ID": "01a27485-79f7-7bd3-a82f-f751c4a72d86"
+          },
+          "Keyword": "Sockets",
+          "ID": "01a27485-79f7-7194-89e4-63a13d2d141b"
+        },
+        {
+          "$id": "50",
+          "$type": "FilterComparatorInt",
+          "Value": {
+            "$id": "51",
+            "Value": 5,
+            "FilterComparatorType": "GreaterThanOrEqual",
+            "ID": "01a27485-79f7-7b00-83ed-e446ab3cde38"
+          },
+          "Keyword": "StackSize",
+          "ID": "01a27485-79f7-75cc-a8c6-e36c30438f86"
+        },
+        {
+          "$id": "52",
+          "$type": "Boolean",
+          "Value": false,
+          "Keyword": "Corrupted",
+          "ID": "01a27485-79f7-743c-8328-69e548c558a6"
+        },
+        {
+          "$id": "53",
+          "$type": "Boolean",
+          "Value": false,
+          "Keyword": "Mirrored",
+          "ID": "01a27485-79f7-7e16-a7ed-200d507bdd2c"
+        },
+        {
+          "$id": "54",
+          "$type": "Boolean",
+          "Value": false,
+          "Keyword": "FracturedItem",
+          "ID": "01a27485-79f7-7035-96fa-69dccf0567d6"
+        },
+        {
+          "$id": "55",
+          "$type": "Boolean",
+          "Value": false,
+          "Keyword": "Identified",
+          "ID": "01a27485-79f7-7924-a4c5-c99d94b423ab"
+        },
+        {
+          "$id": "56",
+          "$type": "Boolean",
+          "Value": false,
+          "Keyword": "IsVaalUnique",
+          "ID": "01a27485-79f7-7c50-a3cc-c27c8061b47e"
+        },
+        {
+          "$id": "57",
+          "$type": "Boolean",
+          "Value": false,
+          "Keyword": "TwiceCorrupted",
+          "ID": "01a27485-79f7-73e0-b6c6-720dd6c53550"
+        },
+        {
+          "$id": "58",
+          "$type": "Boolean",
+          "Value": false,
+          "Keyword": "AlwaysShow",
+          "ID": "01a27485-79f7-7779-a8fe-57c0bbdeed2b"
+        },
+        {
+          "$id": "59",
+          "$type": "Int32",
+          "Value": 7,
+          "Keyword": "PlayAlertSound",
+          "ID": "01a27485-79f7-7aed-82ef-ee585dff37ad"
+        },
+        {
+          "$id": "60",
+          "$type": "Int32",
+          "Value": 7,
+          "Keyword": "PlayAlertSoundPositional",
+          "ID": "01a27485-79f7-7f23-9629-e0b4c786a313"
+        },
+        {
+          "$id": "61",
+          "$type": "String",
+          "Value": "ding.mp3",
+          "Keyword": "CustomAlertSound",
+          "ID": "01a27485-79f7-7a56-a374-b3bd216a08fc"
+        },
+        {
+          "$id": "62",
+          "$type": "String",
+          "Value": "ding.mp3",
+          "Keyword": "CustomAlertSoundOptional",
+          "ID": "01a27485-79f7-7f99-9ced-46e1669d68d6"
+        },
+        {
+          "$id": "63",
+          "$type": "FilterRule",
+          "Keyword": "DisableDropSound",
+          "ID": "01a27485-79f7-7062-9d73-c9696794787c"
+        },
+        {
+          "$id": "64",
+          "$type": "FilterRule",
+          "Keyword": "EnableDropSound",
+          "ID": "01a27485-79f7-7dc5-b329-11af060308c4"
+        }
+      ]
+    },
+    "ID": "01a27485-79f7-73fa-abb0-90553e0d2580"
+  }
+}

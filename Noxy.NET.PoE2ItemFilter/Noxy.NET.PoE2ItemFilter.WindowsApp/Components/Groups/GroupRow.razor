@@ -1,29 +1,32 @@
-@inject IStateSelection<FilterFeatureState, FilterGroup> GroupSelection
+@inject IStateSelection<FilterState, FilterGroup?> GroupSelection
 @inherits BaseComponentElementFluxor
 
-<div @attributes="AdditionalAttributes" class="@CssClass" id="@Group.ToGroupID()" data-selected="@IsSelectedCurrent" @oncontextmenu="ContextMenuHandler" @oncontextmenu:preventDefault>
-    <InputControlCheckbox Option="true" aria-label="@SelectLabel" @bind-Value:get="IsSelectedCurrent" @bind-Value:set="ChangeSelectedHandler"/>
+@if (Exists)
+{
+    <div @attributes="AdditionalAttributes" class="@CssClass" id="@Group.ToGroupID()" data-selected="@IsSelectedCurrent" @oncontextmenu="ContextMenuHandler" @oncontextmenu:preventDefault>
+        <InputControlCheckbox Option="true" aria-label="@SelectLabel" @bind-Value:get="IsSelectedCurrent" @bind-Value:set="ChangeSelectedHandler"/>
 
-    <a class="open" href="@Href">
-        <span class="name text-ellipsis" title="@Name">@Name</span>
-        <span class="summary text-ellipsis">@SummaryText</span>
-        <PreviewGround class="chips">
-            @foreach (FilterBlock block in ShownBlockList)
+        <a class="open" href="@Href">
+            <span class="name text-ellipsis" title="@Name">@Name</span>
+            <span class="summary text-ellipsis">@SummaryText</span>
+            <PreviewGround class="chips">
+                @foreach (FilterBlock block in ShownBlockList)
+                {
+                    <BlockPreviewChip @key="block.ID" Block="block"/>
+                }
+            </PreviewGround>
+            @if (HasOutdated)
             {
-                <BlockPreviewChip @key="block.ID" Block="block"/>
+                <MaterialIcon class="outdated" Icon="warning" Size="IconSizeEnum.Small" title="Uses outdated items" aria-label="Uses outdated items"/>
             }
-        </PreviewGround>
-        @if (HasOutdated)
-        {
-            <MaterialIcon class="outdated" Icon="warning" Size="IconSizeEnum.Small" title="Uses outdated items" aria-label="Uses outdated items"/>
-        }
-    </a>
+        </a>
 
-    <Button class="more" Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@ActionsLabel" aria-haspopup="menu" popovertarget="@MenuID">
-        <MaterialIcon Icon="more_vert" Size="IconSizeEnum.ExtraSmall"/>
-    </Button>
-    <GroupContextMenu @ref="_menu" GroupID="GroupID" Place="@GroupContextMenu.PlaceList"/>
-</div>
+        <Button class="more" Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@ActionsLabel" aria-haspopup="menu" popovertarget="@MenuID">
+            <MaterialIcon Icon="more_vert" Size="IconSizeEnum.ExtraSmall"/>
+        </Button>
+        <GroupContextMenu @ref="_menu" GroupID="GroupID" Place="@GroupContextMenu.PlaceList"/>
+    </div>
+}
 
 @code {
 
@@ -50,7 +53,8 @@
 
     private GroupContextMenu? _menu;
 
-    private FilterGroup Group => GroupSelection.Value;
+    private FilterGroup Group => GroupSelection.Value!;
+    private bool Exists => GroupSelection.Value is not null;
     private string Name => string.IsNullOrWhiteSpace(Group.Name) ? "Unnamed group" : Group.Name;
     private string Href => FilterLocation.GroupPath(GroupID);
     private string MenuID => GroupContextMenu.MenuID(GroupID, GroupContextMenu.PlaceList);
@@ -63,7 +67,7 @@
     protected override void OnInitialized()
     {
         base.OnInitialized();
-        GroupSelection.Select(FilterFeatureState.SelectGroup(GroupID));
+        GroupSelection.Select(FilterSelectors.SelectGroup(GroupID));
     }
 
     private Task ChangeSelectedHandler(bool _) => OnToggle.InvokeAsync();

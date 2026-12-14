@@ -14,6 +14,8 @@ public sealed class FakeFileDialogs : IFileDialogs
 
     public bool ThrowOnSave { get; set; }
 
+    public bool ThrowOnOpen { get; set; }
+
     public List<(string Name, string Extension, string Content)> SavedList { get; } = [];
 
     // The folder each dialog was asked to open in.
@@ -23,12 +25,16 @@ public sealed class FakeFileDialogs : IFileDialogs
     {
         FolderList.Add(folder);
 
+        if (ThrowOnOpen) throw new IOException("file is locked");
+
         return Task.FromResult(TextToOpen);
     }
 
     public Task<List<string>> OpenTextList(string title, string extension, string folder)
     {
         FolderList.Add(folder);
+
+        if (ThrowOnOpen) throw new IOException("file is locked");
 
         return Task.FromResult(TextListToOpen);
     }

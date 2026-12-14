@@ -28,7 +28,7 @@ public class FilterStoreTest : IDisposable
     private static Filter FilterOf(FilterGroupExport package)
     {
         Filter filter = new() { Name = "Test", GroupList = [package.Group] };
-        foreach (FilterColorExport color in package.ColorList) filter.CustomColorCollection[color.Type] = [.. filter.CustomColorCollection[color.Type], color.Color];
+        foreach (FilterColorExport color in package.ColorList) filter = filter.WithColorList(color.Type, [.. filter.GetColorList(color.Type), color.Color]);
 
         return filter;
     }

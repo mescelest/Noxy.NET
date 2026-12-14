@@ -12,9 +12,9 @@ namespace Noxy.NET.MediaPlayer.API.Hubs;
 
 public class MediaHub(IDeviceRegistryService serviceDeviceRegistry, ILiveSessionService serviceLiveSession, ILogger<MediaHub> logger) : Hub
 {
-    // The sessions of the account. The device is in one of them only when it was there before (a new connection of a device that never left, or one that dropped a moment ago); otherwise it is in none and the client decides what to join.
+    // The sessions of the account. The device is in one of them only when it was there before (a new connection of a device that never left, or one that dropped a moment ago), and then the answer holds its queue and state too; otherwise it is in none and the client decides what to join.
     [HubMethodName(nameof(MediaHubMethodEnum.RegisterDevice))]
-    public async Task<List<ResponseSession>> RegisterDevice(RequestRegisterDevice request)
+    public async Task<ResponseRegistration> RegisterDevice(RequestRegisterDevice request)
     {
         Guid userID = GetUserID();
         request.EnsureValid(Context.GetHttpContext()?.RequestServices);
@@ -30,13 +30,16 @@ public class MediaHub(IDeviceRegistryService serviceDeviceRegistry, ILiveSession
         }
 
         sessionID ??= await serviceLiveSession.Rejoin(userID, request.DeviceID);
+        ResponseQueue? queue = null;
+        ResponsePlayerState? state = null;
         if (sessionID is not null)
         {
             await serviceLiveSession.ReleaseActive(userID, request.DeviceID);
-            await SendSessionToCaller(userID, request.DeviceID);
+            queue = serviceLiveSession.GetQueue(userID, request.DeviceID);
+            state = serviceLiveSession.GetState(userID, request.DeviceID);
         }
 
-        return serviceLiveSession.GetSessionList(userID);
+        return new() { SessionList = serviceLiveSession.GetSessionList(userID), Queue = queue, State = state };
     }
 
     [HubMethodName(nameof(MediaHubMethodEnum.RenameDevice))]

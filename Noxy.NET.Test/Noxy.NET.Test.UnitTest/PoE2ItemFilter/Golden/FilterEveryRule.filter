@@ -1,0 +1,65 @@
+# Sample
+
+## Custom Colors
+### Border
+#
+# Border: 8 9 10 (#08090AFF)
+# Border two: 11 12 13 (#0B0C0DFF)
+#
+### Text
+#
+# Shared text: 1 2 3 4 (#01020304)
+# Other text: 5 6 7 (#050607FF)
+#
+### Background
+#
+# Back: 14 15 16 17 (#0E0F1011)
+# Back two: 18 19 20 (#121314FF)
+#
+## Everything
+
+Show
+    BaseType == "Chaos Orb" "Warden Bow"
+    SetTextColor 1 2 3 4
+    SetBorderColor 8 9 10
+    SetBackgroundColor 14 15 16 17
+    SetFontSize 40
+    PlayEffect Blue Temp
+    MinimapIcon 0 Green Star
+    Rarity > Unique
+    AreaLevel >= 5
+    DropLevel >= 5
+    ItemLevel >= 5
+    WaystoneTier >= 5
+    GemLevel >= 5
+    BaseArmour >= 5
+    BaseEnergyShield >= 5
+    BaseEvasion >= 5
+    BaseWard >= 5
+    Height >= 5
+    Width >= 5
+    Quality >= 5
+    Sockets >= 5
+    StackSize >= 5
+    Corrupted False
+    Mirrored False
+    FracturedItem False
+    Identified False
+    IsVaalUnique False
+    TwiceCorrupted False
+    AlwaysShow False
+    PlayAlertSound 7
+    PlayAlertSoundPositional 7
+    CustomAlertSound ding.mp3
+    CustomAlertSoundOptional ding.mp3
+    DisableDropSound
+    EnableDropSound
+
+Hide
+    SetTextColor 1 2 3 4
+
+Show
+    BaseType == "Warden Bow"
+
+Show
+

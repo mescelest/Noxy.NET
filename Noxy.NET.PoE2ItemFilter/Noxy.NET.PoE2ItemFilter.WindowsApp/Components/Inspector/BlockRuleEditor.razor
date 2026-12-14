@@ -1,34 +1,37 @@
 @inject IDispatcher Dispatcher
-@inject IStateSelection<FilterFeatureState, FilterBlock> BlockSelection
+@inject IStateSelection<FilterState, FilterBlock?> BlockSelection
 @inherits BaseComponentElementFluxor
 
-<div @attributes="AdditionalAttributes" class="@CssClass">
-    <div class="toolbar">
-        <InputControlCheckbox class="visibility" Option="true" aria-label="Block visibility" @bind-Value:get="Block.IsShow" @bind-Value:set="OnCheckboxShowChange">
-            <span class="label">@VisibilityText</span>
-        </InputControlCheckbox>
-        <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" @onclick="OnButtonRuleAddClick">
-            <MaterialIcon Icon="add" Size="IconSizeEnum.Small"/>
-            Add rule
-        </Button>
-    </div>
-
-    <SortableList class="list" List="EditableRuleList" KeySelector="GetRowKey" HandleClass="row" DragClass="row" FilterSelector="@ControlSelector" OnUpdate="OnSortableListUpdate">
-        <div @key="context.Item.ID" class="row">
-            <div class="body">
-                <InputControlSelect TOption="FilterKeywordEnum" OptionList="_availableKeywords" @bind-Value:get="context.Item.Keyword" @bind-Value:set="v => OnSelectRuleKeywordChange(context.Item.ID, v)">
-                    <ChildContent Context="keyword">
-                        @keyword.ToTextString()
-                    </ChildContent>
-                </InputControlSelect>
-                <RuleComponentDispatcher GroupID="GroupID" BlockID="BlockID" Rule="context.Item"/>
-            </div>
-            <Button Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="Remove rule" title="Remove rule" @onclick="() => OnButtonRuleRemoveClick(context.Item.ID)">
-                <MaterialIcon Icon="close" Size="IconSizeEnum.Small"/>
+@if (Exists)
+{
+    <div @attributes="AdditionalAttributes" class="@CssClass">
+        <div class="toolbar">
+            <InputControlCheckbox class="visibility" Option="true" aria-label="Block visibility" @bind-Value:get="Block.IsShow" @bind-Value:set="OnCheckboxShowChange">
+                <span class="label">@VisibilityText</span>
+            </InputControlCheckbox>
+            <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" @onclick="OnButtonRuleAddClick">
+                <MaterialIcon Icon="add" Size="IconSizeEnum.Small"/>
+                Add rule
             </Button>
         </div>
-    </SortableList>
-</div>
+
+        <SortableList class="list" List="EditableRuleList" KeySelector="GetRowKey" HandleClass="row" DragClass="row" FilterSelector="@ControlSelector" OnUpdate="OnSortableListUpdate">
+            <div @key="context.Item.ID" class="row">
+                <div class="body">
+                    <InputControlSelect TOption="FilterKeywordEnum" OptionList="_availableKeywords" @bind-Value:get="context.Item.Keyword" @bind-Value:set="v => OnSelectRuleKeywordChange(context.Item.ID, v)">
+                        <ChildContent Context="keyword">
+                            @keyword.ToTextString()
+                        </ChildContent>
+                    </InputControlSelect>
+                    <RuleComponentDispatcher GroupID="GroupID" BlockID="BlockID" Rule="context.Item"/>
+                </div>
+                <Button Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="Remove rule" title="Remove rule" @onclick="() => OnButtonRuleRemoveClick(context.Item.ID)">
+                    <MaterialIcon Icon="close" Size="IconSizeEnum.Small"/>
+                </Button>
+            </div>
+        </SortableList>
+    </div>
+}
 
 @code {
 
@@ -45,7 +48,8 @@
     private const string ControlSelector = "input, select, textarea, button, label, a, dialog, [popover]";
 
     private string VisibilityText => Block.IsShow ? "Show" : "Hide";
-    private FilterBlock Block => BlockSelection.Value;
+    private FilterBlock Block => BlockSelection.Value!;
+    private bool Exists => BlockSelection.Value is not null;
     private IReadOnlyList<FilterRule> EditableRuleList => [.. Block.RuleList.Where(IsOfKind)];
 
     private static bool IsOfKind(FilterRule rule) => !rule.Keyword.IsStyling;
@@ -56,40 +60,24 @@
     {
         base.OnInitialized();
 
-        BlockSelection.Select(FilterFeatureState.SelectBlock(GroupID, BlockID));
+        BlockSelection.Select(FilterSelectors.SelectBlock(GroupID, BlockID));
     }
 
 
-    private void OnCheckboxShowChange(bool value)
-    {
-        Dispatcher.Dispatch(new FilterFeatureReducers.SetBlockAction(GroupID, Block with { IsShow = value }));
-    }
+    private void OnCheckboxShowChange(bool value) => Dispatcher.Dispatch(new SetBlockVisibilityAction(GroupID, BlockID, value));
 
-    private void OnButtonRuleAddClick()
-    {
-        Dispatcher.Dispatch(new FilterFeatureReducers.SetRuleAction(GroupID, BlockID, FilterRule.DefaultCondition));
-    }
+    private void OnButtonRuleAddClick() => Dispatcher.Dispatch(new AddConditionAction(GroupID, BlockID));
 
-    private void OnSelectRuleKeywordChange(Guid ruleId, FilterKeywordEnum keyword)
-    {
-        FilterRule rule = FilterRule.FromKeyword(keyword) with { ID = ruleId };
-        Dispatcher.Dispatch(new FilterFeatureReducers.SetRuleAction(GroupID, BlockID, rule));
-    }
+    private void OnSelectRuleKeywordChange(Guid ruleId, FilterKeywordEnum keyword) => Dispatcher.Dispatch(new ChangeRuleKeywordAction(GroupID, BlockID, ruleId, keyword));
 
-    private void OnButtonRuleRemoveClick(Guid ruleId)
-    {
-        Dispatcher.Dispatch(new FilterFeatureReducers.RemoveRuleAction(GroupID, BlockID, ruleId));
-    }
+    private void OnButtonRuleRemoveClick(Guid ruleId) => Dispatcher.Dispatch(new RemoveRuleAction(GroupID, BlockID, ruleId));
 
+    // The list shows the rules of one kind; the block keeps all of them in one order, so the place is that of the rule it is dropped on.
     private void OnSortableListUpdate((int IndexOld, int IndexNew) indices)
     {
-        // The list shows the rules of one kind; the block keeps all of them in one order, so the place is that of the rule it is dropped on.
         IReadOnlyList<FilterRule> shownList = EditableRuleList;
-        FilterRule ruleToMove = shownList[indices.IndexOld];
-        FilterRule ruleAtPlace = shownList[indices.IndexNew];
-        int indexInBlock = Block.RuleList.ToList().FindIndex(rule => rule.ID == ruleAtPlace.ID);
 
-        Dispatcher.Dispatch(new FilterFeatureReducers.MoveRuleAction(GroupID, BlockID, ruleToMove.ID, indexInBlock));
+        Dispatcher.Dispatch(new MoveRuleAction(GroupID, BlockID, shownList[indices.IndexOld].ID, shownList[indices.IndexNew].ID));
     }
 
 }

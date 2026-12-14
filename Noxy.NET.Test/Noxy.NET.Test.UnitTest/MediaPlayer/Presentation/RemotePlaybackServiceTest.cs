@@ -37,6 +37,11 @@ public class RemotePlaybackServiceTest
         return new() { SessionID = Guid.CreateVersion7(), Title = null, Artist = null, AlbumID = null, IsPlaying = false, MemberList = [.. memberList] };
     }
 
+    private static ResponseRegistration Registration(params ResponseSession[] sessionList)
+    {
+        return new() { SessionList = [.. sessionList], Queue = null, State = null };
+    }
+
     private static ResponsePlayerState State(Guid? activeDeviceID, long revision, bool isPlaying = true, double position = 10, Guid? itemID = null)
     {
         return new()
@@ -54,7 +59,7 @@ public class RemotePlaybackServiceTest
     private async Task<Guid> Connect(params ResponseDevice[] otherDeviceList)
     {
         Guid me = await _serviceDevice.GetDeviceID();
-        _hub.InvokeHandler = (method, _) => method == MediaHubMethodEnum.RegisterDevice ? (List<ResponseSession>)[SessionOf([Device(me, "Me", false), .. otherDeviceList])] : null;
+        _hub.InvokeHandler = (method, _) => method == MediaHubMethodEnum.RegisterDevice ? Registration(SessionOf([Device(me, "Me", false), .. otherDeviceList])) : null;
         _hub.RaiseConnected();
 
         return me;
@@ -66,7 +71,7 @@ public class RemotePlaybackServiceTest
         Guid me = await _serviceDevice.GetDeviceID();
         _hub.InvokeHandler = (method, _) => method switch
         {
-            MediaHubMethodEnum.RegisterDevice => (List<ResponseSession>)[.. sessionList],
+            MediaHubMethodEnum.RegisterDevice => Registration(sessionList),
             MediaHubMethodEnum.JoinSession => true,
             _ => null
         };
@@ -476,59 +481,76 @@ public class RemotePlaybackServiceTest
         Assert.Equal([(forController, false), (forActive, true)], _queue.SnapshotList);
     }
 
-    [Fact]
-    public async Task TheQueueOfASessionSomebodyPlays_PushedWhileRegistering_IsTakenOnceTheAnswerSaysSo()
+    // The device registers into a session the server says it is in, with the queue and state of it in the answer.
+    private async Task<Guid> ConnectIntoSession(ResponseQueue queue, ResponsePlayerState state, params ResponseDevice[] otherDeviceList)
     {
         Guid me = await _serviceDevice.GetDeviceID();
+        ResponseSession session = SessionOf([Device(me, "Me", state.ActiveDeviceID == me), .. otherDeviceList]);
+        _hub.InvokeHandler = (method, _) => method == MediaHubMethodEnum.RegisterDevice ? new ResponseRegistration { SessionList = [session], Queue = queue, State = state } : null;
+        _hub.RaiseConnected();
+
+        return me;
+    }
+
+    [Fact]
+    public async Task TheQueueInTheRegistrationAnswer_OfASessionSomebodyPlays_IsTaken()
+    {
         Guid other = Guid.NewGuid();
         ResponseQueue sessionQueue = Queue(4);
-        _hub.InvokeHandler = (method, _) =>
-        {
-            if (method != MediaHubMethodEnum.RegisterDevice) return null;
 
-            _hub.RaiseQueueSnapshot(sessionQueue);
-            _hub.RaisePlayerStateChanged(State(other, 3));
-            return (List<ResponseDevice>)[Device(me, "Me", false), Device(other, "Phone", true)];
-        };
-
-        _hub.RaiseConnected();
+        await ConnectIntoSession(sessionQueue, State(other, 3), Device(other, "Phone", true));
 
         Assert.Equal([(sessionQueue, false)], _queue.SnapshotList);
     }
 
-    // A device that reconnects while playing can have claimed the session before its registration is answered. The queue the server pushed before that claim is then the old one.
+    // Also the case of a device that claimed while registering: the queue in the answer is from before the claim.
     [Fact]
-    public async Task TheQueuePushedWhileRegistering_IsNotTaken_WhenThisDeviceIsTheActiveOneByThen()
+    public async Task TheQueueInTheRegistrationAnswer_IsNotTaken_WhenThisDeviceIsTheActiveOne()
     {
         Guid me = await _serviceDevice.GetDeviceID();
-        _hub.InvokeHandler = (method, _) =>
-        {
-            if (method != MediaHubMethodEnum.RegisterDevice) return null;
 
-            _hub.RaiseQueueSnapshot(Queue(4));
-            return (List<ResponseSession>)[SessionOf([Device(me, "Me", true)])];
-        };
-
-        _hub.RaiseConnected();
+        await ConnectIntoSession(Queue(4), State(me, 3));
 
         Assert.Equal(me, _service.ActiveDeviceID);
         Assert.Empty(_queue.SnapshotList);
     }
 
     [Fact]
-    public async Task TheQueueOfASessionNobodyPlays_PushedWhileRegistering_IsNotTaken_SoThisDeviceKeepsItsOwnCopy()
+    public async Task TheQueueInTheRegistrationAnswer_OfASessionNobodyPlays_IsNotTaken_SoThisDeviceKeepsItsOwnCopy()
+    {
+        await ConnectIntoSession(Queue(4), State(null, 3, false));
+
+        Assert.Empty(_queue.SnapshotList);
+    }
+
+    [Fact]
+    public async Task TheStateInTheRegistrationAnswer_IsShown()
+    {
+        Guid other = Guid.NewGuid();
+
+        await ConnectIntoSession(Queue(4), State(other, 3, position: 42), Device(other, "Phone", true));
+
+        Assert.Equal(42, _service.Remote?.State.PositionSeconds);
+        Assert.Equal(PlaybackRoleEnum.Controller, _service.Role);
+    }
+
+    // A report that arrives before the answer is handled is newer than what the answer holds.
+    [Fact]
+    public async Task AStatePushedWhileRegistering_IsNotReplacedByTheOneInTheAnswer()
     {
         Guid me = await _serviceDevice.GetDeviceID();
+        ResponseSession session = SessionOf(Device(me, "Me", false));
         _hub.InvokeHandler = (method, _) =>
         {
             if (method != MediaHubMethodEnum.RegisterDevice) return null;
 
-            _hub.RaiseQueueSnapshot(Queue(4));
-            return (List<ResponseDevice>)[Device(me, "Me", false)];
+            _hub.RaisePlayerStateChanged(State(me, 4));
+            return new ResponseRegistration { SessionList = [session], Queue = Queue(4), State = State(null, 3, false) };
         };
 
         _hub.RaiseConnected();
 
+        Assert.Equal(me, _service.ActiveDeviceID);
         Assert.Empty(_queue.SnapshotList);
     }
 

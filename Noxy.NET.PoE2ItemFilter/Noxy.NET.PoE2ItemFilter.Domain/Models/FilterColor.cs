@@ -4,11 +4,11 @@ namespace Noxy.NET.PoE2ItemFilter.Domain.Models;
 
 public record FilterColor : FilterEntity
 {
-    public string Name { get; set; } = string.Empty;
-    public int Red { get; set; } = 255;
-    public int Green { get; set; } = 255;
-    public int Blue { get; set; } = 255;
-    public int Alpha { get; set; } = 255;
+    public string Name { get; init; } = string.Empty;
+    public int Red { get; init; } = 255;
+    public int Green { get; init; } = 255;
+    public int Blue { get; init; } = 255;
+    public int Alpha { get; init; } = 255;
 
     public override string ToString() => Alpha < 255 ? $"{Red} {Green} {Blue} {Alpha}" : $"{Red} {Green} {Blue}";
 

@@ -1,4 +1,4 @@
-@inject IState<FilterFeatureState> StateFilter
+@inject IStateSelection<FilterState, FilterGroup?> GroupSelection
 @inject IDispatcher Dispatcher
 @inherits BaseComponentElementFluxor
 
@@ -33,19 +33,23 @@
     [Parameter, EditorRequired]
     public Guid GroupID { get; set; }
 
-    private bool Exists => FilterFeatureState.SelectGroupExists(GroupID)(StateFilter.Value);
-    private string Name => FilterFeatureState.SelectGroupName(GroupID)(StateFilter.Value);
-    private string CountsText => CountText.Of(FilterFeatureState.SelectGroup(GroupID)(StateFilter.Value).BlockCount, "block");
+    private FilterGroup Group => GroupSelection.Value!;
+    private bool Exists => GroupSelection.Value is not null;
+    private string Name => Group.Name;
+    private string CountsText => CountText.Of(Group.BlockCount, "block");
     private string MenuID => GroupContextMenu.MenuID(GroupID, GroupContextMenu.PlaceHeader);
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        GroupSelection.Select(FilterSelectors.SelectGroup(GroupID));
+    }
 
     private void ChangeNameHandler(string? value)
     {
-        FilterGroup? group = StateFilter.Value.Filter.GroupList.FirstOrDefault(x => x.ID == GroupID);
-        if (group is null) return;
-
-        Dispatcher.Dispatch(new FilterFeatureReducers.SetGroupAction(group with { Name = value ?? string.Empty }));
+        Dispatcher.Dispatch(new RenameGroupAction(GroupID, value ?? string.Empty));
     }
 
-    private void ClickAddBlockHandler() => Dispatcher.Dispatch(new FilterFeatureReducers.SetBlockAction(GroupID, FilterBlock.Default));
+    private void ClickAddBlockHandler() => Dispatcher.Dispatch(new AddBlockAction(GroupID));
 
 }

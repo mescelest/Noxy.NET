@@ -307,7 +307,7 @@ public class RemotePlaybackFlowTest
         Assert.True(await winner.ReceivesNone(MediaHubEventEnum.PlayerStateChanged, Short));
         Assert.True(await winner.ReceivesNone(MediaHubEventEnum.QueueChanged, Short));
         Assert.True(await winner.ReceivesNone(MediaHubEventEnum.QueueSnapshot, Short));
-        ResponseDevice active = Assert.Single(Assert.Single(await joining.Register()).MemberList, x => x.IsActive);
+        ResponseDevice active = Assert.Single(Assert.Single((await joining.Register()).SessionList).MemberList, x => x.IsActive);
         Assert.Equal(winner.DeviceID, active.DeviceID);
     }
 
@@ -401,7 +401,7 @@ public class RemotePlaybackFlowTest
 
         await using HubClient after = await HubClient.Connect(factory, user.Token, "Laptop", deviceID);
 
-        ResponseSession session = Assert.Single(await after.Register());
+        ResponseSession session = Assert.Single((await after.Register()).SessionList);
         Assert.Equal(observer.DeviceID, Assert.Single(session.MemberList).DeviceID);
     }
 
@@ -464,7 +464,7 @@ public class RemotePlaybackFlowTest
         Assert.Equal(homeCurrent, (await phone.RequestSnapshot())?.Current);
         await phone.Leave();
         Assert.Null(await phone.RequestSnapshot());
-        Assert.Equal(homeSession, Assert.Single((await phone.Register()).Where(x => x.MemberList.Any(y => y.DeviceID == home.DeviceID))).SessionID);
+        Assert.Equal(homeSession, Assert.Single((await phone.Register()).SessionList.Where(x => x.MemberList.Any(y => y.DeviceID == home.DeviceID))).SessionID);
         Assert.True(await outsider.ReceivesNothing(Short));
     }
 

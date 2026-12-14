@@ -1,4 +1,5 @@
 using Fluxor;
+using Noxy.NET.MediaPlayer.Presentation.Enums;
 using Noxy.NET.MediaPlayer.Presentation.Extensions;
 
 namespace Noxy.NET.MediaPlayer.Presentation.Features.Library;
@@ -15,13 +16,16 @@ public static class FeatureLibraryReducers
     [ReducerMethod]
     public static FeatureLibraryState ReduceStateLoaded(FeatureLibraryState state, ActionLibraryStateLoaded action)
     {
-        return state with { StateMap = action.StateList.ToDictionary(x => x.MediaFileID, x => x.State) };
+        Dictionary<Guid, FileSyncStateEnum> stateMap = action.StateList.ToDictionary(x => x.MediaFileID, x => x.State);
+        bool isSame = stateMap.Count == state.StateMap.Count && stateMap.All(x => state.StateMap.TryGetValue(x.Key, out FileSyncStateEnum held) && held == x.Value);
+
+        return isSame ? state : state with { StateMap = stateMap };
     }
 
     [ReducerMethod]
     public static FeatureLibraryState ReduceOutdatedLoaded(FeatureLibraryState state, ActionLibraryOutdatedLoaded action)
     {
-        return state with { OutdatedSet = [.. action.IDList] };
+        return state.OutdatedSet.SetEquals(action.IDList) ? state : state with { OutdatedSet = [.. action.IDList] };
     }
 
     [ReducerMethod]

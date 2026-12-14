@@ -172,9 +172,16 @@ public class FrontendQueueFlowTest
         await frontend.Control.Next();
         Assert.Equal(b.ID, frontend.Player.Current?.MediaFileID);
 
+        // The store drops the file before the queue hears of it. The queue subscribed first, so by the time this handler runs it has marked its current item.
+        TaskCompletionSource removed = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        frontend.Sync.LibraryDiffApplied += diff =>
+        {
+            if (diff.RemovedIDList.Contains(b.ID)) removed.TrySetResult();
+        };
+
         HttpResponseMessage response = await api.Delete(account.Token, b.ID);
         response.EnsureSuccessStatusCode();
-        await FrontendClient.WaitFor(async () => (await frontend.Store.GetMediaFileList()).All(x => x.ID != b.ID), "the delete push");
+        await removed.Task.WaitAsync(TimeSpan.FromSeconds(15), TestContext.Current.CancellationToken);
 
         // It plays on to its end, then the next one follows and the deleted one never entered history.
         Assert.Equal(b.ID, frontend.Player.Current?.MediaFileID);

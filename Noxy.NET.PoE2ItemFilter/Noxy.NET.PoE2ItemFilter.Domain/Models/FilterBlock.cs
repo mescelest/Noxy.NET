@@ -1,4 +1,5 @@
-﻿using System.ComponentModel;
+﻿using System.Collections.Immutable;
+using System.ComponentModel;
 using System.Text.Json.Serialization;
 using Noxy.NET.PoE2ItemFilter.Domain.Abstractions;
 using Noxy.NET.PoE2ItemFilter.Domain.Enums;
@@ -7,12 +8,12 @@ namespace Noxy.NET.PoE2ItemFilter.Domain.Models;
 
 public record FilterBlock : FilterEntity
 {
-    public string Name { get; set; } = string.Empty;
-    public bool IsShow { get; set; } = true;
+    public string Name { get; init; } = string.Empty;
+    public bool IsShow { get; init; } = true;
 
-    public HashSet<string> ClassList { get; } = [];
-    public HashSet<BaseType> BaseTypeList { get; init; } = [];
-    public IReadOnlyList<FilterRule> RuleList { get; init; } = [];
+    public IReadOnlyList<string> ClassList { get; init => field = WithoutDuplicates(value); } = ImmutableList<string>.Empty;
+    public IReadOnlyList<BaseType> BaseTypeList { get; init => field = WithoutDuplicates(value); } = ImmutableList<BaseType>.Empty;
+    public IReadOnlyList<FilterRule> RuleList { get; init => field = value?.ToImmutableList() ?? ImmutableList<FilterRule>.Empty; } = ImmutableList<FilterRule>.Empty;
 
     public static FilterBlock Default => new() { Name = "New block" };
 
@@ -27,6 +28,8 @@ public record FilterBlock : FilterEntity
         if (color is null) return existing is null ? this : this with { RuleList = [.. RuleList.Where(r => r.ID != existing.ID)] };
 
         if (existing is null) return this with { RuleList = [.. RuleList, new FilterRule<FilterColor?> { Keyword = keyword, Value = color }] };
+
+        if (((FilterRule<FilterColor?>)existing).Value == color) return this;
 
         FilterRule changed = ((FilterRule<FilterColor?>)existing) with { Value = color };
         return this with { RuleList = [.. RuleList.Select(r => r.ID == existing.ID ? changed : r)] };
@@ -116,29 +119,41 @@ public record FilterBlock : FilterEntity
     [JsonIgnore]
     public int OutdatedCount => BaseTypeList.Count(x => x.IsOutdated);
 
-    protected FilterBlock(FilterBlock other) : base(other)
+    // The list in the order given, each item once. Not a hash set: its order would be its own.
+    private static ImmutableList<T> WithoutDuplicates<T>(IReadOnlyList<T>? value)
     {
-        Name = other.Name;
-        IsShow = other.IsShow;
-        ClassList = [.. other.ClassList];
-        BaseTypeList = [.. other.BaseTypeList];
-        RuleList = other.RuleList.Select(r => r with { }).ToList();
+        if (value is null) return ImmutableList<T>.Empty;
+        if (value is ImmutableList<T> list && list.Distinct().Count() == list.Count) return list;
+
+        return [.. value.Distinct()];
     }
 
-    public List<FilterRule> MoveRule(Guid id, int indexNew)
-    {
-        List<FilterRule> list = RuleList.ToList();
-        int indexOld = list.FindIndex(r => r.ID == id);
-        if (indexOld == -1 || indexNew < 0 || indexNew >= list.Count || indexOld == indexNew) return list;
+    // The same block under new IDs, its rules too.
+    public FilterBlock CopyWithNewIDs() => this with { ID = Guid.NewGuid(), RuleList = [.. RuleList.Select(x => x with { ID = Guid.NewGuid() })] };
 
-        FilterRule item = list[indexOld];
-        list.RemoveAt(indexOld);
-        list.Insert(indexNew, item);
-        return list;
+    // This block when it has no such rule, or the change leaves the rule as it is.
+    public FilterBlock WithRule(Guid ruleID, Func<FilterRule, FilterRule> change)
+    {
+        if (RuleList.FirstOrDefault(x => x.ID == ruleID) is not { } rule) return this;
+
+        FilterRule changed = change(rule);
+
+        return ReferenceEquals(changed, rule) ? this : this with { RuleList = [.. RuleList.Select(x => ReferenceEquals(x, rule) ? changed : x)] };
     }
 
-    public List<FilterRule> RemoveRule(Guid ruleId)
+    // The rule takes the place of the target. This block when either is not in it, or they are the same one.
+    public FilterBlock WithRuleMovedTo(Guid ruleID, Guid targetRuleID)
     {
-        return RuleList.Where(r => r.ID != ruleId).ToList();
+        ImmutableList<FilterRule> list = RuleList.ToImmutableList();
+        int current = list.FindIndex(x => x.ID == ruleID);
+        int target = list.FindIndex(x => x.ID == targetRuleID);
+        if (current == -1 || target == -1 || current == target) return this;
+
+        return this with { RuleList = list.RemoveAt(current).Insert(target, list[current]) };
+    }
+
+    public FilterBlock RemoveRule(Guid ruleID)
+    {
+        return RuleList.All(x => x.ID != ruleID) ? this : this with { RuleList = [.. RuleList.Where(x => x.ID != ruleID)] };
     }
 }

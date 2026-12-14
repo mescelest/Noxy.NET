@@ -3,7 +3,7 @@ using Microsoft.Extensions.Logging;
 using Noxy.NET.PoE2ItemFilter.Application.Interfaces;
 using Noxy.NET.PoE2ItemFilter.Persistence;
 using Noxy.NET.PoE2ItemFilter.Presentation;
-using Noxy.NET.PoE2ItemFilter.Presentation.Features;
+using Noxy.NET.PoE2ItemFilter.Presentation.Features.Editing;
 using Noxy.NET.PoE2ItemFilter.Storage;
 using Noxy.NET.PoE2ItemFilter.WindowsApp.Services;
 using Noxy.NET.Shared.UI.Interfaces;
@@ -23,7 +23,7 @@ public static class MauiProgram
         builder.Services.AddFluxor(options =>
         {
             options.ScanAssemblies(typeof(MauiProgram).Assembly);
-            options.ScanAssemblies(typeof(FilterFeatureState).Assembly);
+            options.ScanAssemblies(typeof(FilterState).Assembly);
         });
         builder.Services.AddPoE2ItemFilterPresentation();
         builder.Services.AddSingleton<IFilterStore>(services => new FilterStore(Path.Combine(FileSystem.AppDataDirectory, AppConstants.FolderRecovery), services.GetRequiredService<IBaseTypeCatalog>()));

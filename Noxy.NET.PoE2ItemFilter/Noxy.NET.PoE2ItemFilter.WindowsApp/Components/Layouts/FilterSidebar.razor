@@ -1,4 +1,5 @@
-@inject IState<FilterFeatureState> StateFilter
+@inject IState<FilterFileState> StateFile
+@inject IStateSelection<FilterState, Filter> FilterSelection
 @inject IDispatcher Dispatcher
 @inject NavigationManager Navigation
 @inherits BaseComponentElementFluxor
@@ -6,7 +7,7 @@
 <nav @attributes="AdditionalAttributes" class="@CssClass" aria-label="Filter overview">
     <div class="head">
         <h2 class="name text-ellipsis" title="@FilterName">@FilterName</h2>
-        <Button Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="Compile and save" title="Compile and save" disabled="@IsLoading" @onclick="ClickCompileHandler">
+        <Button Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="Compile and save" title="Compile and save" disabled="@IsBusy" @onclick="ClickCompileHandler">
             <MaterialIcon Icon="save" Size="IconSizeEnum.ExtraSmall"/>
         </Button>
         <Button Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="Filter actions" title="Filter actions" aria-haspopup="menu" popovertarget="@MenuID">
@@ -79,18 +80,19 @@
 
     private const string MenuID = "filter-menu";
 
-    private string FilterName => StateFilter.Value.Filter.Name;
-    private bool IsLoading => StateFilter.Value.IsLoading;
-    private List<FilterGroup> GroupList => [.. StateFilter.Value.Filter.GroupList];
-    private (Guid GroupID, Guid BlockID)? FirstOutdated => StateFilter.Value.Filter.FirstOutdated();
-    private string OutdatedText => CountText.Of(StateFilter.Value.Filter.OutdatedCount, "outdated item");
+    private Filter Filter => FilterSelection.Value;
+    private string FilterName => Filter.Name;
+    private bool IsBusy => StateFile.Value.IsBusy;
+    private List<FilterGroup> GroupList => [.. Filter.GroupList];
+    private (Guid GroupID, Guid BlockID)? FirstOutdated => Filter.FirstOutdated();
+    private string OutdatedText => CountText.Of(Filter.OutdatedCount, "outdated item");
 
     private List<ContextMenuItem> MenuItemList =>
     [
-        ContextMenuItem.Item("Import groups", Run(new FilterFeatureReducers.ImportGroupAction()), icon: "file_open"),
-        ContextMenuItem.Item("Import filter", Run(new FilterFeatureReducers.ImportFilterAction()), icon: "folder_open"),
+            ContextMenuItem.Item("Import groups", Run(new ImportGroupsAction()), icon: "file_open"),
+            ContextMenuItem.Item("Import filter", Run(new ImportFilterAction()), icon: "folder_open"),
             ContextMenuItem.Separator(),
-        ContextMenuItem.Item("Export filter", Run(new FilterFeatureReducers.ExportFilterAction()), icon: "download")
+            ContextMenuItem.Item("Export filter", Run(new ExportFilterAction()), icon: "download")
     ];
 
     // What the address of the page names: the group that is open, and the block of it that is shown.
@@ -131,6 +133,7 @@
     protected override void OnInitialized()
     {
         base.OnInitialized();
+        FilterSelection.Select(state => state.Filter);
         Navigation.LocationChanged += LocationChangedHandler;
     }
 
@@ -160,13 +163,13 @@
         };
     }
 
-    private void ClickCompileHandler() => Dispatcher.Dispatch(new FilterFeatureReducers.SaveFilterAction());
-    private void ClickAddGroupHandler() => Dispatcher.Dispatch(new FilterFeatureReducers.SetGroupAction(FilterGroup.Default));
+    private void ClickCompileHandler() => Dispatcher.Dispatch(new SaveFilterAction());
+    private void ClickAddGroupHandler() => Dispatcher.Dispatch(new AddGroupAction());
 
     private void MoveHandler((int IndexOld, int IndexNew) indices)
     {
         FilterGroup group = GroupList[indices.IndexOld];
-        Dispatcher.Dispatch(new FilterFeatureReducers.MoveGroupToIndexAction(group.ID, indices.IndexNew));
+        Dispatcher.Dispatch(new MoveGroupAction(group.ID, indices.IndexNew));
     }
 
 }

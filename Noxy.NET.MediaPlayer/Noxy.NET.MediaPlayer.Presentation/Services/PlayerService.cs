@@ -55,6 +55,9 @@ public class PlayerService(
     // The song in the audio player. The queue can be replaced under it (a session that was joined), and then it is not the one to resume.
     private Guid _loadedMediaFileID;
 
+    // The play that loaded that song. A newer one that has begun (the queue moves on before the old file is let go of) means the loaded song is on its way out and the queue's current one is on its way in: neither is a paused file to let go of for a tag write.
+    private int _loadedVersion;
+
     // A play was asked for and no pause since. The device reports Playing only after it has opened and buffered the file, a moment after Play returned, so this, not the device, tells a file that is about to play from one that is paused: a tag write must not let go of it.
     private bool _isPlayRequested;
 
@@ -64,6 +67,9 @@ public class PlayerService(
     // The file was let go of for a tag write and has not been loaded again; a play that was asked for meanwhile makes the reload play.
     private bool _isReleased;
     private bool _playAfterReload;
+
+    // Where the song is while its file is away for a tag write: the audio player, closed or just loaded again, says the start.
+    private TimeSpan? _heldPosition;
     private bool _loadFailed;
     private double _volume = 1;
     private bool _volumeLoaded;
@@ -142,7 +148,18 @@ public class PlayerService(
 
     public bool IsDisabled => Current is null;
 
-    public TimeSpan Position => playerAudio.Position;
+    public TimeSpan Position
+    {
+        get
+        {
+            lock (_lock)
+            {
+                if (_heldPosition is { } held) return held;
+            }
+
+            return playerAudio.Position;
+        }
+    }
 
     public TimeSpan Duration => playerAudio.Duration;
 
@@ -670,6 +687,7 @@ public class PlayerService(
         _isPlayRequested = false;
         _isReleased = false;
         _playAfterReload = false;
+        _heldPosition = null;
 
         return ++_version;
     }
@@ -808,6 +826,7 @@ public class PlayerService(
 
                 _loaded = true;
                 _loadedMediaFileID = item.MediaFileID;
+                _loadedVersion = version;
                 _isPlayRequested = play && _silencedVersion != version;
             }
 
@@ -1020,6 +1039,7 @@ public class PlayerService(
 
             _loaded = true;
             _loadedMediaFileID = item.MediaFileID;
+            _loadedVersion = version;
             _isPlayRequested = true;
         }
 
@@ -1057,13 +1077,14 @@ public class PlayerService(
         lock (_lock)
         {
             // Decided together with Resume's check, under one lock: a file that plays or is starting is not let go of.
-            if (!_loaded || _isPlayRequested || playerAudio.IsPlaying) return null;
+            if (!_loaded || _isPlayRequested || playerAudio.IsPlaying || _loadedVersion != _version) return null;
 
             position = playerAudio.Position;
             _loaded = false;
             _isReleased = true;
             _playAfterReload = false;
             _releasedVersion = _version;
+            _heldPosition = position;
         }
 
         await playerAudio.Stop();
@@ -1098,6 +1119,7 @@ public class PlayerService(
 
             play = _playAfterReload;
             version = BeginNewPlay();
+            _heldPosition = position;
         }
 
         // Its tags were just written (or the write failed): it is not prepared a second time.
@@ -1106,6 +1128,11 @@ public class PlayerService(
         bool isReloaded;
         lock (_lock) isReloaded = _loaded && version == _version;
         if (isReloaded) await playerAudio.Seek(position);
+
+        lock (_lock)
+        {
+            if (version == _version) _heldPosition = null;
+        }
 
         _changed?.Invoke();
     }

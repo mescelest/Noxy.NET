@@ -25,10 +25,6 @@
     private static string TitleOf(FilterColorTypeEnum type) => $"{type.ToText()} color";
     private static string AddLabelOf(FilterColorTypeEnum type) => $"Add {TitleOf(type).ToLowerInvariant()}";
 
-    private void ClickAddHandler(FilterColorTypeEnum type)
-    {
-        FilterColor freshColor = new() { Name = "", Red = 255, Green = 255, Blue = 255, Alpha = 255 };
-        Dispatcher.Dispatch(new FilterFeatureReducers.SetColorAction(type, freshColor));
-    }
+    private void ClickAddHandler(FilterColorTypeEnum type) => Dispatcher.Dispatch(new AddColorAction(type));
 
 }

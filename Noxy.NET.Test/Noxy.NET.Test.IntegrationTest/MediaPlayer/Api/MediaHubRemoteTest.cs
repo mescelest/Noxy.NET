@@ -53,11 +53,36 @@ public class MediaHubRemoteTest
 
         await using HubClient second = await HubClient.Connect(factory, user.Token, "Phone", register: false);
 
-        ResponseSession session = Assert.Single(await second.Register());
+        ResponseSession session = Assert.Single((await second.Register()).SessionList);
         ResponseDevice member = Assert.Single(session.MemberList);
         Assert.Equal("Laptop", member.Name);
         Assert.True(member.IsActive);
         Assert.True(session.IsPlaying);
+    }
+
+    // A push sent ahead of the answer can be handled after it, so the queue and state of the session a device is still in are part of the answer and are not pushed.
+    [Fact]
+    public async Task RegisterDevice_OfADeviceStillInASession_AnswersItsQueueAndState_AndPushesNoSnapshot()
+    {
+        await using ApiFactory factory = new();
+        MediaApiClient api = new(factory);
+        ApiAccount user = await api.SignUp("a@example.com");
+        Guid mediaFileID = await new ApiSeeder(factory).SeedMediaFile(user.UserID);
+        await using HubClient client = await HubClient.Connect(factory, user.Token, "Laptop");
+        ResponseRegistration alone = await client.Register();
+        QueueItem current = Item(mediaFileID);
+        Assert.True(await client.Claim(ClaimRequest(mediaFileID, current)));
+        // The claim's own push, waited for: a call that has returned does not mean the pushes sent before it have been handled.
+        await client.Next<ResponseQueue>(MediaHubEventEnum.QueueSnapshot);
+
+        ResponseRegistration again = await client.Register();
+
+        Assert.Null(alone.Queue);
+        Assert.Null(alone.State);
+        Assert.Equal(current, again.Queue?.Current);
+        Assert.NotNull(again.State);
+        Assert.Null(again.State.ActiveDeviceID);
+        Assert.True(await client.ReceivesNone(MediaHubEventEnum.QueueSnapshot, Short));
     }
 
     [Fact]
@@ -138,7 +163,7 @@ public class MediaHubRemoteTest
         await other.JoinSessionOf(active);
 
         await other.Leave();
-        other.Drain();
+        await other.Settle();
         await active.Report(Report(2, false));
 
         Assert.True(await other.ReceivesNone(MediaHubEventEnum.PlayerStateChanged, Short));

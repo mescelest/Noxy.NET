@@ -1,5 +1,5 @@
 @inject IDispatcher Dispatcher
-@inject IStateSelection<FilterFeatureState, ImmutableDictionary<FilterColorTypeEnum, IReadOnlyList<FilterColor>>> ColorCollectionSelection
+@inject IStateSelection<FilterState, IReadOnlyDictionary<FilterColorTypeEnum, IReadOnlyList<FilterColor>>> ColorCollectionSelection
 @inherits BaseComponentElementFluxor
 
 <div @attributes="AdditionalAttributes" class="@CssClass">
@@ -71,7 +71,7 @@
     protected override void OnInitialized()
     {
         base.OnInitialized();
-        ColorCollectionSelection.Select(FilterFeatureState.SelectCustomColorList());
+        ColorCollectionSelection.Select(FilterSelectors.SelectColorCollection());
     }
 
     private void OnIntConditionChange(FilterRule<FilterComparatorInt?> rule, FilterComparatorInt? value)
@@ -121,7 +121,7 @@
 
     private void DispatchChange(FilterRule updatedRule)
     {
-        Dispatcher.Dispatch(new FilterFeatureReducers.SetRuleAction(GroupID, BlockID, updatedRule));
+        Dispatcher.Dispatch(new ChangeRuleValueAction(GroupID, BlockID, updatedRule));
     }
 
     private HashSet<FilterColor?> GetColorListByKeyword(FilterKeywordEnum keyword)
@@ -134,7 +134,7 @@
             _ => throw new InvalidEnumArgumentException(nameof(keyword), (int)keyword, typeof(FilterKeywordEnum))
         };
 
-        ImmutableDictionary<FilterColorTypeEnum, IReadOnlyList<FilterColor>> collection = ColorCollectionSelection.Value;
+        IReadOnlyDictionary<FilterColorTypeEnum, IReadOnlyList<FilterColor>> collection = ColorCollectionSelection.Value;
         return collection.TryGetValue(colorType, out IReadOnlyList<FilterColor>? list) ? [null, .. list] : [null];
     }
 }

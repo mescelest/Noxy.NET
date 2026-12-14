@@ -2,6 +2,8 @@ using Noxy.NET.PoE2ItemFilter.Domain.Enums;
 using Noxy.NET.PoE2ItemFilter.Domain.Models;
 using Noxy.NET.PoE2ItemFilter.Domain.Services;
 using Noxy.NET.PoE2ItemFilter.Presentation.Features;
+using Noxy.NET.PoE2ItemFilter.Presentation.Features.Editing;
+using Noxy.NET.PoE2ItemFilter.Presentation.Features.Files;
 using Noxy.NET.Shared.UI.Enums;
 using Noxy.NET.Shared.UI.Models;
 using Noxy.NET.Shared.UI.Services;
@@ -9,19 +11,19 @@ using Noxy.NET.Test.PoE2ItemFilter.Fakes;
 
 namespace Noxy.NET.Test.PoE2ItemFilter;
 
-public class FilterFeatureEffectsTest : IDisposable
+public class FilterFileEffectsTest : IDisposable
 {
     public void Dispose() => _toasts.Dispose();
 
     private readonly FakeFileDialogs _dialogs = new();
     private readonly FakeFilterStore _store = new();
     private readonly FakeDispatcher _dispatcher = new();
-    private readonly FakeState<FilterFeatureState> _state = new(new());
+    private readonly FakeState<FilterState> _state = new(new());
     private readonly ToastService _toasts = new(TimeProvider.System);
     private readonly FakeState<SettingsState> _settings = new(new(new() { FolderGame = "C:\\Game" }));
-    private readonly FilterFeatureEffects _effects;
+    private readonly FilterFileEffects _effects;
 
-    public FilterFeatureEffectsTest()
+    public FilterFileEffectsTest()
     {
         _effects = new(new FilterCompilerService(), _store, _dialogs, _toasts, _state, _settings, _dispatcher);
     }
@@ -30,6 +32,22 @@ public class FilterFeatureEffectsTest : IDisposable
     {
         List<FilterBlock> blockList = [.. baseTypeListByBlock.Select(x => FilterBlock.Default with { BaseTypeList = [.. x] })];
         _state.Set(_state.Value with { Filter = _state.Value.Filter with { GroupList = [FilterGroup.Default with { BlockList = blockList }] } });
+    }
+
+    // What the operation asked of the filter, without the word that it is done, which every operation ends with.
+    private List<object> Edits()
+    {
+        Assert.IsType<FilterFileFinishedAction>(_dispatcher.DispatchedList[^1]);
+        Assert.Single(_dispatcher.DispatchedList.OfType<FilterFileFinishedAction>());
+
+        return _dispatcher.DispatchedList[..^1];
+    }
+
+    private void AssertError(string message)
+    {
+        Toast toast = Assert.Single(_toasts.GetVisibleList());
+        Assert.Equal(message, toast.Message);
+        Assert.Equal(StatusEnum.Error, toast.Status);
     }
 
     private Toast WarningToast => Assert.Single(_toasts.GetVisibleList(), x => x.Status == StatusEnum.Warning);
@@ -70,7 +88,7 @@ public class FilterFeatureEffectsTest : IDisposable
         Assert.Equal("Saved MyFilter.filter to the Path of Exile 2 folder.", toast.Message);
         Assert.Equal(StatusEnum.Success, toast.Status);
         Assert.Equal(0, _store.DeleteCount);
-        Assert.IsType<FilterFeatureReducers.SaveFilterSuccessAction>(Assert.Single(_dispatcher.DispatchedList));
+        Assert.Empty(Edits());
     }
 
     [Fact]
@@ -111,14 +129,14 @@ public class FilterFeatureEffectsTest : IDisposable
     }
 
     [Fact]
-    public async Task SaveFilter_ThatCannotBeWritten_SaysSo_AndEndsLoading()
+    public async Task SaveFilter_ThatCannotBeWritten_SaysSo()
     {
         _store.ThrowOnWriteCompiled = true;
 
         await _effects.HandleSaveFilterAction(new(), _dispatcher);
 
-        Assert.Equal("The filter could not be saved: file is locked", Assert.Single(_toasts.GetVisibleList()).Message);
-        Assert.IsType<FilterFeatureReducers.LoadFailedAction>(Assert.Single(_dispatcher.DispatchedList));
+        AssertError("The filter could not be saved: file is locked");
+        Assert.Empty(Edits());
     }
 
     [Fact]
@@ -129,7 +147,7 @@ public class FilterFeatureEffectsTest : IDisposable
         await _effects.HandleExportFilterAction(new(), _dispatcher);
         await _effects.HandleExportGroupAction(new(group.ID), _dispatcher);
         await _effects.HandleImportFilterAction(new(), _dispatcher);
-        await _effects.HandleImportGroupAction(new(), _dispatcher);
+        await _effects.HandleImportGroupsAction(new(), _dispatcher);
         await _effects.HandleImportBlockAction(new(group.ID), _dispatcher);
 
         Assert.Equal(5, _dialogs.FolderList.Count);
@@ -155,6 +173,21 @@ public class FilterFeatureEffectsTest : IDisposable
         Assert.Equal(color.ID, Assert.Single(read.ColorList).Color.ID);
     }
 
+    // A group or a block export lies in the same folder and is JSON too; read as a filter it would be an empty one.
+    [Theory]
+    [InlineData("""{"$id":"1","Group":{},"ColorList":[]}""")]
+    [InlineData("""{"$id":"1","Block":{},"ColorList":[]}""")]
+    [InlineData("{}")]
+    public async Task ImportFilter_NotAFilter_LeavesTheFilterAlone_AndSaysSo(string text)
+    {
+        _dialogs.TextToOpen = text;
+
+        await _effects.HandleImportFilterAction(new(), _dispatcher);
+
+        Assert.Empty(Edits());
+        AssertError("The filter could not be imported: the file is not a filter.");
+    }
+
     [Fact]
     public async Task ImportBlock_AddsItToTheGroup()
     {
@@ -163,23 +196,92 @@ public class FilterFeatureEffectsTest : IDisposable
 
         await _effects.HandleImportBlockAction(new(groupID), _dispatcher);
 
-        FilterFeatureReducers.MergeBlockAndColorsAction merge = Assert.IsType<FilterFeatureReducers.MergeBlockAndColorsAction>(Assert.Single(_dispatcher.DispatchedList));
+        MergeBlockAction merge = Assert.IsType<MergeBlockAction>(Assert.Single(Edits()));
         Assert.Equal(groupID, merge.GroupID);
         Assert.Equal("In", merge.Block.Name);
     }
 
     // A group file is not a block, though both are JSON.
     [Theory]
-    [InlineData(null)]
+    [InlineData("")]
     [InlineData("not json")]
     [InlineData("{ \"Group\": {} }")]
-    public async Task ImportBlock_NothingUsable_AddsNothing(string? text)
+    public async Task ImportBlock_NotABlock_AddsNothing_AndSaysSo(string text)
     {
         _dialogs.TextToOpen = text;
 
         await _effects.HandleImportBlockAction(new(Guid.NewGuid()), _dispatcher);
 
-        Assert.Empty(_dispatcher.DispatchedList);
+        Assert.Empty(Edits());
+        AssertError("The block could not be imported: the file is not a block.");
+    }
+
+    [Fact]
+    public async Task EveryCancelledImport_ChangesNothing_AndSaysNothing()
+    {
+        await _effects.HandleImportFilterAction(new(), _dispatcher);
+        await _effects.HandleImportGroupsAction(new(), _dispatcher);
+        await _effects.HandleImportBlockAction(new(Guid.NewGuid()), _dispatcher);
+
+        Assert.Equal(3, _dispatcher.DispatchedList.Count);
+        Assert.All(_dispatcher.DispatchedList, x => Assert.IsType<FilterFileFinishedAction>(x));
+        Assert.Empty(_toasts.GetVisibleList());
+    }
+
+    [Fact]
+    public async Task ImportFilter_ThatCannotBeOpened_SaysSo()
+    {
+        _dialogs.ThrowOnOpen = true;
+
+        await _effects.HandleImportFilterAction(new(), _dispatcher);
+
+        Assert.Empty(Edits());
+        AssertError("The filter could not be imported: file is locked");
+    }
+
+    [Fact]
+    public async Task ImportGroups_ThatCannotBeOpened_SaysSo()
+    {
+        _dialogs.ThrowOnOpen = true;
+
+        await _effects.HandleImportGroupsAction(new(), _dispatcher);
+
+        Assert.Empty(Edits());
+        AssertError("The groups could not be imported: file is locked");
+    }
+
+    [Fact]
+    public async Task ImportBlock_ThatCannotBeOpened_SaysSo()
+    {
+        _dialogs.ThrowOnOpen = true;
+
+        await _effects.HandleImportBlockAction(new(Guid.NewGuid()), _dispatcher);
+
+        Assert.Empty(Edits());
+        AssertError("The block could not be imported: file is locked");
+    }
+
+    [Fact]
+    public async Task ExportGroup_ThatCannotBeWritten_SaysSo()
+    {
+        _dialogs.ThrowOnSave = true;
+
+        await _effects.HandleExportGroupAction(new(_state.Value.Filter.GroupList[0].ID), _dispatcher);
+
+        Assert.Empty(Edits());
+        AssertError("The group could not be exported: file is locked");
+    }
+
+    [Fact]
+    public async Task ExportBlock_ThatCannotBeWritten_SaysSo()
+    {
+        _dialogs.ThrowOnSave = true;
+        FilterGroup group = _state.Value.Filter.GroupList[0];
+
+        await _effects.HandleExportBlockAction(new(group.ID, group.BlockList[0].ID), _dispatcher);
+
+        Assert.Empty(Edits());
+        AssertError("The block could not be exported: file is locked");
     }
 
     private void SetName(string name) => _state.Set(_state.Value with { Filter = _state.Value.Filter with { Name = name } });
@@ -194,29 +296,31 @@ public class FilterFeatureEffectsTest : IDisposable
         Assert.Equal("json", extension);
         Assert.Equal(_store.SerializeFilter(_state.Value.Filter), content);
         Assert.Equal(1, _store.DeleteCount);
-        Assert.IsType<FilterFeatureReducers.ExportFilterSuccessAction>(Assert.Single(_dispatcher.DispatchedList));
+        Assert.Empty(Edits());
     }
 
     [Fact]
-    public async Task ExportFilter_SavingThrows_EndsLoading_AndKeepsTheRecoveryCopy()
+    public async Task ExportFilter_SavingThrows_SaysSo_AndKeepsTheRecoveryCopy()
     {
         _dialogs.ThrowOnSave = true;
 
         await _effects.HandleExportFilterAction(new(), _dispatcher);
 
         Assert.Equal(0, _store.DeleteCount);
-        Assert.IsType<FilterFeatureReducers.LoadFailedAction>(Assert.Single(_dispatcher.DispatchedList));
+        Assert.Empty(Edits());
+        AssertError("The filter could not be exported: file is locked");
     }
 
     [Fact]
-    public async Task ExportFilter_Cancelled_KeepsTheRecoveryCopy_AndOnlyEndsLoading()
+    public async Task ExportFilter_Cancelled_KeepsTheRecoveryCopy_AndSaysNothing()
     {
         _dialogs.SaveResult = false;
 
         await _effects.HandleExportFilterAction(new(), _dispatcher);
 
         Assert.Equal(0, _store.DeleteCount);
-        Assert.IsType<FilterFeatureReducers.ExportFilterSuccessAction>(Assert.Single(_dispatcher.DispatchedList));
+        Assert.Empty(Edits());
+        Assert.Empty(_toasts.GetVisibleList());
     }
 
     [Fact]
@@ -254,27 +358,26 @@ public class FilterFeatureEffectsTest : IDisposable
     }
 
     [Fact]
-    public async Task ExportGroup_UnknownGroup_ExportsTheDefaultGroup_BecauseTheDefaultCheckNeverMatches()
+    public async Task ExportGroup_UnknownGroup_WritesNothing()
     {
         await _effects.HandleExportGroupAction(new(Guid.NewGuid()), _dispatcher);
 
-        // Today's behaviour, probably not meant: FilterGroup.Default is a new group with a new ID on every call, so the "no such group" check in the effect never matches. Listed in the ledger, not changed in this restructure.
-        Assert.Single(_dialogs.SavedList);
-        Assert.IsType<FilterFeatureReducers.ExportGroupSuccessAction>(Assert.Single(_dispatcher.DispatchedList));
+        Assert.Empty(_dialogs.SavedList);
+        Assert.Empty(Edits());
     }
 
     [Theory]
-    [InlineData(null)]
     [InlineData("")]
     [InlineData("   ")]
     [InlineData("not json")]
-    public async Task ImportFilter_NothingUsable_KeepsTheOpenFilter_AndDoesNotThrow(string? text)
+    public async Task ImportFilter_NotAFilter_KeepsTheOpenFilter_AndSaysSo(string text)
     {
         _dialogs.TextToOpen = text;
 
         await _effects.HandleImportFilterAction(new(), _dispatcher);
 
-        Assert.Same(_state.Value.Filter, Assert.IsType<FilterFeatureReducers.ImportFilterSuccessAction>(Assert.Single(_dispatcher.DispatchedList)).RootFilter);
+        Assert.Empty(Edits());
+        AssertError("The filter could not be imported: the file is not a filter.");
     }
 
     [Fact]
@@ -284,18 +387,17 @@ public class FilterFeatureEffectsTest : IDisposable
 
         await _effects.HandleImportFilterAction(new(), _dispatcher);
 
-        Assert.Equal("Imported", Assert.IsType<FilterFeatureReducers.ImportFilterSuccessAction>(Assert.Single(_dispatcher.DispatchedList)).RootFilter.Name);
+        Assert.Equal("Imported", Assert.IsType<ReplaceFilterAction>(Assert.Single(Edits())).Filter.Name);
     }
 
     [Fact]
-    public async Task ImportGroups_MergesEveryFile_ThenEndsLoading()
+    public async Task ImportGroups_MergesEveryFile()
     {
         _dialogs.TextListToOpen = [_store.SerializeGroup(new(FilterGroup.Default with { Name = "One" }, [])), _store.SerializeGroup(new(FilterGroup.Default with { Name = "Two" }, []))];
 
-        await _effects.HandleImportGroupAction(new(), _dispatcher);
+        await _effects.HandleImportGroupsAction(new(), _dispatcher);
 
-        Assert.Equal(["One", "Two"], _dispatcher.DispatchedList.OfType<FilterFeatureReducers.MergeGroupAndColorsAction>().Select(x => x.Group.Name));
-        Assert.IsType<FilterFeatureReducers.ImportGroupSuccessAction>(_dispatcher.DispatchedList[^1]);
+        Assert.Equal(["One", "Two"], Edits().Cast<MergeGroupAction>().Select(x => x.Group.Name));
         Assert.Empty(_toasts.GetVisibleList());
     }
 
@@ -304,18 +406,10 @@ public class FilterFeatureEffectsTest : IDisposable
     {
         _dialogs.TextListToOpen = ["not json", "{}", _store.SerializeFilter(_state.Value.Filter), _store.SerializeGroup(new(FilterGroup.Default with { Name = "One" }, []))];
 
-        await _effects.HandleImportGroupAction(new(), _dispatcher);
+        await _effects.HandleImportGroupsAction(new(), _dispatcher);
 
-        Assert.Single(_dispatcher.DispatchedList.OfType<FilterFeatureReducers.MergeGroupAndColorsAction>());
+        Assert.Single(Edits().OfType<MergeGroupAction>());
         Assert.Equal("Skipped 3 files that are not groups.", WarningToast.Message);
-    }
-
-    [Fact]
-    public async Task ImportGroups_Cancelled_OnlyEndsLoading()
-    {
-        await _effects.HandleImportGroupAction(new(), _dispatcher);
-
-        Assert.IsType<FilterFeatureReducers.ImportGroupSuccessAction>(Assert.Single(_dispatcher.DispatchedList));
     }
 
     private List<Guid> SetGroups(params string[] nameList)

@@ -159,7 +159,7 @@ public sealed class FrontendClient : IAsyncDisposable
         {
             Directory.Delete(Folder, true);
         }
-        catch (IOException)
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
             // A resync that was still finishing when the test ended can hold the file for a moment; a temp folder is not worth failing a test for.
         }

@@ -75,7 +75,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Noxy.NET.MediaPlayer.Maui",
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Noxy.NET.MediaPlayer.AndroidApp", "Noxy.NET.MediaPlayer\Noxy.NET.MediaPlayer.AndroidApp\Noxy.NET.MediaPlayer.AndroidApp.csproj", "{1A3F7896-2C23-45BC-8A4C-80780A8B7441}"
 EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Noxy.NET.MusicTool", "Noxy.NET.MusicTool", "{FEE75C77-85DC-B096-1249-E95445CB7D5B}"
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "MusicTool", "MusicTool", "{FEE75C77-85DC-B096-1249-E95445CB7D5B}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Noxy.NET.MusicTool", "Noxy.NET.MusicTool\Noxy.NET.MusicTool\Noxy.NET.MusicTool.csproj", "{5D2DAD44-924D-4640-B937-61EF396F81AC}"
 EndProject

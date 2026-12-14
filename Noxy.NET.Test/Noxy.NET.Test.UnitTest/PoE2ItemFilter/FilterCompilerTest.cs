@@ -26,7 +26,7 @@ public class FilterCompilerTest
         Filter filter = new() { Name = name, GroupList = [package.Group] };
         foreach (FilterColorExport colorExport in package.ColorList)
         {
-            filter.CustomColorCollection[colorExport.Type] = [.. filter.CustomColorCollection[colorExport.Type], colorExport.Color];
+            filter = filter.WithColorList(colorExport.Type, [.. filter.GetColorList(colorExport.Type), colorExport.Color]);
         }
 
         AssertGolden($"Group{name}", new FilterCompilerService().Compile(filter).Text);
@@ -49,10 +49,7 @@ public class FilterCompilerTest
         }
 
         FilterBlock shown = FilterBlock.Default with { Name = "Shown", IsShow = true, RuleList = ruleList };
-        shown.ClassList.Add("Currency");
-        shown.ClassList.Add("Gems");
-        shown.BaseTypeList.Add(SeedBaseType("Divine Orb"));
-        shown.BaseTypeList.Add(SeedBaseType("Hinekora's Lock"));
+        shown = shown with { ClassList = ["Currency", "Gems"], BaseTypeList = [SeedBaseType("Divine Orb"), SeedBaseType("Hinekora's Lock")] };
         FilterBlock hidden = FilterBlock.Default with { Name = "Hidden", IsShow = false };
 
         Filter filter = new() { Name = "EveryRuleKind", GroupList = [FilterGroup.Default with { Name = "Everything", BlockList = [shown, hidden] }, FilterGroup.Default with { Name = string.Empty }] };
@@ -94,8 +91,7 @@ public class FilterCompilerTest
     [Fact]
     public void Compile_SkipsItEvenWithClasses()
     {
-        FilterBlock block = BlockWith(Data.Get(Guid.NewGuid()));
-        block.ClassList.Add("Bows");
+        FilterBlock block = BlockWith(Data.Get(Guid.NewGuid())) with { ClassList = ["Bows"] };
 
         FilterCompileResult result = CompileBlocks(block);
 

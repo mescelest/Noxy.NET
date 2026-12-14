@@ -41,10 +41,10 @@
         switch (action)
         {
             case ActionSave:
-                Dispatcher.Dispatch(new FilterFeatureReducers.SaveFilterAction());
+                Dispatcher.Dispatch(new SaveFilterAction());
                 break;
             case ActionExport:
-                Dispatcher.Dispatch(new FilterFeatureReducers.ExportFilterAction());
+                Dispatcher.Dispatch(new ExportFilterAction());
                 break;
             default:
                 throw new InvalidOperationException($"The script reports only '{ActionSave}' and '{ActionExport}', not '{action}'.");

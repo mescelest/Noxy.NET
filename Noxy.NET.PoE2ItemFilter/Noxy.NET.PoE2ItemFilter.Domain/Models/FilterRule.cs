@@ -18,7 +18,7 @@ namespace Noxy.NET.PoE2ItemFilter.Domain.Models;
 [JsonDerivedType(typeof(FilterRule<FilterComparatorInt?>), nameof(FilterComparatorInt))]
 public record FilterRule : FilterEntity
 {
-    public FilterKeywordEnum Keyword { get; set; }
+    public FilterKeywordEnum Keyword { get; init; }
 
     // A rule is made by its keyword: the editor chooses its control by the type, which a bare FilterRule would not have.
     public static FilterRule Default => FromKeyword(FilterKeywordEnum.SetTextColor);
@@ -97,7 +97,7 @@ public record FilterRule : FilterEntity
 
 public record FilterRule<T> : FilterRule
 {
-    public required T Value { get; set; }
+    public required T Value { get; init; }
 
     public override string ValueAsString() => Value switch
     {
