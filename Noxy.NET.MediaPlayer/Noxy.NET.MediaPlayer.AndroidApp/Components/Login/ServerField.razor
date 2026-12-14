@@ -4,7 +4,7 @@
 @implements IDisposable
 
 <div @attributes="AdditionalAttributes" class="@CssClass">
-    <InputGroupText ID="server-field" Name="server" DisplayName="@AndroidTexts.LoginServerLabel" @bind-Value:get="_text" @bind-Value:set="Apply"/>
+    <InputGroupText ID="server-field" Name="server" DisplayName="@AndroidTexts.LoginServerLabel" InputAttributes="InputAttributeMap" @bind-Value:get="_text" @bind-Value:set="Apply"/>
     <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" @onclick="OpenSaved">@AndroidTexts.ServerSaved</Button>
     <ServerListDialog @bind-Open="_isSavedOpen" OnChanged="Load"/>
     <div class="status" role="status" data-error="@IsStatusError" data-muted="@_isChecking">
@@ -14,22 +14,26 @@
 
 @code {
 
+    // An address is not a sentence: the web address keyboard, without capitals or corrections.
+    private static readonly Dictionary<string, object> InputAttributeMap = new() { ["inputmode"] = "url", ["autocapitalize"] = "off", ["autocorrect"] = "off", ["spellcheck"] = "false" };
+
     private string _text = string.Empty;
 
     // The check of the text in the field: one at a time, a newer one cancels the older.
     private CancellationTokenSource? _checking;
     private bool _isChecking;
     private ServerAddressStateEnum? _state;
+    private string? _address;
 
     private bool IsStatusError => _state is ServerAddressStateEnum.Invalid or ServerAddressStateEnum.Unreachable;
 
     private string StatusText => _isChecking ? AndroidTexts.LoginServerChecking : StateText(_state);
 
-    private static string StateText(ServerAddressStateEnum? state) => state switch
+    private string StateText(ServerAddressStateEnum? state) => state switch
     {
             null => string.Empty,
             ServerAddressStateEnum.Invalid => PresentationTexts.ServerAddressInvalid,
-            ServerAddressStateEnum.Reachable => AndroidTexts.LoginServerReachable,
+            ServerAddressStateEnum.Reachable => string.Format(AndroidTexts.LoginServerReachable, _address),
             ServerAddressStateEnum.Unreachable => AndroidTexts.LoginServerUnreachable,
             _ => throw new InvalidEnumArgumentException(nameof(state), (int)state.Value, typeof(ServerAddressStateEnum))
     };
@@ -52,13 +56,13 @@
         await Verify(_text);
     }
 
-    // The text becomes the address in use, so a sign-in goes to it.
+    // The address the text stands for becomes the one in use, so a sign-in goes to it. Without a scheme that is https until another one answers.
     private async Task Apply(string? text)
     {
         _text = text ?? string.Empty;
         try
         {
-            await StorageServerAddress.TryAddress(_text);
+            await StorageServerAddress.TryAddress(_text.ServerAddressCandidates()[0]);
         }
         catch (ArgumentException)
         {
@@ -87,11 +91,16 @@
         _state = null;
         StateHasChanged();
 
-        ServerAddressStateEnum? state = await Check.Check(text, source.Token);
-        if (state is null) return;
+        ServerAddressResult? result = await Check.Find(text, source.Token);
+        if (result is null) return;
+
+        if (result is { State: ServerAddressStateEnum.Reachable, Address: not null } && result.Address != await StorageServerAddress.GetAddress()) await StorageServerAddress.TryAddress(result.Address);
+        // A newer text may have been typed while the address was stored.
+        if (source != _checking) return;
 
         _isChecking = false;
-        _state = state;
+        _state = result.State;
+        _address = result.Address;
         StateHasChanged();
     }
 

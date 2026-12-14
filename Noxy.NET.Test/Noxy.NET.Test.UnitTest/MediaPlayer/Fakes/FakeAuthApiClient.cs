@@ -30,6 +30,8 @@ public sealed class FakeAuthApiClient(TimeProvider time) : IAuthApiClient
     public bool ProbeResult { get; set; } = true;
     public List<string> ProbeAddressList { get; } = [];
     public Task? ProbeGate { get; set; }
+    // When set, only these addresses answer.
+    public HashSet<string>? ProbeReachableSet { get; set; }
 
     public int RefreshCount { get; private set; }
 
@@ -78,7 +80,7 @@ public sealed class FakeAuthApiClient(TimeProvider time) : IAuthApiClient
         ProbeAddressList.Add(address);
         if (ProbeGate is not null) await ProbeGate;
 
-        return ProbeResult;
+        return ProbeReachableSet?.Contains(address) ?? ProbeResult;
     }
 
     public async Task<ResponseAuthentication> Refresh(string refreshToken)

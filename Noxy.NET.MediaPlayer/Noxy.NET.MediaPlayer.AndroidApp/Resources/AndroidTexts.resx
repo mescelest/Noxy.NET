@@ -53,8 +53,8 @@
         <comment>Under the server address while it is checked.</comment>
   </data>
     <data name="LoginServerReachable" xml:space="preserve">
-    <value>The server answered.</value>
-        <comment>Under the server address when it answered.</comment>
+    <value>Server found at {0}</value>
+        <comment>Under the server address when it answered. {0} is the full address.</comment>
   </data>
     <data name="LoginServerUnreachable" xml:space="preserve">
     <value>The server did not answer.</value>

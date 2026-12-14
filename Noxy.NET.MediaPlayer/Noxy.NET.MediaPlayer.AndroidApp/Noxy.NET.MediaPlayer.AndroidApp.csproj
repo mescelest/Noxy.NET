@@ -25,7 +25,39 @@
         <ApplicationVersion>1</ApplicationVersion>
 
         <SupportedOSPlatformVersion>26.0</SupportedOSPlatformVersion>
+
+        <!-- The user's signing key, kept outside the repository. deploy/install-phone.ps1 creates it. -->
+        <NoxyKeyFolder Condition="'$(NoxyKeyFolder)' == ''">$(UserProfile)\.noxy\android</NoxyKeyFolder>
     </PropertyGroup>
+
+    <!-- Every configuration signs with that key, so debug and release install over each other. Without it: the debug key. -->
+    <PropertyGroup Condition="Exists('$(NoxyKeyFolder)\noxyplayer.keystore')">
+        <AndroidKeyStore>true</AndroidKeyStore>
+        <AndroidSigningKeyStore>$(NoxyKeyFolder)\noxyplayer.keystore</AndroidSigningKeyStore>
+        <AndroidSigningKeyAlias>noxyplayer</AndroidSigningKeyAlias>
+        <!-- The password stands twice in the file: the signer reads one line for the store and the next for the key. -->
+        <AndroidSigningStorePass>file:$(NoxyKeyFolder)\noxyplayer.password</AndroidSigningStorePass>
+        <AndroidSigningKeyPass>file:$(NoxyKeyFolder)\noxyplayer.password</AndroidSigningKeyPass>
+    </PropertyGroup>
+
+    <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+        <AndroidPackageFormat>apk</AndroidPackageFormat>
+    </PropertyGroup>
+
+    <!-- .NET Android signs again only when the app changes, not when the key does, and would hand out the APK signed with the old one.
+         So the key in use is written to a file, rewritten only when it differs, and that file is an input of the signing step. -->
+    <Target Name="NoxySignAgainOnKeyChange" AfterTargets="_PrepareForSign">
+        <GetFileHash Files="$(AndroidSigningKeyStore)" Condition="Exists('$(AndroidSigningKeyStore)')">
+            <Output TaskParameter="Hash" PropertyName="NoxyKeyHash"/>
+        </GetFileHash>
+        <WriteLinesToFile File="$(IntermediateOutputPath)noxy-signing-key.txt" Lines="key:$(NoxyKeyHash)" Overwrite="true" WriteOnlyWhenDifferent="true"/>
+        <ItemGroup>
+            <FileWrites Include="$(IntermediateOutputPath)noxy-signing-key.txt"/>
+        </ItemGroup>
+        <PropertyGroup>
+            <_SignInputs>$(_SignInputs);$(IntermediateOutputPath)noxy-signing-key.txt</_SignInputs>
+        </PropertyGroup>
+    </Target>
 
     <ItemGroup>
         <!-- The designer is a source file the IDE regenerates when the resx is saved. The build does not generate it for this project. -->

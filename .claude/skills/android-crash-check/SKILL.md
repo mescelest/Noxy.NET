@@ -19,7 +19,13 @@ Run these, newest first, and compare the timestamps with when the user says it h
 
 1. **The app's own log** (managed exceptions, written by `Services/CrashLog.cs`; works on a debug build):
    `$ADB shell run-as com.noxy.net.mediaplayer cat files/crash.log`
-   Each entry has the time, the source (`AppDomain.UnhandledException`, `TaskScheduler.UnobservedTaskException`, `AndroidEnvironment.UnhandledExceptionRaiser`), the thread and the full stack. If `run-as` is refused (release build), say so.
+   Each entry has the time, the source (`AppDomain.UnhandledException`, `TaskScheduler.UnobservedTaskException`, `AndroidEnvironment.UnhandledExceptionRaiser`), the thread and the full stack. If `run-as` is refused, the phone has a release build: see below.
+
+**Release build** (installed by `Noxy.NET.MediaPlayer/deploy/install-phone.ps1`): read items 2 to 5 first. Then ask the user to let a debug build be installed over it, the one exception to "do not install". It is signed with the same key from
+`%USERPROFILE%\.noxy\android`, so `crash.log` is kept:
+`dotnet build Noxy.NET.MediaPlayer/Noxy.NET.MediaPlayer.AndroidApp -f net11.0-android -p:EmbedAssembliesIntoApk=true`
+`$ADB install -r Noxy.NET.MediaPlayer/Noxy.NET.MediaPlayer.AndroidApp/bin/Debug/net11.0-android/com.noxy.net.mediaplayer-Signed.apk`
+**Never** use `-t:Install` or an IDE deploy for this: when the signature differs, they uninstall the app and its data without asking. `adb install -r` refuses instead; then stop, and never uninstall.
 2. **How the app's last processes ended**:
    `$ADB shell "dumpsys activity exit-info com.noxy.net.mediaplayer"`
    Read `timestamp`, `reason` and `description`. `PACKAGE UPDATED` and `FORCE STOP` are the user's own deploys, not crashes. `CRASH`, `CRASH_NATIVE`, `ANR`, `LOW MEMORY`, `OTHER KILLS BY SYSTEM` and `EXIT_SELF` with a status other than 0 are the ones that
