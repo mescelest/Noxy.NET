@@ -23,7 +23,7 @@ public class AudioPlayer : Object, IAudioPlayer, AudioManager.IOnAudioFocusChang
     private readonly Timer _timer;
     private readonly Timer _fadeTimer;
     private readonly AudioManager? _audioManager = Android.App.Application.Context.GetSystemService(Context.AudioService) as AudioManager;
-    private readonly AudioAttributes _attributes = new AudioAttributes.Builder()!.SetContentType(AudioContentType.Music)!.SetUsage(AudioUsageKind.Media)!.Build()!;
+    private readonly AudioAttributes _attributes = new AudioAttributes.Builder().SetContentType(AudioContentType.Music)!.SetUsage(AudioUsageKind.Media)!.Build()!;
     private AudioFocusRequestClass? _focusRequest;
 
     // The file that plays and the one opened ahead of it, paused. Under _lock when they are replaced.
@@ -282,7 +282,7 @@ public class AudioPlayer : Object, IAudioPlayer, AudioManager.IOnAudioFocusChang
         player.Error += OnError;
         try
         {
-            player.SetAudioAttributes(new AudioAttributes.Builder()!.SetContentType(AudioContentType.Music)!.SetUsage(AudioUsageKind.Media)!.Build());
+            player.SetAudioAttributes(new AudioAttributes.Builder().SetContentType(AudioContentType.Music)!.SetUsage(AudioUsageKind.Media)!.Build());
             player.SetDataSource(path);
             player.SetVolume((float)volume, (float)volume);
             // The processor stays awake while a file plays, so playback goes on with the screen off.
@@ -557,7 +557,7 @@ public class AudioPlayer : Object, IAudioPlayer, AudioManager.IOnAudioFocusChang
     {
         if (_audioManager is null) return;
 
-        _focusRequest ??= new AudioFocusRequestClass.Builder(AudioFocus.Gain)!.SetAudioAttributes(_attributes)!.SetOnAudioFocusChangeListener(this)!.Build();
+        _focusRequest ??= new AudioFocusRequestClass.Builder(AudioFocus.Gain).SetAudioAttributes(_attributes).SetOnAudioFocusChangeListener(this).Build();
         _audioManager.RequestAudioFocus(_focusRequest!);
     }
 

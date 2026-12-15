@@ -66,9 +66,9 @@ public class RemotePlaybackServiceTest
     }
 
     // The sessions the server answers a registering device with, and what it answers to a join.
-    private async Task<Guid> ConnectWith(params ResponseSession[] sessionList)
+    private async Task ConnectWith(params ResponseSession[] sessionList)
     {
-        Guid me = await _serviceDevice.GetDeviceID();
+        await _serviceDevice.GetDeviceID();
         _hub.InvokeHandler = (method, _) => method switch
         {
             MediaHubMethodEnum.RegisterDevice => Registration(sessionList),
@@ -76,8 +76,6 @@ public class RemotePlaybackServiceTest
             _ => null
         };
         _hub.RaiseConnected();
-
-        return me;
     }
 
     #region -- Registering --
@@ -285,7 +283,7 @@ public class RemotePlaybackServiceTest
     public async Task Leave_KeepsWhereTheSessionWas()
     {
         await Connect(Device(Guid.NewGuid(), "Phone", true));
-        _hub.RaisePlayerStateChanged(State(_service.ActiveDeviceID, 1, true, 10));
+        _hub.RaisePlayerStateChanged(State(_service.ActiveDeviceID, 1));
         _time.Now = _time.Now.AddSeconds(5);
 
         await _service.Leave();
@@ -482,14 +480,12 @@ public class RemotePlaybackServiceTest
     }
 
     // The device registers into a session the server says it is in, with the queue and state of it in the answer.
-    private async Task<Guid> ConnectIntoSession(ResponseQueue queue, ResponsePlayerState state, params ResponseDevice[] otherDeviceList)
+    private async Task ConnectIntoSession(ResponseQueue queue, ResponsePlayerState state, params ResponseDevice[] otherDeviceList)
     {
         Guid me = await _serviceDevice.GetDeviceID();
         ResponseSession session = SessionOf([Device(me, "Me", state.ActiveDeviceID == me), .. otherDeviceList]);
         _hub.InvokeHandler = (method, _) => method == MediaHubMethodEnum.RegisterDevice ? new ResponseRegistration { SessionList = [session], Queue = queue, State = state } : null;
         _hub.RaiseConnected();
-
-        return me;
     }
 
     [Fact]

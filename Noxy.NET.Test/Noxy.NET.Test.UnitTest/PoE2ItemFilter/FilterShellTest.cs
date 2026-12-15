@@ -1,4 +1,4 @@
-using Noxy.NET.PoE2ItemFilter.Presentation.Features.Shell;
+using Noxy.NET.PoE2ItemFilter.Presentation.Features.Shells;
 
 namespace Noxy.NET.Test.PoE2ItemFilter;
 

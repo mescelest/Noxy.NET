@@ -94,7 +94,7 @@ public class BaseTypeBrowserTest
     {
         BaseTypeBrowser browser = new([]);
 
-        Assert.DoesNotContain(browser.Filter(Data).SelectMany(x => x.BaseTypeList), x => x == Old || x == Relic);
+        Assert.DoesNotContain(browser.Filter(Data).SelectMany(x => x.BaseTypeList), x => x.Equals(Old) || x.Equals(Relic));
     }
 
     // Unticked by mistake, it can be ticked again until the tab is left.
@@ -171,7 +171,7 @@ public class BaseTypeBrowserTest
 
         browser.Swap(Old);
 
-        Assert.Equal([Warden, Orb], browser.Selected.OrderBy(x => x == Orb));
+        Assert.Equal([Warden, Orb], browser.Selected.OrderBy(x => x.Equals(Orb)));
     }
 
     [Fact]

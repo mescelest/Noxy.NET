@@ -30,7 +30,8 @@ public class ProcessToolRunner(string folderTools) : IToolRunner
         // The tool finds ffmpeg and ffprobe here, before any other copy on the machine.
         info.Environment["PATH"] = folderTools + Path.PathSeparator + Environment.GetEnvironmentVariable("PATH");
 
-        using Process process = new() { StartInfo = info };
+        using Process process = new();
+        process.StartInfo = info;
         process.OutputDataReceived += (_, e) =>
         {
             if (e.Data is not null) onLine(new(e.Data, false));

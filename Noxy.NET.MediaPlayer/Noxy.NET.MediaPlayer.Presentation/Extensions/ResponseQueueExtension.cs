@@ -23,8 +23,11 @@ public static class ResponseQueueExtension
         // The queue as one list in play order: what was played (no heading), the song that is playing, the songs the user queued, then the songs that come from the source. A part with no songs has no heading.
         public QueueListModel ToListModel(string? sourceName)
         {
-            List<QueueListRow> rowList = new(queue.HistoryList.Count + queue.UserQueueList.Count + queue.SourceList.Count + 3);
-            rowList.AddRange(queue.HistoryList.Select(x => new QueueListRow(QueueRowKindEnum.History, x, null)));
+            List<QueueListRow> rowList =
+            [
+                with(queue.HistoryList.Count + queue.UserQueueList.Count + queue.SourceList.Count + 3),
+                .. queue.HistoryList.Select(x => new QueueListRow(QueueRowKindEnum.History, x, null))
+            ];
 
             int currentIndex = -1;
             if (queue.Current is { } current)

@@ -15,10 +15,12 @@ public class FilterSummaryTest
         };
     }
 
+    private static ResolvedGroup Group(params FilterBlock[] blockList) => new(new LibraryGroup(), blockList);
+
     [Fact]
     public void Group_WithNoBlocks_HasAllCountsZero()
     {
-        FilterGroup group = FilterGroup.Default with { BlockList = [] };
+        ResolvedGroup group = Group();
 
         Assert.Equal(0, group.BlockCount);
         Assert.Equal(0, group.RuleCount);
@@ -47,7 +49,7 @@ public class FilterSummaryTest
     [Fact]
     public void Group_SumsRulesOverBlocks()
     {
-        FilterGroup group = FilterGroup.Default with { BlockList = [BlockOf(true, 2, 0), BlockOf(false, 5, 1)] };
+        ResolvedGroup group = Group(BlockOf(true, 2, 0), BlockOf(false, 5, 1));
 
         Assert.Equal(7, group.RuleCount);
     }
@@ -55,7 +57,7 @@ public class FilterSummaryTest
     [Fact]
     public void Group_SplitsShowAndHide()
     {
-        FilterGroup group = FilterGroup.Default with { BlockList = [BlockOf(true, 0, 0), BlockOf(true, 0, 0), BlockOf(true, 0, 0), BlockOf(false, 0, 0)] };
+        ResolvedGroup group = Group(BlockOf(true, 0, 0), BlockOf(true, 0, 0), BlockOf(true, 0, 0), BlockOf(false, 0, 0));
 
         Assert.Equal(3, group.ShowCount);
         Assert.Equal(1, group.HideCount);

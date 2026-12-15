@@ -1,5 +1,6 @@
 ﻿using System.Collections.Immutable;
 using System.ComponentModel;
+using System.Diagnostics.CodeAnalysis;
 using System.Text.Json.Serialization;
 using Noxy.NET.PoE2ItemFilter.Domain.Abstractions;
 using Noxy.NET.PoE2ItemFilter.Domain.Enums;
@@ -13,25 +14,41 @@ public record FilterBlock : FilterEntity
 
     public IReadOnlyList<string> ClassList { get; init => field = WithoutDuplicates(value); } = ImmutableList<string>.Empty;
     public IReadOnlyList<BaseType> BaseTypeList { get; init => field = WithoutDuplicates(value); } = ImmutableList<BaseType>.Empty;
+
+    [AllowNull]
     public IReadOnlyList<FilterRule> RuleList { get; init => field = value?.ToImmutableList() ?? ImmutableList<FilterRule>.Empty; } = ImmutableList<FilterRule>.Empty;
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ItemOrigin? Origin { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ItemPublishLink? PublishLink { get; init; }
 
     public static FilterBlock Default => new() { Name = "New block" };
 
     // The rule of this keyword, or null when the block does not set it.
     public FilterRule? RuleOf(FilterKeywordEnum keyword) => RuleList.FirstOrDefault(r => r.Keyword == keyword);
 
-    // A color of a type is set or it is not: the default is to leave it out. A color changes the rule where it is, so the order of the rules stays as it was.
-    public FilterBlock WithColor(FilterKeywordEnum keyword, FilterColor? color)
+    // A color of a type is set or it is not: the default is to leave it out. The rule holds the color's ID, so the color is edited in the library.
+    public FilterBlock WithColor(FilterKeywordEnum keyword, FilterColor? color) => WithColorRef(keyword, color?.ID);
+
+    // The library color the rule of this keyword points at, or null when the block does not set it.
+    public Guid? ColorIDOf(FilterKeywordEnum keyword) => (RuleOf(keyword) as FilterRule<FilterColorRef?>)?.Value?.ColorID;
+
+    // Like WithColor, for a rule that holds the ID of a library color. Null leaves the color out.
+    public FilterBlock WithColorRef(FilterKeywordEnum keyword, Guid? colorID)
     {
         FilterRule? existing = RuleOf(keyword);
 
-        if (color is null) return existing is null ? this : this with { RuleList = [.. RuleList.Where(r => r.ID != existing.ID)] };
+        if (colorID is null) return existing is null ? this : this with { RuleList = [.. RuleList.Where(r => r.ID != existing.ID)] };
 
-        if (existing is null) return this with { RuleList = [.. RuleList, new FilterRule<FilterColor?> { Keyword = keyword, Value = color }] };
+        FilterColorRef value = new(colorID.Value);
 
-        if (((FilterRule<FilterColor?>)existing).Value == color) return this;
+        if (existing is null) return this with { RuleList = [.. RuleList, new FilterRule<FilterColorRef?> { Keyword = keyword, Value = value }] };
 
-        FilterRule changed = ((FilterRule<FilterColor?>)existing) with { Value = color };
+        if (((FilterRule<FilterColorRef?>)existing).Value == value) return this;
+
+        FilterRule changed = ((FilterRule<FilterColorRef?>)existing) with { Value = value };
         return this with { RuleList = [.. RuleList.Select(r => r.ID == existing.ID ? changed : r)] };
     }
 

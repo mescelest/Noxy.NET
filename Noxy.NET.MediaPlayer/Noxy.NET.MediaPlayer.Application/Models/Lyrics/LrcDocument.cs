@@ -9,7 +9,7 @@ public sealed partial class LrcDocument
     private const long MaxHundredths = 99 * 6000 + 59 * 100 + 99;
     private const double MaxOffsetMilliseconds = 86_400_000;
 
-    private static readonly HashSet<string> HeaderNameSet = new(["ti", "ar", "al", "au", "by", "length", "offset", "re", "ve"], StringComparer.OrdinalIgnoreCase);
+    private static readonly HashSet<string> HeaderNameSet = [with(StringComparer.OrdinalIgnoreCase), "ti", "ar", "al", "au", "by", "length", "offset", "re", "ve"];
 
     private LrcDocument(List<LrcHeader> headerList, List<LrcLine> lineList)
     {

@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text;
 using Android.Runtime;
 
@@ -31,7 +32,8 @@ public class CrashLog
         try
         {
             StringBuilder text = new();
-            text.AppendLine($"=== {DateTime.Now:yyyy-MM-dd HH:mm:ss.fff} {source} (terminating: {isTerminating}) thread {Environment.CurrentManagedThreadId} \"{Thread.CurrentThread.Name}\" pool: {Thread.CurrentThread.IsThreadPoolThread}");
+            text.AppendLine(CultureInfo.InvariantCulture,
+                $"=== {DateTime.Now:yyyy-MM-dd HH:mm:ss.fff} {source} (terminating: {isTerminating}) thread {Environment.CurrentManagedThreadId} \"{Thread.CurrentThread.Name}\" pool: {Thread.CurrentThread.IsThreadPoolThread}");
             text.AppendLine(exception?.ToString() ?? "No exception object.");
             text.AppendLine();
 

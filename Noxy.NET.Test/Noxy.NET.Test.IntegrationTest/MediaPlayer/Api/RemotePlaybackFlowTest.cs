@@ -464,7 +464,7 @@ public class RemotePlaybackFlowTest
         Assert.Equal(homeCurrent, (await phone.RequestSnapshot())?.Current);
         await phone.Leave();
         Assert.Null(await phone.RequestSnapshot());
-        Assert.Equal(homeSession, Assert.Single((await phone.Register()).SessionList.Where(x => x.MemberList.Any(y => y.DeviceID == home.DeviceID))).SessionID);
+        Assert.Equal(homeSession, Assert.Single((await phone.Register()).SessionList, x => x.MemberList.Any(y => y.DeviceID == home.DeviceID)).SessionID);
         Assert.True(await outsider.ReceivesNothing(Short));
     }
 

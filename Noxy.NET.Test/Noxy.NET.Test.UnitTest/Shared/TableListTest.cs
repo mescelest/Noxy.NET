@@ -18,14 +18,14 @@ public class TableListTest
     {
         int width = 5;
         List<int> init = [0, 1, 2, 3, 4];
-        TableList<int> list = new(width, init);
+        TableList<int> list = [with(width), .. init];
         Assert.Equal(width, list.Width);
         Assert.Equal(init.Count, list.Count);
     }
 
     public static TableList<int> Generate(int width, int count)
     {
-        return new(width, new int[count].Select((_, i) => i));
+        return [with(width), .. new int[count].Select((_, i) => i)];
     }
 
     public class FindIndexShould
@@ -344,11 +344,12 @@ public class TableListTest
 
             for (int row = 0; row < table.MaxRow; row++)
             {
-                IEnumerable<int> result = table.TakeRow(row).ToList();
+                IEnumerable<int> result = [.. table.TakeRow(row)];
+                IEnumerable<int> enumerable = result as int[] ?? [.. result];
                 for (int column = 0; column < table.MaxColumn; column++)
                 {
                     int expected = table.FindIndex(column, row);
-                    Assert.Equal(expected, result.ElementAt(column));
+                    Assert.Equal(expected, enumerable.ElementAt(column));
                 }
             }
         }
@@ -364,11 +365,12 @@ public class TableListTest
 
             for (int column = 0; column < table.MaxColumn; column++)
             {
-                IEnumerable<int> result = table.TakeColumn(column).ToList();
+                IEnumerable<int> result = [.. table.TakeColumn(column)];
+                IEnumerable<int> enumerable = result as int[] ?? [.. result];
                 for (int row = 0; row < table.MaxRow; row++)
                 {
                     int expected = table.FindIndex(column, row);
-                    Assert.Equal(expected, result.ElementAt(row));
+                    Assert.Equal(expected, enumerable.ElementAt(row));
                 }
             }
         }

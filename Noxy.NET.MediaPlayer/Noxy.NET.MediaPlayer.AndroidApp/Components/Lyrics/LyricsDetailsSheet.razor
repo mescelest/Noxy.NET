@@ -119,7 +119,7 @@
     // The first artist and the album.
     private string DetailOf(ResponseMediaFile song)
     {
-        string? artist = song.ArtistIDList.Count > 0 && StateMetadataList.Value.ItemMapOf(MetadataKindEnum.Artist).TryGetValue(song.ArtistIDList[0], out MetadataItem? item) ? item.Name : song.Artist.ToNameText();
+        string artist = song.ArtistIDList.Count > 0 && StateMetadataList.Value.ItemMapOf(MetadataKindEnum.Artist).TryGetValue(song.ArtistIDList[0], out MetadataItem? item) ? item.Name : song.Artist.ToNameText();
 
         return string.Join(" · ", new[] { artist, song.Album }.Where(x => !string.IsNullOrWhiteSpace(x)));
     }

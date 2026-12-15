@@ -5,7 +5,7 @@ using Noxy.NET.PoE2ItemFilter.Domain.Models;
 namespace Noxy.NET.PoE2ItemFilter.Presentation.Models;
 
 // How a block shows as a chip. The colors and the font size are the block's own, so no stylesheet knows them; the width and the style of the border are the stylesheet's.
-public sealed record BlockPreview(FilterBlock Block)
+public sealed record BlockPreview(FilterBlock Block, IReadOnlyDictionary<FilterColorTypeEnum, IReadOnlyList<FilterColor>> ColorCollection)
 {
     // What the game draws when the block sets no font size.
     private const double GameFontSize = 32.0;
@@ -25,5 +25,11 @@ public sealed record BlockPreview(FilterBlock Block)
         }
     }
 
-    private FilterColor? ColorOf(FilterKeywordEnum keyword) => Block.RuleList.OfType<FilterRule<FilterColor?>>().FirstOrDefault(rule => rule.Keyword == keyword)?.Value;
+    // The color of the library that the block's rule points at. One that is gone is the default, as when the block sets none.
+    private FilterColor? ColorOf(FilterKeywordEnum keyword)
+    {
+        Guid? id = Block.ColorIDOf(keyword);
+
+        return id is null ? null : ColorCollection.Values.SelectMany(x => x).FirstOrDefault(x => x.ID == id);
+    }
 }

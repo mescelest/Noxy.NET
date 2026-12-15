@@ -59,14 +59,7 @@ public class LiveSessionServiceTransferTest
 
     private ResponseQueue? Queue(Guid? userID = null) => Member(userID) is { } device ? _service.GetQueue(userID ?? UserID, device) : null;
 
-    private ResponsePlayerState? State(Guid? userID = null) => Member(userID) is { } device ? _service.GetState(userID ?? UserID, device) : null;
-
     private Guid? Active(Guid? userID = null) => Member(userID) is { } device ? _service.GetActiveDeviceID(userID ?? UserID, device) : null;
-
-    private void Touch()
-    {
-        if (Member() is { } device) _service.Touch(UserID, device);
-    }
 
     private static RequestReportPlayerState Report(long revision, bool playing = true, double position = 5)
     {

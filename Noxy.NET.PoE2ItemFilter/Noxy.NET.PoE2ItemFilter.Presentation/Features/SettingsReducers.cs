@@ -10,5 +10,5 @@ public static class SettingsReducers
     public record ImportSettingsAction;
 
     [ReducerMethod]
-    public static SettingsState ReduceSetSettings(SettingsState state, SetSettingsAction action) => state with { Settings = action.Settings };
+    public static SettingsState ReduceSetSettings(SettingsState state, SetSettingsAction action) => new(action.Settings);
 }

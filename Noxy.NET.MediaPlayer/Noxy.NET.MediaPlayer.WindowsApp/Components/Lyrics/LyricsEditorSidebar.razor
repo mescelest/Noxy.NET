@@ -124,7 +124,7 @@
     private Task ChangeOffset(int? value) => Set(() => Draft.OffsetMilliseconds = value);
 
     // Only the first artist: a song with several would not fit the line.
-    private string? FirstArtistOf(ResponseMediaFile song)
+    private string FirstArtistOf(ResponseMediaFile song)
     {
         return song.ArtistIDList.Count > 0 && StateMetadataList.Value.ItemMapOf(MetadataKindEnum.Artist).TryGetValue(song.ArtistIDList[0], out MetadataItem? artist) ? artist.Name : song.Artist.ToNameText();
     }

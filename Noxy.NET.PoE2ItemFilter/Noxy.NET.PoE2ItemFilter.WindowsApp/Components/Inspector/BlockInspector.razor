@@ -1,5 +1,6 @@
-@inject IStateSelection<FilterState, FilterBlock?> BlockSelection
+@inject IStateSelection<LibraryState, FilterBlock?> BlockSelection
 @inject IDispatcher Dispatcher
+@using Noxy.NET.PoE2ItemFilter.Presentation.Features.Libraries
 @inherits BaseComponentElementFluxor
 
 @if (Exists)
@@ -53,10 +54,10 @@
         Select();
     }
 
-    private void Select() => BlockSelection.Select(FilterSelectors.SelectBlock(GroupID, BlockID));
+    private void Select() => BlockSelection.Select(LibrarySelectors.SelectBlock(BlockID));
 
     private static string CountTitle(string title, int count) => count == 0 ? title : $"{title} ({count})";
 
-    private void ChangeNameHandler(string? value) => Dispatcher.Dispatch(new RenameBlockAction(GroupID, BlockID, value ?? string.Empty));
+    private void ChangeNameHandler(string? value) => Dispatcher.Dispatch(new RenameBlockAction(BlockID, value ?? string.Empty));
 
 }

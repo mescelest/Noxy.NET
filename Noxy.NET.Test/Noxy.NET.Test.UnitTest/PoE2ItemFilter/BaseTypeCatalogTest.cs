@@ -99,7 +99,7 @@ public class BaseTypeCatalogTest
     {
         Dictionary<string, int> actual = SampleGameData.Seed.CategoryList.ToDictionary(x => x.Name, x => x.TermIDList.Count);
 
-        Assert.Equal(ExpectedSizeByGroup.OrderBy(x => x.Key), actual.OrderBy(x => x.Key));
+        Assert.Equal(ExpectedSizeByGroup.OrderBy(x => x.Key, StringComparer.Ordinal), actual.OrderBy(x => x.Key, StringComparer.Ordinal));
     }
 
     [Fact]

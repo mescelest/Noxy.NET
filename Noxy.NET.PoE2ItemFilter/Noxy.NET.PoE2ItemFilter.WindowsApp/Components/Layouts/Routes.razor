@@ -1,5 +1,6 @@
+@using Noxy.NET.PoE2ItemFilter.Presentation.Features.Libraries
 @using Noxy.NET.PoE2ItemFilter.WindowsApp.Pages
-@inject FilterRecoveryWatcher RecoveryWatcher
+@inject LibraryWatcher Watcher
 @inject IDispatcher Dispatcher
 
 <Fluxor.Blazor.Web.StoreInitializer/>
@@ -14,8 +15,9 @@
 
     protected override void OnInitialized()
     {
-        RecoveryWatcher.Start();
+        Watcher.Start();
         Dispatcher.Dispatch(new RecoveryCheckAction());
+        Dispatcher.Dispatch(new LibraryLoadAction());
     }
 
 }

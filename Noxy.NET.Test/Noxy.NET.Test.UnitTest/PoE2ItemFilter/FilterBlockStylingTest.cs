@@ -19,8 +19,8 @@ public class FilterBlockStylingTest
 
         FilterBlock result = BlockOf().WithColor(FilterKeywordEnum.SetTextColor, color);
 
-        FilterRule<FilterColor?> rule = Assert.IsType<FilterRule<FilterColor?>>(result.RuleOf(FilterKeywordEnum.SetTextColor));
-        Assert.Same(color, rule.Value);
+        FilterRule<FilterColorRef?> rule = Assert.IsType<FilterRule<FilterColorRef?>>(result.RuleOf(FilterKeywordEnum.SetTextColor));
+        Assert.Equal(new FilterColorRef(color.ID), rule.Value);
     }
 
     [Fact]
@@ -34,7 +34,7 @@ public class FilterBlockStylingTest
 
         Assert.Equal(2, result.RuleList.Count);
         Assert.Equal(before.ID, result.RuleList[0].ID);
-        Assert.Same(color, ((FilterRule<FilterColor?>)result.RuleList[0]).Value);
+        Assert.Equal(new FilterColorRef(color.ID), ((FilterRule<FilterColorRef?>)result.RuleList[0]).Value);
         Assert.Same(other, result.RuleList[1]);
     }
 

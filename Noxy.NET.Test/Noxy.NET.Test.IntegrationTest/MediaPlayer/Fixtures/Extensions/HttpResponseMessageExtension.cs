@@ -1,5 +1,3 @@
-using System.Net.Http.Json;
-
 namespace Noxy.NET.Test.MediaPlayer.Fixtures.Extensions;
 
 public static class HttpResponseMessageExtension

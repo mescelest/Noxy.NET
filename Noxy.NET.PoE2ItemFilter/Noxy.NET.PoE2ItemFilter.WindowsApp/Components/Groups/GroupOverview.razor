@@ -1,5 +1,6 @@
-@inject IStateSelection<FilterState, IReadOnlyList<Guid>> GroupIDSelection
+@inject IStateSelection<LibraryState, IReadOnlyList<Guid>> GroupIDSelection
 @inject IDispatcher Dispatcher
+@using Noxy.NET.PoE2ItemFilter.Presentation.Features.Libraries
 @inherits BaseComponentElementFluxor
 
 <div @attributes="AdditionalAttributes" class="@CssClass">
@@ -17,6 +18,8 @@
             <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" @onclick="ClickAddGroupHandler">Add group</Button>
         </EmptyState>
     }
+
+    <TrashPanel/>
 
     <GroupSelectionMenu @ref="_selectionMenu" GroupIDList="SelectedIDList"/>
 </div>
@@ -40,7 +43,7 @@
     protected override void OnInitialized()
     {
         base.OnInitialized();
-        GroupIDSelection.Select(FilterSelectors.SelectGroupIDList(), FilterSelectors.IsSameList);
+        GroupIDSelection.Select(LibrarySelectors.SelectGroupIDList(), LibrarySelectors.IsSameList);
     }
 
     private static object KeyOf(Guid groupID, int index) => groupID;
@@ -55,7 +58,7 @@
 
     private void MoveHandler((int IndexOld, int IndexNew) indices)
     {
-        Dispatcher.Dispatch(new MoveGroupAction(GroupIDList[indices.IndexOld], indices.IndexNew));
+        Dispatcher.Dispatch(new MoveGroupInFilterAction(GroupIDList[indices.IndexOld], indices.IndexNew));
     }
 
 }

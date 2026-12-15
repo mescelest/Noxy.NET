@@ -1,6 +1,5 @@
 using System.Buffers.Text;
 using System.IdentityModel.Tokens.Jwt;
-using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
 using Microsoft.AspNetCore.Authentication.JwtBearer;

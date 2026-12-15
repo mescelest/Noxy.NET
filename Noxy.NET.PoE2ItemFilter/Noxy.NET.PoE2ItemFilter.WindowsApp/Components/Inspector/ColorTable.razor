@@ -1,5 +1,6 @@
 @inject IDispatcher Dispatcher
-@inject IStateSelection<FilterState, IReadOnlyList<FilterColor>> ColorListSelection
+@inject IStateSelection<LibraryState, IReadOnlyList<FilterColor>> ColorListSelection
+@using Noxy.NET.PoE2ItemFilter.Presentation.Features.Libraries
 @inherits BaseComponentElementFluxor
 
 <div @attributes="AdditionalAttributes" class="@CssClass" role="table">
@@ -32,16 +33,16 @@
     protected override void OnInitialized()
     {
         base.OnInitialized();
-        ColorListSelection.Select(FilterSelectors.SelectColorList(Type));
+        ColorListSelection.Select(LibrarySelectors.SelectColorList(Type));
     }
 
     private string MenuIDOf(FilterColor color) => $"color-menu-{Type}-{color.ID:N}";
 
     private List<ContextMenuItem> MenuItemListOf(FilterColor color) =>
     [
-            ContextMenuItem.Item("Clone", () => Run(new CloneColorAction(Type, color.ID)), icon: "content_copy"),
+            ContextMenuItem.Item("Duplicate", () => Run(new DuplicateColorAction(color.ID)), icon: "content_copy"),
             ContextMenuItem.Separator(),
-            ContextMenuItem.Item("Delete", () => Run(new RemoveColorAction(Type, color.ID)), isDestructive: true, icon: "delete", confirmText: "Click again to delete")
+            ContextMenuItem.Item("Delete", () => Run(new DeleteColorAction(color.ID)), isDestructive: true, icon: "delete", confirmText: "Click again to delete")
     ];
 
     private Task Run(object action)
@@ -52,7 +53,7 @@
 
     private void OnInputColorNameChange(string? value, FilterColor color)
     {
-        Dispatcher.Dispatch(new RenameColorAction(Type, color.ID, value ?? string.Empty));
+        Dispatcher.Dispatch(new RenameColorAction(color.ID, value ?? string.Empty));
     }
 
     private void OnInputColorValueChange(BaseColor? value, FilterColor color)
@@ -61,7 +62,7 @@
 
         RgbColor rgb = value.ToRgb();
 
-        Dispatcher.Dispatch(new SetColorValueAction(Type, color.ID, rgb.Red, rgb.Green, rgb.Blue, (int)Math.Round(rgb.Alpha * 255.0)));
+        Dispatcher.Dispatch(new SetColorValueAction(color.ID, rgb.Red, rgb.Green, rgb.Blue, (int)Math.Round(rgb.Alpha * 255.0)));
     }
 
     private static BaseColor GetColor(FilterColor color)

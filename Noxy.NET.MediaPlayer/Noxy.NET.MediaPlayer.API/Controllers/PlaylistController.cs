@@ -133,7 +133,7 @@ public class PlaylistController(IMediator mediator) : UserControllerBase
         return await mediator.Send(request.ToCommand(UserID, id), cancellationToken);
     }
 
-    [HttpPut($"{EntryRoute}/{{entryID:guid}}/Position")]
+    [HttpPut($"{EntryRoute}/{{entryID}}/Position")]
     public async Task<ActionResult<ResponsePlaylistDetail>> MoveEntry(Guid id, Guid entryID, RequestMovePlaylistEntry request, CancellationToken cancellationToken)
     {
         return await mediator.Send(request.ToCommand(UserID, id, entryID), cancellationToken);

@@ -1,5 +1,6 @@
 @inject IDispatcher Dispatcher
 @inject NavigationManager Navigation
+@using Noxy.NET.PoE2ItemFilter.Presentation.Features.Libraries
 @inherits BaseComponentElement
 
 <div @attributes="AdditionalAttributes" class="@CssClass">
@@ -30,10 +31,11 @@
 
     private List<ContextMenuItem> MenuItemList =>
     [
-            ContextMenuItem.Item("Clone", Run(new CloneGroupAction(GroupID)), icon: "content_copy"),
+            ContextMenuItem.Item("Duplicate", Run(new DuplicateGroupAction(GroupID)), icon: "content_copy"),
             ContextMenuItem.Item("Export", Run(new ExportGroupAction(GroupID)), icon: "download"),
             ContextMenuItem.Item("Import block", Run(new ImportBlockAction(GroupID)), icon: "file_open"),
             ContextMenuItem.Separator(),
+            ContextMenuItem.Item("Remove from filter", Remove, icon: "remove_circle_outline"),
             ContextMenuItem.Item("Delete", Delete, isDestructive: true, icon: "delete", confirmText: "Click again to delete")
     ];
 
@@ -45,12 +47,19 @@
         await _menu.OpenAt(args);
     }
 
-    // On the page of the group that is deleted there is nothing left to show: back to the overview.
+    // Takes the group out of the open filter only: the library keeps it, and so does every other filter that uses it.
+    private Task Remove()
+    {
+        Dispatcher.Dispatch(new RemoveGroupFromFilterAction(GroupID));
+        return Task.CompletedTask;
+    }
+
+    // Moves the group to the trash: every filter loses it. On the page of the group there is nothing left to show: back to the overview.
     private Task Delete()
     {
         bool isOnScreen = Navigation.ToBaseRelativePath(Navigation.Uri).TrimEnd('/') == $"{GroupPagePrefix}{GroupID}";
 
-        Dispatcher.Dispatch(new RemoveGroupAction(GroupID));
+        Dispatcher.Dispatch(new DeleteGroupAction(GroupID));
         if (isOnScreen) Navigation.NavigateTo(string.Empty);
 
         return Task.CompletedTask;

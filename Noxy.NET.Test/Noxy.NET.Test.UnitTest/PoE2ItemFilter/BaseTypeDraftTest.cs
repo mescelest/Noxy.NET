@@ -93,7 +93,7 @@ public class BaseTypeDraftTest
     {
         BaseTypeDraft draft = new([]);
 
-        Assert.DoesNotContain(draft.Filter(Data).SelectMany(x => x.BaseTypeList), x => x == Old || x == Relic);
+        Assert.DoesNotContain(draft.Filter(Data).SelectMany(x => x.BaseTypeList), x => x.Equals(Old) || x.Equals(Relic));
     }
 
     // Unticked by mistake, it can be ticked again until the dialog closes.
@@ -143,7 +143,7 @@ public class BaseTypeDraftTest
 
         draft.Swap(Old);
 
-        Assert.Equal([Warden, Orb], draft.Selected.OrderBy(x => x == Orb));
+        Assert.Equal([Warden, Orb], draft.Selected.OrderBy(x => x.Equals(Orb)));
     }
 
     [Fact]

@@ -1,5 +1,6 @@
 @inject IDispatcher Dispatcher
-@inject IStateSelection<FilterState, IReadOnlyDictionary<FilterColorTypeEnum, IReadOnlyList<FilterColor>>> ColorCollectionSelection
+@inject IStateSelection<LibraryState, IReadOnlyDictionary<FilterColorTypeEnum, IReadOnlyList<FilterColor>>> ColorCollectionSelection
+@using Noxy.NET.PoE2ItemFilter.Presentation.Features.Libraries
 @inherits BaseComponentElementFluxor
 
 <div @attributes="AdditionalAttributes" class="@CssClass">
@@ -13,8 +14,8 @@
             <FilterRarityCondition @bind-Value:get="rarityRule.Value" @bind-Value:set="v => OnRarityConditionChange(rarityRule, v)"/>
             break;
 
-        case FilterRule<FilterColor?> colorRule:
-            <InputControlSelect TOption="FilterColor" OptionList="GetColorListByKeyword(colorRule.Keyword)" @bind-Value:get="colorRule.Value" @bind-Value:set="v => OnColorChange(colorRule, v)">
+        case FilterRule<FilterColorRef?> colorRule:
+            <InputControlSelect TOption="FilterColor" OptionList="GetColorListByKeyword(colorRule.Keyword)" @bind-Value:get="ColorOf(colorRule)" @bind-Value:set="v => OnColorChange(colorRule, v)">
                 @GetColorName(context)
             </InputControlSelect>
             break;
@@ -38,7 +39,7 @@
             break;
 
         case FilterRule<int> numberRule:
-            <InputControlInteger Min="AlertSoundMin" Max="AlertSoundMax" Size="3" @bind-Value:get="(int?)numberRule.Value" @bind-Value:set="v => OnNumberChange(numberRule, v)"/>
+            <InputControlInteger Min="AlertSoundMin" Max="AlertSoundMax" Size="3" @bind-Value:get="NumberOf(numberRule)" @bind-Value:set="v => OnNumberChange(numberRule, v)"/>
             break;
 
         case FilterRule<string> textRule:
@@ -71,7 +72,7 @@
     protected override void OnInitialized()
     {
         base.OnInitialized();
-        ColorCollectionSelection.Select(FilterSelectors.SelectColorCollection());
+        ColorCollectionSelection.Select(LibrarySelectors.SelectColorCollection());
     }
 
     private void OnIntConditionChange(FilterRule<FilterComparatorInt?> rule, FilterComparatorInt? value)
@@ -84,9 +85,11 @@
         DispatchChange(rule with { Value = value });
     }
 
-    private void OnColorChange(FilterRule<FilterColor?> rule, FilterColor? value)
+    private FilterColor? ColorOf(FilterRule<FilterColorRef?> rule) => rule.Value is { } colorRef ? ColorCollectionSelection.Value.Values.SelectMany(x => x).FirstOrDefault(x => x.ID == colorRef.ColorID) : null;
+
+    private void OnColorChange(FilterRule<FilterColorRef?> rule, FilterColor? value)
     {
-        DispatchChange(rule with { Value = value });
+        DispatchChange(rule with { Value = value is null ? null : new FilterColorRef(value.ID) });
     }
 
     private void OnMinimapIconChange(FilterRule<FilterMinimapIcon?> rule, FilterMinimapIcon? value)
@@ -103,6 +106,8 @@
     {
         DispatchChange(rule with { Value = rule.Value with { Value = value ?? 0 } });
     }
+
+    private static int? NumberOf(FilterRule<int> rule) => rule.Value;
 
     private void OnNumberChange(FilterRule<int> rule, int? value)
     {
@@ -121,7 +126,7 @@
 
     private void DispatchChange(FilterRule updatedRule)
     {
-        Dispatcher.Dispatch(new ChangeRuleValueAction(GroupID, BlockID, updatedRule));
+        Dispatcher.Dispatch(new ChangeRuleValueAction(BlockID, updatedRule));
     }
 
     private HashSet<FilterColor?> GetColorListByKeyword(FilterKeywordEnum keyword)

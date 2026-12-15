@@ -1,4 +1,5 @@
-@inject IStateSelection<FilterState, FilterBlock?> BlockSelection
+@inject IStateSelection<LibraryState, FilterBlock?> BlockSelection
+@using Noxy.NET.PoE2ItemFilter.Presentation.Features.Libraries
 @inherits BaseComponentElementFluxor
 
 @if (Exists)
@@ -46,6 +47,6 @@
         Select();
     }
 
-    private void Select() => BlockSelection.Select(FilterSelectors.SelectBlock(GroupID, BlockID));
+    private void Select() => BlockSelection.Select(LibrarySelectors.SelectBlock(BlockID));
 
 }

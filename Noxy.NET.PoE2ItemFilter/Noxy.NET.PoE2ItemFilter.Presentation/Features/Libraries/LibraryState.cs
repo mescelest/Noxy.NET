@@ -1,0 +1,27 @@
+using Fluxor;
+using Noxy.NET.PoE2ItemFilter.Domain.Models;
+
+namespace Noxy.NET.PoE2ItemFilter.Presentation.Features.Libraries;
+
+// The library of the user, and which of its filters is open. Until the saved library has been read there is a starter one, so the screens are never without a filter.
+[FeatureState]
+public record LibraryState
+{
+    public LibraryState()
+    {
+        Library = Library.Starter();
+        OpenFilterID = Library.FilterList[0].ID;
+    }
+
+    public Library Library { get; init; }
+
+    // Null when the library has no filter.
+    public Guid? OpenFilterID { get; init; }
+
+    public bool IsLoading { get; init; } = true;
+
+    // The same state for the same library, so an edit that changes nothing is no change to anyone.
+    public LibraryState WithLibrary(Library library) => ReferenceEquals(Library, library) ? this : this with { Library = library };
+
+    public Filter? OpenFilter => OpenFilterID is { } id && Library.TryGetFilter(id, out Filter? filter) ? filter : null;
+}

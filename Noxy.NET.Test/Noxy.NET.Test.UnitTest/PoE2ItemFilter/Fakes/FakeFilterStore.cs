@@ -14,21 +14,13 @@ public sealed class FakeFilterStore : IFilterStore
 
     public int DeleteCount { get; private set; }
 
-    public List<Filter> WrittenList { get; } = [];
+    public List<Library> WrittenList { get; } = [];
 
     public bool ThrowOnWrite { get; set; }
 
-    public string SerializeFilter(Filter filter) => _inner.SerializeFilter(filter);
+    public string SerializeExport(LibraryExport export) => _inner.SerializeExport(export);
 
-    public Filter? DeserializeFilter(string json) => _inner.DeserializeFilter(json);
-
-    public string SerializeGroup(FilterGroupExport package) => _inner.SerializeGroup(package);
-
-    public FilterGroupExport? DeserializeGroup(string json) => _inner.DeserializeGroup(json);
-
-    public string SerializeBlock(FilterBlockExport package) => _inner.SerializeBlock(package);
-
-    public FilterBlockExport? DeserializeBlock(string json) => _inner.DeserializeBlock(json);
+    public LibraryExport? ReadFilterFile(string json) => _inner.ReadFilterFile(json);
 
     public bool GameFolderExists { get; set; } = true;
 
@@ -59,12 +51,12 @@ public sealed class FakeFilterStore : IFilterStore
         return Task.CompletedTask;
     }
 
-    public Task WriteRecovery(Filter filter)
+    public Task WriteRecovery(Library library)
     {
         if (ThrowOnWrite) throw new IOException("disk full");
 
-        WrittenList.Add(filter);
-        Copy = new(filter, DateTimeOffset.UtcNow);
+        WrittenList.Add(library);
+        Copy = new(library, DateTimeOffset.UtcNow);
 
         return Task.CompletedTask;
     }

@@ -1,4 +1,5 @@
 @inject IDispatcher Dispatcher
+@using Noxy.NET.PoE2ItemFilter.Presentation.Features.Libraries
 @inherits BaseComponentElement
 
 <div @attributes="AdditionalAttributes" class="@CssClass">
@@ -18,7 +19,7 @@
     private List<ContextMenuItem> MenuItemList =>
     [
             ContextMenuItem.Item($"Export selected ({Count})", Export, icon: "download"),
-            ContextMenuItem.Item($"Clone selected ({Count})", Clone, icon: "content_copy"),
+            ContextMenuItem.Item($"Duplicate selected ({Count})", Duplicate, icon: "content_copy"),
             ContextMenuItem.Separator(),
             ContextMenuItem.Item($"Delete selected ({Count})", Delete, isDestructive: true, icon: "delete", confirmText: "Click again to delete")
     ];
@@ -36,15 +37,15 @@
         return Task.CompletedTask;
     }
 
-    private Task Clone()
+    private Task Duplicate()
     {
-        foreach (Guid groupID in GroupIDList) Dispatcher.Dispatch(new CloneGroupAction(groupID));
+        foreach (Guid groupID in GroupIDList) Dispatcher.Dispatch(new DuplicateGroupAction(groupID));
         return Task.CompletedTask;
     }
 
     private Task Delete()
     {
-        Dispatcher.Dispatch(new RemoveGroupsAction(GroupIDList));
+        Dispatcher.Dispatch(new DeleteGroupsAction(GroupIDList));
         return Task.CompletedTask;
     }
 

@@ -12,7 +12,7 @@
 @code {
 
     [Parameter, EditorRequired]
-    public RenderFragment<TOption?> ChildContent { get; set; }
+    public RenderFragment<TOption> ChildContent { get; set; }
 
     [Parameter, EditorRequired]
     public HashSet<TOption> OptionList { get; set; }

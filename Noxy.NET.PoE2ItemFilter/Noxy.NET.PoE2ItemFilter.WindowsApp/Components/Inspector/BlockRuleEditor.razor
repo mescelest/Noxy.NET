@@ -1,5 +1,6 @@
 @inject IDispatcher Dispatcher
-@inject IStateSelection<FilterState, FilterBlock?> BlockSelection
+@inject IStateSelection<LibraryState, FilterBlock?> BlockSelection
+@using Noxy.NET.PoE2ItemFilter.Presentation.Features.Libraries
 @inherits BaseComponentElementFluxor
 
 @if (Exists)
@@ -50,7 +51,7 @@
     private string VisibilityText => Block.IsShow ? "Show" : "Hide";
     private FilterBlock Block => BlockSelection.Value!;
     private bool Exists => BlockSelection.Value is not null;
-    private IReadOnlyList<FilterRule> EditableRuleList => [.. Block.RuleList.Where(IsOfKind)];
+    private IReadOnlyList<FilterRule> EditableRuleList => Block.RuleList.Where(IsOfKind).ToList();
 
     private static bool IsOfKind(FilterRule rule) => !rule.Keyword.IsStyling;
 
@@ -60,24 +61,24 @@
     {
         base.OnInitialized();
 
-        BlockSelection.Select(FilterSelectors.SelectBlock(GroupID, BlockID));
+        BlockSelection.Select(LibrarySelectors.SelectBlock(BlockID));
     }
 
 
-    private void OnCheckboxShowChange(bool value) => Dispatcher.Dispatch(new SetBlockVisibilityAction(GroupID, BlockID, value));
+    private void OnCheckboxShowChange(bool value) => Dispatcher.Dispatch(new SetBlockVisibilityAction(BlockID, value));
 
-    private void OnButtonRuleAddClick() => Dispatcher.Dispatch(new AddConditionAction(GroupID, BlockID));
+    private void OnButtonRuleAddClick() => Dispatcher.Dispatch(new AddConditionAction(BlockID));
 
-    private void OnSelectRuleKeywordChange(Guid ruleId, FilterKeywordEnum keyword) => Dispatcher.Dispatch(new ChangeRuleKeywordAction(GroupID, BlockID, ruleId, keyword));
+    private void OnSelectRuleKeywordChange(Guid ruleId, FilterKeywordEnum keyword) => Dispatcher.Dispatch(new ChangeRuleKeywordAction(BlockID, ruleId, keyword));
 
-    private void OnButtonRuleRemoveClick(Guid ruleId) => Dispatcher.Dispatch(new RemoveRuleAction(GroupID, BlockID, ruleId));
+    private void OnButtonRuleRemoveClick(Guid ruleId) => Dispatcher.Dispatch(new RemoveRuleAction(BlockID, ruleId));
 
     // The list shows the rules of one kind; the block keeps all of them in one order, so the place is that of the rule it is dropped on.
     private void OnSortableListUpdate((int IndexOld, int IndexNew) indices)
     {
         IReadOnlyList<FilterRule> shownList = EditableRuleList;
 
-        Dispatcher.Dispatch(new MoveRuleAction(GroupID, BlockID, shownList[indices.IndexOld].ID, shownList[indices.IndexNew].ID));
+        Dispatcher.Dispatch(new MoveRuleAction(BlockID, shownList[indices.IndexOld].ID, shownList[indices.IndexNew].ID));
     }
 
 }

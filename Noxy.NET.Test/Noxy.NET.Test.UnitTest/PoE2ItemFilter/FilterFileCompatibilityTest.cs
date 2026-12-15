@@ -1,4 +1,4 @@
-using System.Text.Json;
+﻿using System.Text.Json;
 using System.Text.Json.Nodes;
 using Noxy.NET.PoE2ItemFilter.Application.Models;
 using Noxy.NET.PoE2ItemFilter.Domain.Enums;
@@ -10,7 +10,7 @@ using Noxy.NET.Test.PoE2ItemFilter.Fakes;
 
 namespace Noxy.NET.Test.PoE2ItemFilter;
 
-// Files users already have must keep loading the same. The resources were written by the app as it was before the models became immutable, and hold every kind of rule.
+// Files users already have must keep loading the same. The resources were written by the app as it was before the library, and hold every kind of rule.
 // Saved JSON is compared by content: which instances happen to be shared ($id and $ref) does not change what a file says.
 public class FilterFileCompatibilityTest : IDisposable
 {
@@ -32,48 +32,57 @@ public class FilterFileCompatibilityTest : IDisposable
 
     #region -- Tests --
 
+    // Files that users have: through the legacy reader and the library, the text is the golden file of before the library.
     [Fact]
-    public void Filter_LoadsAndCompilesAsBefore()
+    public void Legacy_Filter_Compiles_AsBefore()
     {
-        Filter filter = Load("FilterEveryRule", () => _store.SerializeFilter(SampleFilter()), _store.DeserializeFilter);
+        LibraryExport export = _store.ReadFilterFile(ResourceText("FilterEveryRule"))!;
+        Library library = new Library().Merge(export);
 
-        AssertGolden("FilterEveryRule.filter", new FilterCompilerService().Compile(filter).Text);
+        FilterCompileResult result = new FilterCompilerService().Compile(library, export.Filter!.ID);
+
+        Assert.Empty(result.ErrorList);
+        AssertGolden("FilterEveryRule.filter", result.Text);
     }
 
     [Fact]
-    public void Filter_IsSavedAsBefore()
+    public void Legacy_Group_Loads_WithEveryRuleAndItsColors()
     {
-        Filter filter = Load("FilterEveryRule", () => _store.SerializeFilter(SampleFilter()), _store.DeserializeFilter);
+        LibraryExport export = _store.ReadFilterFile(ResourceText("GroupEveryRule"))!;
 
-        AssertGolden("FilterEveryRule.canonical.json", Canonical(_store.SerializeFilter(filter)));
+        Assert.Single(export.GroupList);
+        Assert.NotEmpty(export.BlockList.SelectMany(b => b.RuleList));
+        Assert.NotEmpty(export.ColorList);
+        Assert.DoesNotContain(export.BlockList.SelectMany(b => b.RuleList), r => r is FilterRule<FilterColor?>);
     }
 
     [Fact]
-    public void GroupExport_IsSavedAsBefore()
+    public void Legacy_Block_Loads_WithEveryRule()
     {
-        FilterGroupExport package = Load("GroupEveryRule", () => _store.SerializeGroup(SampleGroupExport()), _store.DeserializeGroup);
+        LibraryExport export = _store.ReadFilterFile(ResourceText("BlockEveryRule"))!;
 
-        AssertGolden("GroupEveryRule.canonical.json", Canonical(_store.SerializeGroup(package)));
+        Assert.Equal(Enum.GetValues<FilterKeywordEnum>().Length, Assert.Single(export.BlockList).RuleList.Count);
+    }
+
+    // What the app writes for a filter that came from an old file.
+    [Fact]
+    public void Export_OfALegacyFilter_IsSavedAsBefore()
+    {
+        LibraryExport export = _store.ReadFilterFile(ResourceText("FilterEveryRule"))!;
+
+        AssertGolden("FilterEveryRule.export.canonical.json", Canonical(_store.SerializeExport(export)));
     }
 
     [Fact]
-    public void BlockExport_IsSavedAsBefore()
+    public async Task RecoveryCopy_OfTheOldKind_LoadsAsBefore()
     {
-        FilterBlockExport package = Load("BlockEveryRule", () => _store.SerializeBlock(SampleBlockExport()), _store.DeserializeBlock);
+        Directory.CreateDirectory(_folder);
+        await File.WriteAllTextAsync(Path.Combine(_folder, "recovery.json"), $$"""{"$id":"900","Filter":{{ResourceText("FilterEveryRule")}},"SavedAt":"2026-12-09T10:00:00+00:00"}""", TestContext.Current.CancellationToken);
 
-        AssertGolden("BlockEveryRule.canonical.json", Canonical(_store.SerializeBlock(package)));
-    }
-
-    [Fact]
-    public async Task RecoveryCopy_LoadsAsBefore()
-    {
-        Filter filter = Load("FilterEveryRule", () => _store.SerializeFilter(SampleFilter()), _store.DeserializeFilter);
-
-        await _store.WriteRecovery(filter);
         RecoveryCopy? copy = await _store.ReadRecovery();
 
         Assert.NotNull(copy);
-        AssertGolden("FilterEveryRule.filter", new FilterCompilerService().Compile(copy.Filter).Text);
+        AssertGolden("FilterEveryRule.filter", new FilterCompilerService().Compile(copy.Library, Assert.Single(copy.Library.FilterList).ID).Text);
     }
 
     #endregion -- Tests --
@@ -83,7 +92,6 @@ public class FilterFileCompatibilityTest : IDisposable
     private static readonly Guid BowID = new("11111111-1111-1111-1111-111111111111");
     private static readonly Guid OrbID = new("22222222-2222-2222-2222-222222222222");
     private static readonly Guid RemovedID = new("33333333-3333-3333-3333-333333333333");
-    private static readonly Guid UnknownID = new("44444444-4444-4444-4444-444444444444");
 
     // Fixed IDs: the resource files name their base types by them.
     private static readonly GameData Game = new(
@@ -94,87 +102,6 @@ public class FilterFileCompatibilityTest : IDisposable
         ],
         []);
 
-    private static readonly FilterColor TextShared = new() { Name = "Shared text", Red = 1, Green = 2, Blue = 3, Alpha = 4 };
-    private static readonly FilterColor TextOther = new() { Name = "Other text", Red = 5, Green = 6, Blue = 7 };
-    private static readonly FilterColor BorderFirst = new() { Name = "Border", Red = 8, Green = 9, Blue = 10 };
-    private static readonly FilterColor BorderSecond = new() { Name = "Border two", Red = 11, Green = 12, Blue = 13 };
-    private static readonly FilterColor BackFirst = new() { Name = "Back", Red = 14, Green = 15, Blue = 16, Alpha = 17 };
-    private static readonly FilterColor BackSecond = new() { Name = "Back two", Red = 18, Green = 19, Blue = 20 };
-
-    // Every rule a keyword can make, with a value that is not the one a new rule starts with.
-    private static FilterRule NotDefault(FilterKeywordEnum keyword)
-    {
-        return FilterRule.FromKeyword(keyword) switch
-        {
-            FilterRule<bool> rule => rule with { Value = false },
-            FilterRule<FilterColor?> rule => rule with { Value = ColorOf(keyword) },
-            FilterRule<FilterFontSize> rule => rule with { Value = new(40) },
-            FilterRule<FilterBeamEffect?> rule => rule with { Value = new(FilterColorNameEnum.Blue, true) },
-            FilterRule<FilterMinimapIcon?> rule => rule with { Value = new(FilterColorNameEnum.Green, FilterIconSizeEnum.Large, FilterIconShapeEnum.Star) },
-            FilterRule<FilterComparatorRarity?> rule => rule with { Value = new() { Value = FilterRarityTypeEnum.Unique, FilterComparatorType = FilterComparatorTypeEnum.GreaterThan } },
-            FilterRule<FilterComparatorInt?> rule => rule with { Value = new() { Value = 5, FilterComparatorType = FilterComparatorTypeEnum.GreaterThanOrEqual } },
-            FilterRule<int> rule => rule with { Value = 7 },
-            FilterRule<string> rule => rule with { Value = "ding.mp3" },
-            { } rule => rule
-        };
-    }
-
-    private static FilterColor ColorOf(FilterKeywordEnum keyword)
-    {
-        return keyword switch
-        {
-            FilterKeywordEnum.SetTextColor => TextShared,
-            FilterKeywordEnum.SetBorderColor => BorderFirst,
-            FilterKeywordEnum.SetBackgroundColor => BackFirst,
-            _ => throw new InvalidOperationException($"{keyword} takes no color.")
-        };
-    }
-
-    private static FilterBlock EveryRuleBlock() => new()
-    {
-        Name = "Every rule",
-        BaseTypeList = [Game.Get(OrbID), Game.Get(BowID), Game.Get(RemovedID), Game.Get(UnknownID)],
-        RuleList = [.. Enum.GetValues<FilterKeywordEnum>().Select(NotDefault)]
-    };
-
-    private static FilterGroup SampleGroup() => new()
-    {
-        Name = "Everything",
-        BlockList =
-        [
-            EveryRuleBlock(),
-            new FilterBlock { Name = "Hidden", IsShow = false, RuleList = [new FilterRule<FilterColor?> { Keyword = FilterKeywordEnum.SetTextColor, Value = TextShared }] }
-        ]
-    };
-
-    // The color types in the order a new filter of the app has them, which is not the order of the enum.
-    private static Filter SampleFilter() => new()
-    {
-        Name = "Sample",
-        GroupList =
-        [
-            SampleGroup(),
-            new FilterGroup { Name = string.Empty, BlockList = [new FilterBlock { Name = "Bows", BaseTypeList = [Game.Get(BowID)] }, new FilterBlock { Name = "Empty" }] }
-        ],
-        CustomColorCollection = new Dictionary<FilterColorTypeEnum, IReadOnlyList<FilterColor>>
-        {
-            [FilterColorTypeEnum.Border] = [BorderFirst, BorderSecond],
-            [FilterColorTypeEnum.Text] = [TextShared, TextOther],
-            [FilterColorTypeEnum.Background] = [BackFirst, BackSecond]
-        }
-    };
-
-    private static List<FilterColorExport> SampleColorList() =>
-    [
-        new(FilterColorTypeEnum.Text, TextShared),
-        new(FilterColorTypeEnum.Border, BorderFirst),
-        new(FilterColorTypeEnum.Background, BackFirst)
-    ];
-
-    private static FilterGroupExport SampleGroupExport() => new(SampleGroup(), SampleColorList());
-
-    private static FilterBlockExport SampleBlockExport() => new(EveryRuleBlock(), SampleColorList());
-
     #endregion -- Sample --
 
     #region -- Files --
@@ -183,18 +110,7 @@ public class FilterFileCompatibilityTest : IDisposable
 
     private static bool IsRecording => Environment.GetEnvironmentVariable(UpdateVariable) == "1";
 
-    // A resource is written from the sample only while it does not exist: what an older app wrote is never written over.
-    private static T Load<T>(string name, Func<string> sample, Func<string, T?> read) where T : class
-    {
-        string path = Path.Combine(TestFolder(), "Resources", $"{name}.json");
-
-        if (IsRecording && !File.Exists(path)) File.WriteAllText(path, sample());
-
-        T? loaded = read(File.ReadAllText(path));
-        Assert.NotNull(loaded);
-
-        return loaded;
-    }
+    private static string ResourceText(string name) => File.ReadAllText(Path.Combine(TestFolder(), "Resources", $"{name}.json"));
 
     private static void AssertGolden(string fileName, string actual)
     {

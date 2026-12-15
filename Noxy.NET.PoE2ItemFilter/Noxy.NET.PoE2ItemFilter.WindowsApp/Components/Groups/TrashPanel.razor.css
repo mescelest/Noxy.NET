@@ -1,0 +1,33 @@
+.TrashPanel {
+    display: flex;
+    flex-flow: column;
+    row-gap: var(--size-gap-xxs);
+}
+
+.head {
+    display: flex;
+    align-items: center;
+    column-gap: var(--size-gap-xs);
+    justify-content: space-between;
+    border-bottom: var(--size-border-width-md) solid var(--color-offset-primary-lg);
+}
+
+.title {
+    font-size: var(--size-text-h3);
+}
+
+.entry {
+    display: flex;
+    align-items: center;
+    column-gap: var(--size-gap-xs);
+    min-height: var(--size-control-md);
+}
+
+.name {
+    flex: 1 1 auto;
+}
+
+.kind {
+    color: var(--color-muted);
+    font: var(--font-label);
+}

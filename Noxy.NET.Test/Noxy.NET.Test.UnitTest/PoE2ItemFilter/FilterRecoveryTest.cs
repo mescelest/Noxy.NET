@@ -1,7 +1,7 @@
 using Noxy.NET.PoE2ItemFilter.Application.Models;
 using Noxy.NET.PoE2ItemFilter.Domain.Models;
 using Noxy.NET.PoE2ItemFilter.Presentation.Features;
-using Noxy.NET.PoE2ItemFilter.Presentation.Features.Editing;
+using Noxy.NET.PoE2ItemFilter.Presentation.Features.Libraries;
 using Noxy.NET.PoE2ItemFilter.Presentation.Services;
 using Noxy.NET.Test.PoE2ItemFilter.Fakes;
 
@@ -18,7 +18,7 @@ public class FilterRecoveryTest
         _effects = new(_store);
     }
 
-    private static RecoveryCopy CopyOf(string name) => new(new Filter { Name = name }, DateTimeOffset.UtcNow);
+    private static RecoveryCopy CopyOf(string name) => new(new Library().WithFilter(new Filter { Name = name }), DateTimeOffset.UtcNow);
 
     #region -- State --
 
@@ -57,14 +57,14 @@ public class FilterRecoveryTest
     }
 
     [Fact]
-    public async Task Restore_ReplacesTheFilter_AndDeletesTheCopy()
+    public async Task Restore_ReplacesTheLibrary_AndDeletesTheCopy()
     {
         RecoveryCopy copy = CopyOf("A");
         _store.Copy = copy;
 
         await _effects.HandleRestore(new(copy), _dispatcher);
 
-        Assert.Same(copy.Filter, Assert.IsType<ReplaceFilterAction>(Assert.Single(_dispatcher.DispatchedList)).Filter);
+        Assert.Same(copy.Library, Assert.IsType<ReplaceLibraryAction>(Assert.Single(_dispatcher.DispatchedList)).Library);
         Assert.Equal(1, _store.DeleteCount);
         Assert.Null(_store.Copy);
     }
@@ -84,87 +84,123 @@ public class FilterRecoveryTest
 
     #region -- Watcher --
 
-    private (FilterRecoveryWatcher Watcher, FakeState<FilterState> State, FakeState<FilterRecoveryState> Recovery, FakeTimeProvider Time) MakeWatcher(RecoveryCopy? offer = null)
+    private readonly FakeLibraryStore _libraryStore = new();
+
+    private (LibraryWatcher Watcher, FakeState<LibraryState> State, FakeState<FilterRecoveryState> Recovery, FakeTimeProvider Time) MakeWatcher(RecoveryCopy? offer = null)
     {
-        FakeState<FilterState> state = new(new());
+        FakeState<LibraryState> state = new(new() { IsLoading = false });
         FakeState<FilterRecoveryState> recovery = new(new() { Offer = offer });
         FakeTimeProvider time = new();
-        FilterRecoveryWatcher watcher = new(_store, state, recovery, time);
+        LibraryWatcher watcher = new(_store, _libraryStore, state, recovery, time);
         watcher.Start();
 
         return (watcher, state, recovery, time);
     }
 
+    private static Library Changed(LibraryState state) => state.Library.WithFilter(state.OpenFilterID!.Value, f => f with { Name = "Changed" });
+
     [Fact]
-    public void Watcher_FilterChanges_WritesTheLatestAfterASecond()
+    public void Watcher_LibraryChanges_WritesTheRecoveryCopyAfterASecond_AndTheLibraryAfterThree()
     {
-        (FilterRecoveryWatcher watcher, FakeState<FilterState> state, _, FakeTimeProvider time) = MakeWatcher();
+        (LibraryWatcher watcher, FakeState<LibraryState> state, _, FakeTimeProvider time) = MakeWatcher();
         using (watcher)
         {
-            Filter changed = state.Value.Filter with { Name = "Changed" };
+            Library changed = Changed(state.Value);
 
-            state.Set(state.Value with { Filter = changed });
+            state.Set(state.Value.WithLibrary(changed));
             time.Advance(TimeSpan.FromSeconds(1));
-
             Assert.Same(changed, Assert.Single(_store.WrittenList));
+            Assert.Empty(_libraryStore.WrittenList);
+
+            time.Advance(TimeSpan.FromSeconds(2));
+            Assert.Same(changed, Assert.Single(_libraryStore.WrittenList));
+            Assert.Equal(1, _store.DeleteCount); // the library holds it now, so the copy is not needed
         }
     }
 
     [Fact]
-    public void Watcher_StateChangesWithoutANewFilter_WritesNothing()
+    public void Watcher_StateChangesWithoutANewLibrary_WritesNothing()
     {
-        (FilterRecoveryWatcher watcher, FakeState<FilterState> state, _, FakeTimeProvider time) = MakeWatcher();
+        (LibraryWatcher watcher, FakeState<LibraryState> state, _, FakeTimeProvider time) = MakeWatcher();
         using (watcher)
         {
             state.Set(state.Value with { });
-            time.Advance(TimeSpan.FromSeconds(2));
+            time.Advance(TimeSpan.FromSeconds(5));
 
             Assert.Empty(_store.WrittenList);
+            Assert.Empty(_libraryStore.WrittenList);
         }
+    }
+
+    [Fact]
+    public void Watcher_WhileTheSavedLibraryIsRead_WritesNothing()
+    {
+        FakeState<LibraryState> state = new(new());
+        using LibraryWatcher watcher = new(_store, _libraryStore, state, new FakeState<FilterRecoveryState>(new()), new FakeTimeProvider());
+        watcher.Start();
+
+        state.Set(state.Value.WithLibrary(Changed(state.Value)));
+
+        Assert.Empty(_store.WrittenList);
+        Assert.Empty(_libraryStore.WrittenList);
     }
 
     [Fact]
     public void Watcher_OfferPending_NeverOverwritesTheOfferedCopy()
     {
-        (FilterRecoveryWatcher watcher, FakeState<FilterState> state, _, FakeTimeProvider time) = MakeWatcher(CopyOf("Offered"));
+        (LibraryWatcher watcher, FakeState<LibraryState> state, _, FakeTimeProvider time) = MakeWatcher(CopyOf("Offered"));
         using (watcher)
         {
-            state.Set(state.Value with { Filter = state.Value.Filter with { Name = "Empty default" } });
-            time.Advance(TimeSpan.FromSeconds(2));
+            state.Set(state.Value.WithLibrary(Changed(state.Value)));
+            time.Advance(TimeSpan.FromSeconds(5));
 
             Assert.Empty(_store.WrittenList);
+            Assert.Empty(_libraryStore.WrittenList);
         }
     }
 
     [Fact]
     public void Watcher_EditsMadeWhileTheOfferShowed_AreWrittenOnceTheOfferIsGone()
     {
-        (FilterRecoveryWatcher watcher, FakeState<FilterState> state, FakeState<FilterRecoveryState> recovery, FakeTimeProvider time) = MakeWatcher(CopyOf("Offered"));
+        (LibraryWatcher watcher, FakeState<LibraryState> state, FakeState<FilterRecoveryState> recovery, FakeTimeProvider time) = MakeWatcher(CopyOf("Offered"));
         using (watcher)
         {
-            Filter edited = state.Value.Filter with { Name = "Edited meanwhile" };
-            state.Set(state.Value with { Filter = edited });
-            time.Advance(TimeSpan.FromSeconds(2));
+            Library edited = Changed(state.Value);
+            state.Set(state.Value.WithLibrary(edited));
+            time.Advance(TimeSpan.FromSeconds(5));
             Assert.Empty(_store.WrittenList);
 
             recovery.Set(new() { Offer = null });
-            time.Advance(TimeSpan.FromSeconds(1));
+            time.Advance(TimeSpan.FromSeconds(3));
 
             Assert.Same(edited, Assert.Single(_store.WrittenList));
+            Assert.Same(edited, Assert.Single(_libraryStore.WrittenList));
         }
     }
 
     [Fact]
     public void Watcher_OfferGoesWithoutAnyEdit_WritesNothing()
     {
-        (FilterRecoveryWatcher watcher, _, FakeState<FilterRecoveryState> recovery, FakeTimeProvider time) = MakeWatcher(CopyOf("Offered"));
+        (LibraryWatcher watcher, _, FakeState<FilterRecoveryState> recovery, FakeTimeProvider time) = MakeWatcher(CopyOf("Offered"));
         using (watcher)
         {
             recovery.Set(new() { Offer = null });
-            time.Advance(TimeSpan.FromSeconds(2));
+            time.Advance(TimeSpan.FromSeconds(5));
 
             Assert.Empty(_store.WrittenList);
         }
+    }
+
+    [Fact]
+    public void Watcher_Disposed_WritesWhatWasStillWaiting()
+    {
+        (LibraryWatcher watcher, FakeState<LibraryState> state, _, _) = MakeWatcher();
+        Library changed = Changed(state.Value);
+
+        state.Set(state.Value.WithLibrary(changed));
+        watcher.Dispose();
+
+        Assert.Same(changed, Assert.Single(_libraryStore.WrittenList));
     }
 
     #endregion -- Watcher --

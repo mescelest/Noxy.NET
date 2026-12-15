@@ -21,7 +21,7 @@ public class GenreSuggestionService(IApiClient clientApi, IMetadataActionService
     {
         List<string> suggestionList = await clientApi.GetGenreSuggestionList(edit.Song.ID);
         HashSet<Guid> chosenSet = [.. edit.Model(MetadataKindEnum.Genre).ChosenIDList()];
-        HashSet<string> chosenNameSet = new(genreList.Where(x => chosenSet.Contains(x.ID)).Select(x => x.Name), StringComparer.OrdinalIgnoreCase);
+        HashSet<string> chosenNameSet = [with(StringComparer.OrdinalIgnoreCase), .. genreList.Where(x => chosenSet.Contains(x.ID)).Select(x => x.Name)];
 
         return [.. suggestionList.Distinct(StringComparer.OrdinalIgnoreCase).Where(x => !chosenNameSet.Contains(x))];
     }

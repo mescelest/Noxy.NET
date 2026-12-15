@@ -12,7 +12,7 @@ public class FilterFileStateTest
         FilterFileReducers.ReduceExportGroup(state, new(Guid.NewGuid())),
         FilterFileReducers.ReduceExportGroups(state, new([])),
         FilterFileReducers.ReduceImportGroups(state, new()),
-        FilterFileReducers.ReduceExportBlock(state, new(Guid.NewGuid(), Guid.NewGuid())),
+        FilterFileReducers.ReduceExportBlock(state, new(Guid.NewGuid())),
         FilterFileReducers.ReduceImportBlock(state, new(Guid.NewGuid())),
         FilterFileReducers.ReduceSaveFilter(state, new())
     ];

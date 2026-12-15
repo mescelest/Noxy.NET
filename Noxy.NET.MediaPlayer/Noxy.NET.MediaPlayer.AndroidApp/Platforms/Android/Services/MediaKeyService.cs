@@ -84,18 +84,18 @@ public class MediaKeyService : IMediaKeyService
         EnsureChannel();
         EnsureSession();
 
-        Notification.MediaStyle style = new Notification.MediaStyle()!.SetMediaSession(_session!.SessionToken)!.SetShowActionsInCompactView(0, 1, 2)!;
-        Intent open = new Intent(_context, typeof(MainActivity)).SetFlags(ActivityFlags.SingleTop | ActivityFlags.ClearTop)!;
+        Notification.MediaStyle style = new Notification.MediaStyle().SetMediaSession(_session!.SessionToken)!.SetShowActionsInCompactView(0, 1, 2)!;
+        Intent open = new Intent(_context, typeof(MainActivity)).SetFlags(ActivityFlags.SingleTop | ActivityFlags.ClearTop);
 
-        Notification.Builder builder = new Notification.Builder(_context, ChannelId)!
-            .SetSmallIcon(Android.Resource.Drawable.IcMediaPlay)!
-            .SetContentTitle(state.Title)!
-            .SetContentText(state.Artist)!
-            .SetContentIntent(PendingIntent.GetActivity(_context, 0, open, PendingIntentFlags.Immutable | PendingIntentFlags.UpdateCurrent))!
-            .SetVisibility(NotificationVisibility.Public)!
-            .SetOnlyAlertOnce(true)!
-            .SetOngoing(state.IsPlaying)!
-            .SetStyle(style)!;
+        Notification.Builder builder = new Notification.Builder(_context, ChannelId)
+            .SetSmallIcon(Android.Resource.Drawable.IcMediaPlay)
+            .SetContentTitle(state.Title)
+            .SetContentText(state.Artist)
+            .SetContentIntent(PendingIntent.GetActivity(_context, 0, open, PendingIntentFlags.Immutable | PendingIntentFlags.UpdateCurrent))
+            .SetVisibility(NotificationVisibility.Public)
+            .SetOnlyAlertOnce(true)
+            .SetOngoing(state.IsPlaying)
+            .SetStyle(style);
 
         if (ArtBitmap(state.Art) is { } art) builder.SetLargeIcon(art);
 
@@ -105,7 +105,7 @@ public class MediaKeyService : IMediaKeyService
             : Action(Android.Resource.Drawable.IcMediaPlay, AndroidTexts.PlaybackPlay, ActionPlayPause));
         builder.AddAction(Action(Android.Resource.Drawable.IcMediaNext, AndroidTexts.PlaybackNext, ActionNext));
 
-        return builder.Build()!;
+        return builder.Build();
     }
 
     // A button of the notification, sent by the service.
@@ -127,10 +127,10 @@ public class MediaKeyService : IMediaKeyService
 
     private Notification.Action Action(int icon, string title, string action)
     {
-        Intent intent = new Intent(_context, typeof(PlaybackService)).SetAction(action)!;
+        Intent intent = new Intent(_context, typeof(PlaybackService)).SetAction(action);
         PendingIntent pending = PendingIntent.GetService(_context, 0, intent, PendingIntentFlags.Immutable | PendingIntentFlags.UpdateCurrent)!;
 
-        return new Notification.Action.Builder(Icon.CreateWithResource(_context, icon), title, pending).Build()!;
+        return new Notification.Action.Builder(Icon.CreateWithResource(_context, icon), title, pending).Build();
     }
 
     private void EnsureChannel()
@@ -161,13 +161,13 @@ public class MediaKeyService : IMediaKeyService
         if (session is null) return;
 
         PlaybackStateCode code = state.IsPlaying ? PlaybackStateCode.Playing : PlaybackStateCode.Paused;
-        PlaybackState.Builder playback = new PlaybackState.Builder()!
+        PlaybackState.Builder playback = new PlaybackState.Builder()
             .SetActions(PlaybackState.ActionPlay | PlaybackState.ActionPause | PlaybackState.ActionPlayPause | PlaybackState.ActionSkipToNext | PlaybackState.ActionSkipToPrevious | PlaybackState.ActionStop | PlaybackState.ActionSeekTo)!
             // The speed is what the system counts the position on with: none while paused.
             .SetState(code, (long)state.Position.TotalMilliseconds, state.IsPlaying ? 1f : 0f)!;
         session.SetPlaybackState(playback.Build());
 
-        MediaMetadata.Builder metadata = new MediaMetadata.Builder()!
+        MediaMetadata.Builder metadata = new MediaMetadata.Builder()
             .PutString(MediaMetadata.MetadataKeyTitle, state.Title)!
             .PutString(MediaMetadata.MetadataKeyArtist, state.Artist)!
             .PutLong(MediaMetadata.MetadataKeyDuration, (long)state.Duration.TotalMilliseconds)!;

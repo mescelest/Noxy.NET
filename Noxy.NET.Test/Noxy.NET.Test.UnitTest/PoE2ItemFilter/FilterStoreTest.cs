@@ -1,4 +1,5 @@
 using Noxy.NET.PoE2ItemFilter.Application.Models;
+using Noxy.NET.PoE2ItemFilter.Domain.Enums;
 using Noxy.NET.PoE2ItemFilter.Domain.Models;
 using Noxy.NET.PoE2ItemFilter.Domain.Services;
 using Noxy.NET.PoE2ItemFilter.Storage;
@@ -25,12 +26,13 @@ public class FilterStoreTest : IDisposable
 
     private static string ResourcePath(string name) => Path.Combine(StyleFileFixture.RepositoryRoot(), "Noxy.NET.Test", "Noxy.NET.Test.UnitTest", "PoE2ItemFilter", "Resources", $"{name}.json");
 
-    private static Filter FilterOf(FilterGroupExport package)
+    // The example group file as a library with one filter that uses its group.
+    private (Library Library, Guid FilterID) LibraryOf(string name)
     {
-        Filter filter = new() { Name = "Test", GroupList = [package.Group] };
-        foreach (FilterColorExport color in package.ColorList) filter = filter.WithColorList(color.Type, [.. filter.GetColorList(color.Type), color.Color]);
+        LibraryExport export = _store.ReadFilterFile(File.ReadAllText(ResourcePath(name)))!;
+        Filter filter = new() { Name = "Test", GroupRefList = [.. export.GroupList.Select(g => new FilterGroupRef { GroupID = g.ID })] };
 
-        return filter;
+        return (new Library().Merge(export).WithFilter(filter), filter.ID);
     }
 
     private string RecoveryPath => Path.Combine(_folder, "recovery.json");
@@ -42,14 +44,15 @@ public class FilterStoreTest : IDisposable
     [InlineData("Currency")]
     [InlineData("Essences")]
     [InlineData("LiquidEmotions")]
-    public void DeserializeGroup_ReadsTheExampleFile(string name)
+    public void ReadFilterFile_ReadsTheExampleFile(string name)
     {
-        FilterGroupExport? package = _store.DeserializeGroup(File.ReadAllText(ResourcePath(name)));
+        LibraryExport? export = _store.ReadFilterFile(File.ReadAllText(ResourcePath(name)));
 
-        Assert.NotNull(package);
-        Assert.False(string.IsNullOrWhiteSpace(package.Group.Name));
-        Assert.NotEmpty(package.Group.BlockList);
-        Assert.NotEmpty(package.ColorList);
+        Assert.NotNull(export);
+        Assert.Null(export.Filter);
+        Assert.False(string.IsNullOrWhiteSpace(Assert.Single(export.GroupList).Name));
+        Assert.NotEmpty(export.BlockList);
+        Assert.NotEmpty(export.ColorList);
     }
 
     [Theory]
@@ -57,27 +60,29 @@ public class FilterStoreTest : IDisposable
     [InlineData("Currency")]
     [InlineData("Essences")]
     [InlineData("LiquidEmotions")]
-    public void SerializeFilter_ThenDeserializeFilter_GivesAFilterThatCompilesToTheSameText(string name)
+    public void SerializeExport_ThenReadFilterFile_GivesALibraryThatCompilesToTheSameText(string name)
     {
-        Filter original = FilterOf(_store.DeserializeGroup(File.ReadAllText(ResourcePath(name)))!);
+        (Library original, Guid filterID) = LibraryOf(name);
+        LibraryExport export = original.ClosureOf(LibraryItemKindEnum.Filter, filterID).Export;
 
-        Filter? read = _store.DeserializeFilter(_store.SerializeFilter(original));
+        LibraryExport? read = _store.ReadFilterFile(_store.SerializeExport(export));
 
         Assert.NotNull(read);
+        Library library = new Library().Merge(read);
         FilterCompilerService compiler = new();
-        Assert.Equal(compiler.Compile(original).Text, compiler.Compile(read).Text);
+        Assert.Equal(compiler.Compile(original, filterID).Text, compiler.Compile(library, filterID).Text);
     }
 
     [Fact]
-    public void SerializeGroup_ThenDeserializeGroup_KeepsTheGroupAndItsColours()
+    public void SerializeExport_ThenReadFilterFile_KeepsTheGroupAndItsColors()
     {
-        FilterGroupExport original = _store.DeserializeGroup(File.ReadAllText(ResourcePath("Currency")))!;
+        LibraryExport original = _store.ReadFilterFile(File.ReadAllText(ResourcePath("Currency")))!;
 
-        FilterGroupExport? read = _store.DeserializeGroup(_store.SerializeGroup(original));
+        LibraryExport? read = _store.ReadFilterFile(_store.SerializeExport(original));
 
         Assert.NotNull(read);
-        Assert.Equal(original.Group.Name, read.Group.Name);
-        Assert.Equal(original.Group.BlockList.Count, read.Group.BlockList.Count);
+        Assert.Equal(original.GroupList[0].Name, read.GroupList[0].Name);
+        Assert.Equal(original.BlockList.Count, read.BlockList.Count);
         Assert.Equal(original.ColorList.Count, read.ColorList.Count);
     }
 
@@ -86,10 +91,9 @@ public class FilterStoreTest : IDisposable
     [InlineData("   ")]
     [InlineData("not json")]
     [InlineData("[1, 2]")]
-    public void Deserialize_TextThatIsNotAFilterOrAGroup_GivesNull(string text)
+    public void ReadFilterFile_TextThatIsNotAFile_GivesNull(string text)
     {
-        Assert.Null(_store.DeserializeFilter(text));
-        Assert.Null(_store.DeserializeGroup(text));
+        Assert.Null(_store.ReadFilterFile(text));
     }
 
     #endregion -- Files --
@@ -97,17 +101,33 @@ public class FilterStoreTest : IDisposable
     #region -- Recovery copy --
 
     [Fact]
-    public async Task WriteRecovery_ThenReadRecovery_GivesTheFilterAndTheTimeItWasWritten()
+    public async Task WriteRecovery_ThenReadRecovery_GivesTheLibraryAndTheTimeItWasWritten()
     {
-        Filter filter = FilterOf(_store.DeserializeGroup(File.ReadAllText(ResourcePath("Uniques")))!);
+        (Library library, Guid filterID) = LibraryOf("Uniques");
         DateTimeOffset before = DateTimeOffset.UtcNow.AddSeconds(-1);
 
-        await _store.WriteRecovery(filter);
+        await _store.WriteRecovery(library);
         RecoveryCopy? copy = await _store.ReadRecovery();
 
         Assert.NotNull(copy);
-        Assert.Equal(new FilterCompilerService().Compile(filter).Text, new FilterCompilerService().Compile(copy.Filter).Text);
+        Assert.Equal(new FilterCompilerService().Compile(library, filterID).Text, new FilterCompilerService().Compile(copy.Library, filterID).Text);
         Assert.InRange(copy.SavedAt, before, DateTimeOffset.UtcNow.AddSeconds(1));
+    }
+
+    // A copy that the app wrote before the library held the open filter, with everything inside it.
+    [Fact]
+    public async Task ReadRecovery_ACopyOfTheOldKind_IsMigratedIntoALibrary()
+    {
+        string filterJson = File.ReadAllText(ResourcePath("FilterEveryRule"));
+        Directory.CreateDirectory(_folder);
+        await File.WriteAllTextAsync(RecoveryPath, $$"""{"$id":"900","Filter":{{filterJson}},"SavedAt":"2026-12-09T10:00:00+00:00"}""", TestContext.Current.CancellationToken);
+
+        RecoveryCopy? copy = await _store.ReadRecovery();
+
+        Assert.NotNull(copy);
+        Filter filter = Assert.Single(copy.Library.FilterList);
+        Assert.Equal(_store.DeserializeLegacyFilter(filterJson)!.ID, filter.ID);
+        Assert.NotEmpty(copy.Library.BlockList);
     }
 
     [Fact]
@@ -122,11 +142,11 @@ public class FilterStoreTest : IDisposable
     [InlineData("not json")]
     [InlineData("{\"Unrelated\": 1}")]
     [InlineData("[1, 2]")]
-    [InlineData("{\"SavedAt\": \"2026-12-09T10:00:00+00:00\", \"Filter\": ")]
+    [InlineData("{\"SavedAt\": \"2026-12-09T10:00:00+00:00\", \"Library\": ")]
     public async Task ReadRecovery_FileThatCannotBeRead_GivesNull_AndNeverThrows(string content)
     {
         Directory.CreateDirectory(_folder);
-        await File.WriteAllTextAsync(RecoveryPath, content);
+        await File.WriteAllTextAsync(RecoveryPath, content, TestContext.Current.CancellationToken);
 
         Assert.Null(await _store.ReadRecovery());
     }
@@ -135,7 +155,7 @@ public class FilterStoreTest : IDisposable
     public async Task DeleteRecovery_RemovesTheFile_AndIsFineWhenThereIsNone()
     {
         await _store.DeleteRecovery();
-        await _store.WriteRecovery(new() { Name = "Test" });
+        await _store.WriteRecovery(new Library().WithFilter(new Filter { Name = "Test" }));
         Assert.True(File.Exists(RecoveryPath));
 
         await _store.DeleteRecovery();
@@ -147,7 +167,7 @@ public class FilterStoreTest : IDisposable
     [Fact]
     public async Task WriteRecovery_ManyAtOnce_NoneFails_AndTheLastToStartIsTheCopy()
     {
-        Task[] writeList = [.. Enumerable.Range(0, 30).Select(i => _store.WriteRecovery(new() { Name = $"Filter {i}" }))];
+        Task[] writeList = [.. Enumerable.Range(0, 30).Select(i => _store.WriteRecovery(new Library().WithFilter(new Filter { Name = $"Filter {i}" })))];
 
         await Task.WhenAll(writeList);
 
@@ -158,12 +178,12 @@ public class FilterStoreTest : IDisposable
     [Fact]
     public async Task WriteRecovery_ReplacesAnEarlierCopy_AndLeavesNoOtherFile()
     {
-        await _store.WriteRecovery(new() { Name = "First" });
-        await _store.WriteRecovery(new() { Name = "Second" });
+        await _store.WriteRecovery(new Library().WithFilter(new Filter { Name = "First" }));
+        await _store.WriteRecovery(new Library().WithFilter(new Filter { Name = "Second" }));
 
         RecoveryCopy? copy = await _store.ReadRecovery();
 
-        Assert.Equal("Second", copy?.Filter.Name);
+        Assert.Equal("Second", copy?.Library.FilterList[0].Name);
         Assert.Equal([RecoveryPath], Directory.GetFiles(_folder));
     }
 
@@ -175,14 +195,13 @@ public class FilterStoreTest : IDisposable
     {
         BaseType orb = SampleGameData.SeedBaseType("Divine Orb");
         FilterBlock block = FilterBlock.Default with { BaseTypeList = [orb] };
-        FilterGroupExport package = new(FilterGroup.Default with { BlockList = [block] }, []);
 
-        string json = _store.SerializeGroup(package);
-        FilterGroupExport read = _store.DeserializeGroup(json)!;
+        string json = _store.SerializeExport(new() { BlockList = [block] });
+        LibraryExport read = _store.ReadFilterFile(json)!;
 
         Assert.Contains($"\"{orb.ID}\"", json);
         Assert.DoesNotContain("Divine Orb", json);
-        Assert.Same(orb, Assert.Single(read.Group.BlockList[0].BaseTypeList));
+        Assert.Same(orb, Assert.Single(read.BlockList[0].BaseTypeList));
     }
 
     [Fact]
@@ -191,9 +210,9 @@ public class FilterStoreTest : IDisposable
         Guid id = Guid.NewGuid();
         FilterBlock block = FilterBlock.Default with { BaseTypeList = [SampleGameData.Seed.Get(id)] };
 
-        FilterGroupExport read = _store.DeserializeGroup(_store.SerializeGroup(new(FilterGroup.Default with { BlockList = [block] }, [])))!;
+        LibraryExport read = _store.ReadFilterFile(_store.SerializeExport(new() { BlockList = [block] }))!;
 
-        BaseType unknown = Assert.Single(read.Group.BlockList[0].BaseTypeList);
+        BaseType unknown = Assert.Single(read.BlockList[0].BaseTypeList);
         Assert.Equal(id, unknown.ID);
         Assert.True(unknown.IsOutdated);
     }

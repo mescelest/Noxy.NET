@@ -9,19 +9,22 @@ public class RecoverySchedulerTest
     private static readonly TimeSpan Delay = TimeSpan.FromSeconds(1);
 
     private readonly FakeTimeProvider _time = new();
-    private readonly List<Filter> _writtenList = [];
+    private readonly List<Library> _writtenList = [];
 
-    private RecoveryScheduler Make(Func<Filter, Task>? write = null) => new(write ?? (filter =>
+    // Libraries are told apart by the name of their one filter.
+    private static Library LibraryNamed(string name) => new Library().WithFilter(new Filter { Name = name });
+
+    private RecoveryScheduler Make(Func<Library, Task>? write = null) => new(write ?? (library =>
     {
-        _writtenList.Add(filter);
+        _writtenList.Add(library);
         return Task.CompletedTask;
     }), Delay, _time);
 
     [Fact]
-    public void Notify_AfterTheDelay_WritesOnceWithThatFilter()
+    public void Notify_AfterTheDelay_WritesOnceWithThatLibrary()
     {
         using RecoveryScheduler scheduler = Make();
-        Filter filter = new() { Name = "A" };
+        Library filter = LibraryNamed("A");
 
         scheduler.Notify(filter);
         _time.Advance(Delay - TimeSpan.FromMilliseconds(1));
@@ -35,11 +38,11 @@ public class RecoverySchedulerTest
     public void Notify_ThreeTimesWithinTheDelay_WritesOnlyTheLast()
     {
         using RecoveryScheduler scheduler = Make();
-        Filter last = new() { Name = "C" };
+        Library last = LibraryNamed("C");
 
-        scheduler.Notify(new() { Name = "A" });
+        scheduler.Notify(LibraryNamed("A"));
         _time.Advance(TimeSpan.FromMilliseconds(400));
-        scheduler.Notify(new() { Name = "B" });
+        scheduler.Notify(LibraryNamed("B"));
         _time.Advance(TimeSpan.FromMilliseconds(400));
         scheduler.Notify(last);
         _time.Advance(TimeSpan.FromMilliseconds(900));
@@ -68,10 +71,10 @@ public class RecoverySchedulerTest
     }
 
     [Fact]
-    public void Dispose_WritesAPendingFilterAtOnce_AndLaterNotifiesDoNothing()
+    public void Dispose_WritesAPendingLibraryAtOnce_AndLaterNotifiesDoNothing()
     {
         RecoveryScheduler scheduler = Make();
-        Filter pending = new() { Name = "Pending" };
+        Library pending = LibraryNamed("Pending");
         scheduler.Notify(pending);
 
         scheduler.Dispose();

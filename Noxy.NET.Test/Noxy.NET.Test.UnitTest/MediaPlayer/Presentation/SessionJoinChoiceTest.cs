@@ -13,8 +13,11 @@ public class SessionJoinChoiceTest
     private static ResponseSession Session(bool hasActive, bool includesThisDevice = false)
     {
         Guid? activeID = hasActive ? Guid.CreateVersion7() : null;
-        List<ResponseDevice> memberList = [.. (activeID is { } id ? [new ResponseDevice { DeviceID = id, Name = "Player", IsActive = true }] : Array.Empty<ResponseDevice>())];
-        memberList.Add(new() { DeviceID = includesThisDevice ? ThisDeviceID : Guid.CreateVersion7(), Name = "Other", IsActive = false });
+        List<ResponseDevice> memberList =
+        [
+            .. (activeID is { } id ? [new ResponseDevice { DeviceID = id, Name = "Player", IsActive = true }] : Array.Empty<ResponseDevice>()),
+            new() { DeviceID = includesThisDevice ? ThisDeviceID : Guid.CreateVersion7(), Name = "Other", IsActive = false }
+        ];
 
         return new() { SessionID = Guid.CreateVersion7(), Title = null, Artist = null, AlbumID = null, IsPlaying = hasActive, MemberList = memberList };
     }

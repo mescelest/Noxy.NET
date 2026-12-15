@@ -20,12 +20,18 @@ public class AudioOutput
 
         return device?.Type switch
         {
-            AudioDeviceType.BluetoothA2dp or AudioDeviceType.BleHeadset or AudioDeviceType.BleSpeaker or AudioDeviceType.HearingAid => new(device.ProductName ?? AndroidTexts.OutputBluetooth, "bluetooth"),
+            { } type when IsBluetooth(type) => new(device.ProductName ?? AndroidTexts.OutputBluetooth, "bluetooth"),
             AudioDeviceType.WiredHeadphones or AudioDeviceType.WiredHeadset or AudioDeviceType.UsbHeadset => new(AndroidTexts.OutputHeadphones, "headphones"),
             AudioDeviceType.UsbDevice or AudioDeviceType.Hdmi or AudioDeviceType.Dock => new(device.ProductName ?? AndroidTexts.OutputExternal, "speaker"),
             _ => new(AndroidTexts.OutputSpeaker, "volume_up")
         };
     }
+
+    // The newer kinds of Bluetooth device only exist on the Android versions that added them.
+    private static bool IsBluetooth(AudioDeviceType type) =>
+        type == AudioDeviceType.BluetoothA2dp
+        || (OperatingSystem.IsAndroidVersionAtLeast(31) && type is AudioDeviceType.BleHeadset or AudioDeviceType.BleSpeaker)
+        || (OperatingSystem.IsAndroidVersionAtLeast(28) && type == AudioDeviceType.HearingAid);
 
     public void OpenSwitcher()
     {
@@ -55,8 +61,8 @@ public class AudioOutput
 
         if (OperatingSystem.IsAndroidVersionAtLeast(33))
         {
-            using AudioAttributes attributes = new AudioAttributes.Builder()!.SetUsage(AudioUsageKind.Media)!.Build()!;
-            return _manager.GetAudioDevicesForAttributes(attributes)?.FirstOrDefault();
+            using AudioAttributes attributes = new AudioAttributes.Builder().SetUsage(AudioUsageKind.Media)!.Build()!;
+            return _manager.GetAudioDevicesForAttributes(attributes).FirstOrDefault();
         }
 
         AudioDeviceInfo[] list = _manager.GetDevices(GetDevicesTargets.Outputs) ?? [];

@@ -70,8 +70,8 @@
     // The picture is the one of the album as it is chosen now, saved or not.
     private Guid? CoverAlbumID => _edit.Model(MetadataKindEnum.Album).ChosenIDList().Select(x => (Guid?)x).FirstOrDefault();
 
-    private string? DurationText => _edit.Song.Duration.ToDurationText();
-    private string? SizeText => _edit.Song.SizeBytes.ToSizeText();
+    private string DurationText => _edit.Song.Duration.ToDurationText();
+    private string SizeText => _edit.Song.SizeBytes.ToSizeText();
 
     protected override void OnInitialized()
     {

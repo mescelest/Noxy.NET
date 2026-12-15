@@ -30,7 +30,7 @@
 
     private bool IsEmpty => FileList.Count == 0;
     private string CountText => FileList.Count.ToCountText(AndroidTexts.SongCountOne, AndroidTexts.SongCountMany);
-    private string TimeText => ((TimeSpan?)TimeSpan.FromTicks(FileList.Sum(x => ((TimeSpan?)x.Duration)?.Ticks ?? 0))).ToDurationText();
+    private string TimeText => ((TimeSpan?)TimeSpan.FromTicks(FileList.Sum(x => x.Duration?.Ticks ?? 0))).ToDurationText();
     private string PlayLabel => string.Format(AndroidTexts.HomePlaylistPlay, Name);
 
 }

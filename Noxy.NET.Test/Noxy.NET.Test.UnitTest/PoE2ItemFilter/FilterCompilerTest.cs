@@ -22,25 +22,36 @@ public class FilterCompilerTest
     [InlineData("LiquidEmotions")]
     public void Compile_ExampleGroup_MatchesGolden(string name)
     {
-        FilterGroupExport package = new FilterStore(Path.GetTempPath(), new FakeBaseTypeCatalog(Seed)).DeserializeGroup(File.ReadAllText(ResourcePath($"{name}.json")))!;
-        Filter filter = new() { Name = name, GroupList = [package.Group] };
-        foreach (FilterColorExport colorExport in package.ColorList)
-        {
-            filter = filter.WithColorList(colorExport.Type, [.. filter.GetColorList(colorExport.Type), colorExport.Color]);
-        }
+        LibraryExport export = new FilterStore(Path.GetTempPath(), new FakeBaseTypeCatalog(Seed)).ReadFilterFile(File.ReadAllText(ResourcePath($"{name}.json")))!;
+        Filter filter = new() { Name = name, GroupRefList = [.. export.GroupList.Select(g => new FilterGroupRef { GroupID = g.ID })] };
+        Library library = new Library().Merge(export).WithFilter(filter);
 
-        AssertGolden($"Group{name}", new FilterCompilerService().Compile(filter).Text);
+        AssertGolden($"Group{name}", new FilterCompilerService().Compile(library, filter.ID).Text);
     }
 
     [Fact]
     public void Compile_EveryRuleKind_MatchesGolden()
     {
+        // The colors a new rule of the keyword had before rules pointed into the library.
+        FilterColor text = FilterColor.DefaultText;
+        FilterColor border = FilterColor.DefaultBorder;
+        FilterColor background = FilterColor.DefaultBackground;
+
         List<FilterRule> ruleList = [];
         foreach (FilterKeywordEnum keyword in Enum.GetValues<FilterKeywordEnum>())
         {
             try
             {
-                ruleList.Add(FilterRule.FromKeyword(keyword));
+                FilterRule rule = FilterRule.FromKeyword(keyword);
+                Guid? colorID = keyword switch
+                {
+                    FilterKeywordEnum.SetTextColor => text.ID,
+                    FilterKeywordEnum.SetBorderColor => border.ID,
+                    FilterKeywordEnum.SetBackgroundColor => background.ID,
+                    _ => null
+                };
+
+                ruleList.Add(colorID is { } id ? ((FilterRule<FilterColorRef?>)rule) with { Value = new FilterColorRef(id) } : rule);
             }
             catch (InvalidEnumArgumentException)
             {
@@ -52,18 +63,27 @@ public class FilterCompilerTest
         shown = shown with { ClassList = ["Currency", "Gems"], BaseTypeList = [SeedBaseType("Divine Orb"), SeedBaseType("Hinekora's Lock")] };
         FilterBlock hidden = FilterBlock.Default with { Name = "Hidden", IsShow = false };
 
-        Filter filter = new() { Name = "EveryRuleKind", GroupList = [FilterGroup.Default with { Name = "Everything", BlockList = [shown, hidden] }, FilterGroup.Default with { Name = string.Empty }] };
+        LibraryGroup everything = new() { Name = "Everything", BlockIDList = [shown.ID, hidden.ID] };
+        FilterBlock plain = FilterBlock.Default;
+        LibraryGroup unnamed = new() { Name = string.Empty, BlockIDList = [plain.ID] };
+        Filter filter = new() { Name = "EveryRuleKind", GroupRefList = [new() { GroupID = everything.ID }, new() { GroupID = unnamed.ID }] };
+        Library library = new Library()
+            .WithColor(FilterColorTypeEnum.Text, text).WithColor(FilterColorTypeEnum.Border, border).WithColor(FilterColorTypeEnum.Background, background)
+            .WithBlock(shown).WithBlock(hidden).WithBlock(plain).WithGroup(everything).WithGroup(unnamed).WithFilter(filter);
 
-        AssertGolden("EveryRuleKind", new FilterCompilerService().Compile(filter).Text);
+        AssertGolden("EveryRuleKind", new FilterCompilerService().Compile(library, filter.ID).Text);
     }
 
     private static FilterBlock BlockWith(params BaseType[] baseTypeList) => FilterBlock.Default with { BaseTypeList = [.. baseTypeList] };
 
     private static FilterCompileResult CompileBlocks(params FilterBlock[] blockList)
     {
-        Filter filter = new() { Name = "Test", GroupList = [FilterGroup.Default with { Name = "Group", BlockList = blockList }] };
+        LibraryGroup group = new() { Name = "Group", BlockIDList = [.. blockList.Select(b => b.ID)] };
+        Filter filter = new() { Name = "Test", GroupRefList = [new() { GroupID = group.ID }] };
+        Library library = new Library().WithGroup(group).WithFilter(filter);
+        foreach (FilterBlock block in blockList) library = library.WithBlock(block);
 
-        return new FilterCompilerService().Compile(filter);
+        return new FilterCompilerService().Compile(library, filter.ID);
     }
 
     [Fact]
@@ -118,10 +138,81 @@ public class FilterCompilerTest
     public void Compile_RenamedItem_UsesTheNewName()
     {
         BaseType renamed = new GameData([WardenTerm with { Name = "Warden Longbow" }], []).Get(WardenTerm.ID);
-        Filter filter = new() { Name = "Test", GroupList = [FilterGroup.Default with { BlockList = [BlockWith(renamed)] }] };
-
-        Assert.Contains("BaseType == \"Warden Longbow\"", new FilterCompilerService().Compile(filter).Text);
+        Assert.Contains("BaseType == \"Warden Longbow\"", CompileBlocks(BlockWith(renamed)).Text);
     }
+
+    #region -- Compile through the library --
+
+    private static readonly FilterColor LibraryRed = new() { Name = "Red", Red = 255, Green = 1, Blue = 2 };
+    private static readonly FilterBlock LibraryBlock = FilterBlock.Default.WithColorRef(FilterKeywordEnum.SetTextColor, LibraryRed.ID) with { Name = "Loud" };
+    private static readonly LibraryGroup LibraryGroupOne = new() { Name = "One", BlockIDList = [LibraryBlock.ID] };
+    private static readonly Filter FilterOne = new() { Name = "Mine", GroupRefList = [new() { GroupID = LibraryGroupOne.ID }] };
+
+    private static Library LibraryOf() => new Library().WithColor(FilterColorTypeEnum.Text, LibraryRed).WithBlock(LibraryBlock).WithGroup(LibraryGroupOne).WithFilter(FilterOne);
+
+    [Fact]
+    public void Compile_ResolvesGroupsBlocksAndColors()
+    {
+        FilterCompileResult result = new FilterCompilerService().Compile(LibraryOf(), FilterOne.ID);
+
+        Assert.Empty(result.ErrorList);
+        Assert.Contains("## One", result.Text);
+        Assert.Contains("    SetTextColor 255 1 2", result.Text);
+    }
+
+    [Fact]
+    public void Compile_SkipsDisabledGroups()
+    {
+        Library library = LibraryOf().WithFilter(FilterOne.ID, f => f.WithGroupEnabled(LibraryGroupOne.ID, false));
+
+        Assert.DoesNotContain("## One", new FilterCompilerService().Compile(library, FilterOne.ID).Text);
+    }
+
+    [Fact]
+    public void Compile_MissingBlock_IsAnErrorThatNamesIt()
+    {
+        Library library = LibraryOf().WithGroup(LibraryGroupOne with { BlockIDList = [LibraryBlock.ID, Guid.Parse("55555555-5555-5555-5555-555555555555")] });
+
+        FilterCompileResult result = new FilterCompilerService().Compile(library, FilterOne.ID);
+
+        Assert.Contains("55555555-5555-5555-5555-555555555555", Assert.Single(result.ErrorList));
+        Assert.Contains("SetTextColor 255 1 2", result.Text);
+    }
+
+    [Fact]
+    public void Compile_MissingColor_IsAnErrorThatNamesIt()
+    {
+        Library library = LibraryOf().WithBlock(LibraryBlock.ID, b => b.WithColorRef(FilterKeywordEnum.SetTextColor, Guid.Parse("66666666-6666-6666-6666-666666666666")));
+
+        FilterCompileResult result = new FilterCompilerService().Compile(library, FilterOne.ID);
+
+        Assert.Contains("66666666-6666-6666-6666-666666666666", Assert.Single(result.ErrorList));
+        Assert.DoesNotContain("SetTextColor", result.Text);
+        Assert.Contains("Show", result.Text);
+    }
+
+    [Fact]
+    public void Compile_MissingFilter_IsAnErrorThatNamesIt()
+    {
+        Guid id = Guid.NewGuid();
+
+        FilterCompileResult result = new FilterCompilerService().Compile(LibraryOf(), id);
+
+        Assert.Contains(id.ToString(), Assert.Single(result.ErrorList));
+    }
+
+    [Fact]
+    public void Compile_TwoFilters_SameGroup_BothSeeTheEdit()
+    {
+        Filter other = new() { Name = "Other", GroupRefList = [new() { GroupID = LibraryGroupOne.ID }] };
+        Library library = LibraryOf().WithFilter(other).WithBlock(LibraryBlock.ID, b => b with { Name = "Edited", IsShow = false });
+        FilterCompilerService compiler = new();
+
+        Assert.Contains("Hide", compiler.Compile(library, FilterOne.ID).Text);
+        Assert.Contains("Hide", compiler.Compile(library, other.ID).Text);
+    }
+
+    #endregion -- Compile through the library --
 
     private static string ResourcePath(string fileName) => Path.Combine(TestFolder(), "Resources", fileName);
 

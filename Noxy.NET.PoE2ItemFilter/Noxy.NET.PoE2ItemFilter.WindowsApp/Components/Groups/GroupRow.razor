@@ -1,4 +1,5 @@
-@inject IStateSelection<FilterState, FilterGroup?> GroupSelection
+@inject IStateSelection<LibraryState, ResolvedGroup?> GroupSelection
+@using Noxy.NET.PoE2ItemFilter.Presentation.Features.Libraries
 @inherits BaseComponentElementFluxor
 
 @if (Exists)
@@ -53,7 +54,7 @@
 
     private GroupContextMenu? _menu;
 
-    private FilterGroup Group => GroupSelection.Value!;
+    private ResolvedGroup Group => GroupSelection.Value!;
     private bool Exists => GroupSelection.Value is not null;
     private string Name => string.IsNullOrWhiteSpace(Group.Name) ? "Unnamed group" : Group.Name;
     private string Href => FilterLocation.GroupPath(GroupID);
@@ -67,7 +68,7 @@
     protected override void OnInitialized()
     {
         base.OnInitialized();
-        GroupSelection.Select(FilterSelectors.SelectGroup(GroupID));
+        GroupSelection.Select(LibrarySelectors.SelectGroup(GroupID));
     }
 
     private Task ChangeSelectedHandler(bool _) => OnToggle.InvokeAsync();

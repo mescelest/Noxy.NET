@@ -1,5 +1,6 @@
-@inject IStateSelection<FilterState, FilterGroup?> GroupSelection
+@inject IStateSelection<LibraryState, ResolvedGroup?> GroupSelection
 @inject IDispatcher Dispatcher
+@using Noxy.NET.PoE2ItemFilter.Presentation.Features.Libraries
 @inherits BaseComponentElementFluxor
 
 <div @attributes="AdditionalAttributes" class="@CssClass">
@@ -22,7 +23,7 @@
     }
     else
     {
-        <EmptyState Title="This group is not in the filter" Description="It may have been deleted.">
+        <EmptyState Title="This group is not in the library" Description="It may have been deleted.">
             <a href="">Back to the overview</a>
         </EmptyState>
     }
@@ -33,7 +34,7 @@
     [Parameter, EditorRequired]
     public Guid GroupID { get; set; }
 
-    private FilterGroup Group => GroupSelection.Value!;
+    private ResolvedGroup Group => GroupSelection.Value!;
     private bool Exists => GroupSelection.Value is not null;
     private string Name => Group.Name;
     private string CountsText => CountText.Of(Group.BlockCount, "block");
@@ -42,7 +43,7 @@
     protected override void OnInitialized()
     {
         base.OnInitialized();
-        GroupSelection.Select(FilterSelectors.SelectGroup(GroupID));
+        GroupSelection.Select(LibrarySelectors.SelectGroup(GroupID));
     }
 
     private void ChangeNameHandler(string? value)

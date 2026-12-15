@@ -9,25 +9,67 @@ public class FilterCompilerService
     private static string Indent(int level) => new(' ', level * 4);
 
     // Base types the game no longer has are left out, because it may refuse a filter that names one.
-    public FilterCompileResult Compile(Filter filter)
+    // A group, block or color that it names and the library does not have is an error in the result, and the rest is still written.
+    public FilterCompileResult Compile(Library library, Guid filterID)
+    {
+        if (!library.TryGetFilter(filterID, out Filter? filter)) return new FilterCompileResult(string.Empty, 0, 0) { ErrorList = [$"Filter {filterID} is not in the library."] };
+
+        List<string> errorList = [];
+        List<(string Name, IEnumerable<FilterBlock> BlockList)> groupList = [];
+
+        foreach (FilterGroupRef groupRef in filter.GroupRefList.Where(x => x.IsEnabled))
+        {
+            if (!library.TryGetGroup(groupRef.GroupID, out LibraryGroup? group))
+            {
+                errorList.Add($"Group {groupRef.GroupID} of filter \"{filter.Name}\" is not in the library.");
+                continue;
+            }
+
+            List<FilterBlock> blockList = [];
+            foreach (Guid blockID in group.BlockIDList)
+            {
+                if (library.TryGetBlock(blockID, out FilterBlock? block)) blockList.Add(block);
+                else errorList.Add($"Block {blockID} of group \"{group.Name}\" is not in the library.");
+            }
+
+            groupList.Add((group.Name, blockList));
+        }
+
+        string? LineOf(FilterBlock block, FilterRule rule)
+        {
+            if (rule is not FilterRule<FilterColorRef?> colorRule) return rule.ToFilterLine();
+            if (colorRule.Value is null) return null;
+            if (library.TryGetColor(colorRule.Value.ColorID, out FilterColor? color)) return $"{rule.Keyword} {color}";
+
+            errorList.Add($"Color {colorRule.Value.ColorID} of block \"{block.Name}\" is not in the library.");
+            return null;
+        }
+
+        FilterCompileResult result = Write(filter.Name, library.ColorCollection, groupList, LineOf);
+
+        return result with { ErrorList = errorList };
+    }
+
+    private static FilterCompileResult Write(string name, IReadOnlyDictionary<FilterColorTypeEnum, IReadOnlyList<FilterColor>> colorCollection, IReadOnlyList<(string Name, IEnumerable<FilterBlock> BlockList)> groupList,
+        Func<FilterBlock, FilterRule, string?> lineOf)
     {
         StringBuilder sb = new();
         HashSet<BaseType> leftOutSet = [];
         int blocksSkipped = 0;
 
-        sb.AppendLine($"# {filter.Name}");
+        sb.AppendLine($"# {name}");
         sb.AppendLine();
-        WriteCustomColors(filter, sb);
+        WriteCustomColors(colorCollection, sb);
 
-        foreach (FilterGroup group in filter.GroupList)
+        foreach ((string groupName, IEnumerable<FilterBlock> blockList) in groupList)
         {
-            if (!string.IsNullOrWhiteSpace(group.Name))
+            if (!string.IsNullOrWhiteSpace(groupName))
             {
-                sb.AppendLine($"## {group.Name}");
+                sb.AppendLine($"## {groupName}");
                 sb.AppendLine();
             }
 
-            foreach (FilterBlock block in group.BlockList)
+            foreach (FilterBlock block in blockList)
             {
                 leftOutSet.UnionWith(block.BaseTypeList.Where(x => x.IsOutdated));
                 List<string> baseTypeNameList = [.. block.BaseTypeList.Where(x => !x.IsOutdated).Select(x => x.Name)];
@@ -55,7 +97,7 @@ public class FilterCompilerService
 
                 foreach (FilterRule rule in block.RuleList)
                 {
-                    string ruleLine = rule.ToFilterLine();
+                    string? ruleLine = lineOf(block, rule);
                     if (!string.IsNullOrWhiteSpace(ruleLine))
                     {
                         sb.AppendLine($"{Indent(1)}{ruleLine}");
@@ -69,16 +111,16 @@ public class FilterCompilerService
         return new(sb.ToString(), leftOutSet.Count, blocksSkipped);
     }
 
-    private static void WriteCustomColors(Filter filter, StringBuilder sb)
+    private static void WriteCustomColors(IReadOnlyDictionary<FilterColorTypeEnum, IReadOnlyList<FilterColor>> colorCollection, StringBuilder sb)
     {
-        bool hasColors = filter.CustomColorCollection.Any(kvp => kvp.Value.Count > 0);
+        bool hasColors = colorCollection.Any(kvp => kvp.Value.Count > 0);
 
         if (!hasColors)
             return;
 
         sb.AppendLine("## Custom Colors");
 
-        foreach ((FilterColorTypeEnum type, IReadOnlyList<FilterColor> list) in filter.CustomColorCollection)
+        foreach ((FilterColorTypeEnum type, IReadOnlyList<FilterColor> list) in colorCollection)
         {
             if (list.Count == 0) continue;
 

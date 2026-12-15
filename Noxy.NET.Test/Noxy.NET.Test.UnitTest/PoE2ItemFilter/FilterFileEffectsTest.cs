@@ -2,8 +2,8 @@ using Noxy.NET.PoE2ItemFilter.Domain.Enums;
 using Noxy.NET.PoE2ItemFilter.Domain.Models;
 using Noxy.NET.PoE2ItemFilter.Domain.Services;
 using Noxy.NET.PoE2ItemFilter.Presentation.Features;
-using Noxy.NET.PoE2ItemFilter.Presentation.Features.Editing;
 using Noxy.NET.PoE2ItemFilter.Presentation.Features.Files;
+using Noxy.NET.PoE2ItemFilter.Presentation.Features.Libraries;
 using Noxy.NET.Shared.UI.Enums;
 using Noxy.NET.Shared.UI.Models;
 using Noxy.NET.Shared.UI.Services;
@@ -18,7 +18,7 @@ public class FilterFileEffectsTest : IDisposable
     private readonly FakeFileDialogs _dialogs = new();
     private readonly FakeFilterStore _store = new();
     private readonly FakeDispatcher _dispatcher = new();
-    private readonly FakeState<FilterState> _state = new(new());
+    private readonly FakeState<LibraryState> _state = new(new());
     private readonly ToastService _toasts = new(TimeProvider.System);
     private readonly FakeState<SettingsState> _settings = new(new(new() { FolderGame = "C:\\Game" }));
     private readonly FilterFileEffects _effects;
@@ -28,10 +28,32 @@ public class FilterFileEffectsTest : IDisposable
         _effects = new(new FilterCompilerService(), _store, _dialogs, _toasts, _state, _settings, _dispatcher);
     }
 
+    private Library Library => _state.Value.Library;
+    private Guid FilterID => _state.Value.OpenFilterID!.Value;
+
+    private string Compiled => new FilterCompilerService().Compile(Library, FilterID).Text;
+
+    private string ExportOfFilter => _store.SerializeExport(Library.ClosureOf(LibraryItemKindEnum.Filter, FilterID).Export);
+
+    private ResolvedGroup FirstGroup => Library.ResolveFilter(FilterID)!.GroupList[0];
+
+    // The open filter has one group of these blocks, and the library has nothing else.
     private void SetBlocks(params BaseType[][] baseTypeListByBlock)
     {
         List<FilterBlock> blockList = [.. baseTypeListByBlock.Select(x => FilterBlock.Default with { BaseTypeList = [.. x] })];
-        _state.Set(_state.Value with { Filter = _state.Value.Filter with { GroupList = [FilterGroup.Default with { BlockList = blockList }] } });
+        SetGroupsOf(blockList, "New group");
+    }
+
+    private List<Guid> SetGroupsOf(List<FilterBlock> blockList, params string[] nameList)
+    {
+        List<LibraryGroup> groupList = [.. nameList.Select(x => new LibraryGroup { Name = x, BlockIDList = [.. blockList.Select(b => b.ID)] })];
+        Library library = new Library().WithFilter(new Filter { Name = "MyFilter", GroupRefList = [.. groupList.Select(g => new FilterGroupRef { GroupID = g.ID })] });
+        foreach (FilterBlock block in blockList) library = library.WithBlock(block);
+        foreach (LibraryGroup group in groupList) library = library.WithGroup(group);
+
+        _state.Set(new LibraryState().WithLibrary(library) with { OpenFilterID = library.FilterList[0].ID });
+
+        return [.. groupList.Select(x => x.ID)];
     }
 
     // What the operation asked of the filter, without the word that it is done, which every operation ends with.
@@ -82,7 +104,7 @@ public class FilterFileEffectsTest : IDisposable
         (string folder, string name, string text) = Assert.Single(_store.CompiledList);
         Assert.Equal("C:\\Game", folder);
         Assert.Equal("MyFilter", name);
-        Assert.Equal(new FilterCompilerService().Compile(_state.Value.Filter).Text, text);
+        Assert.Equal(Compiled, text);
         Assert.Empty(_dialogs.SavedList);
         Toast toast = Assert.Single(_toasts.GetVisibleList());
         Assert.Equal("Saved MyFilter.filter to the Path of Exile 2 folder.", toast.Message);
@@ -101,7 +123,7 @@ public class FilterFileEffectsTest : IDisposable
         (string folder, string name, string json) = Assert.Single(_store.ExportList);
         Assert.Equal(_settings.Value.Settings.FolderExport, folder);
         Assert.Equal("MyFilter", name);
-        Assert.Equal(_store.SerializeFilter(_state.Value.Filter), json);
+        Assert.Equal(ExportOfFilter, json);
         Assert.Empty(_dialogs.SavedList);
         Assert.Equal(1, _store.DeleteCount); // the file holds what is open, so the recovery copy is not needed
     }
@@ -142,7 +164,7 @@ public class FilterFileEffectsTest : IDisposable
     [Fact]
     public async Task EveryExportAndImport_OpensInTheExportFolder()
     {
-        FilterGroup group = _state.Value.Filter.GroupList[0];
+        ResolvedGroup group = FirstGroup;
 
         await _effects.HandleExportFilterAction(new(), _dispatcher);
         await _effects.HandleExportGroupAction(new(group.ID), _dispatcher);
@@ -158,18 +180,17 @@ public class FilterFileEffectsTest : IDisposable
     [Fact]
     public async Task ExportBlock_WritesTheBlockWithTheColorsItUses()
     {
-        FilterColor color = _state.Value.Filter.GetColorList(FilterColorTypeEnum.Text)[0];
-        FilterBlock block = FilterBlock.Default with { Name = "Boss drops", RuleList = [new FilterRule<FilterColor?> { Value = color }] };
-        FilterGroup group = FilterGroup.Default with { BlockList = [block] };
-        _state.Set(_state.Value with { Filter = _state.Value.Filter with { GroupList = [group] } });
+        FilterColor color = Library.GetColorList(FilterColorTypeEnum.Text)[0];
+        FilterBlock block = FilterBlock.Default.WithColor(FilterKeywordEnum.SetTextColor, color) with { Name = "Boss drops" };
+        _state.Set(_state.Value.WithLibrary(Library.WithBlock(block)));
 
-        await _effects.HandleExportBlockAction(new(group.ID, block.ID), _dispatcher);
+        await _effects.HandleExportBlockAction(new(block.ID), _dispatcher);
 
         (string name, string extension, string content) = Assert.Single(_dialogs.SavedList);
         Assert.Equal("MyFilter.Bossdrops", name);
         Assert.Equal("json", extension);
-        FilterBlockExport read = _store.DeserializeBlock(content)!;
-        Assert.Equal("Boss drops", read.Block!.Name);
+        LibraryExport read = _store.ReadFilterFile(content)!;
+        Assert.Equal("Boss drops", Assert.Single(read.BlockList).Name);
         Assert.Equal(color.ID, Assert.Single(read.ColorList).Color.ID);
     }
 
@@ -191,14 +212,14 @@ public class FilterFileEffectsTest : IDisposable
     [Fact]
     public async Task ImportBlock_AddsItToTheGroup()
     {
-        Guid groupID = _state.Value.Filter.GroupList[0].ID;
-        _dialogs.TextToOpen = _store.SerializeBlock(new(FilterBlock.Default with { Name = "In" }, []));
+        Guid groupID = FirstGroup.ID;
+        _dialogs.TextToOpen = _store.SerializeExport(new() { BlockList = [FilterBlock.Default with { Name = "In" }] });
 
         await _effects.HandleImportBlockAction(new(groupID), _dispatcher);
 
-        MergeBlockAction merge = Assert.IsType<MergeBlockAction>(Assert.Single(Edits()));
+        ImportBlockExportAction merge = Assert.IsType<ImportBlockExportAction>(Assert.Single(Edits()));
         Assert.Equal(groupID, merge.GroupID);
-        Assert.Equal("In", merge.Block.Name);
+        Assert.Equal("In", Assert.Single(merge.Export.BlockList).Name);
     }
 
     // A group file is not a block, though both are JSON.
@@ -266,7 +287,7 @@ public class FilterFileEffectsTest : IDisposable
     {
         _dialogs.ThrowOnSave = true;
 
-        await _effects.HandleExportGroupAction(new(_state.Value.Filter.GroupList[0].ID), _dispatcher);
+        await _effects.HandleExportGroupAction(new(FirstGroup.ID), _dispatcher);
 
         Assert.Empty(Edits());
         AssertError("The group could not be exported: file is locked");
@@ -276,15 +297,13 @@ public class FilterFileEffectsTest : IDisposable
     public async Task ExportBlock_ThatCannotBeWritten_SaysSo()
     {
         _dialogs.ThrowOnSave = true;
-        FilterGroup group = _state.Value.Filter.GroupList[0];
-
-        await _effects.HandleExportBlockAction(new(group.ID, group.BlockList[0].ID), _dispatcher);
+        await _effects.HandleExportBlockAction(new(FirstGroup.BlockList[0].ID), _dispatcher);
 
         Assert.Empty(Edits());
         AssertError("The block could not be exported: file is locked");
     }
 
-    private void SetName(string name) => _state.Set(_state.Value with { Filter = _state.Value.Filter with { Name = name } });
+    private void SetName(string name) => _state.Set(_state.Value.WithLibrary(Library.WithFilter(FilterID, f => f with { Name = name })));
 
     [Fact]
     public async Task ExportFilter_Saved_WritesJsonUnderTheFilterName_AndDeletesTheRecoveryCopy()
@@ -294,7 +313,7 @@ public class FilterFileEffectsTest : IDisposable
         (string name, string extension, string content) = Assert.Single(_dialogs.SavedList);
         Assert.Equal("MyFilter", name);
         Assert.Equal("json", extension);
-        Assert.Equal(_store.SerializeFilter(_state.Value.Filter), content);
+        Assert.Equal(ExportOfFilter, content);
         Assert.Equal(1, _store.DeleteCount);
         Assert.Empty(Edits());
     }
@@ -348,7 +367,7 @@ public class FilterFileEffectsTest : IDisposable
     [Fact]
     public async Task ExportGroup_WritesTheGroupUnderFilterAndGroupName()
     {
-        Guid id = _state.Value.Filter.GroupList[0].ID;
+        Guid id = FirstGroup.ID;
 
         await _effects.HandleExportGroupAction(new(id), _dispatcher);
 
@@ -383,42 +402,38 @@ public class FilterFileEffectsTest : IDisposable
     [Fact]
     public async Task ImportFilter_ValidJson_DispatchesTheImportedFilter()
     {
-        _dialogs.TextToOpen = _store.SerializeFilter(new() { Name = "Imported" });
+        _dialogs.TextToOpen = _store.SerializeExport(new() { Filter = new() { Name = "Imported" } });
 
         await _effects.HandleImportFilterAction(new(), _dispatcher);
 
-        Assert.Equal("Imported", Assert.IsType<ReplaceFilterAction>(Assert.Single(Edits())).Filter.Name);
+        Assert.Equal("Imported", Assert.IsType<ImportFilterExportAction>(Assert.Single(Edits())).Export.Filter!.Name);
     }
 
     [Fact]
     public async Task ImportGroups_MergesEveryFile()
     {
-        _dialogs.TextListToOpen = [_store.SerializeGroup(new(FilterGroup.Default with { Name = "One" }, [])), _store.SerializeGroup(new(FilterGroup.Default with { Name = "Two" }, []))];
+        _dialogs.TextListToOpen = [GroupFile("One"), GroupFile("Two")];
 
         await _effects.HandleImportGroupsAction(new(), _dispatcher);
 
-        Assert.Equal(["One", "Two"], Edits().Cast<MergeGroupAction>().Select(x => x.Group.Name));
+        Assert.Equal(["One", "Two"], Edits().Cast<ImportGroupExportAction>().Select(x => Assert.Single(x.Export.GroupList).Name));
         Assert.Empty(_toasts.GetVisibleList());
     }
 
     [Fact]
     public async Task ImportGroups_SkipsWhatIsNotAGroup_AndSaysSo()
     {
-        _dialogs.TextListToOpen = ["not json", "{}", _store.SerializeFilter(_state.Value.Filter), _store.SerializeGroup(new(FilterGroup.Default with { Name = "One" }, []))];
+        _dialogs.TextListToOpen = ["not json", "{}", ExportOfFilter, GroupFile("One")];
 
         await _effects.HandleImportGroupsAction(new(), _dispatcher);
 
-        Assert.Single(Edits().OfType<MergeGroupAction>());
+        Assert.Single(Edits().OfType<ImportGroupExportAction>());
         Assert.Equal("Skipped 3 files that are not groups.", WarningToast.Message);
     }
 
-    private List<Guid> SetGroups(params string[] nameList)
-    {
-        List<FilterGroup> groupList = [.. nameList.Select(x => FilterGroup.Default with { Name = x })];
-        _state.Set(_state.Value with { Filter = _state.Value.Filter with { GroupList = groupList } });
+    private string GroupFile(string name) => _store.SerializeExport(new() { GroupList = [new LibraryGroup { Name = name }] });
 
-        return [.. groupList.Select(x => x.ID)];
-    }
+    private List<Guid> SetGroups(params string[] nameList) => SetGroupsOf([], nameList);
 
     [Fact]
     public async Task ExportGroups_WritesOneFileForEach_IntoTheChosenFolder()
@@ -430,7 +445,7 @@ public class FilterFileEffectsTest : IDisposable
 
         Assert.Equal(["MyFilter.Currency", "MyFilter.Uniques"], _store.ExportList.Select(x => x.Name));
         Assert.All(_store.ExportList, x => Assert.Equal("D:\\Out", x.Folder));
-        Assert.Equal("Currency", _store.DeserializeGroup(_store.ExportList[0].Json)!.Group.Name);
+        Assert.Equal("Currency", Assert.Single(_store.ReadFilterFile(_store.ExportList[0].Json)!.GroupList).Name);
         Assert.Equal(_settings.Value.Settings.FolderExport, Assert.Single(_dialogs.FolderList));
         Assert.Equal("Exported 2 groups.", Assert.Single(_toasts.GetVisibleList()).Message);
     }

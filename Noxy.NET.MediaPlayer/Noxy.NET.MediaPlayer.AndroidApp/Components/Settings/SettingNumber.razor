@@ -50,7 +50,7 @@
     private async Task Load()
     {
         ResponseSetting? setting = (await ServiceSetting.GetSettingList()).FirstOrDefault(x => x.Key == SettingKey);
-        string text = setting?.Value is JsonElement element ? element.ToString() : setting?.Value.ToString() ?? string.Empty;
+        string text = setting?.Value switch { JsonElement element => element.ToString(), { } value => value.ToString() ?? string.Empty, _ => string.Empty };
         _value = int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int number) ? number : null;
     }
 

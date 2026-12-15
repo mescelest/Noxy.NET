@@ -8,12 +8,14 @@ public class OutdatedItemTest
 {
     private static FilterBlock Block(params BaseType[] baseTypeList) => FilterBlock.Default with { BaseTypeList = [.. baseTypeList] };
 
-    private static FilterGroup Group(params FilterBlock[] blockList) => FilterGroup.Default with { BlockList = blockList };
+    private static ResolvedGroup Group(params FilterBlock[] blockList) => new(new LibraryGroup(), blockList);
+
+    private static ResolvedFilter FilterOf(params ResolvedGroup[] groupList) => new(new Filter(), groupList);
 
     [Fact]
     public void ACleanFilter_HasNone()
     {
-        Filter filter = new() { GroupList = [Group(Block(Warden), Block())] };
+        ResolvedFilter filter = FilterOf(Group(Block(Warden), Block()));
 
         Assert.Equal(0, filter.OutdatedCount);
         Assert.Null(filter.FirstOutdated());
@@ -31,7 +33,7 @@ public class OutdatedItemTest
     [Fact]
     public void TheSameItemInTwoBlocks_CountsOnceForTheFilter()
     {
-        Filter filter = new() { GroupList = [Group(Block(Old)), Group(Block(Old))] };
+        ResolvedFilter filter = FilterOf(Group(Block(Old)), Group(Block(Old)));
 
         Assert.Equal(1, filter.OutdatedCount);
     }
@@ -40,9 +42,9 @@ public class OutdatedItemTest
     public void FirstOutdated_FollowsTheOrderOfGroupsThenBlocks()
     {
         FilterBlock first = Block(Old);
-        FilterGroup clean = Group(Block(Warden));
-        FilterGroup affected = Group(Block(Short), first, Block(Relic));
-        Filter filter = new() { GroupList = [clean, affected, Group(Block(Relic))] };
+        ResolvedGroup clean = Group(Block(Warden));
+        ResolvedGroup affected = Group(Block(Short), first, Block(Relic));
+        ResolvedFilter filter = FilterOf(clean, affected, Group(Block(Relic)));
 
         Assert.Equal((affected.ID, first.ID), filter.FirstOutdated());
     }

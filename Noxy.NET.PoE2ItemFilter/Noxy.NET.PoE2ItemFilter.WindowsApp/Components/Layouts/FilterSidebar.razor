@@ -1,7 +1,8 @@
 @inject IState<FilterFileState> StateFile
-@inject IStateSelection<FilterState, Filter> FilterSelection
+@inject IStateSelection<LibraryState, ResolvedFilter?> FilterSelection
 @inject IDispatcher Dispatcher
 @inject NavigationManager Navigation
+@using Noxy.NET.PoE2ItemFilter.Presentation.Features.Libraries
 @inherits BaseComponentElementFluxor
 
 <nav @attributes="AdditionalAttributes" class="@CssClass" aria-label="Filter overview">
@@ -32,8 +33,8 @@
             </Button>
         </div>
 
-        <SortableList T="FilterGroup" class="group-sortable" HandleClass="sortable-item" FilterSelector="dialog, [popover]" List="GroupList" KeySelector="KeyOf" OnUpdate="MoveHandler" Context="entry">
-            @{ FilterGroup row = entry.Item; }
+        <SortableList T="ResolvedGroup" class="group-sortable" HandleClass="sortable-item" FilterSelector="dialog, [popover]" List="GroupList" KeySelector="KeyOf" OnUpdate="MoveHandler" Context="entry">
+            @{ ResolvedGroup row = entry.Item; }
             <div @key="row.ID" class="group-item sortable-item">
                 <div class="group-row" data-active="@IsOpen(row)" @oncontextmenu="args => OpenGroupMenu(args, row.ID)" @oncontextmenu:preventDefault>
                     <a class="link" href="@HrefOf(row)">
@@ -80,12 +81,12 @@
 
     private const string MenuID = "filter-menu";
 
-    private Filter Filter => FilterSelection.Value;
-    private string FilterName => Filter.Name;
+    private ResolvedFilter? Filter => FilterSelection.Value;
+    private string FilterName => Filter?.Name ?? string.Empty;
     private bool IsBusy => StateFile.Value.IsBusy;
-    private List<FilterGroup> GroupList => [.. Filter.GroupList];
-    private (Guid GroupID, Guid BlockID)? FirstOutdated => Filter.FirstOutdated();
-    private string OutdatedText => CountText.Of(Filter.OutdatedCount, "outdated item");
+    private List<ResolvedGroup> GroupList => [.. Filter?.GroupList ?? []];
+    private (Guid GroupID, Guid BlockID)? FirstOutdated => Filter?.FirstOutdated();
+    private string OutdatedText => CountText.Of(Filter?.OutdatedCount ?? 0, "outdated item");
 
     private List<ContextMenuItem> MenuItemList =>
     [
@@ -101,22 +102,22 @@
     private string SettingsHref => FilterLocation.LinkToSettings(Navigation.ToBaseRelativePath(Navigation.Uri));
     private bool IsOnSettings => SettingsHref.Length == 0;
 
-    private string HrefOf(FilterGroup group) => Location.LinkToGroup(group.ID);
-    private string BlockHrefOf(FilterGroup group, FilterBlock block) => Location.LinkToBlock(group.ID, block.ID);
+    private string HrefOf(ResolvedGroup group) => Location.LinkToGroup(group.ID);
+    private string BlockHrefOf(ResolvedGroup group, FilterBlock block) => Location.LinkToBlock(group.ID, block.ID);
     private static string HrefOf((Guid GroupID, Guid BlockID) target) => FilterLocation.BlockPath(target.GroupID, target.BlockID);
 
-    private static bool HasOutdated(FilterGroup group) => group.OutdatedCount > 0;
+    private static bool HasOutdated(ResolvedGroup group) => group.OutdatedCount > 0;
     private static bool HasOutdated(FilterBlock block) => block.OutdatedCount > 0;
 
-    private bool IsOpen(FilterGroup group) => Location.GroupID == group.ID;
-    private bool IsBlockActive(FilterGroup group, FilterBlock block) => Location.IsBlock(group.ID, block.ID);
-    private string FolderIconOf(FilterGroup group) => IsOpen(group) ? "folder_open" : "folder";
+    private bool IsOpen(ResolvedGroup group) => Location.GroupID == group.ID;
+    private bool IsBlockActive(ResolvedGroup group, FilterBlock block) => Location.IsBlock(group.ID, block.ID);
+    private string FolderIconOf(ResolvedGroup group) => IsOpen(group) ? "folder_open" : "folder";
     private static string VisibilityIconOf(FilterBlock block) => block.IsShow ? "visibility" : "visibility_off";
 
     private readonly Dictionary<Guid, GroupContextMenu> _menuMap = [];
 
-    private static string MenuIDOf(FilterGroup group) => GroupContextMenu.MenuID(group.ID, GroupContextMenu.PlaceSidebar);
-    private static string ActionsLabelOf(FilterGroup group) => $"Actions for {NameOf(group)}";
+    private static string MenuIDOf(ResolvedGroup group) => GroupContextMenu.MenuID(group.ID, GroupContextMenu.PlaceSidebar);
+    private static string ActionsLabelOf(ResolvedGroup group) => $"Actions for {NameOf(group)}";
 
     private async Task OpenGroupMenu(MouseEventArgs args, Guid groupID)
     {
@@ -125,15 +126,15 @@
         await menu.OpenAt(args);
     }
 
-    private static string NameOf(FilterGroup group) => string.IsNullOrWhiteSpace(group.Name) ? "Unnamed group" : group.Name;
+    private static string NameOf(ResolvedGroup group) => string.IsNullOrWhiteSpace(group.Name) ? "Unnamed group" : group.Name;
     private static string NameOf(FilterBlock block) => string.IsNullOrWhiteSpace(block.Name) ? "Unnamed block" : block.Name;
 
-    private static object KeyOf(FilterGroup group, int index) => group.ID;
+    private static object KeyOf(ResolvedGroup group, int index) => group.ID;
 
     protected override void OnInitialized()
     {
         base.OnInitialized();
-        FilterSelection.Select(state => state.Filter);
+        FilterSelection.Select(LibrarySelectors.SelectOpenFilter());
         Navigation.LocationChanged += LocationChangedHandler;
     }
 
@@ -168,8 +169,8 @@
 
     private void MoveHandler((int IndexOld, int IndexNew) indices)
     {
-        FilterGroup group = GroupList[indices.IndexOld];
-        Dispatcher.Dispatch(new MoveGroupAction(group.ID, indices.IndexNew));
+        ResolvedGroup group = GroupList[indices.IndexOld];
+        Dispatcher.Dispatch(new MoveGroupInFilterAction(group.ID, indices.IndexNew));
     }
 
 }

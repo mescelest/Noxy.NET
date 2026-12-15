@@ -65,13 +65,9 @@
     private string SeparatorOf(int index)
     {
         if (index == 0) return string.Empty;
-        if (index == ArtistList.Count - 1) return " & ";
-
-        return ", ";
+        return index == ArtistList.Count - 1 ? " & " : ", ";
     }
 
     private Task ContextMenuHandler(MouseEventArgs args) => HasSong ? OnContextMenu.InvokeAsync(args) : Task.CompletedTask;
-
-    private static void IgnoreClick() { }
 
 }

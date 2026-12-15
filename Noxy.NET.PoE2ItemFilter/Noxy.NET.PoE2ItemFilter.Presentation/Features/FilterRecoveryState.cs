@@ -1,11 +1,11 @@
 using Fluxor;
 using Noxy.NET.PoE2ItemFilter.Application.Interfaces;
 using Noxy.NET.PoE2ItemFilter.Application.Models;
-using Noxy.NET.PoE2ItemFilter.Presentation.Features.Editing;
+using Noxy.NET.PoE2ItemFilter.Presentation.Features.Libraries;
 
 namespace Noxy.NET.PoE2ItemFilter.Presentation.Features;
 
-// The copy of the filter that was open when the app last stopped, offered to the user at start. While an offer is pending nothing overwrites that copy.
+// The copy of the library as it was when the app last stopped and not written to library.json, offered to the user at start. While an offer is pending nothing overwrites that copy.
 [FeatureState]
 public record FilterRecoveryState
 {
@@ -22,13 +22,13 @@ public record RecoveryDiscardAction;
 public static class FilterRecoveryReducers
 {
     [ReducerMethod]
-    public static FilterRecoveryState ReduceFound(FilterRecoveryState state, RecoveryFoundAction action) => state with { Offer = action.Copy };
+    public static FilterRecoveryState ReduceFound(FilterRecoveryState state, RecoveryFoundAction action) => new() { Offer = action.Copy };
 
     [ReducerMethod]
-    public static FilterRecoveryState ReduceRestore(FilterRecoveryState state, RecoveryRestoreAction action) => state with { Offer = null };
+    public static FilterRecoveryState ReduceRestore(FilterRecoveryState state, RecoveryRestoreAction action) => new() { Offer = null };
 
     [ReducerMethod]
-    public static FilterRecoveryState ReduceDiscard(FilterRecoveryState state, RecoveryDiscardAction action) => state with { Offer = null };
+    public static FilterRecoveryState ReduceDiscard(FilterRecoveryState state, RecoveryDiscardAction action) => new() { Offer = null };
 }
 
 public class FilterRecoveryEffects(IFilterStore store)
@@ -43,7 +43,7 @@ public class FilterRecoveryEffects(IFilterStore store)
     [EffectMethod]
     public async Task HandleRestore(RecoveryRestoreAction action, IDispatcher dispatcher)
     {
-        dispatcher.Dispatch(new ReplaceFilterAction(action.Copy.Filter));
+        dispatcher.Dispatch(new ReplaceLibraryAction(action.Copy.Library));
         await store.DeleteRecovery();
     }
 

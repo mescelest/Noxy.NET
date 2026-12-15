@@ -1,5 +1,6 @@
 @inject IDispatcher Dispatcher
 @inject NavigationManager Navigation
+@using Noxy.NET.PoE2ItemFilter.Presentation.Features.Libraries
 @inherits BaseComponentElement
 
 <div @attributes="AdditionalAttributes" class="@CssClass">
@@ -26,20 +27,34 @@
 
     private List<ContextMenuItem> MenuItemList =>
     [
-            ContextMenuItem.Item("Clone", Run(new CloneBlockAction(GroupID, BlockID)), icon: "content_copy"),
-            ContextMenuItem.Item("Export", Run(new ExportBlockAction(GroupID, BlockID)), icon: "download"),
+            ContextMenuItem.Item("Duplicate", Run(new DuplicateBlockAction(GroupID, BlockID)), icon: "content_copy"),
+            ContextMenuItem.Item("Export", Run(new ExportBlockAction(BlockID)), icon: "download"),
             ContextMenuItem.Separator(),
+            ContextMenuItem.Item("Remove from group", Remove, icon: "remove_circle_outline"),
             ContextMenuItem.Item("Delete", Delete, isDestructive: true, icon: "delete", confirmText: "Click again to delete")
     ];
 
-    // On the page of the block that is deleted there is nothing left to show: back to its group.
+    // Takes the block out of this group only: the library keeps it, and so does every other group that holds it.
+    private Task Remove()
+    {
+        LeaveBlockPage();
+        Dispatcher.Dispatch(new RemoveBlockFromGroupAction(GroupID, BlockID));
+        return Task.CompletedTask;
+    }
+
+    // Moves the block to the trash: every group loses it.
     private Task Delete()
+    {
+        LeaveBlockPage();
+        Dispatcher.Dispatch(new DeleteBlockAction(BlockID));
+        return Task.CompletedTask;
+    }
+
+    // On the page of the block that goes there is nothing left to show: back to its group.
+    private void LeaveBlockPage()
     {
         bool isOnScreen = FilterLocation.Of(Navigation.ToBaseRelativePath(Navigation.Uri)).IsBlock(GroupID, BlockID);
         if (isOnScreen) Navigation.NavigateTo(FilterLocation.GroupPath(GroupID));
-
-        Dispatcher.Dispatch(new RemoveBlockAction(GroupID, BlockID));
-        return Task.CompletedTask;
     }
 
     private Func<Task> Run(object action)

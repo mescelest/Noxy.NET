@@ -1,6 +1,7 @@
 @inject IDispatcher Dispatcher
-@inject IStateSelection<FilterState, FilterBlock?> BlockSelection
-@inject IStateSelection<FilterState, IReadOnlyDictionary<FilterColorTypeEnum, IReadOnlyList<FilterColor>>> ColorCollectionSelection
+@inject IStateSelection<LibraryState, FilterBlock?> BlockSelection
+@inject IStateSelection<LibraryState, IReadOnlyDictionary<FilterColorTypeEnum, IReadOnlyList<FilterColor>>> ColorCollectionSelection
+@using Noxy.NET.PoE2ItemFilter.Presentation.Features.Libraries
 @inherits BaseComponentElementFluxor
 
 @* Every styling type is here, one on each line. A color has no tick: leaving it at the default is the same as not setting it. The others have one, and until it is ticked the control shows its default and cannot be used. *@
@@ -34,10 +35,10 @@
             <div class="choice-group">
                 <span class="label">Alert Sound</span>
                 <div class="choice-list">
-                    <InputControlRadio TOption="FilterKeywordEnum?" Name="@AlertSoundName" Option="@((FilterKeywordEnum?)null)" @bind-Value:get="AlertSoundKeyword" @bind-Value:set="ChangeAlertSoundHandler">None</InputControlRadio>
+                    <InputControlRadio TOption="FilterKeywordEnum?" Name="@AlertSoundName" Option="@(null)" @bind-Value:get="AlertSoundKeyword" @bind-Value:set="ChangeAlertSoundHandler">None</InputControlRadio>
                     @foreach (FilterKeywordEnum keyword in AlertSoundKeywordList)
                     {
-                        <InputControlRadio @key="keyword" TOption="FilterKeywordEnum?" Name="@AlertSoundName" Option="@((FilterKeywordEnum?)keyword)" @bind-Value:get="AlertSoundKeyword"
+                        <InputControlRadio @key="keyword" TOption="FilterKeywordEnum?" Name="@AlertSoundName" Option="@keyword" @bind-Value:get="AlertSoundKeyword"
                                            @bind-Value:set="ChangeAlertSoundHandler">@keyword.ToTextString()</InputControlRadio>
                     }
                 </div>
@@ -100,7 +101,8 @@
     // What the type shows while the block does not set it: the value a new rule of the type starts with.
     private FilterRule RuleOf(FilterKeywordEnum keyword) => Block.RuleOf(keyword) ?? FilterRule.FromKeyword(keyword);
 
-    private FilterColor? ColorOf(FilterKeywordEnum keyword) => (Block.RuleOf(keyword) as FilterRule<FilterColor?>)?.Value;
+    // The color of the library that the rule points at; none when the block sets none, or the color is gone.
+    private FilterColor? ColorOf(FilterKeywordEnum keyword) => Block.ColorIDOf(keyword) is { } id ? ColorCollectionSelection.Value.Values.SelectMany(x => x).FirstOrDefault(x => x.ID == id) : null;
 
     private static string GetColorName(FilterColor? color) => color?.Name ?? "[Default]";
 
@@ -124,20 +126,20 @@
     protected override void OnInitialized()
     {
         base.OnInitialized();
-        BlockSelection.Select(FilterSelectors.SelectBlock(GroupID, BlockID));
-        ColorCollectionSelection.Select(FilterSelectors.SelectColorCollection());
+        BlockSelection.Select(LibrarySelectors.SelectBlock(BlockID));
+        ColorCollectionSelection.Select(LibrarySelectors.SelectColorCollection());
     }
 
-    private void ChangeColorHandler(FilterKeywordEnum keyword, FilterColor? color) => Dispatcher.Dispatch(new SetBlockColorAction(GroupID, BlockID, keyword, color));
+    private void ChangeColorHandler(FilterKeywordEnum keyword, FilterColor? color) => Dispatcher.Dispatch(new SetBlockColorAction(BlockID, keyword, color));
 
-    private void ChangeAlertSoundHandler(FilterKeywordEnum? keyword) => Dispatcher.Dispatch(new SetBlockAlertSoundAction(GroupID, BlockID, keyword));
+    private void ChangeAlertSoundHandler(FilterKeywordEnum? keyword) => Dispatcher.Dispatch(new SetBlockAlertSoundAction(BlockID, keyword));
 
-    private void ChangeDropSoundHandler(FilterDropSoundEnum mode) => Dispatcher.Dispatch(new SetBlockDropSoundAction(GroupID, BlockID, mode));
+    private void ChangeDropSoundHandler(FilterDropSoundEnum mode) => Dispatcher.Dispatch(new SetBlockDropSoundAction(BlockID, mode));
 
     private void ChangeEnabledHandler(FilterKeywordEnum keyword, bool isEnabled)
     {
-        if (isEnabled) Dispatcher.Dispatch(new EnableRuleAction(GroupID, BlockID, keyword));
-        else if (Block.RuleOf(keyword) is { } current) Dispatcher.Dispatch(new RemoveRuleAction(GroupID, BlockID, current.ID));
+        if (isEnabled) Dispatcher.Dispatch(new EnableRuleAction(BlockID, keyword));
+        else if (Block.RuleOf(keyword) is { } current) Dispatcher.Dispatch(new RemoveRuleAction(BlockID, current.ID));
     }
 
 }

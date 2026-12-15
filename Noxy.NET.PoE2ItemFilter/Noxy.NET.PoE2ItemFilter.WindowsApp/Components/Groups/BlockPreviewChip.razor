@@ -1,4 +1,6 @@
-@inherits BaseComponentElement
+@inject IStateSelection<LibraryState, IReadOnlyDictionary<FilterColorTypeEnum, IReadOnlyList<FilterColor>>> ColorCollectionSelection
+@using Noxy.NET.PoE2ItemFilter.Presentation.Features.Libraries
+@inherits BaseComponentElementFluxor
 
 <span @attributes="AdditionalAttributes" class="@CssClass" style="@Preview.Style" title="@Preview.Name">@Preview.Name</span>
 
@@ -7,6 +9,12 @@
     [Parameter, EditorRequired]
     public FilterBlock Block { get; set; } = FilterBlock.Default;
 
-    private BlockPreview Preview => new(Block);
+    private BlockPreview Preview => new(Block, ColorCollectionSelection.Value);
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        ColorCollectionSelection.Select(LibrarySelectors.SelectColorCollection());
+    }
 
 }

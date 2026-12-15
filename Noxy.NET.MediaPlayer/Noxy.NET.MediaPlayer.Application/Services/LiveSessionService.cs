@@ -56,7 +56,10 @@ public class LiveSessionService : ILiveSessionService
 
     public async Task<bool> Claim(Guid userID, Guid deviceID, RequestClaimActive request)
     {
-        if (!_serviceDeviceRegistry.IsOnline(userID, deviceID)) return false;
+        lock (_lock)
+        {
+            if (!_serviceDeviceRegistry.IsOnline(userID, deviceID)) return false;
+        }
 
         ResponseQueue sent = request.Queue;
         if (sent.HistoryList is null || sent.UserQueueList is null || sent.SourceList is null) throw new InvalidQueueEditException("The queue lists are missing.");

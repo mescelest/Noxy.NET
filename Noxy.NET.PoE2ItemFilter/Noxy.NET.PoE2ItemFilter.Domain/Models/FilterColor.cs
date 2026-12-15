@@ -1,4 +1,5 @@
-﻿using Noxy.NET.PoE2ItemFilter.Domain.Abstractions;
+﻿using System.Text.Json.Serialization;
+using Noxy.NET.PoE2ItemFilter.Domain.Abstractions;
 
 namespace Noxy.NET.PoE2ItemFilter.Domain.Models;
 
@@ -9,6 +10,12 @@ public record FilterColor : FilterEntity
     public int Green { get; init; } = 255;
     public int Blue { get; init; } = 255;
     public int Alpha { get; init; } = 255;
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ItemOrigin? Origin { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ItemPublishLink? PublishLink { get; init; }
 
     public override string ToString() => Alpha < 255 ? $"{Red} {Green} {Blue} {Alpha}" : $"{Red} {Green} {Blue}";
 

@@ -19,8 +19,8 @@ public class PlaybackService : Service
 
     private static PlaybackService? _instance;
 
-    // The countdown after a pause, and whether a song played since the last time the service let go; under _releaseLock.
-    private static readonly Lock _releaseLock = new();
+    // The countdown after a pause, and whether a song played since the last time the service let go; under ReleaseLock.
+    private static readonly Lock ReleaseLock = new();
     private static CancellationTokenSource? _release;
     private static bool _isHeld;
 
@@ -80,7 +80,7 @@ public class PlaybackService : Service
 
         // A new pause gets its own grace time.
         CancelRelease();
-        lock (_releaseLock) _isHeld = true;
+        lock (ReleaseLock) _isHeld = true;
 
         if (_instance is { } running)
         {
@@ -98,7 +98,7 @@ public class PlaybackService : Service
         if (running is null) return;
 
         bool isHeld;
-        lock (_releaseLock) isHeld = _isHeld;
+        lock (ReleaseLock) isHeld = _isHeld;
 
         if (!isHeld)
         {
@@ -132,7 +132,7 @@ public class PlaybackService : Service
     private static void ScheduleRelease(Context context)
     {
         CancellationTokenSource source;
-        lock (_releaseLock)
+        lock (ReleaseLock)
         {
             if (_release is not null) return;
 
@@ -151,7 +151,7 @@ public class PlaybackService : Service
                 return;
             }
 
-            lock (_releaseLock)
+            lock (ReleaseLock)
             {
                 if (!ReferenceEquals(_release, source)) return;
 
@@ -167,7 +167,7 @@ public class PlaybackService : Service
     private static void CancelRelease()
     {
         CancellationTokenSource? source;
-        lock (_releaseLock)
+        lock (ReleaseLock)
         {
             source = _release;
             _release = null;

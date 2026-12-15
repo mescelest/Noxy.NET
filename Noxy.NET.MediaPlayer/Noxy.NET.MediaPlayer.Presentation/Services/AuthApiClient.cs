@@ -1,5 +1,4 @@
 using System.Net;
-using System.Net.Http.Json;
 using System.Text.Json;
 using Noxy.NET.MediaPlayer.Application.Requests.Authentication;
 using Noxy.NET.MediaPlayer.Domain.Enums;

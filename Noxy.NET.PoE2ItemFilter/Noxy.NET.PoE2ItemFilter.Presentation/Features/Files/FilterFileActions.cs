@@ -5,7 +5,7 @@ public record ImportFilterAction;
 public record ExportGroupAction(Guid GroupID);
 public record ExportGroupsAction(IReadOnlyList<Guid> GroupIDList);
 public record ImportGroupsAction;
-public record ExportBlockAction(Guid GroupID, Guid BlockID);
+public record ExportBlockAction(Guid BlockID);
 public record ImportBlockAction(Guid GroupID);
 
 // Compile the filter and write it where the game reads it.

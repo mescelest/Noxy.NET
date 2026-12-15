@@ -40,13 +40,13 @@ public class FilterRuleCategoryTest
     public void Keyword_OfCondition_IsNotStyling(FilterKeywordEnum keyword) => Assert.False(keyword.IsStyling);
 
     [Fact]
-    public void Default_IsATextColorRuleThatHasAColor()
+    public void Default_IsATextColorRuleThatPointsAtNoColorYet()
     {
         FilterRule rule = FilterRule.Default;
 
-        FilterRule<FilterColor?> colorRule = Assert.IsType<FilterRule<FilterColor?>>(rule);
+        FilterRule<FilterColorRef?> colorRule = Assert.IsType<FilterRule<FilterColorRef?>>(rule);
         Assert.Equal(FilterKeywordEnum.SetTextColor, rule.Keyword);
-        Assert.NotNull(colorRule.Value);
+        Assert.Null(colorRule.Value);
     }
 
     [Fact]

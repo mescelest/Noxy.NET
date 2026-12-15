@@ -2,42 +2,42 @@ using Noxy.NET.PoE2ItemFilter.Domain.Models;
 
 namespace Noxy.NET.PoE2ItemFilter.Presentation.Services;
 
-// Writes the open filter after it has been quiet for a while: a burst of edits is one write of the last state.
-public sealed class RecoveryScheduler(Func<Filter, Task> write, TimeSpan delay, TimeProvider timeProvider) : IDisposable
+// Writes the library after it has been quiet for a while: a burst of edits is one write of the last state.
+public sealed class RecoveryScheduler(Func<Library, Task> write, TimeSpan delay, TimeProvider timeProvider) : IDisposable
 {
     private readonly Lock _lock = new();
     private ITimer? _timer;
-    private Filter? _latest;
+    private Library? _latest;
     private bool _disposed;
 
-    public void Notify(Filter filter)
+    public void Notify(Library library)
     {
         lock (_lock)
         {
             if (_disposed) return;
 
-            _latest = filter;
+            _latest = library;
             _timer?.Dispose();
-            _timer = timeProvider.CreateTimer(_ => _ = Flush(), null, delay, Timeout.InfiniteTimeSpan);
+            _timer = timeProvider.CreateTimer(state => _ = Flush(), null, delay, Timeout.InfiniteTimeSpan);
         }
     }
 
     private async Task Flush()
     {
-        Filter? filter;
+        Library? library;
         lock (_lock)
         {
             if (_disposed) return;
 
-            filter = _latest;
+            library = _latest;
             _latest = null;
         }
 
-        if (filter is null) return;
+        if (library is null) return;
 
         try
         {
-            await write(filter);
+            await write(library);
         }
         catch (Exception)
         {
@@ -48,7 +48,7 @@ public sealed class RecoveryScheduler(Func<Filter, Task> write, TimeSpan delay, 
     // What is still waiting is written now: closing the window within the delay of the last edit must not lose it.
     public void Dispose()
     {
-        Filter? pending;
+        Library? pending;
         lock (_lock)
         {
             _disposed = true;

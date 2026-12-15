@@ -1,9 +1,9 @@
-using Fluxor;
+﻿using Fluxor;
 using Microsoft.Extensions.Logging;
 using Noxy.NET.PoE2ItemFilter.Application.Interfaces;
 using Noxy.NET.PoE2ItemFilter.Persistence;
 using Noxy.NET.PoE2ItemFilter.Presentation;
-using Noxy.NET.PoE2ItemFilter.Presentation.Features.Editing;
+using Noxy.NET.PoE2ItemFilter.Presentation.Features.Libraries;
 using Noxy.NET.PoE2ItemFilter.Storage;
 using Noxy.NET.PoE2ItemFilter.WindowsApp.Services;
 using Noxy.NET.Shared.UI.Interfaces;
@@ -23,10 +23,11 @@ public static class MauiProgram
         builder.Services.AddFluxor(options =>
         {
             options.ScanAssemblies(typeof(MauiProgram).Assembly);
-            options.ScanAssemblies(typeof(FilterState).Assembly);
+            options.ScanAssemblies(typeof(LibraryState).Assembly);
         });
         builder.Services.AddPoE2ItemFilterPresentation();
         builder.Services.AddSingleton<IFilterStore>(services => new FilterStore(Path.Combine(FileSystem.AppDataDirectory, AppConstants.FolderRecovery), services.GetRequiredService<IBaseTypeCatalog>()));
+        builder.Services.AddSingleton<ILibraryStore>(services => new LibraryStore(Path.Combine(FileSystem.AppDataDirectory, AppConstants.FolderRecovery), services.GetRequiredService<IFilterStore>(), services.GetRequiredService<IBaseTypeCatalog>()));
         builder.Services.AddSingleton<IBaseTypeCatalog>(_ => new BaseTypeCatalog(Path.Combine(FileSystem.AppDataDirectory, AppConstants.FileGameData)));
         builder.Services.AddSingleton<ISettingsStore>(_ => new SettingsStore(Path.Combine(FileSystem.AppDataDirectory, AppConstants.FileSettings), Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "My Games", "Path of Exile 2")));
         builder.Services.AddSingleton<IFileDialogs, FileDialogs>();

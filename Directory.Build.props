@@ -8,4 +8,10 @@
         <NoxyWindowsTfm>net$(DotNetMajor).0-windows10.0.19041.0</NoxyWindowsTfm>
     </PropertyGroup>
 
+    <!-- BL0016 asks for a try/catch around JS interop because a Blazor Server circuit can drop. Every Razor project here is
+         a MAUI Blazor Hybrid app (Windows, Android) with the WebView in the same process, so there is no circuit to lose. -->
+    <PropertyGroup>
+        <NoWarn>$(NoWarn);BL0016</NoWarn>
+    </PropertyGroup>
+
 </Project>

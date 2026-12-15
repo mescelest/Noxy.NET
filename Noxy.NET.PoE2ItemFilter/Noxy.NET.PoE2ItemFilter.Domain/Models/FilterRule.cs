@@ -10,7 +10,9 @@ namespace Noxy.NET.PoE2ItemFilter.Domain.Models;
 [JsonDerivedType(typeof(FilterRule<bool>), nameof(Boolean))]
 [JsonDerivedType(typeof(FilterRule<int>), nameof(Int32))]
 [JsonDerivedType(typeof(FilterRule<string>), nameof(String))]
+// The kind of color rule files had before the library: it holds the color itself. It is only read (the legacy reader turns it into a ref); nothing makes one.
 [JsonDerivedType(typeof(FilterRule<FilterColor?>), nameof(FilterColor))]
+[JsonDerivedType(typeof(FilterRule<FilterColorRef?>), nameof(FilterColorRef))]
 [JsonDerivedType(typeof(FilterRule<FilterFontSize>), nameof(FilterFontSize))]
 [JsonDerivedType(typeof(FilterRule<FilterBeamEffect?>), nameof(FilterBeamEffect))]
 [JsonDerivedType(typeof(FilterRule<FilterMinimapIcon?>), nameof(FilterMinimapIcon))]
@@ -46,13 +48,13 @@ public record FilterRule : FilterEntity
                 new FilterRule<bool> { Keyword = keyword, Value = true },
 
             FilterKeywordEnum.SetTextColor =>
-                new FilterRule<FilterColor?> { Keyword = keyword, Value = FilterColor.DefaultText },
+                new FilterRule<FilterColorRef?> { Keyword = keyword, Value = null },
 
             FilterKeywordEnum.SetBorderColor =>
-                new FilterRule<FilterColor?> { Keyword = keyword, Value = FilterColor.DefaultBorder },
+                new FilterRule<FilterColorRef?> { Keyword = keyword, Value = null },
 
             FilterKeywordEnum.SetBackgroundColor =>
-                new FilterRule<FilterColor?> { Keyword = keyword, Value = FilterColor.DefaultBackground },
+                new FilterRule<FilterColorRef?> { Keyword = keyword, Value = null },
 
             FilterKeywordEnum.SetFontSize =>
                 new FilterRule<FilterFontSize> { Keyword = keyword, Value = new(32) },
@@ -106,6 +108,7 @@ public record FilterRule<T> : FilterRule
         int x => x.ToString(),
         string x => x,
         FilterColor x => x.ToString(),
+        FilterColorRef x => x.ColorID.ToString(),
         FilterBeamEffect x => x.ToString(),
         FilterComparatorInt x => x.ToString(),
         FilterComparatorRarity r => r.ToString(),

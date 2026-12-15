@@ -10,6 +10,8 @@
         <!-- The same MAUI version as the apps that use this library -->
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
+        <!-- The WinRT projection of generic collections passed across the ABI is generated with unsafe code. -->
+        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
         <Title>Noxy.NET.Shared.Windows</Title>
         <Authors>Noxy.NET</Authors>
 

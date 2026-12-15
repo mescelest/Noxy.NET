@@ -18,7 +18,7 @@ public sealed class DownloadServiceTest : IDisposable
         await service.Run(new("https://x.test", folderSave ?? _save.Path, isPlaylist, SongSelection.All), _lineList.Add, TestContext.Current.CancellationToken);
     }
 
-    private string[] SavedList => [.. Directory.GetFiles(_save.Path).Select(path => Path.GetFileName(path)!).Order()];
+    private string[] SavedList => [.. Directory.GetFiles(_save.Path).Select(path => Path.GetFileName(path)).Order()];
 
     [Fact]
     public async Task Run_Single()

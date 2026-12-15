@@ -32,7 +32,7 @@
     public PlaylistPictureChoice? Picture { get; set; }
     private PlaylistPictureChoice PictureCurrent => Picture ?? PlaylistPictureChoice.Keep;
 
-    [Parameter, EditorRequired]
+    [Parameter]
     public EventCallback<PlaylistPictureChoice> PictureChanged { get; set; }
 
     private int HueCurrent => Value ?? DefaultHue ?? PlaylistArtHue.Min;

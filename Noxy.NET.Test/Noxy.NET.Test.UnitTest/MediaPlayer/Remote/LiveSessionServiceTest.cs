@@ -247,7 +247,7 @@ public class LiveSessionServiceTest
         {
             Guid userID = Guid.CreateVersion7();
             Guid one = await Device(userID);
-            Assert.True(await _service.Claim(userID, one, ClaimRequest(false, 1, userID: userID)));
+            Assert.True(await _service.Claim(userID, one, ClaimRequest(false, userID: userID)));
             Guid two = await Device(userID);
 
             // The requests are made before the claims run side by side: seeding the media files is not thread-safe.

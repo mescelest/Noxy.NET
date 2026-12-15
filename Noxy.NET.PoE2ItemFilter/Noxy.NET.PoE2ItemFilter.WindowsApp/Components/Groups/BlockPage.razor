@@ -1,4 +1,5 @@
-@inject IStateSelection<FilterState, bool> ExistsSelection
+@inject IStateSelection<LibraryState, bool> ExistsSelection
+@using Noxy.NET.PoE2ItemFilter.Presentation.Features.Libraries
 @inherits BaseComponentElementFluxor
 
 <div @attributes="AdditionalAttributes" class="@CssClass">
@@ -8,7 +9,7 @@
     }
     else
     {
-        <EmptyState Title="This block is not in the filter" Description="It may have been deleted.">
+        <EmptyState Title="This block is not in the library" Description="It may have been deleted.">
             <a href="">Back to the overview</a>
         </EmptyState>
     }
@@ -28,7 +29,7 @@
     {
         base.OnInitialized();
 
-        Func<FilterState, FilterBlock?> selectBlock = FilterSelectors.SelectBlock(GroupID, BlockID);
+        Func<LibraryState, FilterBlock?> selectBlock = LibrarySelectors.SelectBlock(BlockID);
         ExistsSelection.Select(state => selectBlock(state) is not null);
     }
 

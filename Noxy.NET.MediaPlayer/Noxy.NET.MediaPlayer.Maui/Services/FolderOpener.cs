@@ -1,6 +1,8 @@
+using Noxy.NET.MediaPlayer.Presentation.Interfaces.Services;
+#if WINDOWS
 using System.ComponentModel;
 using System.Diagnostics;
-using Noxy.NET.MediaPlayer.Presentation.Interfaces.Services;
+#endif
 
 namespace Noxy.NET.MediaPlayer.Maui.Services;
 

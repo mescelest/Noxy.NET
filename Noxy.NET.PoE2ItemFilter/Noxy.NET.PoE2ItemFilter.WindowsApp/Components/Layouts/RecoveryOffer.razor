@@ -4,7 +4,7 @@
 
 @if (Offer is not null)
 {
-    <section @attributes="AdditionalAttributes" class="@CssClass" role="alertdialog" aria-label="Recover your filter">
+    <section @attributes="AdditionalAttributes" class="@CssClass" role="alertdialog" aria-label="Recover your library">
         <p class="offer-text">@TextOffer</p>
         <div class="offer-actions">
             <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" @onclick="OnButtonRestoreClick">Restore</Button>
@@ -17,7 +17,7 @@
 
     private RecoveryCopy? Offer => State.Value.Offer;
 
-    private string TextOffer => $"A filter called \"{Offer?.Filter.Name}\" was open when Magpie last closed, and was not saved to a file. It was kept on {Offer?.SavedAt.ToLocalTime():f}.";
+    private string TextOffer => $"Changes to your library ({CountText.Of(Offer?.Library.FilterList.Count ?? 0, "filter")}) were not saved when Magpie last closed. They were kept on {Offer?.SavedAt.ToLocalTime():f}.";
 
     private void OnButtonRestoreClick()
     {
