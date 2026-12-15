@@ -1,25 +1,119 @@
 .BlockBaseTypes {
     display: flex;
+    flex: 1 1 auto;
     flex-flow: column;
     row-gap: var(--size-gap-sm);
-    min-height: 0;
+    min-height: calc(var(--size-column) * 1.5);
     padding: var(--size-gap-sm);
 }
 
-.bar {
+.toolbar {
     display: flex;
+    flex: 0 0 auto;
     align-items: center;
-    column-gap: var(--size-gap-xs);
+    column-gap: var(--size-gap-sm);
+}
+
+.toolbar ::deep > .InputControlText {
+    flex: 1 1 auto;
 }
 
 .count {
-    flex: 1 1 auto;
     color: var(--color-muted);
     font: var(--font-label);
 }
 
-.chips {
+.body {
     display: flex;
-    flex-flow: row wrap;
-    gap: var(--size-gap-xxs);
+    flex: 1 1 auto;
+    column-gap: var(--size-gap-sm);
+    min-height: 0;
 }
+
+.categories {
+    display: flex;
+    flex: 0 0 auto;
+    flex-flow: column;
+    row-gap: var(--size-gap-tiny);
+    width: var(--size-column);
+    overflow: auto;
+}
+
+.category {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: space-between;
+    column-gap: var(--size-gap-xs);
+    min-height: var(--size-control-sm);
+    padding-inline: var(--size-gap-xs);
+    border: none;
+    border-radius: var(--size-border-radius-md);
+    background: transparent;
+    color: var(--color-complementary);
+    font: var(--font-body);
+    text-align: start;
+    cursor: pointer;
+}
+
+.category:hover {
+    background: var(--color-offset-primary-md);
+}
+
+.category[data-selected] {
+    background: var(--color-offset-primary-lg);
+}
+
+.category-count {
+    flex: 0 0 auto;
+    color: var(--color-muted);
+    font: var(--font-label);
+}
+
+.items {
+    display: flex;
+    flex: 1 1 auto;
+    flex-flow: column;
+    row-gap: var(--size-gap-xxs);
+    min-width: 0;
+    min-height: 0;
+}
+
+.items-head {
+    display: flex;
+    flex: 0 0 auto;
+    column-gap: var(--size-gap-xxs);
+}
+
+.item-list {
+    display: flex;
+    flex: 1 1 auto;
+    flex-flow: column;
+    row-gap: var(--size-gap-xxs);
+    min-height: 0;
+    overflow: auto;
+}
+
+/* A fixed height: a row with a Swap button is as high as one without. */
+.item {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: space-between;
+    column-gap: var(--size-gap-xs);
+    height: var(--size-control-sm);
+}
+
+.item[data-outdated] {
+    color: var(--color-warning);
+}
+
+.item[data-undroppable] {
+    color: var(--color-muted);
+}
+
+.item ::deep > .swap {
+    flex: 0 0 auto;
+    min-height: var(--size-control-xs);
+}
+

@@ -19,4 +19,6 @@ public class TableTerm
     public string? RemovedInPatch { get; set; }
 
     public Guid? ReplacedByID { get; set; }
+
+    public bool IsDroppable { get; set; } = true;
 }

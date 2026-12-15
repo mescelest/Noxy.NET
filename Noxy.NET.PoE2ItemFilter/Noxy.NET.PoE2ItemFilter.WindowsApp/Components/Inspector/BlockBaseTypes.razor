@@ -1,20 +1,19 @@
 @inject IStateSelection<FilterState, FilterBlock?> BlockSelection
+@inject IBaseTypeCatalog Catalog
 @inject IDispatcher Dispatcher
 @inherits BaseComponentElementFluxor
 
-@if (Exists)
+@if (Exists && _browser is not null)
 {
     <div @attributes="AdditionalAttributes" class="@CssClass">
-        <div class="bar">
+        <div class="toolbar">
+            <InputControlText Type="WebFormInputTextTypeEnum.Search" OnInputDelay="200" placeholder="Search base types" aria-label="Search base types" @bind-Value:get="_browser.Search" @bind-Value:set="ChangeSearchHandler"/>
+            <InputControlCheckbox ID="base-type-hide-undroppable" Name="base-type-hide-undroppable" Option="true" @bind-Value="_browser.HideUndroppable">Hide items that do not drop</InputControlCheckbox>
             <span class="count">@CountTextCurrent</span>
-            <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" @onclick="ClickChooseHandler">
-                <MaterialIcon Icon="checklist" Size="IconSizeEnum.Small"/>
-                Choose
-            </Button>
-            <ButtonConfirm Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Error" disabled="@IsClearDisabled" OnConfirm="ClickClearHandler">
+            <ButtonConfirm Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Error" disabled="@IsResetDisabled" OnConfirm="ClickResetHandler">
                 <ChildContent>
                     <MaterialIcon Icon="delete_sweep" Size="IconSizeEnum.Small"/>
-                    Clear all
+                    Reset all
                 </ChildContent>
                 <ConfirmContent>
                     <MaterialIcon Icon="check" Size="IconSizeEnum.Small"/>
@@ -23,14 +22,49 @@
             </ButtonConfirm>
         </div>
 
-        <div class="chips">
-            @foreach (BaseType baseType in BaseTypeList)
-            {
-                <BaseTypeChip @key="baseType.ID" BaseType="baseType" OnRemove="() => Remove(baseType)"/>
-            }
-        </div>
+        <div class="body">
+            <nav class="categories" aria-label="Categories">
+                @foreach (BaseTypeCategory category in Shown)
+                {
+                    <button @key="category.Name" type="button" class="category" data-selected="@IsCategorySelected(category)" @onclick="() => ClickCategoryHandler(category)">
+                        <Ellipsis Text="@category.Name"/>
+                        <span class="category-count">@CategoryCountText(category)</span>
+                    </button>
+                }
+            </nav>
 
-        <BaseTypePicker @bind-Open="_isPickerOpen" GroupID="GroupID" BlockID="BlockID"/>
+            <div class="items">
+                @if (HasItems)
+                {
+                    <div class="items-head">
+                        <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" @onclick="ClickSelectAllHandler">Select all</Button>
+                        <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" @onclick="ClickClearCategoryHandler">Clear</Button>
+                    </div>
+                    <div class="item-list">
+                        @foreach ((int index, BaseType baseType) in ItemList.Index())
+                        {
+                            <div @key="baseType.ID" class="item" data-outdated="@baseType.IsOutdated" data-undroppable="@IsUndroppable(baseType)" title="@ItemTitle(baseType)">
+                                <InputControlCheckbox ID="@ItemID(index)" Name="base-type" Option="true" @bind-Value:get="@_browser.IsSelected(baseType)" @bind-Value:set="value => ChangeSelectedHandler(baseType, value)">
+                                    @if (baseType.IsOutdated)
+                                    {
+                                        <MaterialIcon Icon="warning" Size="IconSizeEnum.ExtraSmall" aria-label="@baseType.Notice"/>
+                                    }
+                                    <Ellipsis Text="@baseType.Name"/>
+                                </InputControlCheckbox>
+                                @if (CanSwap(baseType))
+                                {
+                                    <Button class="swap" Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@SwapLabel(baseType)" @onclick="() => ClickSwapHandler(baseType)">Swap</Button>
+                                }
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <EmptyState Title="No base types match your search."/>
+                }
+            </div>
+        </div>
     </div>
 }
 
@@ -42,13 +76,20 @@
     [Parameter, EditorRequired]
     public Guid BlockID { get; set; }
 
-    private bool _isPickerOpen;
+    // What is chosen is kept here too, so an outdated item that is unticked stays in the list until the block is left; every change goes to the block at once.
+    private BaseTypeBrowser? _browser;
+    private string? _category;
 
     private FilterBlock Block => BlockSelection.Value!;
     private bool Exists => BlockSelection.Value is not null;
-    private IEnumerable<BaseType> BaseTypeList => Block.BaseTypeList.OrderBy(x => x.Name);
-    private bool IsClearDisabled => Block.BaseTypeCount == 0;
+    private IReadOnlyList<BaseTypeCategory> Shown => _browser!.Filter(Catalog.Data);
+    private IReadOnlyList<BaseType> ItemList => CurrentCategory?.BaseTypeList ?? [];
+    private bool HasItems => ItemList.Count > 0;
+    private bool IsResetDisabled => Block.BaseTypeCount == 0;
     private string CountTextCurrent => CountText.Of(Block.BaseTypeCount, "base type");
+
+    // The category that was chosen, or the first one when it is not offered (a search left it out).
+    private BaseTypeCategory? CurrentCategory => Shown.FirstOrDefault(x => x.Name == _category) ?? Shown.FirstOrDefault();
 
     protected override void OnInitialized()
     {
@@ -56,14 +97,55 @@
         Select();
     }
 
+    protected override void OnParametersSet()
+    {
+        base.OnParametersSet();
+        if (Exists) _browser ??= new(Block.BaseTypeList);
+    }
+
     private void Select() => BlockSelection.Select(FilterSelectors.SelectBlock(GroupID, BlockID));
 
-    private void ClickChooseHandler() => _isPickerOpen = true;
+    private bool IsCategorySelected(BaseTypeCategory category) => category.Name == CurrentCategory?.Name;
+    private string CategoryCountText(BaseTypeCategory category) => $"{_browser!.CountSelected(category.BaseTypeList)}/{category.BaseTypeList.Count}";
+    private bool CanSwap(BaseType baseType) => _browser!.IsSelected(baseType) && baseType.Replacement is not null;
+    private static string SwapLabel(BaseType baseType) => $"Replace {baseType.Name} with {baseType.Replacement?.Name}";
+    private static bool IsUndroppable(BaseType baseType) => !baseType.IsDroppable;
+    private static string? ItemTitle(BaseType baseType) => baseType.Notice ?? (baseType.IsDroppable ? null : $"{baseType.Name} is never dropped by the environment. It is only there if a player drops it.");
+    private static string ItemID(int index) => $"base-type-{index}";
 
-    private void ClickClearHandler() => Set([]);
+    private void ChangeSearchHandler(string? value) => _browser!.Search = value;
+    private void ClickCategoryHandler(BaseTypeCategory category) => _category = category.Name;
 
-    private void Remove(BaseType baseType) => Set([.. Block.BaseTypeList.Where(x => !x.Equals(baseType))]);
+    private void ChangeSelectedHandler(BaseType baseType, bool isSelected)
+    {
+        _browser!.Toggle(baseType, isSelected);
+        Commit();
+    }
 
-    private void Set(IReadOnlyList<BaseType> list) => Dispatcher.Dispatch(new SetBlockBaseTypesAction(GroupID, BlockID, list));
+    private void ClickSelectAllHandler()
+    {
+        _browser!.SetAll(ItemList, true);
+        Commit();
+    }
+
+    private void ClickClearCategoryHandler()
+    {
+        _browser!.SetAll(ItemList, false);
+        Commit();
+    }
+
+    private void ClickResetHandler()
+    {
+        _browser!.Reset();
+        Commit();
+    }
+
+    private void ClickSwapHandler(BaseType baseType)
+    {
+        _browser!.Swap(baseType);
+        Commit();
+    }
+
+    private void Commit() => Dispatcher.Dispatch(new SetBlockBaseTypesAction(GroupID, BlockID, [.. _browser!.Selected]));
 
 }

@@ -5,7 +5,7 @@
     <span @attributes="AdditionalAttributes" class="@CssClass" title="@Text" role="img" aria-label="@Text" data-state="@Mark">
         @if (IsPlaying)
         {
-            <PlayingIndicator/>
+            <PlayingIndicator IsPlaying="true" HasTitle="false"/>
         }
         else
         {

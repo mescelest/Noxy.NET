@@ -77,11 +77,13 @@ public sealed class GameDatabaseTest : IDisposable
         // Names of its own, so no real patch can get in its way.
         patch.Add("Weapons: Bows", "Test's Bow");
         patch.Add("A new category", "Test's Bow");
+        patch.MoveCategory("A new category", after: "Weapons: Bows");
         patch.Rename("Test's Bow", "Test's Longbow");
         patch.Add("Weapons: Bows", "Test's Old Bow");
         patch.Add("Weapons: Bows", "Test's Relic");
         patch.Deprecate("Test's Old Bow", "9.9", "Test's Longbow");
         patch.Deprecate("Test's Relic", "9.9");
+        patch.MarkUndroppable("Test's Longbow");
 
         using (GameDataContext context = new(new DbContextOptionsBuilder<GameDataContext>().UseSqlite($"Data Source={PathDatabase};Pooling=False").Options))
         {

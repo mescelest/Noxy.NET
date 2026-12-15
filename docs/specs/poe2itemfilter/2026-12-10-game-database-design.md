@@ -113,3 +113,9 @@ those files that is not in the database is reported to the author, not dropped.
 - Screens: warning link in the sidebar, markers on groups and blocks, outdated chips and picker rows with tooltips, Swap, and a warning toast after compiling.
 - The author's eight files in `Data/LewdFilter` are converted; the originals are in `Data/LewdFilter/before-ids/`.
 - How to add a patch: `Noxy.NET.PoE2ItemFilter/README.md`.
+
+### Patch 1.0.0 (2026-12-15)
+
+- `Patch100` adds 1332 base types from the item lists on poe2db.tw, plus new categories (daggers, claws, swords, axes, flails, traps, Demigod, Legacy augments, currency materials and misc). Also all-three-defence and no-defence armour. Not added: waystones (filtered by tier) and Fists of Stone (it only exists on the character, never as an item).
+- `MoveCategory(category, after)`: a new category goes last, so a patch moves it next to its relatives. `Patch100` puts all weapons in one run.
+- `MarkUndroppable(names)` and the `IsDroppable` column on terms (migration `TermIsDroppable`): for items that exist but that the environment never drops: Legacy augments, Runeforged and Runemastered variants and the four Chaotic omens. Deprecated is for what the game no longer knows; these are still matched, with no warning. The picker hides them, with the categories that are left empty, while "Hide items that do not drop" is ticked (the default), unless the block already uses one.

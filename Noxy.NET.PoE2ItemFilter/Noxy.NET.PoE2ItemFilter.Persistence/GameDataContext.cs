@@ -17,6 +17,8 @@ public class GameDataContext(DbContextOptions<GameDataContext> options) : DbCont
         {
             entity.HasKey(x => x.ID);
             entity.Property(x => x.Kind).HasConversion<string>();
+            // Most of what the game has can be dropped, so a row that says nothing is droppable.
+            entity.Property(x => x.IsDroppable).HasDefaultValue(true);
             // The patches find their base types by name.
             entity.HasIndex(x => x.Name);
         });

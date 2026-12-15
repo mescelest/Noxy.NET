@@ -5,6 +5,8 @@ namespace Noxy.NET.MediaPlayer.Presentation.Services;
 
 public class DeviceService(IDeviceStore storeDevice, Func<string>? machineName = null) : IDeviceService
 {
+    private const int DefaultSuffixLength = 4;
+
     private readonly SemaphoreSlim _idLock = new(1, 1);
 
     public async Task<Guid> GetDeviceID()
@@ -27,16 +29,20 @@ public class DeviceService(IDeviceStore storeDevice, Func<string>? machineName =
 
     public async Task<string> GetName()
     {
-        return await storeDevice.GetDeviceName() ?? DefaultName();
+        return await storeDevice.GetDeviceName() ?? DefaultName(await GetDeviceID());
     }
 
-    // The machine's name as a device name: trimmed and cut to the length a name may have, so the server accepts it. A machine with no name is "This device".
-    private string DefaultName()
+    // The machine's name with the start of the device ID after it, so two devices never share a default name and the name stays the same from one start to the next. A machine with no name, or the "localhost" some systems report, is "This device". The machine's part is cut so the whole fits the length a name may have and the server accepts it.
+    private string DefaultName(Guid id)
     {
+        string suffix = $" {id.ToString("N")[..DefaultSuffixLength]}";
         string name = (machineName?.Invoke() ?? Environment.MachineName).Trim();
-        if (name.Length == 0) return PresentationTexts.DefaultDeviceName;
+        if (name.Length == 0 || name.Equals("localhost", StringComparison.OrdinalIgnoreCase)) name = PresentationTexts.DefaultDeviceName;
 
-        return name.Length > PresentationConstants.DeviceNameMaxLength ? name[..PresentationConstants.DeviceNameMaxLength].TrimEnd() : name;
+        int maxLength = PresentationConstants.DeviceNameMaxLength - suffix.Length;
+        if (name.Length > maxLength) name = name[..maxLength].TrimEnd();
+
+        return name + suffix;
     }
 
     public async Task SetName(string name)

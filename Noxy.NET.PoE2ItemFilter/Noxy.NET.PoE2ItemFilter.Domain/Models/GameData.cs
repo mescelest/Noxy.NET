@@ -19,7 +19,7 @@ public sealed class GameData
         CategoryList = categoryList;
 
         // The current ones first: a removed one points at its replacement.
-        foreach (GameTerm term in _termMap.Values.Where(x => !x.IsRemoved)) _baseTypeMap[term.ID] = new(term.ID, term.Name);
+        foreach (GameTerm term in _termMap.Values.Where(x => !x.IsRemoved)) _baseTypeMap[term.ID] = new(term.ID, term.Name, isDroppable: term.IsDroppable);
         foreach (GameTerm term in _termMap.Values.Where(x => x.IsRemoved)) _baseTypeMap[term.ID] = ToRemoved(term);
 
         BaseTypeCategoryList = [.. categoryList.Select(x => new BaseTypeCategory(x.Name, [.. x.TermIDList.Select(Get)]))];
@@ -43,7 +43,7 @@ public sealed class GameData
             ? $"{term.Name} was removed from the game in patch {term.RemovedInPatch}."
             : $"{term.Name} was replaced by {replacement.Name} in patch {term.RemovedInPatch}.";
 
-        return new(term.ID, term.Name, notice, replacement);
+        return new(term.ID, term.Name, notice, replacement, term.IsDroppable);
     }
 
     // A replacement may have been replaced in turn, so the chain is followed to its end.

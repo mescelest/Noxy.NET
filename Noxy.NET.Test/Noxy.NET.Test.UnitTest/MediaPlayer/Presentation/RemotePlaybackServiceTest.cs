@@ -124,7 +124,7 @@ public class RemotePlaybackServiceTest
         List<RequestRegisterDevice> requestList = _hub.ArgumentList(MediaHubMethodEnum.RegisterDevice).Cast<RequestRegisterDevice>().ToList();
         Assert.Equal(2, requestList.Count);
         Assert.All(requestList, x => Assert.Equal(me, x.DeviceID));
-        Assert.Equal(Environment.MachineName, requestList[0].Name);
+        Assert.Equal($"{Environment.MachineName} {me.ToString("N")[..4]}", requestList[0].Name);
         Assert.Equal("Kitchen", requestList[1].Name);
     }
 

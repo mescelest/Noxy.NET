@@ -44,7 +44,7 @@ public class BaseTypeCatalog(string pathDatabase) : IBaseTypeCatalog
         List<TableCategory> categoryList = [.. context.Categories.AsNoTracking().OrderBy(x => x.Position)];
 
         return new(
-            termList.Select(x => new GameTerm(x.ID, x.Kind, x.Name, x.RemovedInPatch, x.ReplacedByID)),
+            termList.Select(x => new GameTerm(x.ID, x.Kind, x.Name, x.RemovedInPatch, x.ReplacedByID, x.IsDroppable)),
             [.. categoryList.Select(x => new GameCategory(x.Name, [.. termIDByCategory[x.Name]]))]);
     }
 }

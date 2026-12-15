@@ -25,6 +25,12 @@ public sealed class GameDataLedger
             case GameDataDeprecateChange deprecate:
                 Deprecate(deprecate);
                 break;
+            case GameDataMarkUndroppableChange undroppable:
+                MarkUndroppable(undroppable);
+                break;
+            case GameDataMoveCategoryChange move:
+                MoveCategory(move);
+                break;
             default:
                 throw new InvalidOperationException($"The ledger does not know the change {change.GetType().Name}.");
         }
@@ -44,6 +50,28 @@ public sealed class GameDataLedger
         if (_categoryList[index].TermIDList.Contains(term.ID)) throw new InvalidOperationException($"\"{change.Name}\" is already in the category \"{change.Category}\".");
 
         _categoryList[index].TermIDList.Add(term.ID);
+    }
+
+    private void MarkUndroppable(GameDataMarkUndroppableChange change)
+    {
+        GameTerm term = RequireCurrent(change.Name);
+        _termMap[term.ID] = term with { IsDroppable = false };
+    }
+
+    private void MoveCategory(GameDataMoveCategoryChange change)
+    {
+        if (change.Category == change.After) throw new InvalidOperationException($"The category \"{change.Category}\" cannot be moved after itself.");
+
+        int index = RequireCategory(change.Category);
+        (string Name, List<Guid> TermIDList) category = _categoryList[index];
+        _categoryList.RemoveAt(index);
+        _categoryList.Insert(RequireCategory(change.After) + 1, category);
+    }
+
+    private int RequireCategory(string name)
+    {
+        int index = _categoryList.FindIndex(x => x.Name == name);
+        return index == -1 ? throw new InvalidOperationException($"There is no category \"{name}\" at this point.") : index;
     }
 
     private GameTerm Create(GameDataAddChange change)

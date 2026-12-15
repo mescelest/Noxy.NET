@@ -13,6 +13,8 @@ public static class GameDataSql
             GameDataAddChange add => Add(add),
             GameDataRenameChange rename => [$"UPDATE Terms SET Name = {Text(rename.NameNew)} WHERE {Current(rename.Name)};"],
             GameDataDeprecateChange deprecate => [Deprecate(deprecate)],
+            GameDataMarkUndroppableChange undroppable => [$"UPDATE Terms SET IsDroppable = 0 WHERE {Current(undroppable.Name)};"],
+            GameDataMoveCategoryChange move => MoveCategory(move),
             _ => throw new InvalidOperationException($"There is no statement for the change {change.GetType().Name}.")
         };
     }
@@ -27,6 +29,21 @@ public static class GameDataSql
             $"INSERT INTO Terms (ID, Kind, Name) SELECT {id}, {Kind}, {Text(change.Name)} WHERE NOT EXISTS (SELECT 1 FROM Terms WHERE {Current(change.Name)});",
             $"INSERT INTO Categories (Name, Position) SELECT {category}, (SELECT COALESCE(MAX(Position), -1) + 1 FROM Categories) WHERE NOT EXISTS (SELECT 1 FROM Categories WHERE Name = {category});",
             $"INSERT INTO CategoryTerms (CategoryName, TermID, Position) SELECT {category}, (SELECT ID FROM Terms WHERE {Current(change.Name)}), (SELECT COALESCE(MAX(Position), -1) + 1 FROM CategoryTerms WHERE CategoryName = {category});"
+        ];
+    }
+
+    // Positions stay one run of numbers: close the gap the category leaves, park it, open a gap after the other one and put it there.
+    private static IReadOnlyList<string> MoveCategory(GameDataMoveCategoryChange change)
+    {
+        string category = Text(change.Category);
+        string after = Text(change.After);
+
+        return
+        [
+            $"UPDATE Categories SET Position = Position - 1 WHERE Position > (SELECT Position FROM Categories WHERE Name = {category});",
+            $"UPDATE Categories SET Position = -1 WHERE Name = {category};",
+            $"UPDATE Categories SET Position = Position + 1 WHERE Position > (SELECT Position FROM Categories WHERE Name = {after});",
+            $"UPDATE Categories SET Position = (SELECT Position FROM Categories WHERE Name = {after}) + 1 WHERE Name = {category};"
         ];
     }
 

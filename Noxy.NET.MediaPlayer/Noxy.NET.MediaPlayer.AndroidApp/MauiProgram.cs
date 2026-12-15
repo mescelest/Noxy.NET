@@ -24,6 +24,8 @@ public static class MauiProgram
             options.ScanAssemblies(typeof(MauiProgram).Assembly);
             options.ScanAssemblies(typeof(PresentationAssemblyMarker).Assembly);
         });
+        // Android reports "localhost" as the machine name: the name the user gave the phone is the better start of its default name, and a phone with none (or that "localhost" too) is "AndroidPhone".
+        builder.Services.AddSingleton<Func<string>>(() => DeviceInfo.Name is { Length: > 0 } name && !name.Equals("localhost", StringComparison.OrdinalIgnoreCase) ? name : "AndroidPhone");
         builder.Services.AddPresentation();
         builder.Services.AddStorage(FileSystem.AppDataDirectory);
         builder.Services.AddMauiServices();

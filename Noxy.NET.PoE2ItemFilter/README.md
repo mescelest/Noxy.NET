@@ -51,6 +51,8 @@ public class Patch05 : GameDataMigration
 - `Add` puts a base type in a picker category (a new category name makes a new category). Adding an existing one puts it in a second category.
 - `Rename` keeps its ID, so filters follow along without a change.
 - `Deprecate` never deletes. Filters that use it show a warning, and compiling leaves it out.
+- `MarkUndroppable("Omen of Chaotic Rarity")` is for an item that is still in the game but that the environment never drops, so it is only there if a player drops it. Unlike `Deprecate` it is still matched when compiling and gives no warning; the picker hides it, and a category with nothing else, while "Hide items that do not drop" is ticked, which it is by default.
+- `MoveCategory("Weapons: Daggers", after: "Weapons: Claws")` puts a category right after another in the picker. A new category goes last until it is moved, so move it next to its relatives.
 
 Run the tests afterwards: they replay every patch and fail on a name that does not exist. If they say a new name gets the ID of an older base type (one that was renamed or removed), pass `idSource: "<name> 2"` to `Add`.
 

@@ -65,7 +65,7 @@ The shell and pages of the filter editor. Design: `docs/specs/poe2itemfilter/202
 | `Pages/Group` (`/group/{id}` and `/group/{id}/block/{id}`) | `GroupPage`: name, add block, `GroupBlockList` of draggable `BlockRow`s (links to the block), and the `BlockInspector` of the chosen block below it (the first block when the address names none) |
 | `Layouts/FilterSidebar`                                    | filter name, Compile and save, actions menu, the group list (a click opens the group; the open group lists its blocks indented under it; drag to reorder; "⋮" menu on hover or when active)       |
 | `Layouts/RightSidebar`                                     | the colors (`ColorEditor`), which belong to the whole filter                                                                                                                                      |
-| `Inspector/BaseTypePicker`                                 | the dialog: search, categories, items; edits a `BaseTypeDraft` and applies on Apply only                                                                                                          |
+| `Inspector/BlockBaseTypes`                                 | the Base types tab: search, categories, items; edits a `BaseTypeBrowser` and changes the block at once                                                                                          |
 
 ## Rules this app follows
 

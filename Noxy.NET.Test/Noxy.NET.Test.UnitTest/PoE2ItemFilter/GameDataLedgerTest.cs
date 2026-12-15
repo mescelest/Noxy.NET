@@ -122,6 +122,67 @@ public class GameDataLedgerTest
     }
 
     [Fact]
+    public void MarkUndroppable_KeepsTheTermCurrent()
+    {
+        GameDataLedger ledger = Ledger(x =>
+        {
+            x.Add("Omens", "Omen of Chaotic Rarity");
+            x.Add("Omens", "Omen of Light");
+            x.MarkUndroppable("Omen of Chaotic Rarity");
+        });
+
+        GameTerm omen = Term(ledger, "Omen of Chaotic Rarity");
+        Assert.False(omen.IsDroppable);
+        Assert.False(omen.IsRemoved);
+        Assert.True(Term(ledger, "Omen of Light").IsDroppable);
+    }
+
+    [Fact]
+    public void MarkUndroppable_MissingName_Throws()
+    {
+        Assert.Throws<InvalidOperationException>(() => Ledger(x => x.MarkUndroppable("Omen of Chaotic Rarity")));
+    }
+
+    [Fact]
+    public void MoveCategory_PutsItRightAfterTheOther()
+    {
+        GameData data = Ledger(x =>
+        {
+            x.Add("Bows", "Storm Bow");
+            x.Add("Maces", "Club");
+            x.Add("Daggers", "Knife");
+            x.MoveCategory("Daggers", after: "Bows");
+        }).ToGameData();
+
+        Assert.Equal(["Bows", "Daggers", "Maces"], data.CategoryList.Select(c => c.Name));
+
+        data = Ledger(x =>
+        {
+            x.Add("Bows", "Storm Bow");
+            x.Add("Maces", "Club");
+            x.Add("Daggers", "Knife");
+            x.MoveCategory("Bows", after: "Daggers");
+        }).ToGameData();
+
+        Assert.Equal(["Maces", "Daggers", "Bows"], data.CategoryList.Select(c => c.Name));
+    }
+
+    [Fact]
+    public void MoveCategory_MissingCategory_Throws()
+    {
+        Assert.Throws<InvalidOperationException>(() => Ledger(x =>
+        {
+            x.Add("Bows", "Storm Bow");
+            x.MoveCategory("Daggers", after: "Bows");
+        }));
+        Assert.Throws<InvalidOperationException>(() => Ledger(x =>
+        {
+            x.Add("Bows", "Storm Bow");
+            x.MoveCategory("Bows", after: "Daggers");
+        }));
+    }
+
+    [Fact]
     public void EveryMigration_ReplaysCleanly()
     {
         GameData data = SampleGameData.Replay(SampleGameData.PatchList().SelectMany(x => x.GetChangeList()));

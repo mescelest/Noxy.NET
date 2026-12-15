@@ -20,22 +20,35 @@ public class DeviceServiceTest
     }
 
     [Fact]
-    public async Task GetName_DefaultsToTheMachineName()
+    public async Task GetName_DefaultsToTheMachineName_AndTheStartOfTheDeviceID()
     {
-        Assert.Equal(Environment.MachineName, await new DeviceService(_storeDevice).GetName());
-    }
+        DeviceService service = new(_storeDevice, () => "  Desk  ");
+        string id = (await service.GetDeviceID()).ToString("N");
 
-    [Theory]
-    [InlineData("", "This device")]
-    [InlineData("   ", "This device")]
-    [InlineData("  Desk  ", "Desk")]
-    public async Task GetName_ForTheMachineName_IsTrimmed_AndAnEmptyOneIsNamed(string machine, string expected)
-    {
-        Assert.Equal(expected, await new DeviceService(_storeDevice, () => machine).GetName());
+        Assert.Equal($"Desk {id[..4]}", await service.GetName());
     }
 
     [Fact]
-    public async Task GetName_ForAMachineNameOver50Characters_IsCutSoTheServerAcceptsIt()
+    public async Task GetName_Default_IsStable_AndDiffersBetweenDevices()
+    {
+        DeviceService service = new(_storeDevice, () => "Desk");
+
+        Assert.Equal(await service.GetName(), await service.GetName());
+        Assert.NotEqual(await service.GetName(), await new DeviceService(new FakeDeviceStore(), () => "Desk").GetName());
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    [InlineData("localhost")]
+    [InlineData(" LocalHost ")]
+    public async Task GetName_ForNoUsableMachineName_IsNamedThisDevice(string machine)
+    {
+        Assert.StartsWith("This device ", await new DeviceService(_storeDevice, () => machine).GetName());
+    }
+
+    [Fact]
+    public async Task GetName_ForAMachineNameOver50Characters_IsCutSoTheWholeNameFitsWhatTheServerAccepts()
     {
         string name = await new DeviceService(_storeDevice, () => new('m', 80)).GetName();
 

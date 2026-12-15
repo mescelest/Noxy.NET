@@ -1,5 +1,6 @@
 using Android.App;
 using Android.Content;
+using Android.Graphics;
 using Android.Graphics.Drawables;
 using Android.Media;
 using Android.Media.Session;
@@ -13,6 +14,9 @@ namespace Noxy.NET.MediaPlayer.AndroidApp.Services;
 // The media session of the app: the lock screen, the headset buttons and the media notification read what is set here, and send their buttons back as the events. The notification lives in PlaybackService, which keeps playback going with the screen off.
 public class MediaKeyService : IMediaKeyService
 {
+    // The longest side of the picture the system gets: more is only memory, as the controls show it small.
+    private const int ArtSize = 512;
+
     public const string ChannelId = "playback";
     public const int NotificationId = 1;
     public const string ActionPlayPause = "com.noxy.net.mediaplayer.PLAY_PAUSE";
@@ -24,6 +28,10 @@ public class MediaKeyService : IMediaKeyService
     private MediaSession? _session;
     private MediaKeyState _state = new(false, string.Empty, string.Empty);
     private bool _isNotificationAsked;
+
+    // The picture decoded once for each array it came in, so a change of position does not decode it again.
+    private byte[]? _artBytes;
+    private Bitmap? _artBitmap;
 
     public MediaKeyService()
     {
@@ -88,6 +96,8 @@ public class MediaKeyService : IMediaKeyService
             .SetOnlyAlertOnce(true)!
             .SetOngoing(state.IsPlaying)!
             .SetStyle(style)!;
+
+        if (ArtBitmap(state.Art) is { } art) builder.SetLargeIcon(art);
 
         builder.AddAction(Action(Android.Resource.Drawable.IcMediaPrevious, AndroidTexts.PlaybackPrevious, ActionPrevious));
         builder.AddAction(state.IsPlaying
@@ -161,7 +171,38 @@ public class MediaKeyService : IMediaKeyService
             .PutString(MediaMetadata.MetadataKeyTitle, state.Title)!
             .PutString(MediaMetadata.MetadataKeyArtist, state.Artist)!
             .PutLong(MediaMetadata.MetadataKeyDuration, (long)state.Duration.TotalMilliseconds)!;
+
+        // The lock screen, and the notification from Android 13, take the picture from here; older notifications from their large icon.
+        if (ArtBitmap(state.Art) is { } art) metadata.PutBitmap(MediaMetadata.MetadataKeyAlbumArt, art);
+
         session.SetMetadata(metadata.Build());
+    }
+
+    // The picture as the system wants it, or null when there is none or it cannot be read: the song then shows without one.
+    private Bitmap? ArtBitmap(byte[]? art)
+    {
+        if (art is null) return null;
+
+        lock (_lock)
+        {
+            if (ReferenceEquals(art, _artBytes)) return _artBitmap;
+        }
+
+        Bitmap? decoded = BitmapFactory.DecodeByteArray(art, 0, art.Length);
+        Bitmap? bitmap = decoded;
+        if (decoded is not null && Math.Max(decoded.Width, decoded.Height) > ArtSize)
+        {
+            float scale = (float)ArtSize / Math.Max(decoded.Width, decoded.Height);
+            bitmap = Bitmap.CreateScaledBitmap(decoded, Math.Max(1, (int)(decoded.Width * scale)), Math.Max(1, (int)(decoded.Height * scale)), true);
+        }
+
+        lock (_lock)
+        {
+            _artBytes = art;
+            _artBitmap = bitmap;
+        }
+
+        return bitmap;
     }
 
     // Android 13 and later show the notification only when the user allowed it. The service runs without it, so playback does not wait for the answer.

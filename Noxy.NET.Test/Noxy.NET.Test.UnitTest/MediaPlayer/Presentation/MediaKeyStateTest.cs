@@ -34,4 +34,29 @@ public class MediaKeyStateTest
         Assert.True(Playing.IsOutdatedBy(Playing with { Artist = "Other" }, TimeSpan.Zero));
         Assert.True(Playing.IsOutdatedBy(Playing with { Duration = TimeSpan.FromSeconds(201) }, TimeSpan.Zero));
     }
+
+    [Fact]
+    public void IsOutdatedBy_APictureThatArrived_IsTrue()
+    {
+        Guid album = Guid.NewGuid();
+        MediaKeyState waiting = Playing with { AlbumID = album };
+
+        Assert.True(waiting.IsOutdatedBy(waiting with { Art = [1, 2, 3] }, TimeSpan.Zero));
+    }
+
+    [Fact]
+    public void IsOutdatedBy_TheSamePictureAndAlbum_IsFalse()
+    {
+        MediaKeyState shown = Playing with { AlbumID = Guid.NewGuid(), Art = [1, 2, 3] };
+
+        Assert.False(shown.IsOutdatedBy(shown with { Position = TimeSpan.FromSeconds(10) }, TimeSpan.Zero));
+    }
+
+    [Fact]
+    public void IsOutdatedBy_AnotherAlbum_IsTrue()
+    {
+        MediaKeyState shown = Playing with { AlbumID = Guid.NewGuid(), Art = [1, 2, 3] };
+
+        Assert.True(shown.IsOutdatedBy(shown with { AlbumID = Guid.NewGuid(), Art = null }, TimeSpan.Zero));
+    }
 }
