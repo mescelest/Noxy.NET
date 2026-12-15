@@ -1,7 +1,7 @@
 # Library, and the filter server
 
 Date: 2026-12-15
-Status: design, not built. Several points are marked "Not decided".
+Status: build steps 1 and 2 are built (see "Built"); the server (step 3 on) is not. Several points are marked "Not decided".
 
 This takes Magpie from "a filter is one JSON document with everything inside it" to "colors, blocks and groups are permanent library items, and a filter is an ordered list of groups". The server is the second half: it stores that library and lets people
 publish
@@ -142,6 +142,34 @@ Existing filters hold groups, blocks and colors inline. On first start of the ne
 5. **Offline queue and merge.**
 6. **Invites and sharing** like the media player.
 
+## Built
+
+Steps 1 and 2 of the build order, in `Noxy.NET.PoE2ItemFilter` (Domain, Presentation, WindowsApp). Not checked by hand in the running app yet (see the end of this section).
+
+**Step 1, local library.**
+
+- `Library` (Domain) holds the colors, blocks, groups, filters and the trash; a filter is an ordered list of `FilterGroupRef` (group ID and enabled). `Library.UsedBy(kind, id)` is the usage list. Delete goes to the trash with its links (`TrashEntry`,
+  `TrashLink`) and `Restore` puts them back.
+- State is `LibraryState` (Fluxor, `Presentation/Features/Libraries`; the folder is not named `Library` because that namespace would hide the Domain type). Old files are migrated on read; the recovery copy is written in the new shape.
+- `DuplicateGroup` is shallow (the copy shares the blocks); the old clone was deep.
+
+**Step 2, editors.**
+
+- Addresses: `/library/{tab}` (Colors, Blocks, Groups, Filters, Trash), `/library/groups/{id}`, `/library/blocks/{id}[?group={id}][&from=library]`. `FilterLocation` builds and reads them, and `Up()` is where a delete or remove leaves to. The old `/group/...`
+  addresses redirect. The tabs are links, not the shared `TabSet`, which cannot start on a chosen tab.
+- The overview is the filter editor: rename, an on/off toggle per group, new group, add group from the library. A group page has the same for blocks. `AddFromLibraryDialog` offers "Use" (the item itself) or "Add as my own copy" (a copy under new IDs with no
+  origin; for a group, also a copy of each block).
+- "Used in N" is `UsageHint` (`UsageText`) with a popover list (`UsageList`); every delete is `DeleteItemDialog` (`DeleteConsequenceText`) and goes to the trash, so there is no "click again" on a delete. Only Delete forever and Empty trash in the trash tab
+  still ask that way.
+- The trash tab lists the newest first and says before a restore what comes back (`TrashText`, `TrashRowInfo`). A restore also brings back what the item needs that is in the trash too (a block its colors, a group its blocks, a filter its groups;
+  `Library.RestoreSetOf`), not the places that held it. `LibraryDefaults.TrashDays` is null (kept until emptied) and nothing reads it.
+
+**Left over.**
+
+- Not checked by hand: the whole flow in the running app (navigation and breadcrumbs, add from the library, the usage popover, the delete dialog, delete a color in use and restore it, the look of the new rows and dialogs).
+- The overview still has the old `TrashPanel`; it restores with needs but does not say so. The Trash tab replaces it.
+- The Custom Colors comment in the compiled file lists every library color, not only the filter's.
+
 ## Not decided
 
 - How long the trash keeps an item.
@@ -150,3 +178,17 @@ Existing filters hold groups, blocks and colors inline. On first start of the ne
 - The search interface: what can be searched (filters only, or blocks, groups and colors too), and how results are shown.
 - Whether library items have folders or tags.
 - Per-filter state on a group reference beyond enabled and order.
+
+### Server, step 3 (built 2026-12-15)
+
+- Accounts, tokens and invites are shared with the media player: `Shared/Noxy.NET.Shared.Server` (+ `.Persistence`, `.Api`); wire types in `Noxy.NET.Shared/Accounts`. Roles, rights and user removal stay in the media player.
+- The filter server (`PoE2ItemFilter.API` + `.ServerPersistence`) has its own accounts and database. Closed until the owner (`Registration:AdministratorEmailList`, `SetupKey`) signs up and opens it to invited people.
+- A library is stored as one row per color, block, group and filter, with one revision per user. A push carries the revision it was based on; stale is `409` and writes nothing. `LibraryItemCodec` (Storage) is used by both sides.
+- The trash stays on the device; a delete travels as a deleted item. List order is not stored: a library read from the server is in creation order.
+- The app (`LibraryStoreSwitch`) keeps `library.json` as the copy. It remembers the revision the copy is based on: unsent edits are sent if the server has not moved, otherwise the server wins and the file is first copied to `library.before-sync*.json`. There
+  is no queue and no merge (step 5).
+- First sign-in: with items on the device it asks whether to add them to the server's library or use the server's only. Settings has the account section.
+- Password sign-in only; no Google sign-in. No deploy script for the server yet.
+- Run locally: set `Authentication:Secret` and `Registration` settings with user secrets, `dotnet ef database update --project ...ServerPersistence --startup-project ...API`, then run the API (`http://localhost:5183`).
+
+**Left over.** Not checked by hand: the account section and the loading spinner in the running app. Server changes made elsewhere that leave no filter at all do not replace what is open (`LibraryReducers.ReduceLoaded`).

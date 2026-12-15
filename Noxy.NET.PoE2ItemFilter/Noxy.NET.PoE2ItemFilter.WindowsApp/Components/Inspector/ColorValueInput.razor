@@ -1,0 +1,24 @@
+@inject IDispatcher Dispatcher
+@using Noxy.NET.PoE2ItemFilter.Presentation.Features.Libraries
+@inherits BaseComponentElement
+
+@* The value of a color of the library: what is typed or picked here is the color for every block that uses it. *@
+<InputControlColor @attributes="AdditionalAttributes" class="@CssClass" @bind-Value:get="Value" @bind-Value:set="ChangeValueHandler"/>
+
+@code {
+
+    [Parameter, EditorRequired]
+    public FilterColor Color { get; set; } = FilterColor.Default;
+
+    private BaseColor Value => new RgbColor(Color.Red, Color.Green, Color.Blue, Color.Alpha / 255.0);
+
+    private void ChangeValueHandler(BaseColor? value)
+    {
+        if (value is null) return;
+
+        RgbColor rgb = value.ToRgb();
+
+        Dispatcher.Dispatch(new SetColorValueAction(Color.ID, rgb.Red, rgb.Green, rgb.Blue, (int)Math.Round(rgb.Alpha * 255.0)));
+    }
+
+}

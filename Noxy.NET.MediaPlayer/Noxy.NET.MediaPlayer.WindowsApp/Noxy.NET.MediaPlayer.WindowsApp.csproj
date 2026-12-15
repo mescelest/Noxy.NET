@@ -100,4 +100,8 @@
         <None Include="Components\Layouts\CtrlKeyWatcher.razor.js"/>
     </ItemGroup>
 
+    <ItemGroup>
+        <Using Include="Noxy.NET.Accounts"/>
+    </ItemGroup>
+
 </Project>

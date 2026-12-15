@@ -1,0 +1,37 @@
+@inject IStateSelection<LibraryState, IReadOnlyList<LibraryGroup>> GroupListSelection
+@inject IDispatcher Dispatcher
+@using Noxy.NET.PoE2ItemFilter.Presentation.Features.Libraries
+@inherits BaseComponentElementFluxor
+
+<LibraryList @attributes="AdditionalAttributes" class="@CssClass" Kind="group" TotalCount="TotalCount" ShownCount="ShownCount" EmptyDescription="A group holds blocks, and a filter is made of groups." @bind-Search="_search">
+    <Actions>
+        <Button class="action" Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="New group" title="New group" @onclick="ClickAddHandler">
+            <MaterialIcon Icon="add" Size="IconSizeEnum.ExtraSmall"/>
+        </Button>
+    </Actions>
+    <ChildContent>
+        @foreach (LibraryGroup group in ShownList)
+        {
+            <LibraryGroupRow @key="group.ID" GroupID="group.ID"/>
+        }
+    </ChildContent>
+</LibraryList>
+
+@code {
+
+    private string _search = string.Empty;
+
+    private List<LibraryGroup> ShownList => [.. new NameSearch(_search).Apply(GroupListSelection.Value, x => x.Name)];
+    private int TotalCount => GroupListSelection.Value.Count;
+    private int ShownCount => ShownList.Count;
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        GroupListSelection.Select(LibrarySelectors.SelectGroupList());
+    }
+
+    // In the library only: the open filter does not change.
+    private void ClickAddHandler() => Dispatcher.Dispatch(new AddGroupAction(false));
+
+}

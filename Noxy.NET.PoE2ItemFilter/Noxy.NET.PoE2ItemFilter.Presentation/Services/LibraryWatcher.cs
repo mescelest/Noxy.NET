@@ -8,7 +8,7 @@ namespace Noxy.NET.PoE2ItemFilter.Presentation.Services;
 
 // Keeps the library on disk: when it changes, a recovery copy is written after a second of quiet, and library.json after three, which also drops the copy.
 // Nothing is written while the saved library is still being read, or while a restore offer is pending: the starter library, or the offered copy, would be written over.
-public sealed class LibraryWatcher : IDisposable
+public sealed class LibraryWatcher : IDisposable, ILibraryFlush
 {
     private static readonly TimeSpan DelayRecovery = TimeSpan.FromSeconds(1);
     private static readonly TimeSpan DelayLibrary = TimeSpan.FromSeconds(3);
@@ -37,6 +37,12 @@ public sealed class LibraryWatcher : IDisposable
     {
         _stateLibrary.StateChanged += OnStateChanged;
         _stateRecovery.StateChanged += OnStateChanged;
+    }
+
+    public async Task Flush()
+    {
+        await _schedulerRecovery.Flush();
+        await _schedulerLibrary.Flush();
     }
 
     private void OnStateChanged(object? sender, EventArgs e)

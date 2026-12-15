@@ -1,0 +1,33 @@
+@inject IStateSelection<LibraryState, IReadOnlyList<UsageEntry>> UsageSelection
+@using System.Diagnostics.CodeAnalysis
+@using Noxy.NET.PoE2ItemFilter.Presentation.Features.Libraries
+@inherits BaseComponentElementFluxor
+
+@* What uses a library item, by name, each as a link to where it is edited. *@
+<ul @attributes="AdditionalAttributes" class="@CssClass">
+    @foreach (UsageEntry entry in EntryList)
+    {
+        <li @key="entry.ID">
+            <UsageItem Entry="entry"/>
+        </li>
+    }
+</ul>
+
+@code {
+
+    // The kind of the item that is used, and its ID.
+    [Parameter, EditorRequired]
+    public LibraryItemKindEnum Kind { get; set; }
+
+    [Parameter, EditorRequired, AllowNull]
+    public IReadOnlyList<Guid> IDList { get => field ??= []; set; }
+
+    private IReadOnlyList<UsageEntry> EntryList => UsageSelection.Value;
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        UsageSelection.Select(LibrarySelectors.SelectUsage(Kind, IDList), LibrarySelectors.IsSameUsage);
+    }
+
+}

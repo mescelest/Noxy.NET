@@ -1,17 +1,18 @@
-@page "/group/{ID:guid}/block/{BlockID:guid}"
+@page "/library/blocks/{BlockID:guid}"
 
 @layout AppLayout
 
 <PageTitle>Block - Magpie</PageTitle>
 
-<BlockPage @key="BlockID" GroupID="ID" BlockID="BlockID"/>
+<BlockPage @key="BlockID" BlockID="BlockID" GroupID="GroupID"/>
 
 @code {
 
     [Parameter]
-    public Guid ID { get; set; }
-
-    [Parameter]
     public Guid BlockID { get; set; }
+
+    // The group the block was opened from, when there is one: the address says so (?group=).
+    [SupplyParameterFromQuery(Name = "group")]
+    public Guid? GroupID { get; set; }
 
 }

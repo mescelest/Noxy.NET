@@ -1,0 +1,47 @@
+@inject IStateSelection<LibraryState, IReadOnlyDictionary<FilterColorTypeEnum, IReadOnlyList<FilterColor>>> ColorCollectionSelection
+@inject IDispatcher Dispatcher
+@using Noxy.NET.PoE2ItemFilter.Presentation.Features.Libraries
+@inherits BaseComponentElementFluxor
+
+<LibraryList @attributes="AdditionalAttributes" class="@CssClass" Kind="color" TotalCount="TotalCount" ShownCount="ShownCount" EmptyDescription="A color is kept here and used by any block that sets it." @bind-Search="_search">
+    <Actions>
+        <Button class="action" Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="New color" title="New color" aria-haspopup="menu" popovertarget="@MenuID">
+            <MaterialIcon Icon="add" Size="IconSizeEnum.ExtraSmall"/>
+        </Button>
+        <ContextMenu ID="@MenuID" ItemList="MenuItemList"/>
+    </Actions>
+    <ChildContent>
+        @foreach ((FilterColorTypeEnum type, FilterColor color) in ShownList)
+        {
+            <LibraryColorRow @key="color.ID" ColorID="color.ID" Type="type"/>
+        }
+    </ChildContent>
+</LibraryList>
+
+@code {
+
+    private const string MenuID = "library-color-new-menu";
+
+    private string _search = string.Empty;
+
+    // Every color of the library with its type, in the order of the types and of the lists.
+    private List<(FilterColorTypeEnum Type, FilterColor Color)> AllList => [.. ColorCollectionSelection.Value.SelectMany(x => x.Value.Select(color => (x.Key, color)))];
+    private List<(FilterColorTypeEnum Type, FilterColor Color)> ShownList => [.. new NameSearch(_search).Apply(AllList, x => x.Color.Name)];
+    private int TotalCount => AllList.Count;
+    private int ShownCount => ShownList.Count;
+
+    private List<ContextMenuItem> MenuItemList => [.. Enum.GetValues<FilterColorTypeEnum>().Select(type => ContextMenuItem.Item($"{type.ToText()} color", () => AddColor(type), icon: "palette"))];
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        ColorCollectionSelection.Select(LibrarySelectors.SelectColorCollection());
+    }
+
+    private Task AddColor(FilterColorTypeEnum type)
+    {
+        Dispatcher.Dispatch(new AddColorAction(type));
+        return Task.CompletedTask;
+    }
+
+}

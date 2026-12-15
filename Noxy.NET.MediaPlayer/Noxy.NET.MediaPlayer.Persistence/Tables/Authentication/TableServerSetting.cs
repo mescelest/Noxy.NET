@@ -1,6 +1,4 @@
 using System.ComponentModel.DataAnnotations.Schema;
-using Noxy.NET.MediaPlayer.Domain.Enums;
-using Noxy.NET.MediaPlayer.Persistence.Abstractions.Tables;
 
 namespace Noxy.NET.MediaPlayer.Persistence.Tables.Authentication;
 

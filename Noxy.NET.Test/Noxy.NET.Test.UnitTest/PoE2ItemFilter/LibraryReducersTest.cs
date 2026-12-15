@@ -202,6 +202,51 @@ public class LibraryReducersTest
     }
 
     [Fact]
+    public void DuplicateBlock_WithNoGroup_PutsTheCopyInTheLibraryOnly()
+    {
+        LibraryState result = LibraryReducers.ReduceDuplicateBlock(State, new(null, First.ID));
+
+        Assert.Equal(4, result.Library.BlockList.Count);
+        FilterBlock copy = result.Library.BlockList[^1];
+        Assert.NotEqual(First.ID, copy.ID);
+        Assert.Equal(First.Name, copy.Name);
+        Assert.Empty(result.Library.UsedBy(LibraryItemKindEnum.Block, copy.ID));
+        Assert.Same(A, result.Library.GroupList.Single(x => x.ID == A.ID));
+    }
+
+    [Fact]
+    public void DuplicateBlock_OfABlockThatIsNotInTheLibrary_ChangesNothing()
+    {
+        Assert.Same(State, LibraryReducers.ReduceDuplicateBlock(State, new(null, Guid.NewGuid())));
+    }
+
+    [Fact]
+    public void AddBlockCopyToGroup_PutsACopyWithNoOriginInTheGroupAtThePlace_AndKeepsTheOriginalWhereItWas()
+    {
+        FilterBlock subscribed = First with { Origin = new() { OnlineID = Guid.NewGuid(), Version = 3 } };
+        LibraryState state = State.WithLibrary(State.Library.WithBlock(subscribed));
+
+        LibraryState result = LibraryReducers.ReduceAddBlockCopyToGroup(state, new(C.ID, First.ID, 0));
+
+        List<Guid> ids = BlocksOf(result, C);
+        FilterBlock copy = result.Library.BlockList.Single(x => x.ID == ids[0]);
+        Assert.Single(ids);
+        Assert.NotEqual(First.ID, copy.ID);
+        Assert.Null(copy.Origin);
+        Assert.Equal(First.Name, copy.Name);
+        Assert.NotEqual(subscribed.RuleList.Select(x => x.ID), copy.RuleList.Select(x => x.ID));
+        Assert.Same(subscribed, result.Library.BlockList.Single(x => x.ID == First.ID));
+        Assert.Equal(4, result.Library.BlockList.Count);
+    }
+
+    [Fact]
+    public void AddBlockCopyToGroup_ToAGroupOrFromABlockThatIsNotThere_ChangesNothing()
+    {
+        Assert.Same(State, LibraryReducers.ReduceAddBlockCopyToGroup(State, new(Guid.NewGuid(), First.ID, null)));
+        Assert.Same(State, LibraryReducers.ReduceAddBlockCopyToGroup(State, new(C.ID, Guid.NewGuid(), null)));
+    }
+
+    [Fact]
     public void MoveBlockInGroup_RemoveBlockFromGroup_AddBlockToGroup()
     {
         Assert.Equal([Second.ID, Third.ID, First.ID], BlocksOf(LibraryReducers.ReduceMoveBlockInGroup(State, new(A.ID, First.ID, 2)), A));
@@ -238,6 +283,16 @@ public class LibraryReducersTest
         Assert.Equal("New group", result.Library.ResolveFilter(Open.ID)!.GroupList[^1].Name);
         Assert.Single(result.Library.ResolveFilter(Open.ID)!.GroupList[^1].BlockList);
         Assert.Single(result.Library.ResolveFilter(Other.ID)!.GroupList);
+    }
+
+    [Fact]
+    public void AddGroup_FromTheLibrary_AddsTheGroupToTheLibraryOnly()
+    {
+        LibraryState result = LibraryReducers.ReduceAddGroup(State, new(false));
+
+        Assert.Equal(4, result.Library.GroupList.Count);
+        Assert.Same(State.OpenFilter, result.OpenFilter);
+        Assert.Same(Other, result.Library.FilterList.Single(x => x.ID == Other.ID));
     }
 
     [Fact]
@@ -328,6 +383,56 @@ public class LibraryReducersTest
         Assert.Same(State, LibraryReducers.ReduceReplaceGroupInFilter(State, new(A.ID, Guid.NewGuid())));
     }
 
+    [Fact]
+    public void AddGroupCopyToFilter_CopiesTheGroupAndEachOfItsBlocks_ThenAddsTheCopyToTheFilterAtThePlace()
+    {
+        LibraryGroup subscribed = A with { Origin = new() { OnlineID = Guid.NewGuid(), Version = 1 } };
+        LibraryState state = State.WithLibrary(State.Library.WithGroup(subscribed));
+
+        LibraryState result = LibraryReducers.ReduceAddGroupCopyToFilter(state, new(A.ID, 1, Other.ID));
+
+        Filter filter = result.Library.FilterList.Single(x => x.ID == Other.ID);
+        Assert.Equal([A.ID, filter.GroupRefList[1].GroupID], filter.GroupRefList.Select(x => x.GroupID));
+        LibraryGroup copy = result.Library.GroupList.Single(x => x.ID == filter.GroupRefList[1].GroupID);
+        Assert.NotEqual(A.ID, copy.ID);
+        Assert.Null(copy.Origin);
+        Assert.Equal(A.Name, copy.Name);
+        Assert.Equal(3, copy.BlockIDList.Count);
+        Assert.Empty(copy.BlockIDList.Intersect(A.BlockIDList));
+        Assert.Equal([First.Name, Second.Name, Third.Name], result.Library.BlocksOf(copy).Select(x => x.Name));
+        Assert.Equal(6, result.Library.BlockList.Count);
+        Assert.Same(state.Library.GroupList.Single(x => x.ID == A.ID), result.Library.GroupList.Single(x => x.ID == A.ID));
+    }
+
+    [Fact]
+    public void AddGroupCopyToFilter_ToTheOpenFilterWithNoFilterID_AndOfAGroupThatIsNotThere()
+    {
+        LibraryState result = LibraryReducers.ReduceAddGroupCopyToFilter(State, new(C.ID, null));
+
+        Assert.Equal(3, result.OpenFilter!.GroupRefList.Count);
+        Assert.Same(State, LibraryReducers.ReduceAddGroupCopyToFilter(State, new(Guid.NewGuid(), null)));
+    }
+
+    [Fact]
+    public void DuplicateFilter_PutsACopyUnderANewIDThatUsesTheSameGroups_AndOpensNothingNew()
+    {
+        LibraryState result = LibraryReducers.ReduceDuplicateFilter(State, new(Open.ID));
+
+        Assert.Equal(3, result.Library.FilterList.Count);
+        Filter copy = result.Library.FilterList[^1];
+        Assert.NotEqual(Open.ID, copy.ID);
+        Assert.Equal(Open.Name, copy.Name);
+        Assert.Equal([A.ID, B.ID], copy.GroupRefList.Select(x => x.GroupID));
+        Assert.Equal(Open.ID, result.OpenFilterID);
+        Assert.Equal(3, result.Library.UsedBy(LibraryItemKindEnum.Group, A.ID).Count);
+    }
+
+    [Fact]
+    public void DuplicateFilter_OfAFilterThatIsNotInTheLibrary_ChangesNothing()
+    {
+        Assert.Same(State, LibraryReducers.ReduceDuplicateFilter(State, new(Guid.NewGuid())));
+    }
+
     #endregion -- Filters --
 
     #region -- Trash --
@@ -338,6 +443,33 @@ public class LibraryReducersTest
         LibraryState deleted = LibraryReducers.ReduceDeleteBlock(State, new(Third.ID));
 
         Assert.Empty(LibraryReducers.ReduceEmptyTrash(deleted, new()).Library.TrashList);
+    }
+
+    [Fact]
+    public void RestoreFromTrash_AlsoBringsBackWhatTheItemNeedsFromTheTrash()
+    {
+        FilterBlock painted = Third.WithColorRef(FilterKeywordEnum.SetTextColor, Blue.ID);
+        LibraryState state = State.WithLibrary(State.Library.WithBlock(painted));
+        LibraryState deleted = LibraryReducers.ReduceDeleteColor(LibraryReducers.ReduceDeleteBlock(state, new(Third.ID)), new(Blue.ID));
+        Guid blockEntryID = deleted.Library.TrashList.Single(x => x.Kind == LibraryItemKindEnum.Block).ID;
+
+        LibraryState restored = LibraryReducers.ReduceRestoreFromTrash(deleted, new(blockEntryID));
+
+        Assert.Empty(restored.Library.TrashList);
+        Assert.True(restored.Library.TryGetColor(Blue.ID, out _));
+        Assert.Equal(Blue.ID, restored.Library.BlockList.Single(x => x.ID == Third.ID).ColorIDOf(FilterKeywordEnum.SetTextColor));
+    }
+
+    [Fact]
+    public void DeleteFromTrash_DropsThatEntryForGood_AndAnUnknownEntryChangesNothing()
+    {
+        LibraryState deleted = LibraryReducers.ReduceDeleteBlock(LibraryReducers.ReduceDeleteBlock(State, new(First.ID)), new(Second.ID));
+        Guid entryID = deleted.Library.TrashList[0].ID;
+
+        LibraryState result = LibraryReducers.ReduceDeleteFromTrash(deleted, new(entryID));
+
+        Assert.Equal([Second.ID], result.Library.TrashList.Select(x => x.ItemID));
+        Assert.Same(deleted, LibraryReducers.ReduceDeleteFromTrash(deleted, new(Guid.NewGuid())));
     }
 
     #endregion -- Trash --

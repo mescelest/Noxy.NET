@@ -1,16 +1,23 @@
 @inject IStateSelection<LibraryState, ResolvedGroup?> GroupSelection
 @inject IDispatcher Dispatcher
+@inject NavigationManager Navigation
 @using Noxy.NET.PoE2ItemFilter.Presentation.Features.Libraries
 @inherits BaseComponentElementFluxor
 
 <div @attributes="AdditionalAttributes" class="@CssClass">
     @if (Exists)
     {
+        <EditorBreadcrumb class="breadcrumb"/>
+
         <header class="head">
             <InputControlText class="name" Size="20" aria-label="Group name" @bind-Value:get="@Name" @bind-Value:set="ChangeNameHandler"/>
             <span class="counts text-ellipsis">@CountsText</span>
+            <UsageHint Kind="LibraryItemKindEnum.Group" ID="GroupID"/>
             <span class="spacer"></span>
-            <Button class="action" Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="Add block" title="Add block" @onclick="ClickAddBlockHandler">
+            <Button class="action" Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="Add block from library" title="Add block from library" @onclick="ClickAddFromLibraryHandler">
+                <MaterialIcon Icon="library_add" Size="IconSizeEnum.ExtraSmall"/>
+            </Button>
+            <Button class="action" Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="New block" title="New block" @onclick="ClickAddBlockHandler">
                 <MaterialIcon Icon="add" Size="IconSizeEnum.ExtraSmall"/>
             </Button>
             <Button class="action" Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="Group actions" title="Group actions" aria-haspopup="menu" popovertarget="@MenuID">
@@ -20,11 +27,16 @@
         </header>
 
         <GroupBlockList GroupID="GroupID"/>
+
+        @if (_isAddFromLibraryOpen)
+        {
+            <AddFromLibraryDialog Open="true" OpenChanged="ChangeAddFromLibraryHandler" Kind="LibraryItemKindEnum.Block" TargetGroupID="GroupID" AlreadyThere="BlockIDList"/>
+        }
     }
     else
     {
         <EmptyState Title="This group is not in the library" Description="It may have been deleted.">
-            <a href="">Back to the overview</a>
+            <a href="@BackHref">Back</a>
         </EmptyState>
     }
 </div>
@@ -34,11 +46,17 @@
     [Parameter, EditorRequired]
     public Guid GroupID { get; set; }
 
+    private bool _isAddFromLibraryOpen;
+
     private ResolvedGroup Group => GroupSelection.Value!;
+    private List<Guid> BlockIDList => [.. Group.BlockList.Select(x => x.ID)];
     private bool Exists => GroupSelection.Value is not null;
     private string Name => Group.Name;
     private string CountsText => CountText.Of(Group.BlockCount, "block");
     private string MenuID => GroupContextMenu.MenuID(GroupID, GroupContextMenu.PlaceHeader);
+
+    // One level up from where the page is: the overview, or the list of groups.
+    private string BackHref => FilterLocation.Of(Navigation.ToBaseRelativePath(Navigation.Uri)).Up();
 
     protected override void OnInitialized()
     {
@@ -52,5 +70,7 @@
     }
 
     private void ClickAddBlockHandler() => Dispatcher.Dispatch(new AddBlockAction(GroupID));
+    private void ClickAddFromLibraryHandler() => _isAddFromLibraryOpen = true;
+    private void ChangeAddFromLibraryHandler(bool isOpen) => _isAddFromLibraryOpen = isOpen;
 
 }

@@ -1,6 +1,5 @@
 using System.Text.Json.Serialization;
 using Noxy.NET.MediaPlayer.Application.Commands.Admin;
-using Noxy.NET.MediaPlayer.Domain.Enums;
 
 namespace Noxy.NET.MediaPlayer.Application.Requests.Admin;
 

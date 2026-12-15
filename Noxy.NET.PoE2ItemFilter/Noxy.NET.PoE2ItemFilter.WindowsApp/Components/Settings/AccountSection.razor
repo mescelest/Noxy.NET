@@ -1,0 +1,40 @@
+@inject IState<AccountState> State
+@inherits BaseComponentElementFluxor
+
+<section @attributes="AdditionalAttributes" class="@CssClass" aria-label="Server account">
+    <h3 class="heading">Server account</h3>
+    <p class="note">Optional. Signed in, your library is kept on a server as well as on this computer.</p>
+
+    @if (Problem is not null)
+    {
+        <p class="problem" role="alert">@Problem</p>
+    }
+
+    @if (IsChoosing)
+    {
+        <AccountLinkChoice Counts="Account.Link!"/>
+    }
+    else if (Account.IsSignedIn)
+    {
+        <AccountSignedIn/>
+
+        @if (Account.Owner is not null)
+        {
+            <AccountInviteList Owner="Account.Owner"/>
+        }
+    }
+    else
+    {
+        <AccountSignInForm/>
+    }
+</section>
+
+@code {
+
+    private AccountState Account => State.Value;
+
+    private bool IsChoosing => Account.IsSignedIn && Account.Link is not null;
+
+    private string? Problem => Account.Problem ?? Account.SyncProblem;
+
+}

@@ -1,0 +1,58 @@
+/* A fixed height: every choice is one row. */
+.LibraryPickerRow {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    column-gap: var(--size-gap-xs);
+    width: 100%;
+    height: var(--size-control-lg);
+    padding-inline: var(--size-gap-xs);
+    border: var(--size-border-width-sm) solid transparent;
+    border-radius: var(--size-border-radius-md);
+    background: transparent;
+    color: var(--color-complementary);
+    font: var(--font-body);
+    text-align: start;
+    cursor: pointer;
+}
+
+.LibraryPickerRow:hover:not(:disabled) {
+    background: var(--color-offset-primary-md);
+}
+
+.LibraryPickerRow[data-selected] {
+    border-color: var(--color-highlight);
+    background: var(--color-offset-primary-md);
+}
+
+.LibraryPickerRow:focus-visible {
+    outline: var(--size-border-width-md) solid var(--color-highlight);
+}
+
+.LibraryPickerRow:disabled {
+    color: var(--color-muted);
+    cursor: default;
+}
+
+.LibraryPickerRow ::deep > .name {
+    flex: 0 1 auto;
+    min-width: 0;
+}
+
+.summary {
+    flex: 1 1 auto;
+    min-width: 0;
+    color: var(--color-muted);
+    font: var(--font-label);
+}
+
+.LibraryPickerRow ::deep > .subscribed {
+    flex: 0 0 auto;
+    color: var(--color-muted);
+}
+
+.there {
+    flex: 0 0 auto;
+    color: var(--color-muted);
+    font: var(--font-label);
+}

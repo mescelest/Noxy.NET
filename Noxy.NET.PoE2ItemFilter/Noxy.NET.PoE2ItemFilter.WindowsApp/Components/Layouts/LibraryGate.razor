@@ -1,0 +1,14 @@
+@inject IState<LibraryState> State
+@inherits FluxorComponent
+
+@* Nothing can be edited while the library is read: what is read replaces it. *@
+<Loader Loading="State.Value.IsLoading" Label="Loading your library">
+    @ChildContent
+</Loader>
+
+@code {
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+}

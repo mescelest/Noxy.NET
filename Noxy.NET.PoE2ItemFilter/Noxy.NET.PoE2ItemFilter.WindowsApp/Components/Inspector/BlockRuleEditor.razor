@@ -24,7 +24,7 @@
                             @keyword.ToTextString()
                         </ChildContent>
                     </InputControlSelect>
-                    <RuleComponentDispatcher GroupID="GroupID" BlockID="BlockID" Rule="context.Item"/>
+                    <RuleComponentDispatcher BlockID="BlockID" Rule="context.Item"/>
                 </div>
                 <Button Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="Remove rule" title="Remove rule" @onclick="() => OnButtonRuleRemoveClick(context.Item.ID)">
                     <MaterialIcon Icon="close" Size="IconSizeEnum.Small"/>
@@ -35,9 +35,6 @@
 }
 
 @code {
-
-    [Parameter, EditorRequired]
-    public Guid GroupID { get; set; }
 
     [Parameter, EditorRequired]
     public Guid BlockID { get; set; }

@@ -1,6 +1,4 @@
-using Noxy.NET.MediaPlayer.Application.Configurations;
 using Noxy.NET.MediaPlayer.Application.Services;
-using Noxy.NET.MediaPlayer.Domain.Enums;
 
 namespace Noxy.NET.Test.MediaPlayer.Fakes;
 
@@ -14,7 +12,7 @@ public sealed class TestRegistration
     {
         Config = new(new() { AdministratorEmailList = [OwnerEmail], SetupKey = SetupKey });
         Codes = new();
-        Gate = new(Config, Codes, time);
+        Gate = new(Config, Codes, new RegistrationPolicy(), time);
         store.ServerSetting.RegistrationMode = RegistrationModeEnum.Open;
     }
 

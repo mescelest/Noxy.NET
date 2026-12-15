@@ -11,6 +11,8 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<FilterCompilerService>();
         // Scoped, not singleton: it takes the Fluxor state, which is scoped to the web view.
         services.AddScoped<LibraryWatcher>();
+        services.AddScoped<ILibraryFlush>(provider => provider.GetRequiredService<LibraryWatcher>());
+        services.AddScoped<SyncReportWatcher>();
         services.AddSingleton(TimeProvider.System);
 
         return services;

@@ -1,8 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Microsoft.EntityFrameworkCore;
-using Noxy.NET.MediaPlayer.Persistence.Abstractions.Tables;
-using Noxy.NET.MediaPlayer.Persistence.Tables.Authentication;
 using Noxy.NET.MediaPlayer.Persistence.Tables.Lyrics;
 using Noxy.NET.MediaPlayer.Persistence.Tables.Metadata;
 

@@ -1,0 +1,41 @@
+/* The same head as the ones over the groups of the filter and the blocks of a group; the rows below it have their buttons under its. */
+.LibraryList {
+    display: flex;
+    flex-flow: column;
+    flex: 1 1 auto;
+    row-gap: var(--size-gap-xs);
+    padding-block-start: var(--size-gap-sm);
+}
+
+.head {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    column-gap: var(--size-gap-xs);
+    min-height: var(--size-control-md);
+    padding-inline: var(--size-gap-md) calc(var(--size-gap-md) + var(--size-gap-xxs) + var(--size-border-width-sm));
+    padding-block-end: var(--size-gap-xs);
+    border-bottom: var(--size-border-width-md) solid var(--color-offset-primary-lg);
+}
+
+.counts {
+    color: var(--color-muted);
+    font: var(--font-label);
+}
+
+.spacer {
+    flex: 1 1 auto;
+}
+
+/* As small as the buttons on the rows below. */
+.LibraryList ::deep > .head > .action {
+    min-width: var(--size-control-xs);
+    min-height: var(--size-control-xs);
+}
+
+.rows {
+    display: flex;
+    flex-flow: column;
+    row-gap: var(--size-gap-xxs);
+    padding-inline: var(--size-gap-md);
+}

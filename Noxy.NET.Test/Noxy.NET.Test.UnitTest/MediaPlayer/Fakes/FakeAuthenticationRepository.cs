@@ -1,7 +1,3 @@
-using Noxy.NET.MediaPlayer.Application.Interfaces.Repositories;
-using Noxy.NET.MediaPlayer.Domain.Entities;
-using Noxy.NET.MediaPlayer.Domain.Enums;
-
 namespace Noxy.NET.Test.MediaPlayer.Fakes;
 
 public sealed class FakeAuthenticationRepository(FakeStore store) : IAuthenticationRepository

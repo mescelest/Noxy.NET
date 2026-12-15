@@ -1,4 +1,3 @@
-using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Noxy.NET.MediaPlayer.Application.BackgroundServices;
@@ -20,18 +19,8 @@ public static class ServiceCollectionExtensions
     {
         public void AddApplication()
         {
-            services.AddOptions<ConfigJwt>()
-                .BindConfiguration(ConfigJwt.SectionName)
-                .ValidateDataAnnotations()
-                .ValidateOnStart();
-
             services.AddOptions<ConfigCleanup>()
                 .BindConfiguration(ConfigCleanup.SectionName)
-                .ValidateDataAnnotations()
-                .ValidateOnStart();
-
-            services.AddOptions<ConfigRegistration>()
-                .BindConfiguration(ConfigRegistration.SectionName)
                 .ValidateDataAnnotations()
                 .ValidateOnStart();
 
@@ -80,11 +69,8 @@ public static class ServiceCollectionExtensions
                 .ValidateDataAnnotations()
                 .ValidateOnStart();
 
-            services.AddOptions<ConfigGoogle>()
-                .BindConfiguration(ConfigGoogle.SectionName);
-
-            services.TryAddSingleton(TimeProvider.System);
-            services.AddSingleton<IPasswordHashService, PasswordHashService>();
+            services.AddAccounts();
+            services.AddSingleton<IRegistrationPolicy, RegistrationPolicy>();
             services.AddSingleton<IMediaFileValidationService, MediaFileValidationService>();
             services.AddSingleton<IMediaTagWritingService, MediaTagWritingService>();
             services.AddSingleton<IUploadSignal, UploadSignal>();
@@ -103,11 +89,8 @@ public static class ServiceCollectionExtensions
             services.AddSingleton<INamedItemService<EntityGenre, ResponseGenre>, GenreItemService>();
             services.AddSingleton<IDeviceRegistryService, DeviceRegistryService>();
             services.AddSingleton<ILiveSessionService, LiveSessionService>();
-            services.AddSingleton<ITokenService, TokenService>();
             services.AddSingleton<IRightsService, RightsService>();
-            services.AddSingleton<IInviteCodeService, InviteCodeService>();
-            services.AddSingleton<IRegistrationGateService, RegistrationGateService>();
-            services.AddSingleton<IGoogleTokenService, GoogleTokenService>();
+            services.AddSingleton<IAccountStatus>(provider => provider.GetRequiredService<IRightsService>());
             // One instance, so every request to the source goes through its one gate and cache.
             services.AddSingleton<IGenreSourceService>(provider => new MusicBrainzGenreSourceService(
                 new(new SocketsHttpHandler { PooledConnectionLifetime = TimeSpan.FromMinutes(15) }) { Timeout = TimeSpan.FromSeconds(10) },

@@ -1,0 +1,22 @@
+.title {
+    margin: 0 0 var(--size-gap-sm);
+    font-size: var(--size-text-h3);
+}
+
+/* The list takes the room the dialog has left; the sentence and the buttons stay below it. */
+.picker {
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+.note {
+    margin: var(--size-gap-sm) 0;
+    color: var(--color-muted);
+    font: var(--font-label);
+}
+
+.actions {
+    display: flex;
+    column-gap: var(--size-gap-xs);
+    justify-content: flex-end;
+}

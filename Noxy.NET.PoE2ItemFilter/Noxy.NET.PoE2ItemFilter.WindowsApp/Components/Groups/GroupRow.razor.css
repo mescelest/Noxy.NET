@@ -73,3 +73,19 @@
         display: none;
     }
 }
+
+/* The same size as the "more" button next to it. */
+.GroupRow ::deep > .enabled {
+    flex: 0 0 auto;
+    min-width: var(--size-control-xs);
+    min-height: var(--size-control-xs);
+}
+
+/* A group that is off stays in the filter but is left out of what is compiled: it reads as set aside. */
+.GroupRow[data-disabled] > .open {
+    color: var(--color-muted);
+}
+
+.GroupRow[data-disabled] .open ::deep > .chips {
+    opacity: 0.5;
+}

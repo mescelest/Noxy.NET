@@ -1,5 +1,3 @@
-using Noxy.NET.MediaPlayer.Domain.Abstractions.Entities;
-
 namespace Noxy.NET.MediaPlayer.Domain.Entities;
 
 public class EntityMediaFile : BaseEntity

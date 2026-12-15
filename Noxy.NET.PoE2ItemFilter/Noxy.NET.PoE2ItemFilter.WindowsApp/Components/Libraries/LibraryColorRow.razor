@@ -1,0 +1,43 @@
+@inject IStateSelection<LibraryState, FilterColor?> ColorSelection
+@inject IDispatcher Dispatcher
+@using Noxy.NET.PoE2ItemFilter.Presentation.Features.Libraries
+@inherits BaseComponentElementFluxor
+
+@if (Exists)
+{
+    <LibraryRow @attributes="AdditionalAttributes" class="@CssClass" Name="@Name" MenuID="@MenuID" RenameTitle="Rename color" OnRename="RenameHandler" OnDuplicate="DuplicateHandler" Kind="LibraryItemKindEnum.Color" ID="ColorID">
+        <Start>
+            <ColorValueInput Color="Color"/>
+        </Start>
+        <End>
+            <UsageHint Kind="LibraryItemKindEnum.Color" ID="ColorID"/>
+            <span class="type">@TypeText</span>
+        </End>
+    </LibraryRow>
+}
+
+@code {
+
+    [Parameter, EditorRequired]
+    public Guid ColorID { get; set; }
+
+    // The list the color is in: text, border or background.
+    [Parameter, EditorRequired]
+    public FilterColorTypeEnum Type { get; set; }
+
+    private FilterColor Color => ColorSelection.Value!;
+    private bool Exists => ColorSelection.Value is not null;
+    private string Name => string.IsNullOrWhiteSpace(Color.Name) ? "Unnamed color" : Color.Name;
+    private string TypeText => Type.ToText();
+    private string MenuID => $"library-color-menu-{ColorID:N}";
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        ColorSelection.Select(LibrarySelectors.SelectColor(ColorID));
+    }
+
+    private void RenameHandler(string name) => Dispatcher.Dispatch(new RenameColorAction(ColorID, name));
+    private void DuplicateHandler() => Dispatcher.Dispatch(new DuplicateColorAction(ColorID));
+
+}

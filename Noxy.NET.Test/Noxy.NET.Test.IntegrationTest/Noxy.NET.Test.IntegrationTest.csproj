@@ -27,6 +27,7 @@
         <ProjectReference Include="..\..\Noxy.NET.MediaPlayer\Noxy.NET.MediaPlayer.Application\Noxy.NET.MediaPlayer.Application.csproj"/>
         <ProjectReference Include="..\..\Noxy.NET.MediaPlayer\Noxy.NET.MediaPlayer.Persistence\Noxy.NET.MediaPlayer.Persistence.csproj"/>
         <ProjectReference Include="..\..\Noxy.NET.MediaPlayer\Noxy.NET.MediaPlayer.API\Noxy.NET.MediaPlayer.API.csproj"/>
+        <ProjectReference Include="..\..\Noxy.NET.PoE2ItemFilter\Noxy.NET.PoE2ItemFilter.API\Noxy.NET.PoE2ItemFilter.API.csproj"/>
         <ProjectReference Include="..\..\Noxy.NET.MediaPlayer\Noxy.NET.MediaPlayer.Presentation\Noxy.NET.MediaPlayer.Presentation.csproj"/>
         <ProjectReference Include="..\..\Noxy.NET.MediaPlayer\Noxy.NET.MediaPlayer.Storage\Noxy.NET.MediaPlayer.Storage.csproj"/>
     </ItemGroup>
@@ -51,6 +52,24 @@
         <Compile Include="..\Noxy.NET.Test.UnitTest\MediaPlayer\Fakes\FakeDevicePreferenceStorage.cs" Link="MediaPlayer\Fakes\FakeDevicePreferenceStorage.cs"/>
         <Compile Include="..\Noxy.NET.Test.UnitTest\MediaPlayer\Fakes\FakeFileSaver.cs" Link="MediaPlayer\Fakes\FakeFileSaver.cs"/>
         <Compile Include="..\Noxy.NET.Test.UnitTest\MediaPlayer\Fakes\FakeFolderOpener.cs" Link="MediaPlayer\Fakes\FakeFolderOpener.cs"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <Using Include="Noxy.NET.Abstractions"/>
+        <Using Include="Noxy.NET.Accounts"/>
+        <Using Include="Noxy.NET.Server.Entities"/>
+        <Using Include="Noxy.NET.Server.Enums"/>
+        <Using Include="Noxy.NET.Server.Exceptions"/>
+        <Using Include="Noxy.NET.Server.Commands"/>
+        <Using Include="Noxy.NET.Server.Queries"/>
+        <Using Include="Noxy.NET.Server.Requests"/>
+        <Using Include="Noxy.NET.Server.Handlers"/>
+        <Using Include="Noxy.NET.Server.Configurations"/>
+        <Using Include="Noxy.NET.Server.Services"/>
+        <Using Include="Noxy.NET.Server.Interfaces"/>
+        <Using Include="Noxy.NET.Server.Models"/>
+        <Using Include="Noxy.NET.Server.Api"/>
+        <Using Include="Noxy.NET.Server.Persistence"/>
     </ItemGroup>
 
 </Project>

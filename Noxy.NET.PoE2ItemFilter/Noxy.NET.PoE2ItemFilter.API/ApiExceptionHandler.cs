@@ -1,0 +1,20 @@
+using Microsoft.AspNetCore.Diagnostics;
+using Microsoft.AspNetCore.Mvc;
+
+namespace Noxy.NET.PoE2ItemFilter.API;
+
+public class ApiExceptionHandler(IProblemDetailsService serviceProblemDetails) : IExceptionHandler
+{
+    public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception, CancellationToken cancellationToken)
+    {
+        // Anything unrecognized falls through to the default 500 handling.
+        if (AccountProblems.Map(exception) is not { } mapped) return false;
+
+        httpContext.Response.StatusCode = mapped.Status;
+
+        ProblemDetails details = new() { Status = mapped.Status, Title = mapped.Title };
+        if (mapped.Code is not null) details.Extensions[AccountApiConstants.ErrorCodeKey] = mapped.Code;
+
+        return await serviceProblemDetails.TryWriteAsync(new() { HttpContext = httpContext, Exception = exception, ProblemDetails = details });
+    }
+}

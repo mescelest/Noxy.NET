@@ -1,4 +1,3 @@
-using Noxy.NET.MediaPlayer.Domain.Abstractions.Entities;
 using Noxy.NET.MediaPlayer.Domain.Enums;
 
 namespace Noxy.NET.MediaPlayer.Domain.Entities;

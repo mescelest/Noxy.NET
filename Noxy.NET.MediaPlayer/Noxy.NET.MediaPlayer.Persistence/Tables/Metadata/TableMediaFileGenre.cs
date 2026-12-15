@@ -1,7 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Microsoft.EntityFrameworkCore;
-using Noxy.NET.MediaPlayer.Persistence.Abstractions.Tables;
 using Noxy.NET.MediaPlayer.Persistence.Tables.Media;
 
 namespace Noxy.NET.MediaPlayer.Persistence.Tables.Metadata;

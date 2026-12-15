@@ -1,0 +1,71 @@
+@using System.Diagnostics.CodeAnalysis
+@inherits BaseComponentElement
+
+@* One list of the library page: the name box, how many of them there are, what adds one, and the rows. What the box lets through is up to the caller, which passes only those rows. *@
+<section @attributes="AdditionalAttributes" class="@CssClass" aria-label="@ListLabel">
+    <header class="head">
+        <InputControlText class="search" Size="18" aria-label="@SearchLabel" placeholder="Search by name" OnInputDelay="0" @bind-Value:get="Search" @bind-Value:set="ChangeSearchHandler"/>
+        <span class="counts text-ellipsis">@CountsText</span>
+        <span class="spacer"></span>
+        @Actions
+    </header>
+
+    @if (IsEmpty)
+    {
+        <EmptyState class="empty" Title="@EmptyTitle" Description="@EmptyDescription"/>
+    }
+    else if (IsNothingShown)
+    {
+        <EmptyState class="empty" Title="@NothingShownTitle"/>
+    }
+    else
+    {
+        <div class="rows" role="list">
+            @ChildContent
+        </div>
+    }
+</section>
+
+@code {
+
+    // What one of them is called, as it reads after a number: "block" for "3 blocks".
+    [Parameter, EditorRequired]
+    public string Kind { get; set; } = string.Empty;
+
+    [Parameter, EditorRequired]
+    public int TotalCount { get; set; }
+
+    [Parameter, EditorRequired]
+    public int ShownCount { get; set; }
+
+    [Parameter, AllowNull]
+    public string Search { get => field ??= string.Empty; set; }
+
+    [Parameter]
+    public EventCallback<string> SearchChanged { get; set; }
+
+    // What the list is for, under "No blocks yet".
+    [Parameter, AllowNull]
+    public string EmptyDescription { get => field ??= string.Empty; set; }
+
+    // The buttons at the end of the head: they add an item.
+    [Parameter]
+    public RenderFragment? Actions { get; set; }
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    // Every kind of the library makes its plural with an s, as CountText does.
+    private string Plural => $"{Kind}s";
+    private bool IsEmpty => TotalCount == 0;
+    private bool IsNothingShown => ShownCount == 0;
+    private bool IsSearching => Search.Trim().Length > 0;
+    private string ListLabel => $"{Plural} of the library";
+    private string SearchLabel => $"Search {Plural}";
+    private string EmptyTitle => $"No {Plural} yet";
+    private string NothingShownTitle => $"No {Kind} has that name";
+    private string CountsText => IsSearching ? $"{ShownCount} of {CountText.Of(TotalCount, Kind)}" : CountText.Of(TotalCount, Kind);
+
+    private Task ChangeSearchHandler(string? value) => SearchChanged.InvokeAsync(value ?? string.Empty);
+
+}

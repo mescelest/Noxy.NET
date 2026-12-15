@@ -7,6 +7,11 @@
     <ContextMenu @ref="_menu" ID="@MenuID(GroupID, Place)" ItemList="MenuItemList"/>
 </div>
 
+@if (_isDeleting)
+{
+    <DeleteItemDialog Open="true" OpenChanged="ChangeDeletingHandler" Kind="LibraryItemKindEnum.Group" IDList="IDList" OnDeleted="LeaveGroupPage"/>
+}
+
 @code {
 
     [Parameter, EditorRequired]
@@ -22,9 +27,9 @@
     public const string PlaceHeader = "header";
 
     private const string MenuIDPrefix = "group-menu-";
-    private const string GroupPagePrefix = "group/";
 
     private ContextMenu? _menu;
+    private bool _isDeleting;
 
     // The "⋯" button of the group puts this in its popovertarget attribute.
     public static string MenuID(Guid groupID, string place) => $"{MenuIDPrefix}{place}-{groupID:N}";
@@ -36,7 +41,7 @@
             ContextMenuItem.Item("Import block", Run(new ImportBlockAction(GroupID)), icon: "file_open"),
             ContextMenuItem.Separator(),
             ContextMenuItem.Item("Remove from filter", Remove, icon: "remove_circle_outline"),
-            ContextMenuItem.Item("Delete", Delete, isDestructive: true, icon: "delete", confirmText: "Click again to delete")
+            ContextMenuItem.Item("Delete", Delete, isDestructive: true, icon: "delete")
     ];
 
     // A right-click on a group opens the same menu as its "⋯" button, at the pointer.
@@ -54,15 +59,22 @@
         return Task.CompletedTask;
     }
 
-    // Moves the group to the trash: every filter loses it. On the page of the group there is nothing left to show: back to the overview.
+    private List<Guid> IDList => [GroupID];
+
+    // Asks first what it costs: the dialog moves the group to the trash, and every filter loses it.
     private Task Delete()
     {
-        bool isOnScreen = Navigation.ToBaseRelativePath(Navigation.Uri).TrimEnd('/') == $"{GroupPagePrefix}{GroupID}";
-
-        Dispatcher.Dispatch(new DeleteGroupAction(GroupID));
-        if (isOnScreen) Navigation.NavigateTo(string.Empty);
-
+        _isDeleting = true;
         return Task.CompletedTask;
+    }
+
+    private void ChangeDeletingHandler(bool isOpen) => _isDeleting = isOpen;
+
+    // On the page of the group there is nothing left to show: one level up, the overview or the list of groups.
+    private void LeaveGroupPage()
+    {
+        FilterLocation location = FilterLocation.Of(Navigation.ToBaseRelativePath(Navigation.Uri));
+        if (location.GroupID == GroupID && location.BlockID is null) Navigation.NavigateTo(location.Up());
     }
 
     private Func<Task> Run(object action)

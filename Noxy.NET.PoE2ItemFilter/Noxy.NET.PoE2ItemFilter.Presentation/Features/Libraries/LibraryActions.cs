@@ -44,12 +44,15 @@ public record SetBlockAlertSoundAction(Guid BlockID, FilterKeywordEnum? Keyword)
 public record SetBlockDropSoundAction(Guid BlockID, FilterDropSoundEnum Mode);
 public record SetBlockBaseTypesAction(Guid BlockID, IReadOnlyList<BaseType> BaseTypeList);
 
-// A copy of the block under new IDs, in the group after the original.
-public record DuplicateBlockAction(Guid GroupID, Guid BlockID);
+// A copy of the block under new IDs: in the group after the original, or with no group only in the library.
+public record DuplicateBlockAction(Guid? GroupID, Guid BlockID);
 
 // Moves the block to the trash: every group that holds it loses it.
 public record DeleteBlockAction(Guid BlockID);
 public record AddBlockToGroupAction(Guid GroupID, Guid BlockID, int? Index);
+
+// A copy of the block under a new ID with no origin, put in the group: "add as my own copy".
+public record AddBlockCopyToGroupAction(Guid GroupID, Guid BlockID, int? Index);
 public record RemoveBlockFromGroupAction(Guid GroupID, Guid BlockID);
 public record MoveBlockInGroupAction(Guid GroupID, Guid BlockID, int Index);
 
@@ -57,8 +60,8 @@ public record MoveBlockInGroupAction(Guid GroupID, Guid BlockID, int Index);
 
 #region -- Groups --
 
-// A new group in the library, and in the open filter.
-public record AddGroupAction;
+// A new group in the library, and in the open filter unless the library page asks for the library only.
+public record AddGroupAction(bool ToOpenFilter = true);
 public record RenameGroupAction(Guid GroupID, string Name);
 
 // A copy of the group under a new ID that holds the same blocks, in the open filter after the original when that uses it. The blocks are not copied: for a group that has blocks of its own, copy it and then replace it in the filter.
@@ -74,9 +77,15 @@ public record DeleteGroupsAction(IReadOnlyList<Guid> GroupIDList);
 
 public record AddFilterAction;
 public record RenameFilterAction(Guid FilterID, string Name);
+
+// A copy of the filter under a new ID that uses the same groups. The groups are not copied, and the open filter stays open.
+public record DuplicateFilterAction(Guid FilterID);
 public record DeleteFilterAction(Guid FilterID);
 public record OpenFilterAction(Guid FilterID);
 public record AddGroupToFilterAction(Guid GroupID, int? Index, Guid? FilterID = null);
+
+// A copy of the group under a new ID with no origin, and a copy of each of its blocks, put in the filter: "add as my own copy". The copy does not move when the blocks of the original are edited.
+public record AddGroupCopyToFilterAction(Guid GroupID, int? Index, Guid? FilterID = null);
 public record RemoveGroupFromFilterAction(Guid GroupID, Guid? FilterID = null);
 public record SetGroupEnabledAction(Guid GroupID, bool IsEnabled, Guid? FilterID = null);
 public record MoveGroupInFilterAction(Guid GroupID, int Index, Guid? FilterID = null);
@@ -88,7 +97,11 @@ public record ReplaceGroupInFilterAction(Guid GroupID, Guid NewGroupID, Guid? Fi
 
 #region -- Trash --
 
+// The item comes back, and what it needs that is in the trash too (the row says so before).
 public record RestoreFromTrashAction(Guid EntryID);
+
+// One entry dropped for good: its item does not come back.
+public record DeleteFromTrashAction(Guid EntryID);
 public record EmptyTrashAction;
 
 #endregion -- Trash --

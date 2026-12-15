@@ -38,6 +38,7 @@ public class DataContext(DbContextOptions<DataContext> options) : DbContext(opti
     {
         base.OnModelCreating(builder);
 
+        builder.ApplyAccountConfigurations();
         builder.ApplyConfigurationsFromAssembly(typeof(DataContext).Assembly);
     }
 }

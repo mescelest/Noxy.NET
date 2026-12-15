@@ -1,9 +1,3 @@
-using Noxy.NET.MediaPlayer.Application.Commands.Authentication;
-using Noxy.NET.MediaPlayer.Application.Handlers.Authentication;
-using Noxy.NET.MediaPlayer.Domain.Entities;
-using Noxy.NET.MediaPlayer.Domain.Enums;
-using Noxy.NET.MediaPlayer.Domain.Exceptions;
-using Noxy.NET.MediaPlayer.Domain.Responses.Authentication;
 using Noxy.NET.Test.MediaPlayer.Fakes;
 
 namespace Noxy.NET.Test.MediaPlayer.Authentication;

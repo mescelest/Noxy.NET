@@ -22,7 +22,7 @@ public sealed class RecoveryScheduler(Func<Library, Task> write, TimeSpan delay,
         }
     }
 
-    private async Task Flush()
+    public async Task Flush()
     {
         Library? library;
         lock (_lock)
@@ -62,7 +62,8 @@ public sealed class RecoveryScheduler(Func<Library, Task> write, TimeSpan delay,
 
         try
         {
-            write(pending).GetAwaiter().GetResult();
+            // On another thread: the write must not wait for the caller's, which is blocked here.
+            Task.Run(() => write(pending)).GetAwaiter().GetResult();
         }
         catch (Exception)
         {

@@ -1,0 +1,48 @@
+@inherits BaseComponentElement
+
+@* The library of the user: what filters are made of, and the filters themselves. The tab is in the address, so an editor can lead back to the list it was opened from. *@
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    <nav class="tab-list" aria-label="Library">
+        @foreach (LibraryTabEnum tab in LibraryTab.All)
+        {
+            <a @key="tab" class="tab" data-selected="@IsSelected(tab)" href="@HrefOf(tab)" aria-current="@AriaCurrentOf(tab)">@LibraryTab.TitleOf(tab)</a>
+        }
+    </nav>
+
+    <div class="panel">
+        @switch (Selected)
+        {
+            case LibraryTabEnum.Colors:
+                <LibraryColorList/>
+                break;
+            case LibraryTabEnum.Blocks:
+                <LibraryBlockList/>
+                break;
+            case LibraryTabEnum.Groups:
+                <LibraryGroupList/>
+                break;
+            case LibraryTabEnum.Filters:
+                <LibraryFilterList/>
+                break;
+            case LibraryTabEnum.Trash:
+                <LibraryTrashList/>
+                break;
+            default:
+                throw new InvalidEnumArgumentException(nameof(Selected), (int)Selected, typeof(LibraryTabEnum));
+        }
+    </div>
+</div>
+
+@code {
+
+    // The tab named in the address. None, or one that is no tab, is the first.
+    [Parameter]
+    public string? Tab { get; set; }
+
+    private LibraryTabEnum Selected => LibraryTab.Of(Tab);
+
+    private bool IsSelected(LibraryTabEnum tab) => tab == Selected;
+    private static string HrefOf(LibraryTabEnum tab) => FilterLocation.TabPath(tab);
+    private string? AriaCurrentOf(LibraryTabEnum tab) => IsSelected(tab) ? "page" : null;
+
+}

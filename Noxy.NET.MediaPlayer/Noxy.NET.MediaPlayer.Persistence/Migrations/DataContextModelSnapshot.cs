@@ -17,7 +17,7 @@ namespace Noxy.NET.MediaPlayer.Persistence.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "10.0.15");
 
-            modelBuilder.Entity("Noxy.NET.MediaPlayer.Persistence.Tables.Authentication.TableExternalLogin", b =>
+            modelBuilder.Entity("Noxy.NET.Server.Persistence.TableExternalLogin", b =>
                 {
                     b.Property<Guid>("ID")
                         .HasColumnType("TEXT");
@@ -50,7 +50,7 @@ namespace Noxy.NET.MediaPlayer.Persistence.Migrations
                     b.ToTable("ExternalLogin");
                 });
 
-            modelBuilder.Entity("Noxy.NET.MediaPlayer.Persistence.Tables.Authentication.TableInvite", b =>
+            modelBuilder.Entity("Noxy.NET.Server.Persistence.TableInvite", b =>
                 {
                     b.Property<Guid>("ID")
                         .HasColumnType("TEXT");
@@ -92,7 +92,7 @@ namespace Noxy.NET.MediaPlayer.Persistence.Migrations
                     b.ToTable("Invite");
                 });
 
-            modelBuilder.Entity("Noxy.NET.MediaPlayer.Persistence.Tables.Authentication.TableRefreshToken", b =>
+            modelBuilder.Entity("Noxy.NET.Server.Persistence.TableRefreshToken", b =>
                 {
                     b.Property<Guid>("ID")
                         .HasColumnType("TEXT");
@@ -183,7 +183,7 @@ namespace Noxy.NET.MediaPlayer.Persistence.Migrations
                     b.ToTable("ServerSetting");
                 });
 
-            modelBuilder.Entity("Noxy.NET.MediaPlayer.Persistence.Tables.Authentication.TableUser", b =>
+            modelBuilder.Entity("Noxy.NET.Server.Persistence.TableUser", b =>
                 {
                     b.Property<Guid>("ID")
                         .HasColumnType("TEXT");
@@ -783,9 +783,9 @@ namespace Noxy.NET.MediaPlayer.Persistence.Migrations
                     b.ToTable("UserSettingText");
                 });
 
-            modelBuilder.Entity("Noxy.NET.MediaPlayer.Persistence.Tables.Authentication.TableExternalLogin", b =>
+            modelBuilder.Entity("Noxy.NET.Server.Persistence.TableExternalLogin", b =>
                 {
-                    b.HasOne("Noxy.NET.MediaPlayer.Persistence.Tables.Authentication.TableUser", "User")
+                    b.HasOne("Noxy.NET.Server.Persistence.TableUser", "User")
                         .WithMany("ExternalLoginList")
                         .HasForeignKey("UserID")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -794,9 +794,9 @@ namespace Noxy.NET.MediaPlayer.Persistence.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("Noxy.NET.MediaPlayer.Persistence.Tables.Authentication.TableInvite", b =>
+            modelBuilder.Entity("Noxy.NET.Server.Persistence.TableInvite", b =>
                 {
-                    b.HasOne("Noxy.NET.MediaPlayer.Persistence.Tables.Authentication.TableUser", "CreatedByUser")
+                    b.HasOne("Noxy.NET.Server.Persistence.TableUser", "CreatedByUser")
                         .WithMany()
                         .HasForeignKey("CreatedByUserID")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -805,9 +805,9 @@ namespace Noxy.NET.MediaPlayer.Persistence.Migrations
                     b.Navigation("CreatedByUser");
                 });
 
-            modelBuilder.Entity("Noxy.NET.MediaPlayer.Persistence.Tables.Authentication.TableRefreshToken", b =>
+            modelBuilder.Entity("Noxy.NET.Server.Persistence.TableRefreshToken", b =>
                 {
-                    b.HasOne("Noxy.NET.MediaPlayer.Persistence.Tables.Authentication.TableUser", "User")
+                    b.HasOne("Noxy.NET.Server.Persistence.TableUser", "User")
                         .WithMany()
                         .HasForeignKey("UserID")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -826,19 +826,18 @@ namespace Noxy.NET.MediaPlayer.Persistence.Migrations
                     b.Navigation("DefaultRole");
                 });
 
-            modelBuilder.Entity("Noxy.NET.MediaPlayer.Persistence.Tables.Authentication.TableUser", b =>
+            modelBuilder.Entity("Noxy.NET.Server.Persistence.TableUser", b =>
                 {
-                    b.HasOne("Noxy.NET.MediaPlayer.Persistence.Tables.Authentication.TableRole", "Role")
+                    b.HasOne("Noxy.NET.MediaPlayer.Persistence.Tables.Authentication.TableRole", null)
                         .WithMany()
                         .HasForeignKey("RoleID")
                         .OnDelete(DeleteBehavior.Restrict);
 
-                    b.Navigation("Role");
                 });
 
             modelBuilder.Entity("Noxy.NET.MediaPlayer.Persistence.Tables.Lyrics.TableLyrics", b =>
                 {
-                    b.HasOne("Noxy.NET.MediaPlayer.Persistence.Tables.Authentication.TableUser", "User")
+                    b.HasOne("Noxy.NET.Server.Persistence.TableUser", "User")
                         .WithMany()
                         .HasForeignKey("UserID")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -859,7 +858,7 @@ namespace Noxy.NET.MediaPlayer.Persistence.Migrations
                         .HasForeignKey("LyricsID")
                         .OnDelete(DeleteBehavior.SetNull);
 
-                    b.HasOne("Noxy.NET.MediaPlayer.Persistence.Tables.Authentication.TableUser", "User")
+                    b.HasOne("Noxy.NET.Server.Persistence.TableUser", "User")
                         .WithMany()
                         .HasForeignKey("UserID")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -885,7 +884,7 @@ namespace Noxy.NET.MediaPlayer.Persistence.Migrations
 
             modelBuilder.Entity("Noxy.NET.MediaPlayer.Persistence.Tables.Media.TableMediaUploadJob", b =>
                 {
-                    b.HasOne("Noxy.NET.MediaPlayer.Persistence.Tables.Authentication.TableUser", "User")
+                    b.HasOne("Noxy.NET.Server.Persistence.TableUser", "User")
                         .WithMany()
                         .HasForeignKey("UserID")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -896,7 +895,7 @@ namespace Noxy.NET.MediaPlayer.Persistence.Migrations
 
             modelBuilder.Entity("Noxy.NET.MediaPlayer.Persistence.Tables.Metadata.TableAlbum", b =>
                 {
-                    b.HasOne("Noxy.NET.MediaPlayer.Persistence.Tables.Authentication.TableUser", "User")
+                    b.HasOne("Noxy.NET.Server.Persistence.TableUser", "User")
                         .WithMany()
                         .HasForeignKey("UserID")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -926,7 +925,7 @@ namespace Noxy.NET.MediaPlayer.Persistence.Migrations
 
             modelBuilder.Entity("Noxy.NET.MediaPlayer.Persistence.Tables.Metadata.TableArtist", b =>
                 {
-                    b.HasOne("Noxy.NET.MediaPlayer.Persistence.Tables.Authentication.TableUser", "User")
+                    b.HasOne("Noxy.NET.Server.Persistence.TableUser", "User")
                         .WithMany()
                         .HasForeignKey("UserID")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -937,7 +936,7 @@ namespace Noxy.NET.MediaPlayer.Persistence.Migrations
 
             modelBuilder.Entity("Noxy.NET.MediaPlayer.Persistence.Tables.Metadata.TableGenre", b =>
                 {
-                    b.HasOne("Noxy.NET.MediaPlayer.Persistence.Tables.Authentication.TableUser", "User")
+                    b.HasOne("Noxy.NET.Server.Persistence.TableUser", "User")
                         .WithMany()
                         .HasForeignKey("UserID")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -986,7 +985,7 @@ namespace Noxy.NET.MediaPlayer.Persistence.Migrations
 
             modelBuilder.Entity("Noxy.NET.MediaPlayer.Persistence.Tables.Playlist.TablePlaylist", b =>
                 {
-                    b.HasOne("Noxy.NET.MediaPlayer.Persistence.Tables.Authentication.TableUser", "User")
+                    b.HasOne("Noxy.NET.Server.Persistence.TableUser", "User")
                         .WithMany()
                         .HasForeignKey("UserID")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -1016,7 +1015,7 @@ namespace Noxy.NET.MediaPlayer.Persistence.Migrations
 
             modelBuilder.Entity("Noxy.NET.MediaPlayer.Persistence.Tables.Setting.TableUserSetting", b =>
                 {
-                    b.HasOne("Noxy.NET.MediaPlayer.Persistence.Tables.Authentication.TableUser", "User")
+                    b.HasOne("Noxy.NET.Server.Persistence.TableUser", "User")
                         .WithMany()
                         .HasForeignKey("UserID")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -1061,7 +1060,7 @@ namespace Noxy.NET.MediaPlayer.Persistence.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("Noxy.NET.MediaPlayer.Persistence.Tables.Authentication.TableUser", b =>
+            modelBuilder.Entity("Noxy.NET.Server.Persistence.TableUser", b =>
                 {
                     b.Navigation("ExternalLoginList");
                 });

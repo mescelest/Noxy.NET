@@ -1,9 +1,8 @@
 using Noxy.NET.MediaPlayer.Domain.Entities;
-using Noxy.NET.MediaPlayer.Domain.Enums;
 
 namespace Noxy.NET.MediaPlayer.Application.Interfaces.Repositories;
 
-public interface IAdminRepository
+public interface IAdminRepository : IInviteRepository
 {
     #region -- Server settings --
 
@@ -33,7 +32,6 @@ public interface IAdminRepository
 
     #region -- Users --
 
-    Task<List<EntityUser>> GetUserList(CancellationToken cancellationToken = default);
     Task SetUserRole(Guid userID, Guid? roleID, CancellationToken cancellationToken = default);
     Task SetUserState(Guid userID, UserStateEnum state, DateTime? timeRemoved, CancellationToken cancellationToken = default);
 
@@ -44,20 +42,4 @@ public interface IAdminRepository
     Task MarkUserHardRemoved(Guid userID, DateTime now, CancellationToken cancellationToken = default);
 
     #endregion -- Users --
-
-    #region -- Invites --
-
-    void AddInvite(EntityInvite invite);
-    Task<List<EntityInvite>> GetInviteList(CancellationToken cancellationToken = default);
-    Task<EntityInvite?> FindInvite(Guid id, CancellationToken cancellationToken = default);
-    Task<EntityInvite?> FindInviteByCodeHash(string codeHash, CancellationToken cancellationToken = default);
-
-    // Marks the invite used by the user, only while it is waiting (not used, not revoked, not expired at now). True when this call got it: of two at once, one wins.
-    Task<bool> TryConsumeInvite(Guid inviteID, Guid userID, DateTime now, CancellationToken cancellationToken = default);
-
-    // Only a waiting invite can be revoked. True when this call revoked it.
-    Task<bool> TryRevokeInvite(Guid id, DateTime now, CancellationToken cancellationToken = default);
-    Task RevokeUnusedInvitesOf(Guid userID, DateTime now, CancellationToken cancellationToken = default);
-
-    #endregion -- Invites --
 }

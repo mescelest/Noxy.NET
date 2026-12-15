@@ -1,5 +1,3 @@
-using Noxy.NET.MediaPlayer.Domain.Enums;
-
 namespace Noxy.NET.MediaPlayer.Domain.Entities;
 
 /// <summary>The settings of the server as a whole. There is one of these.</summary>

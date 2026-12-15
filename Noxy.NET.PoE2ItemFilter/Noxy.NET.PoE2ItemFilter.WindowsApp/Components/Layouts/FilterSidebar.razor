@@ -71,10 +71,16 @@
         </SortableList>
     </div>
 
-    <a class="settings-link" data-active="@IsOnSettings" href="@SettingsHref">
-        <MaterialIcon Icon="settings" Size="IconSizeEnum.Small"/>
-        <span class="text-ellipsis">Settings</span>
-    </a>
+    <div class="footer">
+        <a class="footer-link" data-active="@IsOnLibrary" href="@LibraryHref">
+            <MaterialIcon Icon="library_books" Size="IconSizeEnum.Small"/>
+            <span class="text-ellipsis">Library</span>
+        </a>
+        <a class="footer-link" data-active="@IsOnSettings" href="@SettingsHref">
+            <MaterialIcon Icon="settings" Size="IconSizeEnum.Small"/>
+            <span class="text-ellipsis">Settings</span>
+        </a>
+    </div>
 </nav>
 
 @code {
@@ -101,6 +107,10 @@
 
     private string SettingsHref => FilterLocation.LinkToSettings(Navigation.ToBaseRelativePath(Navigation.Uri));
     private bool IsOnSettings => SettingsHref.Length == 0;
+
+    private string RelativePath => Navigation.ToBaseRelativePath(Navigation.Uri);
+    private string LibraryHref => FilterLocation.LinkToLibrary(RelativePath);
+    private bool IsOnLibrary => FilterLocation.IsLibrary(RelativePath);
 
     private string HrefOf(ResolvedGroup group) => Location.LinkToGroup(group.ID);
     private string BlockHrefOf(ResolvedGroup group, FilterBlock block) => Location.LinkToBlock(group.ID, block.ID);

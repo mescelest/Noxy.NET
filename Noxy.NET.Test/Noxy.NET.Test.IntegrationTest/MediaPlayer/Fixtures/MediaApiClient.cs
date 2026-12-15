@@ -5,7 +5,6 @@ using System.Text.Json;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.Net.Http.Headers;
 using Noxy.NET.MediaPlayer.Application;
-using Noxy.NET.MediaPlayer.Domain.Responses.Authentication;
 using Noxy.NET.MediaPlayer.Domain.Responses.Media;
 using Noxy.NET.Test.MediaPlayer.Fixtures.Extensions;
 using EntityTagHeaderValue = System.Net.Http.Headers.EntityTagHeaderValue;

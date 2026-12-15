@@ -1,5 +1,4 @@
 using System.ComponentModel.DataAnnotations;
-using Noxy.NET.MediaPlayer.Application.Configurations;
 
 namespace Noxy.NET.Test.MediaPlayer.Authentication;
 

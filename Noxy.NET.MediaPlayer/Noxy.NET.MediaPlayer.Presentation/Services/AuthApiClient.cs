@@ -1,9 +1,6 @@
 using System.Net;
 using System.Text.Json;
-using Noxy.NET.MediaPlayer.Application.Requests.Authentication;
-using Noxy.NET.MediaPlayer.Domain.Enums;
-using Noxy.NET.MediaPlayer.Domain.Responses.Admin;
-using Noxy.NET.MediaPlayer.Domain.Responses.Authentication;
+using Noxy.NET.MediaPlayer.Domain.Declarations;
 using Noxy.NET.MediaPlayer.Presentation.Exceptions;
 using Noxy.NET.MediaPlayer.Presentation.Extensions;
 using Noxy.NET.MediaPlayer.Presentation.Interfaces.Services;
@@ -62,7 +59,7 @@ public class AuthApiClient(HttpClient client, IServerAddressStorage storageServe
 
             ResponseServerStatus? status = await response.Content.ReadFromJsonAsync<ResponseServerStatus>(timeout.Token);
 
-            return status?.Name == ResponseServerStatus.Identity;
+            return status?.Name == ServerIdentity.Name;
         }
         catch (Exception exception) when (exception is HttpRequestException or OperationCanceledException or JsonException or NotSupportedException)
         {

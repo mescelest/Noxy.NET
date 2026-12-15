@@ -1,13 +1,12 @@
 using Microsoft.EntityFrameworkCore;
 using Noxy.NET.MediaPlayer.Application.Interfaces.Repositories;
 using Noxy.NET.MediaPlayer.Domain.Entities;
-using Noxy.NET.MediaPlayer.Domain.Enums;
 using Noxy.NET.MediaPlayer.Persistence.Interfaces.Mappers;
 using Noxy.NET.MediaPlayer.Persistence.Tables.Authentication;
 
 namespace Noxy.NET.MediaPlayer.Persistence.Repositories;
 
-public class AdminRepository(DataContext context, IEntityToTableMapper mapperE2T, ITableToEntityMapper mapperT2E) : IAdminRepository
+public class AdminRepository(DataContext context, IEntityToTableMapper mapperE2T, ITableToEntityMapper mapperT2E) : InviteRepository(context), IAdminRepository
 {
     #region -- Server settings --
 
@@ -104,12 +103,6 @@ public class AdminRepository(DataContext context, IEntityToTableMapper mapperE2T
 
     #region -- Users --
 
-    public async Task<List<EntityUser>> GetUserList(CancellationToken cancellationToken = default)
-    {
-        List<TableUser> tableList = await context.User.AsNoTracking().OrderBy(x => x.Email).ToListAsync(cancellationToken);
-        return [.. tableList.Select(mapperT2E.Map)];
-    }
-
     public async Task SetUserRole(Guid userID, Guid? roleID, CancellationToken cancellationToken = default)
     {
         await context.User
@@ -147,56 +140,4 @@ public class AdminRepository(DataContext context, IEntityToTableMapper mapperE2T
     }
 
     #endregion -- Users --
-
-    #region -- Invites --
-
-    public void AddInvite(EntityInvite invite)
-    {
-        context.Invite.Add(mapperE2T.Map(invite));
-    }
-
-    public async Task<List<EntityInvite>> GetInviteList(CancellationToken cancellationToken = default)
-    {
-        List<TableInvite> tableList = await context.Invite.AsNoTracking().OrderByDescending(x => x.TimeCreated).ToListAsync(cancellationToken);
-        return [.. tableList.Select(mapperT2E.Map)];
-    }
-
-    public async Task<EntityInvite?> FindInvite(Guid id, CancellationToken cancellationToken = default)
-    {
-        TableInvite? table = await context.Invite.AsNoTracking().FirstOrDefaultAsync(x => x.ID == id, cancellationToken);
-        return table is null ? null : mapperT2E.Map(table);
-    }
-
-    public async Task<EntityInvite?> FindInviteByCodeHash(string codeHash, CancellationToken cancellationToken = default)
-    {
-        TableInvite? table = await context.Invite.AsNoTracking().FirstOrDefaultAsync(x => x.CodeHash == codeHash, cancellationToken);
-        return table is null ? null : mapperT2E.Map(table);
-    }
-
-    public async Task<bool> TryConsumeInvite(Guid inviteID, Guid userID, DateTime now, CancellationToken cancellationToken = default)
-    {
-        int affected = await context.Invite
-            .Where(x => x.ID == inviteID && x.UsedByUserID == null && x.TimeRevoked == null && x.TimeExpires > now)
-            .ExecuteUpdateAsync(x => x.SetProperty(e => e.UsedByUserID, userID), cancellationToken);
-
-        return affected == 1;
-    }
-
-    public async Task<bool> TryRevokeInvite(Guid id, DateTime now, CancellationToken cancellationToken = default)
-    {
-        int affected = await context.Invite
-            .Where(x => x.ID == id && x.UsedByUserID == null && x.TimeRevoked == null && x.TimeExpires > now)
-            .ExecuteUpdateAsync(x => x.SetProperty(e => e.TimeRevoked, now), cancellationToken);
-
-        return affected == 1;
-    }
-
-    public async Task RevokeUnusedInvitesOf(Guid userID, DateTime now, CancellationToken cancellationToken = default)
-    {
-        await context.Invite
-            .Where(x => x.CreatedByUserID == userID && x.UsedByUserID == null && x.TimeRevoked == null)
-            .ExecuteUpdateAsync(x => x.SetProperty(e => e.TimeRevoked, now), cancellationToken);
-    }
-
-    #endregion -- Invites --
 }

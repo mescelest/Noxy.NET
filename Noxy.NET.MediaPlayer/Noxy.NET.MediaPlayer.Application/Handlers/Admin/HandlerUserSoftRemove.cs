@@ -2,8 +2,6 @@ using Mediator;
 using Noxy.NET.MediaPlayer.Application.Commands.Admin;
 using Noxy.NET.MediaPlayer.Application.Interfaces;
 using Noxy.NET.MediaPlayer.Application.Interfaces.Services;
-using Noxy.NET.MediaPlayer.Domain.Entities;
-using Noxy.NET.MediaPlayer.Domain.Enums;
 
 namespace Noxy.NET.MediaPlayer.Application.Handlers.Admin;
 

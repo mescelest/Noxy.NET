@@ -1,6 +1,7 @@
 using Noxy.NET.PoE2ItemFilter.Domain.Enums;
 using Noxy.NET.PoE2ItemFilter.Domain.Models;
 using Noxy.NET.PoE2ItemFilter.Presentation.Features.Libraries;
+using Noxy.NET.PoE2ItemFilter.Presentation.Models;
 
 namespace Noxy.NET.Test.PoE2ItemFilter;
 
@@ -40,6 +41,65 @@ public class LibrarySelectorTest
         Assert.Same(LibrarySelectors.SelectColorCollection()(State), LibrarySelectors.SelectColorCollection()(other));
         Assert.Same(LibrarySelectors.SelectColorList(FilterColorTypeEnum.Text)(State), LibrarySelectors.SelectColorList(FilterColorTypeEnum.Text)(other));
         Assert.True(LibrarySelectors.IsSameList(LibrarySelectors.SelectGroupIDList()(State), LibrarySelectors.SelectGroupIDList()(other)));
+    }
+
+    [Fact]
+    public void AColorAndAFilterByID_AreTheLibrarysOwnInstances_OrNothing()
+    {
+        FilterColor color = new() { Name = "c" };
+        LibraryState state = State.WithLibrary(State.Library.WithColor(FilterColorTypeEnum.Border, color));
+
+        Assert.Same(color, LibrarySelectors.SelectColor(color.ID)(state));
+        Assert.Null(LibrarySelectors.SelectColor(Guid.NewGuid())(state));
+        Assert.Same(FilterOne, LibrarySelectors.SelectFilter(FilterOne.ID)(state));
+        Assert.Null(LibrarySelectors.SelectFilter(Guid.NewGuid())(state));
+        Assert.Equal(FilterOne.ID, LibrarySelectors.SelectOpenFilterID()(state));
+        Assert.Null(LibrarySelectors.SelectOpenFilterID()(state with { OpenFilterID = null }));
+    }
+
+    [Fact]
+    public void EditorNames_AreTheNamesOfTheFilterTheGroupAndTheBlock_OrNullForWhatIsNotThere()
+    {
+        Assert.Equal(new EditorNames("F", "A", null), LibrarySelectors.SelectEditorNames(GroupA.ID, null)(State));
+        Assert.Equal(new EditorNames("F", null, BlockA.Name), LibrarySelectors.SelectEditorNames(null, BlockA.ID)(State));
+        Assert.Equal(new EditorNames("F", null, null), LibrarySelectors.SelectEditorNames(Guid.NewGuid(), Guid.NewGuid())(State));
+        Assert.Equal(new EditorNames(string.Empty, "A", null), LibrarySelectors.SelectEditorNames(GroupA.ID, null)(State with { OpenFilterID = null }));
+    }
+
+    [Fact]
+    public void EditorNames_OnlyChangeForARename()
+    {
+        Func<LibraryState, EditorNames> select = LibrarySelectors.SelectEditorNames(GroupA.ID, BlockA.ID);
+        LibraryState otherBlock = State.WithLibrary(State.Library.WithBlock(BlockA.ID, b => b with { IsShow = false }));
+        LibraryState renamed = State.WithLibrary(State.Library.WithGroup(GroupA.ID, g => g with { Name = "A2" }));
+
+        Assert.Equal(select(State), select(otherBlock));
+        Assert.NotEqual(select(State), select(renamed));
+    }
+
+    [Fact]
+    public void TheGroupsOfTheOpenFilter_WithTheirState_ChangeWhenOneIsSwitchedOff()
+    {
+        LibraryState off = State.WithLibrary(State.Library.WithFilter(FilterOne.ID, f => f.WithGroupEnabled(GroupB.ID, false)));
+
+        Assert.True(LibrarySelectors.IsSameRefList(LibrarySelectors.SelectGroupRefList()(State), LibrarySelectors.SelectGroupRefList()(State)));
+        Assert.False(LibrarySelectors.IsSameRefList(LibrarySelectors.SelectGroupRefList()(State), LibrarySelectors.SelectGroupRefList()(off)));
+        Assert.Equal([true, false], LibrarySelectors.SelectGroupRefList()(off).Select(x => x.IsEnabled));
+        Assert.Empty(LibrarySelectors.SelectGroupRefList()(State with { OpenFilterID = null }));
+    }
+
+    [Fact]
+    public void TheListsOfTheLibrary_AreTheLibrarysOwnLists_SoAnEditOfAnotherKindChangesNone()
+    {
+        Assert.Same(State.Library.BlockList, LibrarySelectors.SelectBlockList()(State));
+        Assert.Same(State.Library.GroupList, LibrarySelectors.SelectGroupList()(State));
+        Assert.Same(State.Library.FilterList, LibrarySelectors.SelectFilterList()(State));
+
+        LibraryState renamed = State.WithLibrary(State.Library.WithFilter(FilterOne.ID, f => f with { Name = "renamed" }));
+
+        Assert.Same(LibrarySelectors.SelectBlockList()(State), LibrarySelectors.SelectBlockList()(renamed));
+        Assert.Same(LibrarySelectors.SelectGroupList()(State), LibrarySelectors.SelectGroupList()(renamed));
+        Assert.NotSame(LibrarySelectors.SelectFilterList()(State), LibrarySelectors.SelectFilterList()(renamed));
     }
 
     [Fact]

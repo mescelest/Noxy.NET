@@ -18,4 +18,8 @@
         <ProjectReference Include="..\Noxy.NET.PoE2ItemFilter.Application\Noxy.NET.PoE2ItemFilter.Application.csproj"/>
     </ItemGroup>
 
+    <ItemGroup>
+        <Using Include="Noxy.NET.Accounts"/>
+    </ItemGroup>
+
 </Project>

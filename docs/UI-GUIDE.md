@@ -59,17 +59,24 @@ The shell and pages of the filter editor. Design: `docs/specs/poe2itemfilter/202
 
 ## Pages and components
 
-| Where                                                      | What                                                                                                                                                                                              |
-|------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `Pages/Home`                                               | the overview: `GroupOverview` (a `CardGrid` of `GroupCard`s; two or three columns as the main area widens)                                                                                        |
-| `Pages/Group` (`/group/{id}` and `/group/{id}/block/{id}`) | `GroupPage`: name, add block, `GroupBlockList` of draggable `BlockRow`s (links to the block), and the `BlockInspector` of the chosen block below it (the first block when the address names none) |
-| `Layouts/FilterSidebar`                                    | filter name, Compile and save, actions menu, the group list (a click opens the group; the open group lists its blocks indented under it; drag to reorder; "⋮" menu on hover or when active)       |
-| `Layouts/RightSidebar`                                     | the colors (`ColorEditor`), which belong to the whole filter                                                                                                                                      |
-| `Inspector/BlockBaseTypes`                                 | the Base types tab: search, categories, items; edits a `BaseTypeBrowser` and changes the block at once                                                                                          |
+| Where                                               | What                                                                                                                                                                                                              |
+|-----------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `Pages/Home`                                        | the overview: `GroupOverview` (a `CardGrid` of `GroupCard`s; two or three columns as the main area widens)                                                                                                        |
+| `Pages/Library` (`/library/{tab}`)                  | `LibraryTabs`: a link per tab (Colors, Blocks, Groups, Filters, Trash) and the list of the chosen one; every list is a `LibraryList` of rows with a name search, a count and a ⋮ menu (Rename, Duplicate, Delete) |
+| `Pages/Group` (`/library/groups/{id}`)              | `GroupPage`: breadcrumb, name, add block (new, or from the library), `GroupBlockList` of draggable `BlockRow`s, the usage hint                                                                                    |
+| `Pages/Block` (`/library/blocks/{id}[?group={id}]`) | `BlockPage` with the `BlockInspector`; `?group=` names the group it was opened from (the "Remove from group" item), `?from=library` marks that it came from a library list                                        |
+| `Pages/GroupMoved` (`/group/...`)                   | the old addresses: redirect to the ones above                                                                                                                                                                     |
+| `Layouts/FilterSidebar`                             | filter name, Compile and save, actions menu, the group list (a click opens the group; the open group lists its blocks indented under it; drag to reorder; "⋮" menu on hover or when active)                       |
+| `Layouts/RightSidebar`                              | the colors (`ColorEditor`), which belong to the whole filter                                                                                                                                                      |
+| `Inspector/BlockBaseTypes`                          | the Base types tab: search, categories, items; edits a `BaseTypeBrowser` and changes the block at once                                                                                                            |
 
 ## Rules this app follows
 
-- Frequent actions are ghost icon buttons; the rest sit in a `ContextMenu` behind a "more" button. Deleting asks by `ConfirmText` (click again).
+- Frequent actions are ghost icon buttons; the rest sit in a `ContextMenu` behind a "more" button. Deleting a library item opens `DeleteItemDialog`, which says what the delete costs (`DeleteConsequenceText`) and moves it to the trash; only a delete for good
+  (Delete forever, Empty trash) asks by `ConfirmText` (click again). Removing a block from a group or a group from a filter is not a delete and asks nothing.
+- "Used in N" (`UsageHint`) with a question mark that opens the list of what uses the item (`UsageList`); the wording is `UsageText`. The trash (`LibraryTrashList`) says before a restore what comes back (`TrashText`), and a restore also brings back what the
+  item needs from the trash.
+- An editor is a page of the library, and its address says where it was opened from: `EditorBreadcrumb` shows the way, and `FilterLocation.Up()` is where a delete or a remove leaves to.
 - A group card summarises (counts, preview chips); nothing nests in a collapsible. Wording of counts comes from `CountText`.
 - `StyleRuleTest` (Magpie copy in `Noxy.NET.Test.UnitTest/PoE2ItemFilter`) fails on colour, font, duration or size literals in component styles.
 - Ctrl+S compiles and saves, Ctrl+E exports the JSON (`HotkeyWatcher`).

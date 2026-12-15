@@ -1,0 +1,19 @@
+.UsageHint {
+    display: inline-flex;
+    flex: 0 1 auto;
+    align-items: center;
+    column-gap: var(--size-gap-xxs);
+    min-width: 0;
+    color: var(--color-muted);
+    font: var(--font-label);
+}
+
+.UsageHint ::deep > .help {
+    flex: 0 0 auto;
+    min-width: var(--size-control-xxs);
+    min-height: var(--size-control-xxs);
+}
+
+.head {
+    margin: 0;
+}

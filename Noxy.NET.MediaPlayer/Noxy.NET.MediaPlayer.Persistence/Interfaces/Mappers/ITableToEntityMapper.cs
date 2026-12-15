@@ -12,11 +12,7 @@ public interface ITableToEntityMapper
 {
     #region -- Authentication --
 
-    EntityExternalLogin Map(TableExternalLogin table);
-    EntityRefreshToken Map(TableRefreshToken table);
-    EntityUser Map(TableUser table);
     EntityRole Map(TableRole table);
-    EntityInvite Map(TableInvite table);
     EntityServerSetting Map(TableServerSetting table);
 
     #endregion -- Authentication --

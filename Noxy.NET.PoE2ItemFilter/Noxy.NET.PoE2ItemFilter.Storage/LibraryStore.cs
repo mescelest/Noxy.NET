@@ -41,6 +41,17 @@ public class LibraryStore(string folder, IFilterStore filterStore, IBaseTypeCata
         return new Library();
     }
 
+    // The file as it is, under a name of its own: it is about to be replaced by the server's.
+    public void KeepCopy()
+    {
+        if (!File.Exists(PathLibrary)) return;
+
+        string path = Path.Combine(folder, "library.before-sync.json");
+        for (int i = 2; File.Exists(path); i++) path = Path.Combine(folder, $"library.before-sync-{i}.json");
+
+        File.Copy(PathLibrary, path);
+    }
+
     public async Task Write(Library library)
     {
         await _writeGate.WaitAsync();

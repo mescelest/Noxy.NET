@@ -25,7 +25,7 @@
                     @keyword.ToTextString()
                 </InputControlCheckbox>
                 <div class="control" inert="@(!IsEnabled(keyword))">
-                    <RuleComponentDispatcher GroupID="GroupID" BlockID="BlockID" Rule="RuleOf(keyword)"/>
+                    <RuleComponentDispatcher BlockID="BlockID" Rule="RuleOf(keyword)"/>
                 </div>
             </div>
         }
@@ -48,7 +48,7 @@
             @if (Block.AlertSound is not null)
             {
                 <div class="control">
-                    <RuleComponentDispatcher @key="Block.AlertSound.ID" GroupID="GroupID" BlockID="BlockID" Rule="Block.AlertSound"/>
+                    <RuleComponentDispatcher @key="Block.AlertSound.ID" BlockID="BlockID" Rule="Block.AlertSound"/>
                 </div>
             }
         </div>
@@ -67,9 +67,6 @@
 }
 
 @code {
-
-    [Parameter, EditorRequired]
-    public Guid GroupID { get; set; }
 
     [Parameter, EditorRequired]
     public Guid BlockID { get; set; }

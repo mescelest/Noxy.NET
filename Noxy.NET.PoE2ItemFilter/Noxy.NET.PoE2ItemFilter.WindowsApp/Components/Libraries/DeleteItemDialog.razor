@@ -1,0 +1,85 @@
+@inject IStateSelection<LibraryState, int> CountSelection
+@inject IStateSelection<LibraryState, string> NameSelection
+@inject IDispatcher Dispatcher
+@using System.Diagnostics.CodeAnalysis
+@inherits BaseComponentElementFluxor
+
+@* Moves one item of the library, or several of one kind, to the trash, and says first what that costs. Delete is always allowed: nothing is lost for good, and the trash brings it back. *@
+<Dialog @attributes="AdditionalAttributes" class="@CssClass" Size="DialogSizeEnum.Small" HasCloseButton="false" Open="Open" OpenChanged="OpenChanged">
+    <h2 class="title">@Title</h2>
+    @if (Open)
+    {
+        <p class="consequence">@ConsequenceText</p>
+        @if (HasUsers)
+        {
+            <UsageList class="users" Kind="Kind" IDList="IDList"/>
+        }
+
+        <p class="note">@NoteText</p>
+        <div class="actions">
+            <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" @onclick="ClickCancelHandler">Cancel</Button>
+            <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Error" @onclick="ClickDeleteHandler">Move to trash</Button>
+        </div>
+    }
+</Dialog>
+
+@code {
+
+    [Parameter, EditorRequired]
+    public bool Open { get; set; }
+
+    [Parameter]
+    public EventCallback<bool> OpenChanged { get; set; }
+
+    // The kind of the items, and which they are. One kind per dialog.
+    [Parameter, EditorRequired]
+    public LibraryItemKindEnum Kind { get; set; }
+
+    [Parameter, EditorRequired, AllowNull]
+    public IReadOnlyList<Guid> IDList { get => field ??= []; set; }
+
+    // Raised after the items are in the trash: the page of a deleted item has nothing left to show, so its caller leaves it.
+    [Parameter]
+    public EventCallback OnDeleted { get; set; }
+
+    private int ItemCount => IDList.Count;
+    private bool HasUsers => CountSelection.Value > 0;
+    private string Title => DeleteConsequenceText.TitleOf(Kind, NameSelection.Value, ItemCount);
+    private string ConsequenceText => DeleteConsequenceText.Of(Kind, CountSelection.Value, ItemCount);
+    private string NoteText => ItemCount > 1 ? "They go to the trash, where they can be restored." : "It goes to the trash, where it can be restored.";
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        CountSelection.Select(LibrarySelectors.SelectUsageCount(Kind, IDList));
+
+        // The name is only shown for one item; for several the title counts them.
+        NameSelection.Select(ItemCount == 1 ? LibrarySelectors.SelectItemName(Kind, IDList[0]) : _ => string.Empty);
+    }
+
+    private Task ClickCancelHandler() => OpenChanged.InvokeAsync(false);
+
+    private async Task ClickDeleteHandler()
+    {
+        foreach (object action in DeleteActionList) Dispatcher.Dispatch(action);
+
+        await OpenChanged.InvokeAsync(false);
+        await OnDeleted.InvokeAsync();
+    }
+
+    private List<object> DeleteActionList
+    {
+        get
+        {
+            return Kind switch
+            {
+                    LibraryItemKindEnum.Color => [.. IDList.Select(x => (object)new DeleteColorAction(x))],
+                    LibraryItemKindEnum.Block => [.. IDList.Select(x => (object)new DeleteBlockAction(x))],
+                    LibraryItemKindEnum.Group => [new DeleteGroupsAction(IDList)],
+                    LibraryItemKindEnum.Filter => [.. IDList.Select(x => (object)new DeleteFilterAction(x))],
+                    _ => throw new InvalidEnumArgumentException(nameof(Kind), (int)Kind, typeof(LibraryItemKindEnum))
+            };
+        }
+    }
+
+}

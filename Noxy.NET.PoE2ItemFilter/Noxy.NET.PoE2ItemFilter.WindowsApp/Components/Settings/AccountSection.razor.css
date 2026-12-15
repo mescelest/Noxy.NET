@@ -1,0 +1,22 @@
+.AccountSection {
+    --input-flex: 1 1 auto;
+    display: flex;
+    flex-flow: column;
+    row-gap: var(--size-gap-sm);
+    padding-block-start: var(--size-gap-md);
+    border-top: var(--size-border-width-md) solid var(--color-offset-primary-lg);
+}
+
+.heading {
+    margin: 0;
+    font-size: var(--size-text-h3);
+}
+
+.note,
+.problem {
+    margin: 0;
+}
+
+.problem {
+    color: var(--color-error);
+}

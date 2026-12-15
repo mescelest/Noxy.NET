@@ -1,0 +1,72 @@
+@inject IDispatcher Dispatcher
+@inherits BaseComponentElement
+
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    <h4 class="heading">Invites</h4>
+
+    <div class="mode">
+        <span class="mode-label">New accounts</span>
+        <InputControlSelect TOption="RegistrationModeEnum" aria-label="New accounts" OptionList="ModeSet" @bind-Value:get="Owner.Mode" @bind-Value:set="ChangeModeHandler">
+            <ChildContent Context="mode">@RegistrationModeText.Title(mode)</ChildContent>
+        </InputControlSelect>
+    </div>
+
+    <p class="mode-note">@RegistrationModeText.Description(Owner.Mode)</p>
+
+    <WebForm T="FormModelInvite" Context="_context" OnSubmit="Submit">
+        <InputGroupText DisplayName="Their email" @bind-Value="_context.Model.Email"/>
+        <InputGroupSelect DisplayName="Works for" TOption="int" OptionList="_expirySet" @bind-Value="_context.Model.ExpiryMinutes">
+            <ChildContent Context="minutes">@InviteText.Expiry(minutes)</ChildContent>
+        </InputGroupSelect>
+        <Button Type="@HTMLButtonTypeEnum.Submit" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight">Invite</Button>
+    </WebForm>
+
+    @if (Owner.Created is not null)
+    {
+        <p class="created">Give them this code. It is shown only now: <code class="code">@Owner.Created.Code</code></p>
+    }
+
+    <ul class="invites">
+        @foreach (ResponseInvite invite in Owner.InviteList)
+        {
+            <li class="invite" @key="invite.ID">
+                <span class="email text-ellipsis">@invite.Email</span>
+                <span class="status">@InviteText.Status(invite.Status)</span>
+                @if (IsWaiting(invite))
+                {
+                    <ButtonConfirm Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Error" OnConfirm="() => RevokeHandler(invite)">Revoke</ButtonConfirm>
+                }
+            </li>
+        }
+    </ul>
+</div>
+
+@code {
+
+    [Parameter, EditorRequired]
+    public AccountOwner Owner { get; set; } = null!;
+
+    private WebFormContext<FormModelInvite> _context = new(new());
+    private HashSet<int> _expirySet = [];
+
+    private static HashSet<RegistrationModeEnum> ModeSet => [RegistrationModeEnum.Closed, RegistrationModeEnum.InviteOnly, RegistrationModeEnum.Open];
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        _expirySet = [.. Owner.Options.ExpiryMinutesList];
+        _context = new(new() { ExpiryMinutes = Owner.Options.DefaultMinutes });
+    }
+
+    private static bool IsWaiting(ResponseInvite invite) => invite.Status == InviteStatusEnum.Waiting;
+
+    private void ChangeModeHandler(RegistrationModeEnum mode) => Dispatcher.Dispatch(new RegistrationModeSetAction(mode));
+
+    private void Submit(WebFormContext<FormModelInvite> context)
+    {
+        Dispatcher.Dispatch(new InviteCreateAction(context.Model.Email.Trim(), context.Model.ExpiryMinutes));
+    }
+
+    private void RevokeHandler(ResponseInvite invite) => Dispatcher.Dispatch(new InviteRevokeAction(invite.ID));
+
+}

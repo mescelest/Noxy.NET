@@ -1,0 +1,54 @@
+@inherits BaseComponentElement
+
+@* Asks for a new name of an item of the library. Enter or "Rename" gives it, Escape or a click outside closes the dialog and changes nothing. *@
+<Dialog @attributes="AdditionalAttributes" class="@CssClass" Size="DialogSizeEnum.Small" HasCloseButton="false" Open="Open" OpenChanged="OpenChanged">
+    <h2 class="title">@Title</h2>
+    @if (Open)
+    {
+        <form class="form" @onsubmit="SubmitHandler" @onsubmit:preventDefault>
+            <InputControlText class="field" Size="24" aria-label="Name" OnInputDelay="0" @bind-Value:get="_draft" @bind-Value:set="ChangeDraftHandler"/>
+            <div class="actions">
+                <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" @onclick="ClickCancelHandler">Cancel</Button>
+                <Button Type="@HTMLButtonTypeEnum.Submit" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight">Rename</Button>
+            </div>
+        </form>
+    }
+</Dialog>
+
+@code {
+
+    [Parameter, EditorRequired]
+    public bool Open { get; set; }
+
+    [Parameter]
+    public EventCallback<bool> OpenChanged { get; set; }
+
+    [Parameter, EditorRequired]
+    public string Title { get; set; } = string.Empty;
+
+    // The name now: what the field starts with each time the dialog opens.
+    [Parameter, EditorRequired]
+    public string Name { get; set; } = string.Empty;
+
+    [Parameter]
+    public EventCallback<string> OnRename { get; set; }
+
+    private string _draft = string.Empty;
+    private bool _wasOpen;
+
+    protected override void OnParametersSet()
+    {
+        base.OnParametersSet();
+
+        if (Open && !_wasOpen) _draft = Name;
+
+        _wasOpen = Open;
+    }
+
+    private void ChangeDraftHandler(string? value) => _draft = value ?? string.Empty;
+
+    private Task SubmitHandler() => OnRename.InvokeAsync(_draft.Trim());
+
+    private Task ClickCancelHandler() => OpenChanged.InvokeAsync(false);
+
+}

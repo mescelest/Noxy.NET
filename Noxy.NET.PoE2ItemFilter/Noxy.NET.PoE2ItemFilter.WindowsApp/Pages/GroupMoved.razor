@@ -1,0 +1,17 @@
+@page "/group/{ID:guid}"
+@page "/group/{ID:guid}/block/{BlockID:guid}"
+
+@* The addresses from before the editors moved into the library: links and saved windows that still hold one come to the same group or block. *@
+<RouteRedirect Path="@Target"/>
+
+@code {
+
+    [Parameter]
+    public Guid ID { get; set; }
+
+    [Parameter]
+    public Guid? BlockID { get; set; }
+
+    private string Target => BlockID is { } blockID ? FilterLocation.BlockPath(ID, blockID) : FilterLocation.GroupPath(ID);
+
+}

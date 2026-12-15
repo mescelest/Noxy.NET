@@ -1,0 +1,34 @@
+@inject IDispatcher Dispatcher
+@inject NavigationManager Navigation
+@using Noxy.NET.PoE2ItemFilter.Presentation.Features.Libraries
+@inherits BaseComponentElement
+
+@* One that uses an item. A block or a group is a link to its editor; a filter has no page of its own, so its row opens it. *@
+@if (IsLinked)
+{
+    <a @attributes="AdditionalAttributes" class="@CssClass PopoverRow" href="@Entry.Href" title="@Entry.Name">
+        <Ellipsis class="name" Text="@Entry.Name"/>
+    </a>
+}
+else
+{
+    <button @attributes="AdditionalAttributes" class="@CssClass PopoverRow" type="button" title="@OpenTitle" @onclick="ClickOpenHandler">
+        <Ellipsis class="name" Text="@Entry.Name"/>
+    </button>
+}
+
+@code {
+
+    [Parameter, EditorRequired]
+    public UsageEntry Entry { get; set; } = new(Guid.Empty, LibraryItemKindEnum.Filter, string.Empty);
+
+    private bool IsLinked => Entry.Href is not null;
+    private string OpenTitle => $"Open {Entry.Name}";
+
+    private void ClickOpenHandler()
+    {
+        Dispatcher.Dispatch(new OpenFilterAction(Entry.ID));
+        Navigation.NavigateTo(Navigation.BaseUri);
+    }
+
+}

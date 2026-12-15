@@ -13,48 +13,6 @@ public class TableToEntityMapper : ITableToEntityMapper
 {
     #region -- Authentication --
 
-    public EntityExternalLogin Map(TableExternalLogin table)
-    {
-        return new()
-        {
-            ID = table.ID,
-            TimeCreated = table.TimeCreated,
-            Provider = table.Provider,
-            ProviderKey = table.ProviderKey,
-            UserID = table.UserID
-        };
-    }
-
-    public EntityRefreshToken Map(TableRefreshToken table)
-    {
-        return new()
-        {
-            ID = table.ID,
-            TimeCreated = table.TimeCreated,
-            TokenHash = table.TokenHash,
-            TimeExpires = table.TimeExpires,
-            TimeRevoked = table.TimeRevoked,
-            UserID = table.UserID
-        };
-    }
-
-    public EntityUser Map(TableUser table)
-    {
-        return new()
-        {
-            ID = table.ID,
-            TimeCreated = table.TimeCreated,
-            Email = table.Email,
-            IsEmailVerified = table.IsEmailVerified,
-            PasswordHash = table.PasswordHash,
-            ExternalLoginList = [.. table.ExternalLoginList.Select(Map)],
-            RoleID = table.RoleID,
-            State = table.State,
-            TimeRemoved = table.TimeRemoved,
-            InviteID = table.InviteID
-        };
-    }
-
     public EntityRole Map(TableRole table)
     {
         return new()
@@ -63,21 +21,6 @@ public class TableToEntityMapper : ITableToEntityMapper
             TimeCreated = table.TimeCreated,
             Name = table.Name,
             Rights = table.Rights
-        };
-    }
-
-    public EntityInvite Map(TableInvite table)
-    {
-        return new()
-        {
-            ID = table.ID,
-            TimeCreated = table.TimeCreated,
-            EmailBound = table.EmailBound,
-            CodeHash = table.CodeHash,
-            CreatedByUserID = table.CreatedByUserID,
-            TimeExpires = table.TimeExpires,
-            UsedByUserID = table.UsedByUserID,
-            TimeRevoked = table.TimeRevoked
         };
     }
 

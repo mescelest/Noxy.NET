@@ -1,0 +1,11 @@
+/* A row of the popover: the shared PopoverRow, over the width of the list, with its name cut by an ellipsis. */
+.UsageItem {
+    width: 100%;
+    box-sizing: border-box;
+    text-decoration: none;
+}
+
+.UsageItem ::deep > .name {
+    flex: 1 1 auto;
+    min-width: 0;
+}

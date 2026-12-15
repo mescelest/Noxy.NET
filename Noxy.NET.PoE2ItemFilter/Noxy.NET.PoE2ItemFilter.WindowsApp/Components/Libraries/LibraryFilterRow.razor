@@ -1,0 +1,45 @@
+@inject IStateSelection<LibraryState, Filter?> FilterSelection
+@inject IStateSelection<LibraryState, Guid?> OpenFilterIDSelection
+@inject IDispatcher Dispatcher
+@inherits BaseComponentElementFluxor
+
+@if (Exists)
+{
+    <LibraryRow @attributes="AdditionalAttributes" class="@CssClass" Name="@Name" Summary="@SummaryText" Href="@Href" IsActive="IsOpen" MenuID="@MenuID" RenameTitle="Rename filter" OnOpen="OpenHandler" OnRename="RenameHandler" OnDuplicate="DuplicateHandler"
+                Kind="LibraryItemKindEnum.Filter" ID="FilterID">
+        <End>
+            @if (IsOpen)
+            {
+                <span class="open-text">Open</span>
+            }
+        </End>
+    </LibraryRow>
+}
+
+@code {
+
+    [Parameter, EditorRequired]
+    public Guid FilterID { get; set; }
+
+    private Filter Filter => FilterSelection.Value!;
+    private bool Exists => FilterSelection.Value is not null;
+    private string Name => string.IsNullOrWhiteSpace(Filter.Name) ? "Unnamed filter" : Filter.Name;
+
+    // A filter is opened where it is edited: on the overview.
+    private string Href => string.Empty;
+    private string MenuID => $"library-filter-menu-{FilterID:N}";
+    private string SummaryText => CountText.Of(Filter.GroupRefList.Count, "group");
+    private bool IsOpen => OpenFilterIDSelection.Value == FilterID;
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        FilterSelection.Select(LibrarySelectors.SelectFilter(FilterID));
+        OpenFilterIDSelection.Select(LibrarySelectors.SelectOpenFilterID());
+    }
+
+    private void OpenHandler() => Dispatcher.Dispatch(new OpenFilterAction(FilterID));
+    private void RenameHandler(string name) => Dispatcher.Dispatch(new RenameFilterAction(FilterID, name));
+    private void DuplicateHandler() => Dispatcher.Dispatch(new DuplicateFilterAction(FilterID));
+
+}

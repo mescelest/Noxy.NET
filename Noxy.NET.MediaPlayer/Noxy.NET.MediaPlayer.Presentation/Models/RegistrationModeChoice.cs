@@ -1,5 +1,3 @@
-using Noxy.NET.MediaPlayer.Domain.Enums;
-
 namespace Noxy.NET.MediaPlayer.Presentation.Models;
 
 // The three ways the server can take new accounts, with the words the admin page uses for them.

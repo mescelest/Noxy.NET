@@ -1,0 +1,26 @@
+.title {
+    margin-block-end: var(--size-gap-sm);
+    font-size: var(--size-text-h3);
+}
+
+.consequence, .note {
+    margin: 0 0 var(--size-gap-sm);
+}
+
+.note {
+    color: var(--color-muted);
+    font: var(--font-label);
+}
+
+/* What uses the items, one under the other; a long list scrolls inside the dialog. */
+.users {
+    max-height: var(--size-dialog-list-height);
+    margin-block-end: var(--size-gap-sm);
+    overflow-y: auto;
+}
+
+.actions {
+    display: flex;
+    column-gap: var(--size-gap-xs);
+    justify-content: flex-end;
+}

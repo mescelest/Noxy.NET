@@ -1,0 +1,80 @@
+@inject IStateSelection<LibraryState, IReadOnlyList<LibraryGroup>> GroupListSelection
+@inject IStateSelection<LibraryState, IReadOnlyList<FilterBlock>> BlockListSelection
+@using System.Diagnostics.CodeAnalysis
+@inherits BaseComponentElementFluxor
+
+@* The one searchable list the library is chosen from: a group to add to a filter, or a block to add to a group. An item that came from online is marked with an icon, which does nothing yet. *@
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    <InputControlText class="search" Type="WebFormInputTextTypeEnum.Search" OnInputDelay="0" placeholder="Search by name" aria-label="@SearchLabel" @bind-Value:get="_search" @bind-Value:set="ChangeSearchHandler"/>
+
+    @if (IsNothingShown)
+    {
+        <p class="empty">@EmptyText</p>
+    }
+    else
+    {
+        <div class="list" role="listbox" aria-label="@ListLabel">
+            @foreach (PickerItem item in ShownList)
+            {
+                <LibraryPickerRow @key="item.ID" Item="item" IsSelected="IsSelectedItem(item)" ThereText="@ThereText" OnPick="PickHandler"/>
+            }
+        </div>
+    }
+</div>
+
+@code {
+
+    // Group or Block: what the list holds.
+    [Parameter, EditorRequired]
+    public LibraryItemKindEnum Kind { get; set; }
+
+    // What is in the filter or the group already.
+    [Parameter, AllowNull]
+    public IReadOnlyList<Guid> AlreadyThere { get => field ??= []; set; }
+
+    [Parameter]
+    public Guid? Selected { get; set; }
+
+    [Parameter]
+    public EventCallback<Guid?> SelectedChanged { get; set; }
+
+    private string _search = string.Empty;
+
+    private IReadOnlyList<PickerItem> AllList
+    {
+        get
+        {
+            return Kind switch
+            {
+                    LibraryItemKindEnum.Group => PickerItem.OfGroups(GroupListSelection.Value, AlreadyThere),
+                    LibraryItemKindEnum.Block => PickerItem.OfBlocks(BlockListSelection.Value, AlreadyThere),
+                    LibraryItemKindEnum.Color => throw new InvalidOperationException("Only groups are added to a filter and blocks to a group: a color is chosen in the block."),
+                    LibraryItemKindEnum.Filter => throw new InvalidOperationException("Only groups are added to a filter and blocks to a group: a filter is made of groups, and nothing holds a filter."),
+                    _ => throw new InvalidEnumArgumentException(nameof(Kind), (int)Kind, typeof(LibraryItemKindEnum))
+            };
+        }
+    }
+
+    private List<PickerItem> ShownList => [.. new NameSearch(_search).Apply(AllList, x => x.Name)];
+    private bool IsNothingShown => ShownList.Count == 0;
+    private bool IsEmptyLibrary => AllList.Count == 0;
+    private string KindText => Kind == LibraryItemKindEnum.Group ? "group" : "block";
+    private string SearchLabel => $"Search the {KindText}s of the library";
+    private string ListLabel => $"{KindText}s of the library";
+    private string ThereText => Kind == LibraryItemKindEnum.Group ? "In the filter" : "In the group";
+    private string EmptyText => IsEmptyLibrary ? $"The library has no {KindText} yet." : $"No {KindText} has that name.";
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        GroupListSelection.Select(LibrarySelectors.SelectGroupList());
+        BlockListSelection.Select(LibrarySelectors.SelectBlockList());
+    }
+
+    private bool IsSelectedItem(PickerItem item) => Selected == item.ID;
+
+    private void ChangeSearchHandler(string? value) => _search = value ?? string.Empty;
+
+    private Task PickHandler(Guid id) => SelectedChanged.InvokeAsync(id);
+
+}

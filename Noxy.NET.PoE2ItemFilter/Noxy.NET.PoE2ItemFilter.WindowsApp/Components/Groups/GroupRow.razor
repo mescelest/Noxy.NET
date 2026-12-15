@@ -1,10 +1,11 @@
 @inject IStateSelection<LibraryState, ResolvedGroup?> GroupSelection
+@inject IDispatcher Dispatcher
 @using Noxy.NET.PoE2ItemFilter.Presentation.Features.Libraries
 @inherits BaseComponentElementFluxor
 
 @if (Exists)
 {
-    <div @attributes="AdditionalAttributes" class="@CssClass" id="@Group.ToGroupID()" data-selected="@IsSelectedCurrent" @oncontextmenu="ContextMenuHandler" @oncontextmenu:preventDefault>
+    <div @attributes="AdditionalAttributes" class="@CssClass" id="@Group.ToGroupID()" data-selected="@IsSelectedCurrent" data-disabled="@IsDisabled" @oncontextmenu="ContextMenuHandler" @oncontextmenu:preventDefault>
         <InputControlCheckbox Option="true" aria-label="@SelectLabel" @bind-Value:get="IsSelectedCurrent" @bind-Value:set="ChangeSelectedHandler"/>
 
         <a class="open" href="@Href">
@@ -22,6 +23,9 @@
             }
         </a>
 
+        <Button class="enabled" Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@EnabledLabel" title="@EnabledLabel" @onclick="ClickEnabledHandler">
+            <MaterialIcon Icon="@EnabledIcon" Size="IconSizeEnum.Small"/>
+        </Button>
         <Button class="more" Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@ActionsLabel" aria-haspopup="menu" popovertarget="@MenuID">
             <MaterialIcon Icon="more_vert" Size="IconSizeEnum.ExtraSmall"/>
         </Button>
@@ -33,6 +37,12 @@
 
     [Parameter, EditorRequired]
     public Guid GroupID { get; set; }
+
+    // Whether the open filter uses the group: a group that is off stays in the filter but is left out of what is compiled.
+    [Parameter]
+    public bool? IsEnabled { get; set; }
+    private bool IsEnabledCurrent => IsEnabled ?? true;
+    private bool IsDisabled => !IsEnabledCurrent;
 
     [Parameter]
     public bool? IsSelected { get; set; }
@@ -61,6 +71,8 @@
     private string MenuID => GroupContextMenu.MenuID(GroupID, GroupContextMenu.PlaceList);
     private string ActionsLabel => $"Actions for {Name}";
     private string SelectLabel => $"Select {Name}";
+    private string EnabledLabel => IsEnabledCurrent ? $"Turn off {Name} in this filter" : $"Turn on {Name} in this filter";
+    private string EnabledIcon => IsEnabledCurrent ? "toggle_on" : "toggle_off";
     private string SummaryText => $"{CountText.Of(Group.BlockCount, "block")} · {CountText.Of(Group.RuleCount, "rule")}";
     private IEnumerable<FilterBlock> ShownBlockList => Group.BlockList.Take(ChipLimit);
     private bool HasOutdated => Group.OutdatedCount > 0;
@@ -72,6 +84,8 @@
     }
 
     private Task ChangeSelectedHandler(bool _) => OnToggle.InvokeAsync();
+
+    private void ClickEnabledHandler() => Dispatcher.Dispatch(new SetGroupEnabledAction(GroupID, !IsEnabledCurrent));
 
     private async Task ContextMenuHandler(MouseEventArgs args)
     {

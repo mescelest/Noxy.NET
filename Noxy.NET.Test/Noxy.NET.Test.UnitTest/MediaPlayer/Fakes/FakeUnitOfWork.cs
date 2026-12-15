@@ -16,6 +16,7 @@ public sealed class FakeUnitOfWork(FakeStore store) : IUnitOfWork
 
     public IAuthenticationRepository Authentication => _repository;
     public IAdminRepository Admin => _admin;
+    public IInviteRepository Invites => Admin;
     public IMediaRepository Media => _media;
     public IPlaylistRepository Playlist => _playlist;
     public ILyricsRepository Lyrics => _lyrics;

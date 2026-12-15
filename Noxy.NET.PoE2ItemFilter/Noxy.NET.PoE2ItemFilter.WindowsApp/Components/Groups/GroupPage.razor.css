@@ -32,3 +32,9 @@
     min-width: var(--size-control-xs);
     min-height: var(--size-control-xs);
 }
+
+/* Over the head, with the same space on the sides. */
+.GroupPage ::deep > .breadcrumb {
+    padding-inline: var(--size-gap-md);
+    padding-block-end: var(--size-gap-xs);
+}

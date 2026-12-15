@@ -1,0 +1,15 @@
+@page "/library/{Tab?}"
+
+@layout AppLayout
+
+<PageTitle>Library - Magpie</PageTitle>
+
+<LibraryTabs Tab="Tab"/>
+
+@code {
+
+    // The tab named in the address; the library without one shows the first.
+    [Parameter]
+    public string? Tab { get; set; }
+
+}

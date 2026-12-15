@@ -101,4 +101,8 @@
         <ProjectReference Include="..\Noxy.NET.MediaPlayer.Storage\Noxy.NET.MediaPlayer.Storage.csproj"/>
     </ItemGroup>
 
+    <ItemGroup>
+        <Using Include="Noxy.NET.Accounts"/>
+    </ItemGroup>
+
 </Project>

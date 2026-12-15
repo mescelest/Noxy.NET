@@ -1,0 +1,23 @@
+/* One line of previews; what does not fit is cut off rather than making the row taller. */
+.chips {
+    display: flex;
+    flex: 0 1 auto;
+    flex-flow: row;
+    align-items: center;
+    justify-content: flex-end;
+    column-gap: var(--size-gap-xxs);
+    min-width: 0;
+    height: var(--size-control-input);
+    overflow: hidden;
+}
+
+.outdated {
+    flex: 0 0 auto;
+    color: var(--color-warning);
+}
+
+@container style(--layout-narrow: 1) {
+    .chips {
+        display: none;
+    }
+}

@@ -1,0 +1,16 @@
+.title {
+    margin-block-end: var(--size-gap-sm);
+    font-size: var(--size-text-h3);
+}
+
+.form {
+    display: flex;
+    flex-flow: column;
+    row-gap: var(--size-gap-sm);
+}
+
+.actions {
+    display: flex;
+    column-gap: var(--size-gap-xs);
+    justify-content: flex-end;
+}

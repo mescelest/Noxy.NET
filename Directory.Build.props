@@ -14,4 +14,10 @@
         <NoWarn>$(NoWarn);BL0016</NoWarn>
     </PropertyGroup>
 
+    <!-- CS8669: the IDE sees the Razor-generated code of an `@inject Type<T?>` outside a nullable context, although every project has
+         <Nullable>enable</Nullable> and the compiler never reports it. -->
+    <PropertyGroup>
+        <NoWarn>$(NoWarn);CS8669</NoWarn>
+    </PropertyGroup>
+
 </Project>

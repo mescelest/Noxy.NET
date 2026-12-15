@@ -1,5 +1,3 @@
-using Noxy.NET.MediaPlayer.Application.Services;
-
 namespace Noxy.NET.Test.MediaPlayer.Authentication;
 
 public class InviteCodeServiceTest

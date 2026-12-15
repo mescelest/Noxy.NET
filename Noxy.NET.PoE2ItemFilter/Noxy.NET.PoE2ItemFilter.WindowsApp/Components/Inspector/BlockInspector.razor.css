@@ -75,3 +75,9 @@
     min-height: 0;
     overflow-y: auto;
 }
+
+/* Over the head, with the same space on the sides. */
+.BlockInspector ::deep > .breadcrumb {
+    padding-inline: var(--size-gap-md);
+    padding-block-end: var(--size-gap-xs);
+}

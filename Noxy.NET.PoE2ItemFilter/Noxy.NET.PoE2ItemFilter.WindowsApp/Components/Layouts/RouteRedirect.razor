@@ -1,0 +1,11 @@
+@inject NavigationManager Navigation
+
+@code {
+
+    // Where the page moved to, relative to the base of the app. The old address is replaced in the history, so Back does not return to it.
+    [Parameter, EditorRequired]
+    public string Path { get; set; } = string.Empty;
+
+    protected override void OnInitialized() => Navigation.NavigateTo(Path, replace: true);
+
+}

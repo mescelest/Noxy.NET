@@ -1,0 +1,22 @@
+/* The list takes the room the dialog has left and scrolls in it; the search box stays above it. */
+.LibraryPicker {
+    display: flex;
+    flex: 1 1 auto;
+    flex-flow: column;
+    row-gap: var(--size-gap-xs);
+    min-height: 0;
+}
+
+.list {
+    display: flex;
+    flex: 1 1 auto;
+    flex-flow: column;
+    row-gap: var(--size-gap-tiny);
+    min-height: 0;
+    overflow-y: auto;
+}
+
+.empty {
+    margin: 0;
+    color: var(--color-muted);
+}

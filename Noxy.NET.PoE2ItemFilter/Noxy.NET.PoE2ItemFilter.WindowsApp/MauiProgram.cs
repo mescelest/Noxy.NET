@@ -27,7 +27,15 @@ public static class MauiProgram
         });
         builder.Services.AddPoE2ItemFilterPresentation();
         builder.Services.AddSingleton<IFilterStore>(services => new FilterStore(Path.Combine(FileSystem.AppDataDirectory, AppConstants.FolderRecovery), services.GetRequiredService<IBaseTypeCatalog>()));
-        builder.Services.AddSingleton<ILibraryStore>(services => new LibraryStore(Path.Combine(FileSystem.AppDataDirectory, AppConstants.FolderRecovery), services.GetRequiredService<IFilterStore>(), services.GetRequiredService<IBaseTypeCatalog>()));
+        builder.Services.AddSingleton(services => new LibraryStore(Path.Combine(FileSystem.AppDataDirectory, AppConstants.FolderRecovery), services.GetRequiredService<IFilterStore>(), services.GetRequiredService<IBaseTypeCatalog>()));
+        builder.Services.AddSingleton<IAccountStorage, SecureAccountStorage>();
+        builder.Services.AddSingleton(services => new ServerAccountClient(new() { Timeout = TimeSpan.FromSeconds(AppConstants.ServerTimeoutSeconds) }, services.GetRequiredService<IAccountStorage>()));
+        builder.Services.AddSingleton<IAccountSession>(services => services.GetRequiredService<ServerAccountClient>());
+        builder.Services.AddSingleton<ILibraryRemote>(services => services.GetRequiredService<ServerAccountClient>());
+        builder.Services.AddSingleton<LibraryItemCodec>();
+        builder.Services.AddSingleton<LibraryStoreSwitch>();
+        builder.Services.AddSingleton<ILibraryStore>(services => services.GetRequiredService<LibraryStoreSwitch>());
+        builder.Services.AddSingleton<ILibrarySync>(services => services.GetRequiredService<LibraryStoreSwitch>());
         builder.Services.AddSingleton<IBaseTypeCatalog>(_ => new BaseTypeCatalog(Path.Combine(FileSystem.AppDataDirectory, AppConstants.FileGameData)));
         builder.Services.AddSingleton<ISettingsStore>(_ => new SettingsStore(Path.Combine(FileSystem.AppDataDirectory, AppConstants.FileSettings), Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "My Games", "Path of Exile 2")));
         builder.Services.AddSingleton<IFileDialogs, FileDialogs>();

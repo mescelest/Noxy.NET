@@ -1,0 +1,15 @@
+.AccountLinkChoice {
+    display: flex;
+    flex-flow: column;
+    row-gap: var(--size-gap-sm);
+}
+
+.counts {
+    margin: 0;
+}
+
+.choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--size-gap-xs);
+}

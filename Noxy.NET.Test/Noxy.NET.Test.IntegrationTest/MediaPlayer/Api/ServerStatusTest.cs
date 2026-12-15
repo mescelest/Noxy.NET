@@ -1,7 +1,5 @@
 using System.Net;
 using Microsoft.Extensions.Configuration;
-using Noxy.NET.MediaPlayer.API.Configurations;
-using Noxy.NET.MediaPlayer.Domain.Responses.Authentication;
 using Noxy.NET.Test.MediaPlayer.Fixtures;
 
 namespace Noxy.NET.Test.MediaPlayer.Api;

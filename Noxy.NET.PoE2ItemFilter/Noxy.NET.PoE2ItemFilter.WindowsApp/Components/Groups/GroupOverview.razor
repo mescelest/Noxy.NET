@@ -1,15 +1,17 @@
-@inject IStateSelection<LibraryState, IReadOnlyList<Guid>> GroupIDSelection
+@inject IStateSelection<LibraryState, IReadOnlyList<FilterGroupRef>> GroupRefSelection
 @inject IDispatcher Dispatcher
-@using Noxy.NET.PoE2ItemFilter.Presentation.Features.Libraries
 @inherits BaseComponentElementFluxor
 
 <div @attributes="AdditionalAttributes" class="@CssClass">
+    <FilterNameField class="filter-name"/>
+
     <GroupListHeader GroupIDList="GroupIDList" SelectedCount="Selection.Count" IsAllSelected="IsAllSelected" OnToggleAll="ToggleAll" OnClearSelection="ClearSelection"/>
 
     @if (HasGroups)
     {
         <SortableList T="Guid" class="list" List="GroupIDList" KeySelector="KeyOf" HandleClass="sortable-item" FilterSelector="dialog, [popover], label" OnUpdate="MoveHandler" Context="entry">
-            <GroupRow @key="entry.Item" class="sortable-item" GroupID="entry.Item" IsSelected="IsSelected(entry.Item)" OpensSelectionMenu="IsPartOfSeveral(entry.Item)" OnToggle="() => Toggle(entry.Item)" OnSelectionMenu="OpenSelectionMenu"/>
+            <GroupRow @key="entry.Item" class="sortable-item" GroupID="entry.Item" IsEnabled="IsEnabled(entry.Item)" IsSelected="IsSelected(entry.Item)" OpensSelectionMenu="IsPartOfSeveral(entry.Item)" OnToggle="() => Toggle(entry.Item)"
+                      OnSelectionMenu="OpenSelectionMenu"/>
         </SortableList>
     }
     else
@@ -29,21 +31,22 @@
     private RowSelection _selection = RowSelection.Empty;
     private GroupSelectionMenu? _selectionMenu;
 
-    private List<Guid> GroupIDList => [.. GroupIDSelection.Value];
-    private bool HasGroups => GroupIDSelection.Value.Count > 0;
+    private List<Guid> GroupIDList => [.. GroupRefSelection.Value.Select(x => x.GroupID)];
+    private bool HasGroups => GroupRefSelection.Value.Count > 0;
 
     // Without the ticks of groups that are gone.
     private RowSelection Selection => _selection.Keep(GroupIDList);
     private List<Guid> SelectedIDList => Selection.OrderedKeyList(GroupIDList);
     private bool IsAllSelected => Selection.IsAllSelected(GroupIDList);
 
+    private bool IsEnabled(Guid groupID) => GroupRefSelection.Value.FirstOrDefault(x => x.GroupID == groupID)?.IsEnabled ?? true;
     private bool IsSelected(Guid groupID) => Selection.Contains(groupID);
     private bool IsPartOfSeveral(Guid groupID) => IsSelected(groupID) && Selection.Count > 1;
 
     protected override void OnInitialized()
     {
         base.OnInitialized();
-        GroupIDSelection.Select(LibrarySelectors.SelectGroupIDList(), LibrarySelectors.IsSameList);
+        GroupRefSelection.Select(LibrarySelectors.SelectGroupRefList(), LibrarySelectors.IsSameRefList);
     }
 
     private static object KeyOf(Guid groupID, int index) => groupID;

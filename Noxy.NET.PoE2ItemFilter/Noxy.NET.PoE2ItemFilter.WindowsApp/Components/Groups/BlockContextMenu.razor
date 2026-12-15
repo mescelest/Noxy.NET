@@ -7,10 +7,16 @@
     <ContextMenu ID="@MenuID(BlockID, Place)" ItemList="MenuItemList"/>
 </div>
 
+@if (_isDeleting)
+{
+    <DeleteItemDialog Open="true" OpenChanged="ChangeDeletingHandler" Kind="LibraryItemKindEnum.Block" IDList="IDList" OnDeleted="LeaveBlockPage"/>
+}
+
 @code {
 
-    [Parameter, EditorRequired]
-    public Guid GroupID { get; set; }
+    // The group the block is shown in, when it is shown in one: a row of a group, or the page of a block opened from a group. A block opened from the library alone has none, and so nothing to be removed from.
+    [Parameter]
+    public Guid? GroupID { get; set; }
 
     [Parameter, EditorRequired]
     public Guid BlockID { get; set; }
@@ -19,42 +25,55 @@
     [Parameter, EditorRequired]
     public string Place { get; set; } = string.Empty;
 
+    private bool _isDeleting;
+
     public const string PlaceRow = "row";
     public const string PlacePage = "page";
 
     // The "⋯" button of the block puts this in its popovertarget attribute.
     public static string MenuID(Guid blockID, string place) => $"block-menu-{place}-{blockID:N}";
 
-    private List<ContextMenuItem> MenuItemList =>
-    [
-            ContextMenuItem.Item("Duplicate", Run(new DuplicateBlockAction(GroupID, BlockID)), icon: "content_copy"),
-            ContextMenuItem.Item("Export", Run(new ExportBlockAction(BlockID)), icon: "download"),
-            ContextMenuItem.Separator(),
-            ContextMenuItem.Item("Remove from group", Remove, icon: "remove_circle_outline"),
-            ContextMenuItem.Item("Delete", Delete, isDestructive: true, icon: "delete", confirmText: "Click again to delete")
-    ];
+    private List<Guid> IDList => [BlockID];
+
+    private List<ContextMenuItem> MenuItemList
+    {
+        get
+        {
+            List<ContextMenuItem> list =
+            [
+                    ContextMenuItem.Item("Duplicate", Run(new DuplicateBlockAction(GroupID, BlockID)), icon: "content_copy"),
+                    ContextMenuItem.Item("Export", Run(new ExportBlockAction(BlockID)), icon: "download"),
+                    ContextMenuItem.Separator()
+            ];
+            if (GroupID is { } groupID) list.Add(ContextMenuItem.Item("Remove from group", () => Remove(groupID), icon: "remove_circle_outline"));
+            list.Add(ContextMenuItem.Item("Delete", Delete, isDestructive: true, icon: "delete"));
+
+            return list;
+        }
+    }
 
     // Takes the block out of this group only: the library keeps it, and so does every other group that holds it.
-    private Task Remove()
+    private Task Remove(Guid groupID)
     {
         LeaveBlockPage();
-        Dispatcher.Dispatch(new RemoveBlockFromGroupAction(GroupID, BlockID));
+        Dispatcher.Dispatch(new RemoveBlockFromGroupAction(groupID, BlockID));
         return Task.CompletedTask;
     }
 
-    // Moves the block to the trash: every group loses it.
+    // Asks first what it costs: the dialog moves the block to the trash, and every group loses it.
     private Task Delete()
     {
-        LeaveBlockPage();
-        Dispatcher.Dispatch(new DeleteBlockAction(BlockID));
+        _isDeleting = true;
         return Task.CompletedTask;
     }
 
-    // On the page of the block that goes there is nothing left to show: back to its group.
+    private void ChangeDeletingHandler(bool isOpen) => _isDeleting = isOpen;
+
+    // On the page of the block that goes there is nothing left to show: back to its group, or to the list of blocks.
     private void LeaveBlockPage()
     {
-        bool isOnScreen = FilterLocation.Of(Navigation.ToBaseRelativePath(Navigation.Uri)).IsBlock(GroupID, BlockID);
-        if (isOnScreen) Navigation.NavigateTo(FilterLocation.GroupPath(GroupID));
+        FilterLocation location = FilterLocation.Of(Navigation.ToBaseRelativePath(Navigation.Uri));
+        if (location.BlockID == BlockID) Navigation.NavigateTo(location.Up());
     }
 
     private Func<Task> Run(object action)

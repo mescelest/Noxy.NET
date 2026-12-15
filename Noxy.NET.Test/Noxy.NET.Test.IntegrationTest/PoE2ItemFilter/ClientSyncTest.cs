@@ -1,0 +1,140 @@
+using Noxy.NET.PoE2ItemFilter.Application.Exceptions;
+using Noxy.NET.PoE2ItemFilter.Application.Interfaces;
+using Noxy.NET.PoE2ItemFilter.Application.Models.Sync;
+using Noxy.NET.PoE2ItemFilter.Domain.Enums;
+using Noxy.NET.PoE2ItemFilter.Domain.Models;
+using Noxy.NET.PoE2ItemFilter.Storage;
+
+namespace Noxy.NET.Test.PoE2ItemFilter;
+
+// The app's own client against the real server.
+public class ClientSyncTest : IDisposable
+{
+    private const string Address = "http://localhost";
+
+    private readonly FilterApiFactory _factory = new();
+    private readonly List<string> _folderList = [];
+
+    public void Dispose()
+    {
+        _factory.Dispose();
+        foreach (string folder in _folderList.Where(Directory.Exists)) Directory.Delete(folder, true);
+    }
+
+    private sealed class Catalog : IBaseTypeCatalog
+    {
+        public GameData Data { get; } = new([], []);
+    }
+
+    private sealed class Storage : IAccountStorage
+    {
+        private AccountData? _data;
+
+        public Task<AccountData?> Read() => Task.FromResult(_data);
+
+        public Task Write(AccountData data)
+        {
+            _data = data;
+            return Task.CompletedTask;
+        }
+    }
+
+    // One install of the app: its own folder and its own saved session.
+    private (ServerAccountClient Account, LibraryStoreSwitch Library, LibraryStore Local, Storage Saved) Install()
+    {
+        string folder = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString());
+        _folderList.Add(folder);
+        Catalog catalog = new();
+        Storage saved = new();
+        LibraryStore local = new(folder, new FilterStore(folder, catalog), catalog);
+        ServerAccountClient account = new(_factory.CreateClient(), saved);
+
+        return (account, new(local, account, saved, new(catalog)), local, saved);
+    }
+
+    private static Library Sample()
+    {
+        FilterColor red = new() { Name = "Red", Red = 255, Green = 0, Blue = 0 };
+        LibraryGroup group = new() { Name = "G", BlockIDList = [FilterBlock.Default.ID] };
+
+        return new Library().WithColor(FilterColorTypeEnum.Text, red).WithBlock(FilterBlock.Default).WithGroup(group).WithFilter(new() { Name = "F", GroupRefList = [new() { GroupID = group.ID }] });
+    }
+
+    [Fact]
+    public async Task Upload_Edit_SignOut_ThenAFreshInstall_SeesTheLibrary()
+    {
+        var first = Install();
+        await first.Local.Write(Sample());
+
+        await first.Account.SignUp(Address, FilterApiFactory.OwnerEmail, FilterApiFactory.Password, null, FilterApiFactory.SetupKey);
+        await first.Library.Link(true);
+        Library library = await first.Library.Read();
+        await first.Library.Write(library.WithFilter(library.FilterList[0].ID, x => x with { Name = "Renamed" }));
+        await first.Account.SignOut();
+
+        var second = Install();
+        await second.Account.SignIn(Address, FilterApiFactory.OwnerEmail, FilterApiFactory.Password);
+        await second.Library.Link(false);
+        Library read = await second.Library.Read();
+
+        Assert.Equal(["Renamed"], read.FilterList.Select(x => x.Name));
+        Assert.Single(read.GroupList);
+        Assert.Single(read.BlockList);
+        Assert.Single(read.GetColorList(FilterColorTypeEnum.Text));
+        Assert.Null((await first.Saved.Read())!.RefreshToken);
+    }
+
+    [Fact]
+    public async Task AnExpiredAccessToken_IsRefreshed()
+    {
+        var install = Install();
+        await install.Account.SignUp(Address, FilterApiFactory.OwnerEmail, FilterApiFactory.Password, null, FilterApiFactory.SetupKey);
+        string before = (await install.Saved.Read())!.RefreshToken!;
+
+        // A new client has no access token in memory, only the saved refresh token.
+        ServerAccountClient later = new(_factory.CreateClient(), install.Saved);
+        await later.Read();
+
+        Assert.NotEqual(before, (await install.Saved.Read())!.RefreshToken);
+    }
+
+    [Fact]
+    public async Task WrongPassword_SaysSo()
+    {
+        var install = Install();
+
+        RemoteException exception = await Assert.ThrowsAsync<RemoteException>(() => install.Account.SignIn(Address, "nobody@example.com", FilterApiFactory.Password));
+
+        Assert.NotEmpty(exception.Message);
+        Assert.Null((await install.Saved.Read())?.RefreshToken);
+    }
+
+    [Theory]
+    [InlineData("not an address")]
+    [InlineData("ftp://server")]
+    public async Task ABadAddress_SaysSo(string address)
+    {
+        await Assert.ThrowsAsync<RemoteException>(() => Install().Account.SignIn(address, "a@example.com", FilterApiFactory.Password));
+    }
+
+    [Fact]
+    public async Task Owner_InvitesAndRevokes_AndAGuestGetsNoList()
+    {
+        var owner = Install();
+        await owner.Account.SignUp(Address, FilterApiFactory.OwnerEmail, FilterApiFactory.Password, null, FilterApiFactory.SetupKey);
+        await owner.Account.SetRegistrationMode(RegistrationModeEnum.InviteOnly);
+        ResponseInviteCreated invite = await owner.Account.CreateInvite("guest@example.com", 60);
+
+        var guest = Install();
+        await guest.Account.SignUp(Address, "guest@example.com", FilterApiFactory.Password, invite.Code, null);
+
+        Assert.Null(await guest.Account.GetInviteList());
+        Assert.Equal(InviteStatusEnum.Used, (await owner.Account.GetInviteList())!.Single().Status);
+        Assert.Equal(RegistrationModeEnum.InviteOnly, await owner.Account.GetRegistrationMode());
+
+        ResponseInviteCreated other = await owner.Account.CreateInvite("x@example.com", 60);
+        await owner.Account.RevokeInvite(other.ID);
+
+        Assert.Contains((await owner.Account.GetInviteList())!, x => x is { ID: var id, Status: InviteStatusEnum.Revoked } && id == other.ID);
+    }
+}

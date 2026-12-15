@@ -13,7 +13,10 @@
         </Button>
     }
     <span class="spacer"></span>
-    <Button class="add" Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="Add group" title="Add group" @onclick="ClickAddHandler">
+    <Button class="add-library" Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="Add group from library" title="Add group from library" @onclick="ClickAddFromLibraryHandler">
+        <MaterialIcon Icon="library_add" Size="IconSizeEnum.ExtraSmall"/>
+    </Button>
+    <Button class="add" Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="New group" title="New group" @onclick="ClickAddHandler">
         <MaterialIcon Icon="add" Size="IconSizeEnum.ExtraSmall"/>
     </Button>
     <Button class="more" Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="Group list actions" title="Group list actions" aria-haspopup="menu" popovertarget="@MenuID">
@@ -21,6 +24,11 @@
     </Button>
     <ContextMenu ID="@MenuID" ItemList="MenuItemList"/>
 </header>
+
+@if (_isAddFromLibraryOpen)
+{
+    <AddFromLibraryDialog Open="true" OpenChanged="ChangeAddFromLibraryHandler" Kind="LibraryItemKindEnum.Group" AlreadyThere="GroupIDList"/>
+}
 
 @code {
 
@@ -44,6 +52,8 @@
 
     private const string MenuID = "group-list-menu";
 
+    private bool _isAddFromLibraryOpen;
+
     private bool IsEmpty => GroupIDList.Count == 0;
     private bool HasSelection => SelectedCountCurrent > 0;
     private bool IsMixed => HasSelection && !IsAllSelectedCurrent;
@@ -66,6 +76,8 @@
     private Task ChangeAllHandler(bool _) => OnToggleAll.InvokeAsync();
     private Task ClickClearHandler() => OnClearSelection.InvokeAsync();
     private void ClickAddHandler() => Dispatcher.Dispatch(new AddGroupAction());
+    private void ClickAddFromLibraryHandler() => _isAddFromLibraryOpen = true;
+    private void ChangeAddFromLibraryHandler(bool isOpen) => _isAddFromLibraryOpen = isOpen;
 
     private Func<Task> Run(object action)
     {

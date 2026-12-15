@@ -1,0 +1,39 @@
+@inherits BaseComponentElement
+
+@* One choice in the picker. What is in the filter or the group already is shown, and cannot be chosen again. *@
+<button @attributes="AdditionalAttributes" class="@CssClass" type="button" role="option" aria-selected="@AriaSelected" data-selected="@IsSelectedCurrent" disabled="@Item.IsDisabled" title="@Title" @onclick="ClickHandler">
+    <Ellipsis class="name" Text="@Item.Name"/>
+    <span class="summary text-ellipsis">@Item.Summary</span>
+    @if (Item.IsSubscribed)
+    {
+        <MaterialIcon class="subscribed" Icon="cloud_download" Size="IconSizeEnum.Small" title="Kept up to date from online" aria-label="Kept up to date from online"/>
+    }
+    @if (Item.IsDisabled)
+    {
+        <span class="there">@ThereText</span>
+    }
+</button>
+
+@code {
+
+    [Parameter, EditorRequired]
+    public PickerItem Item { get; set; } = new(Guid.Empty, string.Empty, string.Empty, false, false);
+
+    [Parameter]
+    public bool? IsSelected { get; set; }
+    private bool IsSelectedCurrent => IsSelected ?? false;
+
+    // What it says of an item that is there already: "In the filter" or "In the group".
+    [Parameter, EditorRequired]
+    public string ThereText { get; set; } = string.Empty;
+
+    // Raised with the ID of the item.
+    [Parameter]
+    public EventCallback<Guid> OnPick { get; set; }
+
+    private string AriaSelected => IsSelectedCurrent ? "true" : "false";
+    private string? Title => Item.IsDisabled ? ThereText : null;
+
+    private Task ClickHandler() => OnPick.InvokeAsync(Item.ID);
+
+}

@@ -31,6 +31,9 @@
 /* A path is read from end to end, but a field as wide as the window is not easier to read. */
 .fields {
     display: flex;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
     flex-flow: column;
     row-gap: var(--size-gap-sm);
     box-sizing: border-box;

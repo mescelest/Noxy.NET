@@ -1,0 +1,36 @@
+@inject IStateSelection<LibraryState, IReadOnlyList<FilterBlock>> BlockListSelection
+@inject IDispatcher Dispatcher
+@using Noxy.NET.PoE2ItemFilter.Presentation.Features.Libraries
+@inherits BaseComponentElementFluxor
+
+<LibraryList @attributes="AdditionalAttributes" class="@CssClass" Kind="block" TotalCount="TotalCount" ShownCount="ShownCount" EmptyDescription="A block is kept here and used by any group that holds it." @bind-Search="_search">
+    <Actions>
+        <Button class="action" Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="New block" title="New block" @onclick="ClickAddHandler">
+            <MaterialIcon Icon="add" Size="IconSizeEnum.ExtraSmall"/>
+        </Button>
+    </Actions>
+    <ChildContent>
+        @foreach (FilterBlock block in ShownList)
+        {
+            <LibraryBlockRow @key="block.ID" BlockID="block.ID"/>
+        }
+    </ChildContent>
+</LibraryList>
+
+@code {
+
+    private string _search = string.Empty;
+
+    private List<FilterBlock> ShownList => [.. new NameSearch(_search).Apply(BlockListSelection.Value, x => x.Name)];
+    private int TotalCount => BlockListSelection.Value.Count;
+    private int ShownCount => ShownList.Count;
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        BlockListSelection.Select(LibrarySelectors.SelectBlockList());
+    }
+
+    private void ClickAddHandler() => Dispatcher.Dispatch(new AddBlockAction(null));
+
+}

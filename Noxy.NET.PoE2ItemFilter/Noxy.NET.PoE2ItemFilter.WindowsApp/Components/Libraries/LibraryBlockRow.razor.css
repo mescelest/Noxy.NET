@@ -1,0 +1,16 @@
+/* The preview is the same width for every block and as high as an input, however long the name: the name is cut inside it. */
+.chip {
+    flex: 0 0 auto;
+    width: calc(var(--size-column) * 0.8);
+    height: var(--size-control-input);
+}
+
+.visibility {
+    flex: 0 0 auto;
+    color: var(--color-muted);
+}
+
+.outdated {
+    flex: 0 0 auto;
+    color: var(--color-warning);
+}

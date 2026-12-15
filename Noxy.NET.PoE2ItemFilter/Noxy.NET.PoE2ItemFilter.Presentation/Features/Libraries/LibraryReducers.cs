@@ -9,6 +9,10 @@ public static class LibraryReducers
 {
     #region -- The library --
 
+    // While the library is read nothing is written: an older one would be sent over what is being read.
+    [ReducerMethod(typeof(LibraryLoadAction))]
+    public static LibraryState ReduceLoad(LibraryState state) => state with { IsLoading = true };
+
     [ReducerMethod]
     public static LibraryState ReduceLoaded(LibraryState state, LibraryLoadedAction action)
     {
@@ -112,12 +116,15 @@ public static class LibraryReducers
     [ReducerMethod]
     public static LibraryState ReduceDuplicateBlock(LibraryState state, DuplicateBlockAction action)
     {
-        if (!state.Library.TryGetBlock(action.BlockID, out FilterBlock? block) || !state.Library.TryGetGroup(action.GroupID, out LibraryGroup? group)) return state;
+        if (!state.Library.TryGetBlock(action.BlockID, out FilterBlock? block)) return state;
 
         FilterBlock copy = block.CopyWithNewIDs() with { Origin = null, PublishLink = null };
+        if (action.GroupID is not { } groupID) return state.WithLibrary(state.Library.WithBlock(copy));
+        if (!state.Library.TryGetGroup(groupID, out LibraryGroup? group)) return state;
+
         int index = group.BlockIDList.ToList().IndexOf(block.ID);
 
-        return state.WithLibrary(state.Library.WithBlock(copy).WithGroup(action.GroupID, g => g.WithBlockAdded(copy.ID, index == -1 ? null : index + 1)));
+        return state.WithLibrary(state.Library.WithBlock(copy).WithGroup(groupID, g => g.WithBlockAdded(copy.ID, index == -1 ? null : index + 1)));
     }
 
     [ReducerMethod]
@@ -127,6 +134,16 @@ public static class LibraryReducers
     public static LibraryState ReduceAddBlockToGroup(LibraryState state, AddBlockToGroupAction action)
     {
         return state.Library.TryGetBlock(action.BlockID, out _) ? state.WithLibrary(state.Library.WithGroup(action.GroupID, group => group.WithBlockAdded(action.BlockID, action.Index))) : state;
+    }
+
+    [ReducerMethod]
+    public static LibraryState ReduceAddBlockCopyToGroup(LibraryState state, AddBlockCopyToGroupAction action)
+    {
+        if (!state.Library.TryGetBlock(action.BlockID, out FilterBlock? block) || !state.Library.TryGetGroup(action.GroupID, out _)) return state;
+
+        FilterBlock copy = block.CopyWithNewIDs() with { Origin = null, PublishLink = null };
+
+        return state.WithLibrary(state.Library.WithBlock(copy).WithGroup(action.GroupID, group => group.WithBlockAdded(copy.ID, action.Index)));
     }
 
     [ReducerMethod]
@@ -154,7 +171,7 @@ public static class LibraryReducers
         LibraryGroup group = new() { Name = "New group", BlockIDList = [block.ID] };
         Library library = state.Library.WithBlock(block).WithGroup(group);
 
-        if (state.OpenFilterID is { } filterID) library = library.WithFilter(filterID, filter => filter.WithGroupAdded(group.ID));
+        if (action.ToOpenFilter && state.OpenFilterID is { } filterID) library = library.WithFilter(filterID, filter => filter.WithGroupAdded(group.ID));
 
         return state.WithLibrary(library);
     }
@@ -213,6 +230,14 @@ public static class LibraryReducers
     }
 
     [ReducerMethod]
+    public static LibraryState ReduceDuplicateFilter(LibraryState state, DuplicateFilterAction action)
+    {
+        if (!state.Library.TryGetFilter(action.FilterID, out Filter? filter)) return state;
+
+        return state.WithLibrary(state.Library.WithFilter(filter with { ID = Guid.CreateVersion7(), Origin = null, PublishLink = null }));
+    }
+
+    [ReducerMethod]
     public static LibraryState ReduceDeleteFilter(LibraryState state, DeleteFilterAction action)
     {
         Library library = state.Library.WithoutFilter(action.FilterID);
@@ -233,6 +258,25 @@ public static class LibraryReducers
     public static LibraryState ReduceAddGroupToFilter(LibraryState state, AddGroupToFilterAction action)
     {
         return state.Library.TryGetGroup(action.GroupID, out _) ? Filter(state, action.FilterID, filter => filter.WithGroupAdded(action.GroupID, action.Index)) : state;
+    }
+
+    [ReducerMethod]
+    public static LibraryState ReduceAddGroupCopyToFilter(LibraryState state, AddGroupCopyToFilterAction action)
+    {
+        if (!state.Library.TryGetGroup(action.GroupID, out LibraryGroup? group) || (action.FilterID ?? state.OpenFilterID) is not { } filterID) return state;
+
+        Library library = state.Library;
+        List<Guid> copyIDList = [];
+        foreach (FilterBlock block in library.BlocksOf(group).ToList())
+        {
+            FilterBlock blockCopy = block.CopyWithNewIDs() with { Origin = null, PublishLink = null };
+            library = library.WithBlock(blockCopy);
+            copyIDList.Add(blockCopy.ID);
+        }
+
+        LibraryGroup copy = group with { ID = Guid.CreateVersion7(), BlockIDList = copyIDList, Origin = null, PublishLink = null };
+
+        return state.WithLibrary(library.WithGroup(copy).WithFilter(filterID, filter => filter.WithGroupAdded(copy.ID, action.Index)));
     }
 
     [ReducerMethod]
@@ -263,12 +307,15 @@ public static class LibraryReducers
     [ReducerMethod]
     public static LibraryState ReduceRestoreFromTrash(LibraryState state, RestoreFromTrashAction action)
     {
-        Library library = state.Library.Restore(action.EntryID);
+        Library library = state.Library.RestoreWithNeeds(action.EntryID);
         LibraryState restored = state.WithLibrary(library);
 
         // A library that lost its last filter opens the one that returns.
         return restored.OpenFilterID is null ? restored with { OpenFilterID = library.FilterList.FirstOrDefault()?.ID } : restored;
     }
+
+    [ReducerMethod]
+    public static LibraryState ReduceDeleteFromTrash(LibraryState state, DeleteFromTrashAction action) => state.WithLibrary(state.Library.WithoutTrashEntry(action.EntryID));
 
     [ReducerMethod]
     public static LibraryState ReduceEmptyTrash(LibraryState state, EmptyTrashAction action) => state.WithLibrary(state.Library.WithTrashEmptied());

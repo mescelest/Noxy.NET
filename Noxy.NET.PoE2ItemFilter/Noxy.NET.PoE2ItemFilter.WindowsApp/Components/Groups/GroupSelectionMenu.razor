@@ -6,6 +6,11 @@
     <ContextMenu @ref="_menu" ID="group-selection-menu" ItemList="MenuItemList"/>
 </div>
 
+@if (_isDeleting)
+{
+    <DeleteItemDialog Open="true" OpenChanged="ChangeDeletingHandler" Kind="LibraryItemKindEnum.Group" IDList="GroupIDList"/>
+}
+
 @code {
 
     // The ticked groups, in the order shown.
@@ -13,6 +18,7 @@
     public List<Guid> GroupIDList { get; set; } = [];
 
     private ContextMenu? _menu;
+    private bool _isDeleting;
 
     private int Count => GroupIDList.Count;
 
@@ -21,7 +27,7 @@
             ContextMenuItem.Item($"Export selected ({Count})", Export, icon: "download"),
             ContextMenuItem.Item($"Duplicate selected ({Count})", Duplicate, icon: "content_copy"),
             ContextMenuItem.Separator(),
-            ContextMenuItem.Item($"Delete selected ({Count})", Delete, isDestructive: true, icon: "delete", confirmText: "Click again to delete")
+            ContextMenuItem.Item($"Delete selected ({Count})", Delete, isDestructive: true, icon: "delete")
     ];
 
     public async Task OpenAt(MouseEventArgs args)
@@ -43,10 +49,13 @@
         return Task.CompletedTask;
     }
 
+    // Asks first what it costs: the dialog moves the groups to the trash, and every filter that uses one loses it.
     private Task Delete()
     {
-        Dispatcher.Dispatch(new DeleteGroupsAction(GroupIDList));
+        _isDeleting = true;
         return Task.CompletedTask;
     }
+
+    private void ChangeDeletingHandler(bool isOpen) => _isDeleting = isOpen;
 
 }

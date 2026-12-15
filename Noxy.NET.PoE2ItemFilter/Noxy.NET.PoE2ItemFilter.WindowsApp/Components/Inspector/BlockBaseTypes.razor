@@ -72,9 +72,6 @@
 @code {
 
     [Parameter, EditorRequired]
-    public Guid GroupID { get; set; }
-
-    [Parameter, EditorRequired]
     public Guid BlockID { get; set; }
 
     // What is chosen is kept here too, so an outdated item that is unticked stays in the list until the block is left; every change goes to the block at once.

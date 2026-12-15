@@ -355,6 +355,62 @@ public record Library
 
     public Library WithTrashEmptied() => TrashList.Count == 0 ? this : this with { TrashList = [] };
 
+    // The entry dropped for good: its item is not coming back. This library when there is no such entry.
+    public Library WithoutTrashEntry(Guid entryID) => TrashList.Any(x => x.ID == entryID) ? this with { TrashList = [.. TrashList.Where(x => x.ID != entryID)] } : this;
+
+    // The entries that come back with this one: what the item needs and the library does not hold, because it is in the trash too. A block needs the colors of its rules, a group its blocks, a filter its groups, and so on down. The deepest first, so each comes back after what it needs, and the entry itself last. Empty when there is no such entry.
+    public IReadOnlyList<TrashEntry> RestoreSetOf(Guid entryID)
+    {
+        TrashEntry? entry = TrashList.FirstOrDefault(x => x.ID == entryID);
+        if (entry is null) return [];
+
+        List<TrashEntry> set = [];
+        CollectRestoreSet(entry, set);
+
+        return set;
+    }
+
+    // This library with the entry back, and what it needs from the trash.
+    public Library RestoreWithNeeds(Guid entryID)
+    {
+        IReadOnlyList<TrashEntry> set = RestoreSetOf(entryID);
+
+        return set.Aggregate(this, (library, entry) => library.Restore(entry.ID));
+    }
+
+    private void CollectRestoreSet(TrashEntry entry, List<TrashEntry> set)
+    {
+        // An entry already in the set is on the way or done: a loop in what needs what (a hand-edited file) ends here.
+        if (set.Contains(entry)) return;
+
+        foreach (TrashEntry need in NeedsOf(entry)) CollectRestoreSet(need, set);
+
+        if (!set.Contains(entry)) set.Add(entry);
+    }
+
+    // The entries of the trash that the item of the entry needs and the library does not hold.
+    private IEnumerable<TrashEntry> NeedsOf(TrashEntry entry)
+    {
+        return entry.Kind switch
+        {
+            LibraryItemKindEnum.Color => [],
+            LibraryItemKindEnum.Block => TrashedEntries(LibraryItemKindEnum.Color, entry.Block!.RuleList.OfType<FilterRule<FilterColorRef?>>().Select(x => x.Value?.ColorID).OfType<Guid>()),
+            LibraryItemKindEnum.Group => TrashedEntries(LibraryItemKindEnum.Block, entry.Group!.BlockIDList),
+            LibraryItemKindEnum.Filter => TrashedEntries(LibraryItemKindEnum.Group, entry.Filter!.GroupRefList.Select(x => x.GroupID)),
+            _ => throw new InvalidOperationException($"{entry.Kind} is not a kind of library item.")
+        };
+    }
+
+    // The newest entry of each ID that is in the trash and not in the library.
+    private IEnumerable<TrashEntry> TrashedEntries(LibraryItemKindEnum kind, IEnumerable<Guid> idList)
+    {
+        foreach (Guid id in idList.Distinct())
+        {
+            if (Contains(kind, id)) continue;
+            if (TrashList.LastOrDefault(x => x.Kind == kind && x.ItemID == id) is { } trashed) yield return trashed;
+        }
+    }
+
     private static ImmutableList<T> Inserted<T>(IReadOnlyList<T> list, T item, int index)
     {
         ImmutableList<T> result = list.ToImmutableList();

@@ -1,0 +1,5 @@
+.open-text {
+    flex: 0 0 auto;
+    color: var(--color-highlight);
+    font: var(--font-label);
+}

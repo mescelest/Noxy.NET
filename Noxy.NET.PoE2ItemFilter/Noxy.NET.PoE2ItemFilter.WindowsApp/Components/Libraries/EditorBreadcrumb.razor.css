@@ -1,0 +1,45 @@
+.EditorBreadcrumb {
+    display: flex;
+    flex: 0 0 auto;
+    min-width: 0;
+}
+
+.trail {
+    display: flex;
+    flex-flow: row wrap;
+    align-items: center;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font: var(--font-label);
+}
+
+.crumb {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+}
+
+.crumb-link {
+    color: var(--color-muted);
+    text-decoration: none;
+}
+
+.crumb-link:hover {
+    color: var(--color-complementary);
+    text-decoration: underline;
+}
+
+.crumb-link:focus-visible {
+    outline: var(--size-border-width-md) solid var(--color-highlight);
+}
+
+.crumb-here {
+    color: var(--color-complementary);
+}
+
+.crumb ::deep > .separator {
+    flex: 0 0 auto;
+    color: var(--color-muted);
+}

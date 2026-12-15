@@ -14,7 +14,7 @@
     {
         <div @key="row.ID" class="row" role="row">
             <InputControlText class="name" Size="12" aria-label="Color name" @bind-Value:get="@row.Name" @bind-Value:set="e => OnInputColorNameChange(e, row)"/>
-            <InputControlColor @bind-Value:get="@GetColor(row)" @bind-Value:set="e => OnInputColorValueChange(e, row)"/>
+            <ColorValueInput Color="row"/>
             <Button Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="Color actions" title="Color actions" aria-haspopup="menu" popovertarget="@MenuIDOf(row)">
                 <MaterialIcon Icon="more_vert" Size="IconSizeEnum.ExtraSmall"/>
             </Button>
@@ -23,12 +23,23 @@
     }
 </div>
 
+@if (IsDeleting)
+{
+    <DeleteItemDialog Open="true" OpenChanged="ChangeDeletingHandler" Kind="LibraryItemKindEnum.Color" IDList="DeletingIDList"/>
+}
+
 @code {
 
     [Parameter, EditorRequired]
     public FilterColorTypeEnum Type { get; set; }
 
     private IReadOnlyList<FilterColor> ColorList => ColorListSelection.Value;
+
+    // The color the delete dialog is about, while it is open.
+    private Guid? _deletingID;
+
+    private bool IsDeleting => _deletingID is not null;
+    private List<Guid> DeletingIDList => _deletingID is { } id ? [id] : [];
 
     protected override void OnInitialized()
     {
@@ -42,8 +53,20 @@
     [
             ContextMenuItem.Item("Duplicate", () => Run(new DuplicateColorAction(color.ID)), icon: "content_copy"),
             ContextMenuItem.Separator(),
-            ContextMenuItem.Item("Delete", () => Run(new DeleteColorAction(color.ID)), isDestructive: true, icon: "delete", confirmText: "Click again to delete")
+            ContextMenuItem.Item("Delete", () => AskDelete(color.ID), isDestructive: true, icon: "delete")
     ];
+
+    // Asks first what it costs: the dialog moves the color to the trash.
+    private Task AskDelete(Guid colorID)
+    {
+        _deletingID = colorID;
+        return Task.CompletedTask;
+    }
+
+    private void ChangeDeletingHandler(bool isOpen)
+    {
+        if (!isOpen) _deletingID = null;
+    }
 
     private Task Run(object action)
     {
@@ -54,20 +77,6 @@
     private void OnInputColorNameChange(string? value, FilterColor color)
     {
         Dispatcher.Dispatch(new RenameColorAction(color.ID, value ?? string.Empty));
-    }
-
-    private void OnInputColorValueChange(BaseColor? value, FilterColor color)
-    {
-        if (value is null) return;
-
-        RgbColor rgb = value.ToRgb();
-
-        Dispatcher.Dispatch(new SetColorValueAction(color.ID, rgb.Red, rgb.Green, rgb.Blue, (int)Math.Round(rgb.Alpha * 255.0)));
-    }
-
-    private static BaseColor GetColor(FilterColor color)
-    {
-        return new RgbColor(color.Red, color.Green, color.Blue, color.Alpha / 255.0);
     }
 
 }

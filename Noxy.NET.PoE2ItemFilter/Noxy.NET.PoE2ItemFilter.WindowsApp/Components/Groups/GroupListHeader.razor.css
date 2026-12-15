@@ -23,7 +23,7 @@
 }
 
 /* As small as the buttons on the rows below. */
-.GroupListHeader ::deep > .clear, .GroupListHeader ::deep > .add, .GroupListHeader ::deep > .more {
+.GroupListHeader ::deep > .clear, .GroupListHeader ::deep > .add, .GroupListHeader ::deep > .add-library, .GroupListHeader ::deep > .more {
     min-width: var(--size-control-xs);
     min-height: var(--size-control-xs);
 }

@@ -1,0 +1,20 @@
+@inject IState<AccountState> State
+@inject IDispatcher Dispatcher
+@inherits BaseComponentElementFluxor
+
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    <p class="who">Signed in as @State.Value.Email on @State.Value.Address</p>
+
+    <div class="actions">
+        <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" @onclick="SyncHandler">Sync now</Button>
+        <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" @onclick="SignOutHandler">Sign out</Button>
+    </div>
+</div>
+
+@code {
+
+    private void SyncHandler() => Dispatcher.Dispatch(new SyncNowAction());
+
+    private void SignOutHandler() => Dispatcher.Dispatch(new SignOutAction());
+
+}

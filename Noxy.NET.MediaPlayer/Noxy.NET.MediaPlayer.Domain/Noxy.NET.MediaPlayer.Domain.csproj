@@ -12,4 +12,9 @@
         <ProjectReference Include="..\..\Shared\Noxy.NET.Shared\Noxy.NET.Shared.csproj"/>
     </ItemGroup>
 
+    <ItemGroup>
+        <Using Include="Noxy.NET.Abstractions"/>
+        <Using Include="Noxy.NET.Accounts"/>
+    </ItemGroup>
+
 </Project>

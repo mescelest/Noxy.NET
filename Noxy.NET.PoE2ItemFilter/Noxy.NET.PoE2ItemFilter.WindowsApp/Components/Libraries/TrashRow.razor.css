@@ -1,0 +1,51 @@
+/* A fixed height: every entry is two lines, the name and what a restore brings back. The same row as the items of the other lists. */
+.TrashRow {
+    display: flex;
+    align-items: center;
+    column-gap: var(--size-gap-xs);
+    height: var(--size-control-xl);
+    padding-inline: var(--size-gap-xs) var(--size-gap-xxs);
+    border: var(--size-border-width-sm) solid var(--color-offset-primary-lg);
+    border-radius: var(--size-border-radius-md);
+    background: var(--color-offset-primary-sm);
+}
+
+.text {
+    display: flex;
+    flex: 1 1 auto;
+    flex-flow: column;
+    min-width: 0;
+}
+
+.title {
+    display: flex;
+    align-items: baseline;
+    column-gap: var(--size-gap-xs);
+    min-width: 0;
+}
+
+.TrashRow ::deep > .text > .title > .name {
+    flex: 0 1 auto;
+    min-width: 0;
+}
+
+.kind {
+    flex: 0 0 auto;
+    color: var(--color-muted);
+    font: var(--font-label);
+}
+
+.effect {
+    color: var(--color-muted);
+    font: var(--font-label);
+}
+
+.TrashRow ::deep > .restore {
+    flex: 0 0 auto;
+}
+
+.TrashRow ::deep > .more {
+    flex: 0 0 auto;
+    min-width: var(--size-control-xs);
+    min-height: var(--size-control-xs);
+}

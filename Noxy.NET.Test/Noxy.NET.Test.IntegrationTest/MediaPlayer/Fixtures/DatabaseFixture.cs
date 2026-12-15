@@ -1,11 +1,8 @@
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
-using Noxy.NET.MediaPlayer.Application.Configurations;
-using Noxy.NET.MediaPlayer.Application.Handlers.Authentication;
 using Noxy.NET.MediaPlayer.Application.Interfaces;
 using Noxy.NET.MediaPlayer.Application.Services;
-using Noxy.NET.MediaPlayer.Domain.Enums;
 using Noxy.NET.MediaPlayer.Persistence;
 using Noxy.NET.MediaPlayer.Persistence.Mappers;
 using Noxy.NET.Test.MediaPlayer.Fakes;
@@ -43,7 +40,7 @@ public sealed class DatabaseFixture : IDisposable
         PasswordHashService servicePasswordHash = new();
         RegistrationConfig = new(new() { AdministratorEmailList = [OwnerEmail], SetupKey = SetupKey });
         InviteCodes = new();
-        Registration = new(RegistrationConfig, InviteCodes, Time);
+        Registration = new(RegistrationConfig, InviteCodes, new RegistrationPolicy(), Time);
         SignUp = new(UoWFactory, servicePasswordHash, TokenService, Registration, Time);
         SignIn = new(UoWFactory, servicePasswordHash, TokenService);
         SignInGoogle = new(UoWFactory, GoogleTokenService, TokenService, Registration, Time);

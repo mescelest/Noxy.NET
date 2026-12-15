@@ -1,5 +1,3 @@
-using Noxy.NET.MediaPlayer.Application.Configurations;
-
 namespace Noxy.NET.Test.MediaPlayer.Authentication;
 
 public class ConfigGoogleTest

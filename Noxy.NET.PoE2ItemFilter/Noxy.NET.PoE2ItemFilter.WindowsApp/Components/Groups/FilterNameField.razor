@@ -1,0 +1,32 @@
+@inject IStateSelection<LibraryState, string> NameSelection
+@inject IStateSelection<LibraryState, Guid?> FilterIDSelection
+@inject IDispatcher Dispatcher
+@using Noxy.NET.PoE2ItemFilter.Presentation.Features.Libraries
+@inherits BaseComponentElementFluxor
+
+@* The name of the open filter, as the sidebar and the library list show it. *@
+@if (HasFilter)
+{
+    <InputControlText @attributes="AdditionalAttributes" class="@CssClass" Size="24" aria-label="Filter name" @bind-Value:get="@Name" @bind-Value:set="ChangeNameHandler"/>
+}
+
+@code {
+
+    private string Name => NameSelection.Value;
+    private bool HasFilter => FilterIDSelection.Value is not null;
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        NameSelection.Select(LibrarySelectors.SelectOpenFilterName());
+        FilterIDSelection.Select(LibrarySelectors.SelectOpenFilterID());
+    }
+
+    private void ChangeNameHandler(string? value)
+    {
+        if (FilterIDSelection.Value is not { } filterID) return;
+
+        Dispatcher.Dispatch(new RenameFilterAction(filterID, value ?? string.Empty));
+    }
+
+}

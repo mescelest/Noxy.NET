@@ -1,0 +1,49 @@
+@inject IState<AccountState> State
+@inject IDispatcher Dispatcher
+@inherits BaseComponentElementFluxor
+
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    <WebForm T="FormModelAccount" Context="_context" Disabled="State.Value.IsBusy" OnSubmit="Submit">
+        <InputGroupText DisplayName="Server address" @bind-Value="_context.Model.Address"/>
+        <InputGroupText DisplayName="Email" @bind-Value="_context.Model.Email"/>
+        <InputGroupPassword DisplayName="Password" @bind-Value="_context.Model.Password"/>
+
+        <InputControlCheckbox Option="true" @bind-Value:get="_context.Model.IsNew" @bind-Value:set="ChangeNewHandler">
+            <span>Create a new account</span>
+        </InputControlCheckbox>
+
+        @if (_context.Model.IsNew)
+        {
+            <InputGroupText DisplayName="Invite code" @bind-Value="_context.Model.InviteCode"/>
+            <InputGroupPassword DisplayName="Setup key (only the server's owner)" @bind-Value="_context.Model.SetupKey"/>
+        }
+
+        <Button Type="@HTMLButtonTypeEnum.Submit" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" Loading="State.Value.IsBusy">@SubmitText</Button>
+    </WebForm>
+</div>
+
+@code {
+
+    private WebFormContext<FormModelAccount> _context = new(new());
+
+    private string SubmitText => _context.Model.IsNew ? "Create account" : "Sign in";
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        _context = new(new() { Address = State.Value.Address, Email = State.Value.Email });
+    }
+
+    private void ChangeNewHandler(bool value) => _context.Model.IsNew = value;
+
+    private void Submit(WebFormContext<FormModelAccount> context)
+    {
+        FormModelAccount model = context.Model;
+
+        if (model.IsNew) Dispatcher.Dispatch(new SignUpAction(model.Address, model.Email.Trim(), model.Password, Given(model.InviteCode), Given(model.SetupKey)));
+        else Dispatcher.Dispatch(new SignInAction(model.Address, model.Email.Trim(), model.Password));
+    }
+
+    private static string? Given(string? text) => string.IsNullOrWhiteSpace(text) ? null : text.Trim();
+
+}

@@ -14,4 +14,9 @@ public static class AppConstants
     public const string FileGameData = "gamedata.db";
 
     public const string FileSettings = "settings.json";
+
+    public const string AccountKey = "account";
+
+    // A server that does not answer must not hold the app up for long.
+    public const int ServerTimeoutSeconds = 15;
 }

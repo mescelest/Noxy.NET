@@ -1,0 +1,239 @@
+using System.Net;
+using System.Net.Http.Headers;
+using System.Text.Json;
+using Noxy.NET.PoE2ItemFilter.Application.Exceptions;
+using Noxy.NET.PoE2ItemFilter.Application.Interfaces;
+using Noxy.NET.PoE2ItemFilter.Application.Models.Sync;
+
+namespace Noxy.NET.PoE2ItemFilter.Storage;
+
+// The server over HTTP: the account, and the library of the signed-in user. The access token lives only in memory.
+// Nothing here may come back to the caller's thread: a waiting write is finished while the window closes, which blocks that thread.
+public class ServerAccountClient(HttpClient client, IAccountStorage storage) : ILibraryRemote, IAccountSession
+{
+    private const string MessageUnreachable = "The server could not be reached.";
+    private const string MessageSignedOut = "You are signed out. Sign in again.";
+    private const string MessageUnreadable = "The server sent an answer the app cannot read.";
+
+    // A refresh token works once, so calls that arrive together share one refresh.
+    private readonly SemaphoreSlim _refreshGate = new(1, 1);
+
+    private string? _accessToken;
+
+    #region -- Account --
+
+    public async Task SignUp(string address, string email, string password, string? inviteCode, string? setupKey)
+    {
+        await Enter(address, "/Auth/SignUp", email, new RequestSignUp { Email = email, Password = password, InviteCode = inviteCode, SetupKey = setupKey }).ConfigureAwait(false);
+    }
+
+    public async Task SignIn(string address, string email, string password)
+    {
+        await Enter(address, "/Auth/SignIn", email, new RequestSignIn { Email = email, Password = password }).ConfigureAwait(false);
+    }
+
+    public async Task SignOut()
+    {
+        _accessToken = null;
+        if (await storage.Read().ConfigureAwait(false) is { } data) await storage.Write(data with { RefreshToken = null, IsLinked = false }).ConfigureAwait(false);
+    }
+
+    public async Task<IReadOnlyList<ResponseInvite>?> GetInviteList()
+    {
+        using HttpResponseMessage response = await Send(HttpMethod.Get, "/invites", null).ConfigureAwait(false);
+        if (response.StatusCode == HttpStatusCode.Forbidden) return null;
+
+        return await ReadBody<List<ResponseInvite>>(response).ConfigureAwait(false);
+    }
+
+    public async Task<ResponseInviteOptions> GetInviteOptions()
+    {
+        using HttpResponseMessage response = await Send(HttpMethod.Get, "/invites/options", null).ConfigureAwait(false);
+
+        return await ReadBody<ResponseInviteOptions>(response).ConfigureAwait(false);
+    }
+
+    public async Task<ResponseInviteCreated> CreateInvite(string email, int expiryMinutes)
+    {
+        using HttpResponseMessage response = await Send(HttpMethod.Post, "/invites", new RequestInviteCreate { Email = email, ExpiryMinutes = expiryMinutes }).ConfigureAwait(false);
+
+        return await ReadBody<ResponseInviteCreated>(response).ConfigureAwait(false);
+    }
+
+    public async Task RevokeInvite(Guid id)
+    {
+        using HttpResponseMessage response = await Send(HttpMethod.Delete, $"/invites/{id}", null).ConfigureAwait(false);
+        await Ensure(response).ConfigureAwait(false);
+    }
+
+    public async Task<RegistrationModeEnum> GetRegistrationMode()
+    {
+        using HttpResponseMessage response = await Send(HttpMethod.Get, "/Auth/RegistrationMode", null).ConfigureAwait(false);
+
+        return (await ReadBody<ResponseRegistrationMode>(response).ConfigureAwait(false)).Mode;
+    }
+
+    public async Task SetRegistrationMode(RegistrationModeEnum mode)
+    {
+        using HttpResponseMessage response = await Send(HttpMethod.Put, "/registration-mode", new { mode = mode.ToString() }).ConfigureAwait(false);
+        await Ensure(response).ConfigureAwait(false);
+    }
+
+    #endregion -- Account --
+
+    #region -- Library --
+
+    public async Task<LibrarySnapshot> Read()
+    {
+        using HttpResponseMessage response = await Send(HttpMethod.Get, "/library", null).ConfigureAwait(false);
+
+        return await ReadBody<LibrarySnapshot>(response).ConfigureAwait(false);
+    }
+
+    public async Task<PushResult> Push(LibraryPush push)
+    {
+        using HttpResponseMessage response = await Send(HttpMethod.Put, "/library", push).ConfigureAwait(false);
+
+        // A refused push answers with the server's revision, not with a problem.
+        if (response.StatusCode == HttpStatusCode.Conflict) return await Parse<PushResult>(response).ConfigureAwait(false);
+
+        return await ReadBody<PushResult>(response).ConfigureAwait(false);
+    }
+
+    #endregion -- Library --
+
+    private async Task Enter<TRequest>(string address, string path, string email, TRequest request)
+    {
+        string server = Normalize(address);
+
+        using HttpResponseMessage response = await Transmit(() => new(HttpMethod.Post, server + path) { Content = JsonContent.Create(request) }).ConfigureAwait(false);
+        ResponseAuthentication tokens = await ReadBody<ResponseAuthentication>(response).ConfigureAwait(false);
+
+        _accessToken = tokens.AccessToken;
+        await storage.Write(new(server, email, tokens.RefreshToken, false, -1)).ConfigureAwait(false);
+    }
+
+    private static string Normalize(string address)
+    {
+        if (!Uri.TryCreate(address.Trim(), UriKind.Absolute, out Uri? uri) || (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
+        {
+            throw new RemoteException("The server address must start with http:// or https://.");
+        }
+
+        return uri.ToString().TrimEnd('/');
+    }
+
+    private async Task<HttpResponseMessage> Send(HttpMethod method, string path, object? body)
+    {
+        string? used = _accessToken ?? await Refresh(null).ConfigureAwait(false);
+        HttpResponseMessage response = await Authorized(method, path, body, used).ConfigureAwait(false);
+        if (response.StatusCode != HttpStatusCode.Unauthorized) return response;
+
+        response.Dispose();
+
+        return await Authorized(method, path, body, await Refresh(used).ConfigureAwait(false)).ConfigureAwait(false);
+    }
+
+    private async Task<HttpResponseMessage> Authorized(HttpMethod method, string path, object? body, string? token)
+    {
+        AccountData data = await SignedIn().ConfigureAwait(false);
+
+        return await Transmit(() => new(method, data.Address + path)
+        {
+            Content = body is null ? null : JsonContent.Create(body, body.GetType()),
+            Headers = { Authorization = new AuthenticationHeaderValue("Bearer", token) }
+        }).ConfigureAwait(false);
+    }
+
+    private async Task<string?> Refresh(string? stale)
+    {
+        await _refreshGate.WaitAsync().ConfigureAwait(false);
+        try
+        {
+            if (_accessToken != stale) return _accessToken;
+
+            AccountData data = await SignedIn().ConfigureAwait(false);
+            using HttpResponseMessage response = await Transmit(() => new(HttpMethod.Post, data.Address + "/Auth/Refresh") { Content = JsonContent.Create(new RequestRefresh { RefreshToken = data.RefreshToken! }) }).ConfigureAwait(false);
+
+            if (response.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.BadRequest)
+            {
+                await SignOut().ConfigureAwait(false);
+                throw new RemoteException(MessageSignedOut);
+            }
+
+            ResponseAuthentication tokens = await ReadBody<ResponseAuthentication>(response).ConfigureAwait(false);
+            await storage.Write((await SignedIn().ConfigureAwait(false)) with { RefreshToken = tokens.RefreshToken }).ConfigureAwait(false);
+
+            return _accessToken = tokens.AccessToken;
+        }
+        finally
+        {
+            _refreshGate.Release();
+        }
+    }
+
+    private async Task<AccountData> SignedIn()
+    {
+        return await storage.Read().ConfigureAwait(false) is { IsSignedIn: true } data ? data : throw new RemoteException(MessageSignedOut);
+    }
+
+    private async Task<HttpResponseMessage> Transmit(Func<HttpRequestMessage> create)
+    {
+        try
+        {
+            using HttpRequestMessage request = create();
+
+            return await client.SendAsync(request).ConfigureAwait(false);
+        }
+        catch (Exception exception) when (exception is HttpRequestException or OperationCanceledException)
+        {
+            throw new RemoteException(MessageUnreachable);
+        }
+    }
+
+    private static async Task<T> ReadBody<T>(HttpResponseMessage response)
+    {
+        await Ensure(response).ConfigureAwait(false);
+
+        return await Parse<T>(response).ConfigureAwait(false);
+    }
+
+    private static async Task<T> Parse<T>(HttpResponseMessage response)
+    {
+        try
+        {
+            return await response.Content.ReadFromJsonAsync<T>().ConfigureAwait(false) ?? throw new RemoteException(MessageUnreadable);
+        }
+        catch (Exception exception) when (exception is JsonException or NotSupportedException)
+        {
+            throw new RemoteException(MessageUnreadable);
+        }
+    }
+
+    // The server explains a refusal in the problem it sends: the fields that are wrong, or a title.
+    private static async Task Ensure(HttpResponseMessage response)
+    {
+        if (response.IsSuccessStatusCode) return;
+        if (response.StatusCode == HttpStatusCode.TooManyRequests) throw new RemoteException("Too many tries. Wait a minute and try again.");
+
+        string? message = null;
+        try
+        {
+            using JsonDocument problem = JsonDocument.Parse(await response.Content.ReadAsStringAsync().ConfigureAwait(false));
+            if (problem.RootElement.TryGetProperty("errors", out JsonElement errors))
+            {
+                message = string.Join(" ", errors.EnumerateObject().SelectMany(x => x.Value.EnumerateArray()).Select(x => x.GetString()));
+            }
+            else if (problem.RootElement.TryGetProperty("title", out JsonElement title))
+            {
+                message = title.GetString();
+            }
+        }
+        catch (Exception exception) when (exception is JsonException or InvalidOperationException)
+        {
+            // Not a problem body: the status is all there is to say.
+        }
+
+        throw new RemoteException(message ?? $"The server answered {(int)response.StatusCode}.");
+    }
+}

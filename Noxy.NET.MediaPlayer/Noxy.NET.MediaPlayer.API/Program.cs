@@ -4,6 +4,7 @@ using Noxy.NET.MediaPlayer.API;
 using Noxy.NET.MediaPlayer.API.Configurations;
 using Noxy.NET.MediaPlayer.API.Hubs;
 using Noxy.NET.MediaPlayer.Application;
+using Noxy.NET.MediaPlayer.Domain.Declarations;
 
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
@@ -31,6 +32,7 @@ builder.Services.AddApiRateLimiting();
 builder.Services.AddApiAuthentication();
 builder.Services.AddApiSignalR();
 builder.Services.AddApiResponseCompression();
+builder.Services.AddSingleton(new AccountServerIdentity(ServerIdentity.Name));
 builder.Services.AddControllers();
 
 WebApplication app = builder.Build();

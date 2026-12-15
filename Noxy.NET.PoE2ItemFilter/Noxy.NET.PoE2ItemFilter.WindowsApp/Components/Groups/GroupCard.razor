@@ -45,7 +45,7 @@
     private ResolvedGroup Group => GroupSelection.Value!;
     private bool Exists => GroupSelection.Value is not null;
     private string Name => string.IsNullOrWhiteSpace(Group.Name) ? "Unnamed group" : Group.Name;
-    private string Href => $"group/{GroupID}";
+    private string Href => FilterLocation.GroupPath(GroupID);
     private string MenuID => GroupContextMenu.MenuID(GroupID, GroupContextMenu.PlaceCard);
     private string ActionsLabel => $"Actions for {Name}";
     private string CountsText => $"{CountText.Of(Group.BlockCount, "block")} · {CountText.Of(Group.RuleCount, "rule")}";

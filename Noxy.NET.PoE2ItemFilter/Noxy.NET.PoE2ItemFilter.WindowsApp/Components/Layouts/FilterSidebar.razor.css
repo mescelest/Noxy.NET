@@ -183,7 +183,14 @@
     }
 }
 
-.settings-link {
+.footer {
+    display: flex;
+    flex: 0 0 auto;
+    flex-flow: column;
+    row-gap: var(--size-gap-tiny);
+}
+
+.footer-link {
     display: flex;
     flex: 0 0 auto;
     align-items: center;
@@ -195,14 +202,14 @@
     text-decoration: none;
 }
 
-.settings-link:hover {
+.footer-link:hover {
     background: var(--color-offset-primary-md);
 }
 
-.settings-link[data-active] {
+.footer-link[data-active] {
     background: var(--color-offset-primary-lg);
 }
 
-.settings-link:focus-visible {
+.footer-link:focus-visible {
     outline: var(--size-border-width-md) solid var(--color-highlight);
 }

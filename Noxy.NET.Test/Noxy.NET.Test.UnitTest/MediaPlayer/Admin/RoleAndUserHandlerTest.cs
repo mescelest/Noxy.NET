@@ -1,6 +1,6 @@
-using Noxy.NET.MediaPlayer.Application.Configurations;
 using Noxy.NET.MediaPlayer.Application.Handlers.Admin;
 using Noxy.NET.MediaPlayer.Application.Models.Authentication;
+using Noxy.NET.MediaPlayer.Application.Services;
 using Noxy.NET.MediaPlayer.Domain.Entities;
 using Noxy.NET.MediaPlayer.Domain.Enums;
 using Noxy.NET.MediaPlayer.Domain.Exceptions;
@@ -360,7 +360,7 @@ public class RoleAndUserHandlerTest
     {
         await new HandlerRegistrationModeSet(_factory).Handle(new(RegistrationModeEnum.InviteOnly), Token).AsTask();
 
-        ResponseRegistrationMode response = await new HandlerRegistrationMode(_factory).Handle(new(), Token).AsTask();
+        ResponseRegistrationMode response = await new HandlerRegistrationMode(_factory, new RegistrationPolicy()).Handle(new(), Token).AsTask();
 
         Assert.Equal(RegistrationModeEnum.InviteOnly, response.Mode);
     }

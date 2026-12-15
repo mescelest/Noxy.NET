@@ -9,7 +9,12 @@
     </PropertyGroup>
 
     <ItemGroup>
+        <Using Include="Noxy.NET.Accounts"/>
+    </ItemGroup>
+
+    <ItemGroup>
         <ProjectReference Include="..\Noxy.NET.PoE2ItemFilter.Domain\Noxy.NET.PoE2ItemFilter.Domain.csproj"/>
+        <ProjectReference Include="..\..\Shared\Noxy.NET.Shared\Noxy.NET.Shared.csproj"/>
     </ItemGroup>
 
 </Project>

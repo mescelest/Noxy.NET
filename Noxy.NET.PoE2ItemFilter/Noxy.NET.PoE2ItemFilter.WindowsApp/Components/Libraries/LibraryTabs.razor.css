@@ -1,0 +1,50 @@
+/* As high as the window and no higher: the tabs stay where they are and the list of the chosen one is under them. */
+.LibraryTabs {
+    display: flex;
+    flex-flow: column;
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+/* The tabs are the ones of the colors in the sidebar: a line under each, the chosen one in the strong colour. */
+.tab-list {
+    display: flex;
+    flex: 0 0 auto;
+    flex-flow: row;
+}
+
+.tab {
+    padding: var(--size-gap-xxs) var(--size-gap-sm);
+    border-bottom: var(--size-border-width-sm) solid var(--color-muted);
+    color: var(--color-muted);
+    font: var(--font-divider);
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.tab:hover {
+    color: var(--color-complementary);
+}
+
+.tab[data-selected] {
+    border-bottom: var(--size-border-width-sm) solid var(--color-complementary);
+    color: var(--color-complementary);
+}
+
+.tab:focus-visible {
+    outline: var(--size-border-width-md) solid var(--color-highlight);
+}
+
+/* The line continues to the edge of the page, after the last tab. */
+.tab-list::after {
+    content: "";
+    flex: 1 1 auto;
+    border-bottom: var(--size-border-width-sm) solid var(--color-muted);
+}
+
+.panel {
+    display: flex;
+    flex-flow: column;
+    flex: 1 1 auto;
+    min-height: 0;
+}

@@ -1,0 +1,36 @@
+@inject IStateSelection<LibraryState, IReadOnlyList<Filter>> FilterListSelection
+@inject IDispatcher Dispatcher
+@using Noxy.NET.PoE2ItemFilter.Presentation.Features.Libraries
+@inherits BaseComponentElementFluxor
+
+<LibraryList @attributes="AdditionalAttributes" class="@CssClass" Kind="filter" TotalCount="TotalCount" ShownCount="ShownCount" EmptyDescription="A filter is the groups you choose, in the order you choose them." @bind-Search="_search">
+    <Actions>
+        <Button class="action" Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="New filter" title="New filter" @onclick="ClickAddHandler">
+            <MaterialIcon Icon="add" Size="IconSizeEnum.ExtraSmall"/>
+        </Button>
+    </Actions>
+    <ChildContent>
+        @foreach (Filter filter in ShownList)
+        {
+            <LibraryFilterRow @key="filter.ID" FilterID="filter.ID"/>
+        }
+    </ChildContent>
+</LibraryList>
+
+@code {
+
+    private string _search = string.Empty;
+
+    private List<Filter> ShownList => [.. new NameSearch(_search).Apply(FilterListSelection.Value, x => x.Name)];
+    private int TotalCount => FilterListSelection.Value.Count;
+    private int ShownCount => ShownList.Count;
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        FilterListSelection.Select(LibrarySelectors.SelectFilterList());
+    }
+
+    private void ClickAddHandler() => Dispatcher.Dispatch(new AddFilterAction());
+
+}

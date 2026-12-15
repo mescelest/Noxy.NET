@@ -1,0 +1,116 @@
+@using System.Diagnostics.CodeAnalysis
+@inherits BaseComponentElement
+
+@* One item of a list of the library. The name opens the item (a link, or a click for what has no page of its own). Rename, Duplicate and Delete are in its menu, and the same for every kind. *@
+<div @attributes="AdditionalAttributes" class="@CssClass" role="listitem" data-active="@IsActiveCurrent">
+    @Start
+    <a class="open" href="@Href" @onclick="ClickOpenHandler">
+        <Ellipsis class="name" Text="@Name"/>
+        <span class="summary text-ellipsis">@Summary</span>
+    </a>
+    @End
+    <Button class="more" Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@ActionsLabel" aria-haspopup="menu" popovertarget="@MenuID">
+        <MaterialIcon Icon="more_vert" Size="IconSizeEnum.ExtraSmall"/>
+    </Button>
+    <ContextMenu ID="@MenuID" ItemList="MenuItemList"/>
+</div>
+
+@if (_isRenaming)
+{
+    <LibraryRenameDialog Open="true" OpenChanged="ChangeRenamingHandler" Title="@RenameTitle" Name="@Name" OnRename="RenameHandler"/>
+}
+
+@if (_isDeleting)
+{
+    <DeleteItemDialog Open="true" OpenChanged="ChangeDeletingHandler" Kind="Kind" IDList="IDList"/>
+}
+
+@code {
+
+    // As it is shown. A name the user left empty comes as the caller's own word for it ("Unnamed block").
+    [Parameter, EditorRequired]
+    public string Name { get; set; } = string.Empty;
+
+    [Parameter, AllowNull]
+    public string Summary { get => field ??= string.Empty; set; }
+
+    // Where the name leads. Null when there is no page of the item.
+    [Parameter]
+    public string? Href { get; set; }
+
+    [Parameter]
+    public bool? IsActive { get; set; }
+    private bool IsActiveCurrent => IsActive ?? false;
+
+    // An element ID must be one on the screen: the caller makes it from the kind and the ID of the item.
+    [Parameter, EditorRequired]
+    public string MenuID { get; set; } = string.Empty;
+
+    // The head of the dialog that asks for the new name: "Rename block".
+    [Parameter, EditorRequired]
+    public string RenameTitle { get; set; } = string.Empty;
+
+    // What lies before the name (a preview, a color) and after it.
+    [Parameter]
+    public RenderFragment? Start { get; set; }
+
+    [Parameter]
+    public RenderFragment? End { get; set; }
+
+    [Parameter]
+    public EventCallback OnOpen { get; set; }
+
+    // The new name, as the user typed it in the dialog.
+    [Parameter]
+    public EventCallback<string> OnRename { get; set; }
+
+    [Parameter]
+    public EventCallback OnDuplicate { get; set; }
+
+    // What the item is and which: the delete dialog says what a delete costs, and moves the item to the trash.
+    [Parameter, EditorRequired]
+    public LibraryItemKindEnum Kind { get; set; }
+
+    [Parameter, EditorRequired]
+    public Guid ID { get; set; }
+
+    private bool _isRenaming;
+    private bool _isDeleting;
+
+    private List<Guid> IDList => [ID];
+    private string ActionsLabel => $"Actions for {Name}";
+
+    private List<ContextMenuItem> MenuItemList =>
+    [
+            ContextMenuItem.Item("Rename", ClickRenameHandler, icon: "edit"),
+            ContextMenuItem.Item("Duplicate", ClickDuplicateHandler, icon: "content_copy"),
+            ContextMenuItem.Separator(),
+            ContextMenuItem.Item("Delete", ClickDeleteHandler, isDestructive: true, icon: "delete")
+    ];
+
+    private Task ClickOpenHandler() => OnOpen.InvokeAsync();
+
+    private Task ClickRenameHandler()
+    {
+        _isRenaming = true;
+        return Task.CompletedTask;
+    }
+
+    private Task ClickDuplicateHandler() => OnDuplicate.InvokeAsync();
+
+    private Task ClickDeleteHandler()
+    {
+        _isDeleting = true;
+        return Task.CompletedTask;
+    }
+
+    private void ChangeRenamingHandler(bool isOpen) => _isRenaming = isOpen;
+    private void ChangeDeletingHandler(bool isOpen) => _isDeleting = isOpen;
+
+    private Task RenameHandler(string name)
+    {
+        _isRenaming = false;
+        return OnRename.InvokeAsync(name);
+    }
+
+}

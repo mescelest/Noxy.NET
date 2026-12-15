@@ -1,4 +1,5 @@
 @inject IStateSelection<LibraryState, FilterBlock?> BlockSelection
+@inject NavigationManager Navigation
 @using Noxy.NET.PoE2ItemFilter.Presentation.Features.Libraries
 @inherits BaseComponentElementFluxor
 
@@ -34,7 +35,8 @@
 
     private FilterBlock Block => BlockSelection.Value!;
     private bool Exists => BlockSelection.Value is not null;
-    private string Href => FilterLocation.BlockPath(GroupID, BlockID);
+    // The page of the block comes back to this group, and to the library when this page was opened from it.
+    private string Href => FilterLocation.BlockPath(GroupID, BlockID, FilterLocation.Of(Navigation.ToBaseRelativePath(Navigation.Uri)).IsFromLibrary);
     private string MenuID => BlockContextMenu.MenuID(BlockID, BlockContextMenu.PlaceRow);
     private string VisibilityIcon => Block.IsShow ? "visibility" : "visibility_off";
     private string VisibilityText => Block.IsShow ? "Show" : "Hide";

@@ -13,48 +13,6 @@ public class EntityToTableMapper : IEntityToTableMapper
 {
     #region -- Authentication --
 
-    public TableExternalLogin Map(EntityExternalLogin entity)
-    {
-        return new()
-        {
-            ID = entity.ID,
-            TimeCreated = entity.TimeCreated,
-            Provider = entity.Provider,
-            ProviderKey = entity.ProviderKey,
-            UserID = entity.UserID
-        };
-    }
-
-    public TableRefreshToken Map(EntityRefreshToken entity)
-    {
-        return new()
-        {
-            ID = entity.ID,
-            TimeCreated = entity.TimeCreated,
-            TokenHash = entity.TokenHash,
-            TimeExpires = entity.TimeExpires,
-            TimeRevoked = entity.TimeRevoked,
-            UserID = entity.UserID
-        };
-    }
-
-    public TableUser Map(EntityUser entity)
-    {
-        return new()
-        {
-            ID = entity.ID,
-            TimeCreated = entity.TimeCreated,
-            Email = entity.Email,
-            IsEmailVerified = entity.IsEmailVerified,
-            PasswordHash = entity.PasswordHash,
-            ExternalLoginList = [.. entity.ExternalLoginList.Select(Map)],
-            RoleID = entity.RoleID,
-            State = entity.State,
-            TimeRemoved = entity.TimeRemoved,
-            InviteID = entity.InviteID
-        };
-    }
-
     public TableRole Map(EntityRole entity)
     {
         return new()
@@ -64,21 +22,6 @@ public class EntityToTableMapper : IEntityToTableMapper
             Name = entity.Name,
             NameKey = entity.Name.Trim().ToLowerInvariant(),
             Rights = entity.Rights
-        };
-    }
-
-    public TableInvite Map(EntityInvite entity)
-    {
-        return new()
-        {
-            ID = entity.ID,
-            TimeCreated = entity.TimeCreated,
-            EmailBound = entity.EmailBound,
-            CodeHash = entity.CodeHash,
-            CreatedByUserID = entity.CreatedByUserID,
-            TimeExpires = entity.TimeExpires,
-            UsedByUserID = entity.UsedByUserID,
-            TimeRevoked = entity.TimeRevoked
         };
     }
 

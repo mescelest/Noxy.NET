@@ -1,0 +1,54 @@
+/* A fixed height: every item is one row, whatever it holds. The same row as a group on the overview and a block on the page of a group. */
+.LibraryRow {
+    display: flex;
+    align-items: center;
+    column-gap: var(--size-gap-xs);
+    height: var(--size-control-xl);
+    padding-inline: var(--size-gap-xs) var(--size-gap-xxs);
+    border: var(--size-border-width-sm) solid var(--color-offset-primary-lg);
+    border-radius: var(--size-border-radius-md);
+    background: var(--color-offset-primary-sm);
+}
+
+.LibraryRow:hover {
+    background: var(--color-offset-primary-md);
+}
+
+.LibraryRow[data-active] {
+    border-color: var(--color-highlight);
+    background: var(--color-offset-primary-md);
+}
+
+.open {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    column-gap: var(--size-gap-xs);
+    min-width: 0;
+    height: 100%;
+    color: var(--color-complementary);
+    text-decoration: none;
+}
+
+.open:focus-visible {
+    outline: var(--size-border-width-md) solid var(--color-highlight);
+}
+
+.open ::deep > .name {
+    flex: 0 1 auto;
+    min-width: 0;
+}
+
+/* Right after the name, and takes the room up to what the row shows at its end. */
+.summary {
+    flex: 1 1 auto;
+    min-width: 0;
+    color: var(--color-muted);
+    font: var(--font-label);
+}
+
+.LibraryRow ::deep > .more {
+    flex: 0 0 auto;
+    min-width: var(--size-control-xs);
+    min-height: var(--size-control-xs);
+}

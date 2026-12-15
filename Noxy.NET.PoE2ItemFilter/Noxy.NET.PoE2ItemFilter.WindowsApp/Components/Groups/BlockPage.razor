@@ -1,4 +1,5 @@
 @inject IStateSelection<LibraryState, bool> ExistsSelection
+@inject NavigationManager Navigation
 @using Noxy.NET.PoE2ItemFilter.Presentation.Features.Libraries
 @inherits BaseComponentElementFluxor
 
@@ -10,7 +11,7 @@
     else
     {
         <EmptyState Title="This block is not in the library" Description="It may have been deleted.">
-            <a href="">Back to the overview</a>
+            <a href="@BackHref">Back</a>
         </EmptyState>
     }
 </div>
@@ -18,12 +19,16 @@
 @code {
 
     [Parameter, EditorRequired]
-    public Guid GroupID { get; set; }
-
-    [Parameter, EditorRequired]
     public Guid BlockID { get; set; }
 
+    // The group the block was opened from, when it was opened from one.
+    [Parameter]
+    public Guid? GroupID { get; set; }
+
     private bool Exists => ExistsSelection.Value;
+
+    // One level up from where the page is: the group, or the list of blocks.
+    private string BackHref => FilterLocation.Of(Navigation.ToBaseRelativePath(Navigation.Uri)).Up();
 
     protected override void OnInitialized()
     {

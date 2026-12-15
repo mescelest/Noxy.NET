@@ -1,6 +1,4 @@
 using Noxy.NET.MediaPlayer.Application.Interfaces;
-using Noxy.NET.MediaPlayer.Domain.Exceptions;
-using Noxy.NET.MediaPlayer.Domain.Responses.Authentication;
 using Noxy.NET.Test.MediaPlayer.Fixtures;
 
 namespace Noxy.NET.Test.MediaPlayer.Authentication;

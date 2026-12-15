@@ -1,0 +1,51 @@
+@inject IStateSelection<LibraryState, int> CountSelection
+@using Noxy.NET.PoE2ItemFilter.Presentation.Features.Libraries
+@inherits BaseComponentElementFluxor
+
+@* "Used in 3 groups" with a question mark that opens the list of them. It selects only the count of its own item, so it does not redraw for an edit elsewhere. *@
+<span @attributes="AdditionalAttributes" class="@CssClass">
+    <span class="text text-ellipsis">@Text</span>
+    @if (HasUsers)
+    {
+        <Button class="help" Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@HelpLabel" title="@HelpLabel" aria-haspopup="true" popovertarget="@_popoverID">
+            <MaterialIcon Icon="help" Size="IconSizeEnum.ExtraSmall"/>
+        </Button>
+        <Popover ID="@_popoverID" Open="_isOpen" OpenChanged="ChangeOpenHandler" Side="PlacementSideEnum.Bottom" Align="PlacementAlignEnum.End" class="list PopoverSurface">
+            <p class="head PopoverLabel">@HeadText</p>
+            @if (_isOpen)
+            {
+                <UsageList Kind="Kind" IDList="IDList"/>
+            }
+        </Popover>
+    }
+</span>
+
+@code {
+
+    // The kind of the item: a color, a block or a group. A filter is used by nothing.
+    [Parameter, EditorRequired]
+    public LibraryItemKindEnum Kind { get; set; }
+
+    [Parameter, EditorRequired]
+    public Guid ID { get; set; }
+
+    private readonly string _popoverID = "usage-" + Guid.NewGuid().ToString("N");
+
+    private bool _isOpen;
+
+    private List<Guid> IDList => [ID];
+
+    private string Text => UsageText.Of(Kind, CountSelection.Value);
+    private bool HasUsers => CountSelection.Value > 0;
+    private string HelpLabel => "Where it is used";
+    private string HeadText => "Used in";
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        CountSelection.Select(LibrarySelectors.SelectUsageCount(Kind, ID));
+    }
+
+    private void ChangeOpenHandler(bool isOpen) => _isOpen = isOpen;
+
+}

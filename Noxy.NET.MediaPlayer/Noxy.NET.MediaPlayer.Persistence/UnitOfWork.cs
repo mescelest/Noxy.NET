@@ -16,8 +16,9 @@ public sealed class UnitOfWork(DataContext context, IEntityToTableMapper mapperE
     private const int SqliteConstraintErrorCode = 19;
     private const string ForeignKeyMessage = "FOREIGN KEY";
 
-    public IAuthenticationRepository Authentication { get; } = new AuthenticationRepository(context, mapperE2T, mapperT2E);
+    public IAuthenticationRepository Authentication { get; } = new AuthenticationRepository(context);
     public IAdminRepository Admin { get; } = new AdminRepository(context, mapperE2T, mapperT2E);
+    public IInviteRepository Invites => Admin;
     public IMediaRepository Media { get; } = new MediaRepository(context, mapperE2T, mapperT2E);
     public IPlaylistRepository Playlist { get; } = new PlaylistRepository(context, mapperE2T, mapperT2E);
     public ILyricsRepository Lyrics { get; } = new LyricsRepository(context, mapperE2T, mapperT2E);

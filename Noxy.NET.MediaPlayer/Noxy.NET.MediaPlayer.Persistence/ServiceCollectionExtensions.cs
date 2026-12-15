@@ -20,6 +20,7 @@ public static class ServiceCollectionExtensions
             services.AddSingleton<IEntityToTableMapper, EntityToTableMapper>();
             services.AddSingleton<ITableToEntityMapper, TableToEntityMapper>();
             services.AddSingleton<IUnitOfWorkFactory, UnitOfWorkFactory>();
+            services.AddSingleton<IAccountUnitOfWorkFactory>(provider => provider.GetRequiredService<IUnitOfWorkFactory>());
             services.AddSingleton<IFileStorageService, FileStorageService>();
             services.AddSingleton<IArtStorageService, ArtStorageService>();
             services.AddSingleton<IUserDataRemovalService, UserDataRemovalService>();

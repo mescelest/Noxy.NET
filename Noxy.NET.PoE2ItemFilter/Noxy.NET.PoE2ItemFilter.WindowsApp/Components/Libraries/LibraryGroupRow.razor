@@ -1,0 +1,51 @@
+@inject IStateSelection<LibraryState, ResolvedGroup?> GroupSelection
+@inject IDispatcher Dispatcher
+@inherits BaseComponentElementFluxor
+
+@if (Exists)
+{
+    <LibraryRow @attributes="AdditionalAttributes" class="@CssClass" Name="@Name" Summary="@SummaryText" Href="@Href" MenuID="@MenuID" RenameTitle="Rename group" OnRename="RenameHandler" OnDuplicate="DuplicateHandler" Kind="LibraryItemKindEnum.Group"
+                ID="GroupID">
+        <End>
+            <UsageHint Kind="LibraryItemKindEnum.Group" ID="GroupID"/>
+            <PreviewGround class="chips">
+                @foreach (FilterBlock block in ShownBlockList)
+                {
+                    <BlockPreviewChip @key="block.ID" Block="block"/>
+                }
+            </PreviewGround>
+            @if (HasOutdated)
+            {
+                <MaterialIcon class="outdated" Icon="warning" Size="IconSizeEnum.Small" title="Uses outdated items" aria-label="Uses outdated items"/>
+            }
+        </End>
+    </LibraryRow>
+}
+
+@code {
+
+    [Parameter, EditorRequired]
+    public Guid GroupID { get; set; }
+
+    // The previews shown on the row.
+    private const int ChipLimit = 3;
+
+    private ResolvedGroup Group => GroupSelection.Value!;
+    private bool Exists => GroupSelection.Value is not null;
+    private string Name => string.IsNullOrWhiteSpace(Group.Name) ? "Unnamed group" : Group.Name;
+    private string Href => FilterLocation.GroupPath(GroupID, true);
+    private string MenuID => $"library-group-menu-{GroupID:N}";
+    private string SummaryText => $"{CountText.Of(Group.BlockCount, "block")} · {CountText.Of(Group.RuleCount, "rule")}";
+    private IEnumerable<FilterBlock> ShownBlockList => Group.BlockList.Take(ChipLimit);
+    private bool HasOutdated => Group.OutdatedCount > 0;
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        GroupSelection.Select(LibrarySelectors.SelectGroup(GroupID));
+    }
+
+    private void RenameHandler(string name) => Dispatcher.Dispatch(new RenameGroupAction(GroupID, name));
+    private void DuplicateHandler() => Dispatcher.Dispatch(new DuplicateGroupAction(GroupID));
+
+}

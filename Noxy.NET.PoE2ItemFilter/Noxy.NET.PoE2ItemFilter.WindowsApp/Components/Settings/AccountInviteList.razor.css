@@ -1,0 +1,42 @@
+.AccountInviteList {
+    display: flex;
+    flex-flow: column;
+    row-gap: var(--size-gap-sm);
+}
+
+.mode {
+    display: flex;
+    align-items: center;
+    column-gap: var(--size-gap-xs);
+}
+
+.mode-note,
+.heading,
+.created {
+    margin: 0;
+}
+
+.code {
+    user-select: all;
+    overflow-wrap: anywhere;
+}
+
+.invites {
+    display: flex;
+    flex-flow: column;
+    row-gap: var(--size-gap-xxs);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.invite {
+    display: flex;
+    align-items: center;
+    column-gap: var(--size-gap-xs);
+    min-height: var(--size-control-md);
+}
+
+.email {
+    flex: 1 1 auto;
+}

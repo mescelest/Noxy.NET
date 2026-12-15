@@ -1,0 +1,124 @@
+@inject IDispatcher Dispatcher
+@using System.Diagnostics.CodeAnalysis
+@inherits BaseComponentElement
+
+@* Adds an item of the library to a filter (a group) or to a group (a block). "Use" adds the item itself, so an edit of it shows everywhere it is used. "Add as my own copy" adds a copy that has nothing to do with the original afterwards. *@
+<Dialog @attributes="AdditionalAttributes" class="@CssClass" Size="DialogSizeEnum.Medium" Height="DialogHeightEnum.Fixed" HasCloseButton="false" Open="Open" OpenChanged="OpenChanged">
+    <h2 class="title">@Title</h2>
+    @if (Open)
+    {
+        <LibraryPicker class="picker" Kind="Kind" AlreadyThere="AlreadyThere" @bind-Selected="_selected"/>
+        <p class="note">@CopyText</p>
+        <div class="actions">
+            <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" @onclick="ClickCancelHandler">Cancel</Button>
+            <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" disabled="@IsNothingSelected" title="@CopyTitle" @onclick="ClickCopyHandler">Add as my own copy</Button>
+            <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" disabled="@IsNothingSelected" title="@UseTitle" @onclick="ClickUseHandler">Use</Button>
+        </div>
+    }
+</Dialog>
+
+@code {
+
+    [Parameter, EditorRequired]
+    public bool Open { get; set; }
+
+    [Parameter]
+    public EventCallback<bool> OpenChanged { get; set; }
+
+    // Group (added to the open filter) or Block (added to the group of TargetGroupID).
+    [Parameter, EditorRequired]
+    public LibraryItemKindEnum Kind { get; set; }
+
+    // The group a block is added to. A group is added to the open filter.
+    [Parameter]
+    public Guid? TargetGroupID { get; set; }
+
+    // What is in the filter or the group already.
+    [Parameter, AllowNull]
+    public IReadOnlyList<Guid> AlreadyThere { get => field ??= []; set; }
+
+    private Guid? _selected;
+
+    private bool IsNothingSelected => _selected is null;
+
+    private string Title
+    {
+        get
+        {
+            return Kind switch
+            {
+                    LibraryItemKindEnum.Group => "Add a group to the filter",
+                    LibraryItemKindEnum.Block => "Add a block to the group",
+                    LibraryItemKindEnum.Color => throw ImpossibleKind(),
+                    LibraryItemKindEnum.Filter => throw ImpossibleKind(),
+                    _ => throw new InvalidEnumArgumentException(nameof(Kind), (int)Kind, typeof(LibraryItemKindEnum))
+            };
+        }
+    }
+
+    // One short sentence on what "own copy" means: it is why a group is copied with its blocks.
+    private string CopyText
+    {
+        get
+        {
+            return Kind switch
+            {
+                    LibraryItemKindEnum.Group => "A copy is your own group with a copy of each of its blocks, so it does not change when the original does.",
+                    LibraryItemKindEnum.Block => "A copy is your own block, so it does not change when the original does.",
+                    LibraryItemKindEnum.Color => throw ImpossibleKind(),
+                    LibraryItemKindEnum.Filter => throw ImpossibleKind(),
+                    _ => throw new InvalidEnumArgumentException(nameof(Kind), (int)Kind, typeof(LibraryItemKindEnum))
+            };
+        }
+    }
+
+    private string CopyTitle => "Adds a copy that stays as it is when the original changes";
+    private string UseTitle => "Adds the item itself: an edit of it shows everywhere it is used";
+
+    private InvalidOperationException ImpossibleKind() => new("Only groups are added to a filter and blocks to a group.");
+
+    private Task ClickCancelHandler() => OpenChanged.InvokeAsync(false);
+
+    private Task ClickUseHandler()
+    {
+        if (_selected is not { } id) return Task.CompletedTask;
+
+        Dispatcher.Dispatch(UseActionOf(id));
+        return OpenChanged.InvokeAsync(false);
+    }
+
+    private Task ClickCopyHandler()
+    {
+        if (_selected is not { } id) return Task.CompletedTask;
+
+        Dispatcher.Dispatch(CopyActionOf(id));
+        return OpenChanged.InvokeAsync(false);
+    }
+
+    private object UseActionOf(Guid id)
+    {
+        return Kind switch
+        {
+                LibraryItemKindEnum.Group => new AddGroupToFilterAction(id, null),
+                LibraryItemKindEnum.Block => new AddBlockToGroupAction(TargetGroupOf(), id, null),
+                LibraryItemKindEnum.Color => throw ImpossibleKind(),
+                LibraryItemKindEnum.Filter => throw ImpossibleKind(),
+                _ => throw new InvalidEnumArgumentException(nameof(Kind), (int)Kind, typeof(LibraryItemKindEnum))
+        };
+    }
+
+    private object CopyActionOf(Guid id)
+    {
+        return Kind switch
+        {
+                LibraryItemKindEnum.Group => new AddGroupCopyToFilterAction(id, null),
+                LibraryItemKindEnum.Block => new AddBlockCopyToGroupAction(TargetGroupOf(), id, null),
+                LibraryItemKindEnum.Color => throw ImpossibleKind(),
+                LibraryItemKindEnum.Filter => throw ImpossibleKind(),
+                _ => throw new InvalidEnumArgumentException(nameof(Kind), (int)Kind, typeof(LibraryItemKindEnum))
+        };
+    }
+
+    private Guid TargetGroupOf() => TargetGroupID ?? throw new InvalidOperationException("A block is added to a group: the dialog was given none.");
+
+}

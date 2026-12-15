@@ -4,7 +4,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Noxy.NET.MediaPlayer.Application.Configurations;
 using Noxy.NET.MediaPlayer.Application.Interfaces.Services;
 using Noxy.NET.MediaPlayer.Domain.Responses.Admin;
-using Noxy.NET.MediaPlayer.Domain.Responses.Authentication;
 using Noxy.NET.MediaPlayer.Domain.Responses.Metadata;
 using Noxy.NET.Test.MediaPlayer.Fakes;
 using Noxy.NET.Test.MediaPlayer.Fixtures;
