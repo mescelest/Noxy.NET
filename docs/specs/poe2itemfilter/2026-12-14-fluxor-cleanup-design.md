@@ -92,3 +92,5 @@ Built as designed, on 2026-12-14. Where it differs, or says more:
 - Editing a palette color changes the color list only: a rule keeps the color it holds, as before.
 - Compatibility is held by `FilterFileCompatibilityTest`: files and compiled text recorded before the models changed.
 
+**Open.** The hand checks in the running app were not done. Minor: `ChangeRuleValueAction` carries a whole rule and would overwrite a keyword change made in between; setting base types with duplicates equal to the stored list still makes a new block; Ctrl+S
+runs while file operations are busy.

@@ -58,3 +58,7 @@ list as it was.
 - Texts for the check states and the empty state.
 - Tests: `TryAddress`/`ConfirmAddress`, `Probe`, the debounce and cancel, and the dialog behaviour.
 - The Android app reuses the storage and `Probe`; its own server screen is part of its plan, not this one.
+
+## Built
+
+Built as designed (`ServerAddressCheck`, the server status answer, the address states). **Open:** not checked by hand.

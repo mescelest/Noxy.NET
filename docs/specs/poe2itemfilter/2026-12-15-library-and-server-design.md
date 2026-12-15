@@ -192,3 +192,5 @@ Steps 1 and 2 of the build order, in `Noxy.NET.PoE2ItemFilter` (Domain, Presenta
 - Run locally: set `Authentication:Secret` and `Registration` settings with user secrets, `dotnet ef database update --project ...ServerPersistence --startup-project ...API`, then run the API (`http://localhost:5183`).
 
 **Left over.** Not checked by hand: the account section and the loading spinner in the running app. Server changes made elsewhere that leave no filter at all do not replace what is open (`LibraryReducers.ReduceLoaded`).
+
+**Also left.** `DuplicateGroup` is shallow: the copy shares its blocks. A server library with no filters does not replace what is open, a reload reopens the first filter, and an invite code has no copy button.

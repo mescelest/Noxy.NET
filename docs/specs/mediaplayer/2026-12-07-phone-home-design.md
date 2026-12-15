@@ -43,3 +43,13 @@ Proposed by Claude and approved by the user:
 ## Left to the builder
 
 Component breakdown, the new song list route, exact sizes (starting point: a cover of about 3rem).
+
+## Built
+
+Home is the phone's start page; closing the full player goes there. The mini player follows whether Home shows the continue card (`ContinueCardPresence`), not the route.
+
+**Open.**
+
+- Not checked on the phone, among other things the arrow over the cover.
+- Overlapping Home reloads can leave a stale Continue card (Windows Home does the same).
+- `AlbumArt` can show a slow load for the previous album (Windows does the same).

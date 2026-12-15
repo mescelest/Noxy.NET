@@ -65,3 +65,6 @@ Built as designed, on 2026-12-14. Where it differs, or says more:
 - .NET Android does not sign again when only the key changes, so the first install put an APK signed with a test key on the phone. The project now makes the key an input of the signing step, and the script reads the APK's certificate (`-Sdk` for another SDK
   folder) and installs only one signed with the user's key.
 - Not checked: anything on the phone. The script was checked with a throwaway key and a stand-in for `adb`.
+
+**Minor issues left in the script.** A first run under PowerShell 5.1 with redirected output can fail on keytool's progress line; a first run stopped midway leaves only the password file, reported as a lost backup; an empty SHA-1 and a missing JDK are reported
+poorly. Release builds show framework exception messages as resource keys in `crash.log`.

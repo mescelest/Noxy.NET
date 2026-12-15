@@ -62,7 +62,7 @@ Whether the right sidebar should also hold something on the overview; whether bl
 
 ## Built
 
-2026-12-09, plan `docs/temp/plans/2026-12-09-magpie-desktop-ui.md`.
+2026-12-09.
 
 - Shell: `AppLayout`, `FilterSidebar`, `RightSidebar`, `SidebarToggleButtons`, two `BreakpointWatcher`s (a copy of the media player's), `breakpoints.css` (80rem and 45rem, placeholders). `variables.css` and `app.css` are now the media player's, dark only, plus
   `--font-family-game` (approved).
@@ -89,3 +89,5 @@ Not verified by running the app: everything visual (layouts, scrim, card reflow,
 - A rule is one line: keyword and value, then remove; the whole row drags, except presses on a control (`FilterSelector`), so there is no handle. Header rows of the three tabs have the same padding; "Add rule" and "Choose" are highlighted outlined buttons,
   "Clear all" a red outlined one.
 - Previews are the same width for every block (0.8 of a column) and as high as an input; the name is cut inside them. Cards on the homepage grow to 1.5 columns and no further.
+
+**Open (from the plan).** The layout was only spot-checked by window capture.

@@ -98,3 +98,13 @@ Debug sideload builds only for now. A signed release build for the Play Store is
 - Min Android version (the current manifest says 24).
 - The playback engine choice (platform `MediaPlayer`, ExoPlayer binding or the MAUI MediaElement), decided after reading what the Windows `AudioPlayer` needs for gapless, crossfade and normalisation.
 
+## Built
+
+The Android app exists (`AndroidApp`, shared code in `Maui`). Later phone work has its own specs.
+
+**Open.**
+
+- Invite code dialog for sign-up on the phone (email and Google): wanted, not done.
+- Never confirmed on a device: crossfade and gapless by ear, audio focus (a call, another app), notification buttons by touch, the notification permission prompt, behaviour after a long lock, and the two-device playback of phase 4.
+- The feedback about downloading, syncing and uploading is confusing: a later UX pass.
+- Settings still missing on the phone: loudness target, unmute volume, export patterns, lyrics, search, theme, server picker, storage.
