@@ -1,0 +1,35 @@
+@inject IState<LibraryState> StateLibrary
+@inject IState<PublicationState> StatePublication
+@inject IPackageCodec Codec
+@inherits BaseComponentElementFluxor
+
+@* How an item stands with its publication. Nothing for an item that has none. *@
+@if (HasStatus)
+{
+    <span @attributes="AdditionalAttributes" class="@CssClass">@Text</span>
+}
+
+@code {
+
+    [Parameter, EditorRequired]
+    public LibraryItemKindEnum Kind { get; set; }
+
+    [Parameter, EditorRequired]
+    public Guid ID { get; set; }
+
+    private LinkStatusEnum Status => LinkStatus.Of(StateLibrary.Value.Library, Kind, ID, StatePublication.Value, Codec).Status;
+    private bool HasStatus => Status != LinkStatusEnum.None;
+
+    private string Text => Status switch
+    {
+            LinkStatusEnum.Published => AppTexts.Published2,
+            LinkStatusEnum.UnpublishedChanges => AppTexts.UnpublishedChanges,
+            LinkStatusEnum.Unpublished => AppTexts.Unpublished,
+            LinkStatusEnum.Subscribed => AppTexts.Subscribed,
+            LinkStatusEnum.UpdateAvailable => AppTexts.UpdateAvailable,
+            LinkStatusEnum.Unavailable => AppTexts.OriginalNoLongerAvailable,
+            LinkStatusEnum.None => throw new InvalidOperationException("An item with no publication shows no status."),
+            _ => throw new ArgumentOutOfRangeException(nameof(Status), Status, null)
+    };
+
+}

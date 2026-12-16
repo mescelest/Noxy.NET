@@ -2,7 +2,7 @@
 
 @* The library of the user: what filters are made of, and the filters themselves. The tab is in the address, so an editor can lead back to the list it was opened from. *@
 <div @attributes="AdditionalAttributes" class="@CssClass">
-    <nav class="tab-list" aria-label="Library">
+    <nav class="tab-list" aria-label="@AppTexts.Library">
         @foreach (LibraryTabEnum tab in LibraryTab.All)
         {
             <a @key="tab" class="tab" data-selected="@IsSelected(tab)" href="@HrefOf(tab)" aria-current="@AriaCurrentOf(tab)">@LibraryTab.TitleOf(tab)</a>

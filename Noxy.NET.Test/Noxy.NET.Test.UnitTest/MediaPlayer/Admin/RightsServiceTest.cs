@@ -1,7 +1,10 @@
+using Noxy.NET.Shared.Accounts;
 using Noxy.NET.MediaPlayer.Application.Models.Authentication;
 using Noxy.NET.MediaPlayer.Application.Services;
 using Noxy.NET.MediaPlayer.Domain.Entities;
 using Noxy.NET.MediaPlayer.Domain.Enums;
+using Noxy.NET.Shared.Server.Configurations;
+using Noxy.NET.Shared.Server.Entities;
 using Noxy.NET.Test.MediaPlayer.Fakes;
 
 namespace Noxy.NET.Test.MediaPlayer.Admin;

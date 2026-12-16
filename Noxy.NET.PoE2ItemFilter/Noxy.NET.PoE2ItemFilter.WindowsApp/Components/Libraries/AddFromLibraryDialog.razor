@@ -10,9 +10,9 @@
         <LibraryPicker class="picker" Kind="Kind" AlreadyThere="AlreadyThere" @bind-Selected="_selected"/>
         <p class="note">@CopyText</p>
         <div class="actions">
-            <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" @onclick="ClickCancelHandler">Cancel</Button>
-            <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" disabled="@IsNothingSelected" title="@CopyTitle" @onclick="ClickCopyHandler">Add as my own copy</Button>
-            <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" disabled="@IsNothingSelected" title="@UseTitle" @onclick="ClickUseHandler">Use</Button>
+            <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" @onclick="ClickCancelHandler">@AppTexts.Cancel</Button>
+            <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" disabled="@IsNothingSelected" title="@CopyTitle" @onclick="ClickCopyHandler">@AppTexts.AddAsMyOwnCopy</Button>
+            <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" disabled="@IsNothingSelected" title="@UseTitle" @onclick="ClickUseHandler">@AppTexts.Use</Button>
         </div>
     }
 </Dialog>
@@ -47,10 +47,11 @@
         {
             return Kind switch
             {
-                    LibraryItemKindEnum.Group => "Add a group to the filter",
-                    LibraryItemKindEnum.Block => "Add a block to the group",
+                    LibraryItemKindEnum.Group => AppTexts.AddAGroupToTheFilter,
+                    LibraryItemKindEnum.Block => AppTexts.AddABlockToTheGroup,
                     LibraryItemKindEnum.Color => throw ImpossibleKind(),
                     LibraryItemKindEnum.Filter => throw ImpossibleKind(),
+                    LibraryItemKindEnum.Link => throw ImpossibleKind(),
                     _ => throw new InvalidEnumArgumentException(nameof(Kind), (int)Kind, typeof(LibraryItemKindEnum))
             };
         }
@@ -63,17 +64,18 @@
         {
             return Kind switch
             {
-                    LibraryItemKindEnum.Group => "A copy is your own group with a copy of each of its blocks, so it does not change when the original does.",
-                    LibraryItemKindEnum.Block => "A copy is your own block, so it does not change when the original does.",
+                    LibraryItemKindEnum.Group => AppTexts.ACopyIsYourOwnGroup,
+                    LibraryItemKindEnum.Block => AppTexts.ACopyIsYourOwnBlock,
                     LibraryItemKindEnum.Color => throw ImpossibleKind(),
                     LibraryItemKindEnum.Filter => throw ImpossibleKind(),
+                    LibraryItemKindEnum.Link => throw ImpossibleKind(),
                     _ => throw new InvalidEnumArgumentException(nameof(Kind), (int)Kind, typeof(LibraryItemKindEnum))
             };
         }
     }
 
-    private string CopyTitle => "Adds a copy that stays as it is when the original changes";
-    private string UseTitle => "Adds the item itself: an edit of it shows everywhere it is used";
+    private string CopyTitle => AppTexts.AddsACopyThatStaysAs;
+    private string UseTitle => AppTexts.AddsTheItemItselfAnEdit;
 
     private InvalidOperationException ImpossibleKind() => new("Only groups are added to a filter and blocks to a group.");
 
@@ -103,6 +105,7 @@
                 LibraryItemKindEnum.Block => new AddBlockToGroupAction(TargetGroupOf(), id, null),
                 LibraryItemKindEnum.Color => throw ImpossibleKind(),
                 LibraryItemKindEnum.Filter => throw ImpossibleKind(),
+                LibraryItemKindEnum.Link => throw ImpossibleKind(),
                 _ => throw new InvalidEnumArgumentException(nameof(Kind), (int)Kind, typeof(LibraryItemKindEnum))
         };
     }
@@ -115,6 +118,7 @@
                 LibraryItemKindEnum.Block => new AddBlockCopyToGroupAction(TargetGroupOf(), id, null),
                 LibraryItemKindEnum.Color => throw ImpossibleKind(),
                 LibraryItemKindEnum.Filter => throw ImpossibleKind(),
+                LibraryItemKindEnum.Link => throw ImpossibleKind(),
                 _ => throw new InvalidEnumArgumentException(nameof(Kind), (int)Kind, typeof(LibraryItemKindEnum))
         };
     }

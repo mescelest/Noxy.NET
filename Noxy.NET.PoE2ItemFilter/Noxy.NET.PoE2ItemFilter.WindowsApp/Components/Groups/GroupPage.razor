@@ -1,7 +1,6 @@
 @inject IStateSelection<LibraryState, ResolvedGroup?> GroupSelection
 @inject IDispatcher Dispatcher
 @inject NavigationManager Navigation
-@using Noxy.NET.PoE2ItemFilter.Presentation.Features.Libraries
 @inherits BaseComponentElementFluxor
 
 <div @attributes="AdditionalAttributes" class="@CssClass">
@@ -10,23 +9,32 @@
         <EditorBreadcrumb class="breadcrumb"/>
 
         <header class="head">
-            <InputControlText class="name" Size="20" aria-label="Group name" @bind-Value:get="@Name" @bind-Value:set="ChangeNameHandler"/>
+            <ReadOnlyGate Kind="LibraryItemKindEnum.Group" ID="GroupID">
+                <InputControlText class="name" Size="20" aria-label="@AppTexts.GroupName" @bind-Value:get="@Name" @bind-Value:set="ChangeNameHandler"/>
+            </ReadOnlyGate>
             <span class="counts text-ellipsis">@CountsText</span>
             <UsageHint Kind="LibraryItemKindEnum.Group" ID="GroupID"/>
             <span class="spacer"></span>
-            <Button class="action" Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="Add block from library" title="Add block from library" @onclick="ClickAddFromLibraryHandler">
-                <MaterialIcon Icon="library_add" Size="IconSizeEnum.ExtraSmall"/>
-            </Button>
-            <Button class="action" Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="New block" title="New block" @onclick="ClickAddBlockHandler">
-                <MaterialIcon Icon="add" Size="IconSizeEnum.ExtraSmall"/>
-            </Button>
-            <Button class="action" Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="Group actions" title="Group actions" aria-haspopup="menu" popovertarget="@MenuID">
+            <PublicationControls class="action" Kind="LibraryItemKindEnum.Group" ID="GroupID"/>
+            <ReadOnlyGate Kind="LibraryItemKindEnum.Group" ID="GroupID">
+                <Button class="action" Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@AppTexts.AddBlockFromLibrary" title="@AppTexts.AddBlockFromLibrary" @onclick="ClickAddFromLibraryHandler">
+                    <MaterialIcon Icon="library_add" Size="IconSizeEnum.ExtraSmall"/>
+                </Button>
+                <Button class="action" Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@AppTexts.NewBlock" title="@AppTexts.NewBlock" @onclick="ClickAddBlockHandler">
+                    <MaterialIcon Icon="add" Size="IconSizeEnum.ExtraSmall"/>
+                </Button>
+            </ReadOnlyGate>
+            <Button class="action" Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@AppTexts.GroupActions" title="@AppTexts.GroupActions" aria-haspopup="menu" popovertarget="@MenuID">
                 <MaterialIcon Icon="more_vert" Size="IconSizeEnum.ExtraSmall"/>
             </Button>
             <GroupContextMenu GroupID="GroupID" Place="@GroupContextMenu.PlaceHeader"/>
         </header>
 
-        <GroupBlockList GroupID="GroupID"/>
+        <ReadOnlyNotice Kind="LibraryItemKindEnum.Group" ID="GroupID"/>
+
+        <ReadOnlyGate Kind="LibraryItemKindEnum.Group" ID="GroupID">
+            <GroupBlockList GroupID="GroupID"/>
+        </ReadOnlyGate>
 
         @if (_isAddFromLibraryOpen)
         {
@@ -35,8 +43,8 @@
     }
     else
     {
-        <EmptyState Title="This group is not in the library" Description="It may have been deleted.">
-            <a href="@BackHref">Back</a>
+        <EmptyState Title="@AppTexts.ThisGroupIsNotInThe" Description="@AppTexts.ItMayHaveBeenDeleted">
+            <a href="@BackHref">@AppTexts.Back</a>
         </EmptyState>
     }
 </div>
@@ -52,7 +60,7 @@
     private List<Guid> BlockIDList => [.. Group.BlockList.Select(x => x.ID)];
     private bool Exists => GroupSelection.Value is not null;
     private string Name => Group.Name;
-    private string CountsText => CountText.Of(Group.BlockCount, "block");
+    private string CountsText => CountText.Of(Group.BlockCount, AppTexts.NounBlock);
     private string MenuID => GroupContextMenu.MenuID(GroupID, GroupContextMenu.PlaceHeader);
 
     // One level up from where the page is: the overview, or the list of groups.

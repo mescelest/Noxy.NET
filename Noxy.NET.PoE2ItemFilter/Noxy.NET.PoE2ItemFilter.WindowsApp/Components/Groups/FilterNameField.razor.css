@@ -1,0 +1,17 @@
+.FilterNameField {
+    display: flex;
+    align-items: center;
+    column-gap: var(--size-gap-xs);
+}
+
+/* The name field takes what the status and the button leave. */
+.FilterNameField ::deep > .ReadOnlyGate > .TemplateInputControlTextual {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.FilterNameField ::deep > .ReadOnlyGate > .TemplateInputControlTextual > input {
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
+}

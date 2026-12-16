@@ -6,8 +6,8 @@ namespace Noxy.NET.PoE2ItemFilter.Presentation.Models;
 // What the delete dialog says about the item (or the several items) it is about: what it costs, so a delete is never a surprise. Delete is always allowed: this only tells.
 public static class DeleteConsequenceText
 {
-    private const string Nothing = "Nothing uses it.";
-    private const string NothingSeveral = "Nothing uses them.";
+    private static string Nothing => PresentationTexts.NothingUsesIt;
+    private static string NothingSeveral => PresentationTexts.NothingUsesThem;
 
     // userCount is how many blocks, groups or filters use the items; itemCount is how many items are deleted.
     public static string Of(LibraryItemKindEnum kind, int userCount, int itemCount)
@@ -16,18 +16,20 @@ public static class DeleteConsequenceText
         ArgumentOutOfRangeException.ThrowIfLessThan(itemCount, 1);
 
         bool isSeveral = itemCount > 1;
-        string it = isSeveral ? "They" : "It";
+        string it = isSeveral ? PresentationTexts.They : PresentationTexts.It;
 
         switch (kind)
         {
             case LibraryItemKindEnum.Color:
-                return userCount == 0 ? NothingOf(isSeveral) : $"{CountText.Of(userCount, "block")} will lose {(isSeveral ? "these colors" : "this color")} and use the game's default.";
+                return userCount == 0 ? NothingOf(isSeveral) : string.Format(PresentationTexts.WillLoseAndUseTheGames, CountText.Of(userCount, PresentationTexts.NounBlock), isSeveral ? PresentationTexts.TheseColors : PresentationTexts.ThisColor);
             case LibraryItemKindEnum.Block:
-                return userCount == 0 ? NothingOf(isSeveral) : $"{it} will be removed from {CountText.Of(userCount, "group")}.";
+                return userCount == 0 ? NothingOf(isSeveral) : string.Format(PresentationTexts.WillBeRemovedFrom, it, CountText.Of(userCount, PresentationTexts.NounGroup));
             case LibraryItemKindEnum.Group:
-                return userCount == 0 ? NothingOf(isSeveral) : $"{it} will be removed from {CountText.Of(userCount, "filter")}.";
+                return userCount == 0 ? NothingOf(isSeveral) : string.Format(PresentationTexts.WillBeRemovedFrom, it, CountText.Of(userCount, PresentationTexts.NounFilter));
             case LibraryItemKindEnum.Filter:
                 return userCount == 0 ? NothingOf(isSeveral) : throw new ArgumentOutOfRangeException(nameof(userCount), userCount, "A filter is used by nothing.");
+            case LibraryItemKindEnum.Link:
+                throw new ArgumentOutOfRangeException(nameof(kind), kind, "A link is not an item the user works with.");
             default:
                 throw new ArgumentOutOfRangeException(nameof(kind), kind, "Not a kind of library item.");
         }
@@ -40,9 +42,9 @@ public static class DeleteConsequenceText
 
         string noun = NounOf(kind);
 
-        if (itemCount > 1) return $"Delete {CountText.Of(itemCount, noun)}";
+        if (itemCount > 1) return string.Format(PresentationTexts.Delete, CountText.Of(itemCount, noun));
 
-        return string.IsNullOrWhiteSpace(name) ? $"Delete unnamed {noun}" : $"Delete {name}";
+        return string.IsNullOrWhiteSpace(name) ? string.Format(PresentationTexts.DeleteUnnamed, noun) : string.Format(PresentationTexts.Delete, name);
     }
 
     private static string NothingOf(bool isSeveral) => isSeveral ? NothingSeveral : Nothing;
@@ -51,10 +53,11 @@ public static class DeleteConsequenceText
     {
         return kind switch
         {
-            LibraryItemKindEnum.Color => "color",
-            LibraryItemKindEnum.Block => "block",
-            LibraryItemKindEnum.Group => "group",
-            LibraryItemKindEnum.Filter => "filter",
+            LibraryItemKindEnum.Color => PresentationTexts.NounColor,
+            LibraryItemKindEnum.Block => PresentationTexts.NounBlock,
+            LibraryItemKindEnum.Group => PresentationTexts.NounGroup,
+            LibraryItemKindEnum.Filter => PresentationTexts.NounFilter,
+            LibraryItemKindEnum.Link => throw new ArgumentOutOfRangeException(nameof(kind), kind, "A link is not an item the user works with."),
             _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "Not a kind of library item.")
         };
     }

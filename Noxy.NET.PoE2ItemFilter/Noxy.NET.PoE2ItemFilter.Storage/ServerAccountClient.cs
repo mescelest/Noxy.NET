@@ -1,19 +1,22 @@
 using System.Net;
 using System.Net.Http.Headers;
 using System.Text.Json;
+using Noxy.NET.Shared.Accounts;
 using Noxy.NET.PoE2ItemFilter.Application.Exceptions;
 using Noxy.NET.PoE2ItemFilter.Application.Interfaces;
+using Noxy.NET.PoE2ItemFilter.Application.Models.Publications;
 using Noxy.NET.PoE2ItemFilter.Application.Models.Sync;
 
 namespace Noxy.NET.PoE2ItemFilter.Storage;
 
-// The server over HTTP: the account, and the library of the signed-in user. The access token lives only in memory.
+// The server over HTTP: the account, the library of the signed-in user, and publications. The access token lives only in memory.
 // Nothing here may come back to the caller's thread: a waiting write is finished while the window closes, which blocks that thread.
-public class ServerAccountClient(HttpClient client, IAccountStorage storage) : ILibraryRemote, IAccountSession
+public class ServerAccountClient(HttpClient client, IAccountStorage storage) : ILibraryRemote, IAccountSession, IPublicationRemote
 {
-    private const string MessageUnreachable = "The server could not be reached.";
-    private const string MessageSignedOut = "You are signed out. Sign in again.";
-    private const string MessageUnreadable = "The server sent an answer the app cannot read.";
+    private static string MessageUnreachable => StorageTexts.TheServerCouldNotBeReached;
+    private static string MessageSignedOut => StorageTexts.YouAreSignedOutSignIn;
+    private static string MessageUnreadable => StorageTexts.TheServerSentAnAnswerThe;
+    private const int PublicationListLimit = 500;
 
     // A refresh token works once, so calls that arrive together share one refresh.
     private readonly SemaphoreSlim _refreshGate = new(1, 1);
@@ -102,6 +105,64 @@ public class ServerAccountClient(HttpClient client, IAccountStorage storage) : I
 
     #endregion -- Library --
 
+    #region -- Publications --
+
+    public async Task<string?> GetPublisherName()
+    {
+        using HttpResponseMessage response = await Send(HttpMethod.Get, "/publisher", null).ConfigureAwait(false);
+
+        return (await ReadBody<PublisherName>(response).ConfigureAwait(false)).Name;
+    }
+
+    public async Task SetPublisherName(string name)
+    {
+        using HttpResponseMessage response = await Send(HttpMethod.Put, "/publisher", new PublisherName(name)).ConfigureAwait(false);
+        await Ensure(response).ConfigureAwait(false);
+    }
+
+    public async Task<PublicationInfo> Publish(PublicationPublish publish)
+    {
+        using HttpResponseMessage response = await Send(HttpMethod.Post, "/publications", publish).ConfigureAwait(false);
+
+        return await ReadBody<PublicationInfo>(response).ConfigureAwait(false);
+    }
+
+    public async Task<PublicationInfo> ReadPublication(Guid id)
+    {
+        using HttpResponseMessage response = await Send(HttpMethod.Get, $"/publications/{id}", null).ConfigureAwait(false);
+
+        return await ReadBody<PublicationInfo>(response).ConfigureAwait(false);
+    }
+
+    public async Task<PublicationVersion> ReadVersion(Guid id, int number)
+    {
+        using HttpResponseMessage response = await Send(HttpMethod.Get, $"/publications/{id}/versions/{number}", null).ConfigureAwait(false);
+
+        return await ReadBody<PublicationVersion>(response).ConfigureAwait(false);
+    }
+
+    public async Task<IReadOnlyList<PublicationInfo>> ReadPublicationList(IReadOnlyList<Guid> idList)
+    {
+        List<PublicationInfo> list = [];
+        foreach (Guid[] chunk in idList.Chunk(PublicationListLimit))
+        {
+            using HttpResponseMessage response = await Send(HttpMethod.Post, "/publications/latest", chunk).ConfigureAwait(false);
+            list.AddRange(await ReadBody<List<PublicationInfo>>(response).ConfigureAwait(false));
+        }
+
+        return list;
+    }
+
+    public async Task Unpublish(Guid id)
+    {
+        using HttpResponseMessage response = await Send(HttpMethod.Delete, $"/publications/{id}", null).ConfigureAwait(false);
+        await Ensure(response).ConfigureAwait(false);
+    }
+
+    private record PublisherName(string? Name);
+
+    #endregion -- Publications --
+
     private async Task Enter<TRequest>(string address, string path, string email, TRequest request)
     {
         string server = Normalize(address);
@@ -141,7 +202,7 @@ public class ServerAccountClient(HttpClient client, IAccountStorage storage) : I
         return await Transmit(() => new(method, data.Address + path)
         {
             Content = body is null ? null : JsonContent.Create(body, body.GetType()),
-            Headers = { Authorization = new AuthenticationHeaderValue("Bearer", token) }
+            Headers = { Authorization = new AuthenticationHeaderValue(StorageTexts.Bearer, token) }
         }).ConfigureAwait(false);
     }
 

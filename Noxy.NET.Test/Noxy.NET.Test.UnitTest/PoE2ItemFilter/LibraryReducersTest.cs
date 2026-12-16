@@ -221,9 +221,9 @@ public class LibraryReducersTest
     }
 
     [Fact]
-    public void AddBlockCopyToGroup_PutsACopyWithNoOriginInTheGroupAtThePlace_AndKeepsTheOriginalWhereItWas()
+    public void AddBlockCopyToGroup_PutsACopyInNoLinkInTheGroupAtThePlace_AndKeepsTheOriginalWhereItWas()
     {
-        FilterBlock subscribed = First with { Origin = new() { OnlineID = Guid.NewGuid(), Version = 3 } };
+        FilterBlock subscribed = First with { Name = "Taken" };
         LibraryState state = State.WithLibrary(State.Library.WithBlock(subscribed));
 
         LibraryState result = LibraryReducers.ReduceAddBlockCopyToGroup(state, new(C.ID, First.ID, 0));
@@ -232,8 +232,8 @@ public class LibraryReducersTest
         FilterBlock copy = result.Library.BlockList.Single(x => x.ID == ids[0]);
         Assert.Single(ids);
         Assert.NotEqual(First.ID, copy.ID);
-        Assert.Null(copy.Origin);
-        Assert.Equal(First.Name, copy.Name);
+        Assert.DoesNotContain(result.Library.LinkList, x => x.ItemList.Any(y => y.ID == copy.ID));
+        Assert.Equal(subscribed.Name, copy.Name);
         Assert.NotEqual(subscribed.RuleList.Select(x => x.ID), copy.RuleList.Select(x => x.ID));
         Assert.Same(subscribed, result.Library.BlockList.Single(x => x.ID == First.ID));
         Assert.Equal(4, result.Library.BlockList.Count);
@@ -386,7 +386,7 @@ public class LibraryReducersTest
     [Fact]
     public void AddGroupCopyToFilter_CopiesTheGroupAndEachOfItsBlocks_ThenAddsTheCopyToTheFilterAtThePlace()
     {
-        LibraryGroup subscribed = A with { Origin = new() { OnlineID = Guid.NewGuid(), Version = 1 } };
+        LibraryGroup subscribed = A with { Name = "Taken" };
         LibraryState state = State.WithLibrary(State.Library.WithGroup(subscribed));
 
         LibraryState result = LibraryReducers.ReduceAddGroupCopyToFilter(state, new(A.ID, 1, Other.ID));
@@ -395,8 +395,8 @@ public class LibraryReducersTest
         Assert.Equal([A.ID, filter.GroupRefList[1].GroupID], filter.GroupRefList.Select(x => x.GroupID));
         LibraryGroup copy = result.Library.GroupList.Single(x => x.ID == filter.GroupRefList[1].GroupID);
         Assert.NotEqual(A.ID, copy.ID);
-        Assert.Null(copy.Origin);
-        Assert.Equal(A.Name, copy.Name);
+        Assert.DoesNotContain(result.Library.LinkList, x => x.ItemList.Any(y => y.ID == copy.ID));
+        Assert.Equal(subscribed.Name, copy.Name);
         Assert.Equal(3, copy.BlockIDList.Count);
         Assert.Empty(copy.BlockIDList.Intersect(A.BlockIDList));
         Assert.Equal([First.Name, Second.Name, Third.Name], result.Library.BlocksOf(copy).Select(x => x.Name));

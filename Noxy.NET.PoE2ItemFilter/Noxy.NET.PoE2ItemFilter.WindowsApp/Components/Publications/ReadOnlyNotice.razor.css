@@ -1,0 +1,14 @@
+.ReadOnlyNotice {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: space-between;
+    column-gap: var(--size-gap-xs);
+    padding: var(--size-gap-xs) var(--size-gap-md);
+    border-bottom: var(--size-border-width-sm) solid var(--color-offset-primary-lg);
+}
+
+.reason {
+    color: var(--color-muted);
+    font: var(--font-label);
+}

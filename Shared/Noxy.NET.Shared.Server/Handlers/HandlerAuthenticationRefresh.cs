@@ -1,4 +1,4 @@
-namespace Noxy.NET.Server.Handlers;
+namespace Noxy.NET.Shared.Server.Handlers;
 
 public class HandlerAuthenticationRefresh(IAccountUnitOfWorkFactory factoryUnitOfWork, ITokenService serviceToken, TimeProvider time) : BaseHandlerAuthentication<CommandAuthenticationRefresh>(factoryUnitOfWork, serviceToken)
 {

@@ -1,25 +1,24 @@
 @inject IDispatcher Dispatcher
-@using Noxy.NET.PoE2ItemFilter.Presentation.Features.Libraries
 @inherits BaseComponentElement
 
 <header @attributes="AdditionalAttributes" class="@CssClass">
-    <InputControlCheckbox Option="true" aria-label="Select all groups" IsMixed="IsMixed" Disabled="IsEmpty" @bind-Value:get="IsAllSelectedCurrent" @bind-Value:set="ChangeAllHandler"/>
-    <h2 class="title">Groups</h2>
+    <InputControlCheckbox Option="true" aria-label="@AppTexts.SelectAllGroups" IsMixed="IsMixed" Disabled="IsEmpty" @bind-Value:get="IsAllSelectedCurrent" @bind-Value:set="ChangeAllHandler"/>
+    <h2 class="title">@AppTexts.Groups</h2>
     <span class="counts text-ellipsis">@CountsText</span>
     @if (HasSelection)
     {
-        <Button class="clear" Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="Clear selection" title="Clear selection" @onclick="ClickClearHandler">
+        <Button class="clear" Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@AppTexts.ClearSelection" title="@AppTexts.ClearSelection" @onclick="ClickClearHandler">
             <MaterialIcon Icon="close" Size="IconSizeEnum.ExtraSmall"/>
         </Button>
     }
     <span class="spacer"></span>
-    <Button class="add-library" Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="Add group from library" title="Add group from library" @onclick="ClickAddFromLibraryHandler">
+    <Button class="add-library" Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@AppTexts.AddGroupFromLibrary" title="@AppTexts.AddGroupFromLibrary" @onclick="ClickAddFromLibraryHandler">
         <MaterialIcon Icon="library_add" Size="IconSizeEnum.ExtraSmall"/>
     </Button>
-    <Button class="add" Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="New group" title="New group" @onclick="ClickAddHandler">
+    <Button class="add" Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@AppTexts.NewGroup" title="@AppTexts.NewGroup" @onclick="ClickAddHandler">
         <MaterialIcon Icon="add" Size="IconSizeEnum.ExtraSmall"/>
     </Button>
-    <Button class="more" Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="Group list actions" title="Group list actions" aria-haspopup="menu" popovertarget="@MenuID">
+    <Button class="more" Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@AppTexts.GroupListActions" title="@AppTexts.GroupListActions" aria-haspopup="menu" popovertarget="@MenuID">
         <MaterialIcon Icon="more_vert" Size="IconSizeEnum.ExtraSmall"/>
     </Button>
     <ContextMenu ID="@MenuID" ItemList="MenuItemList"/>
@@ -57,7 +56,7 @@
     private bool IsEmpty => GroupIDList.Count == 0;
     private bool HasSelection => SelectedCountCurrent > 0;
     private bool IsMixed => HasSelection && !IsAllSelectedCurrent;
-    private string CountsText => HasSelection ? $"{CountText.Of(GroupIDList.Count, "group")} · {SelectedCountCurrent} selected" : CountText.Of(GroupIDList.Count, "group");
+    private string CountsText => HasSelection ? string.Format(AppTexts.Selected, CountText.Of(GroupIDList.Count, AppTexts.NounGroup), SelectedCountCurrent) : CountText.Of(GroupIDList.Count, AppTexts.NounGroup);
 
     private List<ContextMenuItem> MenuItemList
     {
@@ -65,9 +64,9 @@
         {
             List<ContextMenuItem> list =
             [
-                    ContextMenuItem.Item("Import groups", Run(new ImportGroupsAction()), icon: "file_open")
+                    ContextMenuItem.Item(AppTexts.ImportGroups, Run(new ImportGroupsAction()), icon: "file_open")
             ];
-            if (!IsEmpty) list.Add(ContextMenuItem.Item("Export all groups", Run(new ExportGroupsAction(GroupIDList)), icon: "download"));
+            if (!IsEmpty) list.Add(ContextMenuItem.Item(AppTexts.ExportAllGroups, Run(new ExportGroupsAction(GroupIDList)), icon: "download"));
 
             return list;
         }

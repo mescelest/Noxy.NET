@@ -21,12 +21,12 @@
     </ItemGroup>
 
     <ItemGroup>
-        <Using Include="Noxy.NET.Abstractions"/>
-        <Using Include="Noxy.NET.Accounts"/>
-        <Using Include="Noxy.NET.Server.Enums"/>
-        <Using Include="Noxy.NET.Server.Entities"/>
-        <Using Include="Noxy.NET.Server.Interfaces"/>
-        <Using Include="Noxy.NET.Server.Persistence"/>
+        <Using Include="Noxy.NET.Shared.Abstractions"/>
+        <Using Include="Noxy.NET.Shared.Accounts"/>
+        <Using Include="Noxy.NET.Shared.Server.Enums"/>
+        <Using Include="Noxy.NET.Shared.Server.Entities"/>
+        <Using Include="Noxy.NET.Shared.Server.Interfaces"/>
+        <Using Include="Noxy.NET.Shared.Server.Persistence"/>
     </ItemGroup>
 
 </Project>

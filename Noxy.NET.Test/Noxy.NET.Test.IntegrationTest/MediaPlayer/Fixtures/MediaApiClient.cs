@@ -4,6 +4,7 @@ using System.Text;
 using System.Text.Json;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.Net.Http.Headers;
+using Noxy.NET.Shared.Accounts;
 using Noxy.NET.MediaPlayer.Application;
 using Noxy.NET.MediaPlayer.Domain.Responses.Media;
 using Noxy.NET.Test.MediaPlayer.Fixtures.Extensions;

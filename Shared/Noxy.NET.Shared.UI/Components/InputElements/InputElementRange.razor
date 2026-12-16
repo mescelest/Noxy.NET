@@ -1,6 +1,7 @@
 @implements IAsyncDisposable
 @inject IJSRuntime JS
 @inherits BaseInput<double?>
+@using Noxy.NET.Shared.Extensions
 @implements INotifyInputChanged
 
 <input @ref="_element" @attributes="AdditionalAttributes" class="@CssClass" id="@IDCurrent" name="@GetName()" type="range" min="@MinText" max="@MaxText" step="@StepText" value="@ValueText"

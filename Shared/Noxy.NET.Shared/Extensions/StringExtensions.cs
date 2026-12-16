@@ -2,7 +2,7 @@ using System.Buffers;
 using System.Security.Cryptography;
 using System.Text;
 
-namespace Noxy.NET.Extensions;
+namespace Noxy.NET.Shared.Extensions;
 
 public static class StringExtensions
 {

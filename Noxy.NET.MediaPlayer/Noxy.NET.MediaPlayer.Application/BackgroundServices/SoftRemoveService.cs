@@ -4,6 +4,7 @@ using Microsoft.Extensions.Options;
 using Noxy.NET.MediaPlayer.Application.Configurations;
 using Noxy.NET.MediaPlayer.Application.Interfaces;
 using Noxy.NET.MediaPlayer.Application.Interfaces.Services;
+using Noxy.NET.Shared.Server.Configurations;
 
 namespace Noxy.NET.MediaPlayer.Application.BackgroundServices;
 

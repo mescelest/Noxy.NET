@@ -1,3 +1,6 @@
+using Noxy.NET.Shared.Accounts;
+using Noxy.NET.Shared.Server.Interfaces;
+
 namespace Noxy.NET.PoE2ItemFilter.ServerPersistence;
 
 public class ServerAccountStatus(IAccountUnitOfWorkFactory factoryUnitOfWork) : IAccountStatus

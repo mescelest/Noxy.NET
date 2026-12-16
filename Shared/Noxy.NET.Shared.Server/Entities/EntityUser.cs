@@ -1,4 +1,4 @@
-namespace Noxy.NET.Server.Entities;
+namespace Noxy.NET.Shared.Server.Entities;
 
 /// <summary>
 ///     A person who can sign in. A user either has a local password, or signs in through an external provider (Google).

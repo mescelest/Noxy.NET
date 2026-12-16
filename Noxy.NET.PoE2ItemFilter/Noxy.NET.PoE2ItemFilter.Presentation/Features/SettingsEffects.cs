@@ -9,19 +9,19 @@ public class SettingsEffects(ISettingsStore store, IFilterStore filterStore, IFi
 {
     private const string NameExport = "magpie-settings";
     private const string JsonExtension = "json";
-    private const string TitleImport = "Import settings";
+    private static string TitleImport => PresentationTexts.ImportSettings;
 
     // Every change is saved at once: there is no Save button to forget.
     [EffectMethod]
     public Task HandleSetSettingsAction(SettingsReducers.SetSettingsAction action, IDispatcher dispatcher)
     {
-        return RunSafe("The settings could not be saved", () => store.Write(action.Settings));
+        return RunSafe(PresentationTexts.TheSettingsCouldNotBeSaved, () => store.Write(action.Settings));
     }
 
     [EffectMethod]
     public Task HandleExportSettingsAction(SettingsReducers.ExportSettingsAction action, IDispatcher dispatcher)
     {
-        return RunSafe("The settings could not be exported", async () =>
+        return RunSafe(PresentationTexts.TheSettingsCouldNotBeExported, async () =>
         {
             AppSettings settings = state.Value.Settings;
             filterStore.PrepareFolder(settings.FolderExport);
@@ -32,22 +32,22 @@ public class SettingsEffects(ISettingsStore store, IFilterStore filterStore, IFi
     [EffectMethod]
     public Task HandleImportSettingsAction(SettingsReducers.ImportSettingsAction action, IDispatcher dispatcher)
     {
-        return RunSafe("The settings could not be imported", async () =>
+        return RunSafe(PresentationTexts.TheSettingsCouldNotBeImported, async () =>
         {
             string? text = await dialogs.OpenText(TitleImport, JsonExtension, state.Value.Settings.FolderExport);
             if (text is null) return;
 
             if (store.Deserialize(text) is not { } imported)
             {
-                toasts.ShowError("That is not a Magpie settings file.");
+                toasts.ShowError(PresentationTexts.ThatIsNotAMagpieSettings);
                 return;
             }
 
             AppSettingsImport result = state.Value.Settings.Import(imported, store.FolderExists);
             dispatcher.Dispatch(new SettingsReducers.SetSettingsAction(result.Settings));
 
-            if (result.SkippedList.Count == 0) toasts.ShowSuccess("Settings imported.");
-            else toasts.ShowWarning($"Settings imported. Not found on this PC, so not changed: {string.Join(", ", result.SkippedList)}.");
+            if (result.SkippedList.Count == 0) toasts.ShowSuccess(PresentationTexts.SettingsImported);
+            else toasts.ShowWarning(string.Format(PresentationTexts.SettingsImportedNotFoundOnThis, string.Join(", ", result.SkippedList)));
         });
     }
 

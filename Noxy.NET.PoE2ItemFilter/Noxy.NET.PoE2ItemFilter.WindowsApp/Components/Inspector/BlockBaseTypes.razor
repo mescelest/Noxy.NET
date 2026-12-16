@@ -1,30 +1,29 @@
 @inject IStateSelection<LibraryState, FilterBlock?> BlockSelection
 @inject IBaseTypeCatalog Catalog
 @inject IDispatcher Dispatcher
-@using Noxy.NET.PoE2ItemFilter.Presentation.Features.Libraries
 @inherits BaseComponentElementFluxor
 
 @if (Exists && _browser is not null)
 {
     <div @attributes="AdditionalAttributes" class="@CssClass">
         <div class="toolbar">
-            <InputControlText Type="WebFormInputTextTypeEnum.Search" OnInputDelay="200" placeholder="Search base types" aria-label="Search base types" @bind-Value:get="_browser.Search" @bind-Value:set="ChangeSearchHandler"/>
-            <InputControlCheckbox ID="base-type-hide-undroppable" Name="base-type-hide-undroppable" Option="true" @bind-Value="_browser.HideUndroppable">Hide items that do not drop</InputControlCheckbox>
+            <InputControlText Type="WebFormInputTextTypeEnum.Search" OnInputDelay="200" placeholder="@AppTexts.SearchBaseTypes" aria-label="@AppTexts.SearchBaseTypes" @bind-Value:get="_browser.Search" @bind-Value:set="ChangeSearchHandler"/>
+            <InputControlCheckbox ID="base-type-hide-undroppable" Name="base-type-hide-undroppable" Option="true" @bind-Value="_browser.HideUndroppable">@AppTexts.HideItemsThatDoNotDrop</InputControlCheckbox>
             <span class="count">@CountTextCurrent</span>
             <ButtonConfirm Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Error" disabled="@IsResetDisabled" OnConfirm="ClickResetHandler">
                 <ChildContent>
                     <MaterialIcon Icon="delete_sweep" Size="IconSizeEnum.Small"/>
-                    Reset all
+                    @AppTexts.ResetAll
                 </ChildContent>
                 <ConfirmContent>
                     <MaterialIcon Icon="check" Size="IconSizeEnum.Small"/>
-                    Confirm
+                    @AppTexts.Confirm
                 </ConfirmContent>
             </ButtonConfirm>
         </div>
 
         <div class="body">
-            <nav class="categories" aria-label="Categories">
+            <nav class="categories" aria-label="@AppTexts.Categories">
                 @foreach (BaseTypeCategory category in Shown)
                 {
                     <button @key="category.Name" type="button" class="category" data-selected="@IsCategorySelected(category)" @onclick="() => ClickCategoryHandler(category)">
@@ -38,8 +37,8 @@
                 @if (HasItems)
                 {
                     <div class="items-head">
-                        <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" @onclick="ClickSelectAllHandler">Select all</Button>
-                        <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" @onclick="ClickClearCategoryHandler">Clear</Button>
+                        <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" @onclick="ClickSelectAllHandler">@AppTexts.SelectAll</Button>
+                        <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" @onclick="ClickClearCategoryHandler">@AppTexts.Clear</Button>
                     </div>
                     <div class="item-list">
                         @foreach ((int index, BaseType baseType) in ItemList.Index())
@@ -54,7 +53,7 @@
                                 </InputControlCheckbox>
                                 @if (CanSwap(baseType))
                                 {
-                                    <Button class="swap" Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@SwapLabel(baseType)" @onclick="() => ClickSwapHandler(baseType)">Swap</Button>
+                                    <Button class="swap" Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@SwapLabel(baseType)" @onclick="() => ClickSwapHandler(baseType)">@AppTexts.Swap</Button>
                                 }
                             </div>
                         }
@@ -62,7 +61,7 @@
                 }
                 else
                 {
-                    <EmptyState Title="No base types match your search."/>
+                    <EmptyState Title="@AppTexts.NoBaseTypesMatchYourSearch"/>
                 }
             </div>
         </div>
@@ -84,7 +83,7 @@
     private IReadOnlyList<BaseType> ItemList => CurrentCategory?.BaseTypeList ?? [];
     private bool HasItems => ItemList.Count > 0;
     private bool IsResetDisabled => Block.BaseTypeCount == 0;
-    private string CountTextCurrent => CountText.Of(Block.BaseTypeCount, "base type");
+    private string CountTextCurrent => CountText.Of(Block.BaseTypeCount, AppTexts.NounBaseType);
 
     // The category that was chosen, or the first one when it is not offered (a search left it out).
     private BaseTypeCategory? CurrentCategory => Shown.FirstOrDefault(x => x.Name == _category) ?? Shown.FirstOrDefault();
@@ -106,9 +105,9 @@
     private bool IsCategorySelected(BaseTypeCategory category) => category.Name == CurrentCategory?.Name;
     private string CategoryCountText(BaseTypeCategory category) => $"{_browser!.CountSelected(category.BaseTypeList)}/{category.BaseTypeList.Count}";
     private bool CanSwap(BaseType baseType) => _browser!.IsSelected(baseType) && baseType.Replacement is not null;
-    private static string SwapLabel(BaseType baseType) => $"Replace {baseType.Name} with {baseType.Replacement?.Name}";
+    private static string SwapLabel(BaseType baseType) => string.Format(AppTexts.ReplaceWith, baseType.Name, baseType.Replacement?.Name);
     private static bool IsUndroppable(BaseType baseType) => !baseType.IsDroppable;
-    private static string? ItemTitle(BaseType baseType) => baseType.Notice ?? (baseType.IsDroppable ? null : $"{baseType.Name} is never dropped by the environment. It is only there if a player drops it.");
+    private static string? ItemTitle(BaseType baseType) => baseType.Notice ?? (baseType.IsDroppable ? null : string.Format(AppTexts.IsNeverDroppedByTheEnvironment, baseType.Name));
     private static string ItemID(int index) => $"base-type-{index}";
 
     private void ChangeSearchHandler(string? value) => _browser!.Search = value;

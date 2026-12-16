@@ -5,7 +5,7 @@ namespace Noxy.NET.PoE2ItemFilter.Presentation.Models;
 // The base types chosen in the dialog, kept apart from the block until the user applies them: closing the dialog any other way leaves the block as it was.
 public sealed class BaseTypeDraft
 {
-    private const string CategoryUnknown = "Unknown";
+    private static string CategoryUnknown => PresentationTexts.Unknown;
 
     // What the block held when the dialog opened: an outdated item is offered only from here.
     private readonly HashSet<BaseType> _original;

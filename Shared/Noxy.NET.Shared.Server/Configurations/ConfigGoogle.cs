@@ -1,4 +1,4 @@
-namespace Noxy.NET.Server.Configurations;
+namespace Noxy.NET.Shared.Server.Configurations;
 
 public class ConfigGoogle
 {

@@ -1,7 +1,7 @@
 using Mediator;
 using Microsoft.Extensions.Options;
 
-namespace Noxy.NET.Server.Handlers;
+namespace Noxy.NET.Shared.Server.Handlers;
 
 public class HandlerInviteCreate(IAccountUnitOfWorkFactory factoryUnitOfWork, IInviteCodeService serviceInviteCode, IOptionsMonitor<ConfigRegistration> configRegistration, TimeProvider time) : ICommandHandler<CommandInviteCreate, ResponseInviteCreated>
 {

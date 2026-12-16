@@ -17,8 +17,8 @@
 
         <p class="note">@NoteText</p>
         <div class="actions">
-            <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" @onclick="ClickCancelHandler">Cancel</Button>
-            <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Error" @onclick="ClickDeleteHandler">Move to trash</Button>
+            <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" @onclick="ClickCancelHandler">@AppTexts.Cancel</Button>
+            <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Error" @onclick="ClickDeleteHandler">@AppTexts.MoveToTrash</Button>
         </div>
     }
 </Dialog>
@@ -46,7 +46,7 @@
     private bool HasUsers => CountSelection.Value > 0;
     private string Title => DeleteConsequenceText.TitleOf(Kind, NameSelection.Value, ItemCount);
     private string ConsequenceText => DeleteConsequenceText.Of(Kind, CountSelection.Value, ItemCount);
-    private string NoteText => ItemCount > 1 ? "They go to the trash, where they can be restored." : "It goes to the trash, where it can be restored.";
+    private string NoteText => ItemCount > 1 ? AppTexts.TheyGoToTheTrashWhere : AppTexts.ItGoesToTheTrashWhere;
 
     protected override void OnInitialized()
     {
@@ -77,6 +77,7 @@
                     LibraryItemKindEnum.Block => [.. IDList.Select(x => (object)new DeleteBlockAction(x))],
                     LibraryItemKindEnum.Group => [new DeleteGroupsAction(IDList)],
                     LibraryItemKindEnum.Filter => [.. IDList.Select(x => (object)new DeleteFilterAction(x))],
+                    LibraryItemKindEnum.Link => throw new InvalidOperationException("A link is not deleted: it is removed with its items."),
                     _ => throw new InvalidEnumArgumentException(nameof(Kind), (int)Kind, typeof(LibraryItemKindEnum))
             };
         }

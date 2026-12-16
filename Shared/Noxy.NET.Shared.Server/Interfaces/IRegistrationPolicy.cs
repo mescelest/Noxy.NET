@@ -1,4 +1,4 @@
-namespace Noxy.NET.Server.Interfaces;
+namespace Noxy.NET.Shared.Server.Interfaces;
 
 /// <summary>What the host has saved about how new accounts are made.</summary>
 public interface IRegistrationPolicy

@@ -1,6 +1,6 @@
 ﻿using System.Globalization;
 using Microsoft.AspNetCore.Components;
-using Noxy.NET.Interfaces;
+using Noxy.NET.Shared.Interfaces;
 using Noxy.NET.Shared.UI.Interfaces;
 
 namespace Noxy.NET.Shared.UI.Components.Abstractions;

@@ -1,5 +1,4 @@
-﻿using System.Text.Json.Serialization;
-using Noxy.NET.PoE2ItemFilter.Domain.Abstractions;
+﻿using Noxy.NET.PoE2ItemFilter.Domain.Abstractions;
 
 namespace Noxy.NET.PoE2ItemFilter.Domain.Models;
 
@@ -11,18 +10,12 @@ public record FilterColor : FilterEntity
     public int Blue { get; init; } = 255;
     public int Alpha { get; init; } = 255;
 
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public ItemOrigin? Origin { get; init; }
-
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public ItemPublishLink? PublishLink { get; init; }
-
     public override string ToString() => Alpha < 255 ? $"{Red} {Green} {Blue} {Alpha}" : $"{Red} {Green} {Blue}";
 
-    public static FilterColor Default => new() { Name = "Default color", Red = 0, Green = 0, Blue = 0, Alpha = 0 };
+    public static FilterColor Default => new() { Name = DomainTexts.DefaultColor, Red = 0, Green = 0, Blue = 0, Alpha = 0 };
     public static FilterColor DefaultBorder => new() { Name = "Default border", Red = 0, Green = 0, Blue = 0, Alpha = 0 };
-    public static FilterColor DefaultText => new() { Name = "Default text", Red = 200, Green = 200, Blue = 200, Alpha = 255 };
-    public static FilterColor DefaultBackground => new() { Name = "Default background", Red = 11, Green = 11, Blue = 11, Alpha = 230 };
+    public static FilterColor DefaultText => new() { Name = DomainTexts.DefaultText, Red = 200, Green = 200, Blue = 200, Alpha = 255 };
+    public static FilterColor DefaultBackground => new() { Name = DomainTexts.DefaultBackground, Red = 11, Green = 11, Blue = 11, Alpha = 230 };
 
     public string ToHex()
     {

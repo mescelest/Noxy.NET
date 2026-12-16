@@ -4,7 +4,7 @@
 @* One list of the library page: the name box, how many of them there are, what adds one, and the rows. What the box lets through is up to the caller, which passes only those rows. *@
 <section @attributes="AdditionalAttributes" class="@CssClass" aria-label="@ListLabel">
     <header class="head">
-        <InputControlText class="search" Size="18" aria-label="@SearchLabel" placeholder="Search by name" OnInputDelay="0" @bind-Value:get="Search" @bind-Value:set="ChangeSearchHandler"/>
+        <InputControlText class="search" Size="18" aria-label="@SearchLabel" placeholder="@AppTexts.SearchByName" OnInputDelay="0" @bind-Value:get="Search" @bind-Value:set="ChangeSearchHandler"/>
         <span class="counts text-ellipsis">@CountsText</span>
         <span class="spacer"></span>
         @Actions
@@ -60,11 +60,11 @@
     private bool IsEmpty => TotalCount == 0;
     private bool IsNothingShown => ShownCount == 0;
     private bool IsSearching => Search.Trim().Length > 0;
-    private string ListLabel => $"{Plural} of the library";
-    private string SearchLabel => $"Search {Plural}";
-    private string EmptyTitle => $"No {Plural} yet";
-    private string NothingShownTitle => $"No {Kind} has that name";
-    private string CountsText => IsSearching ? $"{ShownCount} of {CountText.Of(TotalCount, Kind)}" : CountText.Of(TotalCount, Kind);
+    private string ListLabel => string.Format(AppTexts.OfTheLibrary, Plural);
+    private string SearchLabel => string.Format(AppTexts.Search, Plural);
+    private string EmptyTitle => string.Format(AppTexts.NoYet, Plural);
+    private string NothingShownTitle => string.Format(AppTexts.NoHasThatName, Kind);
+    private string CountsText => IsSearching ? string.Format(AppTexts.Of, ShownCount, CountText.Of(TotalCount, Kind)) : CountText.Of(TotalCount, Kind);
 
     private Task ChangeSearchHandler(string? value) => SearchChanged.InvokeAsync(value ?? string.Empty);
 

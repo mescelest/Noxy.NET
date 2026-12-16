@@ -1,5 +1,5 @@
 using Fluxor;
-using Noxy.NET.Extensions;
+using Noxy.NET.Shared.Extensions;
 using Noxy.NET.PoE2ItemFilter.Application.Interfaces;
 using Noxy.NET.PoE2ItemFilter.Domain.Enums;
 using Noxy.NET.PoE2ItemFilter.Domain.Models;
@@ -12,16 +12,16 @@ namespace Noxy.NET.PoE2ItemFilter.Presentation.Features.Files;
 
 public class FilterFileEffects(FilterCompilerService compiler, IFilterStore store, IFileDialogs dialogs, IToastService toasts, IState<LibraryState> state, IState<SettingsState> settings, IDispatcher dispatcher)
 {
-    private const string DefaultFilterName = "filter";
-    private const string DefaultGroupName = "group";
-    private const string DefaultBlockName = "block";
+    private static string DefaultFilterName => PresentationTexts.NounFilter;
+    private static string DefaultGroupName => PresentationTexts.NounGroup;
+    private static string DefaultBlockName => PresentationTexts.NounBlock;
 
     private const string JsonExtension = "json";
 
-    private const string TitleImportFilter = "Open a filter";
-    private const string TitleImportGroup = "Import groups";
-    private const string TitleExportGroups = "Export groups to";
-    private const string TitleImportBlock = "Import a block";
+    private static string TitleImportFilter => PresentationTexts.OpenAFilter;
+    private static string TitleImportGroup => PresentationTexts.ImportGroups;
+    private static string TitleExportGroups => PresentationTexts.ExportGroupsTo;
+    private static string TitleImportBlock => PresentationTexts.ImportABlock;
 
     private string FolderExport => settings.Value.Settings.FolderExport;
 
@@ -33,7 +33,7 @@ public class FilterFileEffects(FilterCompilerService compiler, IFilterStore stor
     [EffectMethod]
     public Task HandleExportGroupAction(ExportGroupAction action, IDispatcher _)
     {
-        return Run("The group could not be exported", async () =>
+        return Run(PresentationTexts.TheGroupCouldNotBeExported, async () =>
         {
             if (!Library.TryGetGroup(action.GroupID, out LibraryGroup? group)) return;
 
@@ -45,7 +45,7 @@ public class FilterFileEffects(FilterCompilerService compiler, IFilterStore stor
     [EffectMethod]
     public Task HandleImportGroupsAction(ImportGroupsAction action, IDispatcher _)
     {
-        return Run("The groups could not be imported", async () =>
+        return Run(PresentationTexts.TheGroupsCouldNotBeImported, async () =>
         {
             int skipped = 0;
             foreach (string text in await dialogs.OpenTextList(TitleImportGroup, JsonExtension, FolderExport))
@@ -54,7 +54,7 @@ public class FilterFileEffects(FilterCompilerService compiler, IFilterStore stor
                 else skipped++;
             }
 
-            if (skipped > 0) toasts.ShowWarning($"Skipped {CountText.Of(skipped, "file")} that {(skipped == 1 ? "is not a group" : "are not groups")}.");
+            if (skipped > 0) toasts.ShowWarning(string.Format(PresentationTexts.SkippedThat, CountText.Of(skipped, PresentationTexts.NounFile), skipped == 1 ? PresentationTexts.IsNotAGroup : PresentationTexts.AreNotGroups));
         });
     }
 
@@ -62,7 +62,7 @@ public class FilterFileEffects(FilterCompilerService compiler, IFilterStore stor
     [EffectMethod]
     public Task HandleExportGroupsAction(ExportGroupsAction action, IDispatcher _)
     {
-        return Run("The groups could not be exported", async () =>
+        return Run(PresentationTexts.TheGroupsCouldNotBeExported, async () =>
         {
             store.PrepareFolder(FolderExport);
             string? folder = await dialogs.PickFolder(TitleExportGroups, FolderExport);
@@ -77,7 +77,7 @@ public class FilterFileEffects(FilterCompilerService compiler, IFilterStore stor
                 await store.WriteExport(folder, name, store.SerializeExport(Library.ClosureOf(LibraryItemKindEnum.Group, group.ID).Export));
             }
 
-            toasts.ShowSuccess($"Exported {CountText.Of(groupList.Count, "group")}.");
+            toasts.ShowSuccess(string.Format(PresentationTexts.Exported, CountText.Of(groupList.Count, PresentationTexts.NounGroup)));
         });
     }
 
@@ -93,7 +93,7 @@ public class FilterFileEffects(FilterCompilerService compiler, IFilterStore stor
     [EffectMethod]
     public Task HandleExportFilterAction(ExportFilterAction action, IDispatcher _)
     {
-        return Run("The filter could not be exported", async () =>
+        return Run(PresentationTexts.TheFilterCouldNotBeExported, async () =>
         {
             if (OpenFilter is not { } filter) return;
 
@@ -107,7 +107,7 @@ public class FilterFileEffects(FilterCompilerService compiler, IFilterStore stor
     [EffectMethod]
     public Task HandleImportFilterAction(ImportFilterAction action, IDispatcher _)
     {
-        const string failure = "The filter could not be imported";
+        string failure = PresentationTexts.TheFilterCouldNotBeImported;
 
         return Run(failure, async () =>
         {
@@ -115,14 +115,14 @@ public class FilterFileEffects(FilterCompilerService compiler, IFilterStore stor
             if (text is null) return;
 
             if (store.ReadFilterFile(text) is { Filter: not null } imported) dispatcher.Dispatch(new ImportFilterExportAction(imported));
-            else toasts.ShowError($"{failure}: the file is not a filter.");
+            else toasts.ShowError(string.Format(PresentationTexts.TheFileIsNotAFilter, failure));
         });
     }
 
     [EffectMethod]
     public Task HandleExportBlockAction(ExportBlockAction action, IDispatcher _)
     {
-        return Run("The block could not be exported", async () =>
+        return Run(PresentationTexts.TheBlockCouldNotBeExported, async () =>
         {
             if (!Library.TryGetBlock(action.BlockID, out FilterBlock? block)) return;
 
@@ -133,7 +133,7 @@ public class FilterFileEffects(FilterCompilerService compiler, IFilterStore stor
     [EffectMethod]
     public Task HandleImportBlockAction(ImportBlockAction action, IDispatcher _)
     {
-        const string failure = "The block could not be imported";
+        string failure = PresentationTexts.TheBlockCouldNotBeImported;
 
         return Run(failure, async () =>
         {
@@ -141,7 +141,7 @@ public class FilterFileEffects(FilterCompilerService compiler, IFilterStore stor
             if (text is null) return;
 
             if (store.ReadFilterFile(text) is { Filter: null, GroupList.Count: 0, BlockList.Count: > 0 } export) dispatcher.Dispatch(new ImportBlockExportAction(action.GroupID, export));
-            else toasts.ShowError($"{failure}: the file is not a block.");
+            else toasts.ShowError(string.Format(PresentationTexts.TheFileIsNotABlock, failure));
         });
     }
 
@@ -149,7 +149,7 @@ public class FilterFileEffects(FilterCompilerService compiler, IFilterStore stor
     [EffectMethod]
     public Task HandleSaveFilterAction(SaveFilterAction action, IDispatcher _)
     {
-        return Run("The filter could not be saved", CompileAndSave);
+        return Run(PresentationTexts.TheFilterCouldNotBeSaved, CompileAndSave);
     }
 
     private async Task CompileAndSave()
@@ -161,7 +161,7 @@ public class FilterFileEffects(FilterCompilerService compiler, IFilterStore stor
 
         if (!await store.WriteCompiled(settings.Value.Settings.FolderGame, name, result.Text))
         {
-            toasts.ShowError("The Path of Exile 2 folder does not exist. Choose it under Settings.");
+            toasts.ShowError(PresentationTexts.ThePathOfExile2Folder);
             return;
         }
 
@@ -173,7 +173,7 @@ public class FilterFileEffects(FilterCompilerService compiler, IFilterStore stor
             await store.DeleteRecovery();
         }
 
-        toasts.ShowSuccess($"Saved {name}.filter to the Path of Exile 2 folder.");
+        toasts.ShowSuccess(string.Format(PresentationTexts.SavedFilterToThePathOf, name));
         WarnAboutErrors(result);
         WarnAboutLeftOut(result);
     }
@@ -197,10 +197,10 @@ public class FilterFileEffects(FilterCompilerService compiler, IFilterStore stor
     {
         if (result.ItemsLeftOut == 0) return;
 
-        List<string> partList = [CountText.Of(result.ItemsLeftOut, "item")];
-        if (result.BlocksSkipped > 0) partList.Add(CountText.Of(result.BlocksSkipped, "block"));
+        List<string> partList = [CountText.Of(result.ItemsLeftOut, PresentationTexts.NounItem)];
+        if (result.BlocksSkipped > 0) partList.Add(CountText.Of(result.BlocksSkipped, PresentationTexts.NounBlock));
 
-        toasts.ShowWarning($"Left out of the compiled filter: {string.Join(", ", partList)}.");
+        toasts.ShowWarning(string.Format(PresentationTexts.LeftOutOfTheCompiledFilter, string.Join(", ", partList)));
     }
 
     private string GetFilterName()

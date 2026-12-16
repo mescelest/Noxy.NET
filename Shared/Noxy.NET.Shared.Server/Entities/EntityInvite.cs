@@ -1,4 +1,4 @@
-namespace Noxy.NET.Server.Entities;
+namespace Noxy.NET.Shared.Server.Entities;
 
 /// <summary>A code for one email address, usable once and only until it expires. Only the hash of the code is stored.</summary>
 public class EntityInvite : BaseEntity

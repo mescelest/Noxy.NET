@@ -1,4 +1,4 @@
-namespace Noxy.NET.Enums;
+namespace Noxy.NET.Shared.Enums;
 
 public enum JsonPropertyTypeEnum
 {

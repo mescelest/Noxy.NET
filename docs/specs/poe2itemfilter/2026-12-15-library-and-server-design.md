@@ -2,6 +2,7 @@
 
 Date: 2026-12-15
 Status: build steps 1 and 2 are built (see "Built"); the server (step 3 on) is not. Several points are marked "Not decided".
+Steps 4 to 6 are designed in `2026-12-16-publish-search-sync-sharing-design.md`, which wins where the two differ.
 
 This takes Magpie from "a filter is one JSON document with everything inside it" to "colors, blocks and groups are permanent library items, and a filter is an ordered list of groups". The server is the second half: it stores that library and lets people
 publish

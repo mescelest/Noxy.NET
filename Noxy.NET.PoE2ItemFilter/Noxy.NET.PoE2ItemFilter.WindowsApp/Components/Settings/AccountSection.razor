@@ -1,9 +1,9 @@
 @inject IState<AccountState> State
 @inherits BaseComponentElementFluxor
 
-<section @attributes="AdditionalAttributes" class="@CssClass" aria-label="Server account">
-    <h3 class="heading">Server account</h3>
-    <p class="note">Optional. Signed in, your library is kept on a server as well as on this computer.</p>
+<section @attributes="AdditionalAttributes" class="@CssClass" aria-label="@AppTexts.ServerAccount">
+    <h3 class="heading">@AppTexts.ServerAccount</h3>
+    <p class="note">@AppTexts.OptionalSignedInYourLibraryIs</p>
 
     @if (Problem is not null)
     {

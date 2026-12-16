@@ -1,4 +1,4 @@
-namespace Noxy.NET.Server.Handlers;
+namespace Noxy.NET.Shared.Server.Handlers;
 
 public class HandlerAuthenticationSignInGoogle(IAccountUnitOfWorkFactory factoryUnitOfWork, IGoogleTokenService serviceGoogleToken, ITokenService serviceToken, IRegistrationGateService serviceRegistrationGate, TimeProvider time)
     : BaseHandlerAuthentication<CommandAuthenticationSignInGoogle>(factoryUnitOfWork, serviceToken)

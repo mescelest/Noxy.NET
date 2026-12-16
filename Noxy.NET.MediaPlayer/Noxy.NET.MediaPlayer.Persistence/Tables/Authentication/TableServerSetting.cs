@@ -1,4 +1,6 @@
 using System.ComponentModel.DataAnnotations.Schema;
+using Noxy.NET.Shared.Accounts;
+using Noxy.NET.Shared.Server.Persistence;
 
 namespace Noxy.NET.MediaPlayer.Persistence.Tables.Authentication;
 

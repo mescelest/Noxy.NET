@@ -1,0 +1,633 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+    <data name="ABlockIsKeptHereAnd" xml:space="preserve">
+        <value>A block is kept here and used by any group that holds it.</value>
+    </data>
+    <data name="ABlockSaysHowTheItems" xml:space="preserve">
+        <value>A block says how the items it matches are shown or hidden.</value>
+    </data>
+    <data name="AColorIsKeptHereAnd" xml:space="preserve">
+        <value>A color is kept here and used by any block that sets it.</value>
+    </data>
+    <data name="ACopyIsYourOwnBlock" xml:space="preserve">
+        <value>A copy is your own block, so it does not change when the original does.</value>
+    </data>
+    <data name="ACopyIsYourOwnGroup" xml:space="preserve">
+        <value>A copy is your own group with a copy of each of its blocks, so it does not change when the original does.</value>
+    </data>
+    <data name="ACopyOfTheLibraryOn" xml:space="preserve">
+        <value>A copy of the library on this computer is kept if the server's replaces it.</value>
+    </data>
+    <data name="AFilterIsTheGroupsYou" xml:space="preserve">
+        <value>A filter is the groups you choose, in the order you choose them.</value>
+    </data>
+    <data name="AGroupHoldsBlocksAndA" xml:space="preserve">
+        <value>A group holds blocks, and a filter is made of groups.</value>
+    </data>
+    <data name="AGroupHoldsTheBlocksOf" xml:space="preserve">
+        <value>A group holds the blocks of one part of your filter.</value>
+    </data>
+    <data name="Accept" xml:space="preserve">
+        <value>Accept</value>
+    </data>
+    <data name="Actions" xml:space="preserve">
+        <value>Actions</value>
+    </data>
+    <data name="ActionsFor" xml:space="preserve">
+        <value>Actions for {0}</value>
+    </data>
+    <data name="Add" xml:space="preserve">
+        <value>Add {0}</value>
+    </data>
+    <data name="AddABlockToTheGroup" xml:space="preserve">
+        <value>Add a block to the group</value>
+    </data>
+    <data name="AddAGroupToTheFilter" xml:space="preserve">
+        <value>Add a group to the filter</value>
+    </data>
+    <data name="AddAsMyOwnCopy" xml:space="preserve">
+        <value>Add as my own copy</value>
+    </data>
+    <data name="AddBlockFromLibrary" xml:space="preserve">
+        <value>Add block from library</value>
+    </data>
+    <data name="AddGroup" xml:space="preserve">
+        <value>Add group</value>
+    </data>
+    <data name="AddGroupFromLibrary" xml:space="preserve">
+        <value>Add group from library</value>
+    </data>
+    <data name="AddMineToTheServers" xml:space="preserve">
+        <value>Add mine to the server's</value>
+    </data>
+    <data name="AddRule" xml:space="preserve">
+        <value>Add rule</value>
+    </data>
+    <data name="Added" xml:space="preserve">
+        <value>Added</value>
+    </data>
+    <data name="AddsACopyThatStaysAs" xml:space="preserve">
+        <value>Adds a copy that stays as it is when the original changes</value>
+    </data>
+    <data name="AddsTheItemItselfAnEdit" xml:space="preserve">
+        <value>Adds the item itself: an edit of it shows everywhere it is used</value>
+    </data>
+    <data name="AlertSound" xml:space="preserve">
+        <value>Alert sound</value>
+    </data>
+    <data name="AlertSound2" xml:space="preserve">
+        <value>Alert Sound</value>
+    </data>
+    <data name="AlwaysExportFilterWhenSaving" xml:space="preserve">
+        <value>Always export filter when saving</value>
+    </data>
+    <data name="Back" xml:space="preserve">
+        <value>Back</value>
+    </data>
+    <data name="BaseTypes" xml:space="preserve">
+        <value>Base types</value>
+    </data>
+    <data name="Block" xml:space="preserve">
+        <value>Block</value>
+    </data>
+    <data name="BlockActions" xml:space="preserve">
+        <value>Block actions</value>
+    </data>
+    <data name="BlockMagpie" xml:space="preserve">
+        <value>Block - Magpie</value>
+    </data>
+    <data name="BlockName" xml:space="preserve">
+        <value>Block name</value>
+    </data>
+    <data name="BlockVisibility" xml:space="preserve">
+        <value>Block visibility</value>
+    </data>
+    <data name="Blocks" xml:space="preserve">
+        <value>Blocks</value>
+    </data>
+    <data name="Cancel" xml:space="preserve">
+        <value>Cancel</value>
+    </data>
+    <data name="Categories" xml:space="preserve">
+        <value>Categories</value>
+    </data>
+    <data name="Changed" xml:space="preserve">
+        <value>Changed</value>
+    </data>
+    <data name="ChangesToYourLibraryWereNot" xml:space="preserve">
+        <value>Changes to your library ({0}) were not saved when Magpie last closed. They were kept on {1}.</value>
+    </data>
+    <data name="Clear" xml:space="preserve">
+        <value>Clear</value>
+    </data>
+    <data name="ClearSelection" xml:space="preserve">
+        <value>Clear selection</value>
+    </data>
+    <data name="ClickAgainToDeleteForever" xml:space="preserve">
+        <value>Click again to delete forever</value>
+    </data>
+    <data name="ClickAgainToEmptyTheTrash" xml:space="preserve">
+        <value>Click again to empty the trash</value>
+    </data>
+    <data name="Close" xml:space="preserve">
+        <value>Close</value>
+    </data>
+    <data name="Color" xml:space="preserve">
+        <value>Color</value>
+    </data>
+    <data name="Color2" xml:space="preserve">
+        <value>{0} color</value>
+    </data>
+    <data name="ColorActions" xml:space="preserve">
+        <value>Color actions</value>
+    </data>
+    <data name="ColorName" xml:space="preserve">
+        <value>Color name</value>
+    </data>
+    <data name="ColorTypes" xml:space="preserve">
+        <value>Color types</value>
+    </data>
+    <data name="Colors" xml:space="preserve">
+        <value>Colors</value>
+    </data>
+    <data name="CompileAndSave" xml:space="preserve">
+        <value>Compile and save</value>
+    </data>
+    <data name="Confirm" xml:space="preserve">
+        <value>Confirm</value>
+    </data>
+    <data name="CreateANewAccount" xml:space="preserve">
+        <value>Create a new account</value>
+    </data>
+    <data name="CreateAccount" xml:space="preserve">
+        <value>Create account</value>
+    </data>
+    <data name="DashboardMagpie" xml:space="preserve">
+        <value>Dashboard - Magpie</value>
+    </data>
+    <data name="Default" xml:space="preserve">
+        <value>Default</value>
+    </data>
+    <data name="Delete" xml:space="preserve">
+        <value>Delete</value>
+    </data>
+    <data name="DeleteForever" xml:space="preserve">
+        <value>Delete forever</value>
+    </data>
+    <data name="DeleteSelected" xml:space="preserve">
+        <value>Delete selected ({0})</value>
+    </data>
+    <data name="Discard" xml:space="preserve">
+        <value>Discard</value>
+    </data>
+    <data name="DropSound" xml:space="preserve">
+        <value>Drop sound</value>
+    </data>
+    <data name="DropSound2" xml:space="preserve">
+        <value>Drop Sound</value>
+    </data>
+    <data name="Duplicate" xml:space="preserve">
+        <value>Duplicate</value>
+    </data>
+    <data name="DuplicateSelected" xml:space="preserve">
+        <value>Duplicate selected ({0})</value>
+    </data>
+    <data name="Editor" xml:space="preserve">
+        <value>Editor</value>
+    </data>
+    <data name="EmptyTrash" xml:space="preserve">
+        <value>Empty trash</value>
+    </data>
+    <data name="Enabled" xml:space="preserve">
+        <value>Enabled</value>
+    </data>
+    <data name="EveryoneOnThisServerCanFind" xml:space="preserve">
+        <value>Everyone on this server can find and use it.</value>
+    </data>
+    <data name="Export" xml:space="preserve">
+        <value>Export</value>
+    </data>
+    <data name="ExportAllGroups" xml:space="preserve">
+        <value>Export all groups</value>
+    </data>
+    <data name="ExportFilter" xml:space="preserve">
+        <value>Export filter</value>
+    </data>
+    <data name="ExportSelected" xml:space="preserve">
+        <value>Export selected ({0})</value>
+    </data>
+    <data name="ExportSettings" xml:space="preserve">
+        <value>Export settings</value>
+    </data>
+    <data name="FileName" xml:space="preserve">
+        <value>File name</value>
+    </data>
+    <data name="Filter" xml:space="preserve">
+        <value>Filter</value>
+    </data>
+    <data name="FilterActions" xml:space="preserve">
+        <value>Filter actions</value>
+    </data>
+    <data name="FilterName" xml:space="preserve">
+        <value>Filter name</value>
+    </data>
+    <data name="FilterOverview" xml:space="preserve">
+        <value>Filter overview</value>
+    </data>
+    <data name="Fork" xml:space="preserve">
+        <value>Fork</value>
+    </data>
+    <data name="GroupActions" xml:space="preserve">
+        <value>Group actions</value>
+    </data>
+    <data name="GroupListActions" xml:space="preserve">
+        <value>Group list actions</value>
+    </data>
+    <data name="GroupMagpie" xml:space="preserve">
+        <value>Group - Magpie</value>
+    </data>
+    <data name="GroupName" xml:space="preserve">
+        <value>Group name</value>
+    </data>
+    <data name="Groups" xml:space="preserve">
+        <value>Groups</value>
+    </data>
+    <data name="Hide" xml:space="preserve">
+        <value>Hide</value>
+    </data>
+    <data name="HideItemsThatDoNotDrop" xml:space="preserve">
+        <value>Hide items that do not drop</value>
+    </data>
+    <data name="ImportBlock" xml:space="preserve">
+        <value>Import block</value>
+    </data>
+    <data name="ImportFilter" xml:space="preserve">
+        <value>Import filter</value>
+    </data>
+    <data name="ImportGroups" xml:space="preserve">
+        <value>Import groups</value>
+    </data>
+    <data name="ImportSettings" xml:space="preserve">
+        <value>Import settings</value>
+    </data>
+    <data name="InTheFilter" xml:space="preserve">
+        <value>In the filter</value>
+    </data>
+    <data name="InTheGroup" xml:space="preserve">
+        <value>In the group</value>
+    </data>
+    <data name="Invite" xml:space="preserve">
+        <value>Invite</value>
+    </data>
+    <data name="Invites" xml:space="preserve">
+        <value>Invites</value>
+    </data>
+    <data name="IsNeverDroppedByTheEnvironment" xml:space="preserve">
+        <value>{0} is never dropped by the environment. It is only there if a player drops it.</value>
+    </data>
+    <data name="ItGoesToTheTrashWhere" xml:space="preserve">
+        <value>It goes to the trash, where it can be restored.</value>
+    </data>
+    <data name="ItMayHaveBeenDeleted" xml:space="preserve">
+        <value>It may have been deleted.</value>
+    </data>
+    <data name="KeptUpToDateFromOnline" xml:space="preserve">
+        <value>Kept up to date from online</value>
+    </data>
+    <data name="Library" xml:space="preserve">
+        <value>Library</value>
+    </data>
+    <data name="LibraryMagpie" xml:space="preserve">
+        <value>Library - Magpie</value>
+    </data>
+    <data name="LoadingYourLibrary" xml:space="preserve">
+        <value>Loading your library</value>
+    </data>
+    <data name="MoveToTrash" xml:space="preserve">
+        <value>Move to trash</value>
+    </data>
+    <data name="Name" xml:space="preserve">
+        <value>Name</value>
+    </data>
+    <data name="NewAccounts" xml:space="preserve">
+        <value>New accounts</value>
+    </data>
+    <data name="NewBlock" xml:space="preserve">
+        <value>New block</value>
+    </data>
+    <data name="NewColor" xml:space="preserve">
+        <value>New color</value>
+    </data>
+    <data name="NewFilter" xml:space="preserve">
+        <value>New filter</value>
+    </data>
+    <data name="NewGroup" xml:space="preserve">
+        <value>New group</value>
+    </data>
+    <data name="NoBaseTypesMatchYourSearch" xml:space="preserve">
+        <value>No base types match your search.</value>
+    </data>
+    <data name="NoBlocksYet" xml:space="preserve">
+        <value>No blocks yet</value>
+    </data>
+    <data name="NoGroupsYet" xml:space="preserve">
+        <value>No groups yet</value>
+    </data>
+    <data name="NoHasThatName" xml:space="preserve">
+        <value>No {0} has that name</value>
+    </data>
+    <data name="NoHasThatName2" xml:space="preserve">
+        <value>No {0} has that name.</value>
+    </data>
+    <data name="NoYet" xml:space="preserve">
+        <value>No {0} yet</value>
+    </data>
+    <data name="None" xml:space="preserve">
+        <value>None</value>
+    </data>
+    <data name="NotFound" xml:space="preserve">
+        <value>Not Found</value>
+    </data>
+    <data name="NothingYouCanSeeHasChanged" xml:space="preserve">
+        <value>Nothing you can see has changed.</value>
+    </data>
+    <data name="NounBaseType" xml:space="preserve">
+        <value>base type</value>
+    </data>
+    <data name="NounBlock" xml:space="preserve">
+        <value>block</value>
+    </data>
+    <data name="NounColor" xml:space="preserve">
+        <value>color</value>
+    </data>
+    <data name="NounDeletedItem" xml:space="preserve">
+        <value>deleted item</value>
+    </data>
+    <data name="NounFilter" xml:space="preserve">
+        <value>filter</value>
+    </data>
+    <data name="NounGroup" xml:space="preserve">
+        <value>group</value>
+    </data>
+    <data name="NounLibraryItem" xml:space="preserve">
+        <value>library item</value>
+    </data>
+    <data name="NounOutdatedItem" xml:space="preserve">
+        <value>outdated item</value>
+    </data>
+    <data name="NounRule" xml:space="preserve">
+        <value>rule</value>
+    </data>
+    <data name="Of" xml:space="preserve">
+        <value>{0} of {1}</value>
+    </data>
+    <data name="OfTheLibrary" xml:space="preserve">
+        <value>{0} of the library</value>
+    </data>
+    <data name="Off" xml:space="preserve">
+        <value>Off</value>
+    </data>
+    <data name="On" xml:space="preserve">
+        <value>On</value>
+    </data>
+    <data name="Open" xml:space="preserve">
+        <value>Open</value>
+    </data>
+    <data name="Open2" xml:space="preserve">
+        <value>Open {0}</value>
+    </data>
+    <data name="OptionalSignedInYourLibraryIs" xml:space="preserve">
+        <value>Optional. Signed in, your library is kept on a server as well as on this computer.</value>
+    </data>
+    <data name="OriginalNoLongerAvailable" xml:space="preserve">
+        <value>Original no longer available</value>
+    </data>
+    <data name="Publish" xml:space="preserve">
+        <value>Publish</value>
+    </data>
+    <data name="Published" xml:space="preserve">
+        <value>Published.</value>
+    </data>
+    <data name="Published2" xml:space="preserve">
+        <value>Published</value>
+    </data>
+    <data name="PublisherName" xml:space="preserve">
+        <value>Publisher name</value>
+    </data>
+    <data name="ReadingTheUpdate" xml:space="preserve">
+        <value>Reading the update…</value>
+    </data>
+    <data name="RecentlyDeleted" xml:space="preserve">
+        <value>Recently deleted</value>
+    </data>
+    <data name="RecoverYourLibrary" xml:space="preserve">
+        <value>Recover your library</value>
+    </data>
+    <data name="RemoveFromFilter" xml:space="preserve">
+        <value>Remove from filter</value>
+    </data>
+    <data name="RemoveFromGroup" xml:space="preserve">
+        <value>Remove from group</value>
+    </data>
+    <data name="RemoveRule" xml:space="preserve">
+        <value>Remove rule</value>
+    </data>
+    <data name="Removed" xml:space="preserve">
+        <value>Removed</value>
+    </data>
+    <data name="Rename" xml:space="preserve">
+        <value>Rename</value>
+    </data>
+    <data name="ReplaceWith" xml:space="preserve">
+        <value>Replace {0} with {1}</value>
+    </data>
+    <data name="ResetAll" xml:space="preserve">
+        <value>Reset all</value>
+    </data>
+    <data name="Restore" xml:space="preserve">
+        <value>Restore</value>
+    </data>
+    <data name="Restore2" xml:space="preserve">
+        <value>Restore +{0}</value>
+    </data>
+    <data name="Restore3" xml:space="preserve">
+        <value>Restore {0}</value>
+    </data>
+    <data name="Revoke" xml:space="preserve">
+        <value>Revoke</value>
+    </data>
+    <data name="Rules" xml:space="preserve">
+        <value>Rules</value>
+    </data>
+    <data name="SOfTheLibrary" xml:space="preserve">
+        <value>{0}s of the library</value>
+    </data>
+    <data name="Search" xml:space="preserve">
+        <value>Search {0}</value>
+    </data>
+    <data name="SearchBaseTypes" xml:space="preserve">
+        <value>Search base types</value>
+    </data>
+    <data name="SearchByName" xml:space="preserve">
+        <value>Search by name</value>
+    </data>
+    <data name="SearchTheSOfTheLibrary" xml:space="preserve">
+        <value>Search the {0}s of the library</value>
+    </data>
+    <data name="Select" xml:space="preserve">
+        <value>Select {0}</value>
+    </data>
+    <data name="SelectAll" xml:space="preserve">
+        <value>Select all</value>
+    </data>
+    <data name="SelectAllGroups" xml:space="preserve">
+        <value>Select all groups</value>
+    </data>
+    <data name="Selected" xml:space="preserve">
+        <value>{0} · {1} selected</value>
+    </data>
+    <data name="ServerAccount" xml:space="preserve">
+        <value>Server account</value>
+    </data>
+    <data name="Settings" xml:space="preserve">
+        <value>Settings</value>
+    </data>
+    <data name="SettingsActions" xml:space="preserve">
+        <value>Settings actions</value>
+    </data>
+    <data name="SettingsMagpie" xml:space="preserve">
+        <value>Settings - Magpie</value>
+    </data>
+    <data name="SharingActions" xml:space="preserve">
+        <value>Sharing actions</value>
+    </data>
+    <data name="Show" xml:space="preserve">
+        <value>Show</value>
+    </data>
+    <data name="ShowAndHideCounts" xml:space="preserve">
+        <value>Show {0} · Hide {1}</value>
+    </data>
+    <data name="SignIn" xml:space="preserve">
+        <value>Sign in</value>
+    </data>
+    <data name="SignOut" xml:space="preserve">
+        <value>Sign out</value>
+    </data>
+    <data name="SignedInAs" xml:space="preserve">
+        <value>Signed in as {0} on {1}</value>
+    </data>
+    <data name="SorryTheContentYouAreLooking" xml:space="preserve">
+        <value>Sorry, the content you are looking for does not exist.</value>
+    </data>
+    <data name="Styling" xml:space="preserve">
+        <value>Styling</value>
+    </data>
+    <data name="Subscribed" xml:space="preserve">
+        <value>Subscribed</value>
+    </data>
+    <data name="SubscribedAsPartOfForkingTakes" xml:space="preserve">
+        <value>Subscribed as part of "{0}". Forking takes all of it.</value>
+    </data>
+    <data name="SubscribedForkItToChangeIt" xml:space="preserve">
+        <value>Subscribed. Fork it to change it.</value>
+    </data>
+    <data name="Swap" xml:space="preserve">
+        <value>Swap</value>
+    </data>
+    <data name="SyncNow" xml:space="preserve">
+        <value>Sync now</value>
+    </data>
+    <data name="Temp" xml:space="preserve">
+        <value>Temp</value>
+    </data>
+    <data name="TheLibraryHasNoYet" xml:space="preserve">
+        <value>The library has no {0} yet.</value>
+    </data>
+    <data name="TheyGoToTheTrashWhere" xml:space="preserve">
+        <value>They go to the trash, where they can be restored.</value>
+    </data>
+    <data name="ThisBlockIsNotInThe" xml:space="preserve">
+        <value>This block is not in the library</value>
+    </data>
+    <data name="ThisComputerAndServerHave" xml:space="preserve">
+        <value>This computer has {0}. The server has {1}.</value>
+    </data>
+    <data name="ThisGroupIsNotInThe" xml:space="preserve">
+        <value>This group is not in the library</value>
+    </data>
+    <data name="TrashActions" xml:space="preserve">
+        <value>Trash actions</value>
+    </data>
+    <data name="TurnOffInThisFilter" xml:space="preserve">
+        <value>Turn off {0} in this filter</value>
+    </data>
+    <data name="TurnOnInThisFilter" xml:space="preserve">
+        <value>Turn on {0} in this filter</value>
+    </data>
+    <data name="Unnamed" xml:space="preserve">
+        <value>Unnamed</value>
+    </data>
+    <data name="Unnamed2" xml:space="preserve">
+        <value>Unnamed {0}</value>
+    </data>
+    <data name="UnnamedBlock" xml:space="preserve">
+        <value>Unnamed block</value>
+    </data>
+    <data name="UnnamedColor" xml:space="preserve">
+        <value>Unnamed color</value>
+    </data>
+    <data name="UnnamedFilter" xml:space="preserve">
+        <value>Unnamed filter</value>
+    </data>
+    <data name="UnnamedGroup" xml:space="preserve">
+        <value>Unnamed group</value>
+    </data>
+    <data name="Unpublished" xml:space="preserve">
+        <value>Unpublished</value>
+    </data>
+    <data name="UnpublishedChanges" xml:space="preserve">
+        <value>Unpublished changes</value>
+    </data>
+    <data name="Update" xml:space="preserve">
+        <value>Update</value>
+    </data>
+    <data name="UpdateAvailable" xml:space="preserve">
+        <value>Update available</value>
+    </data>
+    <data name="UploadMyLibrary" xml:space="preserve">
+        <value>Upload my library</value>
+    </data>
+    <data name="Use" xml:space="preserve">
+        <value>Use</value>
+    </data>
+    <data name="UseTheServersOnly" xml:space="preserve">
+        <value>Use the server's only</value>
+    </data>
+    <data name="UsedIn" xml:space="preserve">
+        <value>Used in</value>
+    </data>
+    <data name="UsesOutdatedItems" xml:space="preserve">
+        <value>Uses outdated items</value>
+    </data>
+    <data name="WhatYouDeleteFromTheLibrary" xml:space="preserve">
+        <value>What you delete from the library waits here until you empty the trash.</value>
+    </data>
+    <data name="WhereItIsUsed" xml:space="preserve">
+        <value>Where it is used</value>
+    </data>
+    <data name="WhereYouAre" xml:space="preserve">
+        <value>Where you are</value>
+    </data>
+</root>

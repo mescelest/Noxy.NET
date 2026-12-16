@@ -9,12 +9,25 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <Using Include="Noxy.NET.Accounts"/>
+        <Using Include="Noxy.NET.Shared.Accounts"/>
     </ItemGroup>
 
     <ItemGroup>
         <ProjectReference Include="..\Noxy.NET.PoE2ItemFilter.Domain\Noxy.NET.PoE2ItemFilter.Domain.csproj"/>
         <ProjectReference Include="..\..\Shared\Noxy.NET.Shared\Noxy.NET.Shared.csproj"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <Compile Update="Resources\ApplicationTexts.Designer.cs">
+            <AutoGen>True</AutoGen>
+            <DesignTime>True</DesignTime>
+            <DependentUpon>ApplicationTexts.resx</DependentUpon>
+        </Compile>
+        <EmbeddedResource Update="Resources\ApplicationTexts.resx">
+            <Generator>PublicResXFileCodeGenerator</Generator>
+            <LastGenOutput>ApplicationTexts.Designer.cs</LastGenOutput>
+        </EmbeddedResource>
+        <Using Include="Noxy.NET.PoE2ItemFilter.Application.Resources"/>
     </ItemGroup>
 
 </Project>

@@ -1,4 +1,4 @@
-using Noxy.NET.Models;
+using Noxy.NET.Shared.Models;
 using Noxy.NET.Shared.UI.Components.Containers;
 
 namespace Noxy.NET.Shared.UI.Models;

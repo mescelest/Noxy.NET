@@ -1,4 +1,4 @@
-namespace Noxy.NET.Server.Enums;
+namespace Noxy.NET.Shared.Server.Enums;
 
 public enum ExternalLoginProviderEnum
 {

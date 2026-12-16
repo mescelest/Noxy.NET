@@ -1,3 +1,5 @@
+using Noxy.NET.Shared.Server.Services;
+
 namespace Noxy.NET.Test.MediaPlayer.Authentication;
 
 public class PasswordHashServiceTest

@@ -78,6 +78,24 @@ namespace Noxy.NET.MediaPlayer.Presentation.Resources {
         }
         
         /// <summary>
+        ///     Looks up a localized string similar to This could not be loaded.
+        /// </summary>
+        public static string LoadFailedTitle {
+            get {
+                return ResourceManager.GetString("LoadFailedTitle", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Try again.
+        /// </summary>
+        public static string LoadFailedRetry {
+            get {
+                return ResourceManager.GetString("LoadFailedRetry", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///     Looks up a localized string similar to Something went wrong. Try again..
         /// </summary>
         public static string ActionMessageFailed {

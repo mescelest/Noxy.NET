@@ -2,11 +2,11 @@
 @inject IDispatcher Dispatcher
 @inherits BaseComponentElementFluxor
 
-<section @attributes="AdditionalAttributes" class="@CssClass" aria-label="Settings">
+<section @attributes="AdditionalAttributes" class="@CssClass" aria-label="@AppTexts.Settings">
     <header class="head">
-        <h2 class="title text-ellipsis">Settings</h2>
+        <h2 class="title text-ellipsis">@AppTexts.Settings</h2>
         <span class="spacer"></span>
-        <Button class="action" Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="Settings actions" title="Settings actions" aria-haspopup="menu" popovertarget="@MenuID">
+        <Button class="action" Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@AppTexts.SettingsActions" title="@AppTexts.SettingsActions" aria-haspopup="menu" popovertarget="@MenuID">
             <MaterialIcon Icon="more_vert" Size="IconSizeEnum.ExtraSmall"/>
         </Button>
         <ContextMenu ID="@MenuID" ItemList="MenuItemList"/>
@@ -19,7 +19,7 @@
 
         <div class="option">
             <InputControlCheckbox Option="true" @bind-Value:get="Settings.IsExportingOnSave" @bind-Value:set="ChangeExportingOnSaveHandler">
-                <span>Always export filter when saving</span>
+                <span>@AppTexts.AlwaysExportFilterWhenSaving</span>
             </InputControlCheckbox>
         </div>
 
@@ -38,8 +38,8 @@
 
     private List<ContextMenuItem> MenuItemList =>
     [
-        ContextMenuItem.Item("Export settings", Run(new SettingsReducers.ExportSettingsAction()), icon: "download"),
-        ContextMenuItem.Item("Import settings", Run(new SettingsReducers.ImportSettingsAction()), icon: "file_open")
+        ContextMenuItem.Item(AppTexts.ExportSettings, Run(new SettingsReducers.ExportSettingsAction()), icon: "download"),
+        ContextMenuItem.Item(AppTexts.ImportSettings, Run(new SettingsReducers.ImportSettingsAction()), icon: "file_open")
     ];
 
     private void ChangeFolderGameHandler(string? folder)

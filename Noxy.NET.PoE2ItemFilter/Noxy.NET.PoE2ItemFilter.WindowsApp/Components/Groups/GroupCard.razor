@@ -1,5 +1,4 @@
 @inject IStateSelection<LibraryState, ResolvedGroup?> GroupSelection
-@using Noxy.NET.PoE2ItemFilter.Presentation.Features.Libraries
 @inherits BaseComponentElementFluxor
 
 @if (Exists)
@@ -30,7 +29,7 @@
             }
         </PreviewGround>
 
-        <p class="split">Show @Group.ShowCount · Hide @Group.HideCount</p>
+        <p class="split">@SplitText</p>
     </article>
 }
 
@@ -44,14 +43,15 @@
 
     private ResolvedGroup Group => GroupSelection.Value!;
     private bool Exists => GroupSelection.Value is not null;
-    private string Name => string.IsNullOrWhiteSpace(Group.Name) ? "Unnamed group" : Group.Name;
+    private string Name => string.IsNullOrWhiteSpace(Group.Name) ? AppTexts.UnnamedGroup : Group.Name;
     private string Href => FilterLocation.GroupPath(GroupID);
     private string MenuID => GroupContextMenu.MenuID(GroupID, GroupContextMenu.PlaceCard);
-    private string ActionsLabel => $"Actions for {Name}";
-    private string CountsText => $"{CountText.Of(Group.BlockCount, "block")} · {CountText.Of(Group.RuleCount, "rule")}";
+    private string ActionsLabel => string.Format(AppTexts.ActionsFor, Name);
+    private string CountsText => $"{CountText.Of(Group.BlockCount, AppTexts.NounBlock)} · {CountText.Of(Group.RuleCount, AppTexts.NounRule)}";
     private IEnumerable<FilterBlock> ShownBlockList => Group.BlockList.Take(ChipLimit);
     private int HiddenBlockCount => Group.BlockCount - ChipLimit;
     private bool HasHiddenBlocks => HiddenBlockCount > 0;
+    private string SplitText => string.Format(AppTexts.ShowAndHideCounts, Group.ShowCount, Group.HideCount);
 
     private GroupContextMenu? _menu;
 

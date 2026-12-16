@@ -1,7 +1,7 @@
 @inject IDispatcher Dispatcher
 @inject NavigationManager Navigation
-@using Noxy.NET.PoE2ItemFilter.Presentation.Features.Libraries
-@inherits BaseComponentElement
+@inject IState<LibraryState> StateLibrary
+@inherits BaseComponentElementFluxor
 
 <div @attributes="AdditionalAttributes" class="@CssClass">
     <ContextMenu @ref="_menu" ID="@MenuID(GroupID, Place)" ItemList="MenuItemList"/>
@@ -34,15 +34,28 @@
     // The "⋯" button of the group puts this in its popovertarget attribute.
     public static string MenuID(Guid groupID, string place) => $"{MenuIDPrefix}{place}-{groupID:N}";
 
-    private List<ContextMenuItem> MenuItemList =>
-    [
-            ContextMenuItem.Item("Duplicate", Run(new DuplicateGroupAction(GroupID)), icon: "content_copy"),
-            ContextMenuItem.Item("Export", Run(new ExportGroupAction(GroupID)), icon: "download"),
-            ContextMenuItem.Item("Import block", Run(new ImportBlockAction(GroupID)), icon: "file_open"),
-            ContextMenuItem.Separator(),
-            ContextMenuItem.Item("Remove from filter", Remove, icon: "remove_circle_outline"),
-            ContextMenuItem.Item("Delete", Delete, isDestructive: true, icon: "delete")
-    ];
+    // What a subscription does not allow is left out.
+    private List<ContextMenuItem> MenuItemList
+    {
+        get
+        {
+            Library library = StateLibrary.Value.Library;
+            bool isReadOnly = library.IsReadOnly(LibraryItemKindEnum.Group, GroupID);
+            bool isFilterReadOnly = StateLibrary.Value.OpenFilterID is { } filterID && library.IsReadOnly(LibraryItemKindEnum.Filter, filterID);
+
+            List<ContextMenuItem> list =
+            [
+                    ContextMenuItem.Item(AppTexts.Duplicate, Run(new DuplicateGroupAction(GroupID)), icon: "content_copy"),
+                    ContextMenuItem.Item(AppTexts.Export, Run(new ExportGroupAction(GroupID)), icon: "download")
+            ];
+            if (!isReadOnly) list.Add(ContextMenuItem.Item(AppTexts.ImportBlock, Run(new ImportBlockAction(GroupID)), icon: "file_open"));
+            if (!isFilterReadOnly || !isReadOnly) list.Add(ContextMenuItem.Separator());
+            if (!isFilterReadOnly) list.Add(ContextMenuItem.Item(AppTexts.RemoveFromFilter, Remove, icon: "remove_circle_outline"));
+            if (!isReadOnly) list.Add(ContextMenuItem.Item(AppTexts.Delete, Delete, isDestructive: true, icon: "delete"));
+
+            return list;
+        }
+    }
 
     // A right-click on a group opens the same menu as its "⋯" button, at the pointer.
     public async Task OpenAt(MouseEventArgs args)

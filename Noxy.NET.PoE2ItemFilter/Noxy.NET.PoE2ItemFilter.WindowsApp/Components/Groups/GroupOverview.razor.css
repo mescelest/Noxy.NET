@@ -6,7 +6,7 @@
     padding: var(--size-gap-md);
 }
 
-.GroupOverview ::deep > .list {
+.GroupOverview ::deep > .ReadOnlyGate > .list {
     display: flex;
     flex-flow: column;
     row-gap: var(--size-gap-xxs);

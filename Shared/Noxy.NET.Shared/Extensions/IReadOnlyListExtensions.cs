@@ -1,4 +1,4 @@
-namespace Noxy.NET.Extensions;
+namespace Noxy.NET.Shared.Extensions;
 
 // ReSharper disable once InconsistentNaming
 public static class IReadOnlyListExtensions

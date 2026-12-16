@@ -6,4 +6,17 @@
         <Nullable>enable</Nullable>
     </PropertyGroup>
 
+    <ItemGroup>
+        <Compile Update="Resources\DomainTexts.Designer.cs">
+            <AutoGen>True</AutoGen>
+            <DesignTime>True</DesignTime>
+            <DependentUpon>DomainTexts.resx</DependentUpon>
+        </Compile>
+        <EmbeddedResource Update="Resources\DomainTexts.resx">
+            <Generator>PublicResXFileCodeGenerator</Generator>
+            <LastGenOutput>DomainTexts.Designer.cs</LastGenOutput>
+        </EmbeddedResource>
+        <Using Include="Noxy.NET.PoE2ItemFilter.Domain.Resources"/>
+    </ItemGroup>
+
 </Project>

@@ -1,13 +1,14 @@
 @inject IStateSelection<LibraryState, FilterColor?> ColorSelection
 @inject IDispatcher Dispatcher
-@using Noxy.NET.PoE2ItemFilter.Presentation.Features.Libraries
 @inherits BaseComponentElementFluxor
 
 @if (Exists)
 {
     <LibraryRow @attributes="AdditionalAttributes" class="@CssClass" Name="@Name" MenuID="@MenuID" RenameTitle="Rename color" OnRename="RenameHandler" OnDuplicate="DuplicateHandler" Kind="LibraryItemKindEnum.Color" ID="ColorID">
         <Start>
-            <ColorValueInput Color="Color"/>
+            <ReadOnlyGate Kind="LibraryItemKindEnum.Color" ID="ColorID">
+                <ColorValueInput Color="Color"/>
+            </ReadOnlyGate>
         </Start>
         <End>
             <UsageHint Kind="LibraryItemKindEnum.Color" ID="ColorID"/>
@@ -27,7 +28,7 @@
 
     private FilterColor Color => ColorSelection.Value!;
     private bool Exists => ColorSelection.Value is not null;
-    private string Name => string.IsNullOrWhiteSpace(Color.Name) ? "Unnamed color" : Color.Name;
+    private string Name => string.IsNullOrWhiteSpace(Color.Name) ? AppTexts.UnnamedColor : Color.Name;
     private string TypeText => Type.ToText();
     private string MenuID => $"library-color-menu-{ColorID:N}";
 

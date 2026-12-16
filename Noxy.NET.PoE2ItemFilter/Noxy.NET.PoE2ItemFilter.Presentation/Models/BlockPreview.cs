@@ -10,7 +10,7 @@ public sealed record BlockPreview(FilterBlock Block, IReadOnlyDictionary<FilterC
     // What the game draws when the block sets no font size.
     private const double GameFontSize = 32.0;
 
-    public string Name => string.IsNullOrWhiteSpace(Block.Name) ? "Unnamed block" : Block.Name;
+    public string Name => string.IsNullOrWhiteSpace(Block.Name) ? PresentationTexts.UnnamedBlock : Block.Name;
 
     public string Style
     {

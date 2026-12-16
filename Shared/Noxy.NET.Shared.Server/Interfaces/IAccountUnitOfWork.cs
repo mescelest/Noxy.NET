@@ -1,4 +1,4 @@
-namespace Noxy.NET.Server.Interfaces;
+namespace Noxy.NET.Shared.Server.Interfaces;
 
 /// <summary>What the account handlers need of a host's unit of work.</summary>
 public interface IAccountUnitOfWork : IAsyncDisposable

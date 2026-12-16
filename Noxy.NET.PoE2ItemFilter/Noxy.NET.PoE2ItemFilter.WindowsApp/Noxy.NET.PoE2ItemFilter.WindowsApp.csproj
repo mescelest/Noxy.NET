@@ -66,4 +66,19 @@
         <ProjectReference Include="..\Noxy.NET.PoE2ItemFilter.Presentation\Noxy.NET.PoE2ItemFilter.Presentation.csproj"/>
     </ItemGroup>
 
+    <ItemGroup>
+        <!-- The designer is a source file the IDE regenerates when the resx is saved. The build does not generate it for this project. -->
+        <Compile Update="Resources\AppTexts.Designer.cs">
+            <AutoGen>True</AutoGen>
+            <DesignTime>True</DesignTime>
+            <DependentUpon>AppTexts.resx</DependentUpon>
+        </Compile>
+        <EmbeddedResource Update="Resources\AppTexts.resx">
+            <Generator>PublicResXFileCodeGenerator</Generator>
+            <LastGenOutput>AppTexts.Designer.cs</LastGenOutput>
+        </EmbeddedResource>
+        <Using Include="Noxy.NET.PoE2ItemFilter.WindowsApp.Resources"/>
+        <Using Include="Noxy.NET.PoE2ItemFilter.Presentation.Resources"/>
+    </ItemGroup>
+
 </Project>

@@ -6,7 +6,7 @@ namespace Noxy.NET.PoE2ItemFilter.Presentation.Models;
 // What a library item says of where it is used: "Not used", "Used in 1 group", "Used in 3 groups". The kind is the one of the item, and the text names what uses it.
 public static class UsageText
 {
-    private const string NotUsed = "Not used";
+    private static string NotUsed => PresentationTexts.NotUsed;
 
     public static string Of(LibraryItemKindEnum kind, int count)
     {
@@ -14,7 +14,7 @@ public static class UsageText
 
         string user = UserOf(kind);
 
-        return count == 0 ? NotUsed : $"Used in {CountText.Of(count, user)}";
+        return count == 0 ? NotUsed : string.Format(PresentationTexts.UsedIn, CountText.Of(count, user));
     }
 
     // What uses an item of the kind.
@@ -22,10 +22,11 @@ public static class UsageText
     {
         return kind switch
         {
-            LibraryItemKindEnum.Color => "block",
-            LibraryItemKindEnum.Block => "group",
-            LibraryItemKindEnum.Group => "filter",
+            LibraryItemKindEnum.Color => PresentationTexts.NounBlock,
+            LibraryItemKindEnum.Block => PresentationTexts.NounGroup,
+            LibraryItemKindEnum.Group => PresentationTexts.NounFilter,
             LibraryItemKindEnum.Filter => throw new ArgumentOutOfRangeException(nameof(kind), kind, "A filter is used by nothing: it has no usage text."),
+            LibraryItemKindEnum.Link => throw new ArgumentOutOfRangeException(nameof(kind), kind, "A link is not an item the user works with."),
             _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "Not a kind of library item.")
         };
     }

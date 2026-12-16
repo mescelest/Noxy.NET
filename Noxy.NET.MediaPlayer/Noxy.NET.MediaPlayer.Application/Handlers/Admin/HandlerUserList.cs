@@ -1,8 +1,11 @@
 using Mediator;
 using Microsoft.Extensions.Options;
+using Noxy.NET.Shared.Accounts;
 using Noxy.NET.MediaPlayer.Application.Interfaces;
 using Noxy.NET.MediaPlayer.Application.Queries.Admin;
 using Noxy.NET.MediaPlayer.Domain.Responses.Admin;
+using Noxy.NET.Shared.Server.Configurations;
+using Noxy.NET.Shared.Server.Entities;
 
 namespace Noxy.NET.MediaPlayer.Application.Handlers.Admin;
 

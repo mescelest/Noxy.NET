@@ -3,7 +3,7 @@ using Fluxor;
 using Noxy.NET.MediaPlayer.Domain.Enums;
 using Noxy.NET.MediaPlayer.Presentation.Enums;
 using Noxy.NET.MediaPlayer.Presentation.Models;
-using Noxy.NET.Models;
+using Noxy.NET.Shared.Models;
 
 namespace Noxy.NET.MediaPlayer.Presentation.Features.Organise;
 

@@ -32,6 +32,8 @@ public static class MauiProgram
         builder.Services.AddSingleton(services => new ServerAccountClient(new() { Timeout = TimeSpan.FromSeconds(AppConstants.ServerTimeoutSeconds) }, services.GetRequiredService<IAccountStorage>()));
         builder.Services.AddSingleton<IAccountSession>(services => services.GetRequiredService<ServerAccountClient>());
         builder.Services.AddSingleton<ILibraryRemote>(services => services.GetRequiredService<ServerAccountClient>());
+        builder.Services.AddSingleton<IPublicationRemote>(services => services.GetRequiredService<ServerAccountClient>());
+        builder.Services.AddSingleton<IPackageCodec, PackageCodec>();
         builder.Services.AddSingleton<LibraryItemCodec>();
         builder.Services.AddSingleton<LibraryStoreSwitch>();
         builder.Services.AddSingleton<ILibraryStore>(services => services.GetRequiredService<LibraryStoreSwitch>());

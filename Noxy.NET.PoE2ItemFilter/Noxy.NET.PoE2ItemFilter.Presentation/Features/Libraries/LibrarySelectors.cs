@@ -65,6 +65,7 @@ public static class LibrarySelectors
             LibraryItemKindEnum.Block => state => state.Library.TryGetBlock(id, out FilterBlock? block) ? block.Name : string.Empty,
             LibraryItemKindEnum.Group => state => state.Library.TryGetGroup(id, out LibraryGroup? group) ? group.Name : string.Empty,
             LibraryItemKindEnum.Filter => state => state.Library.TryGetFilter(id, out Filter? filter) ? filter.Name : string.Empty,
+            LibraryItemKindEnum.Link => throw new ArgumentOutOfRangeException(nameof(kind), kind, "A link is not an item the user works with."),
             _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "Not a kind of library item.")
         };
     }
@@ -100,9 +101,10 @@ public static class LibrarySelectors
     {
         return userKind switch
         {
-            LibraryItemKindEnum.Block => NameOf(library.TryGetBlock(id, out FilterBlock? block) ? block.Name : null, "Unnamed block"),
-            LibraryItemKindEnum.Group => NameOf(library.TryGetGroup(id, out LibraryGroup? group) ? group.Name : null, "Unnamed group"),
-            LibraryItemKindEnum.Filter => NameOf(library.TryGetFilter(id, out Filter? filter) ? filter.Name : null, "Unnamed filter"),
+            LibraryItemKindEnum.Block => NameOf(library.TryGetBlock(id, out FilterBlock? block) ? block.Name : null, PresentationTexts.UnnamedBlock),
+            LibraryItemKindEnum.Group => NameOf(library.TryGetGroup(id, out LibraryGroup? group) ? group.Name : null, PresentationTexts.UnnamedGroup),
+            LibraryItemKindEnum.Filter => NameOf(library.TryGetFilter(id, out Filter? filter) ? filter.Name : null, PresentationTexts.UnnamedFilter),
+            LibraryItemKindEnum.Link => throw new ArgumentOutOfRangeException(nameof(userKind), userKind, "A link is not an item the user works with."),
             LibraryItemKindEnum.Color => throw new ArgumentOutOfRangeException(nameof(userKind), userKind, "A color uses nothing."),
             _ => throw new ArgumentOutOfRangeException(nameof(userKind), userKind, "Not a kind of library item.")
         };

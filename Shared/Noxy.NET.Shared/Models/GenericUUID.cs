@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace Noxy.NET.Models;
+namespace Noxy.NET.Shared.Models;
 
 public class GenericUUID<T>(Guid? value)
 {

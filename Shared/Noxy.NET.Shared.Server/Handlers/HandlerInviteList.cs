@@ -1,6 +1,6 @@
 using Mediator;
 
-namespace Noxy.NET.Server.Handlers;
+namespace Noxy.NET.Shared.Server.Handlers;
 
 public class HandlerInviteList(IAccountUnitOfWorkFactory factoryUnitOfWork, TimeProvider time) : IQueryHandler<QueryInviteList, List<ResponseInvite>>
 {

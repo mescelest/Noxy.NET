@@ -2,7 +2,7 @@ using System.Security.Cryptography;
 using System.Text;
 using Microsoft.Extensions.Options;
 
-namespace Noxy.NET.Server.Services;
+namespace Noxy.NET.Shared.Server.Services;
 
 public class RegistrationGateService(IOptionsMonitor<ConfigRegistration> configRegistration, IInviteCodeService serviceInviteCode, IRegistrationPolicy policy, TimeProvider time) : IRegistrationGateService
 {

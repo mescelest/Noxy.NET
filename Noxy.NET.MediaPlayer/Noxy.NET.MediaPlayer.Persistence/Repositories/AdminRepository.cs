@@ -1,8 +1,10 @@
 using Microsoft.EntityFrameworkCore;
+using Noxy.NET.Shared.Accounts;
 using Noxy.NET.MediaPlayer.Application.Interfaces.Repositories;
 using Noxy.NET.MediaPlayer.Domain.Entities;
 using Noxy.NET.MediaPlayer.Persistence.Interfaces.Mappers;
 using Noxy.NET.MediaPlayer.Persistence.Tables.Authentication;
+using Noxy.NET.Shared.Server.Persistence;
 
 namespace Noxy.NET.MediaPlayer.Persistence.Repositories;
 

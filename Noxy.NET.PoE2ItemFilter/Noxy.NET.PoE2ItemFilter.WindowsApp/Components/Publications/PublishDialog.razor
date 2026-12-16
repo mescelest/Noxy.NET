@@ -1,0 +1,112 @@
+@inject IState<LibraryState> StateLibrary
+@inject IState<PublicationState> StatePublication
+@inject IDispatcher Dispatcher
+@inherits BaseComponentElementFluxor
+
+@* Says what goes to the server and who can see it, and publishes it. *@
+<Dialog @attributes="AdditionalAttributes" class="@CssClass" Size="DialogSizeEnum.Small" HasCloseButton="false" Open="Open" OpenChanged="OpenChanged">
+    <h2 class="title">@AppTexts.Publish</h2>
+    @if (Open)
+    {
+        @if (State.IsPublished)
+        {
+            <p>@AppTexts.Published</p>
+            <div class="actions">
+                <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" @onclick="ClickCloseHandler">@AppTexts.Close</Button>
+            </div>
+        }
+        else
+        {
+            <form class="form" @onsubmit="SubmitHandler" @onsubmit:preventDefault>
+                <div class="contents">
+                    @foreach ((string heading, List<string> nameList) in SectionList)
+                    {
+                        <h3 @key="heading" class="kind">@heading</h3>
+                        <ul class="names">
+                            @foreach (string name in nameList)
+                            {
+                                <li class="text-ellipsis">@name</li>
+                            }
+                        </ul>
+                    }
+                </div>
+
+                <p class="audience">@AppTexts.EveryoneOnThisServerCanFind</p>
+
+                @if (IsNameNeeded)
+                {
+                    <InputControlText Size="24" aria-label="@AppTexts.PublisherName" placeholder="@AppTexts.PublisherName" OnInputDelay="0" @bind-Value:get="_publisherName" @bind-Value:set="ChangeNameHandler"/>
+                }
+
+                @if (State.Problem is { } problem)
+                {
+                    <p class="problem" role="alert">@problem</p>
+                }
+
+                <div class="actions">
+                    <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" @onclick="ClickCloseHandler">@AppTexts.Cancel</Button>
+                    <Button Type="@HTMLButtonTypeEnum.Submit" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" Loading="State.IsBusy" disabled="@IsUnfinished">@AppTexts.Publish</Button>
+                </div>
+            </form>
+        }
+    }
+</Dialog>
+
+@code {
+
+    [Parameter, EditorRequired]
+    public bool Open { get; set; }
+
+    [Parameter]
+    public EventCallback<bool> OpenChanged { get; set; }
+
+    [Parameter, EditorRequired]
+    public LibraryItemKindEnum Kind { get; set; }
+
+    [Parameter, EditorRequired]
+    public Guid ID { get; set; }
+
+    private string _publisherName = string.Empty;
+
+    private PublicationState State => StatePublication.Value;
+    private bool IsNameNeeded => State is { IsPublisherNameKnown: true, PublisherName: null };
+    private bool IsNameMissing => IsNameNeeded && string.IsNullOrWhiteSpace(_publisherName);
+    private bool IsUnfinished => State.IsBusy || !State.IsPublisherNameKnown || IsNameMissing;
+
+    private IEnumerable<(string Heading, List<string> NameList)> SectionList
+    {
+        get
+        {
+            LibraryExport export = StateLibrary.Value.Library.ClosureOf(Kind, ID).Export;
+            (string, List<string>)[] sectionList =
+            [
+                    (AppTexts.Filter, export.Filter is { } filter ? [NameOf(filter.Name)] : []),
+                    (AppTexts.Groups, [.. export.GroupList.Select(x => NameOf(x.Name))]),
+                    (AppTexts.Blocks, [.. export.BlockList.Select(x => NameOf(x.Name))]),
+                    (AppTexts.Colors, [.. export.ColorList.Select(x => NameOf(x.Color.Name))])
+            ];
+
+            return sectionList.Where(x => x.Item2.Count > 0);
+        }
+    }
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        Dispatcher.Dispatch(new PublishDialogAction());
+    }
+
+    private static string NameOf(string? name) => string.IsNullOrWhiteSpace(name) ? AppTexts.Unnamed : name;
+
+    private void ChangeNameHandler(string? value) => _publisherName = value ?? string.Empty;
+
+    private void SubmitHandler()
+    {
+        if (IsUnfinished) return;
+
+        Dispatcher.Dispatch(new PublishAction(Kind, ID, IsNameNeeded ? _publisherName.Trim() : null));
+    }
+
+    private Task ClickCloseHandler() => OpenChanged.InvokeAsync(false);
+
+}

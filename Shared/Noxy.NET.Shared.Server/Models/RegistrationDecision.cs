@@ -1,4 +1,4 @@
-namespace Noxy.NET.Server.Models;
+namespace Noxy.NET.Shared.Server.Models;
 
 /// <summary>What the gate decided for an account that may be created.</summary>
 /// <param name="InviteID">The invite to consume when the account is made; null when none was needed.</param>

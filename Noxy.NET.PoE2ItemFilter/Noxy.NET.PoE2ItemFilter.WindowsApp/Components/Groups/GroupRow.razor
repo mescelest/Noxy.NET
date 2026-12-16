@@ -1,6 +1,5 @@
 @inject IStateSelection<LibraryState, ResolvedGroup?> GroupSelection
 @inject IDispatcher Dispatcher
-@using Noxy.NET.PoE2ItemFilter.Presentation.Features.Libraries
 @inherits BaseComponentElementFluxor
 
 @if (Exists)
@@ -19,7 +18,7 @@
             </PreviewGround>
             @if (HasOutdated)
             {
-                <MaterialIcon class="outdated" Icon="warning" Size="IconSizeEnum.Small" title="Uses outdated items" aria-label="Uses outdated items"/>
+                <MaterialIcon class="outdated" Icon="warning" Size="IconSizeEnum.Small" title="@AppTexts.UsesOutdatedItems" aria-label="@AppTexts.UsesOutdatedItems"/>
             }
         </a>
 
@@ -66,14 +65,14 @@
 
     private ResolvedGroup Group => GroupSelection.Value!;
     private bool Exists => GroupSelection.Value is not null;
-    private string Name => string.IsNullOrWhiteSpace(Group.Name) ? "Unnamed group" : Group.Name;
+    private string Name => string.IsNullOrWhiteSpace(Group.Name) ? AppTexts.UnnamedGroup : Group.Name;
     private string Href => FilterLocation.GroupPath(GroupID);
     private string MenuID => GroupContextMenu.MenuID(GroupID, GroupContextMenu.PlaceList);
-    private string ActionsLabel => $"Actions for {Name}";
-    private string SelectLabel => $"Select {Name}";
-    private string EnabledLabel => IsEnabledCurrent ? $"Turn off {Name} in this filter" : $"Turn on {Name} in this filter";
+    private string ActionsLabel => string.Format(AppTexts.ActionsFor, Name);
+    private string SelectLabel => string.Format(AppTexts.Select, Name);
+    private string EnabledLabel => IsEnabledCurrent ? string.Format(AppTexts.TurnOffInThisFilter, Name) : string.Format(AppTexts.TurnOnInThisFilter, Name);
     private string EnabledIcon => IsEnabledCurrent ? "toggle_on" : "toggle_off";
-    private string SummaryText => $"{CountText.Of(Group.BlockCount, "block")} · {CountText.Of(Group.RuleCount, "rule")}";
+    private string SummaryText => $"{CountText.Of(Group.BlockCount, AppTexts.NounBlock)} · {CountText.Of(Group.RuleCount, AppTexts.NounRule)}";
     private IEnumerable<FilterBlock> ShownBlockList => Group.BlockList.Take(ChipLimit);
     private bool HasOutdated => Group.OutdatedCount > 0;
 

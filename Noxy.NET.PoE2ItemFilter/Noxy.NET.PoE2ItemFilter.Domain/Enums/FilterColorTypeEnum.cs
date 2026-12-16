@@ -11,9 +11,9 @@ public static class ColorTypeEnumExtensions
 {
     public static string ToText(this FilterColorTypeEnum comparator) => comparator switch
     {
-        FilterColorTypeEnum.Text => "Text",
-        FilterColorTypeEnum.Border => "Border",
-        FilterColorTypeEnum.Background => "Background",
+        FilterColorTypeEnum.Text => DomainTexts.Text,
+        FilterColorTypeEnum.Border => DomainTexts.Border,
+        FilterColorTypeEnum.Background => DomainTexts.Background,
         _ => string.Empty
     };
 }

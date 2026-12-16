@@ -1,6 +1,6 @@
 ﻿using System.Collections;
 
-namespace Noxy.NET.Interfaces;
+namespace Noxy.NET.Shared.Interfaces;
 
 public interface ITableListBase
 {

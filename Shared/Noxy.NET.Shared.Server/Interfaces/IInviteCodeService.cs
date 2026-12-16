@@ -1,4 +1,4 @@
-namespace Noxy.NET.Server.Interfaces;
+namespace Noxy.NET.Shared.Server.Interfaces;
 
 public interface IInviteCodeService
 {

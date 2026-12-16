@@ -1,4 +1,4 @@
-namespace Noxy.NET.Accounts;
+namespace Noxy.NET.Shared.Accounts;
 
 public class ResponseInviteOptions
 {

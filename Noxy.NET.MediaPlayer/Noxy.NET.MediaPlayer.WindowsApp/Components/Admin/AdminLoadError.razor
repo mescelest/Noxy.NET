@@ -1,0 +1,39 @@
+@inject IToastService ServiceToast
+@inherits BaseComponentElement
+
+@* Stands where the content would be when it could not be read. Why is said in a toast, not on the page. *@
+<EmptyState @attributes="AdditionalAttributes" class="@CssClass" Title="@Title">
+    <Graphic>
+        <MaterialIcon Icon="cloud_off" Size="IconSizeEnum.ExtraExtraLarge"/>
+    </Graphic>
+    <ChildContent>
+        <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" @onclick="ClickRetryHandler">@PresentationTexts.LoadFailedRetry</Button>
+    </ChildContent>
+</EmptyState>
+
+@code {
+
+    [Parameter, AllowNull]
+    public string Title { get => field ??= PresentationTexts.LoadFailedTitle; set; }
+
+    // Why it failed.
+    [Parameter, EditorRequired]
+    public string Message { get; set; } = string.Empty;
+
+    [Parameter]
+    public EventCallback OnRetry { get; set; }
+
+    private string? _shown;
+
+    protected override void OnParametersSet()
+    {
+        base.OnParametersSet();
+        if (Message == _shown) return;
+
+        _shown = Message;
+        ServiceToast.ShowError(Message);
+    }
+
+    private Task ClickRetryHandler() => OnRetry.InvokeAsync();
+
+}

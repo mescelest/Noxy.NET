@@ -1,0 +1,52 @@
+@inject IState<LibraryState> StateLibrary
+@inject IDispatcher Dispatcher
+@inject NavigationManager Navigation
+@inherits BaseComponentElementFluxor
+
+@* Says why an editor is disabled, and offers the way to change the item all the same. *@
+@if (IsReadOnly)
+{
+    <div @attributes="AdditionalAttributes" class="@CssClass">
+        <span class="reason">@Reason</span>
+        <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" @onclick="ClickForkHandler">@AppTexts.Fork</Button>
+    </div>
+}
+
+@code {
+
+    [Parameter, EditorRequired]
+    public LibraryItemKindEnum Kind { get; set; }
+
+    [Parameter, EditorRequired]
+    public Guid ID { get; set; }
+
+    private bool IsReadOnly => StateLibrary.Value.Library.IsReadOnly(Kind, ID);
+
+    private LibraryLink Link => LibrarySubscription.LinkToFork(StateLibrary.Value.Library, Kind, ID) ?? throw new InvalidOperationException("A read-only item has a subscription.");
+
+    private bool IsRoot => Link.RootKind == Kind && Link.RootID == ID;
+
+    // Forking takes the whole of what was subscribed: it is named when that is more than what is shown.
+    private string Reason => IsRoot ? AppTexts.SubscribedForkItToChangeIt : string.Format(AppTexts.SubscribedAsPartOfForkingTakes, RootName);
+
+    private string RootName
+    {
+        get
+        {
+            string name = LibrarySelectors.SelectItemName(Link.RootKind, Link.RootID)(StateLibrary.Value);
+
+            return string.IsNullOrWhiteSpace(name) ? string.Format(AppTexts.Unnamed2, Link.RootKind.ToString().ToLowerInvariant()) : name;
+        }
+    }
+
+    private void ClickForkHandler()
+    {
+        Library before = StateLibrary.Value.Library;
+        bool isRoot = IsRoot;
+        Dispatcher.Dispatch(new ForkAction(Link.ID));
+
+        Guid? copyID = isRoot ? LibrarySubscription.CopyIn(before, StateLibrary.Value.Library, Kind) : null;
+        PublicationPage.Follow(Navigation, StateLibrary.Value.Library, Kind, ID, copyID);
+    }
+
+}

@@ -1,4 +1,5 @@
 using System.Net;
+using Noxy.NET.Shared.Accounts;
 using Noxy.NET.MediaPlayer.Presentation.Exceptions;
 using Noxy.NET.MediaPlayer.Presentation.Interfaces.Services;
 using Noxy.NET.Test.MediaPlayer.Fixtures;

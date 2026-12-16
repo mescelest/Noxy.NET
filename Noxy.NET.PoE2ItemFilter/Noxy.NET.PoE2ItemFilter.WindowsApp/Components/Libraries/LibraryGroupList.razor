@@ -1,11 +1,10 @@
 @inject IStateSelection<LibraryState, IReadOnlyList<LibraryGroup>> GroupListSelection
 @inject IDispatcher Dispatcher
-@using Noxy.NET.PoE2ItemFilter.Presentation.Features.Libraries
 @inherits BaseComponentElementFluxor
 
-<LibraryList @attributes="AdditionalAttributes" class="@CssClass" Kind="group" TotalCount="TotalCount" ShownCount="ShownCount" EmptyDescription="A group holds blocks, and a filter is made of groups." @bind-Search="_search">
+<LibraryList @attributes="AdditionalAttributes" class="@CssClass" Kind="@AppTexts.NounGroup" TotalCount="TotalCount" ShownCount="ShownCount" EmptyDescription="@AppTexts.AGroupHoldsBlocksAndA" @bind-Search="_search">
     <Actions>
-        <Button class="action" Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="New group" title="New group" @onclick="ClickAddHandler">
+        <Button class="action" Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@AppTexts.NewGroup" title="@AppTexts.NewGroup" @onclick="ClickAddHandler">
             <MaterialIcon Icon="add" Size="IconSizeEnum.ExtraSmall"/>
         </Button>
     </Actions>

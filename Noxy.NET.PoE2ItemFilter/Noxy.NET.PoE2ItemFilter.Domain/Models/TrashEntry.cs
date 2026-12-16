@@ -32,6 +32,7 @@ public record TrashEntry : FilterEntity
         LibraryItemKindEnum.Block => Block!.Name,
         LibraryItemKindEnum.Group => Group!.Name,
         LibraryItemKindEnum.Filter => Filter!.Name,
+        LibraryItemKindEnum.Link => throw new InvalidOperationException("A link never goes to the trash."),
         _ => throw new InvalidOperationException($"{Kind} is not a kind of library item.")
     };
 
@@ -43,6 +44,7 @@ public record TrashEntry : FilterEntity
         LibraryItemKindEnum.Block => Block!.ID,
         LibraryItemKindEnum.Group => Group!.ID,
         LibraryItemKindEnum.Filter => Filter!.ID,
+        LibraryItemKindEnum.Link => throw new InvalidOperationException("A link never goes to the trash."),
         _ => throw new InvalidOperationException($"{Kind} is not a kind of library item.")
     };
 }

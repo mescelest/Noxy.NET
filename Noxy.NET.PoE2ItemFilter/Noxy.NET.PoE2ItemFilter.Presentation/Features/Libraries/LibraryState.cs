@@ -1,5 +1,6 @@
 using Fluxor;
 using Noxy.NET.PoE2ItemFilter.Domain.Models;
+using Noxy.NET.PoE2ItemFilter.Domain.Services;
 
 namespace Noxy.NET.PoE2ItemFilter.Presentation.Features.Libraries;
 
@@ -20,8 +21,8 @@ public record LibraryState
 
     public bool IsLoading { get; init; } = true;
 
-    // The same state for the same library, so an edit that changes nothing is no change to anyone.
-    public LibraryState WithLibrary(Library library) => ReferenceEquals(Library, library) ? this : this with { Library = library };
+    // The same state for the same library, so an edit that changes nothing is no change to anyone. An edit of what is read-only changes nothing.
+    public LibraryState WithLibrary(Library library) => ReferenceEquals(Library, library) || !LibraryGuard.AllowsEdit(Library, library) ? this : this with { Library = library };
 
     public Filter? OpenFilter => OpenFilterID is { } id && Library.TryGetFilter(id, out Filter? filter) ? filter : null;
 }

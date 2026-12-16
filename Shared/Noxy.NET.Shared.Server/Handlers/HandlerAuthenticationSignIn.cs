@@ -1,4 +1,4 @@
-namespace Noxy.NET.Server.Handlers;
+namespace Noxy.NET.Shared.Server.Handlers;
 
 public class HandlerAuthenticationSignIn(IAccountUnitOfWorkFactory factoryUnitOfWork, IPasswordHashService servicePasswordHash, ITokenService serviceToken) : BaseHandlerAuthentication<CommandAuthenticationSignIn>(factoryUnitOfWork, serviceToken)
 {

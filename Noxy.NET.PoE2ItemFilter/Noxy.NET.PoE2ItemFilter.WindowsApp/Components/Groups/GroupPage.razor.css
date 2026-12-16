@@ -28,7 +28,8 @@
     flex: 1 1 auto;
 }
 
-.GroupPage ::deep > .head > .action {
+.GroupPage ::deep > .head > .action,
+.GroupPage ::deep > .head > .ReadOnlyGate > .action {
     min-width: var(--size-control-xs);
     min-height: var(--size-control-xs);
 }

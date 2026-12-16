@@ -1,4 +1,4 @@
-﻿namespace Noxy.NET.Models;
+﻿namespace Noxy.NET.Shared.Models;
 
 public class GenericEventArgs<T>(T value) : EventArgs
 {

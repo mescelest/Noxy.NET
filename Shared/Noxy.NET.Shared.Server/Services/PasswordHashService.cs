@@ -1,7 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 
-namespace Noxy.NET.Server.Services;
+namespace Noxy.NET.Shared.Server.Services;
 
 public class PasswordHashService : IPasswordHashService
 {

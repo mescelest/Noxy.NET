@@ -5,7 +5,7 @@ namespace Noxy.NET.PoE2ItemFilter.Presentation.Models;
 // The base types of a block as its tab shows them: what is chosen, the search and what the list offers. A change goes to the block at once; the tab keeps this while it is open, so an outdated item that was unticked stays in the list.
 public sealed class BaseTypeBrowser
 {
-    private const string CategoryUnknown = "Unknown";
+    private static string CategoryUnknown => PresentationTexts.Unknown;
 
     // What the block held when the tab opened: an outdated item is offered only from here, and so is one that is not droppable while they are hidden.
     private readonly HashSet<BaseType> _original;

@@ -1,0 +1,19 @@
+.DiffList {
+    display: flex;
+    flex-flow: column;
+    row-gap: var(--size-gap-sm);
+    max-height: 50vh;
+    overflow-y: auto;
+}
+
+.name {
+    font: var(--font-label);
+}
+
+.change {
+    color: var(--color-muted);
+}
+
+.lines {
+    list-style: none;
+}

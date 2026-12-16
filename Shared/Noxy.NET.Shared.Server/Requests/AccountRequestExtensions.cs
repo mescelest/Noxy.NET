@@ -1,4 +1,4 @@
-namespace Noxy.NET.Server.Requests;
+namespace Noxy.NET.Shared.Server.Requests;
 
 public static class AccountRequestExtensions
 {

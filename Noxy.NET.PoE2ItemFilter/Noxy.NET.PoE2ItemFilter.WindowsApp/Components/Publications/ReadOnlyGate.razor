@@ -1,0 +1,22 @@
+@inject IState<LibraryState> StateLibrary
+@inherits BaseComponentElementFluxor
+
+@* What is inside cannot be changed while the item is a subscription. The box takes no room of its own: the caller's layout is as without it. *@
+<fieldset @attributes="AdditionalAttributes" class="@CssClass" disabled="@IsReadOnly">
+    @ChildContent
+</fieldset>
+
+@code {
+
+    [Parameter, EditorRequired]
+    public LibraryItemKindEnum Kind { get; set; }
+
+    [Parameter, EditorRequired]
+    public Guid ID { get; set; }
+
+    [Parameter, EditorRequired]
+    public RenderFragment? ChildContent { get; set; }
+
+    private bool IsReadOnly => StateLibrary.Value.Library.IsReadOnly(Kind, ID);
+
+}

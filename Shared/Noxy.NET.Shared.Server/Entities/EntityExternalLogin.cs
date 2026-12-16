@@ -1,4 +1,4 @@
-namespace Noxy.NET.Server.Entities;
+namespace Noxy.NET.Shared.Server.Entities;
 
 /// <summary>
 ///     Links a user to an account at an external provider. <see cref="ProviderKey" /> is the provider's stable user id

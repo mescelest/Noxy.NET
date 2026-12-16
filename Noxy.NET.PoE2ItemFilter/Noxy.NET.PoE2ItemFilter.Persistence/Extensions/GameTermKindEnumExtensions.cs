@@ -1,4 +1,4 @@
-using Noxy.NET.Extensions;
+using Noxy.NET.Shared.Extensions;
 using Noxy.NET.PoE2ItemFilter.Domain.Enums;
 
 namespace Noxy.NET.PoE2ItemFilter.Persistence.Extensions;

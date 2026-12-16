@@ -2,7 +2,7 @@
 using Noxy.NET.Shared.UI.Interfaces;
 using Noxy.NET.Shared.UI.Models;
 
-namespace Noxy.NET.Shared.UI.Abstractions;
+namespace Noxy.NET.Shared.UI.Fluxor.Abstractions;
 
 public abstract class BaseComponentBlazorFluxor : FluxorComponent, IBlazorComponent
 {

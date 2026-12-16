@@ -1,7 +1,6 @@
 @inject IDispatcher Dispatcher
 @inject IStateSelection<LibraryState, FilterBlock?> BlockSelection
 @inject IStateSelection<LibraryState, IReadOnlyDictionary<FilterColorTypeEnum, IReadOnlyList<FilterColor>>> ColorCollectionSelection
-@using Noxy.NET.PoE2ItemFilter.Presentation.Features.Libraries
 @inherits BaseComponentElementFluxor
 
 @* Every styling type is here, one on each line. A color has no tick: leaving it at the default is the same as not setting it. The others have one, and until it is ticked the control shows its default and cannot be used. *@
@@ -31,11 +30,11 @@
         }
 
         @* The four alert sounds are one say here, and so are the two drop sounds: a block cannot have more than one of each. *@
-        <div class="row choice" role="radiogroup" aria-label="Alert sound">
+        <div class="row choice" role="radiogroup" aria-label="@AppTexts.AlertSound">
             <div class="choice-group">
-                <span class="label">Alert Sound</span>
+                <span class="label">@AppTexts.AlertSound2</span>
                 <div class="choice-list">
-                    <InputControlRadio TOption="FilterKeywordEnum?" Name="@AlertSoundName" Option="@(null)" @bind-Value:get="AlertSoundKeyword" @bind-Value:set="ChangeAlertSoundHandler">None</InputControlRadio>
+                    <InputControlRadio TOption="FilterKeywordEnum?" Name="@AlertSoundName" Option="@(null)" @bind-Value:get="AlertSoundKeyword" @bind-Value:set="ChangeAlertSoundHandler">@AppTexts.None</InputControlRadio>
                     @foreach (FilterKeywordEnum keyword in AlertSoundKeywordList)
                     {
                         <InputControlRadio @key="keyword" TOption="FilterKeywordEnum?" Name="@AlertSoundName" Option="@keyword" @bind-Value:get="AlertSoundKeyword"
@@ -53,13 +52,13 @@
             }
         </div>
 
-        <div class="row choice" role="radiogroup" aria-label="Drop sound">
+        <div class="row choice" role="radiogroup" aria-label="@AppTexts.DropSound">
             <div class="choice-group">
-                <span class="label">Drop Sound</span>
+                <span class="label">@AppTexts.DropSound2</span>
                 <div class="choice-list">
-                    <InputControlRadio TOption="FilterDropSoundEnum" Name="@DropSoundName" Option="FilterDropSoundEnum.Default" @bind-Value:get="Block.DropSound" @bind-Value:set="ChangeDropSoundHandler">Default</InputControlRadio>
-                    <InputControlRadio TOption="FilterDropSoundEnum" Name="@DropSoundName" Option="FilterDropSoundEnum.Disabled" @bind-Value:get="Block.DropSound" @bind-Value:set="ChangeDropSoundHandler">Off</InputControlRadio>
-                    <InputControlRadio TOption="FilterDropSoundEnum" Name="@DropSoundName" Option="FilterDropSoundEnum.Enabled" @bind-Value:get="Block.DropSound" @bind-Value:set="ChangeDropSoundHandler">On</InputControlRadio>
+                    <InputControlRadio TOption="FilterDropSoundEnum" Name="@DropSoundName" Option="FilterDropSoundEnum.Default" @bind-Value:get="Block.DropSound" @bind-Value:set="ChangeDropSoundHandler">@AppTexts.Default</InputControlRadio>
+                    <InputControlRadio TOption="FilterDropSoundEnum" Name="@DropSoundName" Option="FilterDropSoundEnum.Disabled" @bind-Value:get="Block.DropSound" @bind-Value:set="ChangeDropSoundHandler">@AppTexts.Off</InputControlRadio>
+                    <InputControlRadio TOption="FilterDropSoundEnum" Name="@DropSoundName" Option="FilterDropSoundEnum.Enabled" @bind-Value:get="Block.DropSound" @bind-Value:set="ChangeDropSoundHandler">@AppTexts.On</InputControlRadio>
                 </div>
             </div>
         </div>

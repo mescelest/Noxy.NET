@@ -1,5 +1,4 @@
 @inject IDispatcher Dispatcher
-@using Noxy.NET.PoE2ItemFilter.Presentation.Features.Libraries
 @inherits BaseComponentElement
 
 <div @attributes="AdditionalAttributes" class="@CssClass">
@@ -24,10 +23,10 @@
 
     private List<ContextMenuItem> MenuItemList =>
     [
-            ContextMenuItem.Item($"Export selected ({Count})", Export, icon: "download"),
-            ContextMenuItem.Item($"Duplicate selected ({Count})", Duplicate, icon: "content_copy"),
+            ContextMenuItem.Item(string.Format(AppTexts.ExportSelected, Count), Export, icon: "download"),
+            ContextMenuItem.Item(string.Format(AppTexts.DuplicateSelected, Count), Duplicate, icon: "content_copy"),
             ContextMenuItem.Separator(),
-            ContextMenuItem.Item($"Delete selected ({Count})", Delete, isDestructive: true, icon: "delete")
+            ContextMenuItem.Item(string.Format(AppTexts.DeleteSelected, Count), Delete, isDestructive: true, icon: "delete")
     ];
 
     public async Task OpenAt(MouseEventArgs args)

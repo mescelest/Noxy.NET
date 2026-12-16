@@ -3,15 +3,17 @@
 @inherits BaseComponentElementFluxor
 
 <div @attributes="AdditionalAttributes" class="@CssClass">
-    <p class="who">Signed in as @State.Value.Email on @State.Value.Address</p>
+    <p class="who">@WhoText</p>
 
     <div class="actions">
-        <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" @onclick="SyncHandler">Sync now</Button>
-        <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" @onclick="SignOutHandler">Sign out</Button>
+        <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" @onclick="SyncHandler">@AppTexts.SyncNow</Button>
+        <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" @onclick="SignOutHandler">@AppTexts.SignOut</Button>
     </div>
 </div>
 
 @code {
+
+    private string WhoText => string.Format(AppTexts.SignedInAs, State.Value.Email, State.Value.Address);
 
     private void SyncHandler() => Dispatcher.Dispatch(new SyncNowAction());
 

@@ -1,7 +1,7 @@
 using Google.Apis.Auth;
 using Microsoft.Extensions.Options;
 
-namespace Noxy.NET.Server.Services;
+namespace Noxy.NET.Shared.Server.Services;
 
 public class GoogleTokenService(IOptions<ConfigGoogle> configGoogle) : IGoogleTokenService
 {

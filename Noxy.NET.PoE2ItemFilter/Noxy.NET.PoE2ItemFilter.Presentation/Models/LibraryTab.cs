@@ -24,11 +24,11 @@ public static class LibraryTab
     {
         return tab switch
         {
-            LibraryTabEnum.Colors => "Colors",
-            LibraryTabEnum.Blocks => "Blocks",
-            LibraryTabEnum.Groups => "Groups",
-            LibraryTabEnum.Filters => "Filters",
-            LibraryTabEnum.Trash => "Trash",
+            LibraryTabEnum.Colors => PresentationTexts.Colors,
+            LibraryTabEnum.Blocks => PresentationTexts.Blocks,
+            LibraryTabEnum.Groups => PresentationTexts.Groups,
+            LibraryTabEnum.Filters => PresentationTexts.Filters,
+            LibraryTabEnum.Trash => PresentationTexts.Trash,
             _ => throw new InvalidEnumArgumentException(nameof(tab), (int)tab, typeof(LibraryTabEnum))
         };
     }

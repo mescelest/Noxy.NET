@@ -1,6 +1,6 @@
 @inject IStateSelection<LibraryState, ResolvedGroup?> GroupSelection
 @inject IDispatcher Dispatcher
-@using Noxy.NET.PoE2ItemFilter.Presentation.Features.Libraries
+@inject IState<LibraryState> StateLibrary
 @inherits BaseComponentElementFluxor
 
 @if (Exists)
@@ -8,13 +8,13 @@
     <div @attributes="AdditionalAttributes" class="@CssClass">
         @if (HasBlocks)
         {
-            <SortableList T="FilterBlock" class="list" List="BlockList" KeySelector="KeyOf" HandleClass="sortable-item" FilterSelector="dialog, [popover]" OnUpdate="MoveHandler" Context="entry">
+            <SortableList @key="IsReadOnly" T="FilterBlock" class="list" List="BlockList" KeySelector="KeyOf" HandleClass="@HandleClass" FilterSelector="dialog, [popover]" OnUpdate="MoveHandler" Context="entry">
                 <BlockRow @key="entry.Item.ID" class="sortable-item" GroupID="GroupID" BlockID="entry.Item.ID"/>
             </SortableList>
         }
         else
         {
-            <EmptyState Title="No blocks yet" Description="A block says how the items it matches are shown or hidden."/>
+            <EmptyState Title="@AppTexts.NoBlocksYet" Description="@AppTexts.ABlockSaysHowTheItems"/>
         }
     </div>
 }
@@ -27,6 +27,10 @@
     private bool Exists => GroupSelection.Value is not null;
     private IReadOnlyList<FilterBlock> BlockList => GroupSelection.Value!.BlockList;
     private bool HasBlocks => BlockList.Count > 0;
+    private bool IsReadOnly => StateLibrary.Value.Library.IsReadOnly(LibraryItemKindEnum.Group, GroupID);
+
+    // A class no row has: a group that cannot be changed cannot be reordered either.
+    private string HandleClass => IsReadOnly ? "sortable-locked" : "sortable-item";
 
     protected override void OnInitialized()
     {

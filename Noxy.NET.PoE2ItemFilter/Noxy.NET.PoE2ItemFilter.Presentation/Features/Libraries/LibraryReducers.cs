@@ -1,6 +1,8 @@
 using Fluxor;
 using Noxy.NET.PoE2ItemFilter.Domain.Enums;
 using Noxy.NET.PoE2ItemFilter.Domain.Models;
+using Noxy.NET.PoE2ItemFilter.Domain.Services;
+using Noxy.NET.PoE2ItemFilter.Presentation.Features.Publications;
 
 namespace Noxy.NET.PoE2ItemFilter.Presentation.Features.Libraries;
 
@@ -60,7 +62,7 @@ public static class LibraryReducers
             if (list.FirstOrDefault(x => x.ID == action.ColorID) is not { } color) continue;
 
             List<FilterColor> copied = [.. list];
-            copied.Insert(copied.IndexOf(color) + 1, color with { ID = Guid.NewGuid(), Origin = null, PublishLink = null });
+            copied.Insert(copied.IndexOf(color) + 1, color with { ID = Guid.NewGuid() });
 
             return state.WithLibrary(state.Library.WithColorList(type, copied));
         }
@@ -118,7 +120,7 @@ public static class LibraryReducers
     {
         if (!state.Library.TryGetBlock(action.BlockID, out FilterBlock? block)) return state;
 
-        FilterBlock copy = block.CopyWithNewIDs() with { Origin = null, PublishLink = null };
+        FilterBlock copy = block.CopyWithNewIDs();
         if (action.GroupID is not { } groupID) return state.WithLibrary(state.Library.WithBlock(copy));
         if (!state.Library.TryGetGroup(groupID, out LibraryGroup? group)) return state;
 
@@ -141,7 +143,7 @@ public static class LibraryReducers
     {
         if (!state.Library.TryGetBlock(action.BlockID, out FilterBlock? block) || !state.Library.TryGetGroup(action.GroupID, out _)) return state;
 
-        FilterBlock copy = block.CopyWithNewIDs() with { Origin = null, PublishLink = null };
+        FilterBlock copy = block.CopyWithNewIDs();
 
         return state.WithLibrary(state.Library.WithBlock(copy).WithGroup(action.GroupID, group => group.WithBlockAdded(copy.ID, action.Index)));
     }
@@ -168,7 +170,7 @@ public static class LibraryReducers
     public static LibraryState ReduceAddGroup(LibraryState state, AddGroupAction action)
     {
         FilterBlock block = FilterBlock.Default;
-        LibraryGroup group = new() { Name = "New group", BlockIDList = [block.ID] };
+        LibraryGroup group = new() { Name = PresentationTexts.NewGroup, BlockIDList = [block.ID] };
         Library library = state.Library.WithBlock(block).WithGroup(group);
 
         if (action.ToOpenFilter && state.OpenFilterID is { } filterID) library = library.WithFilter(filterID, filter => filter.WithGroupAdded(group.ID));
@@ -187,10 +189,11 @@ public static class LibraryReducers
     {
         if (!state.Library.TryGetGroup(action.GroupID, out LibraryGroup? group)) return state;
 
-        LibraryGroup copy = group with { ID = Guid.NewGuid(), Origin = null, PublishLink = null };
+        LibraryGroup copy = group with { ID = Guid.NewGuid() };
         Library library = state.Library.WithGroup(copy);
 
-        if (state.OpenFilter is { } filter && filter.Uses(group.ID))
+        // A subscribed filter cannot take the copy in; the library still does.
+        if (state.OpenFilter is { } filter && filter.Uses(group.ID) && !state.Library.IsReadOnly(LibraryItemKindEnum.Filter, filter.ID))
         {
             int index = filter.GroupRefList.ToList().FindIndex(x => x.GroupID == group.ID);
             library = library.WithFilter(filter.ID, f => f.WithGroupAdded(copy.ID, index + 1));
@@ -218,7 +221,7 @@ public static class LibraryReducers
     [ReducerMethod]
     public static LibraryState ReduceAddFilter(LibraryState state, AddFilterAction action)
     {
-        Filter filter = new() { Name = "New filter" };
+        Filter filter = new() { Name = PresentationTexts.NewFilter };
 
         return state.WithLibrary(state.Library.WithFilter(filter)) with { OpenFilterID = filter.ID };
     }
@@ -234,7 +237,7 @@ public static class LibraryReducers
     {
         if (!state.Library.TryGetFilter(action.FilterID, out Filter? filter)) return state;
 
-        return state.WithLibrary(state.Library.WithFilter(filter with { ID = Guid.CreateVersion7(), Origin = null, PublishLink = null }));
+        return state.WithLibrary(state.Library.WithFilter(filter with { ID = Guid.CreateVersion7() }));
     }
 
     [ReducerMethod]
@@ -269,12 +272,12 @@ public static class LibraryReducers
         List<Guid> copyIDList = [];
         foreach (FilterBlock block in library.BlocksOf(group).ToList())
         {
-            FilterBlock blockCopy = block.CopyWithNewIDs() with { Origin = null, PublishLink = null };
+            FilterBlock blockCopy = block.CopyWithNewIDs();
             library = library.WithBlock(blockCopy);
             copyIDList.Add(blockCopy.ID);
         }
 
-        LibraryGroup copy = group with { ID = Guid.CreateVersion7(), BlockIDList = copyIDList, Origin = null, PublishLink = null };
+        LibraryGroup copy = group with { ID = Guid.CreateVersion7(), BlockIDList = copyIDList };
 
         return state.WithLibrary(library.WithGroup(copy).WithFilter(filterID, filter => filter.WithGroupAdded(copy.ID, action.Index)));
     }
@@ -301,6 +304,52 @@ public static class LibraryReducers
     }
 
     #endregion -- Filters --
+
+    #region -- Publications --
+
+    // These change what is read-only and the links, so they set the library themselves.
+    [ReducerMethod]
+    public static LibraryState ReducePublished(LibraryState state, PublishedAction action) => state with { Library = LibraryPublishing.WithPublished(state.Library, action.Package, action.Hash) };
+
+    [ReducerMethod]
+    public static LibraryState ReduceSubscribed(LibraryState state, SubscribedAction action)
+    {
+        return Replaced(state, LibrarySubscription.Subscribe(state.Library, action.Package, action.Hash).Library, state.OpenFilterID);
+    }
+
+    [ReducerMethod]
+    public static LibraryState ReduceUpdateAccepted(LibraryState state, UpdateAcceptedAction action)
+    {
+        return Replaced(state, LibrarySubscription.Update(state.Library, action.LinkID, action.Package, action.Hash), state.OpenFilterID);
+    }
+
+    [ReducerMethod]
+    public static LibraryState ReduceFork(LibraryState state, ForkAction action)
+    {
+        ForkResult result = LibrarySubscription.Fork(state.Library, action.LinkID);
+        LibraryLink? link = state.Library.LinkList.FirstOrDefault(x => x.ID == action.LinkID);
+
+        // The open filter is the forked one: its copy stays open.
+        return Replaced(state, result.Library, state.OpenFilterID is { } open && open == link?.RootID ? result.RootID : state.OpenFilterID);
+    }
+
+    [ReducerMethod]
+    public static LibraryState ReduceRemoveSubscription(LibraryState state, RemoveSubscriptionAction action)
+    {
+        return Replaced(state, LibrarySubscription.Remove(state.Library, action.LinkID), state.OpenFilterID);
+    }
+
+    // The new library, with the wanted filter open when it has it and another one when not.
+    private static LibraryState Replaced(LibraryState state, Library library, Guid? wanted)
+    {
+        if (ReferenceEquals(state.Library, library)) return state;
+
+        Guid? open = wanted is { } id && library.TryGetFilter(id, out _) ? id : library.FilterList.FirstOrDefault()?.ID;
+
+        return state with { Library = library, OpenFilterID = open };
+    }
+
+    #endregion -- Publications --
 
     #region -- Trash --
 

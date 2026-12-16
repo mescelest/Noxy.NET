@@ -4,7 +4,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.UI;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Windowing;
-using Noxy.NET.Models;
+using Noxy.NET.Shared.Models;
 using Window = Microsoft.UI.Xaml.Window;
 
 namespace Noxy.NET.Shared.Windows;

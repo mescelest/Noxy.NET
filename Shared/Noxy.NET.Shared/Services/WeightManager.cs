@@ -1,6 +1,6 @@
-﻿using Noxy.NET.Interfaces;
+﻿using Noxy.NET.Shared.Interfaces;
 
-namespace Noxy.NET.Services;
+namespace Noxy.NET.Shared.Services;
 
 public class WeightManager<TItem> : IWeightManager<TItem> where TItem : class, IWeightedItem
 {

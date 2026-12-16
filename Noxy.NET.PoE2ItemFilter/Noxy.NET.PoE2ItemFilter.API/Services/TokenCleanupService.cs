@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Options;
 using Noxy.NET.PoE2ItemFilter.API.Configurations;
+using Noxy.NET.Shared.Server.Interfaces;
 
 namespace Noxy.NET.PoE2ItemFilter.API.Services;
 

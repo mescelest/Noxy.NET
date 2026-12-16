@@ -6,12 +6,12 @@ public sealed record Crumb(string Text, string? Href);
 // The breadcrumbs over the editor of a group or a block: where you came from (the filter, or the library), then what you opened.
 public static class EditorTrail
 {
-    private const string LibraryText = "Library";
-    private const string GroupsText = "Groups";
-    private const string BlocksText = "Blocks";
-    private const string UnnamedFilter = "Unnamed filter";
-    private const string UnnamedGroup = "Unnamed group";
-    private const string UnnamedBlock = "Unnamed block";
+    private static string LibraryText => PresentationTexts.Library;
+    private static string GroupsText => PresentationTexts.Groups;
+    private static string BlocksText => PresentationTexts.Blocks;
+    private static string UnnamedFilter => PresentationTexts.UnnamedFilter;
+    private static string UnnamedGroup => PresentationTexts.UnnamedGroup;
+    private static string UnnamedBlock => PresentationTexts.UnnamedBlock;
 
     public static IReadOnlyList<Crumb> Of(FilterLocation location, string filterName, string? groupName, string? blockName)
     {

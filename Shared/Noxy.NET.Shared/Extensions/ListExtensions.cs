@@ -1,4 +1,4 @@
-namespace Noxy.NET.Extensions;
+namespace Noxy.NET.Shared.Extensions;
 
 public static class ListExtensions
 {

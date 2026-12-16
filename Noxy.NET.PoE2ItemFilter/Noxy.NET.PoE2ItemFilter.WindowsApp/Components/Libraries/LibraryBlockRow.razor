@@ -16,7 +16,7 @@
             <MaterialIcon class="visibility" Icon="@VisibilityIcon" Size="IconSizeEnum.Small" title="@VisibilityText" aria-label="@VisibilityText"/>
             @if (HasOutdated)
             {
-                <MaterialIcon class="outdated" Icon="warning" Size="IconSizeEnum.Small" title="Uses outdated items" aria-label="Uses outdated items"/>
+                <MaterialIcon class="outdated" Icon="warning" Size="IconSizeEnum.Small" title="@AppTexts.UsesOutdatedItems" aria-label="@AppTexts.UsesOutdatedItems"/>
             }
         </End>
     </LibraryRow>
@@ -29,12 +29,12 @@
 
     private FilterBlock Block => BlockSelection.Value!;
     private bool Exists => BlockSelection.Value is not null;
-    private string Name => string.IsNullOrWhiteSpace(Block.Name) ? "Unnamed block" : Block.Name;
+    private string Name => string.IsNullOrWhiteSpace(Block.Name) ? AppTexts.UnnamedBlock : Block.Name;
     private string Href => FilterLocation.BlockPath(null, BlockID, true);
     private string MenuID => $"library-block-menu-{BlockID:N}";
-    private string SummaryText => $"{CountText.Of(Block.RuleCount, "rule")} · {CountText.Of(Block.BaseTypeCount, "base type")}";
+    private string SummaryText => $"{CountText.Of(Block.RuleCount, AppTexts.NounRule)} · {CountText.Of(Block.BaseTypeCount, AppTexts.NounBaseType)}";
     private string VisibilityIcon => Block.IsShow ? "visibility" : "visibility_off";
-    private string VisibilityText => Block.IsShow ? "Show" : "Hide";
+    private string VisibilityText => Block.IsShow ? AppTexts.Show : AppTexts.Hide;
     private bool HasOutdated => Block.OutdatedCount > 0;
 
     protected override void OnInitialized()

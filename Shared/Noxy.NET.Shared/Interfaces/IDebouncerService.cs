@@ -1,6 +1,6 @@
-using Noxy.NET.Services;
+using Noxy.NET.Shared.Services;
 
-namespace Noxy.NET.Interfaces;
+namespace Noxy.NET.Shared.Interfaces;
 
 public interface IDebouncerService
 {

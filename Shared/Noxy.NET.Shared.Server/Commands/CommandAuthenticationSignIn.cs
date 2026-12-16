@@ -2,7 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Text;
 using Mediator;
 
-namespace Noxy.NET.Server.Commands;
+namespace Noxy.NET.Shared.Server.Commands;
 
 public sealed record CommandAuthenticationSignIn(string Email, string Password) : ICommand<ResponseAuthentication>
 {

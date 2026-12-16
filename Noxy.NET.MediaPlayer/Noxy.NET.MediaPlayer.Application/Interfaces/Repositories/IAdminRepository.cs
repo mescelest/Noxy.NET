@@ -1,4 +1,6 @@
+using Noxy.NET.Shared.Accounts;
 using Noxy.NET.MediaPlayer.Domain.Entities;
+using Noxy.NET.Shared.Server.Interfaces;
 
 namespace Noxy.NET.MediaPlayer.Application.Interfaces.Repositories;
 

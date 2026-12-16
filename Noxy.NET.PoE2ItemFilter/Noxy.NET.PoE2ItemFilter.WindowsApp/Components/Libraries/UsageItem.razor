@@ -1,6 +1,5 @@
 @inject IDispatcher Dispatcher
 @inject NavigationManager Navigation
-@using Noxy.NET.PoE2ItemFilter.Presentation.Features.Libraries
 @inherits BaseComponentElement
 
 @* One that uses an item. A block or a group is a link to its editor; a filter has no page of its own, so its row opens it. *@
@@ -23,7 +22,7 @@ else
     public UsageEntry Entry { get; set; } = new(Guid.Empty, LibraryItemKindEnum.Filter, string.Empty);
 
     private bool IsLinked => Entry.Href is not null;
-    private string OpenTitle => $"Open {Entry.Name}";
+    private string OpenTitle => string.Format(AppTexts.Open2, Entry.Name);
 
     private void ClickOpenHandler()
     {

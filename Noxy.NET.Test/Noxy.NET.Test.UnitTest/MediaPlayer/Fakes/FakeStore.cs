@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using Noxy.NET.MediaPlayer.Domain.Entities;
+using Noxy.NET.Shared.Server.Entities;
 
 namespace Noxy.NET.Test.MediaPlayer.Fakes;
 

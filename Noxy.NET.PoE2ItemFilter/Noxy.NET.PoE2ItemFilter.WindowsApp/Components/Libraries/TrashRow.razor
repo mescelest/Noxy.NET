@@ -1,5 +1,4 @@
 @inject IDispatcher Dispatcher
-@using Noxy.NET.PoE2ItemFilter.Presentation.Features.Libraries
 @inherits BaseComponentElement
 
 @* One deleted item. It says what the restore brings back before the user restores: the places that use the item again, and what else comes back with it because it needs that and that is in the trash too. *@
@@ -26,14 +25,14 @@
     private string KindText => TrashText.NounOf(Info.Kind);
     private string EffectLine => Info.Also is null ? Info.Effect : $"{Info.Effect} · {Info.Also}";
     private bool HasAlso => Info.AlsoCount > 0;
-    private string RestoreText => HasAlso ? $"Restore +{Info.AlsoCount}" : "Restore";
-    private string RestoreTitle => Info.Also ?? $"Restore {Info.Name}";
-    private string ActionsLabel => $"Actions for {Info.Name}";
+    private string RestoreText => HasAlso ? string.Format(AppTexts.Restore2, Info.AlsoCount) : AppTexts.Restore;
+    private string RestoreTitle => Info.Also ?? string.Format(AppTexts.Restore3, Info.Name);
+    private string ActionsLabel => string.Format(AppTexts.ActionsFor, Info.Name);
     private string MenuID => $"trash-menu-{Info.EntryID:N}";
 
     private List<ContextMenuItem> MenuItemList =>
     [
-            ContextMenuItem.Item("Delete forever", ClickDeleteForeverHandler, isDestructive: true, icon: "delete_forever", confirmText: "Click again to delete forever")
+            ContextMenuItem.Item(AppTexts.DeleteForever, ClickDeleteForeverHandler, isDestructive: true, icon: "delete_forever", confirmText: AppTexts.ClickAgainToDeleteForever)
     ];
 
     private void ClickRestoreHandler() => Dispatcher.Dispatch(new RestoreFromTrashAction(Info.EntryID));

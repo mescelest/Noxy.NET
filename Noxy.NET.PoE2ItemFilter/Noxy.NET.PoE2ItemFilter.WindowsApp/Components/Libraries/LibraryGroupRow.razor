@@ -16,7 +16,7 @@
             </PreviewGround>
             @if (HasOutdated)
             {
-                <MaterialIcon class="outdated" Icon="warning" Size="IconSizeEnum.Small" title="Uses outdated items" aria-label="Uses outdated items"/>
+                <MaterialIcon class="outdated" Icon="warning" Size="IconSizeEnum.Small" title="@AppTexts.UsesOutdatedItems" aria-label="@AppTexts.UsesOutdatedItems"/>
             }
         </End>
     </LibraryRow>
@@ -32,10 +32,10 @@
 
     private ResolvedGroup Group => GroupSelection.Value!;
     private bool Exists => GroupSelection.Value is not null;
-    private string Name => string.IsNullOrWhiteSpace(Group.Name) ? "Unnamed group" : Group.Name;
+    private string Name => string.IsNullOrWhiteSpace(Group.Name) ? AppTexts.UnnamedGroup : Group.Name;
     private string Href => FilterLocation.GroupPath(GroupID, true);
     private string MenuID => $"library-group-menu-{GroupID:N}";
-    private string SummaryText => $"{CountText.Of(Group.BlockCount, "block")} · {CountText.Of(Group.RuleCount, "rule")}";
+    private string SummaryText => $"{CountText.Of(Group.BlockCount, AppTexts.NounBlock)} · {CountText.Of(Group.RuleCount, AppTexts.NounRule)}";
     private IEnumerable<FilterBlock> ShownBlockList => Group.BlockList.Take(ChipLimit);
     private bool HasOutdated => Group.OutdatedCount > 0;
 

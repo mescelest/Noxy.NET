@@ -1,25 +1,31 @@
 @inject IStateSelection<LibraryState, IReadOnlyList<FilterGroupRef>> GroupRefSelection
+@inject IState<LibraryState> StateLibrary
 @inject IDispatcher Dispatcher
+@using Noxy.NET.Shared.Models
 @inherits BaseComponentElementFluxor
 
 <div @attributes="AdditionalAttributes" class="@CssClass">
     <FilterNameField class="filter-name"/>
 
-    <GroupListHeader GroupIDList="GroupIDList" SelectedCount="Selection.Count" IsAllSelected="IsAllSelected" OnToggleAll="ToggleAll" OnClearSelection="ClearSelection"/>
+    <ReadOnlyNotice Kind="LibraryItemKindEnum.Filter" ID="@FilterID"/>
 
-    @if (HasGroups)
-    {
-        <SortableList T="Guid" class="list" List="GroupIDList" KeySelector="KeyOf" HandleClass="sortable-item" FilterSelector="dialog, [popover], label" OnUpdate="MoveHandler" Context="entry">
-            <GroupRow @key="entry.Item" class="sortable-item" GroupID="entry.Item" IsEnabled="IsEnabled(entry.Item)" IsSelected="IsSelected(entry.Item)" OpensSelectionMenu="IsPartOfSeveral(entry.Item)" OnToggle="() => Toggle(entry.Item)"
-                      OnSelectionMenu="OpenSelectionMenu"/>
-        </SortableList>
-    }
-    else
-    {
-        <EmptyState Title="No groups yet" Description="A group holds the blocks of one part of your filter.">
-            <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" @onclick="ClickAddGroupHandler">Add group</Button>
-        </EmptyState>
-    }
+    <ReadOnlyGate Kind="LibraryItemKindEnum.Filter" ID="@FilterID">
+        <GroupListHeader GroupIDList="GroupIDList" SelectedCount="Selection.Count" IsAllSelected="IsAllSelected" OnToggleAll="ToggleAll" OnClearSelection="ClearSelection"/>
+
+        @if (HasGroups)
+        {
+            <SortableList @key="IsReadOnly" T="Guid" class="list" List="GroupIDList" KeySelector="KeyOf" HandleClass="@HandleClass" FilterSelector="dialog, [popover], label" OnUpdate="MoveHandler" Context="entry">
+                <GroupRow @key="entry.Item" class="sortable-item" GroupID="entry.Item" IsEnabled="IsEnabled(entry.Item)" IsSelected="IsSelected(entry.Item)" OpensSelectionMenu="IsPartOfSeveral(entry.Item)" OnToggle="() => Toggle(entry.Item)"
+                          OnSelectionMenu="OpenSelectionMenu"/>
+            </SortableList>
+        }
+        else
+        {
+            <EmptyState Title="@AppTexts.NoGroupsYet" Description="@AppTexts.AGroupHoldsTheBlocksOf">
+                <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" @onclick="ClickAddGroupHandler">@AppTexts.AddGroup</Button>
+            </EmptyState>
+        }
+    </ReadOnlyGate>
 
     <TrashPanel/>
 
@@ -30,6 +36,12 @@
 
     private RowSelection _selection = RowSelection.Empty;
     private GroupSelectionMenu? _selectionMenu;
+
+    private Guid FilterID => StateLibrary.Value.OpenFilterID ?? Guid.Empty;
+    private bool IsReadOnly => StateLibrary.Value.Library.IsReadOnly(LibraryItemKindEnum.Filter, FilterID);
+
+    // A class no row has: a filter that cannot be changed cannot be reordered either.
+    private string HandleClass => IsReadOnly ? "sortable-locked" : "sortable-item";
 
     private List<Guid> GroupIDList => [.. GroupRefSelection.Value.Select(x => x.GroupID)];
     private bool HasGroups => GroupRefSelection.Value.Count > 0;

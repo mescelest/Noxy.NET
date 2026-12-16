@@ -10,8 +10,8 @@ namespace Noxy.NET.PoE2ItemFilter.Storage;
 // Nothing here may come back to the caller's thread: a waiting write is finished while the window closes, which blocks that thread.
 public class LibraryStoreSwitch(LibraryStore local, ILibraryRemote remote, IAccountStorage account, LibraryItemCodec codec) : ILibraryStore, ILibrarySync
 {
-    private const string MessageMoved = "Not saved to the server: the library was changed on another device. Choose Sync now; what you have here is kept in a copy.";
-    private const string MessageReplaced = "The library was changed on another device while you had unsent changes. Those are kept in a copy beside the library file.";
+    private static string MessageMoved => StorageTexts.NotSavedToTheServerThe;
+    private static string MessageReplaced => StorageTexts.TheLibraryWasChangedOnAnother;
 
     private readonly SemaphoreSlim _gate = new(1, 1);
 
@@ -88,7 +88,7 @@ public class LibraryStoreSwitch(LibraryStore local, ILibraryRemote remote, IAcco
         }
         catch (RemoteException exception)
         {
-            Reported?.Invoke($"Saved on this computer, not on the server. {exception.Message}");
+            Reported?.Invoke(string.Format(StorageTexts.SavedOnThisComputerNotOn, exception.Message));
         }
 
         return true;

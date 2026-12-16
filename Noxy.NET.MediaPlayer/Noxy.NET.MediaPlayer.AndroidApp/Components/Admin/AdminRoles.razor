@@ -8,7 +8,10 @@
 @implements IAsyncDisposable
 
 <div @attributes="AdditionalAttributes" class="@CssClass">
-    <MessageBox MessageList="_messageList" Status="StatusEnum.Error"/>
+    @if (_loadMessage is { } message)
+    {
+        <AdminLoadError Message="@message" OnRetry="Retry"/>
+    }
     @if (_isLoading)
     {
         <Loader Loading="true" Label="@AndroidTexts.MetadataLoading"/>
@@ -30,7 +33,8 @@
 
     private List<ResponseRole> _roleList = [];
     private bool _isLoading = true;
-    private List<string> _messageList = [];
+    private string? _loadMessage;
+    private bool _isLoaded;
     private Guid? _defaultRoleID;
     private ResponseRole? _editing;
 
@@ -73,17 +77,28 @@
         await base.DisposeAsync();
     }
 
+    // The loader takes the place of the placeholder while it is read again.
+    private Task Retry()
+    {
+        _loadMessage = null;
+        _isLoading = true;
+        return Load();
+    }
+
     private async Task Load()
     {
         try
         {
             _roleList = await ServiceAdmin.GetRoleList();
             _defaultRoleID = StateRights.Value.Rights.Has(RightEnum.ManageUsers) ? await ServiceAdmin.GetDefaultRole() : null;
-            _messageList = [];
+            _loadMessage = null;
+            _isLoaded = true;
         }
         catch (Exception exception)
         {
-            _messageList = [exception.ToActionMessage()];
+            // What was read before stays on the page: only the first read leaves nothing to show.
+            if (_isLoaded) ServiceToast.ShowError(exception.ToActionMessage());
+            else _loadMessage = exception.ToActionMessage();
         }
 
         _isLoading = false;

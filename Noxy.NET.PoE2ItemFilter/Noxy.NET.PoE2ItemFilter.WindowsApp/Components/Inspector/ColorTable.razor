@@ -1,21 +1,23 @@
 @inject IDispatcher Dispatcher
 @inject IStateSelection<LibraryState, IReadOnlyList<FilterColor>> ColorListSelection
-@using Noxy.NET.PoE2ItemFilter.Presentation.Features.Libraries
+@inject IState<LibraryState> StateLibrary
 @inherits BaseComponentElementFluxor
 
 <div @attributes="AdditionalAttributes" class="@CssClass" role="table">
     <div class="head" role="row">
-        <span role="columnheader">Name</span>
-        <span role="columnheader">Color</span>
-        <span role="columnheader" aria-label="Actions"></span>
+        <span role="columnheader">@AppTexts.Name</span>
+        <span role="columnheader">@AppTexts.Color</span>
+        <span role="columnheader" aria-label="@AppTexts.Actions"></span>
     </div>
 
     @foreach (FilterColor row in ColorList)
     {
         <div @key="row.ID" class="row" role="row">
-            <InputControlText class="name" Size="12" aria-label="Color name" @bind-Value:get="@row.Name" @bind-Value:set="e => OnInputColorNameChange(e, row)"/>
-            <ColorValueInput Color="row"/>
-            <Button Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="Color actions" title="Color actions" aria-haspopup="menu" popovertarget="@MenuIDOf(row)">
+            <ReadOnlyGate Kind="LibraryItemKindEnum.Color" ID="row.ID">
+                <InputControlText class="name" Size="12" aria-label="@AppTexts.ColorName" @bind-Value:get="@row.Name" @bind-Value:set="e => OnInputColorNameChange(e, row)"/>
+                <ColorValueInput Color="row"/>
+            </ReadOnlyGate>
+            <Button Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@AppTexts.ColorActions" title="@AppTexts.ColorActions" aria-haspopup="menu" popovertarget="@MenuIDOf(row)">
                 <MaterialIcon Icon="more_vert" Size="IconSizeEnum.ExtraSmall"/>
             </Button>
             <ContextMenu ID="@MenuIDOf(row)" ItemList="MenuItemListOf(row)"/>
@@ -49,12 +51,17 @@
 
     private string MenuIDOf(FilterColor color) => $"color-menu-{Type}-{color.ID:N}";
 
-    private List<ContextMenuItem> MenuItemListOf(FilterColor color) =>
-    [
-            ContextMenuItem.Item("Duplicate", () => Run(new DuplicateColorAction(color.ID)), icon: "content_copy"),
-            ContextMenuItem.Separator(),
-            ContextMenuItem.Item("Delete", () => AskDelete(color.ID), isDestructive: true, icon: "delete")
-    ];
+    // A subscribed color can only be copied.
+    private List<ContextMenuItem> MenuItemListOf(FilterColor color)
+    {
+        List<ContextMenuItem> list = [ContextMenuItem.Item(AppTexts.Duplicate, () => Run(new DuplicateColorAction(color.ID)), icon: "content_copy")];
+        if (StateLibrary.Value.Library.IsReadOnly(LibraryItemKindEnum.Color, color.ID)) return list;
+
+        list.Add(ContextMenuItem.Separator());
+        list.Add(ContextMenuItem.Item(AppTexts.Delete, () => AskDelete(color.ID), isDestructive: true, icon: "delete"));
+
+        return list;
+    }
 
     // Asks first what it costs: the dialog moves the color to the trash.
     private Task AskDelete(Guid colorID)

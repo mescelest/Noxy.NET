@@ -1,12 +1,11 @@
 @inject IStateSelection<LibraryState, IReadOnlyList<TrashRowInfo>> TrashSelection
 @inject IDispatcher Dispatcher
-@using Noxy.NET.PoE2ItemFilter.Presentation.Features.Libraries
 @inherits BaseComponentElementFluxor
 
 @* What was deleted from the library, the newest first, until the trash is emptied. A restore puts the item back where it was used. *@
-<LibraryList @attributes="AdditionalAttributes" class="@CssClass" Kind="deleted item" TotalCount="TotalCount" ShownCount="ShownCount" EmptyDescription="What you delete from the library waits here until you empty the trash." @bind-Search="_search">
+<LibraryList @attributes="AdditionalAttributes" class="@CssClass" Kind="@AppTexts.NounDeletedItem" TotalCount="TotalCount" ShownCount="ShownCount" EmptyDescription="@AppTexts.WhatYouDeleteFromTheLibrary" @bind-Search="_search">
     <Actions>
-        <Button class="action" Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="Trash actions" title="Trash actions" aria-haspopup="menu" popovertarget="@MenuID" disabled="@IsEmpty">
+        <Button class="action" Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@AppTexts.TrashActions" title="@AppTexts.TrashActions" aria-haspopup="menu" popovertarget="@MenuID" disabled="@IsEmpty">
             <MaterialIcon Icon="more_vert" Size="IconSizeEnum.ExtraSmall"/>
         </Button>
         <ContextMenu ID="@MenuID" ItemList="MenuItemList"/>
@@ -32,7 +31,7 @@
 
     private List<ContextMenuItem> MenuItemList =>
     [
-            ContextMenuItem.Item("Empty trash", ClickEmptyHandler, isDestructive: true, icon: "delete_forever", confirmText: "Click again to empty the trash")
+            ContextMenuItem.Item(AppTexts.EmptyTrash, ClickEmptyHandler, isDestructive: true, icon: "delete_forever", confirmText: AppTexts.ClickAgainToEmptyTheTrash)
     ];
 
     protected override void OnInitialized()

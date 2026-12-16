@@ -1,3 +1,5 @@
+using Noxy.NET.Shared.Abstractions;
+
 namespace Noxy.NET.MediaPlayer.Domain.Entities;
 
 public class EntityPlaylist : BaseEntity

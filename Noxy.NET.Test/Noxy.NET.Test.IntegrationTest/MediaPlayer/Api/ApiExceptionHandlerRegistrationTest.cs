@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 using Noxy.NET.MediaPlayer.API;
 using Noxy.NET.MediaPlayer.Domain.Exceptions;
+using Noxy.NET.Shared.Server.Exceptions;
 
 namespace Noxy.NET.Test.MediaPlayer.Api;
 

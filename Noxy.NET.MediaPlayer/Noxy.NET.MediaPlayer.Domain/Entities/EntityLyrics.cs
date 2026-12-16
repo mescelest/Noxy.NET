@@ -1,3 +1,5 @@
+using Noxy.NET.Shared.Abstractions;
+
 namespace Noxy.NET.MediaPlayer.Domain.Entities;
 
 // A set of lyrics that belongs to the user, not to a song: deleting the songs coupled to it leaves it alone.

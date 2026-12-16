@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace Noxy.NET.Accounts;
+namespace Noxy.NET.Shared.Accounts;
 
 public class RequestRefresh
 {

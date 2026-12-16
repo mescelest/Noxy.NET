@@ -1,4 +1,5 @@
 using Mediator;
+using Noxy.NET.Shared.Accounts;
 
 namespace Noxy.NET.MediaPlayer.Application.Commands.Admin;
 

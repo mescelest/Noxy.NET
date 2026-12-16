@@ -88,4 +88,29 @@ public class LibraryItemCodecTest
         Assert.False(_codec.IsValid(block with { Json = null }));
         Assert.False(_codec.IsValid(block with { Kind = (LibraryItemKindEnum)99 }));
     }
+
+    [Fact]
+    public void Links_RoundTripAsItems()
+    {
+        LibraryLink link = new()
+        {
+            PublicationID = Guid.NewGuid(),
+            Role = PublicationRoleEnum.Subscriber,
+            Version = 3,
+            VersionTime = new(2026, 12, 16, 10, 0, 0, TimeSpan.Zero),
+            RootKind = LibraryItemKindEnum.Color,
+            RootID = Guid.CreateVersion7(),
+            ItemList = [new(LibraryItemKindEnum.Color, Guid.CreateVersion7())],
+            Hash = "AB"
+        };
+
+        LibraryItem item = Assert.Single(_codec.ToItems(new Library().WithLink(link)));
+        LibraryLink read = Assert.Single(_codec.FromItems([item]).LinkList);
+
+        Assert.Equal(LibraryItemKindEnum.Link, item.Kind);
+        Assert.Equal(link with { ItemList = read.ItemList }, read);
+        Assert.Equal(link.ItemList, read.ItemList);
+        Assert.True(_codec.IsValid(item));
+        Assert.False(_codec.IsValid(item with { ItemID = Guid.CreateVersion7() }));
+    }
 }

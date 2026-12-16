@@ -4,7 +4,10 @@
 @inherits BaseComponentElementFluxor
 
 <div @attributes="AdditionalAttributes" class="@CssClass">
-    <MessageBox MessageList="_messageList" Status="StatusEnum.Error"/>
+    @if (_loadMessage is { } message)
+    {
+        <AdminLoadError Message="@message" OnRetry="Retry"/>
+    }
     @if (_isLoading)
     {
         <Loader Loading="true" Label="@AndroidTexts.MetadataLoading"/>
@@ -28,7 +31,8 @@
     private List<ResponseUser> _userList = [];
     private bool _isLoading = true;
     private List<ResponseRole> _roleList = [];
-    private List<string> _messageList = [];
+    private string? _loadMessage;
+    private bool _isLoaded;
     private string _search = string.Empty;
 
     private RightSet Rights => StateRights.Value.Rights;
@@ -48,17 +52,28 @@
         await Load();
     }
 
+    // The loader takes the place of the placeholder while it is read again.
+    private Task Retry()
+    {
+        _loadMessage = null;
+        _isLoading = true;
+        return Load();
+    }
+
     private async Task Load()
     {
         try
         {
             _userList = await ServiceAdmin.GetUserList();
             if (CanManageUsers) _roleList = await ServiceAdmin.GetRoleList();
-            _messageList = [];
+            _loadMessage = null;
+            _isLoaded = true;
         }
         catch (Exception exception)
         {
-            _messageList = [exception.ToActionMessage()];
+            // What was read before stays on the page: only the first read leaves nothing to show.
+            if (_isLoaded) ServiceToast.ShowError(exception.ToActionMessage());
+            else _loadMessage = exception.ToActionMessage();
         }
 
         _isLoading = false;

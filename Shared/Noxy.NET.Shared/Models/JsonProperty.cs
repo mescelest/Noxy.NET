@@ -2,9 +2,9 @@ using System.Collections;
 using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using Noxy.NET.Enums;
+using Noxy.NET.Shared.Enums;
 
-namespace Noxy.NET.Models;
+namespace Noxy.NET.Shared.Models;
 
 public class JsonProperty
 {

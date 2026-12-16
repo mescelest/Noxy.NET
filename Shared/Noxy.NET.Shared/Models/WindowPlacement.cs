@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace Noxy.NET.Models;
+namespace Noxy.NET.Shared.Models;
 
 // Where the window of the app was and how big, kept on the device for the next start. The size and the position are those of the window when it is not maximised, so that un-maximising goes back to them. X and Y are null when the window has no position to go back to (the default one is used). All in pixels.
 public sealed record WindowPlacement(int? X, int? Y, int Width, int Height, bool IsMaximized)

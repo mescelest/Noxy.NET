@@ -6,10 +6,10 @@
     @if (Open)
     {
         <form class="form" @onsubmit="SubmitHandler" @onsubmit:preventDefault>
-            <InputControlText class="field" Size="24" aria-label="Name" OnInputDelay="0" @bind-Value:get="_draft" @bind-Value:set="ChangeDraftHandler"/>
+            <InputControlText class="field" Size="24" aria-label="@AppTexts.Name" OnInputDelay="0" @bind-Value:get="_draft" @bind-Value:set="ChangeDraftHandler"/>
             <div class="actions">
-                <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" @onclick="ClickCancelHandler">Cancel</Button>
-                <Button Type="@HTMLButtonTypeEnum.Submit" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight">Rename</Button>
+                <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" @onclick="ClickCancelHandler">@AppTexts.Cancel</Button>
+                <Button Type="@HTMLButtonTypeEnum.Submit" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight">@AppTexts.Rename</Button>
             </div>
         </form>
     }

@@ -1,3 +1,5 @@
+using Noxy.NET.Shared.Accounts;
+
 namespace Noxy.NET.MediaPlayer.Domain.Entities;
 
 /// <summary>The settings of the server as a whole. There is one of these.</summary>

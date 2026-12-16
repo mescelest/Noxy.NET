@@ -1,0 +1,66 @@
+@inject IState<PublicationState> StatePublication
+@inject IDispatcher Dispatcher
+@inherits BaseComponentElementFluxor
+
+@* What the newer version of a subscription changes, before it is taken. *@
+<Dialog @attributes="AdditionalAttributes" class="@CssClass" Size="DialogSizeEnum.Small" HasCloseButton="false" Open="Open" OpenChanged="ChangeOpenHandler">
+    <h2 class="title">@AppTexts.Update</h2>
+    @if (Open)
+    {
+        @if (Preview is { } preview)
+        {
+            <DiffList EntryList="preview.EntryList"/>
+        }
+        else if (State.Problem is { } problem)
+        {
+            <p class="problem" role="alert">@problem</p>
+        }
+        else
+        {
+            <p>@AppTexts.ReadingTheUpdate</p>
+        }
+
+        <div class="actions">
+            <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" @onclick="ClickCancelHandler">@AppTexts.Cancel</Button>
+            <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" disabled="@IsWaiting" @onclick="ClickAcceptHandler">@AppTexts.Accept</Button>
+        </div>
+    }
+</Dialog>
+
+@code {
+
+    [Parameter, EditorRequired]
+    public bool Open { get; set; }
+
+    [Parameter]
+    public EventCallback<bool> OpenChanged { get; set; }
+
+    [Parameter, EditorRequired]
+    public Guid LinkID { get; set; }
+
+    private PublicationState State => StatePublication.Value;
+    private UpdatePreview? Preview => State.Preview?.LinkID == LinkID ? State.Preview : null;
+    private bool IsWaiting => Preview is null;
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        Dispatcher.Dispatch(new UpdatePreviewAction(LinkID));
+    }
+
+    private Task ChangeOpenHandler(bool isOpen)
+    {
+        if (!isOpen) Dispatcher.Dispatch(new UpdateDismissAction());
+
+        return OpenChanged.InvokeAsync(isOpen);
+    }
+
+    private Task ClickCancelHandler() => ChangeOpenHandler(false);
+
+    private Task ClickAcceptHandler()
+    {
+        Dispatcher.Dispatch(new UpdateAcceptAction());
+        return OpenChanged.InvokeAsync(false);
+    }
+
+}

@@ -1,4 +1,4 @@
-using Noxy.NET.Extensions;
+using Noxy.NET.Shared.Extensions;
 
 namespace Noxy.NET.Test.Shared;
 

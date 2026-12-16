@@ -14,7 +14,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 
-namespace Noxy.NET.Server.Api;
+namespace Noxy.NET.Shared.Server.Api;
 
 public static class AccountApiExtensions
 {

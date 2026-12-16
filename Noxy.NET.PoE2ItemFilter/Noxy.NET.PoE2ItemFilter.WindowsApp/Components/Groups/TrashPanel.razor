@@ -1,15 +1,14 @@
 @inject IStateSelection<LibraryState, IReadOnlyList<TrashEntry>> TrashSelection
 @inject IDispatcher Dispatcher
-@using Noxy.NET.PoE2ItemFilter.Presentation.Features.Libraries
 @inherits BaseComponentElementFluxor
 
 @* What was deleted from the library, until it is emptied. Restoring puts the item back where it was used. *@
 @if (HasEntries)
 {
-    <section @attributes="AdditionalAttributes" class="@CssClass" aria-label="Recently deleted">
+    <section @attributes="AdditionalAttributes" class="@CssClass" aria-label="@AppTexts.RecentlyDeleted">
         <header class="head">
-            <h3 class="title">Recently deleted</h3>
-            <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" @onclick="ClickEmptyHandler">Empty trash</Button>
+            <h3 class="title">@AppTexts.RecentlyDeleted</h3>
+            <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" @onclick="ClickEmptyHandler">@AppTexts.EmptyTrash</Button>
         </header>
 
         @foreach (TrashEntry entry in EntryList)
@@ -17,7 +16,7 @@
             <div @key="entry.ID" class="entry">
                 <span class="name text-ellipsis" title="@NameOf(entry)">@NameOf(entry)</span>
                 <span class="kind">@KindOf(entry)</span>
-                <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" @onclick="() => ClickRestoreHandler(entry)">Restore</Button>
+                <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" @onclick="() => ClickRestoreHandler(entry)">@AppTexts.Restore</Button>
             </div>
         }
     </section>
@@ -34,7 +33,7 @@
         TrashSelection.Select(LibrarySelectors.SelectTrashList());
     }
 
-    private static string NameOf(TrashEntry entry) => string.IsNullOrWhiteSpace(entry.Name) ? "Unnamed" : entry.Name;
+    private static string NameOf(TrashEntry entry) => string.IsNullOrWhiteSpace(entry.Name) ? AppTexts.Unnamed : entry.Name;
     private static string KindOf(TrashEntry entry) => entry.Kind.ToString().ToLowerInvariant();
 
     private void ClickRestoreHandler(TrashEntry entry) => Dispatcher.Dispatch(new RestoreFromTrashAction(entry.ID));

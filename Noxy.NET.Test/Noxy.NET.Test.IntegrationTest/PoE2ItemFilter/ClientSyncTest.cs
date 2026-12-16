@@ -1,5 +1,7 @@
+using Noxy.NET.Shared.Accounts;
 using Noxy.NET.PoE2ItemFilter.Application.Exceptions;
 using Noxy.NET.PoE2ItemFilter.Application.Interfaces;
+using Noxy.NET.PoE2ItemFilter.Application.Models.Publications;
 using Noxy.NET.PoE2ItemFilter.Application.Models.Sync;
 using Noxy.NET.PoE2ItemFilter.Domain.Enums;
 using Noxy.NET.PoE2ItemFilter.Domain.Models;
@@ -136,5 +138,39 @@ public class ClientSyncTest : IDisposable
         await owner.Account.RevokeInvite(other.ID);
 
         Assert.Contains((await owner.Account.GetInviteList())!, x => x is { ID: var id, Status: InviteStatusEnum.Revoked } && id == other.ID);
+    }
+
+    [Fact]
+    public async Task Publish_ReadByAnotherClient_AndAStaleRepublishSaysWhy()
+    {
+        var owner = Install();
+        await owner.Account.SignUp(Address, FilterApiFactory.OwnerEmail, FilterApiFactory.Password, null, FilterApiFactory.SetupKey);
+        await owner.Account.SetRegistrationMode(RegistrationModeEnum.InviteOnly);
+        ResponseInviteCreated invite = await owner.Account.CreateInvite("guest@example.com", 60);
+        var guest = Install();
+        await guest.Account.SignUp(Address, "guest@example.com", FilterApiFactory.Password, invite.Code, null);
+
+        PackageCodec codec = new(new Catalog());
+        FilterBlock block = FilterBlock.Default;
+        Library library = new Library().WithBlock(block).WithGroup(new() { Name = "G", BlockIDList = [block.ID] });
+        Guid groupID = library.GroupList[0].ID;
+        string json = codec.Write(library.ClosureOf(LibraryItemKindEnum.Group, groupID).Export);
+        PublicationPublish publish = new(null, 0, LibraryItemKindEnum.Group, groupID, "G", json);
+
+        Assert.Null(await owner.Account.GetPublisherName());
+        await owner.Account.SetPublisherName("Kim");
+        PublicationInfo mine = await owner.Account.Publish(publish);
+        PublicationVersion read = await guest.Account.ReadVersion(mine.ID, 1);
+        await owner.Account.Publish(publish with { PublicationID = mine.ID, BaseVersion = 1 });
+        RemoteException stale = await Assert.ThrowsAsync<RemoteException>(() => owner.Account.Publish(publish with { PublicationID = mine.ID, BaseVersion = 1 }));
+        IReadOnlyList<PublicationInfo> list = await guest.Account.ReadPublicationList([.. Enumerable.Range(0, 600).Select(_ => Guid.NewGuid()), mine.ID]);
+        await owner.Account.Unpublish(mine.ID);
+
+        Assert.Equal("Kim", await owner.Account.GetPublisherName());
+        Assert.Equal(json, read.Json);
+        Assert.Equal("This was published from another device. Sync and try again.", stale.Message);
+        Assert.Equal(2, Assert.Single(list).LatestVersion);
+        RemoteException gone = await Assert.ThrowsAsync<RemoteException>(() => guest.Account.ReadPublication(mine.ID));
+        Assert.Equal("This publication is not available.", gone.Message);
     }
 }

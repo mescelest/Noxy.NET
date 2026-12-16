@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace Noxy.NET.Server.Persistence;
+namespace Noxy.NET.Shared.Server.Persistence;
 
 public class RefreshTokenTypeConfiguration : IEntityTypeConfiguration<TableRefreshToken>
 {

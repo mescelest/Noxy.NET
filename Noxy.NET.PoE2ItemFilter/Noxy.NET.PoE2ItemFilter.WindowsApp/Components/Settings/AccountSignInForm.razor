@@ -9,7 +9,7 @@
         <InputGroupPassword DisplayName="Password" @bind-Value="_context.Model.Password"/>
 
         <InputControlCheckbox Option="true" @bind-Value:get="_context.Model.IsNew" @bind-Value:set="ChangeNewHandler">
-            <span>Create a new account</span>
+            <span>@AppTexts.CreateANewAccount</span>
         </InputControlCheckbox>
 
         @if (_context.Model.IsNew)
@@ -26,7 +26,7 @@
 
     private WebFormContext<FormModelAccount> _context = new(new());
 
-    private string SubmitText => _context.Model.IsNew ? "Create account" : "Sign in";
+    private string SubmitText => _context.Model.IsNew ? AppTexts.CreateAccount : AppTexts.SignIn;
 
     protected override void OnInitialized()
     {

@@ -1,11 +1,10 @@
 @inject IStateSelection<LibraryState, IReadOnlyDictionary<FilterColorTypeEnum, IReadOnlyList<FilterColor>>> ColorCollectionSelection
 @inject IDispatcher Dispatcher
-@using Noxy.NET.PoE2ItemFilter.Presentation.Features.Libraries
 @inherits BaseComponentElementFluxor
 
-<LibraryList @attributes="AdditionalAttributes" class="@CssClass" Kind="color" TotalCount="TotalCount" ShownCount="ShownCount" EmptyDescription="A color is kept here and used by any block that sets it." @bind-Search="_search">
+<LibraryList @attributes="AdditionalAttributes" class="@CssClass" Kind="@AppTexts.NounColor" TotalCount="TotalCount" ShownCount="ShownCount" EmptyDescription="@AppTexts.AColorIsKeptHereAnd" @bind-Search="_search">
     <Actions>
-        <Button class="action" Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="New color" title="New color" aria-haspopup="menu" popovertarget="@MenuID">
+        <Button class="action" Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@AppTexts.NewColor" title="@AppTexts.NewColor" aria-haspopup="menu" popovertarget="@MenuID">
             <MaterialIcon Icon="add" Size="IconSizeEnum.ExtraSmall"/>
         </Button>
         <ContextMenu ID="@MenuID" ItemList="MenuItemList"/>
@@ -30,7 +29,7 @@
     private int TotalCount => AllList.Count;
     private int ShownCount => ShownList.Count;
 
-    private List<ContextMenuItem> MenuItemList => [.. Enum.GetValues<FilterColorTypeEnum>().Select(type => ContextMenuItem.Item($"{type.ToText()} color", () => AddColor(type), icon: "palette"))];
+    private List<ContextMenuItem> MenuItemList => [.. Enum.GetValues<FilterColorTypeEnum>().Select(type => ContextMenuItem.Item(string.Format(AppTexts.Color2, type.ToText()), () => AddColor(type), icon: "palette"))];
 
     protected override void OnInitialized()
     {

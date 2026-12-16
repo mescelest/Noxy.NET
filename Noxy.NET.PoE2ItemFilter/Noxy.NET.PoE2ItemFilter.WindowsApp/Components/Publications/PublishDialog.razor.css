@@ -1,0 +1,36 @@
+.title {
+    margin-block-end: var(--size-gap-sm);
+    font-size: var(--size-text-h3);
+}
+
+.problem {
+    color: var(--color-error);
+}
+
+.actions {
+    display: flex;
+    column-gap: var(--size-gap-xs);
+    justify-content: flex-end;
+}
+
+.form {
+    display: flex;
+    flex-flow: column;
+    row-gap: var(--size-gap-sm);
+}
+
+/* A large filter has many names: they scroll, and the buttons stay in sight. */
+.contents {
+    max-height: 40vh;
+    overflow-y: auto;
+}
+
+.kind {
+    color: var(--color-muted);
+    font: var(--font-label);
+}
+
+.names {
+    margin-block-end: var(--size-gap-xs);
+    list-style: none;
+}

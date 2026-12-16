@@ -5,6 +5,7 @@ using Noxy.NET.MediaPlayer.Persistence.Tables.Media;
 using Noxy.NET.MediaPlayer.Persistence.Tables.Metadata;
 using Noxy.NET.MediaPlayer.Persistence.Tables.Playlist;
 using Noxy.NET.MediaPlayer.Persistence.Tables.Setting;
+using Noxy.NET.Shared.Server.Persistence;
 
 namespace Noxy.NET.MediaPlayer.Persistence;
 

@@ -1,3 +1,4 @@
+using System.Net;
 using System.Text.Json;
 using Noxy.NET.MediaPlayer.Presentation.Exceptions;
 
@@ -16,6 +17,14 @@ public static class HttpResponseMessageExtension
         TimeSpan? wait = header.Delta ?? (header.Date is { } date ? date - DateTimeOffset.UtcNow : null);
 
         return wait is { } value && value > TimeSpan.Zero ? value : null;
+    }
+
+    // What a proxy answers when the server behind it is down: to the user that is a server that cannot be reached.
+    private static string FallbackTitleOf(HttpStatusCode status)
+    {
+        return status is HttpStatusCode.BadGateway or HttpStatusCode.ServiceUnavailable or HttpStatusCode.GatewayTimeout
+            ? PresentationTexts.ActionMessageOffline
+            : $"The request failed ({(int)status}).";
     }
 
     extension(HttpResponseMessage response)
@@ -44,7 +53,7 @@ public static class HttpResponseMessageExtension
                 // Not problem details: the generic title below is used.
             }
 
-            return new(response.StatusCode, string.IsNullOrWhiteSpace(title) ? $"The request failed ({(int)response.StatusCode})." : title, RetryAfterOf(response), code);
+            return new(response.StatusCode, string.IsNullOrWhiteSpace(title) ? FallbackTitleOf(response.StatusCode) : title, RetryAfterOf(response), code);
         }
     }
 }

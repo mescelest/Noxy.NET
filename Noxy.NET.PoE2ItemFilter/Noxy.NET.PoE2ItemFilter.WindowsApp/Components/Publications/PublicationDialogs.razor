@@ -1,0 +1,72 @@
+@inject IState<LibraryState> StateLibrary
+@inject IDispatcher Dispatcher
+@inject NavigationManager Navigation
+@inherits BaseComponentElement
+
+@* Carries out what the menu of an item asks about its publication, with the dialogs that takes. *@
+@if (_isPublishing)
+{
+    <PublishDialog Open="true" OpenChanged="ChangePublishingHandler" Kind="Kind" ID="ID"/>
+}
+
+@if (_updateLinkID is { } linkID)
+{
+    <UpdateDialog Open="true" OpenChanged="ChangeUpdatingHandler" LinkID="linkID"/>
+}
+
+@code {
+
+    [Parameter, EditorRequired]
+    public LibraryItemKindEnum Kind { get; set; }
+
+    [Parameter, EditorRequired]
+    public Guid ID { get; set; }
+
+    private bool _isPublishing;
+    private Guid? _updateLinkID;
+
+    private LibraryLink Link => StateLibrary.Value.Library.LinkOfRoot(Kind, ID) ?? throw new InvalidOperationException("The item has no publication.");
+
+    public Task Run(PublicationCommandEnum command)
+    {
+        switch (command)
+        {
+            case PublicationCommandEnum.Publish:
+                _isPublishing = true;
+                break;
+            case PublicationCommandEnum.ShowUpdate:
+                _updateLinkID = Link.ID;
+                break;
+            case PublicationCommandEnum.Unpublish:
+                Dispatcher.Dispatch(new UnpublishAction(Link.PublicationID));
+                break;
+            case PublicationCommandEnum.Fork:
+                Fork(Link);
+                break;
+            case PublicationCommandEnum.Remove:
+                Leave(new RemoveSubscriptionAction(Link.ID));
+                break;
+            default:
+                throw new ArgumentOutOfRangeException(nameof(command), command, null);
+        }
+
+        return InvokeAsync(StateHasChanged);
+    }
+
+    private void Fork(LibraryLink link)
+    {
+        Library before = StateLibrary.Value.Library;
+        Dispatcher.Dispatch(new ForkAction(link.ID));
+        PublicationPage.Follow(Navigation, StateLibrary.Value.Library, Kind, ID, LibrarySubscription.CopyIn(before, StateLibrary.Value.Library, Kind));
+    }
+
+    private void Leave(object action)
+    {
+        Dispatcher.Dispatch(action);
+        PublicationPage.Follow(Navigation, StateLibrary.Value.Library, Kind, ID, null);
+    }
+
+    private void ChangePublishingHandler(bool isOpen) => _isPublishing = isOpen;
+    private void ChangeUpdatingHandler(bool isOpen) => _updateLinkID = isOpen ? _updateLinkID : null;
+
+}

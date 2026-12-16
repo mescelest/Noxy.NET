@@ -1,5 +1,5 @@
-﻿using Noxy.NET.Interfaces;
-using Noxy.NET.Services;
+﻿using Noxy.NET.Shared.Interfaces;
+using Noxy.NET.Shared.Services;
 
 #pragma warning disable IDE0130, S1200
 // ReSharper disable once CheckNamespace

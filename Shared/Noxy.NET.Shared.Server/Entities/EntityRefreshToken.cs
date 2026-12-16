@@ -1,4 +1,4 @@
-namespace Noxy.NET.Server.Entities;
+namespace Noxy.NET.Shared.Server.Entities;
 
 public class EntityRefreshToken : BaseEntity
 {

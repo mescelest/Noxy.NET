@@ -5,7 +5,7 @@ namespace Noxy.NET.PoE2ItemFilter.Application.Models;
 // What the user has set up about Magpie itself, as opposed to a filter.
 public sealed record AppSettings
 {
-    private const string FolderExportName = "Magpie";
+    private static string FolderExportName => ApplicationTexts.Magpie;
 
     // Where the game reads filters from.
     public required string FolderGame { get; init; }
@@ -31,12 +31,12 @@ public sealed record AppSettings
         List<string> skippedList = [];
 
         if (folderExists(other.FolderGame)) result = result with { FolderGame = other.FolderGame };
-        else skippedList.Add("Path of Exile 2 folder");
+        else skippedList.Add(ApplicationTexts.PathOfExile2Folder);
 
         if (other.FolderExportOwn is { } folderExport)
         {
             if (folderExists(folderExport)) result = result with { FolderExportOwn = folderExport };
-            else skippedList.Add("export folder");
+            else skippedList.Add(ApplicationTexts.ExportFolder);
         }
 
         return new(result, skippedList);

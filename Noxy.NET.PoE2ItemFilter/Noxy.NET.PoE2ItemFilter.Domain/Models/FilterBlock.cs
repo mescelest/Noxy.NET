@@ -18,13 +18,7 @@ public record FilterBlock : FilterEntity
     [AllowNull]
     public IReadOnlyList<FilterRule> RuleList { get; init => field = value?.ToImmutableList() ?? ImmutableList<FilterRule>.Empty; } = ImmutableList<FilterRule>.Empty;
 
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public ItemOrigin? Origin { get; init; }
-
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public ItemPublishLink? PublishLink { get; init; }
-
-    public static FilterBlock Default => new() { Name = "New block" };
+    public static FilterBlock Default => new() { Name = DomainTexts.NewBlock };
 
     // The rule of this keyword, or null when the block does not set it.
     public FilterRule? RuleOf(FilterKeywordEnum keyword) => RuleList.FirstOrDefault(r => r.Keyword == keyword);

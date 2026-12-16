@@ -11,4 +11,7 @@ public class ConfigLibrary
 
     [Range(1, 10_000_000)]
     public int MaxItemBytes { get; set; } = 262144;
+
+    [Range(1, 10_000_000)]
+    public int MaxPackageBytes { get; set; } = 4194304;
 }

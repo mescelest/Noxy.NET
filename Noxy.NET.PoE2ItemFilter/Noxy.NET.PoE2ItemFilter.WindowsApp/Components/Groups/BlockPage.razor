@@ -1,6 +1,5 @@
 @inject IStateSelection<LibraryState, bool> ExistsSelection
 @inject NavigationManager Navigation
-@using Noxy.NET.PoE2ItemFilter.Presentation.Features.Libraries
 @inherits BaseComponentElementFluxor
 
 <div @attributes="AdditionalAttributes" class="@CssClass">
@@ -10,8 +9,8 @@
     }
     else
     {
-        <EmptyState Title="This block is not in the library" Description="It may have been deleted.">
-            <a href="@BackHref">Back</a>
+        <EmptyState Title="@AppTexts.ThisBlockIsNotInThe" Description="@AppTexts.ItMayHaveBeenDeleted">
+            <a href="@BackHref">@AppTexts.Back</a>
         </EmptyState>
     }
 </div>

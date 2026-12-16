@@ -18,7 +18,7 @@ public class LibraryEffects(ILibraryStore store, IToastService toasts)
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
-            toasts.ShowError($"The library could not be read: {exception.Message}");
+            toasts.ShowError(string.Format(PresentationTexts.TheLibraryCouldNotBeRead, exception.Message));
         }
 
         // An empty one leaves what is open as it is.

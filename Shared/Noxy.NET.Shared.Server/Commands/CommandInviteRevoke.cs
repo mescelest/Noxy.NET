@@ -1,5 +1,5 @@
 using Mediator;
 
-namespace Noxy.NET.Server.Commands;
+namespace Noxy.NET.Shared.Server.Commands;
 
 public record CommandInviteRevoke(Guid ID) : ICommand;

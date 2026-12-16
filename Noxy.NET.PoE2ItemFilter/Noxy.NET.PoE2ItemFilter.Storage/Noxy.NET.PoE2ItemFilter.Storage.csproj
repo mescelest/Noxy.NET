@@ -13,7 +13,20 @@
     </ItemGroup>
 
     <ItemGroup>
-        <Using Include="Noxy.NET.Accounts"/>
+        <Using Include="Noxy.NET.Shared.Accounts"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <Compile Update="Resources\StorageTexts.Designer.cs">
+            <AutoGen>True</AutoGen>
+            <DesignTime>True</DesignTime>
+            <DependentUpon>StorageTexts.resx</DependentUpon>
+        </Compile>
+        <EmbeddedResource Update="Resources\StorageTexts.resx">
+            <Generator>PublicResXFileCodeGenerator</Generator>
+            <LastGenOutput>StorageTexts.Designer.cs</LastGenOutput>
+        </EmbeddedResource>
+        <Using Include="Noxy.NET.PoE2ItemFilter.Storage.Resources"/>
     </ItemGroup>
 
 </Project>

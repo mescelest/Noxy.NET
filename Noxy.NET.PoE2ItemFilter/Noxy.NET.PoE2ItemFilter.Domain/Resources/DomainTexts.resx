@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+    <data name="ABlock" xml:space="preserve">
+        <value>a block</value>
+    </data>
+    <data name="AGroup" xml:space="preserve">
+        <value>a group</value>
+    </data>
+    <data name="Background" xml:space="preserve">
+        <value>Background</value>
+    </data>
+    <data name="BaseType" xml:space="preserve">
+        <value>Base type {0}</value>
+    </data>
+    <data name="Border" xml:space="preserve">
+        <value>Border</value>
+    </data>
+    <data name="Class" xml:space="preserve">
+        <value>Class {0}</value>
+    </data>
+    <data name="DefaultBackground" xml:space="preserve">
+        <value>Default background</value>
+    </data>
+    <data name="DefaultColor" xml:space="preserve">
+        <value>Default color</value>
+    </data>
+    <data name="DefaultText" xml:space="preserve">
+        <value>Default text</value>
+    </data>
+    <data name="HideShow" xml:space="preserve">
+        <value>Hide → Show</value>
+    </data>
+    <data name="Moved" xml:space="preserve">
+        <value>Moved: {0}</value>
+    </data>
+    <data name="MyFilter" xml:space="preserve">
+        <value>MyFilter</value>
+    </data>
+    <data name="Name" xml:space="preserve">
+        <value>Name: {0} → {1}</value>
+    </data>
+    <data name="NewBlock" xml:space="preserve">
+        <value>New block</value>
+    </data>
+    <data name="NewGroup" xml:space="preserve">
+        <value>New group</value>
+    </data>
+    <data name="Off" xml:space="preserve">
+        <value>off</value>
+    </data>
+    <data name="On" xml:space="preserve">
+        <value>on</value>
+    </data>
+    <data name="RulesReordered" xml:space="preserve">
+        <value>Rules reordered</value>
+    </data>
+    <data name="ShowHide" xml:space="preserve">
+        <value>Show → Hide</value>
+    </data>
+    <data name="Text" xml:space="preserve">
+        <value>Text</value>
+    </data>
+    <data name="ThisItemIsNotInThe" xml:space="preserve">
+        <value>This item is not in the game data.</value>
+    </data>
+    <data name="UnknownItem" xml:space="preserve">
+        <value>Unknown item</value>
+    </data>
+    <data name="WasRemovedFromTheGameIn" xml:space="preserve">
+        <value>{0} was removed from the game in patch {1}.</value>
+    </data>
+    <data name="WasReplacedByInPatch" xml:space="preserve">
+        <value>{0} was replaced by {1} in patch {2}.</value>
+    </data>
+</root>

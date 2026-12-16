@@ -386,4 +386,10 @@
     <data name="PlaylistPictureRemove" xml:space="preserve">
     <value>Remove picture</value>
     </data>
+    <data name="LoadFailedTitle" xml:space="preserve">
+        <value>This could not be loaded</value>
+    </data>
+    <data name="LoadFailedRetry" xml:space="preserve">
+        <value>Try again</value>
+    </data>
 </root>

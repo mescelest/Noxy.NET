@@ -4,11 +4,11 @@
 
 @if (Offer is not null)
 {
-    <section @attributes="AdditionalAttributes" class="@CssClass" role="alertdialog" aria-label="Recover your library">
+    <section @attributes="AdditionalAttributes" class="@CssClass" role="alertdialog" aria-label="@AppTexts.RecoverYourLibrary">
         <p class="offer-text">@TextOffer</p>
         <div class="offer-actions">
-            <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" @onclick="OnButtonRestoreClick">Restore</Button>
-            <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" @onclick="OnButtonDiscardClick">Discard</Button>
+            <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" @onclick="OnButtonRestoreClick">@AppTexts.Restore</Button>
+            <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" @onclick="OnButtonDiscardClick">@AppTexts.Discard</Button>
         </div>
     </section>
 }
@@ -17,7 +17,7 @@
 
     private RecoveryCopy? Offer => State.Value.Offer;
 
-    private string TextOffer => $"Changes to your library ({CountText.Of(Offer?.Library.FilterList.Count ?? 0, "filter")}) were not saved when Magpie last closed. They were kept on {Offer?.SavedAt.ToLocalTime():f}.";
+    private string TextOffer => string.Format(AppTexts.ChangesToYourLibraryWereNot, CountText.Of(Offer?.Library.FilterList.Count ?? 0, AppTexts.NounFilter), Offer?.SavedAt.ToLocalTime().ToString("f"));
 
     private void OnButtonRestoreClick()
     {

@@ -1,4 +1,4 @@
-namespace Noxy.NET.Abstractions;
+namespace Noxy.NET.Shared.Abstractions;
 
 public class UniversalValue(object? value = null)
 {

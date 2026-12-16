@@ -1,9 +1,9 @@
-@inject IStateSelection<LibraryState, EditorNames> NamesSelection
+@inject IState<LibraryState> StateLibrary
 @inject NavigationManager Navigation
 @inherits BaseComponentElementFluxor
 
 @* Over the editor of a group or a block: where you came from (the filter, or the library) and what you opened. The address says which, so this takes nothing from the page that holds it. *@
-<nav @attributes="AdditionalAttributes" class="@CssClass" aria-label="Where you are">
+<nav @attributes="AdditionalAttributes" class="@CssClass" aria-label="@AppTexts.WhereYouAre">
     <ol class="trail">
         @foreach (Crumb crumb in TrailList)
         {
@@ -28,7 +28,10 @@
 @code {
 
     private FilterLocation Location => FilterLocation.Of(Navigation.ToBaseRelativePath(Navigation.Uri));
-    private IReadOnlyList<Crumb> TrailList => EditorTrail.Of(Location, NamesSelection.Value.Filter, NamesSelection.Value.Group, NamesSelection.Value.Block);
+    private IReadOnlyList<Crumb> TrailList => EditorTrail.Of(Location, Names.Filter, Names.Group, Names.Block);
+
+    // Read where it is shown: the address says which items, and it changes while this stays.
+    private EditorNames Names => LibrarySelectors.SelectEditorNames(Location.GroupID, Location.BlockID)(StateLibrary.Value);
 
     private static bool IsLink(Crumb crumb) => crumb.Href is not null;
 
@@ -38,7 +41,6 @@
     protected override void OnInitialized()
     {
         base.OnInitialized();
-        Select();
         Navigation.LocationChanged += LocationChangedHandler;
     }
 
@@ -52,12 +54,9 @@
         await base.DisposeAsyncCore(disposing);
     }
 
-    private void Select() => NamesSelection.Select(LibrarySelectors.SelectEditorNames(Location.GroupID, Location.BlockID));
-
     // Another editor, or the same one opened from somewhere else.
     private void LocationChangedHandler(object? sender, LocationChangedEventArgs args)
     {
-        Select();
         InvokeAsync(StateHasChanged);
     }
 

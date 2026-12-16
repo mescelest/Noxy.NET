@@ -1,6 +1,5 @@
 @inject IStateSelection<LibraryState, FilterBlock?> BlockSelection
 @inject NavigationManager Navigation
-@using Noxy.NET.PoE2ItemFilter.Presentation.Features.Libraries
 @inherits BaseComponentElementFluxor
 
 @if (Exists)
@@ -14,11 +13,11 @@
             <span class="summary text-ellipsis">@SummaryText</span>
             @if (HasOutdated)
             {
-                <MaterialIcon class="outdated" Icon="warning" Size="IconSizeEnum.Small" title="Uses outdated items" aria-label="Uses outdated items"/>
+                <MaterialIcon class="outdated" Icon="warning" Size="IconSizeEnum.Small" title="@AppTexts.UsesOutdatedItems" aria-label="@AppTexts.UsesOutdatedItems"/>
             }
         </a>
 
-        <Button class="more" Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="Block actions" aria-haspopup="menu" popovertarget="@MenuID">
+        <Button class="more" Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@AppTexts.BlockActions" aria-haspopup="menu" popovertarget="@MenuID">
             <MaterialIcon Icon="more_vert" Size="IconSizeEnum.ExtraSmall"/>
         </Button>
         <BlockContextMenu GroupID="GroupID" BlockID="BlockID" Place="@BlockContextMenu.PlaceRow"/>
@@ -39,9 +38,9 @@
     private string Href => FilterLocation.BlockPath(GroupID, BlockID, FilterLocation.Of(Navigation.ToBaseRelativePath(Navigation.Uri)).IsFromLibrary);
     private string MenuID => BlockContextMenu.MenuID(BlockID, BlockContextMenu.PlaceRow);
     private string VisibilityIcon => Block.IsShow ? "visibility" : "visibility_off";
-    private string VisibilityText => Block.IsShow ? "Show" : "Hide";
+    private string VisibilityText => Block.IsShow ? AppTexts.Show : AppTexts.Hide;
     private bool HasOutdated => Block.OutdatedCount > 0;
-    private string SummaryText => $"{CountText.Of(Block.RuleCount, "rule")} · {CountText.Of(Block.BaseTypeCount, "base type")}";
+    private string SummaryText => $"{CountText.Of(Block.RuleCount, AppTexts.NounRule)} · {CountText.Of(Block.BaseTypeCount, AppTexts.NounBaseType)}";
 
     protected override void OnInitialized()
     {

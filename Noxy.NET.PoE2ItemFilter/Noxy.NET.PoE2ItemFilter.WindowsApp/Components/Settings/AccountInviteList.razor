@@ -1,12 +1,13 @@
 @inject IDispatcher Dispatcher
+@using Noxy.NET.Shared.Accounts
 @inherits BaseComponentElement
 
 <div @attributes="AdditionalAttributes" class="@CssClass">
-    <h4 class="heading">Invites</h4>
+    <h4 class="heading">@AppTexts.Invites</h4>
 
     <div class="mode">
-        <span class="mode-label">New accounts</span>
-        <InputControlSelect TOption="RegistrationModeEnum" aria-label="New accounts" OptionList="ModeSet" @bind-Value:get="Owner.Mode" @bind-Value:set="ChangeModeHandler">
+        <span class="mode-label">@AppTexts.NewAccounts</span>
+        <InputControlSelect TOption="RegistrationModeEnum" aria-label="@AppTexts.NewAccounts" OptionList="ModeSet" @bind-Value:get="Owner.Mode" @bind-Value:set="ChangeModeHandler">
             <ChildContent Context="mode">@RegistrationModeText.Title(mode)</ChildContent>
         </InputControlSelect>
     </div>
@@ -18,7 +19,7 @@
         <InputGroupSelect DisplayName="Works for" TOption="int" OptionList="_expirySet" @bind-Value="_context.Model.ExpiryMinutes">
             <ChildContent Context="minutes">@InviteText.Expiry(minutes)</ChildContent>
         </InputGroupSelect>
-        <Button Type="@HTMLButtonTypeEnum.Submit" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight">Invite</Button>
+        <Button Type="@HTMLButtonTypeEnum.Submit" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight">@AppTexts.Invite</Button>
     </WebForm>
 
     @if (Owner.Created is not null)
@@ -34,7 +35,7 @@
                 <span class="status">@InviteText.Status(invite.Status)</span>
                 @if (IsWaiting(invite))
                 {
-                    <ButtonConfirm Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Error" OnConfirm="() => RevokeHandler(invite)">Revoke</ButtonConfirm>
+                    <ButtonConfirm Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Error" OnConfirm="() => RevokeHandler(invite)">@AppTexts.Revoke</ButtonConfirm>
                 }
             </li>
         }

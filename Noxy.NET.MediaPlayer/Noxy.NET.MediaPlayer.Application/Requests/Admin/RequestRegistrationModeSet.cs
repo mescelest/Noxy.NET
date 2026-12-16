@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using Noxy.NET.Shared.Accounts;
 using Noxy.NET.MediaPlayer.Application.Commands.Admin;
 
 namespace Noxy.NET.MediaPlayer.Application.Requests.Admin;

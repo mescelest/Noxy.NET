@@ -1,4 +1,4 @@
-namespace Noxy.NET.Models;
+namespace Noxy.NET.Shared.Models;
 
 // A rectangle on the screens, in pixels: the work area of a display (the screen without the taskbar), or where a window sits. A display to the left of or above the main one has negative coordinates.
 public readonly record struct ScreenRect(int X, int Y, int Width, int Height)

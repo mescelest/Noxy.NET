@@ -1,3 +1,5 @@
+using Noxy.NET.Shared.Accounts;
+
 namespace Noxy.NET.PoE2ItemFilter.Application.Interfaces;
 
 // The account on the server. Every call throws RemoteException when it could not be done.

@@ -37,6 +37,8 @@ public static class LibraryClosure
                 }
 
                 break;
+            case LibraryItemKindEnum.Link:
+                throw new ArgumentOutOfRangeException(nameof(kind), kind, "A link is not an item the user works with.");
             default:
                 throw new ArgumentOutOfRangeException(nameof(kind), kind, "Not a kind of library item.");
         }

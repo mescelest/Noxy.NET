@@ -1,3 +1,7 @@
+using Noxy.NET.Shared.Accounts;
+using Noxy.NET.Shared.Server.Commands;
+using Noxy.NET.Shared.Server.Requests;
+
 namespace Noxy.NET.Test.MediaPlayer.Authentication;
 
 public class RequestSignInToCommandTest

@@ -1,0 +1,6 @@
+.LinkStatusLabel {
+    flex: 0 0 auto;
+    color: var(--color-muted);
+    font: var(--font-label);
+    white-space: nowrap;
+}

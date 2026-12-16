@@ -1,6 +1,6 @@
 using Mediator;
 
-namespace Noxy.NET.Server.Handlers;
+namespace Noxy.NET.Shared.Server.Handlers;
 
 public class HandlerInviteRevoke(IAccountUnitOfWorkFactory factoryUnitOfWork, TimeProvider time) : ICommandHandler<CommandInviteRevoke>
 {

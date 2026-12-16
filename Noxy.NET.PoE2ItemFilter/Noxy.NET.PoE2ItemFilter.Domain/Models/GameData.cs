@@ -5,8 +5,8 @@ namespace Noxy.NET.PoE2ItemFilter.Domain.Models;
 // The names of the game as the app knows them, and the one place a base type is made from its ID.
 public sealed class GameData
 {
-    private const string NameUnknown = "Unknown item";
-    private const string NoticeUnknown = "This item is not in the game data.";
+    private static string NameUnknown => DomainTexts.UnknownItem;
+    private static string NoticeUnknown => DomainTexts.ThisItemIsNotInThe;
 
     private readonly Dictionary<Guid, GameTerm> _termMap;
 
@@ -40,8 +40,8 @@ public sealed class GameData
     {
         BaseType? replacement = FindReplacement(term) is { } found ? _baseTypeMap[found.ID] : null;
         string notice = replacement is null
-            ? $"{term.Name} was removed from the game in patch {term.RemovedInPatch}."
-            : $"{term.Name} was replaced by {replacement.Name} in patch {term.RemovedInPatch}.";
+            ? string.Format(DomainTexts.WasRemovedFromTheGameIn, term.Name, term.RemovedInPatch)
+            : string.Format(DomainTexts.WasReplacedByInPatch, term.Name, replacement.Name, term.RemovedInPatch);
 
         return new(term.ID, term.Name, notice, replacement, term.IsDroppable);
     }

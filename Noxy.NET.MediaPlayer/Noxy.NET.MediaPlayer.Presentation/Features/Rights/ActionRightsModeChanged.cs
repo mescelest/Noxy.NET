@@ -1,3 +1,5 @@
+using Noxy.NET.Shared.Accounts;
+
 namespace Noxy.NET.MediaPlayer.Presentation.Features.Rights;
 
 // The administrator saved a new registration mode: the state takes it at once, without reading everything again.

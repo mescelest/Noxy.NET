@@ -8,6 +8,7 @@ using Noxy.NET.MediaPlayer.Application.Models.Upload;
 using Noxy.NET.MediaPlayer.Application.Services;
 using Noxy.NET.MediaPlayer.Domain.Entities;
 using Noxy.NET.MediaPlayer.Domain.Responses.Metadata;
+using Noxy.NET.Shared.Server.Interfaces;
 
 #pragma warning disable IDE0130, S1200
 // ReSharper disable once CheckNamespace

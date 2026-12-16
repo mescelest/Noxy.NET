@@ -1,6 +1,5 @@
 @inject IStateSelection<LibraryState, FilterBlock?> BlockSelection
 @inject IDispatcher Dispatcher
-@using Noxy.NET.PoE2ItemFilter.Presentation.Features.Libraries
 @inherits BaseComponentElementFluxor
 
 @if (Exists)
@@ -9,28 +8,39 @@
         <EditorBreadcrumb class="breadcrumb"/>
 
         <header class="head">
-            <InputControlText class="name" Size="20" aria-label="Block name" @bind-Value:get="@Block.Name" @bind-Value:set="ChangeNameHandler"/>
+            <ReadOnlyGate Kind="LibraryItemKindEnum.Block" ID="BlockID">
+                <InputControlText class="name" Size="20" aria-label="@AppTexts.BlockName" @bind-Value:get="@Block.Name" @bind-Value:set="ChangeNameHandler"/>
+            </ReadOnlyGate>
             <UsageHint Kind="LibraryItemKindEnum.Block" ID="BlockID"/>
             <span class="spacer"></span>
-            <Button class="action" Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="Block actions" title="Block actions" aria-haspopup="menu" popovertarget="@MenuID">
+            <PublicationControls class="action" Kind="LibraryItemKindEnum.Block" ID="BlockID"/>
+            <Button class="action" Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@AppTexts.BlockActions" title="@AppTexts.BlockActions" aria-haspopup="menu" popovertarget="@MenuID">
                 <MaterialIcon Icon="more_vert" Size="IconSizeEnum.ExtraSmall"/>
             </Button>
             <BlockContextMenu GroupID="GroupID" BlockID="BlockID" Place="@BlockContextMenu.PlacePage"/>
         </header>
 
+        <ReadOnlyNotice Kind="LibraryItemKindEnum.Block" ID="BlockID"/>
+
         <PreviewGround class="preview">
             <BlockPreviewChip Block="Block"/>
         </PreviewGround>
 
-        <TabSet class="inspector-tab-list" Label="Block">
+        <TabSet class="inspector-tab-list" Label="@AppTexts.Block">
             <TabPage Title="@RulesTitle">
-                <BlockRuleEditor BlockID="BlockID"/>
+                <ReadOnlyGate Kind="LibraryItemKindEnum.Block" ID="BlockID">
+                    <BlockRuleEditor BlockID="BlockID"/>
+                </ReadOnlyGate>
             </TabPage>
             <TabPage Title="@BaseTypesTitle">
-                <BlockBaseTypes BlockID="BlockID"/>
+                <ReadOnlyGate Kind="LibraryItemKindEnum.Block" ID="BlockID">
+                    <BlockBaseTypes BlockID="BlockID"/>
+                </ReadOnlyGate>
             </TabPage>
             <TabPage Title="@StylingTitle">
-                <BlockStylingEditor BlockID="BlockID"/>
+                <ReadOnlyGate Kind="LibraryItemKindEnum.Block" ID="BlockID">
+                    <BlockStylingEditor BlockID="BlockID"/>
+                </ReadOnlyGate>
             </TabPage>
         </TabSet>
     </div>
@@ -48,9 +58,9 @@
     private FilterBlock Block => BlockSelection.Value!;
     private bool Exists => BlockSelection.Value is not null;
     private string MenuID => BlockContextMenu.MenuID(BlockID, BlockContextMenu.PlacePage);
-    private string RulesTitle => CountTitle("Rules", Block.ConditionRuleCount);
-    private string StylingTitle => CountTitle("Styling", Block.StylingRuleCount);
-    private string BaseTypesTitle => CountTitle("Base types", Block.BaseTypeCount);
+    private string RulesTitle => CountTitle(AppTexts.Rules, Block.ConditionRuleCount);
+    private string StylingTitle => CountTitle(AppTexts.Styling, Block.StylingRuleCount);
+    private string BaseTypesTitle => CountTitle(AppTexts.BaseTypes, Block.BaseTypeCount);
 
     protected override void OnInitialized()
     {

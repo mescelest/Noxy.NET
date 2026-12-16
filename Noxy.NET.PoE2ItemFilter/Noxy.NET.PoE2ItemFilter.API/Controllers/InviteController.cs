@@ -1,7 +1,11 @@
 using Mediator;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Noxy.NET.Shared.Accounts;
 using Noxy.NET.PoE2ItemFilter.API.Authorization;
+using Noxy.NET.Shared.Server.Commands;
+using Noxy.NET.Shared.Server.Queries;
+using Noxy.NET.Shared.Server.Requests;
 
 namespace Noxy.NET.PoE2ItemFilter.API.Controllers;
 

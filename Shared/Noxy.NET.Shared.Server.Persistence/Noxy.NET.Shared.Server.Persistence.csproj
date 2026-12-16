@@ -17,20 +17,20 @@
     </ItemGroup>
 
     <ItemGroup>
-        <Using Include="Noxy.NET.Abstractions"/>
-        <Using Include="Noxy.NET.Accounts"/>
-        <Using Include="Noxy.NET.Server.Entities"/>
-        <Using Include="Noxy.NET.Server.Enums"/>
-        <Using Include="Noxy.NET.Server.Exceptions"/>
-        <Using Include="Noxy.NET.Server.Commands"/>
-        <Using Include="Noxy.NET.Server.Queries"/>
-        <Using Include="Noxy.NET.Server.Requests"/>
-        <Using Include="Noxy.NET.Server.Handlers"/>
-        <Using Include="Noxy.NET.Server.Configurations"/>
-        <Using Include="Noxy.NET.Server.Services"/>
-        <Using Include="Noxy.NET.Server.Interfaces"/>
-        <Using Include="Noxy.NET.Server.Models"/>
-        <Using Include="Noxy.NET.Server.Persistence"/>
+        <Using Include="Noxy.NET.Shared.Abstractions"/>
+        <Using Include="Noxy.NET.Shared.Accounts"/>
+        <Using Include="Noxy.NET.Shared.Server.Entities"/>
+        <Using Include="Noxy.NET.Shared.Server.Enums"/>
+        <Using Include="Noxy.NET.Shared.Server.Exceptions"/>
+        <Using Include="Noxy.NET.Shared.Server.Commands"/>
+        <Using Include="Noxy.NET.Shared.Server.Queries"/>
+        <Using Include="Noxy.NET.Shared.Server.Requests"/>
+        <Using Include="Noxy.NET.Shared.Server.Handlers"/>
+        <Using Include="Noxy.NET.Shared.Server.Configurations"/>
+        <Using Include="Noxy.NET.Shared.Server.Services"/>
+        <Using Include="Noxy.NET.Shared.Server.Interfaces"/>
+        <Using Include="Noxy.NET.Shared.Server.Models"/>
+        <Using Include="Noxy.NET.Shared.Server.Persistence"/>
     </ItemGroup>
 
 </Project>

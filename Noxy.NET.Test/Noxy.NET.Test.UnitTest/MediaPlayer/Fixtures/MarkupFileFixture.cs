@@ -22,9 +22,11 @@ public static partial class MarkupFileFixture
     private static readonly string[] AllowedList = ["https://"];
 
     // Every razor file of the App.
-    public static List<string> RazorPathList()
+    public static List<string> RazorPathList() => RazorPathList("Noxy.NET.MediaPlayer", "Noxy.NET.MediaPlayer.WindowsApp");
+
+    public static List<string> RazorPathList(string product, string project)
     {
-        string appFolder = Path.Combine(StyleFileFixture.RepositoryRoot(), "Noxy.NET.MediaPlayer", "Noxy.NET.MediaPlayer.WindowsApp");
+        string appFolder = Path.Combine(StyleFileFixture.RepositoryRoot(), product, project);
         char separator = Path.DirectorySeparatorChar;
 
         return

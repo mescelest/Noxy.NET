@@ -3,6 +3,7 @@
 @inject IState<FeatureRightsState> StateRights
 @inject IDispatcher Dispatcher
 @inject IToastService ServiceToast
+@using Noxy.NET.Shared.Accounts
 @inherits BaseComponentElementFluxor
 
 <div @attributes="AdditionalAttributes" class="@CssClass">
@@ -14,7 +15,10 @@
 
     @* The rows are laid out as those of the settings page: the explanation under the label, the field in a column of its own. *@
     <div class="body">
-        <MessageBox MessageList="LoadMessageList" Status="StatusEnum.Error"/>
+        @if (_loadMessage is { } message)
+        {
+            <AdminLoadError Message="@message" OnRetry="Retry"/>
+        }
         @if (IsLoading)
         {
             <Loader Loading="true" Label="@AppTexts.AdminSectionSettings"/>
@@ -69,7 +73,6 @@
     private bool CanManageUsers => Rights.Has(RightEnum.ManageUsers);
     private bool IsAdministrator => StateRights.Value.IsAdministrator;
     private bool IsLoading => !_isLoaded && _loadMessage is null;
-    private List<string> LoadMessageList => _loadMessage is null ? [] : [_loadMessage];
 
     // The roles the caller may give; the default role that is set now is added when it is not one of them.
     private List<(Guid? ID, string Name)> DefaultOptionList => AdminUserListModel.RoleOptionListFor(_defaultRoleID, _roleList, AdminUserListModel.RoleChoicesFor(Rights, _roleList));
@@ -86,6 +89,13 @@
     {
         await base.OnInitializedAsync();
         await Load();
+    }
+
+    // The loader takes the place of the placeholder while it is read again.
+    private Task Retry()
+    {
+        _loadMessage = null;
+        return Load();
     }
 
     private async Task Load()

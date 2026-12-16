@@ -5,14 +5,14 @@
 <div @attributes="AdditionalAttributes" class="@CssClass">
     @if (HasLeftToggle)
     {
-        <Button Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" title="Filter" aria-label="Filter" aria-expanded="@ExpandedLeft" @onclick="ClickLeftHandler">
+        <Button Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" title="@AppTexts.Filter" aria-label="@AppTexts.Filter" aria-expanded="@ExpandedLeft" @onclick="ClickLeftHandler">
             <MaterialIcon Icon="left_panel_open" Size="IconSizeEnum.Small"/>
         </Button>
     }
     <div class="spacer"></div>
     @if (HasRightToggle)
     {
-        <Button Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" title="Editor" aria-label="Editor" aria-expanded="@ExpandedRight" @onclick="ClickRightHandler">
+        <Button Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" title="@AppTexts.Editor" aria-label="@AppTexts.Editor" aria-expanded="@ExpandedRight" @onclick="ClickRightHandler">
             <MaterialIcon Icon="right_panel_open" Size="IconSizeEnum.Small"/>
         </Button>
     }

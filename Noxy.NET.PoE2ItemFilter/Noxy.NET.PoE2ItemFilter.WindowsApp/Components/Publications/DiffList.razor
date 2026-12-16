@@ -1,0 +1,50 @@
+@using System.Diagnostics.CodeAnalysis
+@inherits BaseComponentElement
+
+@* What differs between two versions: each item that does, and what in it. *@
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    @if (IsEmpty)
+    {
+        <p>@AppTexts.NothingYouCanSeeHasChanged</p>
+    }
+    else
+    {
+        @foreach (LibraryDiffEntry entry in EntryList)
+        {
+            <section @key="entry.Key">
+                <h3 class="name">@entry.Name <span class="change">@TextOf(entry.Change)</span></h3>
+                <ul class="lines">
+                    @foreach (LibraryDiffLine line in entry.LineList)
+                    {
+                        <li>@MarkOf(line.Change) @line.Text</li>
+                    }
+                </ul>
+            </section>
+        }
+    }
+</div>
+
+@code {
+
+    [Parameter, EditorRequired, AllowNull]
+    public IReadOnlyList<LibraryDiffEntry> EntryList { get => field ??= []; set; }
+
+    private bool IsEmpty => EntryList.Count == 0;
+
+    private static string TextOf(DiffChangeEnum change) => change switch
+    {
+            DiffChangeEnum.Added => AppTexts.Added,
+            DiffChangeEnum.Removed => AppTexts.Removed,
+            DiffChangeEnum.Changed => AppTexts.Changed,
+            _ => throw new ArgumentOutOfRangeException(nameof(change), change, null)
+    };
+
+    private static string MarkOf(DiffChangeEnum change) => change switch
+    {
+            DiffChangeEnum.Added => "+",
+            DiffChangeEnum.Removed => "−",
+            DiffChangeEnum.Changed => "~",
+            _ => throw new ArgumentOutOfRangeException(nameof(change), change, null)
+    };
+
+}

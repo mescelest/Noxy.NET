@@ -1,6 +1,5 @@
 @inject IDispatcher Dispatcher
 @inject IStateSelection<LibraryState, IReadOnlyDictionary<FilterColorTypeEnum, IReadOnlyList<FilterColor>>> ColorCollectionSelection
-@using Noxy.NET.PoE2ItemFilter.Presentation.Features.Libraries
 @inherits BaseComponentElementFluxor
 
 <div @attributes="AdditionalAttributes" class="@CssClass">
@@ -43,11 +42,11 @@
             break;
 
         case FilterRule<string> textRule:
-            <InputControlText Size="20" aria-label="File name" @bind-Value:get="textRule.Value" @bind-Value:set="v => OnTextChange(textRule, v)"/>
+            <InputControlText Size="20" aria-label="@AppTexts.FileName" @bind-Value:get="textRule.Value" @bind-Value:set="v => OnTextChange(textRule, v)"/>
             break;
 
         default:
-            <span class="flag-badge">Enabled</span>
+            <span class="flag-badge">@AppTexts.Enabled</span>
             break;
     }
 </div>

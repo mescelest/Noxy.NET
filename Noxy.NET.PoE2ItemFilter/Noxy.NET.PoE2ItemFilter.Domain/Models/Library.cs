@@ -22,13 +22,16 @@ public record Library
     public IReadOnlyList<Filter> FilterList { get; init => field = value?.ToImmutableList() ?? ImmutableList<Filter>.Empty; } = ImmutableList<Filter>.Empty;
 
     [AllowNull]
+    public IReadOnlyList<LibraryLink> LinkList { get; init => field = value?.ToImmutableList() ?? ImmutableList<LibraryLink>.Empty; } = ImmutableList<LibraryLink>.Empty;
+
+    [AllowNull]
     public IReadOnlyList<TrashEntry> TrashList { get; init => field = value?.ToImmutableList() ?? ImmutableList<TrashEntry>.Empty; } = ImmutableList<TrashEntry>.Empty;
 
     // What a new user starts with: the three default colors, and a filter of one group of one block.
     public static Library Starter()
     {
         FilterBlock block = FilterBlock.Default;
-        LibraryGroup group = new() { Name = "New group", BlockIDList = [block.ID] };
+        LibraryGroup group = new() { Name = DomainTexts.NewGroup, BlockIDList = [block.ID] };
 
         return new Library()
             .WithColor(FilterColorTypeEnum.Border, FilterColor.DefaultBorder)
@@ -36,7 +39,7 @@ public record Library
             .WithColor(FilterColorTypeEnum.Background, FilterColor.DefaultBackground)
             .WithBlock(block)
             .WithGroup(group)
-            .WithFilter(new Filter { Name = "MyFilter", GroupRefList = [new() { GroupID = group.ID }] });
+            .WithFilter(new Filter { Name = DomainTexts.MyFilter, GroupRefList = [new() { GroupID = group.ID }] });
     }
 
     #region -- Lookup --
@@ -78,6 +81,7 @@ public record Library
             LibraryItemKindEnum.Block => TryGetBlock(id, out _),
             LibraryItemKindEnum.Group => TryGetGroup(id, out _),
             LibraryItemKindEnum.Filter => TryGetFilter(id, out _),
+            LibraryItemKindEnum.Link => throw new ArgumentOutOfRangeException(nameof(kind), kind, "A link is not an item the user works with."),
             _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "Not a kind of library item.")
         };
     }
@@ -109,6 +113,7 @@ public record Library
             LibraryItemKindEnum.Block => [.. GroupList.Where(g => g.BlockIDList.Contains(id)).Select(g => g.ID)],
             LibraryItemKindEnum.Group => [.. FilterList.Where(f => f.Uses(id)).Select(f => f.ID)],
             LibraryItemKindEnum.Filter => [],
+            LibraryItemKindEnum.Link => throw new ArgumentOutOfRangeException(nameof(kind), kind, "A link is not an item the user works with."),
             _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "Not a kind of library item.")
         };
     }
@@ -223,11 +228,43 @@ public record Library
         return library;
     }
 
+    #region -- Links --
+
+    public Library WithLink(LibraryLink link)
+    {
+        int index = LinkList.ToImmutableList().FindIndex(x => x.ID == link.ID);
+        if (index == -1) return this with { LinkList = [.. LinkList, link] };
+
+        return ReferenceEquals(LinkList[index], link) ? this : this with { LinkList = LinkList.ToImmutableList().SetItem(index, link) };
+    }
+
+    public Library WithoutLink(Guid linkID) => LinkList.Any(x => x.ID == linkID) ? this with { LinkList = [.. LinkList.Where(x => x.ID != linkID)] } : this;
+
+    // The link the item was published or subscribed with. An item below a root has none of its own.
+    public LibraryLink? LinkOfRoot(LibraryItemKindEnum kind, Guid id) => LinkList.FirstOrDefault(x => x.RootKind == kind && x.RootID == id);
+
+    // Held by a subscription and by nothing that lets it be edited.
+    public bool IsReadOnly(LibraryItemKindEnum kind, Guid id)
+    {
+        bool isHeld = false;
+        foreach (LibraryLink link in LinkList.Where(x => x.Holds(kind, id)))
+        {
+            if (link.Role != PublicationRoleEnum.Subscriber) return false;
+            isHeld = true;
+        }
+
+        return isHeld;
+    }
+
+    #endregion -- Links --
+
     #region -- Without, and the trash --
 
     // Deleting is always allowed. A color is cleared from the blocks that set it, a block removed from its groups, a group from its filters. The trash keeps where they were.
     public Library WithoutColor(Guid colorID)
     {
+        if (IsReadOnly(LibraryItemKindEnum.Color, colorID)) return this;
+
         foreach ((FilterColorTypeEnum type, IReadOnlyList<FilterColor> list) in ColorCollection)
         {
             if (list.FirstOrDefault(x => x.ID == colorID) is not { } color) continue;
@@ -258,7 +295,7 @@ public record Library
 
     public Library WithoutBlock(Guid blockID)
     {
-        if (!TryGetBlock(blockID, out FilterBlock? block)) return this;
+        if (IsReadOnly(LibraryItemKindEnum.Block, blockID) || !TryGetBlock(blockID, out FilterBlock? block)) return this;
 
         List<TrashLink> linkList = [];
         List<LibraryGroup> groupList = [];
@@ -277,7 +314,7 @@ public record Library
 
     public Library WithoutGroup(Guid groupID)
     {
-        if (!TryGetGroup(groupID, out LibraryGroup? group)) return this;
+        if (IsReadOnly(LibraryItemKindEnum.Group, groupID) || !TryGetGroup(groupID, out LibraryGroup? group)) return this;
 
         List<TrashLink> linkList = [];
         List<Filter> filterList = [];
@@ -296,7 +333,7 @@ public record Library
 
     public Library WithoutFilter(Guid filterID)
     {
-        if (!TryGetFilter(filterID, out Filter? filter)) return this;
+        if (IsReadOnly(LibraryItemKindEnum.Filter, filterID) || !TryGetFilter(filterID, out Filter? filter)) return this;
 
         TrashEntry entry = new() { Kind = LibraryItemKindEnum.Filter, Filter = filter, Index = FilterList.ToImmutableList().IndexOf(filter) };
 
@@ -319,6 +356,7 @@ public record Library
             LibraryItemKindEnum.Block => library.RestoreBlock(entry),
             LibraryItemKindEnum.Group => library.RestoreGroup(entry),
             LibraryItemKindEnum.Filter => library with { FilterList = Inserted(library.FilterList, entry.Filter!, entry.Index) },
+            LibraryItemKindEnum.Link => throw new InvalidOperationException("A link never goes to the trash."),
             _ => throw new InvalidOperationException($"{entry.Kind} is not a kind of library item.")
         };
     }
@@ -397,6 +435,7 @@ public record Library
             LibraryItemKindEnum.Block => TrashedEntries(LibraryItemKindEnum.Color, entry.Block!.RuleList.OfType<FilterRule<FilterColorRef?>>().Select(x => x.Value?.ColorID).OfType<Guid>()),
             LibraryItemKindEnum.Group => TrashedEntries(LibraryItemKindEnum.Block, entry.Group!.BlockIDList),
             LibraryItemKindEnum.Filter => TrashedEntries(LibraryItemKindEnum.Group, entry.Filter!.GroupRefList.Select(x => x.GroupID)),
+            LibraryItemKindEnum.Link => throw new InvalidOperationException("A link never goes to the trash."),
             _ => throw new InvalidOperationException($"{entry.Kind} is not a kind of library item.")
         };
     }

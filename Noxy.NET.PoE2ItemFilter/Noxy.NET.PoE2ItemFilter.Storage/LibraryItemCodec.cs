@@ -19,7 +19,8 @@ public class LibraryItemCodec(IBaseTypeCatalog catalog)
             .. library.ColorCollection.SelectMany(pair => pair.Value.Select(color => ToItem(LibraryItemKindEnum.Color, color.ID, new FilterColorExport(pair.Key, color)))),
             .. library.BlockList.Select(x => ToItem(LibraryItemKindEnum.Block, x.ID, x)),
             .. library.GroupList.Select(x => ToItem(LibraryItemKindEnum.Group, x.ID, x)),
-            .. library.FilterList.Select(x => ToItem(LibraryItemKindEnum.Filter, x.ID, x))
+            .. library.FilterList.Select(x => ToItem(LibraryItemKindEnum.Filter, x.ID, x)),
+            .. library.LinkList.Select(x => ToItem(LibraryItemKindEnum.Link, x.ID, x))
         ];
     }
 
@@ -36,6 +37,7 @@ public class LibraryItemCodec(IBaseTypeCatalog catalog)
                 LibraryItemKindEnum.Block => library.WithBlock(Read<FilterBlock>(item)),
                 LibraryItemKindEnum.Group => library.WithGroup(Read<LibraryGroup>(item)),
                 LibraryItemKindEnum.Filter => library.WithFilter(Read<Filter>(item)),
+                LibraryItemKindEnum.Link => library.WithLink(Read<LibraryLink>(item)),
                 _ => throw new InvalidOperationException($"{item.Kind} is not a kind of library item.")
             };
         }
@@ -70,6 +72,7 @@ public class LibraryItemCodec(IBaseTypeCatalog catalog)
                 LibraryItemKindEnum.Block => JsonSerializer.Deserialize<FilterBlock>(item.Json, _options),
                 LibraryItemKindEnum.Group => JsonSerializer.Deserialize<LibraryGroup>(item.Json, _options),
                 LibraryItemKindEnum.Filter => JsonSerializer.Deserialize<Filter>(item.Json, _options),
+                LibraryItemKindEnum.Link => JsonSerializer.Deserialize<LibraryLink>(item.Json, _options),
                 _ => throw new InvalidOperationException($"{item.Kind} is not a kind of library item.")
             };
 

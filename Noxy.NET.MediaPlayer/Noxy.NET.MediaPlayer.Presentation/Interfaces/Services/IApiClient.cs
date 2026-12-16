@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Noxy.NET.Shared.Accounts;
 using Noxy.NET.MediaPlayer.Application.Requests.Lyrics;
 using Noxy.NET.MediaPlayer.Application.Requests.Media;
 using Noxy.NET.MediaPlayer.Application.Requests.Metadata;

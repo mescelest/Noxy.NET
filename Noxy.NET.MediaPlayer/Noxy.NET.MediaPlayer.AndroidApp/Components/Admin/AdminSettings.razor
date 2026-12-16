@@ -3,15 +3,19 @@
 @inject IState<FeatureRightsState> StateRights
 @inject IDispatcher Dispatcher
 @inject IToastService ServiceToast
+@using Noxy.NET.Shared.Accounts
 @inherits BaseComponentElementFluxor
 
 <div @attributes="AdditionalAttributes" class="@CssClass">
-    <MessageBox MessageList="_messageList" Status="StatusEnum.Error"/>
+    @if (_loadMessage is { } message)
+    {
+        <AdminLoadError Message="@message" OnRetry="Retry"/>
+    }
     @if (_isLoading)
     {
         <Loader Loading="true" Label="@AndroidTexts.MetadataLoading"/>
     }
-    else
+    else if (_loadMessage is null)
     {
         @if (CanManageUsers)
         {
@@ -43,7 +47,7 @@
 
     private List<ResponseRole> _roleList = [];
     private bool _isLoading = true;
-    private List<string> _messageList = [];
+    private string? _loadMessage;
     private Guid? _defaultRoleID;
     private bool _isGenreAvailable;
     private bool _isGenreEnabled;
@@ -62,40 +66,42 @@
     protected override async Task OnInitializedAsync()
     {
         await base.OnInitializedAsync();
-        await LoadGenreSuggestions();
-        if (!CanManageUsers)
-        {
-            _isLoading = false;
-            return;
-        }
+        await Load();
+    }
 
+    // The loader takes the place of the placeholder while it is read again.
+    private Task Retry()
+    {
+        _loadMessage = null;
+        _isLoading = true;
+        return Load();
+    }
+
+    private async Task Load()
+    {
         try
         {
-            _roleList = await ServiceAdmin.GetRoleList();
-            _defaultRoleID = await ServiceAdmin.GetDefaultRole();
+            if (StateRights.Value.IsAdministrator)
+            {
+                ResponseGenreSuggestionStatus status = await ServiceGenreSuggestion.GetStatus();
+                _isGenreAvailable = status.IsAvailable;
+                _isGenreEnabled = status.IsEnabled;
+            }
+
+            if (CanManageUsers)
+            {
+                _roleList = await ServiceAdmin.GetRoleList();
+                _defaultRoleID = await ServiceAdmin.GetDefaultRole();
+            }
+
+            _loadMessage = null;
         }
         catch (Exception exception)
         {
-            _messageList = [exception.ToActionMessage()];
+            _loadMessage = exception.ToActionMessage();
         }
 
         _isLoading = false;
-    }
-
-    private async Task LoadGenreSuggestions()
-    {
-        if (!StateRights.Value.IsAdministrator) return;
-
-        try
-        {
-            ResponseGenreSuggestionStatus status = await ServiceGenreSuggestion.GetStatus();
-            _isGenreAvailable = status.IsAvailable;
-            _isGenreEnabled = status.IsEnabled;
-        }
-        catch (Exception exception)
-        {
-            _messageList = [exception.ToActionMessage()];
-        }
     }
 
     private async Task ChangeGenreSuggestions(bool isEnabled)

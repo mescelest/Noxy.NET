@@ -1,6 +1,5 @@
 using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
-using System.Text.Json.Serialization;
 using Noxy.NET.PoE2ItemFilter.Domain.Abstractions;
 
 namespace Noxy.NET.PoE2ItemFilter.Domain.Models;
@@ -12,12 +11,6 @@ public record Filter : FilterEntity
 
     [AllowNull]
     public IReadOnlyList<FilterGroupRef> GroupRefList { get; init => field = value?.ToImmutableList() ?? ImmutableList<FilterGroupRef>.Empty; } = ImmutableList<FilterGroupRef>.Empty;
-
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public ItemOrigin? Origin { get; init; }
-
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public ItemPublishLink? PublishLink { get; init; }
 
     public bool Uses(Guid groupID) => GroupRefList.Any(x => x.GroupID == groupID);
 

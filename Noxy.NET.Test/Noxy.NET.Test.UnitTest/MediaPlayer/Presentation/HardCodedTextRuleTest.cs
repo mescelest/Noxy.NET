@@ -12,6 +12,14 @@ public class HardCodedTextRuleTest
         Assert.Empty(violationList);
     }
 
+    [Fact]
+    public void NoMagpieRazorMarkup_HoldsLiteralText_ItIsInAppTexts()
+    {
+        List<string> violationList = [.. MarkupFileFixture.RazorPathList("Noxy.NET.PoE2ItemFilter", "Noxy.NET.PoE2ItemFilter.WindowsApp").SelectMany(path => MarkupFileFixture.TextLiteralList(File.ReadAllText(path)).Select(violation => $"{Path.GetFileName(path)} {violation}"))];
+
+        Assert.True(violationList.Count == 0, string.Join(Environment.NewLine, violationList));
+    }
+
     [Theory]
     [InlineData("<span>Home</span>", 1)]
     [InlineData("<Button aria-label=\"Save\" title=\"Save\">", 2)]

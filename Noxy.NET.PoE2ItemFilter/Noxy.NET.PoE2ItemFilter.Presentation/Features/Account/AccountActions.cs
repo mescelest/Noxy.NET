@@ -1,3 +1,4 @@
+using Noxy.NET.Shared.Accounts;
 using Noxy.NET.PoE2ItemFilter.Application.Models.Sync;
 
 namespace Noxy.NET.PoE2ItemFilter.Presentation.Features.Account;

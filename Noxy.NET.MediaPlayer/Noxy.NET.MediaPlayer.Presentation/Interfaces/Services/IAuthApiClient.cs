@@ -1,3 +1,5 @@
+using Noxy.NET.Shared.Accounts;
+
 namespace Noxy.NET.MediaPlayer.Presentation.Interfaces.Services;
 
 // Sends no bearer token. A response that is not a success throws ApiException with the server's status and title.

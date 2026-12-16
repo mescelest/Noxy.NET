@@ -1,6 +1,6 @@
 using Mediator;
 
-namespace Noxy.NET.Server.Handlers;
+namespace Noxy.NET.Shared.Server.Handlers;
 
 public abstract class BaseHandlerAuthentication<TCommand>(IAccountUnitOfWorkFactory factoryUnitOfWork, ITokenService serviceToken) : ICommandHandler<TCommand, ResponseAuthentication> where TCommand : ICommand<ResponseAuthentication>
 {

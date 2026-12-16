@@ -1,7 +1,7 @@
 @inject IDispatcher Dispatcher
 @inject NavigationManager Navigation
-@using Noxy.NET.PoE2ItemFilter.Presentation.Features.Libraries
-@inherits BaseComponentElement
+@inject IState<LibraryState> StateLibrary
+@inherits BaseComponentElementFluxor
 
 <div @attributes="AdditionalAttributes" class="@CssClass">
     <ContextMenu ID="@MenuID(BlockID, Place)" ItemList="MenuItemList"/>
@@ -35,18 +35,23 @@
 
     private List<Guid> IDList => [BlockID];
 
+    // What a subscription does not allow is left out: a copy inside a subscribed group, and deleting a subscribed block.
     private List<ContextMenuItem> MenuItemList
     {
         get
         {
-            List<ContextMenuItem> list =
-            [
-                    ContextMenuItem.Item("Duplicate", Run(new DuplicateBlockAction(GroupID, BlockID)), icon: "content_copy"),
-                    ContextMenuItem.Item("Export", Run(new ExportBlockAction(BlockID)), icon: "download"),
-                    ContextMenuItem.Separator()
-            ];
-            if (GroupID is { } groupID) list.Add(ContextMenuItem.Item("Remove from group", () => Remove(groupID), icon: "remove_circle_outline"));
-            list.Add(ContextMenuItem.Item("Delete", Delete, isDestructive: true, icon: "delete"));
+            Library library = StateLibrary.Value.Library;
+            bool isReadOnly = library.IsReadOnly(LibraryItemKindEnum.Block, BlockID);
+            bool isGroupReadOnly = GroupID is { } shownIn && library.IsReadOnly(LibraryItemKindEnum.Group, shownIn);
+
+            List<ContextMenuItem> list = [];
+            if (!isGroupReadOnly) list.Add(ContextMenuItem.Item(AppTexts.Duplicate, Run(new DuplicateBlockAction(GroupID, BlockID)), icon: "content_copy"));
+            list.Add(ContextMenuItem.Item(AppTexts.Export, Run(new ExportBlockAction(BlockID)), icon: "download"));
+
+            bool canRemove = GroupID is not null && !isGroupReadOnly;
+            if (canRemove || !isReadOnly) list.Add(ContextMenuItem.Separator());
+            if (canRemove) list.Add(ContextMenuItem.Item(AppTexts.RemoveFromGroup, () => Remove(GroupID!.Value), icon: "remove_circle_outline"));
+            if (!isReadOnly) list.Add(ContextMenuItem.Item(AppTexts.Delete, Delete, isDestructive: true, icon: "delete"));
 
             return list;
         }

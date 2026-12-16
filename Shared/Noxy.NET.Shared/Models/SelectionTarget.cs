@@ -1,4 +1,4 @@
-namespace Noxy.NET.Models;
+namespace Noxy.NET.Shared.Models;
 
 // What a right-click on a row acts on: every ticked row when the clicked row is one of them, otherwise only the clicked row and the ticks stay as they are.
 public readonly record struct SelectionTarget(List<Guid> KeyList, bool IsTicked)

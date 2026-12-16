@@ -1,18 +1,17 @@
 @inject IDispatcher Dispatcher
 @inject IStateSelection<LibraryState, FilterBlock?> BlockSelection
-@using Noxy.NET.PoE2ItemFilter.Presentation.Features.Libraries
 @inherits BaseComponentElementFluxor
 
 @if (Exists)
 {
     <div @attributes="AdditionalAttributes" class="@CssClass">
         <div class="toolbar">
-            <InputControlCheckbox class="visibility" Option="true" aria-label="Block visibility" @bind-Value:get="Block.IsShow" @bind-Value:set="OnCheckboxShowChange">
+            <InputControlCheckbox class="visibility" Option="true" aria-label="@AppTexts.BlockVisibility" @bind-Value:get="Block.IsShow" @bind-Value:set="OnCheckboxShowChange">
                 <span class="label">@VisibilityText</span>
             </InputControlCheckbox>
             <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" @onclick="OnButtonRuleAddClick">
                 <MaterialIcon Icon="add" Size="IconSizeEnum.Small"/>
-                Add rule
+                @AppTexts.AddRule
             </Button>
         </div>
 
@@ -26,7 +25,7 @@
                     </InputControlSelect>
                     <RuleComponentDispatcher BlockID="BlockID" Rule="context.Item"/>
                 </div>
-                <Button Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="Remove rule" title="Remove rule" @onclick="() => OnButtonRuleRemoveClick(context.Item.ID)">
+                <Button Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@AppTexts.RemoveRule" title="@AppTexts.RemoveRule" @onclick="() => OnButtonRuleRemoveClick(context.Item.ID)">
                     <MaterialIcon Icon="close" Size="IconSizeEnum.Small"/>
                 </Button>
             </div>
@@ -45,7 +44,7 @@
     // A press on a control is for the control (to focus it, to choose, to type); a press anywhere else on the row drags it.
     private const string ControlSelector = "input, select, textarea, button, label, a, dialog, [popover]";
 
-    private string VisibilityText => Block.IsShow ? "Show" : "Hide";
+    private string VisibilityText => Block.IsShow ? AppTexts.Show : AppTexts.Hide;
     private FilterBlock Block => BlockSelection.Value!;
     private bool Exists => BlockSelection.Value is not null;
     private IReadOnlyList<FilterRule> EditableRuleList => Block.RuleList.Where(IsOfKind).ToList();

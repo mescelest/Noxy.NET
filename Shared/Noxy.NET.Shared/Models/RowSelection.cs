@@ -1,4 +1,4 @@
-namespace Noxy.NET.Models;
+namespace Noxy.NET.Shared.Models;
 
 // The rows the user has ticked in a table, by key, and the rules of ticking them. It never changes: a change gives a new selection (or this one, when nothing changed), so it can be Fluxor state or a page field, and a component can tell by reference that it changed.
 // A key is what the page tells its rows apart by. The rows the search or a filter hides ("not shown") keep their ticks: only Keep and Clear drop keys.

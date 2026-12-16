@@ -5,8 +5,14 @@
 <div @attributes="AdditionalAttributes" class="@CssClass">
     @if (!StateRights.Value.IsLoaded)
     {
-        <MessageBox MessageList="LoadMessageList" Status="StatusEnum.Error"/>
-        <Loader Loading="true" Label="@AndroidTexts.MetadataLoading"/>
+        if (StateRights.Value.LoadMessage is { } message)
+        {
+            <AdminLoadError Message="@message" OnRetry="Retry"/>
+        }
+        else
+        {
+            <Loader Loading="true" Label="@AndroidTexts.MetadataLoading"/>
+        }
     }
     else if (Current is not { } section)
     {
@@ -44,7 +50,6 @@
     public string? Section { get; set; }
 
     private List<AdminSectionEnum> SectionList => AdminSection.ListFor(StateRights.Value.Rights);
-    private List<string> LoadMessageList => StateRights.Value.LoadMessage is { } message ? [message] : [];
 
     private AdminSectionEnum? Current
     {
@@ -55,6 +60,8 @@
             return AdminSection.FromSegment(Section) is { } named && SectionList.Contains(named) ? named : null;
         }
     }
+
+    private void Retry() => Dispatcher.Dispatch(new ActionRightsLoad());
 
     private bool IsCurrent(AdminSectionEnum section) => Current == section;
     private static string HrefOf(AdminSectionEnum section) => $"admin/{AdminSection.SegmentOf(section)}";

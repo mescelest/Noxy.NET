@@ -2,16 +2,16 @@
 @inject IStateSelection<LibraryState, ResolvedFilter?> FilterSelection
 @inject IDispatcher Dispatcher
 @inject NavigationManager Navigation
-@using Noxy.NET.PoE2ItemFilter.Presentation.Features.Libraries
+@inject IState<LibraryState> StateLibrary
 @inherits BaseComponentElementFluxor
 
-<nav @attributes="AdditionalAttributes" class="@CssClass" aria-label="Filter overview">
+<nav @attributes="AdditionalAttributes" class="@CssClass" aria-label="@AppTexts.FilterOverview">
     <div class="head">
         <h2 class="name text-ellipsis" title="@FilterName">@FilterName</h2>
-        <Button Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="Compile and save" title="Compile and save" disabled="@IsBusy" @onclick="ClickCompileHandler">
+        <Button Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@AppTexts.CompileAndSave" title="@AppTexts.CompileAndSave" disabled="@IsBusy" @onclick="ClickCompileHandler">
             <MaterialIcon Icon="save" Size="IconSizeEnum.ExtraSmall"/>
         </Button>
-        <Button Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="Filter actions" title="Filter actions" aria-haspopup="menu" popovertarget="@MenuID">
+        <Button Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@AppTexts.FilterActions" title="@AppTexts.FilterActions" aria-haspopup="menu" popovertarget="@MenuID">
             <MaterialIcon Icon="more_vert" Size="IconSizeEnum.ExtraSmall"/>
         </Button>
         <ContextMenu ID="@MenuID" ItemList="MenuItemList"/>
@@ -27,13 +27,13 @@
 
     <div class="group-list">
         <div class="group-list-header">
-            <span class="text-ellipsis">Groups</span>
-            <Button class="group-list-header-button" Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="Add group" title="Add group" @onclick="ClickAddGroupHandler">
+            <span class="text-ellipsis">@AppTexts.Groups</span>
+            <Button class="group-list-header-button" Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@AppTexts.AddGroup" title="@AppTexts.AddGroup" disabled="@IsReadOnly" @onclick="ClickAddGroupHandler">
                 <MaterialIcon Icon="add" Size="IconSizeEnum.ExtraSmall"/>
             </Button>
         </div>
 
-        <SortableList T="ResolvedGroup" class="group-sortable" HandleClass="sortable-item" FilterSelector="dialog, [popover]" List="GroupList" KeySelector="KeyOf" OnUpdate="MoveHandler" Context="entry">
+        <SortableList @key="IsReadOnly" T="ResolvedGroup" class="group-sortable" HandleClass="@HandleClass" FilterSelector="dialog, [popover]" List="GroupList" KeySelector="KeyOf" OnUpdate="MoveHandler" Context="entry">
             @{ ResolvedGroup row = entry.Item; }
             <div @key="row.ID" class="group-item sortable-item">
                 <div class="group-row" data-active="@IsOpen(row)" @oncontextmenu="args => OpenGroupMenu(args, row.ID)" @oncontextmenu:preventDefault>
@@ -42,7 +42,7 @@
                         <Ellipsis Text="@NameOf(row)"/>
                         @if (HasOutdated(row))
                         {
-                            <MaterialIcon class="outdated-icon" Icon="warning" Size="IconSizeEnum.ExtraSmall" title="Uses outdated items" aria-label="Uses outdated items"/>
+                            <MaterialIcon class="outdated-icon" Icon="warning" Size="IconSizeEnum.ExtraSmall" title="@AppTexts.UsesOutdatedItems" aria-label="@AppTexts.UsesOutdatedItems"/>
                         }
                     </a>
                     <Button class="more" Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@ActionsLabelOf(row)" aria-haspopup="menu" popovertarget="@MenuIDOf(row)">
@@ -61,7 +61,7 @@
                                 <Ellipsis Text="@NameOf(block)"/>
                                 @if (HasOutdated(block))
                                 {
-                                    <MaterialIcon class="outdated-icon" Icon="warning" Size="IconSizeEnum.ExtraSmall" title="Uses outdated items" aria-label="Uses outdated items"/>
+                                    <MaterialIcon class="outdated-icon" Icon="warning" Size="IconSizeEnum.ExtraSmall" title="@AppTexts.UsesOutdatedItems" aria-label="@AppTexts.UsesOutdatedItems"/>
                                 }
                             </a>
                         }
@@ -74,11 +74,11 @@
     <div class="footer">
         <a class="footer-link" data-active="@IsOnLibrary" href="@LibraryHref">
             <MaterialIcon Icon="library_books" Size="IconSizeEnum.Small"/>
-            <span class="text-ellipsis">Library</span>
+            <span class="text-ellipsis">@AppTexts.Library</span>
         </a>
         <a class="footer-link" data-active="@IsOnSettings" href="@SettingsHref">
             <MaterialIcon Icon="settings" Size="IconSizeEnum.Small"/>
-            <span class="text-ellipsis">Settings</span>
+            <span class="text-ellipsis">@AppTexts.Settings</span>
         </a>
     </div>
 </nav>
@@ -90,16 +90,20 @@
     private ResolvedFilter? Filter => FilterSelection.Value;
     private string FilterName => Filter?.Name ?? string.Empty;
     private bool IsBusy => StateFile.Value.IsBusy;
+    private bool IsReadOnly => StateLibrary.Value.OpenFilterID is { } filterID && StateLibrary.Value.Library.IsReadOnly(LibraryItemKindEnum.Filter, filterID);
+
+    // A class no row has: a filter that cannot be changed cannot be reordered either.
+    private string HandleClass => IsReadOnly ? "sortable-locked" : "sortable-item";
     private List<ResolvedGroup> GroupList => [.. Filter?.GroupList ?? []];
     private (Guid GroupID, Guid BlockID)? FirstOutdated => Filter?.FirstOutdated();
-    private string OutdatedText => CountText.Of(Filter?.OutdatedCount ?? 0, "outdated item");
+    private string OutdatedText => CountText.Of(Filter?.OutdatedCount ?? 0, AppTexts.NounOutdatedItem);
 
     private List<ContextMenuItem> MenuItemList =>
     [
-            ContextMenuItem.Item("Import groups", Run(new ImportGroupsAction()), icon: "file_open"),
-            ContextMenuItem.Item("Import filter", Run(new ImportFilterAction()), icon: "folder_open"),
+            ContextMenuItem.Item(AppTexts.ImportGroups, Run(new ImportGroupsAction()), icon: "file_open"),
+            ContextMenuItem.Item(AppTexts.ImportFilter, Run(new ImportFilterAction()), icon: "folder_open"),
             ContextMenuItem.Separator(),
-            ContextMenuItem.Item("Export filter", Run(new ExportFilterAction()), icon: "download")
+            ContextMenuItem.Item(AppTexts.ExportFilter, Run(new ExportFilterAction()), icon: "download")
     ];
 
     // What the address of the page names: the group that is open, and the block of it that is shown.
@@ -127,7 +131,7 @@
     private readonly Dictionary<Guid, GroupContextMenu> _menuMap = [];
 
     private static string MenuIDOf(ResolvedGroup group) => GroupContextMenu.MenuID(group.ID, GroupContextMenu.PlaceSidebar);
-    private static string ActionsLabelOf(ResolvedGroup group) => $"Actions for {NameOf(group)}";
+    private static string ActionsLabelOf(ResolvedGroup group) => string.Format(AppTexts.ActionsFor, NameOf(group));
 
     private async Task OpenGroupMenu(MouseEventArgs args, Guid groupID)
     {
@@ -136,8 +140,8 @@
         await menu.OpenAt(args);
     }
 
-    private static string NameOf(ResolvedGroup group) => string.IsNullOrWhiteSpace(group.Name) ? "Unnamed group" : group.Name;
-    private static string NameOf(FilterBlock block) => string.IsNullOrWhiteSpace(block.Name) ? "Unnamed block" : block.Name;
+    private static string NameOf(ResolvedGroup group) => string.IsNullOrWhiteSpace(group.Name) ? AppTexts.UnnamedGroup : group.Name;
+    private static string NameOf(FilterBlock block) => string.IsNullOrWhiteSpace(block.Name) ? AppTexts.UnnamedBlock : block.Name;
 
     private static object KeyOf(ResolvedGroup group, int index) => group.ID;
 

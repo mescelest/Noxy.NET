@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Headers;
 using System.Text.Json;
+using Noxy.NET.Shared.Accounts;
 using Noxy.NET.MediaPlayer.Application;
 using Noxy.NET.MediaPlayer.Application.Requests.Admin;
 using Noxy.NET.MediaPlayer.Application.Requests.Lyrics;

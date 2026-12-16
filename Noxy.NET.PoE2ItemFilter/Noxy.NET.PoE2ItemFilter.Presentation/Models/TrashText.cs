@@ -18,13 +18,15 @@ public static class TrashText
         switch (kind)
         {
             case LibraryItemKindEnum.Color:
-                return placeCount == 0 ? "Comes back to no block" : $"{CountText.Of(placeCount, "block")} {(placeCount == 1 ? "gets" : "get")} this color back";
+                return placeCount == 0 ? PresentationTexts.ComesBackToNoBlock : string.Format(PresentationTexts.ThisColorBack, CountText.Of(placeCount, PresentationTexts.NounBlock), placeCount == 1 ? PresentationTexts.Gets : PresentationTexts.Get);
             case LibraryItemKindEnum.Block:
-                return placeCount == 0 ? "Comes back in no group" : $"{CountText.Of(placeCount, "group")} {(placeCount == 1 ? "uses" : "use")} this block again";
+                return placeCount == 0 ? PresentationTexts.ComesBackInNoGroup : string.Format(PresentationTexts.ThisBlockAgain, CountText.Of(placeCount, PresentationTexts.NounGroup), placeCount == 1 ? PresentationTexts.Uses : PresentationTexts.Use);
             case LibraryItemKindEnum.Group:
-                return placeCount == 0 ? "Comes back in no filter" : $"{CountText.Of(placeCount, "filter")} {(placeCount == 1 ? "uses" : "use")} this group again";
+                return placeCount == 0 ? PresentationTexts.ComesBackInNoFilter : string.Format(PresentationTexts.ThisGroupAgain, CountText.Of(placeCount, PresentationTexts.NounFilter), placeCount == 1 ? PresentationTexts.Uses : PresentationTexts.Use);
             case LibraryItemKindEnum.Filter:
                 return placeCount == 0 ? "Comes back as it was" : throw new ArgumentOutOfRangeException(nameof(placeCount), placeCount, "A filter was used by nothing.");
+            case LibraryItemKindEnum.Link:
+                throw new ArgumentOutOfRangeException(nameof(kind), kind, "A link is not an item the user works with.");
             default:
                 throw new ArgumentOutOfRangeException(nameof(kind), kind, "Not a kind of library item.");
         }
@@ -38,24 +40,25 @@ public static class TrashText
         List<string> named = [.. entryList.Take(NamedLimit).Select(NamedText)];
         int rest = entryList.Count - named.Count;
 
-        string list = rest > 0 ? $"{string.Join(", ", named)} and {rest} more" : JoinedText(named);
+        string list = rest > 0 ? string.Format(PresentationTexts.AndMore, string.Join(", ", named), rest) : JoinedText(named);
 
-        return $"Also brings back {list}.";
+        return string.Format(PresentationTexts.AlsoBringsBack, list);
     }
 
     public static string NounOf(LibraryItemKindEnum kind)
     {
         return kind switch
         {
-            LibraryItemKindEnum.Color => "color",
-            LibraryItemKindEnum.Block => "block",
-            LibraryItemKindEnum.Group => "group",
-            LibraryItemKindEnum.Filter => "filter",
+            LibraryItemKindEnum.Color => PresentationTexts.NounColor,
+            LibraryItemKindEnum.Block => PresentationTexts.NounBlock,
+            LibraryItemKindEnum.Group => PresentationTexts.NounGroup,
+            LibraryItemKindEnum.Filter => PresentationTexts.NounFilter,
+            LibraryItemKindEnum.Link => throw new ArgumentOutOfRangeException(nameof(kind), kind, "A link is not an item the user works with."),
             _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "Not a kind of library item.")
         };
     }
 
-    private static string NamedText(TrashEntry entry) => $"{(string.IsNullOrWhiteSpace(entry.Name) ? "unnamed" : entry.Name)} ({NounOf(entry.Kind)})";
+    private static string NamedText(TrashEntry entry) => $"{(string.IsNullOrWhiteSpace(entry.Name) ? PresentationTexts.Unnamed2 : entry.Name)} ({NounOf(entry.Kind)})";
 
     // "a", "a and b", "a, b and c".
     private static string JoinedText(List<string> named)
@@ -63,7 +66,7 @@ public static class TrashText
         return named.Count switch
         {
             1 => named[0],
-            _ => $"{string.Join(", ", named.Take(named.Count - 1))} and {named[^1]}"
+            _ => string.Format(PresentationTexts.And, string.Join(", ", named.Take(named.Count - 1)), named[^1])
         };
     }
 }

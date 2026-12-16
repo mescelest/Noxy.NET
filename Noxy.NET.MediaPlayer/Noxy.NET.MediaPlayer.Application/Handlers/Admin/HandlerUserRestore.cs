@@ -1,7 +1,9 @@
 using Mediator;
+using Noxy.NET.Shared.Accounts;
 using Noxy.NET.MediaPlayer.Application.Commands.Admin;
 using Noxy.NET.MediaPlayer.Application.Interfaces;
 using Noxy.NET.MediaPlayer.Domain.Exceptions;
+using Noxy.NET.Shared.Server.Entities;
 
 namespace Noxy.NET.MediaPlayer.Application.Handlers.Admin;
 

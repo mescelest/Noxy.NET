@@ -13,8 +13,8 @@
     </ItemGroup>
 
     <ItemGroup>
-        <Using Include="Noxy.NET.Abstractions"/>
-        <Using Include="Noxy.NET.Accounts"/>
+        <Using Include="Noxy.NET.Shared.Abstractions"/>
+        <Using Include="Noxy.NET.Shared.Accounts"/>
     </ItemGroup>
 
 </Project>

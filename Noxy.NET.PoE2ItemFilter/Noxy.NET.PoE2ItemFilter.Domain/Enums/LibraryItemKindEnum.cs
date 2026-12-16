@@ -5,5 +5,6 @@ public enum LibraryItemKindEnum
     Color,
     Block,
     Group,
-    Filter
+    Filter,
+    Link
 }

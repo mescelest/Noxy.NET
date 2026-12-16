@@ -1,4 +1,4 @@
-using Noxy.NET.Extensions;
+using Noxy.NET.Shared.Extensions;
 using Noxy.NET.Shared.UI.Enums;
 using Noxy.NET.Shared.UI.Interfaces;
 using Noxy.NET.Shared.UI.Models;

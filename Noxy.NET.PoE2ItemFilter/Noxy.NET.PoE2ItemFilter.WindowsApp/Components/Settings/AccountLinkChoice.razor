@@ -2,22 +2,22 @@
 @inherits BaseComponentElement
 
 <div @attributes="AdditionalAttributes" class="@CssClass">
-    <p class="counts">This computer has @CountText.Of(Counts.Local, "library item"). The server has @CountText.Of(Counts.Server, "library item").</p>
+    <p class="counts">@CountsText</p>
 
     <div class="choices">
         @if (IsServerEmpty)
         {
-            <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" @onclick="UploadHandler">Upload my library</Button>
+            <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" @onclick="UploadHandler">@AppTexts.UploadMyLibrary</Button>
         }
         else
         {
-            <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" @onclick="UploadHandler">Add mine to the server's</Button>
-            <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" @onclick="KeepServerHandler">Use the server's only</Button>
+            <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" @onclick="UploadHandler">@AppTexts.AddMineToTheServers</Button>
+            <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" @onclick="KeepServerHandler">@AppTexts.UseTheServersOnly</Button>
         }
-        <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" @onclick="CancelHandler">Cancel</Button>
+        <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" @onclick="CancelHandler">@AppTexts.Cancel</Button>
     </div>
 
-    <p class="counts">A copy of the library on this computer is kept if the server's replaces it.</p>
+    <p class="counts">@AppTexts.ACopyOfTheLibraryOn</p>
 </div>
 
 @code {
@@ -26,6 +26,7 @@
     public LibraryCounts Counts { get; set; } = null!;
 
     private bool IsServerEmpty => Counts.Server == 0;
+    private string CountsText => string.Format(AppTexts.ThisComputerAndServerHave, CountText.Of(Counts.Local, AppTexts.NounLibraryItem), CountText.Of(Counts.Server, AppTexts.NounLibraryItem));
 
     private void UploadHandler() => Dispatcher.Dispatch(new LinkAction(true));
 

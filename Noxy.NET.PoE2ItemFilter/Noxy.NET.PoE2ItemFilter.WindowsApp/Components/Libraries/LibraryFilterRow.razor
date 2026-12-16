@@ -10,7 +10,7 @@
         <End>
             @if (IsOpen)
             {
-                <span class="open-text">Open</span>
+                <span class="open-text">@AppTexts.Open</span>
             }
         </End>
     </LibraryRow>
@@ -23,12 +23,12 @@
 
     private Filter Filter => FilterSelection.Value!;
     private bool Exists => FilterSelection.Value is not null;
-    private string Name => string.IsNullOrWhiteSpace(Filter.Name) ? "Unnamed filter" : Filter.Name;
+    private string Name => string.IsNullOrWhiteSpace(Filter.Name) ? AppTexts.UnnamedFilter : Filter.Name;
 
     // A filter is opened where it is edited: on the overview.
     private string Href => string.Empty;
     private string MenuID => $"library-filter-menu-{FilterID:N}";
-    private string SummaryText => CountText.Of(Filter.GroupRefList.Count, "group");
+    private string SummaryText => CountText.Of(Filter.GroupRefList.Count, AppTexts.NounGroup);
     private bool IsOpen => OpenFilterIDSelection.Value == FilterID;
 
     protected override void OnInitialized()

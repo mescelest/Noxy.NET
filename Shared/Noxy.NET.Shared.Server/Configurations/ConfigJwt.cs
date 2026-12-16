@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 using System.Text;
 using Microsoft.IdentityModel.Tokens;
 
-namespace Noxy.NET.Server.Configurations;
+namespace Noxy.NET.Shared.Server.Configurations;
 
 public class ConfigJwt
 {

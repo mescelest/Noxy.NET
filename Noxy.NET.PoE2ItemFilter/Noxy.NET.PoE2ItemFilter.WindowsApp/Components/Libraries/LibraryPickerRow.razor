@@ -6,7 +6,7 @@
     <span class="summary text-ellipsis">@Item.Summary</span>
     @if (Item.IsSubscribed)
     {
-        <MaterialIcon class="subscribed" Icon="cloud_download" Size="IconSizeEnum.Small" title="Kept up to date from online" aria-label="Kept up to date from online"/>
+        <MaterialIcon class="subscribed" Icon="cloud_download" Size="IconSizeEnum.Small" title="@AppTexts.KeptUpToDateFromOnline" aria-label="@AppTexts.KeptUpToDateFromOnline"/>
     }
     @if (Item.IsDisabled)
     {

@@ -10,7 +10,10 @@
         </EndContent>
     </PageHeader>
 
-    <MessageBox MessageList="LoadMessageList" Status="StatusEnum.Error"/>
+    @if (_loadMessage is { } message)
+    {
+        <AdminLoadError Message="@message" OnRetry="Retry"/>
+    }
     @if (IsLoading)
     {
         <Loader Loading="true" Label="@AppTexts.AdminUsersLoading"/>
@@ -76,7 +79,6 @@
     private bool IsLoading => !_isLoaded && _loadMessage is null;
     private List<ResponseUser> ShownList => AdminUserListModel.Sorted(_userList, _sort);
     private SortDirectionEnum DirectionOf(AdminUserSortEnum column) => TableSortDirection.Of(_sort, column);
-    private List<string> LoadMessageList => _loadMessage is null ? [] : [_loadMessage];
 
     // The roles the caller may give; the role list itself is only read by those who manage users.
     private List<ResponseRole> ChoiceList => AdminUserListModel.RoleChoicesFor(Rights, _roleList);
@@ -106,6 +108,13 @@
         await Load();
     }
 
+    // The loader takes the place of the placeholder while it is read again.
+    private Task Retry()
+    {
+        _loadMessage = null;
+        return Load();
+    }
+
     private async Task Load()
     {
         try
@@ -118,7 +127,9 @@
         }
         catch (Exception exception) when (exception is ApiException or HttpRequestException or ServerAddressMissingException)
         {
-            _loadMessage = exception.ToActionMessage();
+            // What was read before stays on the page: only the first read leaves nothing to show.
+            if (_isLoaded) ServiceToast.ShowError(exception.ToActionMessage());
+            else _loadMessage = exception.ToActionMessage();
         }
     }
 

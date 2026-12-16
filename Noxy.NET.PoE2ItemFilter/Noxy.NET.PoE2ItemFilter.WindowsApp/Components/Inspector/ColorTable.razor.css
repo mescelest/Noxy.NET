@@ -28,11 +28,11 @@
 }
 
 /* The name field fills its column instead of keeping the width of its size attribute. */
-.ColorTable ::deep > .row > .TemplateInputControlTextual {
+.ColorTable ::deep > .row > .ReadOnlyGate > .TemplateInputControlTextual {
     min-width: 0;
 }
 
-.ColorTable ::deep > .row > .TemplateInputControlTextual > input {
+.ColorTable ::deep > .row > .ReadOnlyGate > .TemplateInputControlTextual > input {
     flex: 1 1 auto;
     width: 100%;
     min-width: 0;

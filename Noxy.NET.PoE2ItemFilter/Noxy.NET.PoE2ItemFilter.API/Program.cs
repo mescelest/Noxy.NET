@@ -34,6 +34,7 @@ public static class Program
         // The server has no game data: it checks that an item is one, not which base types it names.
         builder.Services.AddSingleton<IBaseTypeCatalog, EmptyBaseTypeCatalog>();
         builder.Services.AddSingleton<LibraryItemCodec>();
+        builder.Services.AddSingleton<IPackageCodec, PackageCodec>();
         builder.Services.AddHostedService<TokenCleanupService>();
 
         builder.Services.AddProblemDetails();

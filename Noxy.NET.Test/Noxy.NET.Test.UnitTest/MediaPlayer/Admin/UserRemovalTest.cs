@@ -1,11 +1,17 @@
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
+using Noxy.NET.Shared.Accounts;
 using Noxy.NET.MediaPlayer.Application.BackgroundServices;
 using Noxy.NET.MediaPlayer.Application.Configurations;
 using Noxy.NET.MediaPlayer.Application.Handlers.Admin;
 using Noxy.NET.MediaPlayer.Application.Models.Authentication;
 using Noxy.NET.MediaPlayer.Domain.Enums;
 using Noxy.NET.MediaPlayer.Domain.Exceptions;
+using Noxy.NET.Shared.Server.Configurations;
+using Noxy.NET.Shared.Server.Entities;
+using Noxy.NET.Shared.Server.Enums;
+using Noxy.NET.Shared.Server.Exceptions;
+using Noxy.NET.Shared.Server.Handlers;
 using Noxy.NET.Test.MediaPlayer.Fakes;
 
 namespace Noxy.NET.Test.MediaPlayer.Admin;

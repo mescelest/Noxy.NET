@@ -5,7 +5,7 @@ using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 
-namespace Noxy.NET.Server.Services;
+namespace Noxy.NET.Shared.Server.Services;
 
 public class TokenService(IOptions<ConfigJwt> configJwt, TimeProvider time) : ITokenService
 {

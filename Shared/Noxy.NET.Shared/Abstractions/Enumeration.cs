@@ -1,7 +1,7 @@
 ﻿using System.Globalization;
 using System.Reflection;
 
-namespace Noxy.NET.Abstractions;
+namespace Noxy.NET.Shared.Abstractions;
 
 public abstract class Enumeration(int id, string name) : IComparable
 {

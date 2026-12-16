@@ -1,11 +1,10 @@
 @inject IStateSelection<LibraryState, IReadOnlyList<FilterBlock>> BlockListSelection
 @inject IDispatcher Dispatcher
-@using Noxy.NET.PoE2ItemFilter.Presentation.Features.Libraries
 @inherits BaseComponentElementFluxor
 
-<LibraryList @attributes="AdditionalAttributes" class="@CssClass" Kind="block" TotalCount="TotalCount" ShownCount="ShownCount" EmptyDescription="A block is kept here and used by any group that holds it." @bind-Search="_search">
+<LibraryList @attributes="AdditionalAttributes" class="@CssClass" Kind="@AppTexts.NounBlock" TotalCount="TotalCount" ShownCount="ShownCount" EmptyDescription="@AppTexts.ABlockIsKeptHereAnd" @bind-Search="_search">
     <Actions>
-        <Button class="action" Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="New block" title="New block" @onclick="ClickAddHandler">
+        <Button class="action" Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@AppTexts.NewBlock" title="@AppTexts.NewBlock" @onclick="ClickAddHandler">
             <MaterialIcon Icon="add" Size="IconSizeEnum.ExtraSmall"/>
         </Button>
     </Actions>

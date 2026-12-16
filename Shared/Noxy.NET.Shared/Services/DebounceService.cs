@@ -1,7 +1,7 @@
 using System.Reflection;
-using Noxy.NET.Interfaces;
+using Noxy.NET.Shared.Interfaces;
 
-namespace Noxy.NET.Services;
+namespace Noxy.NET.Shared.Services;
 
 public sealed record DebounceOptions(int Delay = 500, bool Update = false, string? Key = null);
 

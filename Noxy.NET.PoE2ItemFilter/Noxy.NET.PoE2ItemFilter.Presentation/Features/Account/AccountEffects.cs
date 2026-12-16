@@ -1,4 +1,5 @@
 using Fluxor;
+using Noxy.NET.Shared.Accounts;
 using Noxy.NET.PoE2ItemFilter.Application.Exceptions;
 using Noxy.NET.PoE2ItemFilter.Application.Interfaces;
 using Noxy.NET.PoE2ItemFilter.Application.Models.Sync;

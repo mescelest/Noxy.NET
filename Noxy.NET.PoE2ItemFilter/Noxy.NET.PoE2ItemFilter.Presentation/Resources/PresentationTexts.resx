@@ -1,0 +1,330 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+    <data name="AValidInviteIsNeededTo" xml:space="preserve">
+        <value>A valid invite is needed to sign up.</value>
+    </data>
+    <data name="AlsoBringsBack" xml:space="preserve">
+        <value>Also brings back {0}.</value>
+    </data>
+    <data name="AnItem" xml:space="preserve">
+        <value>An item</value>
+    </data>
+    <data name="And" xml:space="preserve">
+        <value>{0} and {1}</value>
+    </data>
+    <data name="AndMore" xml:space="preserve">
+        <value>{0} and {1} more</value>
+    </data>
+    <data name="AnyoneWhoCanReachTheServer" xml:space="preserve">
+        <value>Anyone who can reach the server can sign up.</value>
+    </data>
+    <data name="AreNotGroups" xml:space="preserve">
+        <value>are not groups</value>
+    </data>
+    <data name="Blocks" xml:space="preserve">
+        <value>Blocks</value>
+    </data>
+    <data name="Closed" xml:space="preserve">
+        <value>Closed</value>
+    </data>
+    <data name="Colors" xml:space="preserve">
+        <value>Colors</value>
+    </data>
+    <data name="ComesBackInNoFilter" xml:space="preserve">
+        <value>Comes back in no filter</value>
+    </data>
+    <data name="ComesBackInNoGroup" xml:space="preserve">
+        <value>Comes back in no group</value>
+    </data>
+    <data name="ComesBackToNoBlock" xml:space="preserve">
+        <value>Comes back to no block</value>
+    </data>
+    <data name="Delete" xml:space="preserve">
+        <value>Delete {0}</value>
+    </data>
+    <data name="DeleteUnnamed" xml:space="preserve">
+        <value>Delete unnamed {0}</value>
+    </data>
+    <data name="Expired" xml:space="preserve">
+        <value>Expired</value>
+    </data>
+    <data name="ExportGroupsTo" xml:space="preserve">
+        <value>Export groups to</value>
+    </data>
+    <data name="Exported" xml:space="preserve">
+        <value>Exported {0}.</value>
+    </data>
+    <data name="Filters" xml:space="preserve">
+        <value>Filters</value>
+    </data>
+    <data name="Fork" xml:space="preserve">
+        <value>Fork</value>
+    </data>
+    <data name="ForkItBeforePublishingIt" xml:space="preserve">
+        <value>Fork it before publishing it.</value>
+    </data>
+    <data name="Get" xml:space="preserve">
+        <value>get</value>
+    </data>
+    <data name="Gets" xml:space="preserve">
+        <value>gets</value>
+    </data>
+    <data name="Groups" xml:space="preserve">
+        <value>Groups</value>
+    </data>
+    <data name="ImportABlock" xml:space="preserve">
+        <value>Import a block</value>
+    </data>
+    <data name="ImportGroups" xml:space="preserve">
+        <value>Import groups</value>
+    </data>
+    <data name="ImportSettings" xml:space="preserve">
+        <value>Import settings</value>
+    </data>
+    <data name="InviteOnly" xml:space="preserve">
+        <value>Invite only</value>
+    </data>
+    <data name="IsNotAGroup" xml:space="preserve">
+        <value>is not a group</value>
+    </data>
+    <data name="It" xml:space="preserve">
+        <value>It</value>
+    </data>
+    <data name="ItLeavesYourLibraryYouCan" xml:space="preserve">
+        <value>It leaves your library. You can subscribe again.</value>
+    </data>
+    <data name="KeptYourOwn" xml:space="preserve">
+        <value>Kept your own: {0}.</value>
+    </data>
+    <data name="LeftOutOfTheCompiledFilter" xml:space="preserve">
+        <value>Left out of the compiled filter: {0}.</value>
+    </data>
+    <data name="Library" xml:space="preserve">
+        <value>Library</value>
+    </data>
+    <data name="NewFilter" xml:space="preserve">
+        <value>New filter</value>
+    </data>
+    <data name="NewGroup" xml:space="preserve">
+        <value>New group</value>
+    </data>
+    <data name="NobodyCanSignUpAccountsThat" xml:space="preserve">
+        <value>Nobody can sign up. Accounts that exist keep working.</value>
+    </data>
+    <data name="NotUsed" xml:space="preserve">
+        <value>Not used</value>
+    </data>
+    <data name="NothingUsesIt" xml:space="preserve">
+        <value>Nothing uses it.</value>
+    </data>
+    <data name="NothingUsesThem" xml:space="preserve">
+        <value>Nothing uses them.</value>
+    </data>
+    <data name="NounBaseType" xml:space="preserve">
+        <value>base type</value>
+    </data>
+    <data name="NounBlock" xml:space="preserve">
+        <value>block</value>
+    </data>
+    <data name="NounColor" xml:space="preserve">
+        <value>color</value>
+    </data>
+    <data name="NounDay" xml:space="preserve">
+        <value>day</value>
+    </data>
+    <data name="NounFile" xml:space="preserve">
+        <value>file</value>
+    </data>
+    <data name="NounFilter" xml:space="preserve">
+        <value>filter</value>
+    </data>
+    <data name="NounGroup" xml:space="preserve">
+        <value>group</value>
+    </data>
+    <data name="NounHour" xml:space="preserve">
+        <value>hour</value>
+    </data>
+    <data name="NounItem" xml:space="preserve">
+        <value>item</value>
+    </data>
+    <data name="NounMinute" xml:space="preserve">
+        <value>minute</value>
+    </data>
+    <data name="NounRule" xml:space="preserve">
+        <value>rule</value>
+    </data>
+    <data name="Open" xml:space="preserve">
+        <value>Open</value>
+    </data>
+    <data name="OpenAFilter" xml:space="preserve">
+        <value>Open a filter</value>
+    </data>
+    <data name="PeopleWhoSubscribedKeepTheirCopy" xml:space="preserve">
+        <value>People who subscribed keep their copy and get no more updates.</value>
+    </data>
+    <data name="Publish" xml:space="preserve">
+        <value>Publish…</value>
+    </data>
+    <data name="PublishChanges" xml:space="preserve">
+        <value>Publish changes…</value>
+    </data>
+    <data name="Remove" xml:space="preserve">
+        <value>Remove</value>
+    </data>
+    <data name="Revoked" xml:space="preserve">
+        <value>Revoked</value>
+    </data>
+    <data name="SavedFilterToThePathOf" xml:space="preserve">
+        <value>Saved {0}.filter to the Path of Exile 2 folder.</value>
+    </data>
+    <data name="SettingsImported" xml:space="preserve">
+        <value>Settings imported.</value>
+    </data>
+    <data name="SettingsImportedNotFoundOnThis" xml:space="preserve">
+        <value>Settings imported. Not found on this PC, so not changed: {0}.</value>
+    </data>
+    <data name="ShowUpdate" xml:space="preserve">
+        <value>Show update</value>
+    </data>
+    <data name="SkippedThat" xml:space="preserve">
+        <value>Skipped {0} that {1}.</value>
+    </data>
+    <data name="ThatIsNotAMagpieSettings" xml:space="preserve">
+        <value>That is not a Magpie settings file.</value>
+    </data>
+    <data name="TheBlockCouldNotBeExported" xml:space="preserve">
+        <value>The block could not be exported</value>
+    </data>
+    <data name="TheBlockCouldNotBeImported" xml:space="preserve">
+        <value>The block could not be imported</value>
+    </data>
+    <data name="TheFileIsNotABlock" xml:space="preserve">
+        <value>{0}: the file is not a block.</value>
+    </data>
+    <data name="TheFileIsNotAFilter" xml:space="preserve">
+        <value>{0}: the file is not a filter.</value>
+    </data>
+    <data name="TheFilterCouldNotBeExported" xml:space="preserve">
+        <value>The filter could not be exported</value>
+    </data>
+    <data name="TheFilterCouldNotBeImported" xml:space="preserve">
+        <value>The filter could not be imported</value>
+    </data>
+    <data name="TheFilterCouldNotBeSaved" xml:space="preserve">
+        <value>The filter could not be saved</value>
+    </data>
+    <data name="TheGroupCouldNotBeExported" xml:space="preserve">
+        <value>The group could not be exported</value>
+    </data>
+    <data name="TheGroupsCouldNotBeExported" xml:space="preserve">
+        <value>The groups could not be exported</value>
+    </data>
+    <data name="TheGroupsCouldNotBeImported" xml:space="preserve">
+        <value>The groups could not be imported</value>
+    </data>
+    <data name="TheLibraryCouldNotBeRead" xml:space="preserve">
+        <value>The library could not be read: {0}</value>
+    </data>
+    <data name="ThePathOfExile2Folder" xml:space="preserve">
+        <value>The Path of Exile 2 folder does not exist. Choose it under Settings.</value>
+    </data>
+    <data name="TheServerSentAPackageThe" xml:space="preserve">
+        <value>The server sent a package the app cannot use.</value>
+    </data>
+    <data name="TheSettingsCouldNotBeExported" xml:space="preserve">
+        <value>The settings could not be exported</value>
+    </data>
+    <data name="TheSettingsCouldNotBeImported" xml:space="preserve">
+        <value>The settings could not be imported</value>
+    </data>
+    <data name="TheSettingsCouldNotBeSaved" xml:space="preserve">
+        <value>The settings could not be saved</value>
+    </data>
+    <data name="TheseColors" xml:space="preserve">
+        <value>these colors</value>
+    </data>
+    <data name="They" xml:space="preserve">
+        <value>They</value>
+    </data>
+    <data name="ThisBlockAgain" xml:space="preserve">
+        <value>{0} {1} this block again</value>
+    </data>
+    <data name="ThisColor" xml:space="preserve">
+        <value>this color</value>
+    </data>
+    <data name="ThisColorBack" xml:space="preserve">
+        <value>{0} {1} this color back</value>
+    </data>
+    <data name="ThisGroupAgain" xml:space="preserve">
+        <value>{0} {1} this group again</value>
+    </data>
+    <data name="ThisIsYourOwnPublication" xml:space="preserve">
+        <value>This is your own publication.</value>
+    </data>
+    <data name="ThisItem" xml:space="preserve">
+        <value>This item</value>
+    </data>
+    <data name="Trash" xml:space="preserve">
+        <value>Trash</value>
+    </data>
+    <data name="Unknown" xml:space="preserve">
+        <value>Unknown</value>
+    </data>
+    <data name="Unnamed" xml:space="preserve">
+        <value>Unnamed {0}</value>
+    </data>
+    <data name="Unnamed2" xml:space="preserve">
+        <value>unnamed</value>
+    </data>
+    <data name="UnnamedBlock" xml:space="preserve">
+        <value>Unnamed block</value>
+    </data>
+    <data name="UnnamedFilter" xml:space="preserve">
+        <value>Unnamed filter</value>
+    </data>
+    <data name="UnnamedGroup" xml:space="preserve">
+        <value>Unnamed group</value>
+    </data>
+    <data name="Unpublish" xml:space="preserve">
+        <value>Unpublish</value>
+    </data>
+    <data name="Use" xml:space="preserve">
+        <value>use</value>
+    </data>
+    <data name="Used" xml:space="preserve">
+        <value>Used</value>
+    </data>
+    <data name="UsedIn" xml:space="preserve">
+        <value>Used in {0}</value>
+    </data>
+    <data name="Uses" xml:space="preserve">
+        <value>uses</value>
+    </data>
+    <data name="UsesAThatIsNoLonger" xml:space="preserve">
+        <value>{0} uses a {1} that is no longer in the library.</value>
+    </data>
+    <data name="Waiting" xml:space="preserve">
+        <value>Waiting</value>
+    </data>
+    <data name="WillBeRemovedFrom" xml:space="preserve">
+        <value>{0} will be removed from {1}.</value>
+    </data>
+    <data name="WillLoseAndUseTheGames" xml:space="preserve">
+        <value>{0} will lose {1} and use the game's default.</value>
+    </data>
+    <data name="YouHaveThisAlready" xml:space="preserve">
+        <value>You have this already.</value>
+    </data>
+</root>

@@ -1,0 +1,46 @@
+@inject IState<LibraryState> StateLibrary
+@inject IState<PublicationState> StatePublication
+@inject IState<AccountState> StateAccount
+@inject IPackageCodec Codec
+@inherits BaseComponentElementFluxor
+
+@* The publication of the item of an editor page: how it stands, and the menu of what can be done about it. *@
+<LinkStatusLabel Kind="Kind" ID="@ID"/>
+@if (HasItems)
+{
+    <Button @attributes="AdditionalAttributes" class="@CssClass" Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@AppTexts.SharingActions" title="@AppTexts.SharingActions"
+            aria-haspopup="menu" popovertarget="@MenuID">
+        <MaterialIcon Icon="share" Size="IconSizeEnum.ExtraSmall"/>
+    </Button>
+    <ContextMenu ID="@MenuID" ItemList="MenuItemList"/>
+}
+<PublicationDialogs @ref="_dialogs" Kind="Kind" ID="@ID"/>
+
+@code {
+
+    [Parameter, EditorRequired]
+    public LibraryItemKindEnum Kind { get; set; }
+
+    [Parameter, EditorRequired]
+    public Guid ID { get; set; }
+
+    private PublicationDialogs? _dialogs;
+
+    private string MenuID => $"publication-menu-{ID:N}";
+
+    private List<ContextMenuItem> MenuItemList
+    {
+        get
+        {
+            LinkStatus status = LinkStatus.Of(StateLibrary.Value.Library, Kind, ID, StatePublication.Value, Codec);
+            if (status.Link is null && StateLibrary.Value.Library.IsReadOnly(Kind, ID)) return [];
+
+            return PublicationMenu.ItemList(status, StateAccount.Value.IsSignedIn, RunHandler);
+        }
+    }
+
+    private bool HasItems => MenuItemList.Count > 0;
+
+    private Task RunHandler(PublicationCommandEnum command) => _dialogs?.Run(command) ?? Task.CompletedTask;
+
+}
