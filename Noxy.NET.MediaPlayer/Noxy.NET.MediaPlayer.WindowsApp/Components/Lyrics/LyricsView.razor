@@ -6,6 +6,7 @@
 @inject IState<FeatureLibraryState> StateLibrary
 @inject IJSRuntime JS
 @inject IToastService ServiceToast
+@inject AppVisibility Visibility
 @inherits BaseComponentElementFluxor
 @implements IAsyncDisposable
 
@@ -121,18 +122,23 @@
         await SyncSong();
     }
 
-    // The active device reports only when something changes, so its position is read on a clock.
+    // The active device reports only when something changes, so its position is read on a clock. The clock waits while the window is hidden and reads at once when it is back.
     private async Task Tick(CancellationToken token)
     {
-        using PeriodicTimer timer = new(TimeSpan.FromMilliseconds(TickMilliseconds));
         try
         {
-            while (await timer.WaitForNextTickAsync(token)) OnPlayerChanged();
+            await Visibility.TickWhileVisible(TimeSpan.FromMilliseconds(TickMilliseconds), Advance, token);
         }
         catch (OperationCanceledException)
         {
             // The view is gone.
         }
+    }
+
+    private Task Advance()
+    {
+        OnPlayerChanged();
+        return Task.CompletedTask;
     }
 
     private void OnPlayerChanged()

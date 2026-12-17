@@ -1,4 +1,5 @@
 @inject IArtService ServiceArt
+@inject IArtBlobService ServiceArtBlob
 @inherits BaseComponentElement
 @implements IDisposable
 
@@ -49,7 +50,7 @@
     private async Task Load()
     {
         _loadedFor = AlbumID;
-        _uri = AlbumID is { } id ? await ServiceArt.GetAlbumArtUri(id) : null;
+        _uri = AlbumID is { } id ? await ServiceArtBlob.GetAlbumUri(id) : null;
     }
 
     private void ChangedHandler()

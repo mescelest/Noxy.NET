@@ -9,6 +9,7 @@
 @inject IToastService ServiceToast
 @inject IEnumerable<IMediaKeyService> ServiceMediaKeyList
 @inject IJSRuntime JS
+@inject AppVisibility Visibility
 @inherits BaseComponentElementFluxor
 @implements IAsyncDisposable
 
@@ -131,21 +132,22 @@
         return base.ShouldRender();
     }
 
-    // The position moves between the reports of the player or of the active device: redraw a few times a second while it plays, so the time and the bar follow it.
+    // The position moves between the reports of the player or of the active device: redraw a few times a second while it plays, so the time and the bar follow it. Nobody sees it while the window is hidden, so it waits, and redraws at once when the window is back.
     private async Task Tick(CancellationToken token)
     {
-        using PeriodicTimer timer = new(TimeSpan.FromMilliseconds(TickMilliseconds));
         try
         {
-            while (await timer.WaitForNextTickAsync(token))
-            {
-                if (Display.IsPlaying && _dragPosition is null) await InvokeAsync(StateHasChanged);
-            }
+            await Visibility.TickWhileVisible(TimeSpan.FromMilliseconds(TickMilliseconds), Advance, token);
         }
         catch (OperationCanceledException)
         {
             // The bar is gone.
         }
+    }
+
+    private async Task Advance()
+    {
+        if (Display.IsPlaying && _dragPosition is null) await InvokeAsync(StateHasChanged);
     }
 
     private void OnRemoteChanged()

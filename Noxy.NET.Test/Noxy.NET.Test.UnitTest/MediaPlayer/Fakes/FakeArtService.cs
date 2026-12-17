@@ -12,9 +12,17 @@ public sealed class FakeArtService : IArtService
     // The albums whose picture was asked for, in order.
     public List<Guid> RequestList { get; } = [];
 
-    public Task<string?> GetAlbumArtUri(Guid albumID)
+    // The data address of each playlist's picture; a playlist that is not in the map has none.
+    public Dictionary<Guid, string?> PlaylistUriMap { get; } = [];
+
+    // When set, GetAlbumArtUri waits for it, so a test can have many calls in flight at once.
+    public TaskCompletionSource? Gate { get; set; }
+
+    public async Task<string?> GetAlbumArtUri(Guid albumID)
     {
-        return Task.FromResult(PictureMap.GetValueOrDefault(albumID) is { } bytes ? $"data:image/jpeg;base64,{Convert.ToBase64String(bytes)}" : null);
+        if (Gate is { } gate) await gate.Task;
+
+        return PictureMap.GetValueOrDefault(albumID) is { } bytes ? $"data:image/jpeg;base64,{Convert.ToBase64String(bytes)}" : null;
     }
 
     public Task<byte[]?> GetAlbumArt(Guid albumID)
@@ -29,5 +37,5 @@ public sealed class FakeArtService : IArtService
         Changed?.Invoke();
     }
 
-    public Task<string?> GetPlaylistArtUri(Guid playlistID, DateTime version) => Task.FromResult<string?>(null);
+    public Task<string?> GetPlaylistArtUri(Guid playlistID, DateTime version) => Task.FromResult(PlaylistUriMap.GetValueOrDefault(playlistID));
 }

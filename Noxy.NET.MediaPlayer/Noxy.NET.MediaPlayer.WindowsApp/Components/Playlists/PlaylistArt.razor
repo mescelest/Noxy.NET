@@ -1,4 +1,4 @@
-@inject IArtService ServiceArt
+@inject IArtBlobService ServiceArtBlob
 @inherits BaseComponentElement
 
 <span @attributes="AdditionalAttributes" class="@CssClass" style="@StyleCurrent" aria-hidden="true">
@@ -50,7 +50,7 @@
         _uri = null;
         if (wanted is not { } picture) return;
 
-        string? uri = await ServiceArt.GetPlaylistArtUri(picture.ID, picture.Version);
+        string? uri = await ServiceArtBlob.GetPlaylistUri(picture.ID, picture.Version);
         if (_loaded != wanted) return;
 
         _uri = uri;
