@@ -8,8 +8,6 @@ using Noxy.NET.MediaPlayer.Persistence.Interfaces.Mappers;
 using Noxy.NET.MediaPlayer.Persistence.Repositories;
 using Noxy.NET.MediaPlayer.Persistence.Tables.Authentication;
 using Noxy.NET.MediaPlayer.Persistence.Tables.Setting;
-using Noxy.NET.Shared.Server.Persistence;
-using Noxy.NET.Shared.Server.Interfaces;
 
 namespace Noxy.NET.MediaPlayer.Persistence;
 

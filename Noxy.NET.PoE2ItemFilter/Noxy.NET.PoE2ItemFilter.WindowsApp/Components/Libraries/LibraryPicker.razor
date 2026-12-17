@@ -2,7 +2,7 @@
 @inject IStateSelection<LibraryState, IReadOnlyList<FilterBlock>> BlockListSelection
 @inject IStateSelection<LibraryState, Library> LibrarySelection
 @using System.Diagnostics.CodeAnalysis
-@inherits BaseComponentElementFluxor
+@inherits Noxy.NET.Shared.UI.Abstractions.BaseComponentElementFluxor
 
 @* The one searchable list the library is chosen from: a group to add to a filter, or a block to add to a group. An item that came from online is marked with an icon, which does nothing yet. *@
 <div @attributes="AdditionalAttributes" class="@CssClass">
@@ -64,7 +64,7 @@
     private string SearchLabel => string.Format(AppTexts.SearchTheSOfTheLibrary, KindText);
     private string ListLabel => string.Format(AppTexts.SOfTheLibrary, KindText);
     private string ThereText => Kind == LibraryItemKindEnum.Group ? AppTexts.InTheFilter : AppTexts.InTheGroup;
-    private string EmptyText => IsEmptyLibrary ? string.Format(AppTexts.TheLibraryHasNoYet, KindText) : string.Format(AppTexts.NoHasThatName2, KindText);
+    private string EmptyText => IsEmptyLibrary ? string.Format(AppTexts.TheLibraryHasNoYet, KindText) : string.Format(AppTexts.PickerNoHasThatName, KindText);
 
     protected override void OnInitialized()
     {

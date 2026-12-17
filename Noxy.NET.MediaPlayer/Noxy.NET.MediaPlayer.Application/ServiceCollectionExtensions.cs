@@ -8,7 +8,6 @@ using Noxy.NET.MediaPlayer.Application.Models.Upload;
 using Noxy.NET.MediaPlayer.Application.Services;
 using Noxy.NET.MediaPlayer.Domain.Entities;
 using Noxy.NET.MediaPlayer.Domain.Responses.Metadata;
-using Noxy.NET.Shared.Server.Interfaces;
 
 #pragma warning disable IDE0130, S1200
 // ReSharper disable once CheckNamespace
@@ -81,6 +80,7 @@ public static class ServiceCollectionExtensions
             services.AddSingleton<INameKeyService, NameKeyService>();
             services.AddSingleton<ICreditSplittingService, CreditSplittingService>();
             services.AddSingleton<IThumbnailService, ThumbnailService>();
+            services.AddSingleton<ISmallArtService, SmallArtService>();
             services.AddSingleton<IAlbumArtService, AlbumArtService>();
             services.AddSingleton<IMediaTagReadingService, MediaTagReadingService>();
             services.AddSingleton<ILoudnessMeasurementService, LoudnessMeasurementService>();

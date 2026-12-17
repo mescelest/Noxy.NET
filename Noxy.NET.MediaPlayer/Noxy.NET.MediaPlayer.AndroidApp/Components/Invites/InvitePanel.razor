@@ -4,8 +4,7 @@
 @inject IDispatcher Dispatcher
 @inject IToastService ServiceToast
 @inject InviteListNotifier Notifier
-@using Noxy.NET.Shared.Accounts
-@inherits BaseComponentElementFluxor
+@inherits Noxy.NET.Shared.UI.Abstractions.BaseComponentElementFluxor
 
 <div @attributes="AdditionalAttributes" class="@CssClass">
     @if (!StateRights.Value.IsLoaded)

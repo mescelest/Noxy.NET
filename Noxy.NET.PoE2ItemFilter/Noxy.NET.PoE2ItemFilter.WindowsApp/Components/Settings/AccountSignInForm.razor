@@ -1,6 +1,6 @@
 @inject IState<AccountState> State
 @inject IDispatcher Dispatcher
-@inherits BaseComponentElementFluxor
+@inherits Noxy.NET.Shared.UI.Abstractions.BaseComponentElementFluxor
 
 <div @attributes="AdditionalAttributes" class="@CssClass">
     <WebForm T="FormModelAccount" Context="_context" Disabled="State.Value.IsBusy" OnSubmit="Submit">

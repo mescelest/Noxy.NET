@@ -5,7 +5,6 @@ using Noxy.NET.MediaPlayer.Persistence;
 using Noxy.NET.MediaPlayer.Persistence.Interfaces.Mappers;
 using Noxy.NET.MediaPlayer.Persistence.Mappers;
 using Noxy.NET.MediaPlayer.Persistence.Services;
-using Noxy.NET.Shared.Server.Interfaces;
 
 #pragma warning disable IDE0130, S1200
 // ReSharper disable once CheckNamespace

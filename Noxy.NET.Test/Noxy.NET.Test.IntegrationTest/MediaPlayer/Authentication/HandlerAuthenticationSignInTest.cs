@@ -1,5 +1,3 @@
-using Noxy.NET.Shared.Accounts;
-using Noxy.NET.Shared.Server.Exceptions;
 using Noxy.NET.Test.MediaPlayer.Fixtures;
 
 namespace Noxy.NET.Test.MediaPlayer.Authentication;

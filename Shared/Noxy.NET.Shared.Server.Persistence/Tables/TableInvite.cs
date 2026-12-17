@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Microsoft.EntityFrameworkCore;
 
-namespace Noxy.NET.Shared.Server.Persistence;
+namespace Noxy.NET.Shared.Server.Tables;
 
 [Table("Invite")]
 [Index(nameof(CodeHash), IsUnique = true)]

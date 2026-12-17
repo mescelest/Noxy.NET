@@ -5,7 +5,7 @@
         <TargetFramework>$(NoxyTfm)</TargetFramework>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
-        <RootNamespace>Noxy.NET.Server</RootNamespace>
+        <RootNamespace>Noxy.NET.Shared.Server</RootNamespace>
     </PropertyGroup>
 
     <ItemGroup>
@@ -30,7 +30,11 @@
         <Using Include="Noxy.NET.Shared.Server.Services"/>
         <Using Include="Noxy.NET.Shared.Server.Interfaces"/>
         <Using Include="Noxy.NET.Shared.Server.Models"/>
-        <Using Include="Noxy.NET.Shared.Server.Persistence"/>
+        <Using Include="Noxy.NET.Shared.Server.Tables"/>
+        <Using Include="Noxy.NET.Shared.Server.TypeConfigurations"/>
+        <Using Include="Noxy.NET.Shared.Server.Repositories"/>
+        <Using Include="Noxy.NET.Shared.Server.Mappers"/>
+        <Using Include="Noxy.NET.Shared.Server.Extensions"/>
     </ItemGroup>
 
 </Project>

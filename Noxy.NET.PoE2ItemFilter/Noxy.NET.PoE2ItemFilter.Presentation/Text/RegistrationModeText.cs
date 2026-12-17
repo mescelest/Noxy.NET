@@ -1,5 +1,3 @@
-using Noxy.NET.Shared.Accounts;
-
 namespace Noxy.NET.PoE2ItemFilter.Presentation.Text;
 
 // The three ways the server can take new accounts, in the media player's words.

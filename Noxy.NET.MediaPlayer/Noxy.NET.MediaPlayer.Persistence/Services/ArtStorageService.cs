@@ -7,6 +7,7 @@ namespace Noxy.NET.MediaPlayer.Persistence.Services;
 public class ArtStorageService : IArtStorageService
 {
     private const string PictureExtension = ".jpg";
+    private const string SmallSuffix = ".small";
     private const string TemporaryExtension = ".tmp";
 
     private readonly string _albumFolder;
@@ -19,7 +20,25 @@ public class ArtStorageService : IArtStorageService
 
     public async Task SaveArt(Guid albumID, byte[] jpeg, CancellationToken cancellationToken = default)
     {
-        string path = PathOf(albumID);
+        await Save(PathOf(albumID), jpeg, cancellationToken);
+        File.Delete(SmallPathOf(albumID));
+    }
+
+    // The picture is small, so it is read whole and the file closed at once: Windows will not replace a file a reader still holds open.
+    public Stream? OpenArt(Guid albumID) => Open(PathOf(albumID));
+
+    public Task SaveSmallArt(Guid albumID, byte[] jpeg, CancellationToken cancellationToken = default) => Save(SmallPathOf(albumID), jpeg, cancellationToken);
+
+    public Stream? OpenSmallArt(Guid albumID) => Open(SmallPathOf(albumID));
+
+    public void DeleteArt(Guid albumID)
+    {
+        File.Delete(PathOf(albumID));
+        File.Delete(SmallPathOf(albumID));
+    }
+
+    private async Task Save(string path, byte[] jpeg, CancellationToken cancellationToken)
+    {
         string temporary = Path.Combine(_albumFolder, $"{Guid.CreateVersion7()}{TemporaryExtension}");
 
         try
@@ -34,12 +53,11 @@ public class ArtStorageService : IArtStorageService
         }
     }
 
-    // The picture is small, so it is read whole and the file closed at once: Windows will not replace a file a reader still holds open.
-    public Stream? OpenArt(Guid albumID)
+    private static MemoryStream? Open(string path)
     {
         try
         {
-            return new MemoryStream(File.ReadAllBytes(PathOf(albumID)));
+            return new MemoryStream(File.ReadAllBytes(path));
         }
         catch (Exception exception) when (exception is FileNotFoundException or DirectoryNotFoundException)
         {
@@ -47,13 +65,13 @@ public class ArtStorageService : IArtStorageService
         }
     }
 
-    public void DeleteArt(Guid albumID)
-    {
-        File.Delete(PathOf(albumID));
-    }
-
     private string PathOf(Guid albumID)
     {
         return Path.Combine(_albumFolder, $"{albumID}{PictureExtension}");
+    }
+
+    private string SmallPathOf(Guid albumID)
+    {
+        return Path.Combine(_albumFolder, $"{albumID}{SmallSuffix}{PictureExtension}");
     }
 }

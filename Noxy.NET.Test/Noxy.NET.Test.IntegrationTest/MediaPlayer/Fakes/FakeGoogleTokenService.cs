@@ -1,7 +1,3 @@
-using Noxy.NET.Shared.Server.Exceptions;
-using Noxy.NET.Shared.Server.Interfaces;
-using Noxy.NET.Shared.Server.Models;
-
 namespace Noxy.NET.Test.MediaPlayer.Fakes;
 
 public sealed class FakeGoogleTokenService : IGoogleTokenService

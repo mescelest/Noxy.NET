@@ -2,7 +2,7 @@
 @inject ILibraryActionService ServiceLibraryAction
 @inject IDeviceResetService ServiceDeviceReset
 @inject IToastService ServiceToast
-@inherits BaseComponentElementFluxor
+@inherits Noxy.NET.Shared.UI.Abstractions.BaseComponentElementFluxor
 
 <div @attributes="AdditionalAttributes" class="@CssClass">
     <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" @onclick="DownloadAll">@AndroidTexts.StorageDownloadAll</Button>

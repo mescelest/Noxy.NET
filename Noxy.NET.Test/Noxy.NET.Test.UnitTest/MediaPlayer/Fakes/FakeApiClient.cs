@@ -1,6 +1,5 @@
 ﻿using System.Net;
 using System.Text.Json;
-using Noxy.NET.Shared.Accounts;
 using Noxy.NET.MediaPlayer.Application.Requests.Lyrics;
 using Noxy.NET.MediaPlayer.Application.Requests.Media;
 using Noxy.NET.MediaPlayer.Application.Requests.Metadata;
@@ -214,17 +213,24 @@ public sealed class FakeApiClient : IApiClient
     // Decides the picture of an album, null for none. Throws to script a failure.
     public Func<Guid, byte[]?> AlbumArtHandler { get; set; } = _ => null;
 
+    // Decides the small picture of an album; unset, the small one is the same as AlbumArtHandler gives.
+    public Func<Guid, byte[]?>? SmallAlbumArtHandler { get; set; }
+
     public List<Guid> AlbumArtRequestList { get; } = [];
+
+    // The size each album picture request asked for, in the order of AlbumArtRequestList.
+    public List<ArtResolutionEnum> AlbumArtResolutionList { get; } = [];
 
     // When set, a picture request waits for it, so a test can hold requests in flight.
     public Task? AlbumArtGate { get; set; }
 
-    public async Task<byte[]?> GetAlbumArt(Guid id)
+    public async Task<byte[]?> GetAlbumArt(Guid id, ArtResolutionEnum resolution)
     {
         AlbumArtRequestList.Add(id);
+        AlbumArtResolutionList.Add(resolution);
         if (AlbumArtGate is not null) await AlbumArtGate;
 
-        return AlbumArtHandler(id);
+        return resolution == ArtResolutionEnum.Small && SmallAlbumArtHandler is { } small ? small(id) : AlbumArtHandler(id);
     }
 
     public Task<ApiResponse<List<ResponseGenre>>> GetGenreList(string? eTag)
@@ -386,7 +392,16 @@ public sealed class FakeApiClient : IApiClient
 
     public static ResponseGenre GenreFor(Guid id, string name) => new() { ID = id, Name = name, MediaFileCount = 0, TimeModified = DateTime.UtcNow };
 
-    public Task<byte[]?> GetPlaylistArt(Guid id) => Task.FromResult<byte[]?>(null);
+    // Decides the picture of a playlist at a size, null for none.
+    public Func<Guid, ArtResolutionEnum, byte[]?> PlaylistArtHandler { get; set; } = (_, _) => null;
+
+    public List<(Guid ID, ArtResolutionEnum Resolution)> PlaylistArtRequestList { get; } = [];
+
+    public Task<byte[]?> GetPlaylistArt(Guid id, ArtResolutionEnum resolution)
+    {
+        PlaylistArtRequestList.Add((id, resolution));
+        return Task.FromResult(PlaylistArtHandler(id, resolution));
+    }
 
     public Task<ResponsePlaylist> SetPlaylistArt(Guid id, byte[] picture, string contentType) => throw new NotSupportedException();
 

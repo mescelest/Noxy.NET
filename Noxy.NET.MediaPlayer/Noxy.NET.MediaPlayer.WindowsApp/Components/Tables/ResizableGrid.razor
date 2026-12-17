@@ -1,7 +1,7 @@
 @inject IJSRuntime JS
 @inject IDispatcher Dispatcher
 @inject IState<FeatureTableLayoutState> StateTableLayout
-@inherits BaseComponentElementFluxor
+@inherits Noxy.NET.Shared.UI.Abstractions.BaseComponentElementFluxor
 @implements IAsyncDisposable
 
 @* The frame of a table whose widths the user drags (the same script as the media file table): it holds the pointer for the drag and the menu of the header that puts the widths back. What is inside it is the table. *@

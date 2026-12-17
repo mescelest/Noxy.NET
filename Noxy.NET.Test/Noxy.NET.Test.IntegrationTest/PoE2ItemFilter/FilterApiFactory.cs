@@ -4,7 +4,6 @@ using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
-using Noxy.NET.Shared.Accounts;
 using Noxy.NET.PoE2ItemFilter.API.Controllers;
 using Noxy.NET.PoE2ItemFilter.ServerPersistence;
 

@@ -1,7 +1,4 @@
 using Microsoft.Extensions.Options;
-using Noxy.NET.Shared.Server.Configurations;
-using Noxy.NET.Shared.Server.Exceptions;
-using Noxy.NET.Shared.Server.Services;
 
 namespace Noxy.NET.Test.MediaPlayer.Authentication;
 

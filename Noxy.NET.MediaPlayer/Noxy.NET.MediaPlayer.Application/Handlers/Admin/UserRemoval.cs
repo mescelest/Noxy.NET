@@ -1,7 +1,6 @@
 using Noxy.NET.MediaPlayer.Application.Interfaces;
 using Noxy.NET.MediaPlayer.Application.Interfaces.Services;
 using Noxy.NET.MediaPlayer.Domain.Exceptions;
-using Noxy.NET.Shared.Server.Entities;
 
 namespace Noxy.NET.MediaPlayer.Application.Handlers.Admin;
 

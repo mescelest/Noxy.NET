@@ -25,8 +25,8 @@
     private string KindText => TrashText.NounOf(Info.Kind);
     private string EffectLine => Info.Also is null ? Info.Effect : $"{Info.Effect} · {Info.Also}";
     private bool HasAlso => Info.AlsoCount > 0;
-    private string RestoreText => HasAlso ? string.Format(AppTexts.Restore2, Info.AlsoCount) : AppTexts.Restore;
-    private string RestoreTitle => Info.Also ?? string.Format(AppTexts.Restore3, Info.Name);
+    private string RestoreText => HasAlso ? string.Format(AppTexts.RestoreAlsoCount, Info.AlsoCount) : AppTexts.Restore;
+    private string RestoreTitle => Info.Also ?? string.Format(AppTexts.RestoreName, Info.Name);
     private string ActionsLabel => string.Format(AppTexts.ActionsFor, Info.Name);
     private string MenuID => $"trash-menu-{Info.EntryID:N}";
 

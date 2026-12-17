@@ -194,4 +194,104 @@ public class AlbumArtFlowTest
         Assert.Null(storage.OpenArt(source.ID));
         Assert.NotNull(storage.OpenArt(target.ID));
     }
+
+    private static SKBitmap Decode(byte[] bytes)
+    {
+        return SKBitmap.Decode(bytes) ?? throw new InvalidOperationException("The picture did not decode.");
+    }
+
+    private static async Task<HttpResponseMessage> PutArt(ApiFactory factory, string token, Guid albumID, byte[] png)
+    {
+        using HttpRequestMessage request = new(HttpMethod.Put, $"/Album/{albumID}/Art");
+        request.Headers.Authorization = new("Bearer", token);
+        request.Content = new ByteArrayContent(png) { Headers = { ContentType = new("image/png") } };
+        return await factory.CreateClient().SendAsync(request, TestContext.Current.CancellationToken);
+    }
+
+    [Fact]
+    public async Task GetArt_Small_Is192PxLong_SmallerThanTheFull_AndTheSecondRequestIsIdentical()
+    {
+        await using ApiFactory factory = new();
+        MediaApiClient api = new(factory);
+        ApiAccount user = await api.SignUp("a@example.com");
+        await Upload(api, user, Track("One", "Pictured", Png(800, 400)), "one.mp3", 1);
+        ResponseAlbum album = await WaitForPicture(api, user, "Pictured");
+
+        HttpResponseMessage first = await api.GetPath(user.Token, $"/Album/{album.ID}/Art?resolution=Small");
+        byte[] small = await first.Content.ReadAsByteArrayAsync(TestContext.Current.CancellationToken);
+        byte[] full = await (await api.GetPath(user.Token, $"/Album/{album.ID}/Art")).Content.ReadAsByteArrayAsync(TestContext.Current.CancellationToken);
+        byte[] again = await (await api.GetPath(user.Token, $"/Album/{album.ID}/Art?resolution=Small")).Content.ReadAsByteArrayAsync(TestContext.Current.CancellationToken);
+
+        Assert.Equal(HttpStatusCode.OK, first.StatusCode);
+        Assert.Equal(ImageContentType, first.Content.Headers.ContentType?.MediaType);
+        using (SKBitmap bitmap = Decode(small))
+        {
+            Assert.Equal(192, bitmap.Width);
+            Assert.Equal(96, bitmap.Height);
+        }
+
+        Assert.True(small.Length < full.Length);
+        Assert.Equal(small, again);
+    }
+
+    [Fact]
+    public async Task GetArt_Small_HasItsOwnETag_AndA304IsOnlyForItsOwnSize()
+    {
+        await using ApiFactory factory = new();
+        MediaApiClient api = new(factory);
+        ApiAccount user = await api.SignUp("a@example.com");
+        await Upload(api, user, Track("One", "Pictured", Png(800, 400)), "one.mp3", 1);
+        ResponseAlbum album = await WaitForPicture(api, user, "Pictured");
+        string fullTag = (await api.GetPath(user.Token, $"/Album/{album.ID}/Art")).GetETag();
+        string smallTag = (await api.GetPath(user.Token, $"/Album/{album.ID}/Art?resolution=Small")).GetETag();
+
+        Assert.NotEqual(fullTag, smallTag);
+        Assert.Equal(HttpStatusCode.NotModified, await StatusOf(factory, user.Token, $"/Album/{album.ID}/Art?resolution=Small", smallTag));
+        Assert.Equal(HttpStatusCode.OK, await StatusOf(factory, user.Token, $"/Album/{album.ID}/Art?resolution=Small", fullTag));
+        Assert.Equal(HttpStatusCode.NotModified, await StatusOf(factory, user.Token, $"/Album/{album.ID}/Art", fullTag));
+        Assert.Equal(HttpStatusCode.OK, await StatusOf(factory, user.Token, $"/Album/{album.ID}/Art", smallTag));
+    }
+
+    // The status of a request that carries an If-None-Match.
+    private static async Task<HttpStatusCode> StatusOf(ApiFactory factory, string token, string path, string tag)
+    {
+        using HttpRequestMessage request = new(HttpMethod.Get, path);
+        request.Headers.Authorization = new("Bearer", token);
+        request.Headers.TryAddWithoutValidation("If-None-Match", tag);
+        return (await factory.CreateClient().SendAsync(request, TestContext.Current.CancellationToken)).StatusCode;
+    }
+
+    [Fact]
+    public async Task GetArt_Small_AfterThePictureIsReplaced_ServesTheNewOne()
+    {
+        await using ApiFactory factory = new();
+        MediaApiClient api = new(factory);
+        ApiAccount user = await api.SignUp("a@example.com");
+        await Upload(api, user, Track("One", "Pictured", Png(800, 400)), "one.mp3", 1);
+        ResponseAlbum album = await WaitForPicture(api, user, "Pictured");
+        byte[] before = await (await api.GetPath(user.Token, $"/Album/{album.ID}/Art?resolution=Small")).Content.ReadAsByteArrayAsync(TestContext.Current.CancellationToken);
+
+        Assert.Equal(HttpStatusCode.NoContent, (await PutArt(factory, user.Token, album.ID, Png(300, 300))).StatusCode);
+        byte[] after = await (await api.GetPath(user.Token, $"/Album/{album.ID}/Art?resolution=Small")).Content.ReadAsByteArrayAsync(TestContext.Current.CancellationToken);
+
+        using SKBitmap bitmap = Decode(after);
+        Assert.Equal(192, bitmap.Width);
+        Assert.Equal(192, bitmap.Height);
+        Assert.NotEqual(before, after);
+    }
+
+    [Fact]
+    public async Task GetArt_UnknownResolution_Is400_AndSmallForNoPictureIs404()
+    {
+        await using ApiFactory factory = new();
+        MediaApiClient api = new(factory);
+        ApiAccount user = await api.SignUp("a@example.com");
+        await Upload(api, user, Track("One", "Plain", null), "one.mp3", 1);
+        await Upload(api, user, Track("Two", "Pictured", Png(100, 100)), "two.mp3", 2);
+        ResponseAlbum pictured = await WaitForPicture(api, user, "Pictured");
+        ResponseAlbum plain = (await GetAlbumList(api, user)).Single(x => x.Title == "Plain");
+
+        Assert.Equal(HttpStatusCode.BadRequest, (await api.GetPath(user.Token, $"/Album/{pictured.ID}/Art?resolution=Bogus")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await api.GetPath(user.Token, $"/Album/{plain.ID}/Art?resolution=Small")).StatusCode);
+    }
 }

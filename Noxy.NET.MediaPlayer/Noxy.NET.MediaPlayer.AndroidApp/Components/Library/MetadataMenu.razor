@@ -3,7 +3,7 @@
 @inject IJSRuntime JS
 @inject IMetadataActionService ServiceMetadataAction
 @inject IToastService ServiceToast
-@inherits BaseComponentElementFluxor
+@inherits Noxy.NET.Shared.UI.Abstractions.BaseComponentElementFluxor
 
 <BottomSheet @attributes="AdditionalAttributes" class="@CssClass" IsOpen="IsOpen" Label="@AndroidTexts.MetadataMenu">
     @if (IsOpen && Item is { } item)

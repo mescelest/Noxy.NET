@@ -1,5 +1,5 @@
 @inject IState<LibraryState> StateLibrary
-@inherits BaseComponentElementFluxor
+@inherits Noxy.NET.Shared.UI.Abstractions.BaseComponentElementFluxor
 
 @* What is inside cannot be changed while the item is a subscription. The box takes no room of its own: the caller's layout is as without it. *@
 <fieldset @attributes="AdditionalAttributes" class="@CssClass" disabled="@IsReadOnly">

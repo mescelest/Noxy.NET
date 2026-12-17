@@ -2,10 +2,6 @@ using System.Text;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
-using Noxy.NET.Shared.Server.Configurations;
-using Noxy.NET.Shared.Server.Entities;
-using Noxy.NET.Shared.Server.Models;
-using Noxy.NET.Shared.Server.Services;
 using Noxy.NET.Test.MediaPlayer.Fakes;
 
 namespace Noxy.NET.Test.MediaPlayer.Authentication;

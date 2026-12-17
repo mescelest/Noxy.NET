@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Http;
 
-namespace Noxy.NET.Shared.Server.Api;
+namespace Noxy.NET.Shared.Server.Models;
 
 public static class AccountProblems
 {

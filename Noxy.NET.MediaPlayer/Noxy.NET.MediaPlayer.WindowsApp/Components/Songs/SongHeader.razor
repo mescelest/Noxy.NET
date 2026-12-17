@@ -1,7 +1,7 @@
 @inherits BaseComponentElement
 
 <div @attributes="AdditionalAttributes" class="@CssClass">
-    <AlbumArt class="cover" AlbumID="CoverAlbumID" Size="@CoverSize"/>
+    <AlbumArt class="cover" AlbumID="CoverAlbumID" Size="@CoverSize" Resolution="ArtResolutionEnum.Full"/>
     <div class="text">
         <h2 class="title">@Edit.Song.Title</h2>
         @if (HasSubtitle)

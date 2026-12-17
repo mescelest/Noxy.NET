@@ -8,7 +8,7 @@
 @inject IToastService ServiceToast
 @inject NavigationManager Navigation
 @inject AppVisibility Visibility
-@inherits BaseComponentElementFluxor
+@inherits Noxy.NET.Shared.UI.Abstractions.BaseComponentElementFluxor
 @implements IAsyncDisposable
 
 <div @attributes="AdditionalAttributes" class="@CssClass">
@@ -23,7 +23,7 @@
     </div>
 
     <div class="cover" @oncontextmenu="OpenMenu" @oncontextmenu:preventDefault>
-        <AlbumArt AlbumID="Display.AlbumID"/>
+        <AlbumArt AlbumID="Display.AlbumID" Resolution="ArtResolutionEnum.Full"/>
     </div>
 
     <div class="song">

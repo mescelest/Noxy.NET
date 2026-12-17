@@ -1,5 +1,4 @@
 using System.Text.Json;
-using Noxy.NET.Shared.Accounts;
 using Noxy.NET.MediaPlayer.Application.Requests.Lyrics;
 using Noxy.NET.MediaPlayer.Application.Requests.Media;
 using Noxy.NET.MediaPlayer.Application.Requests.Metadata;
@@ -41,8 +40,8 @@ public interface IApiClient
 
     Task<ApiResponse<List<ResponseAlbum>>> GetAlbumList(string? eTag);
 
-    // The album's thumbnail, or null when the album has none (404).
-    Task<byte[]?> GetAlbumArt(Guid id);
+    // The album's picture at the size asked for (the small one comes from `?resolution=Small`; a server that does not know it sends the full one), or null when the album has none (404).
+    Task<byte[]?> GetAlbumArt(Guid id, ArtResolutionEnum resolution);
 
     Task<ApiResponse<List<ResponseGenre>>> GetGenreList(string? eTag);
 
@@ -105,7 +104,7 @@ public interface IApiClient
     Task SetAlbumArt(Guid id, byte[] picture, string contentType);
 
     // GET, PUT and DELETE /Playlist/{id}/Art. The writes answer with the playlist as it now is.
-    Task<byte[]?> GetPlaylistArt(Guid id);
+    Task<byte[]?> GetPlaylistArt(Guid id, ArtResolutionEnum resolution);
 
     Task<ResponsePlaylist> SetPlaylistArt(Guid id, byte[] picture, string contentType);
 

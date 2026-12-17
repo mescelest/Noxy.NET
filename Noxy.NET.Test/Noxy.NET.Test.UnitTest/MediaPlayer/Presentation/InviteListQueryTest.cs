@@ -1,4 +1,3 @@
-using Noxy.NET.Shared.Accounts;
 using Noxy.NET.MediaPlayer.Presentation.Enums;
 using Noxy.NET.MediaPlayer.Presentation.Models;
 

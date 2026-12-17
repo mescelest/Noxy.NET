@@ -284,7 +284,7 @@ public class LocalDataOwnerServiceTest
     public async Task EnsureOwner_ForADifferentUser_ClearsTheAlbumPictureCopies()
     {
         await LeaveAnAccountsData();
-        await _storeArtCache.Save(Guid.NewGuid(), DateTime.UtcNow, [1]);
+        await _storeArtCache.Save(Guid.NewGuid(), DateTime.UtcNow, ArtResolutionEnum.Full, [1]);
         SignInAs(_oldUser);
         await _service.EnsureOwner();
         SignInAs(_newUser);
@@ -298,7 +298,7 @@ public class LocalDataOwnerServiceTest
     [Fact]
     public async Task WipeLocalData_ClearsTheAlbumPictureCopies()
     {
-        await _storeArtCache.Save(Guid.NewGuid(), DateTime.UtcNow, [1]);
+        await _storeArtCache.Save(Guid.NewGuid(), DateTime.UtcNow, ArtResolutionEnum.Full, [1]);
 
         await _service.WipeLocalData();
 

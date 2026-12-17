@@ -58,7 +58,7 @@ public static class TrashText
         };
     }
 
-    private static string NamedText(TrashEntry entry) => $"{(string.IsNullOrWhiteSpace(entry.Name) ? PresentationTexts.Unnamed2 : entry.Name)} ({NounOf(entry.Kind)})";
+    private static string NamedText(TrashEntry entry) => $"{(string.IsNullOrWhiteSpace(entry.Name) ? PresentationTexts.UnnamedLowercase : entry.Name)} ({NounOf(entry.Kind)})";
 
     // "a", "a and b", "a, b and c".
     private static string JoinedText(List<string> named)

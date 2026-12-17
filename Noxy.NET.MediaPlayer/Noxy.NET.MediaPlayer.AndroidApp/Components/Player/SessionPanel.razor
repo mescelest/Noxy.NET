@@ -6,7 +6,7 @@
 @inject IState<FeaturePlayerState> StatePlayer
 @inject IState<FeatureLibraryState> StateLibrary
 @inject AppVisibility Visibility
-@inherits BaseComponentElementFluxor
+@inherits Noxy.NET.Shared.UI.Abstractions.BaseComponentElementFluxor
 @implements IAsyncDisposable
 
 <BottomSheet @attributes="AdditionalAttributes" class="@CssClass" IsOpen="IsOpen" Label="@AndroidTexts.SessionPanelTitle">

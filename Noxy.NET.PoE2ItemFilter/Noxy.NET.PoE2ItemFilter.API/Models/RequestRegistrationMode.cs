@@ -1,5 +1,4 @@
 using System.Text.Json.Serialization;
-using Noxy.NET.Shared.Accounts;
 
 namespace Noxy.NET.PoE2ItemFilter.API.Models;
 

@@ -1,6 +1,5 @@
 using System.Net;
 using System.Text.Json;
-using Noxy.NET.Shared.Accounts;
 using Noxy.NET.MediaPlayer.Presentation.Exceptions;
 using Noxy.NET.MediaPlayer.Presentation.Services;
 using Noxy.NET.Test.MediaPlayer.Fakes;

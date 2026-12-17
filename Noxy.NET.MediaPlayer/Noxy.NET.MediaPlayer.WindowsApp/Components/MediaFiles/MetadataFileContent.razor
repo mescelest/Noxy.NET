@@ -1,7 +1,7 @@
 @inject IState<FeatureLibraryState> StateLibrary
 @inject IPlaybackControlService ServicePlaybackControl
 @inject IToastService ServiceToast
-@inherits BaseComponentElementFluxor
+@inherits Noxy.NET.Shared.UI.Abstractions.BaseComponentElementFluxor
 
 <div @attributes="AdditionalAttributes" class="@CssClass">
     <MediaFileHeader Name="@Name" EntryCount="_rowList.Count" TotalCount="List.TotalCount" SelectedCount="List.Selection.Count" HiddenSelectedCount="List.HiddenSelectedCount" OnClearSelection="List.ClearSelection">

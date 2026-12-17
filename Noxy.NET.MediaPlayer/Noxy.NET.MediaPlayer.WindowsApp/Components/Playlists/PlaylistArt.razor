@@ -22,6 +22,11 @@
     [Parameter]
     public string? Size { get; set; }
 
+    // The size of the picture asked for; unset, the small one, which is what a square shown at list sizes needs. A square larger than about 96 CSS px asks for Full.
+    [Parameter]
+    public ArtResolutionEnum? Resolution { get; set; }
+    private ArtResolutionEnum ResolutionCurrent => Resolution ?? ArtResolutionEnum.Small;
+
     // The icon in the square; unset, it is extra small.
     [Parameter]
     public IconSizeEnum? IconSize { get; set; }
@@ -38,19 +43,19 @@
     private string? UriCurrent => PreviewUri ?? _uri;
 
     private string? _uri;
-    private (Guid ID, DateTime Version)? _loaded;
+    private (Guid ID, DateTime Version, ArtResolutionEnum Resolution)? _loaded;
 
     protected override async Task OnParametersSetAsync()
     {
         await base.OnParametersSetAsync();
-        (Guid ID, DateTime Version)? wanted = Playlist is { TimeArtModified: { } version } ? (Playlist.ID, version) : null;
+        (Guid ID, DateTime Version, ArtResolutionEnum Resolution)? wanted = Playlist is { TimeArtModified: { } version } ? (Playlist.ID, version, ResolutionCurrent) : null;
         if (wanted == _loaded) return;
 
         _loaded = wanted;
         _uri = null;
         if (wanted is not { } picture) return;
 
-        string? uri = await ServiceArtBlob.GetPlaylistUri(picture.ID, picture.Version);
+        string? uri = await ServiceArtBlob.GetPlaylistUri(picture.ID, picture.Version, picture.Resolution);
         if (_loaded != wanted) return;
 
         _uri = uri;

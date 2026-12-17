@@ -1,6 +1,6 @@
 @inject IState<FeatureSearchState> StateSearch
 @inject IDispatcher Dispatcher
-@inherits BaseComponentElementFluxor
+@inherits Noxy.NET.Shared.UI.Abstractions.BaseComponentElementFluxor
 
 <div @attributes="AdditionalAttributes" class="@CssClass" role="tablist" aria-label="@AppTexts.SearchTabsLabel">
     @foreach (SearchTab tab in Current.TabList)

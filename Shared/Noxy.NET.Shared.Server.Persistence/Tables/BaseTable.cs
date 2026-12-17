@@ -1,7 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using Microsoft.EntityFrameworkCore;
 
-namespace Noxy.NET.Shared.Server.Persistence;
+namespace Noxy.NET.Shared.Server.Tables;
 
 [PrimaryKey(nameof(ID))]
 [Index(nameof(TimeCreated))]

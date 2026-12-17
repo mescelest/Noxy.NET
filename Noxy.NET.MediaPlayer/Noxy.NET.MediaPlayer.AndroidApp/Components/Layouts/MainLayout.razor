@@ -1,6 +1,6 @@
 @inject IState<FeatureSessionState> StateSession
 @inject IDispatcher Dispatcher
-@inherits BaseComponentLayoutFluxor
+@inherits Noxy.NET.Shared.UI.Abstractions.BaseComponentLayoutFluxor
 
 @if (!StateSession.Value.IsRestored)
 {

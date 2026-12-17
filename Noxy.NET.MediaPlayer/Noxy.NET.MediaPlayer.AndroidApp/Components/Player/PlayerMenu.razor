@@ -2,7 +2,7 @@
 @inject IState<FeaturePlayerState> StatePlayer
 @inject IState<FeatureLibraryState> StateLibrary
 @inject AppVisibility Visibility
-@inherits BaseComponentElementFluxor
+@inherits Noxy.NET.Shared.UI.Abstractions.BaseComponentElementFluxor
 @implements IAsyncDisposable
 
 <SongMenu @attributes="AdditionalAttributes" class="@CssClass" MediaFile="File" IsOpen="IsOpen" Label="@AndroidTexts.PlayerMenu"/>

@@ -1,6 +1,6 @@
 @page "/genre/{Id:guid}"
 @inject IState<FeatureMetadataListState> StateMetadataList
-@inherits BaseComponentPageFluxor
+@inherits Noxy.NET.Shared.UI.Abstractions.BaseComponentPageFluxor
 
 <div class="@CssClass @FullscreenPageClass">
     @if (Item is null)

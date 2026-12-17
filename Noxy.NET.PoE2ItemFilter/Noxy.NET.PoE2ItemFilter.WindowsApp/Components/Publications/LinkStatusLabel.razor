@@ -1,7 +1,7 @@
 @inject IState<LibraryState> StateLibrary
 @inject IState<PublicationState> StatePublication
 @inject IPackageCodec Codec
-@inherits BaseComponentElementFluxor
+@inherits Noxy.NET.Shared.UI.Abstractions.BaseComponentElementFluxor
 
 @* How an item stands with its publication. Nothing for an item that has none. *@
 @if (HasStatus)
@@ -22,7 +22,7 @@
 
     private string Text => Status switch
     {
-            LinkStatusEnum.Published => AppTexts.Published2,
+            LinkStatusEnum.Published => AppTexts.PublishedStatus,
             LinkStatusEnum.UnpublishedChanges => AppTexts.UnpublishedChanges,
             LinkStatusEnum.Unpublished => AppTexts.Unpublished,
             LinkStatusEnum.Subscribed => AppTexts.Subscribed,

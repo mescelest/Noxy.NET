@@ -1,5 +1,4 @@
 using Noxy.NET.MediaPlayer.Application.Models.Authentication;
-using Noxy.NET.Shared.Server.Interfaces;
 
 namespace Noxy.NET.MediaPlayer.Application.Interfaces.Services;
 

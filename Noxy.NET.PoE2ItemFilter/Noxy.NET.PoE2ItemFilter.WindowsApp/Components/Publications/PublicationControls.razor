@@ -2,7 +2,7 @@
 @inject IState<PublicationState> StatePublication
 @inject IState<AccountState> StateAccount
 @inject IPackageCodec Codec
-@inherits BaseComponentElementFluxor
+@inherits Noxy.NET.Shared.UI.Abstractions.BaseComponentElementFluxor
 
 @* The publication of the item of an editor page: how it stands, and the menu of what can be done about it. *@
 <LinkStatusLabel Kind="Kind" ID="@ID"/>

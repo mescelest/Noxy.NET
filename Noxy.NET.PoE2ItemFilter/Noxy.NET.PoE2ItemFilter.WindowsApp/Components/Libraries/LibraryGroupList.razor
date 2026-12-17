@@ -1,6 +1,6 @@
 @inject IStateSelection<LibraryState, IReadOnlyList<LibraryGroup>> GroupListSelection
 @inject IDispatcher Dispatcher
-@inherits BaseComponentElementFluxor
+@inherits Noxy.NET.Shared.UI.Abstractions.BaseComponentElementFluxor
 
 <LibraryList @attributes="AdditionalAttributes" class="@CssClass" Kind="@AppTexts.NounGroup" TotalCount="TotalCount" ShownCount="ShownCount" EmptyDescription="@AppTexts.AGroupHoldsBlocksAndA" @bind-Search="_search">
     <Actions>

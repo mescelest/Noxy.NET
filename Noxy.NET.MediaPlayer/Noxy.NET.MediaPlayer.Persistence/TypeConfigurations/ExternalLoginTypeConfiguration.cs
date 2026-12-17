@@ -1,6 +1,5 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using Noxy.NET.Shared.Server.Persistence;
 
 namespace Noxy.NET.MediaPlayer.Persistence.TypeConfigurations;
 

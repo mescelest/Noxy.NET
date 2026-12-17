@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 
-namespace Noxy.NET.Shared.Server.Api;
+namespace Noxy.NET.Shared.Server.Controllers;
 
 [AllowAnonymous]
 [EnableRateLimiting(AccountApiConstants.RateLimitPolicyAuth)]

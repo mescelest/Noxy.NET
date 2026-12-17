@@ -1,6 +1,6 @@
 @inject IAdminService ServiceAdmin
 @inject IState<FeatureRightsState> StateRights
-@inherits BaseComponentElementFluxor
+@inherits Noxy.NET.Shared.UI.Abstractions.BaseComponentElementFluxor
 
 <Dialog @attributes="AdditionalAttributes" class="@CssClass" Size="DialogSizeEnum.Medium" Open="Open" OpenChanged="HandleOpenChanged">
     <h2>@TitleText</h2>

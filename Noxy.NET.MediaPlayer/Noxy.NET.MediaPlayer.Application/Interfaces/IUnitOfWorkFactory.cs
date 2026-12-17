@@ -1,5 +1,3 @@
-using Noxy.NET.Shared.Server.Interfaces;
-
 namespace Noxy.NET.MediaPlayer.Application.Interfaces;
 
 public interface IUnitOfWorkFactory : IAccountUnitOfWorkFactory

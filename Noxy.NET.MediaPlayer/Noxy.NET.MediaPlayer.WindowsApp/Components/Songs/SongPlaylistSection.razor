@@ -1,7 +1,7 @@
 @inject IPlaylistService ServicePlaylist
 @inject IState<FeaturePlaylistListState> StatePlaylistList
 @inject NavigationManager Navigation
-@inherits BaseComponentElementFluxor
+@inherits Noxy.NET.Shared.UI.Abstractions.BaseComponentElementFluxor
 
 <SongCard @attributes="AdditionalAttributes" class="@CssClass" Title="@AppTexts.SongSectionPlaylists">
     @if (_isLoading)

@@ -1,8 +1,3 @@
-using Noxy.NET.Shared.Accounts;
-using Noxy.NET.Shared.Server.Commands;
-using Noxy.NET.Shared.Server.Entities;
-using Noxy.NET.Shared.Server.Exceptions;
-using Noxy.NET.Shared.Server.Handlers;
 using Noxy.NET.Test.MediaPlayer.Fakes;
 
 namespace Noxy.NET.Test.MediaPlayer.Authentication;

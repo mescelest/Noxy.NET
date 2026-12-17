@@ -1,7 +1,7 @@
 @layout MainLayout
 @inject IState<FilterShellState> StateShell
 @inject IDispatcher Dispatcher
-@inherits BaseComponentLayoutFluxor
+@inherits Noxy.NET.Shared.UI.Abstractions.BaseComponentLayoutFluxor
 
 <BreakpointWatcher Flag="--layout-narrow" OnChanged="ChangeNarrowHandler"/>
 <BreakpointWatcher Flag="--layout-medium" OnChanged="ChangeMediumHandler"/>

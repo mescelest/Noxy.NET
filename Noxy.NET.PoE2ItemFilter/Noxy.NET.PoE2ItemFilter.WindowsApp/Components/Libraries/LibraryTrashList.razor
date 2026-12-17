@@ -1,6 +1,6 @@
 @inject IStateSelection<LibraryState, IReadOnlyList<TrashRowInfo>> TrashSelection
 @inject IDispatcher Dispatcher
-@inherits BaseComponentElementFluxor
+@inherits Noxy.NET.Shared.UI.Abstractions.BaseComponentElementFluxor
 
 @* What was deleted from the library, the newest first, until the trash is emptied. A restore puts the item back where it was used. *@
 <LibraryList @attributes="AdditionalAttributes" class="@CssClass" Kind="@AppTexts.NounDeletedItem" TotalCount="TotalCount" ShownCount="ShownCount" EmptyDescription="@AppTexts.WhatYouDeleteFromTheLibrary" @bind-Search="_search">

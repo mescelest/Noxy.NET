@@ -1,7 +1,7 @@
 @inject IAdminService ServiceAdmin
 @inject IState<FeatureRightsState> StateRights
 @inject IToastService ServiceToast
-@inherits BaseComponentElementFluxor
+@inherits Noxy.NET.Shared.UI.Abstractions.BaseComponentElementFluxor
 
 <div @attributes="AdditionalAttributes" class="@CssClass">
     <PageHeader Name="@AppTexts.AdminSectionRoles">

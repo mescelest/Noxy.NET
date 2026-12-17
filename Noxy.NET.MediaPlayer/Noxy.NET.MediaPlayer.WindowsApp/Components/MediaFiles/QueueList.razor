@@ -1,7 +1,7 @@
 @inject IJSRuntime JS
 @inject IDispatcher Dispatcher
 @inject IState<FeatureTableLayoutState> StateTableLayout
-@inherits BaseComponentElementFluxor
+@inherits Noxy.NET.Shared.UI.Abstractions.BaseComponentElementFluxor
 @implements IAsyncDisposable
 
 <div @ref="_root" @attributes="AdditionalAttributes" class="@CssClass" role="grid" aria-label="@AppTexts.QueueTitle">

@@ -55,6 +55,27 @@ public class ThumbnailServiceTest
     }
 
     [Fact]
+    public void CreateThumbnail_WithMaxPixels_ResizesTheLongestSideToIt_WhateverTheConfiguredSize()
+    {
+        byte[]? thumbnail = Create(1000).CreateThumbnail(MakePng(400, 200), 192);
+
+        Assert.NotNull(thumbnail);
+        using SKBitmap bitmap = Decode(thumbnail);
+        Assert.Equal(192, bitmap.Width);
+        Assert.Equal(96, bitmap.Height);
+    }
+
+    [Fact]
+    public void CreateThumbnail_WithMaxPixels_JpegThatFitsIsReturnedUnchanged()
+    {
+        byte[] jpeg = MakeJpeg(150, 100);
+
+        byte[]? thumbnail = Create(1000).CreateThumbnail(jpeg, 192);
+
+        Assert.Equal(jpeg, thumbnail);
+    }
+
+    [Fact]
     public void CreateThumbnail_ShrinksATallImage_ByItsHeight()
     {
         byte[]? thumbnail = Create().CreateThumbnail(MakePng(500, 1000));

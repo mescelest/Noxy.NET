@@ -285,7 +285,7 @@
     <data name="Unnamed" xml:space="preserve">
         <value>Unnamed {0}</value>
     </data>
-    <data name="Unnamed2" xml:space="preserve">
+    <data name="UnnamedLowercase" xml:space="preserve">
         <value>unnamed</value>
     </data>
     <data name="UnnamedBlock" xml:space="preserve">

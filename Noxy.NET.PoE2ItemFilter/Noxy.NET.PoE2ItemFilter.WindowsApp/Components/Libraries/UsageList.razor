@@ -1,6 +1,6 @@
 @inject IStateSelection<LibraryState, IReadOnlyList<UsageEntry>> UsageSelection
 @using System.Diagnostics.CodeAnalysis
-@inherits BaseComponentElementFluxor
+@inherits Noxy.NET.Shared.UI.Abstractions.BaseComponentElementFluxor
 
 @* What uses a library item, by name, each as a link to where it is edited. *@
 <ul @attributes="AdditionalAttributes" class="@CssClass">

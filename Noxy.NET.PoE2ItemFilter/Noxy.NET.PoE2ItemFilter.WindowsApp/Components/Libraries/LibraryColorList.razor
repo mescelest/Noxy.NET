@@ -1,6 +1,6 @@
 @inject IStateSelection<LibraryState, IReadOnlyDictionary<FilterColorTypeEnum, IReadOnlyList<FilterColor>>> ColorCollectionSelection
 @inject IDispatcher Dispatcher
-@inherits BaseComponentElementFluxor
+@inherits Noxy.NET.Shared.UI.Abstractions.BaseComponentElementFluxor
 
 <LibraryList @attributes="AdditionalAttributes" class="@CssClass" Kind="@AppTexts.NounColor" TotalCount="TotalCount" ShownCount="ShownCount" EmptyDescription="@AppTexts.AColorIsKeptHereAnd" @bind-Search="_search">
     <Actions>
@@ -29,7 +29,7 @@
     private int TotalCount => AllList.Count;
     private int ShownCount => ShownList.Count;
 
-    private List<ContextMenuItem> MenuItemList => [.. Enum.GetValues<FilterColorTypeEnum>().Select(type => ContextMenuItem.Item(string.Format(AppTexts.Color2, type.ToText()), () => AddColor(type), icon: "palette"))];
+    private List<ContextMenuItem> MenuItemList => [.. Enum.GetValues<FilterColorTypeEnum>().Select(type => ContextMenuItem.Item(string.Format(AppTexts.ColorOfType, type.ToText()), () => AddColor(type), icon: "palette"))];
 
     protected override void OnInitialized()
     {

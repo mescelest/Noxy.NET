@@ -2,7 +2,7 @@
 @inject IStateSelection<LibraryState, string> NameSelection
 @inject IDispatcher Dispatcher
 @using System.Diagnostics.CodeAnalysis
-@inherits BaseComponentElementFluxor
+@inherits Noxy.NET.Shared.UI.Abstractions.BaseComponentElementFluxor
 
 @* Moves one item of the library, or several of one kind, to the trash, and says first what that costs. Delete is always allowed: nothing is lost for good, and the trash brings it back. *@
 <Dialog @attributes="AdditionalAttributes" class="@CssClass" Size="DialogSizeEnum.Small" HasCloseButton="false" Open="Open" OpenChanged="OpenChanged">

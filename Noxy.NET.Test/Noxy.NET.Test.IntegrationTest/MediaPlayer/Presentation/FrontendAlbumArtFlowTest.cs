@@ -1,3 +1,4 @@
+using Noxy.NET.MediaPlayer.Domain.Enums;
 using Noxy.NET.MediaPlayer.Domain.Responses.Metadata;
 using Noxy.NET.Test.MediaPlayer.Fixtures;
 using Noxy.NET.Test.MediaPlayer.Fixtures.Extensions;
@@ -61,10 +62,10 @@ public class FrontendAlbumArtFlowTest
         await using FrontendClient first = FrontendClient.Create(factory);
         await first.Session.SignIn(email, Password);
         await first.MetadataSync.SyncAlbumList();
-        string? before = await first.Art.GetAlbumArtUri(album.ID);
+        string? before = await first.Art.GetAlbumArtUri(album.ID, ArtResolutionEnum.Full);
 
         await using FrontendClient restarted = FrontendClient.Create(factory, first.SessionStorage, first.Folder);
-        string? after = await restarted.Art.GetAlbumArtUri(album.ID);
+        string? after = await restarted.Art.GetAlbumArtUri(album.ID, ArtResolutionEnum.Full);
 
         Assert.NotNull(before);
         Assert.StartsWith(DataUriPrefix, before);
@@ -83,11 +84,11 @@ public class FrontendAlbumArtFlowTest
         await using FrontendClient first = FrontendClient.Create(factory);
         await first.Session.SignIn(email, Password);
         await first.MetadataSync.SyncAlbumList();
-        string? before = await first.Art.GetAlbumArtUri(album.ID);
+        string? before = await first.Art.GetAlbumArtUri(album.ID, ArtResolutionEnum.Full);
 
         await using FrontendClient restarted = FrontendClient.Create(factory, first.SessionStorage, first.Folder);
         restarted.Network.Drop();
-        string? after = await restarted.Art.GetAlbumArtUri(album.ID);
+        string? after = await restarted.Art.GetAlbumArtUri(album.ID, ArtResolutionEnum.Full);
 
         Assert.NotNull(before);
         Assert.Equal(before, after);
@@ -103,11 +104,11 @@ public class FrontendAlbumArtFlowTest
         await using FrontendClient first = FrontendClient.Create(factory);
         await first.Session.SignIn(email, Password);
         await first.MetadataSync.SyncAlbumList();
-        string? before = await first.Art.GetAlbumArtUri(album.ID);
+        string? before = await first.Art.GetAlbumArtUri(album.ID, ArtResolutionEnum.Full);
 
         await using FrontendClient restarted = FrontendClient.Create(factory, first.SessionStorage, first.Folder);
         await restarted.Startup.Start();
-        string? after = await restarted.Art.GetAlbumArtUri(album.ID);
+        string? after = await restarted.Art.GetAlbumArtUri(album.ID, ArtResolutionEnum.Full);
 
         Assert.NotNull(before);
         Assert.Equal(before, after);

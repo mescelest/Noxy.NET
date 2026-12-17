@@ -22,7 +22,7 @@ else
     public UsageEntry Entry { get; set; } = new(Guid.Empty, LibraryItemKindEnum.Filter, string.Empty);
 
     private bool IsLinked => Entry.Href is not null;
-    private string OpenTitle => string.Format(AppTexts.Open2, Entry.Name);
+    private string OpenTitle => string.Format(AppTexts.OpenName, Entry.Name);
 
     private void ClickOpenHandler()
     {

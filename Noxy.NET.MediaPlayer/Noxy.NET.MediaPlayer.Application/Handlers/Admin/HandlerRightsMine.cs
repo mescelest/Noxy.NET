@@ -6,7 +6,6 @@ using Noxy.NET.MediaPlayer.Application.Queries.Admin;
 using Noxy.NET.MediaPlayer.Domain.Entities;
 using Noxy.NET.MediaPlayer.Domain.Exceptions;
 using Noxy.NET.MediaPlayer.Domain.Responses.Admin;
-using Noxy.NET.Shared.Server.Entities;
 
 namespace Noxy.NET.MediaPlayer.Application.Handlers.Admin;
 

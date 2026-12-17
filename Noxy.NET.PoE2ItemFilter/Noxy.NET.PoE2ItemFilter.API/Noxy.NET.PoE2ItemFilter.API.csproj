@@ -27,7 +27,10 @@
 
     <ItemGroup>
         <Using Include="Noxy.NET.Shared.Accounts"/>
-        <Using Include="Noxy.NET.Shared.Server.Api"/>
+        <Using Include="Noxy.NET.Shared.Server"/>
+        <Using Include="Noxy.NET.Shared.Server.Controllers"/>
+        <Using Include="Noxy.NET.Shared.Server.Models"/>
+        <Using Include="Noxy.NET.Shared.Server.Extensions"/>
         <Using Include="Noxy.NET.Shared.Server.Commands"/>
         <Using Include="Noxy.NET.Shared.Server.Configurations"/>
         <Using Include="Noxy.NET.Shared.Server.Enums"/>

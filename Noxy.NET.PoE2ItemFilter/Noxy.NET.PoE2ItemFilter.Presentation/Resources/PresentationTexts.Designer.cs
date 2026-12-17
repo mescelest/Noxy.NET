@@ -881,9 +881,9 @@ namespace Noxy.NET.PoE2ItemFilter.Presentation.Resources {
         /// <summary>
         ///     Looks up a localized string similar to unnamed.
         /// </summary>
-        public static string Unnamed2 {
+        public static string UnnamedLowercase {
             get {
-                return ResourceManager.GetString("Unnamed2", resourceCulture);
+                return ResourceManager.GetString("UnnamedLowercase", resourceCulture);
             }
         }
         

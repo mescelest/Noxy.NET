@@ -1,4 +1,5 @@
 @inject IArtService ServiceArt
+@inject IArtBlobService ServiceArtBlob
 @inherits BaseComponentElement
 @implements IDisposable
 
@@ -23,12 +24,18 @@
     [Parameter]
     public string? Size { get; set; }
 
+    // The size of the picture asked for; unset, the small one, which is what a square shown at list sizes needs. A square larger than about 96 CSS px asks for Full.
+    [Parameter]
+    public ArtResolutionEnum? Resolution { get; set; }
+    private ArtResolutionEnum ResolutionCurrent => Resolution ?? ArtResolutionEnum.Small;
+
     // A picture that is not stored yet (as a data address), shown in place of the stored one: for a picture the user has chosen and has not saved.
     [Parameter]
     public string? PreviewUri { get; set; }
 
     private string? _uri;
     private Guid? _loadedFor;
+    private ArtResolutionEnum? _loadedResolution;
 
     private string? ShownUri => PreviewUri ?? _uri;
     private string? StyleCurrent => Size is null ? null : $"--size-album-art: {Size}";
@@ -41,7 +48,7 @@
     // The picture is asked for again only when the album is another one or the service says one changed, not at every render of the list the square is in.
     protected override async Task OnParametersSetAsync()
     {
-        if (_loadedFor == AlbumID) return;
+        if (_loadedFor == AlbumID && _loadedResolution == ResolutionCurrent) return;
 
         await Load();
     }
@@ -49,7 +56,8 @@
     private async Task Load()
     {
         _loadedFor = AlbumID;
-        _uri = AlbumID is { } id ? await ServiceArt.GetAlbumArtUri(id) : null;
+        _loadedResolution = ResolutionCurrent;
+        _uri = AlbumID is { } id ? await ServiceArtBlob.GetAlbumUri(id, ResolutionCurrent) : null;
     }
 
     private void ChangedHandler()

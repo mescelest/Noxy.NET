@@ -1,6 +1,6 @@
 @inject IDispatcher Dispatcher
 @inject IState<FeatureLibraryState> StateLibrary
-@inherits BaseComponentElementFluxor
+@inherits Noxy.NET.Shared.UI.Abstractions.BaseComponentElementFluxor
 
 <SearchField @attributes="AdditionalAttributes" class="@CssClass" Label="@AndroidTexts.LibrarySearch" Value="@StateLibrary.Value.Search" ValueChanged="ChangeSearch"/>
 

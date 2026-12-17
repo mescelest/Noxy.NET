@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace Noxy.NET.Shared.Server.Api;
+namespace Noxy.NET.Shared.Server.Configurations;
 
 public abstract class ConfigRateLimit
 {

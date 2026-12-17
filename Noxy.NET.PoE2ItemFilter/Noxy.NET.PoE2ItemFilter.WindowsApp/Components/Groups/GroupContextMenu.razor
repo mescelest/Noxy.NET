@@ -1,7 +1,7 @@
 @inject IDispatcher Dispatcher
 @inject NavigationManager Navigation
 @inject IState<LibraryState> StateLibrary
-@inherits BaseComponentElementFluxor
+@inherits Noxy.NET.Shared.UI.Abstractions.BaseComponentElementFluxor
 
 <div @attributes="AdditionalAttributes" class="@CssClass">
     <ContextMenu @ref="_menu" ID="@MenuID(GroupID, Place)" ItemList="MenuItemList"/>

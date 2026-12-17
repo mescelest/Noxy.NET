@@ -44,8 +44,9 @@
         <Using Include="Noxy.NET.Shared.Server.Services"/>
         <Using Include="Noxy.NET.Shared.Server.Interfaces"/>
         <Using Include="Noxy.NET.Shared.Server.Models"/>
-        <Using Include="Noxy.NET.Shared.Server.Api"/>
-        <Using Include="Noxy.NET.Shared.Server.Persistence"/>
+        <Using Include="Noxy.NET.Shared.Server"/>
+        <Using Include="Noxy.NET.Shared.Server.Controllers"/>
+        <Using Include="Noxy.NET.Shared.Server.Extensions"/>
     </ItemGroup>
 
 </Project>

@@ -10,7 +10,6 @@
         <Authors>Noxy.NET</Authors>
         <PackageLicenseExpression>MIT</PackageLicenseExpression>
         <PackageReadmeFile>README.md</PackageReadmeFile>
-        <RootNamespace>Noxy.NET</RootNamespace>
     </PropertyGroup>
 
     <ItemGroup>

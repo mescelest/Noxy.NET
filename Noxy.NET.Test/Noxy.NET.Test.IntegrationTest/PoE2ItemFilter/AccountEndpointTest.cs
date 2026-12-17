@@ -1,5 +1,4 @@
 using System.Net;
-using Noxy.NET.Shared.Accounts;
 
 namespace Noxy.NET.Test.PoE2ItemFilter;
 

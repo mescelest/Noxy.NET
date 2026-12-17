@@ -1,6 +1,6 @@
 @inject IState<PublicationState> StatePublication
 @inject IDispatcher Dispatcher
-@inherits BaseComponentElementFluxor
+@inherits Noxy.NET.Shared.UI.Abstractions.BaseComponentElementFluxor
 
 @* What the newer version of a subscription changes, before it is taken. *@
 <Dialog @attributes="AdditionalAttributes" class="@CssClass" Size="DialogSizeEnum.Small" HasCloseButton="false" Open="Open" OpenChanged="ChangeOpenHandler">

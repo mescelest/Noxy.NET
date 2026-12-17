@@ -1,5 +1,3 @@
-using Noxy.NET.Shared.Accounts;
-
 namespace Noxy.NET.PoE2ItemFilter.Presentation.Text;
 
 public static class InviteText

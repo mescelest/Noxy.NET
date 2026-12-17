@@ -26,7 +26,10 @@
         <Using Include="Noxy.NET.Shared.Server.Enums"/>
         <Using Include="Noxy.NET.Shared.Server.Entities"/>
         <Using Include="Noxy.NET.Shared.Server.Interfaces"/>
-        <Using Include="Noxy.NET.Shared.Server.Persistence"/>
+        <Using Include="Noxy.NET.Shared.Server"/>
+        <Using Include="Noxy.NET.Shared.Server.Tables"/>
+        <Using Include="Noxy.NET.Shared.Server.Repositories"/>
+        <Using Include="Noxy.NET.Shared.Server.Extensions"/>
     </ItemGroup>
 
 </Project>

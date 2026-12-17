@@ -22,7 +22,7 @@
 
 @code {
 
-    private static string TitleOf(FilterColorTypeEnum type) => string.Format(AppTexts.Color2, type.ToText());
+    private static string TitleOf(FilterColorTypeEnum type) => string.Format(AppTexts.ColorOfType, type.ToText());
     private static string AddLabelOf(FilterColorTypeEnum type) => string.Format(AppTexts.Add, TitleOf(type).ToLowerInvariant());
 
     private void ClickAddHandler(FilterColorTypeEnum type) => Dispatcher.Dispatch(new AddColorAction(type));

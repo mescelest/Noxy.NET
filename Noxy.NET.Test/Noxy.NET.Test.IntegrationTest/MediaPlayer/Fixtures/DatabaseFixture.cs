@@ -1,14 +1,10 @@
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
-using Noxy.NET.Shared.Accounts;
 using Noxy.NET.MediaPlayer.Application.Interfaces;
 using Noxy.NET.MediaPlayer.Application.Services;
 using Noxy.NET.MediaPlayer.Persistence;
 using Noxy.NET.MediaPlayer.Persistence.Mappers;
-using Noxy.NET.Shared.Server.Configurations;
-using Noxy.NET.Shared.Server.Handlers;
-using Noxy.NET.Shared.Server.Services;
 using Noxy.NET.Test.MediaPlayer.Fakes;
 
 namespace Noxy.NET.Test.MediaPlayer.Fixtures;

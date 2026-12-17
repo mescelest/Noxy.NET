@@ -37,4 +37,27 @@ public class ConfigArtTest
     {
         Assert.NotEmpty(Validate(new() { ThumbnailMaxPixels = pixels }));
     }
+
+    [Fact]
+    public void SmallThumbnailMaxPixels_Default_Is192()
+    {
+        Assert.Equal(192, new ConfigArt().SmallThumbnailMaxPixels);
+    }
+
+    [Theory]
+    [InlineData(32)]
+    [InlineData(192)]
+    [InlineData(2048)]
+    public void SmallThumbnailMaxPixels_WithinRange_IsValid(int pixels)
+    {
+        Assert.Empty(Validate(new() { SmallThumbnailMaxPixels = pixels }));
+    }
+
+    [Theory]
+    [InlineData(31)]
+    [InlineData(2049)]
+    public void SmallThumbnailMaxPixels_OutsideRange_IsInvalid(int pixels)
+    {
+        Assert.NotEmpty(Validate(new() { SmallThumbnailMaxPixels = pixels }));
+    }
 }

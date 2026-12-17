@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 
-namespace Noxy.NET.Shared.Server.Persistence;
+namespace Noxy.NET.Shared.Server.Extensions;
 
 public static class AccountModelExtensions
 {

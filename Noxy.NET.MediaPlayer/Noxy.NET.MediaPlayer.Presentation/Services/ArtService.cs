@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using Noxy.NET.MediaPlayer.Domain.Enums;
 using Noxy.NET.MediaPlayer.Domain.Responses.Metadata;
 using Noxy.NET.MediaPlayer.Presentation.Interfaces.Services;
 using Noxy.NET.MediaPlayer.Presentation.Interfaces.Stores;
@@ -13,16 +14,14 @@ public class ArtService : IArtService
     private readonly IArtCacheStore _storeArtCache;
     private readonly IMetadataListStore _storeMetadataList;
 
-    // What is ready to show, so a list of rows does not read the disk for every row at every render.
-    private readonly ConcurrentDictionary<Guid, (DateTime Version, string Uri)> _readyMap = [];
-
     // The version of an album the server said it has no picture for: not asked again until the album's art time changes.
     private readonly ConcurrentDictionary<Guid, DateTime> _missingMap = [];
 
     // The art time each album had the last time it was asked about (null for none), to tell what changed in a sync.
     private readonly ConcurrentDictionary<Guid, DateTime?> _knownMap = [];
 
-    private readonly ConcurrentDictionary<(Guid AlbumID, DateTime Version), Lazy<Task<string?>>> _loadingMap = [];
+    // No picture is kept here once it is returned: what shows one keeps it itself, and the copy on the device is read again when it is asked for.
+    private readonly ConcurrentDictionary<(Guid AlbumID, DateTime Version, ArtResolutionEnum Resolution), Lazy<Task<byte[]?>>> _loadingMap = [];
 
     public ArtService(IApiClient clientApi, IArtCacheStore storeArtCache, IMetadataListStore storeMetadataList, IMetadataSyncService serviceMetadataSync)
     {
@@ -35,70 +34,76 @@ public class ArtService : IArtService
 
     public event Action? Changed;
 
-    public async Task<string?> GetAlbumArtUri(Guid albumID)
+    public async Task<DateTime?> GetAlbumArtVersion(Guid albumID)
     {
         List<ResponseAlbum> albumList = await _storeMetadataList.Album.GetList();
         ResponseAlbum? album = albumList.FirstOrDefault(x => x.ID == albumID);
         DateTime? version = album?.TimeArtModified;
         _knownMap[albumID] = version;
 
-        if (version is not { } current) return null;
-        if (_readyMap.TryGetValue(albumID, out (DateTime Version, string Uri) ready) && ready.Version == current) return ready.Uri;
-        if (_missingMap.TryGetValue(albumID, out DateTime missing) && missing == current) return null;
-
-        return await Share(albumID, current, _clientApi.GetAlbumArt);
+        return version;
     }
 
-    public async Task<string?> GetPlaylistArtUri(Guid playlistID, DateTime version)
+    public async Task<string?> GetAlbumArtUri(Guid albumID, ArtResolutionEnum resolution)
     {
-        if (_readyMap.TryGetValue(playlistID, out (DateTime Version, string Uri) ready) && ready.Version == version) return ready.Uri;
+        byte[]? bytes = await GetAlbumArtBytes(albumID, resolution);
+
+        return bytes is null ? null : DataUriPrefix + Convert.ToBase64String(bytes);
+    }
+
+    public Task<byte[]?> GetAlbumArt(Guid albumID) => GetAlbumArtBytes(albumID, ArtResolutionEnum.Full);
+
+    public async Task<string?> GetPlaylistArtUri(Guid playlistID, DateTime version, ArtResolutionEnum resolution)
+    {
         if (_missingMap.TryGetValue(playlistID, out DateTime missing) && missing == version) return null;
 
-        return await Share(playlistID, version, _clientApi.GetPlaylistArt);
+        byte[]? bytes = await Share(playlistID, version, resolution, _clientApi.GetPlaylistArt);
+
+        return bytes is null ? null : DataUriPrefix + Convert.ToBase64String(bytes);
     }
 
-    // Calls for the same picture share the one request.
-    private async Task<string?> Share(Guid id, DateTime version, Func<Guid, Task<byte[]?>> download)
+    private async Task<byte[]?> GetAlbumArtBytes(Guid albumID, ArtResolutionEnum resolution)
     {
-        Lazy<Task<string?>> loading = _loadingMap.GetOrAdd((id, version), key => new(() => Load(key.AlbumID, key.Version, download)));
+        if (await GetAlbumArtVersion(albumID) is not { } version) return null;
+        if (_missingMap.TryGetValue(albumID, out DateTime missing) && missing == version) return null;
+
+        return await Share(albumID, version, resolution, _clientApi.GetAlbumArt);
+    }
+
+    // Calls for the same picture at the same size share the one request.
+    private async Task<byte[]?> Share(Guid id, DateTime version, ArtResolutionEnum resolution, Func<Guid, ArtResolutionEnum, Task<byte[]?>> download)
+    {
+        Lazy<Task<byte[]?>> loading = _loadingMap.GetOrAdd((id, version, resolution), key => new(() => Load(key.AlbumID, key.Version, key.Resolution, download)));
         try
         {
             return await loading.Value;
         }
         finally
         {
-            _loadingMap.TryRemove(new KeyValuePair<(Guid AlbumID, DateTime Version), Lazy<Task<string?>>>((id, version), loading));
+            _loadingMap.TryRemove(new KeyValuePair<(Guid AlbumID, DateTime Version, ArtResolutionEnum Resolution), Lazy<Task<byte[]?>>>((id, version, resolution), loading));
         }
     }
 
-    public async Task<byte[]?> GetAlbumArt(Guid albumID)
-    {
-        string? uri = await GetAlbumArtUri(albumID);
-
-        return uri is null ? null : Convert.FromBase64String(uri[DataUriPrefix.Length..]);
-    }
-
     // Never throws for a picture that cannot be had: the caller shows the default tile.
-    private async Task<string?> Load(Guid albumID, DateTime version, Func<Guid, Task<byte[]?>> download)
+    private async Task<byte[]?> Load(Guid albumID, DateTime version, ArtResolutionEnum resolution, Func<Guid, ArtResolutionEnum, Task<byte[]?>> download)
     {
         try
         {
-            byte[]? bytes = await _storeArtCache.Get(albumID, version);
+            byte[]? bytes = await _storeArtCache.Get(albumID, version, resolution);
             if (bytes is null)
             {
-                bytes = await download(albumID);
+                bytes = await download(albumID, resolution);
                 if (bytes is null)
                 {
+                    // No picture is no picture at any size.
                     _missingMap[albumID] = version;
                     return null;
                 }
 
-                await _storeArtCache.Save(albumID, version, bytes);
+                await _storeArtCache.Save(albumID, version, resolution, bytes);
             }
 
-            string uri = DataUriPrefix + Convert.ToBase64String(bytes);
-            _readyMap[albumID] = (version, uri);
-            return uri;
+            return bytes;
         }
         catch (Exception)
         {
@@ -131,7 +136,6 @@ public class ArtService : IArtService
                 else if (album.TimeArtModified != known)
                 {
                     _knownMap[albumID] = album.TimeArtModified;
-                    _readyMap.TryRemove(albumID, out _);
                     _missingMap.TryRemove(albumID, out _);
                     changed = true;
                 }
@@ -148,7 +152,6 @@ public class ArtService : IArtService
     private async Task Forget(Guid albumID)
     {
         _knownMap.TryRemove(albumID, out _);
-        _readyMap.TryRemove(albumID, out _);
         _missingMap.TryRemove(albumID, out _);
         await _storeArtCache.Delete(albumID);
     }

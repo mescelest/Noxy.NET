@@ -1,7 +1,7 @@
 @inject IState<LibraryState> StateLibrary
 @inject IState<PublicationState> StatePublication
 @inject IDispatcher Dispatcher
-@inherits BaseComponentElementFluxor
+@inherits Noxy.NET.Shared.UI.Abstractions.BaseComponentElementFluxor
 
 @* Says what goes to the server and who can see it, and publishes it. *@
 <Dialog @attributes="AdditionalAttributes" class="@CssClass" Size="DialogSizeEnum.Small" HasCloseButton="false" Open="Open" OpenChanged="OpenChanged">

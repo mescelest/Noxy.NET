@@ -1,6 +1,6 @@
 @inject IState<LibraryState> StateLibrary
 @inject NavigationManager Navigation
-@inherits BaseComponentElementFluxor
+@inherits Noxy.NET.Shared.UI.Abstractions.BaseComponentElementFluxor
 
 @* Over the editor of a group or a block: where you came from (the filter, or the library) and what you opened. The address says which, so this takes nothing from the page that holds it. *@
 <nav @attributes="AdditionalAttributes" class="@CssClass" aria-label="@AppTexts.WhereYouAre">

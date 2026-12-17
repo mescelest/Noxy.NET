@@ -1,7 +1,7 @@
 @inject IGenreSuggestionService ServiceGenreSuggestion
 @inject IState<FeatureMetadataListState> StateMetadataList
 @inject IToastService ServiceToast
-@inherits BaseComponentElementFluxor
+@inherits Noxy.NET.Shared.UI.Abstractions.BaseComponentElementFluxor
 
 <Dialog @attributes="AdditionalAttributes" class="@CssClass" Size="DialogSizeEnum.Small" Height="DialogHeightEnum.Fixed" Open="Open" OpenChanged="HandleOpenChanged">
     <h2>@AppTexts.GenreSuggestTitle</h2>

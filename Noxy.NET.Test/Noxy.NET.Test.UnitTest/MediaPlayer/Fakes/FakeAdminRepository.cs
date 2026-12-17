@@ -1,7 +1,5 @@
-using Noxy.NET.Shared.Accounts;
 using Noxy.NET.MediaPlayer.Application.Interfaces.Repositories;
 using Noxy.NET.MediaPlayer.Domain.Entities;
-using Noxy.NET.Shared.Server.Entities;
 
 namespace Noxy.NET.Test.MediaPlayer.Fakes;
 

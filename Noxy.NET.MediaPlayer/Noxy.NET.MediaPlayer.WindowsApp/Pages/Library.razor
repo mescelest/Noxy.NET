@@ -4,7 +4,7 @@
 @inject IPlaybackControlService ServicePlaybackControl
 @inject IToastService ServiceToast
 @inject ILibraryActionService ServiceLibraryAction
-@inherits BaseComponentPageFluxor
+@inherits Noxy.NET.Shared.UI.Abstractions.BaseComponentPageFluxor
 
 <div class="@CssClass @FullscreenPageClass">
     <MediaFileHeader Name="@AppTexts.LibraryTitle" EntryCount="Current.MediaList.Count" SelectedCount="Current.Selection.Count" OnClearSelection="ClearSelection">

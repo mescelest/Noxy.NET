@@ -6,6 +6,7 @@ using Noxy.NET.MediaPlayer.Application.Models.Metadata;
 using Noxy.NET.MediaPlayer.Application.Models.Playlist;
 using Noxy.NET.MediaPlayer.Application.Queries.Playlist;
 using Noxy.NET.MediaPlayer.Application.Requests.Playlist;
+using Noxy.NET.MediaPlayer.Domain.Enums;
 using Noxy.NET.MediaPlayer.Domain.Responses.Playlist;
 
 namespace Noxy.NET.MediaPlayer.API.Controllers;
@@ -55,9 +56,9 @@ public class PlaylistController(IMediator mediator) : UserControllerBase
 
     // The playlist's own picture. A matching If-None-Match gets a 304; an unknown playlist, another user's or one with no picture gets a 404.
     [HttpGet(ArtRoute)]
-    public async Task<ActionResult> GetArt(Guid id, CancellationToken cancellationToken)
+    public async Task<ActionResult> GetArt(Guid id, [FromQuery] ArtResolutionEnum resolution, CancellationToken cancellationToken)
     {
-        ArtPicture? picture = await mediator.Send(new QueryPlaylistArt(UserID, id, Request.Headers.IfNoneMatch.ToString()), cancellationToken);
+        ArtPicture? picture = await mediator.Send(new QueryPlaylistArt(UserID, id, Request.Headers.IfNoneMatch.ToString(), resolution), cancellationToken);
         if (picture is null) return NotFound();
 
         Response.Headers.ETag = picture.ETag;

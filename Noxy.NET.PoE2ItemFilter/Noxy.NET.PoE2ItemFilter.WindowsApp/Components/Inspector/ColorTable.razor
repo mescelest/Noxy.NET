@@ -1,7 +1,7 @@
 @inject IDispatcher Dispatcher
 @inject IStateSelection<LibraryState, IReadOnlyList<FilterColor>> ColorListSelection
 @inject IState<LibraryState> StateLibrary
-@inherits BaseComponentElementFluxor
+@inherits Noxy.NET.Shared.UI.Abstractions.BaseComponentElementFluxor
 
 <div @attributes="AdditionalAttributes" class="@CssClass" role="table">
     <div class="head" role="row">

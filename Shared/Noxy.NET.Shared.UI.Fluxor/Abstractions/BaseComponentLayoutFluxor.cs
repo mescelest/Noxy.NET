@@ -2,7 +2,7 @@ using Fluxor.Blazor.Web.Components;
 using Noxy.NET.Shared.UI.Interfaces;
 using Noxy.NET.Shared.UI.Models;
 
-namespace Noxy.NET.Shared.UI.Fluxor.Abstractions;
+namespace Noxy.NET.Shared.UI.Abstractions;
 
 public abstract class BaseComponentLayoutFluxor : FluxorLayout, ILayoutComponent
 {

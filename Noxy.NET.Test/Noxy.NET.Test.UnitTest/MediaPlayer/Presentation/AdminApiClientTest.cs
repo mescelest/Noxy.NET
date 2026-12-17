@@ -1,6 +1,5 @@
 using System.Net;
 using System.Text.Json;
-using Noxy.NET.Shared.Accounts;
 using Noxy.NET.MediaPlayer.Domain.Enums;
 using Noxy.NET.MediaPlayer.Domain.Responses.Admin;
 using Noxy.NET.MediaPlayer.Presentation.Exceptions;

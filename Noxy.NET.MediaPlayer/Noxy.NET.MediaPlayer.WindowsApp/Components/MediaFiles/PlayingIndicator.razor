@@ -1,5 +1,5 @@
 @inject IStateSelection<FeaturePlayerState, bool> StatePlaying
-@inherits BaseComponentElementFluxor
+@inherits Noxy.NET.Shared.UI.Abstractions.BaseComponentElementFluxor
 
 <span @attributes="AdditionalAttributes" class="@CssClass" data-playing="@Playing" title="@TitleText" aria-hidden="true">
     @if (Playing)

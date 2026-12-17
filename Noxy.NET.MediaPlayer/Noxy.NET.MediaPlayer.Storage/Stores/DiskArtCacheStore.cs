@@ -1,3 +1,4 @@
+using Noxy.NET.MediaPlayer.Domain.Enums;
 using Noxy.NET.MediaPlayer.Presentation.Interfaces.Stores;
 
 namespace Noxy.NET.MediaPlayer.Storage.Stores;
@@ -7,21 +8,22 @@ public class DiskArtCacheStore(string folderBase, string folderName = StorageCon
     private const string PictureExtension = ".jpg";
     private const string TemporaryExtension = ".tmp";
     private const char VersionSeparator = '.';
+    private const string SmallSuffix = ".small";
 
     private readonly string _folderArt = Path.Combine(Path.GetFullPath(folderBase), folderName);
 
-    public async Task<byte[]?> Get(Guid albumID, DateTime version)
+    public async Task<byte[]?> Get(Guid albumID, DateTime version, ArtResolutionEnum resolution)
     {
-        string path = PathOf(albumID, version);
+        string path = PathOf(albumID, version, resolution);
 
         return File.Exists(path) ? await File.ReadAllBytesAsync(path) : null;
     }
 
     // The version is in the file name, so a copy of another version is never mistaken for this one. Written to a temporary name and moved, so a copy is never half written.
-    public async Task Save(Guid albumID, DateTime version, byte[] bytes)
+    public async Task Save(Guid albumID, DateTime version, ArtResolutionEnum resolution, byte[] bytes)
     {
         Directory.CreateDirectory(_folderArt);
-        string path = PathOf(albumID, version);
+        string path = PathOf(albumID, version, resolution);
         string temporary = Path.Combine(_folderArt, $"{Guid.CreateVersion7()}{TemporaryExtension}");
 
         try
@@ -35,7 +37,7 @@ public class DiskArtCacheStore(string folderBase, string folderName = StorageCon
             throw;
         }
 
-        foreach (string other in FindPathList(albumID).Where(x => !string.Equals(x, path, StringComparison.Ordinal))) File.Delete(other);
+        foreach (string other in FindPathList(albumID).Where(x => IsResolution(x, resolution) && !string.Equals(x, path, StringComparison.Ordinal))) File.Delete(other);
     }
 
     public Task Delete(Guid albumID)
@@ -56,9 +58,18 @@ public class DiskArtCacheStore(string folderBase, string folderName = StorageCon
     }
 
     // The ID is a GUID and the version a number, so a path built from them can never leave the folder.
-    private string PathOf(Guid albumID, DateTime version)
+    private string PathOf(Guid albumID, DateTime version, ArtResolutionEnum resolution)
     {
-        return Path.Combine(_folderArt, $"{albumID}{VersionSeparator}{version.ToUniversalTime().Ticks}{PictureExtension}");
+        string suffix = resolution == ArtResolutionEnum.Small ? SmallSuffix : string.Empty;
+
+        return Path.Combine(_folderArt, $"{albumID}{VersionSeparator}{version.ToUniversalTime().Ticks}{suffix}{PictureExtension}");
+    }
+
+    private static bool IsResolution(string path, ArtResolutionEnum resolution)
+    {
+        bool isSmall = path.EndsWith($"{SmallSuffix}{PictureExtension}", StringComparison.Ordinal);
+
+        return isSmall == (resolution == ArtResolutionEnum.Small);
     }
 
     private List<string> FindPathList(Guid albumID)

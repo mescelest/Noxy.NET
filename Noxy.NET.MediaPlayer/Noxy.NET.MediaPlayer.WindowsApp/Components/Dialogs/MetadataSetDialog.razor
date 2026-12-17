@@ -2,7 +2,7 @@
 @inject IState<FeatureLibraryState> StateLibrary
 @inject IMetadataActionService ServiceMetadataAction
 @inject IToastService ServiceToast
-@inherits BaseComponentElementFluxor
+@inherits Noxy.NET.Shared.UI.Abstractions.BaseComponentElementFluxor
 
 <Dialog @attributes="AdditionalAttributes" class="@CssClass" Size="DialogSizeEnum.Medium" Height="DialogHeightEnum.Fixed" Open="Open" OpenChanged="HandleOpenChanged">
     <h2>@TitleText</h2>

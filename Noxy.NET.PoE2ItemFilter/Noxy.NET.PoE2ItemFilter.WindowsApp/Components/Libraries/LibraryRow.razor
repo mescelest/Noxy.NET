@@ -3,7 +3,7 @@
 @inject IState<AccountState> StateAccount
 @inject IPackageCodec Codec
 @using System.Diagnostics.CodeAnalysis
-@inherits BaseComponentElementFluxor
+@inherits Noxy.NET.Shared.UI.Abstractions.BaseComponentElementFluxor
 
 @* One item of a list of the library. The name opens the item (a link, or a click for what has no page of its own). Rename, Duplicate, Delete and its publication are in its menu, and the same for every kind. *@
 <div @attributes="AdditionalAttributes" class="@CssClass" role="listitem" data-active="@IsActiveCurrent">

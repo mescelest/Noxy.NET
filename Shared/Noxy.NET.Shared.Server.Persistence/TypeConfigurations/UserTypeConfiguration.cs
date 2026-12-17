@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace Noxy.NET.Shared.Server.Persistence;
+namespace Noxy.NET.Shared.Server.TypeConfigurations;
 
 public class UserTypeConfiguration : IEntityTypeConfiguration<TableUser>
 {

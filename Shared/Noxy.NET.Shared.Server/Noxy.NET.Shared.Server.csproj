@@ -5,7 +5,6 @@
         <TargetFramework>$(NoxyTfm)</TargetFramework>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
-        <RootNamespace>Noxy.NET.Server</RootNamespace>
     </PropertyGroup>
 
     <ItemGroup>

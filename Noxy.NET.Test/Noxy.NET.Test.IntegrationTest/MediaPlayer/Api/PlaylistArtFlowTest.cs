@@ -91,4 +91,33 @@ public class PlaylistArtFlowTest
 
         Assert.Null(storage.OpenArt(playlist.ID));
     }
+
+    private static byte[] LargePng()
+    {
+        using SKBitmap bitmap = new(600, 400);
+        bitmap.Erase(SKColors.Teal);
+        using SKImage image = SKImage.FromBitmap(bitmap);
+        using SKData data = image.Encode(SKEncodedImageFormat.Png, 100);
+        return data.ToArray();
+    }
+
+    [Fact]
+    public async Task GetArt_Small_Is192PxLong_HasItsOwnETag_AndAnUnknownResolutionIs400()
+    {
+        await using ApiFactory factory = new();
+        MediaApiClient api = new(factory);
+        ApiAccount user = await api.SignUp("a@example.com");
+        ResponsePlaylist playlist = await Create(api, user);
+        string path = $"/Playlist/{playlist.ID}/Art";
+        await Send(factory, user.Token, HttpMethod.Put, path, LargePng());
+
+        HttpResponseMessage full = await api.GetPath(user.Token, path);
+        HttpResponseMessage small = await api.GetPath(user.Token, $"{path}?resolution=Small");
+
+        Assert.Equal(HttpStatusCode.OK, small.StatusCode);
+        Assert.NotEqual(full.GetETag(), small.GetETag());
+        using SKBitmap bitmap = SKBitmap.Decode(await small.Content.ReadAsByteArrayAsync(TestContext.Current.CancellationToken));
+        Assert.Equal(192, Math.Max(bitmap.Width, bitmap.Height));
+        Assert.Equal(HttpStatusCode.BadRequest, (await api.GetPath(user.Token, $"{path}?resolution=Bogus")).StatusCode);
+    }
 }

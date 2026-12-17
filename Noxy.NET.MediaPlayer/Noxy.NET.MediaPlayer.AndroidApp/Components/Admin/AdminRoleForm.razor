@@ -1,6 +1,6 @@
 @inject IAdminService ServiceAdmin
 @inject IState<FeatureRightsState> StateRights
-@inherits BaseComponentElementFluxor
+@inherits Noxy.NET.Shared.UI.Abstractions.BaseComponentElementFluxor
 
 <div @attributes="AdditionalAttributes" class="@CssClass">
     <WebForm T="FormModelRole" Context="_context" OnSubmit="Submit">

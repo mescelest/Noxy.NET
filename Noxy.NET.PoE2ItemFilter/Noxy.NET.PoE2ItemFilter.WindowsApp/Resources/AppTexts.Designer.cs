@@ -287,9 +287,9 @@ namespace Noxy.NET.PoE2ItemFilter.WindowsApp.Resources {
         /// <summary>
         ///     Looks up a localized string similar to Alert Sound.
         /// </summary>
-        public static string AlertSound2 {
+        public static string AlertSoundLabel {
             get {
-                return ResourceManager.GetString("AlertSound2", resourceCulture);
+                return ResourceManager.GetString("AlertSoundLabel", resourceCulture);
             }
         }
         
@@ -467,9 +467,9 @@ namespace Noxy.NET.PoE2ItemFilter.WindowsApp.Resources {
         /// <summary>
         ///     Looks up a localized string similar to {0} color.
         /// </summary>
-        public static string Color2 {
+        public static string ColorOfType {
             get {
-                return ResourceManager.GetString("Color2", resourceCulture);
+                return ResourceManager.GetString("ColorOfType", resourceCulture);
             }
         }
         
@@ -611,9 +611,9 @@ namespace Noxy.NET.PoE2ItemFilter.WindowsApp.Resources {
         /// <summary>
         ///     Looks up a localized string similar to Drop Sound.
         /// </summary>
-        public static string DropSound2 {
+        public static string DropSoundLabel {
             get {
-                return ResourceManager.GetString("DropSound2", resourceCulture);
+                return ResourceManager.GetString("DropSoundLabel", resourceCulture);
             }
         }
         
@@ -1070,9 +1070,9 @@ namespace Noxy.NET.PoE2ItemFilter.WindowsApp.Resources {
         /// <summary>
         ///     Looks up a localized string similar to No {0} has that name..
         /// </summary>
-        public static string NoHasThatName2 {
+        public static string PickerNoHasThatName {
             get {
-                return ResourceManager.GetString("NoHasThatName2", resourceCulture);
+                return ResourceManager.GetString("PickerNoHasThatName", resourceCulture);
             }
         }
         
@@ -1241,9 +1241,9 @@ namespace Noxy.NET.PoE2ItemFilter.WindowsApp.Resources {
         /// <summary>
         ///     Looks up a localized string similar to Open {0}.
         /// </summary>
-        public static string Open2 {
+        public static string OpenName {
             get {
-                return ResourceManager.GetString("Open2", resourceCulture);
+                return ResourceManager.GetString("OpenName", resourceCulture);
             }
         }
         
@@ -1286,9 +1286,9 @@ namespace Noxy.NET.PoE2ItemFilter.WindowsApp.Resources {
         /// <summary>
         ///     Looks up a localized string similar to Published.
         /// </summary>
-        public static string Published2 {
+        public static string PublishedStatus {
             get {
-                return ResourceManager.GetString("Published2", resourceCulture);
+                return ResourceManager.GetString("PublishedStatus", resourceCulture);
             }
         }
         
@@ -1403,18 +1403,18 @@ namespace Noxy.NET.PoE2ItemFilter.WindowsApp.Resources {
         /// <summary>
         ///     Looks up a localized string similar to Restore +{0}.
         /// </summary>
-        public static string Restore2 {
+        public static string RestoreAlsoCount {
             get {
-                return ResourceManager.GetString("Restore2", resourceCulture);
+                return ResourceManager.GetString("RestoreAlsoCount", resourceCulture);
             }
         }
         
         /// <summary>
         ///     Looks up a localized string similar to Restore {0}.
         /// </summary>
-        public static string Restore3 {
+        public static string RestoreName {
             get {
-                return ResourceManager.GetString("Restore3", resourceCulture);
+                return ResourceManager.GetString("RestoreName", resourceCulture);
             }
         }
         
@@ -1763,9 +1763,9 @@ namespace Noxy.NET.PoE2ItemFilter.WindowsApp.Resources {
         /// <summary>
         ///     Looks up a localized string similar to Unnamed {0}.
         /// </summary>
-        public static string Unnamed2 {
+        public static string UnnamedKind {
             get {
-                return ResourceManager.GetString("Unnamed2", resourceCulture);
+                return ResourceManager.GetString("UnnamedKind", resourceCulture);
             }
         }
         

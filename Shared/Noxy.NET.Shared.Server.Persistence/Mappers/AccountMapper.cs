@@ -1,4 +1,4 @@
-namespace Noxy.NET.Shared.Server.Persistence;
+namespace Noxy.NET.Shared.Server.Mappers;
 
 public static class AccountMapper
 {

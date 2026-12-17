@@ -2,7 +2,7 @@
 @inject IPicturePicker ServicePicturePicker
 @inject IToastService ServiceToast
 @inject IState<FeatureMetadataListState> StateMetadataList
-@inherits BaseComponentElementFluxor
+@inherits Noxy.NET.Shared.UI.Abstractions.BaseComponentElementFluxor
 
 <div @attributes="AdditionalAttributes" class="@CssClass">
     <WebForm T="FormModelMetadataItem" Context="_context" OnSubmit="Submit">

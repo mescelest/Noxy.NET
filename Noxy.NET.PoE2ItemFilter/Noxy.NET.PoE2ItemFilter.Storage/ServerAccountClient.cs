@@ -1,7 +1,6 @@
 using System.Net;
 using System.Net.Http.Headers;
 using System.Text.Json;
-using Noxy.NET.Shared.Accounts;
 using Noxy.NET.PoE2ItemFilter.Application.Exceptions;
 using Noxy.NET.PoE2ItemFilter.Application.Interfaces;
 using Noxy.NET.PoE2ItemFilter.Application.Models.Publications;

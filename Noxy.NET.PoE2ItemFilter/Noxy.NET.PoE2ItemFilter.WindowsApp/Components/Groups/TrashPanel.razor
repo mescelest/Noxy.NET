@@ -1,6 +1,6 @@
 @inject IStateSelection<LibraryState, IReadOnlyList<TrashEntry>> TrashSelection
 @inject IDispatcher Dispatcher
-@inherits BaseComponentElementFluxor
+@inherits Noxy.NET.Shared.UI.Abstractions.BaseComponentElementFluxor
 
 @* What was deleted from the library, until it is emptied. Restoring puts the item back where it was used. *@
 @if (HasEntries)

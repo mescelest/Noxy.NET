@@ -1,4 +1,4 @@
-namespace Noxy.NET.Shared.Server.Api;
+namespace Noxy.NET.Shared.Server;
 
 public static class AccountApiConstants
 {

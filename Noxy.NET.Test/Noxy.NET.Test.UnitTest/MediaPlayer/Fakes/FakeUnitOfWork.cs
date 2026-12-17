@@ -1,7 +1,6 @@
 using Noxy.NET.MediaPlayer.Application.Interfaces;
 using Noxy.NET.MediaPlayer.Application.Interfaces.Repositories;
 using Noxy.NET.MediaPlayer.Domain.Exceptions;
-using Noxy.NET.Shared.Server.Interfaces;
 
 namespace Noxy.NET.Test.MediaPlayer.Fakes;
 

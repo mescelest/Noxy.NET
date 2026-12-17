@@ -2,10 +2,7 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Options;
-using Noxy.NET.Shared.Accounts;
-using Noxy.NET.Shared.Server.Configurations;
 using Noxy.NET.Shared.Server.Entities;
-using Noxy.NET.Shared.Server.Interfaces;
 
 namespace Noxy.NET.PoE2ItemFilter.API.Authorization;
 

@@ -1,15 +1,11 @@
 using Mediator;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Noxy.NET.Shared.Accounts;
 using Noxy.NET.MediaPlayer.API.Authorization;
 using Noxy.NET.MediaPlayer.Application.Commands.Admin;
 using Noxy.NET.MediaPlayer.Application.Queries.Admin;
 using Noxy.NET.MediaPlayer.Application.Requests.Admin;
 using Noxy.NET.MediaPlayer.Domain.Responses.Admin;
-using Noxy.NET.Shared.Server.Commands;
-using Noxy.NET.Shared.Server.Queries;
-using Noxy.NET.Shared.Server.Requests;
 
 namespace Noxy.NET.MediaPlayer.API.Controllers;
 

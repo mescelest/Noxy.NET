@@ -1,6 +1,6 @@
 @page "/song/{Id:guid}"
 @inject IState<FeatureLibraryState> StateLibrary
-@inherits BaseComponentPageFluxor
+@inherits Noxy.NET.Shared.UI.Abstractions.BaseComponentPageFluxor
 
 <div class="@CssClass @FullscreenPageClass">
     @if (FoundSong is { } song)

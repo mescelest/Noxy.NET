@@ -1,7 +1,6 @@
 using System.Net;
 using System.Net.Http.Headers;
 using System.Text.Json;
-using Noxy.NET.Shared.Accounts;
 using Noxy.NET.MediaPlayer.Application;
 using Noxy.NET.MediaPlayer.Application.Requests.Admin;
 using Noxy.NET.MediaPlayer.Application.Requests.Lyrics;
@@ -223,9 +222,9 @@ public class ApiClient(HttpClient client, ISessionService serviceSession, IServe
         return await Get<List<ResponseAlbum>>(AlbumPath, eTag);
     }
 
-    public async Task<byte[]?> GetAlbumArt(Guid id)
+    public async Task<byte[]?> GetAlbumArt(Guid id, ArtResolutionEnum resolution)
     {
-        using HttpResponseMessage response = await Send(HttpMethod.Get, $"{AlbumPath}/{id}/{ArtSegment}", null, null);
+        using HttpResponseMessage response = await Send(HttpMethod.Get, $"{AlbumPath}/{id}/{ArtSegment}{ArtQuery(resolution)}", null, null);
         if (response.StatusCode == HttpStatusCode.NotFound) return null;
 
         await EnsureSuccess(response);
@@ -346,9 +345,9 @@ public class ApiClient(HttpClient client, ISessionService serviceSession, IServe
         await EnsureSuccess(response);
     }
 
-    public async Task<byte[]?> GetPlaylistArt(Guid id)
+    public async Task<byte[]?> GetPlaylistArt(Guid id, ArtResolutionEnum resolution)
     {
-        using HttpResponseMessage response = await Send(HttpMethod.Get, $"{PlaylistPath}/{id}/{ArtSegment}", null, null);
+        using HttpResponseMessage response = await Send(HttpMethod.Get, $"{PlaylistPath}/{id}/{ArtSegment}{ArtQuery(resolution)}", null, null);
         if (response.StatusCode == HttpStatusCode.NotFound) return null;
 
         await EnsureSuccess(response);
@@ -508,6 +507,12 @@ public class ApiClient(HttpClient client, ISessionService serviceSession, IServe
         await EnsureSuccess(response);
 
         return await ReadBody<T>(response);
+    }
+
+    // The full picture is what the server gives with no query, so only the small one asks.
+    private static string ArtQuery(ArtResolutionEnum resolution)
+    {
+        return resolution == ArtResolutionEnum.Small ? $"?resolution={ArtResolutionEnum.Small}" : string.Empty;
     }
 
     private static async Task EnsureSuccess(HttpResponseMessage response)

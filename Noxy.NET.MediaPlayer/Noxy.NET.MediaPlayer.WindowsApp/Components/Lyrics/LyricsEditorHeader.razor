@@ -1,4 +1,4 @@
-@inherits BaseComponentElementFluxor
+@inherits Noxy.NET.Shared.UI.Abstractions.BaseComponentElementFluxor
 
 <div @attributes="AdditionalAttributes" class="@CssClass" role="presentation">
     <InputControlCheckbox Option="true" aria-label="@AppTexts.SelectAll" @bind-Value:get="@IsAllSelectedCurrent" @bind-Value:set="ToggleAllHandler"/>

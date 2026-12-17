@@ -5,6 +5,7 @@ using Noxy.NET.MediaPlayer.Application.Commands.Metadata;
 using Noxy.NET.MediaPlayer.Application.Models.Metadata;
 using Noxy.NET.MediaPlayer.Application.Queries.Metadata;
 using Noxy.NET.MediaPlayer.Application.Requests.Metadata;
+using Noxy.NET.MediaPlayer.Domain.Enums;
 using Noxy.NET.MediaPlayer.Domain.Responses.Metadata;
 
 namespace Noxy.NET.MediaPlayer.API.Controllers;
@@ -37,9 +38,9 @@ public class AlbumController(IMediator mediator) : UserControllerBase
 
     // The album's thumbnail. A matching If-None-Match gets a 304 and no body; an unknown album, another user's album or an album with no picture gets a 404.
     [HttpGet($"{IdRoute}/Art")]
-    public async Task<ActionResult> GetArt(Guid id, CancellationToken cancellationToken)
+    public async Task<ActionResult> GetArt(Guid id, [FromQuery] ArtResolutionEnum resolution, CancellationToken cancellationToken)
     {
-        ArtPicture? picture = await mediator.Send(new QueryAlbumArt(UserID, id, Request.Headers.IfNoneMatch.ToString()), cancellationToken);
+        ArtPicture? picture = await mediator.Send(new QueryAlbumArt(UserID, id, Request.Headers.IfNoneMatch.ToString(), resolution), cancellationToken);
         if (picture is null) return NotFound();
 
         Response.Headers.ETag = picture.ETag;

@@ -3,14 +3,14 @@
 @inject SongEditSession Session
 @inject NavigationManager Navigation
 @inject IJSRuntime JS
-@inherits BaseComponentElementFluxor
+@inherits Noxy.NET.Shared.UI.Abstractions.BaseComponentElementFluxor
 @implements IDisposable
 
 <NavigationLock OnBeforeInternalNavigation="OnLeaving"/>
 
 <div @attributes="AdditionalAttributes" class="@CssClass">
     <div class="head">
-        <AlbumArt AlbumID="CoverAlbumID"/>
+        <AlbumArt AlbumID="CoverAlbumID" Resolution="ArtResolutionEnum.Full"/>
     </div>
 
     <SongFieldsForm FormContext="_formContext" OnSubmit="SubmitHandler"/>

@@ -145,4 +145,64 @@ public class ArtStorageServiceTest : IDisposable
         Assert.True(File.Exists(Path.Combine(_root, "covers", $"{albumID}.jpg")));
         Assert.False(Directory.Exists(Path.Combine(_root, "albumart")));
     }
+
+    [Fact]
+    public void OpenSmallArt_NoSmall_IsNull()
+    {
+        Assert.Null(Create().OpenSmallArt(Guid.NewGuid()));
+    }
+
+    [Fact]
+    public async Task SaveSmallArt_ThenOpenSmallArt_ReturnsTheBytes_AndLeavesTheFullOne()
+    {
+        ArtStorageService service = Create();
+        Guid albumID = Guid.NewGuid();
+        await service.SaveArt(albumID, [1, 2, 3], TestContext.Current.CancellationToken);
+
+        await service.SaveSmallArt(albumID, [9, 8], TestContext.Current.CancellationToken);
+
+        Assert.Equal([9, 8], ReadAll(service.OpenSmallArt(albumID)));
+        Assert.Equal([1, 2, 3], ReadAll(service.OpenArt(albumID)));
+    }
+
+    [Fact]
+    public async Task SaveSmallArt_Twice_Replaces_AndLeavesNoTemporaryFile()
+    {
+        ArtStorageService service = Create();
+        Guid albumID = Guid.NewGuid();
+
+        await service.SaveSmallArt(albumID, [1], TestContext.Current.CancellationToken);
+        await service.SaveSmallArt(albumID, [2], TestContext.Current.CancellationToken);
+
+        Assert.Equal([2], ReadAll(service.OpenSmallArt(albumID)));
+        Assert.Equal($"{albumID}.small.jpg", Path.GetFileName(Assert.Single(Directory.GetFiles(AlbumFolder()))));
+    }
+
+    [Fact]
+    public async Task SaveArt_RemovesTheSmallOne()
+    {
+        ArtStorageService service = Create();
+        Guid albumID = Guid.NewGuid();
+        await service.SaveArt(albumID, [1], TestContext.Current.CancellationToken);
+        await service.SaveSmallArt(albumID, [9], TestContext.Current.CancellationToken);
+
+        await service.SaveArt(albumID, [2], TestContext.Current.CancellationToken);
+
+        Assert.Null(service.OpenSmallArt(albumID));
+        Assert.Equal([2], ReadAll(service.OpenArt(albumID)));
+    }
+
+    [Fact]
+    public async Task DeleteArt_RemovesBoth()
+    {
+        ArtStorageService service = Create();
+        Guid albumID = Guid.NewGuid();
+        await service.SaveArt(albumID, [1], TestContext.Current.CancellationToken);
+        await service.SaveSmallArt(albumID, [9], TestContext.Current.CancellationToken);
+
+        service.DeleteArt(albumID);
+
+        Assert.Null(service.OpenArt(albumID));
+        Assert.Null(service.OpenSmallArt(albumID));
+    }
 }

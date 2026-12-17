@@ -3,8 +3,7 @@
 @inject IState<FeatureRightsState> StateRights
 @inject IDispatcher Dispatcher
 @inject IToastService ServiceToast
-@using Noxy.NET.Shared.Accounts
-@inherits BaseComponentElementFluxor
+@inherits Noxy.NET.Shared.UI.Abstractions.BaseComponentElementFluxor
 
 <div @attributes="AdditionalAttributes" class="@CssClass">
     <PageHeader Name="@AppTexts.AdminSectionSettings">

@@ -1,6 +1,5 @@
 using Microsoft.EntityFrameworkCore;
 using Noxy.NET.PoE2ItemFilter.ServerPersistence.Tables;
-using Noxy.NET.Shared.Server.Persistence;
 
 namespace Noxy.NET.PoE2ItemFilter.ServerPersistence;
 

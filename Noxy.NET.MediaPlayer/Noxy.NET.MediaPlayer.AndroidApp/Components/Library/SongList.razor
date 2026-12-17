@@ -1,7 +1,7 @@
 @inject IState<FeatureLibraryState> StateLibrary
 @inject IStateSelection<FeaturePlayerState, PlayingKey> StatePlaying
 @inject NavigationManager Navigation
-@inherits BaseComponentElementFluxor
+@inherits Noxy.NET.Shared.UI.Abstractions.BaseComponentElementFluxor
 @implements IAsyncDisposable
 
 <ul @attributes="AdditionalAttributes" class="@CssClass">

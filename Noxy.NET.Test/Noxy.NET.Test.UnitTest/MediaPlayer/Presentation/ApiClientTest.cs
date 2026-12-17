@@ -822,7 +822,7 @@ public class ApiClientTest
         Guid albumID = Guid.CreateVersion7();
         _handler.Respond = _ => new(HttpStatusCode.OK) { Content = new ByteArrayContent([0xFF, 0xD8, 5]) };
 
-        byte[]? bytes = await _client.GetAlbumArt(albumID);
+        byte[]? bytes = await _client.GetAlbumArt(albumID, ArtResolutionEnum.Full);
 
         Assert.Equal<byte[]?>([0xFF, 0xD8, 5], bytes);
         FakeHttpMessageHandler.RecordedRequest request = Assert.Single(_handler.RequestList);
@@ -836,7 +836,7 @@ public class ApiClientTest
     {
         _handler.Respond = _ => FakeHttpMessageHandler.Problem(HttpStatusCode.NotFound, "Not found.");
 
-        Assert.Null(await _client.GetAlbumArt(Guid.CreateVersion7()));
+        Assert.Null(await _client.GetAlbumArt(Guid.CreateVersion7(), ArtResolutionEnum.Full));
     }
 
     [Fact]
@@ -844,7 +844,33 @@ public class ApiClientTest
     {
         _handler.Respond = _ => FakeHttpMessageHandler.Problem(HttpStatusCode.InternalServerError, "Broken.");
 
-        await Assert.ThrowsAnyAsync<Exception>(() => _client.GetAlbumArt(Guid.CreateVersion7()));
+        await Assert.ThrowsAnyAsync<Exception>(() => _client.GetAlbumArt(Guid.CreateVersion7(), ArtResolutionEnum.Full));
+    }
+
+    [Fact]
+    public async Task GetAlbumArt_Small_AsksForTheSmallResolution_AndFullAsksForNoQuery()
+    {
+        Guid albumID = Guid.CreateVersion7();
+        _handler.Respond = _ => new(HttpStatusCode.OK) { Content = new ByteArrayContent([1]) };
+
+        await _client.GetAlbumArt(albumID, ArtResolutionEnum.Small);
+        await _client.GetAlbumArt(albumID, ArtResolutionEnum.Full);
+
+        Assert.Equal("?resolution=Small", _handler.RequestList[0].Uri?.Query);
+        Assert.Equal(string.Empty, _handler.RequestList[1].Uri?.Query);
+    }
+
+    [Fact]
+    public async Task GetPlaylistArt_Small_AsksForTheSmallResolution_AtThePlaylistsArtAddress()
+    {
+        Guid playlistID = Guid.CreateVersion7();
+        _handler.Respond = _ => new(HttpStatusCode.OK) { Content = new ByteArrayContent([1]) };
+
+        await _client.GetPlaylistArt(playlistID, ArtResolutionEnum.Small);
+
+        FakeHttpMessageHandler.RecordedRequest request = Assert.Single(_handler.RequestList);
+        Assert.Equal($"/Playlist/{playlistID}/Art", request.Uri?.AbsolutePath);
+        Assert.Equal("?resolution=Small", request.Uri?.Query);
     }
 
     #endregion -- Album art --

@@ -35,6 +35,9 @@ public static class MauiProgram
         builder.Services.AddSingleton<IAudioPlayer, AudioPlayer>();
         builder.Services.AddSingleton<AudioOutput>();
         builder.Services.AddSingleton<AppVisibility>();
+        // Scoped, like the theme service: the script runtime belongs to the web view.
+        builder.Services.AddScoped<IBlobUriStore, JsBlobUriStore>();
+        builder.Services.AddScoped<IArtBlobService, ArtBlobService>();
         builder.Services.AddScoped<MediaSessionBridge>();
         builder.Services.AddSingleton<AppCloser>();
         builder.Services.AddScoped<PlaybackDisplayReader>();

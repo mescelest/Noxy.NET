@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 
-namespace Noxy.NET.Shared.Server.Persistence;
+namespace Noxy.NET.Shared.Server.Repositories;
 
 public class AuthenticationRepository(DbContext context) : IAuthenticationRepository
 {

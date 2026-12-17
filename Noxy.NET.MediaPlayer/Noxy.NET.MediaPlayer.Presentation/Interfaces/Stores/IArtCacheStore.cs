@@ -1,15 +1,17 @@
+using Noxy.NET.MediaPlayer.Domain.Enums;
+
 namespace Noxy.NET.MediaPlayer.Presentation.Interfaces.Stores;
 
-// The album pictures this device keeps, one per album, each with the version (the album's art time) it was downloaded for.
+// The pictures this device keeps, at most one for each album or playlist and size, each with the version (the art time) it was downloaded for.
 public interface IArtCacheStore
 {
-    // Null when there is no copy for that version: none at all, or one of another version.
-    Task<byte[]?> Get(Guid albumID, DateTime version);
+    // Null when there is no copy for that version and size: none at all, or one of another version.
+    Task<byte[]?> Get(Guid albumID, DateTime version, ArtResolutionEnum resolution);
 
-    // Replaces any copy of the album, whatever its version.
-    Task Save(Guid albumID, DateTime version, byte[] bytes);
+    // Replaces any copy of the album at that size, whatever its version. The copy at the other size stays.
+    Task Save(Guid albumID, DateTime version, ArtResolutionEnum resolution, byte[] bytes);
 
-    // An album with no copy is harmless.
+    // Every size of the album. An album with no copy is harmless.
     Task Delete(Guid albumID);
 
     // Every copy: the pictures belong to the account that was signed in, so a wipe of the local data takes them too.

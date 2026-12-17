@@ -1,4 +1,3 @@
-using Noxy.NET.Shared.Abstractions;
 using Noxy.NET.MediaPlayer.Domain.Declarations;
 using Noxy.NET.MediaPlayer.Domain.Interfaces;
 

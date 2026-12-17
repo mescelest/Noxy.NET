@@ -1,7 +1,7 @@
 @inject IStateSelection<LibraryState, string> NameSelection
 @inject IStateSelection<LibraryState, Guid?> FilterIDSelection
 @inject IDispatcher Dispatcher
-@inherits BaseComponentElementFluxor
+@inherits Noxy.NET.Shared.UI.Abstractions.BaseComponentElementFluxor
 
 @* The name of the open filter, as the sidebar and the library list show it. *@
 @if (FilterIDSelection.Value is { } filterID)

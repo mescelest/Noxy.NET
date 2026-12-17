@@ -87,7 +87,7 @@
     <data name="AlertSound" xml:space="preserve">
         <value>Alert sound</value>
     </data>
-    <data name="AlertSound2" xml:space="preserve">
+    <data name="AlertSoundLabel" xml:space="preserve">
         <value>Alert Sound</value>
     </data>
     <data name="AlwaysExportFilterWhenSaving" xml:space="preserve">
@@ -147,7 +147,7 @@
     <data name="Color" xml:space="preserve">
         <value>Color</value>
     </data>
-    <data name="Color2" xml:space="preserve">
+    <data name="ColorOfType" xml:space="preserve">
         <value>{0} color</value>
     </data>
     <data name="ColorActions" xml:space="preserve">
@@ -195,7 +195,7 @@
     <data name="DropSound" xml:space="preserve">
         <value>Drop sound</value>
     </data>
-    <data name="DropSound2" xml:space="preserve">
+    <data name="DropSoundLabel" xml:space="preserve">
         <value>Drop Sound</value>
     </data>
     <data name="Duplicate" xml:space="preserve">
@@ -348,7 +348,7 @@
     <data name="NoHasThatName" xml:space="preserve">
         <value>No {0} has that name</value>
     </data>
-    <data name="NoHasThatName2" xml:space="preserve">
+    <data name="PickerNoHasThatName" xml:space="preserve">
         <value>No {0} has that name.</value>
     </data>
     <data name="NoYet" xml:space="preserve">
@@ -405,7 +405,7 @@
     <data name="Open" xml:space="preserve">
         <value>Open</value>
     </data>
-    <data name="Open2" xml:space="preserve">
+    <data name="OpenName" xml:space="preserve">
         <value>Open {0}</value>
     </data>
     <data name="OptionalSignedInYourLibraryIs" xml:space="preserve">
@@ -420,7 +420,7 @@
     <data name="Published" xml:space="preserve">
         <value>Published.</value>
     </data>
-    <data name="Published2" xml:space="preserve">
+    <data name="PublishedStatus" xml:space="preserve">
         <value>Published</value>
     </data>
     <data name="PublisherName" xml:space="preserve">
@@ -459,10 +459,10 @@
     <data name="Restore" xml:space="preserve">
         <value>Restore</value>
     </data>
-    <data name="Restore2" xml:space="preserve">
+    <data name="RestoreAlsoCount" xml:space="preserve">
         <value>Restore +{0}</value>
     </data>
-    <data name="Restore3" xml:space="preserve">
+    <data name="RestoreName" xml:space="preserve">
         <value>Restore {0}</value>
     </data>
     <data name="Revoke" xml:space="preserve">
@@ -579,7 +579,7 @@
     <data name="Unnamed" xml:space="preserve">
         <value>Unnamed</value>
     </data>
-    <data name="Unnamed2" xml:space="preserve">
+    <data name="UnnamedKind" xml:space="preserve">
         <value>Unnamed {0}</value>
     </data>
     <data name="UnnamedBlock" xml:space="preserve">

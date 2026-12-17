@@ -2,7 +2,7 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
 
-namespace Noxy.NET.Shared.Server.Api;
+namespace Noxy.NET.Shared.Server.Controllers;
 
 public abstract class UserControllerBase : ControllerBase
 {

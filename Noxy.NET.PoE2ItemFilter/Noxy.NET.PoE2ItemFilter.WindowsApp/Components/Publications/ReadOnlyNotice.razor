@@ -1,7 +1,7 @@
 @inject IState<LibraryState> StateLibrary
 @inject IDispatcher Dispatcher
 @inject NavigationManager Navigation
-@inherits BaseComponentElementFluxor
+@inherits Noxy.NET.Shared.UI.Abstractions.BaseComponentElementFluxor
 
 @* Says why an editor is disabled, and offers the way to change the item all the same. *@
 @if (IsReadOnly)
@@ -35,7 +35,7 @@
         {
             string name = LibrarySelectors.SelectItemName(Link.RootKind, Link.RootID)(StateLibrary.Value);
 
-            return string.IsNullOrWhiteSpace(name) ? string.Format(AppTexts.Unnamed2, Link.RootKind.ToString().ToLowerInvariant()) : name;
+            return string.IsNullOrWhiteSpace(name) ? string.Format(AppTexts.UnnamedKind, Link.RootKind.ToString().ToLowerInvariant()) : name;
         }
     }
 

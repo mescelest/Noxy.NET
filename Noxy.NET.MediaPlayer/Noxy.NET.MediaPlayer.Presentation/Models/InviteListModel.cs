@@ -1,6 +1,5 @@
 using System.ComponentModel;
 using System.Globalization;
-using Noxy.NET.Shared.Accounts;
 using Noxy.NET.MediaPlayer.Presentation.Extensions;
 
 namespace Noxy.NET.MediaPlayer.Presentation.Models;
