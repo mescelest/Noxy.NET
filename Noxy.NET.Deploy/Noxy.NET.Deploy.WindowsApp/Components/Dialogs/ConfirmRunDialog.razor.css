@@ -1,0 +1,19 @@
+.title {
+    margin-block-end: var(--size-gap-sm);
+    font-size: var(--size-text-h3);
+}
+
+.note {
+    margin: 0 0 var(--size-gap-sm);
+}
+
+.steps {
+    margin: 0 0 var(--size-gap-sm);
+    padding-inline-start: var(--size-gap-lg);
+}
+
+.actions {
+    display: flex;
+    column-gap: var(--size-gap-xs);
+    justify-content: flex-end;
+}

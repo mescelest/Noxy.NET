@@ -4,6 +4,7 @@
 @inject IPlaybackControlService ServiceControl
 @inject ILyricsService ServiceLyrics
 @inject IState<FeatureLibraryState> StateLibrary
+@inject IState<FeatureSessionState> StateSession
 @inject IJSRuntime JS
 @inject IToastService ServiceToast
 @inject AppVisibility Visibility
@@ -30,7 +31,10 @@
                 <MaterialIcon Icon="lyrics" Size="IconSizeEnum.ExtraExtraLarge"/>
             </Graphic>
             <ChildContent>
-                <NavLink class="to-list" href="@LyricsOrganise.Route">@AppTexts.LyricsCurrentToList</NavLink>
+                <div class="empty-actions">
+                    <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" disabled="@StateSession.Value.IsOffline" @onclick="ClickFindHandler">@AppTexts.LyricsLookupTitle</Button>
+                    <NavLink class="to-list" href="@LyricsOrganise.Route">@AppTexts.LyricsCurrentToList</NavLink>
+                </div>
             </ChildContent>
         </EmptyState>
     }
@@ -49,6 +53,9 @@
             <Button Type="@HTMLButtonTypeEnum.Button" class="back" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" @onclick="ClickBackHandler">@AppTexts.LyricsCurrentResync</Button>
         }
     }
+
+    <LyricsLookupDialog @bind-Open="_isLookingUp" Terms="LookupTerms" ConfirmText="@AppTexts.LyricsLookupUse" OnChosen="Choose"/>
+    <ConfirmActionDialog @bind-Open="_confirmingReplace" Title="@AppTexts.LyricsLookupReplaceTitle" Message="@AppTexts.LyricsLookupReplaceMessage" AcceptText="@AppTexts.LyricsLookupReplaceAccept" AcceptStatus="StatusEnum.Error" OnSubmit="ReplaceChosen"/>
 </div>
 
 @code {
@@ -98,6 +105,55 @@
     }
 
     private TimeSpan Position => IsController ? ServiceRemote.GetPosition() : ServicePlayer.Position;
+
+    // The online lookup: the song it was opened for (the playing song can change while it is open), whether it is open, and the save that is waiting for the answer to the replace question.
+    private ResponseMediaFile? _lookupSong;
+    private bool _isLookingUp;
+    private bool _confirmingReplace;
+    private RequestCreateLyrics? _pendingRequest;
+
+    private LyricsLookupTerms LookupTerms => _lookupSong is { } song ? LyricsLookupTerms.From(song) : LyricsLookupTerms.None;
+
+    private void ClickFindHandler()
+    {
+        _lookupSong = MediaFileID is { } id ? StateLibrary.Value.MediaList.FirstOrDefault(x => x.ID == id) : null;
+        _isLookingUp = _lookupSong is not null;
+    }
+
+    // The lyrics are stored under the song's own title, artist and album, so their key is the library's, and the song is coupled by its ID.
+    private async Task Choose((ResponseLyricsLookup Candidate, LyricsLookupTerms Terms) choice)
+    {
+        if (_lookupSong is not { } song) return;
+
+        await Create(new() { Title = song.Title, Artist = song.Artist, Album = song.Album, Text = choice.Candidate.Text, MediaFileID = song.ID });
+    }
+
+    private async Task ReplaceChosen(bool _)
+    {
+        if (_pendingRequest is not { } request) return;
+
+        request.Replace = true;
+        await Create(request);
+    }
+
+    // Lyrics that already have the key are asked about; the library is read again by the service, so the view finds the new lyrics by itself.
+    private async Task Create(RequestCreateLyrics request)
+    {
+        try
+        {
+            await ServiceLyrics.Create(request);
+            ServiceToast.ShowSuccess(AppTexts.LyricsLookupAdded);
+        }
+        catch (ApiException exception) when (exception.Status == HttpStatusCode.Conflict && !request.Replace)
+        {
+            _pendingRequest = request;
+            _confirmingReplace = true;
+        }
+        catch (Exception exception) when (exception is ApiException or HttpRequestException)
+        {
+            ServiceToast.ShowError(exception.ToActionMessage());
+        }
+    }
 
     private const int TickMilliseconds = 250;
     private readonly CancellationTokenSource _tickSource = new();

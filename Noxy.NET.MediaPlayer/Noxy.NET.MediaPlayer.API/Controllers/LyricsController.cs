@@ -66,6 +66,22 @@ public class LyricsController(IMediator mediator) : UserControllerBase
         return await mediator.Send(new CommandLyricsUpload(UserID, uploadList, replace), cancellationToken);
     }
 
+    // Matches for the terms from the online lyrics source, text included; at least a title or an artist is needed. The source being out of reach is a 503.
+    [HttpGet("Lookup")]
+    public async Task<ActionResult<List<ResponseLyricsLookup>>> Lookup([FromQuery] string? title, [FromQuery] string? artist, [FromQuery] string? album, CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(title) && string.IsNullOrWhiteSpace(artist)) return Problem(statusCode: StatusCodes.Status400BadRequest, title: "Expected a title or an artist to look for.");
+
+        return await mediator.Send(new QueryLyricsLookup(UserID, title, artist, album), cancellationToken);
+    }
+
+    // Stores the text of a match the user picked from the lookup as lyrics of their own, and couples the song in the body. A key that other lyrics have is a conflict, unless the request says those lyrics are to be replaced.
+    [HttpPost("Create")]
+    public async Task<ActionResult<ResponseLyrics>> Create(RequestCreateLyrics request, CancellationToken cancellationToken)
+    {
+        return await mediator.Send(request.ToCommand(UserID), cancellationToken);
+    }
+
     // What the server allows, for the dialog that couples songs.
     [HttpGet("Limits")]
     public async Task<ActionResult<ResponseLyricsLimits>> GetLimits(CancellationToken cancellationToken)

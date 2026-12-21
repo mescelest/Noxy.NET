@@ -2479,6 +2479,15 @@ namespace Noxy.NET.MediaPlayer.WindowsApp.Resources {
         }
         
         /// <summary>
+        ///     Looks up a localized string similar to Pause {0}.
+        /// </summary>
+        public static string PlaylistCardPause {
+            get {
+                return ResourceManager.GetString("PlaylistCardPause", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///     Looks up a localized string similar to Clear sort.
         /// </summary>
         public static string PlaylistClearSort {
@@ -2505,10 +2514,7 @@ namespace Noxy.NET.MediaPlayer.WindowsApp.Resources {
             }
         }
         
-        /// <summary>
-        ///     Looks up a localized string similar to Delete playlist.
-        /// </summary>
-public static string PlaylistMarkPlaying {
+        public static string PlaylistMarkPlaying {
             get {
                 return ResourceManager.GetString("PlaylistMarkPlaying", resourceCulture);
             }
@@ -5210,6 +5216,204 @@ public static string PlaylistMarkDownloaded {
         public static string GenreSuggestUnavailable {
             get {
                 return ResourceManager.GetString("GenreSuggestUnavailable", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Find lyrics online.
+        /// </summary>
+        public static string LyricsLookupTitle {
+            get {
+                return ResourceManager.GetString("LyricsLookupTitle", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Find online.
+        /// </summary>
+        public static string LyricsLookupFindOnline {
+            get {
+                return ResourceManager.GetString("LyricsLookupFindOnline", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Import.
+        /// </summary>
+        public static string LyricsLookupImport {
+            get {
+                return ResourceManager.GetString("LyricsLookupImport", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Use these lyrics.
+        /// </summary>
+        public static string LyricsLookupUse {
+            get {
+                return ResourceManager.GetString("LyricsLookupUse", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Search.
+        /// </summary>
+        public static string LyricsLookupSearch {
+            get {
+                return ResourceManager.GetString("LyricsLookupSearch", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Title.
+        /// </summary>
+        public static string LyricsLookupFieldTitle {
+            get {
+                return ResourceManager.GetString("LyricsLookupFieldTitle", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Artist.
+        /// </summary>
+        public static string LyricsLookupFieldArtist {
+            get {
+                return ResourceManager.GetString("LyricsLookupFieldArtist", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Album.
+        /// </summary>
+        public static string LyricsLookupFieldAlbum {
+            get {
+                return ResourceManager.GetString("LyricsLookupFieldAlbum", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Type a title or an artist to look for lyrics.
+        /// </summary>
+        public static string LyricsLookupHint {
+            get {
+                return ResourceManager.GetString("LyricsLookupHint", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to No lyrics found.
+        /// </summary>
+        public static string LyricsLookupNone {
+            get {
+                return ResourceManager.GetString("LyricsLookupNone", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to The lyrics service could not be reached.
+        /// </summary>
+        public static string LyricsLookupUnavailable {
+            get {
+                return ResourceManager.GetString("LyricsLookupUnavailable", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Synced.
+        /// </summary>
+        public static string LyricsLookupSynced {
+            get {
+                return ResourceManager.GetString("LyricsLookupSynced", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Plain.
+        /// </summary>
+        public static string LyricsLookupPlain {
+            get {
+                return ResourceManager.GetString("LyricsLookupPlain", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Preview.
+        /// </summary>
+        public static string LyricsLookupPreview {
+            get {
+                return ResourceManager.GetString("LyricsLookupPreview", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Lyrics added.
+        /// </summary>
+        public static string LyricsLookupAdded {
+            get {
+                return ResourceManager.GetString("LyricsLookupAdded", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Replace the lyrics?.
+        /// </summary>
+        public static string LyricsLookupReplaceTitle {
+            get {
+                return ResourceManager.GetString("LyricsLookupReplaceTitle", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to You already have lyrics with this title, album and artist. Replace them with the ones you picked?.
+        /// </summary>
+        public static string LyricsLookupReplaceMessage {
+            get {
+                return ResourceManager.GetString("LyricsLookupReplaceMessage", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Replace.
+        /// </summary>
+        public static string LyricsLookupReplaceAccept {
+            get {
+                return ResourceManager.GetString("LyricsLookupReplaceAccept", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Replace the lines?.
+        /// </summary>
+        public static string LyricsLookupImportReplaceTitle {
+            get {
+                return ResourceManager.GetString("LyricsLookupImportReplaceTitle", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to The lines in the editor are replaced by the lyrics you picked. Nothing is saved until you press Save..
+        /// </summary>
+        public static string LyricsLookupImportReplaceMessage {
+            get {
+                return ResourceManager.GetString("LyricsLookupImportReplaceMessage", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Replace the lines.
+        /// </summary>
+        public static string LyricsLookupImportReplaceAccept {
+            get {
+                return ResourceManager.GetString("LyricsLookupImportReplaceAccept", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///    Looks up a localized string similar to Not checked yet.
+        /// </summary>
+        public static string ServerCheckUnknown {
+            get {
+                return ResourceManager.GetString("ServerCheckUnknown", resourceCulture);
             }
         }
     }

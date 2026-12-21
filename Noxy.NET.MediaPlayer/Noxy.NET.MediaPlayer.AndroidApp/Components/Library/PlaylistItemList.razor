@@ -13,7 +13,7 @@ else
     <ul @attributes="AdditionalAttributes" class="@CssClass">
         @foreach (ResponsePlaylist playlist in ShownList)
         {
-            <PlaylistRow @key="playlist.ID" Playlist="playlist" Mark="MarkOf(playlist)"/>
+            <PlaylistRow @key="playlist.ID" Playlist="playlist" Mark="MarkOf(playlist)" IsPlaying="IsPlaying(playlist)"/>
         }
     </ul>
 }
@@ -30,6 +30,7 @@ else
     private Dictionary<Guid, PlaylistMarkEnum> _markMap = [];
 
     private PlaylistMarkEnum MarkOf(ResponsePlaylist playlist) => _markMap.GetValueOrDefault(playlist.ID);
+    private bool IsPlaying(ResponsePlaylist playlist) => ServiceMark.PlayingPlaylistID == playlist.ID;
 
     private void OnMarksChanged()
     {

@@ -1,0 +1,16 @@
+@inject IState<DeployShellState> StateShell
+@inject IDispatcher Dispatcher
+@inherits Noxy.NET.Shared.UI.Abstractions.BaseComponentElementFluxor
+
+<Button @attributes="AdditionalAttributes" class="@CssClass" Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" title="@AppTexts.ShowTargets" aria-label="@AppTexts.ShowTargets"
+        aria-expanded="@Expanded" @onclick="ClickHandler">
+    <MaterialIcon Icon="menu" Size="IconSizeEnum.Small"/>
+</Button>
+
+@code {
+
+    private string Expanded => StateShell.Value.LeftOpen ? "true" : "false";
+
+    private void ClickHandler() => Dispatcher.Dispatch(new ShellLeftToggledAction());
+
+}

@@ -38,9 +38,9 @@ public static class LibraryClosure
 
                 break;
             case LibraryItemKindEnum.Link:
-                throw new ArgumentOutOfRangeException(nameof(kind), kind, "A link is not an item the user works with.");
+                throw new ArgumentOutOfRangeException(nameof(kind), kind, DomainTexts.ALinkIsNotAnItemTheUserWorksWith);
             default:
-                throw new ArgumentOutOfRangeException(nameof(kind), kind, "Not a kind of library item.");
+                throw new ArgumentOutOfRangeException(nameof(kind), kind, DomainTexts.NotAKindOfLibraryItem);
         }
 
         return new(new LibraryExport { ColorList = colorList, BlockList = blockList, GroupList = groupList, Filter = filter }, missingList);

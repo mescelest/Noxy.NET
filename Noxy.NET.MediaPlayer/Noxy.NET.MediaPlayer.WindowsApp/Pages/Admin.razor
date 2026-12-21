@@ -8,7 +8,7 @@
 <div class="@CssClass @FullscreenPageClass">
     @if (HasFailed)
     {
-        <AdminLoadError Title="@AppTexts.AdminLoadFailedTitle" Message="@StateRights.Value.LoadMessage" OnRetry="Retry"/>
+        <AdminLoadError Title="@AppTexts.AdminLoadFailedTitle" Message="@LoadMessage" OnRetry="Retry"/>
     }
     else if (IsLoading)
     {
@@ -44,6 +44,7 @@
     // The point to show: the one named by the address, when the user holds it.
     private AdminSectionEnum? Requested => AdminSection.FromSegment(Section) is { } named && SectionList.Contains(named) ? named : null;
 
+    private string LoadMessage => StateRights.Value.LoadMessage ?? string.Empty;
     private bool IsLoading => !StateRights.Value.IsLoaded;
 
     // The rights could not be read and there is nothing from an earlier read to show.

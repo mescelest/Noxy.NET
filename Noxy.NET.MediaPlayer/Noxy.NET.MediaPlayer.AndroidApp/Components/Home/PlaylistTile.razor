@@ -12,7 +12,7 @@
         </span>
         <span class="foot">
             <span class="name text-ellipsis">@Playlist.Name</span>
-            <PlaylistMarkIcon Mark="MarkCurrent"/>
+            <PlaylistMarkIcon Mark="MarkCurrent" IsPlaying="IsPlaying"/>
         </span>
     </a>
     <PlaylistItemMenu ID="Playlist.ID"/>
@@ -26,6 +26,9 @@
     [Parameter]
     public PlaylistMarkEnum? Mark { get; set; }
     private PlaylistMarkEnum MarkCurrent => Mark ?? PlaylistMarkEnum.None;
+
+    [Parameter]
+    public bool? IsPlaying { get; set; }
 
     private void OpenMenu()
     {

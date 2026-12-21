@@ -16,8 +16,8 @@
     </a>
     @if (OnPlay.HasDelegate)
     {
-        <button type="button" class="play" aria-label="@PlayLabel" @onclick="OnPlay">
-            <MaterialIcon Icon="play_arrow" Size="IconSizeEnum.Medium"/>
+        <button type="button" class="play" aria-label="@PlayLabel" @onclick="ClickPlayHandler">
+            <MaterialIcon Icon="@PlayIcon" Size="IconSizeEnum.Medium"/>
         </button>
     }
 </div>
@@ -27,16 +27,27 @@
     [Parameter, EditorRequired]
     public ResponsePlaylist Playlist { get; set; }
 
-    // Whether the playlist is playing, downloading or downloaded.
+    // Whether the playlist is downloading or downloaded.
     [Parameter]
     public PlaylistMarkEnum? Mark { get; set; }
     private PlaylistMarkEnum MarkCurrent => Mark ?? PlaylistMarkEnum.None;
 
+    // Whether the playlist is playing right now: its play button is then a pause button.
+    [Parameter]
+    public bool? IsPlaying { get; set; }
+    private bool IsPlayingCurrent => IsPlaying ?? false;
+
     [Parameter]
     public EventCallback OnPlay { get; set; }
 
+    [Parameter]
+    public EventCallback OnPause { get; set; }
+
+    private Task ClickPlayHandler() => IsPlayingCurrent ? OnPause.InvokeAsync() : OnPlay.InvokeAsync();
+
+    private string PlayIcon => IsPlayingCurrent ? "pause" : "play_arrow";
     private string Href => $"playlist/{Playlist.ID}";
-    private string PlayLabel => string.Format(AppTexts.PlaylistCardPlay, Playlist.Name);
+    private string PlayLabel => string.Format(IsPlayingCurrent ? AppTexts.PlaylistCardPause : AppTexts.PlaylistCardPlay, Playlist.Name);
     private string CountText => Playlist.EntryCount.ToCountText(AppTexts.OrganiseItemCountOne, AppTexts.OrganiseItemCount);
     private string DurationText => ((TimeSpan?)Playlist.Duration).ToDurationText();
 

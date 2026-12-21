@@ -5,7 +5,12 @@
 
 <div @ref="_refComponent" class="@CssClass" @onclick="DropdownOpenClickHandler">
     <input @ref="_refInput" id="@IDCurrent" class="input" autocomplete="off" name="@GetName()" size="@SizeCurrent" value="@TextCurrent"
-           role="combobox" aria-autocomplete="list" aria-expanded="@AriaExpanded" aria-controls="@ListID" aria-activedescendant="@ActiveOptionID"/>
+           role="combobox" aria-autocomplete="list" aria-expanded="@AriaExpanded" aria-controls="@ListID" aria-activedescendant="@ActiveOptionID" data-suffixed="@HasSuffix"/>
+
+    @if (SuffixContent is not null)
+    {
+        <span class="suffix">@SuffixContent</span>
+    }
 
     @if (_isDropdownOpen)
     {
@@ -86,6 +91,11 @@
 
     [Parameter]
     public Func<TOption?, string>? DisplaySelector { get; set; }
+
+    // What sits inside the box after the text, such as the icon of a check. It is laid over the end of the input, which leaves room for it.
+    [Parameter]
+    public RenderFragment? SuffixContent { get; set; }
+    private bool HasSuffix => SuffixContent is not null;
 
     [Parameter]
     public string? MinLengthText { get; set; }

@@ -3,6 +3,7 @@ using System.Text;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 using Noxy.NET.PoE2ItemFilter.API.Configurations;
+using Noxy.NET.PoE2ItemFilter.API.Models;
 using Noxy.NET.PoE2ItemFilter.Application.Interfaces;
 using Noxy.NET.PoE2ItemFilter.Application.Models.Publications;
 
@@ -19,9 +20,11 @@ public class PublicationController(IPublicationStore store, IPackageCodec codec,
 
     [HttpPost]
     [RequestSizeLimit(32 * 1024 * 1024)]
-    public async Task<ActionResult<PublicationInfo>> Publish(PublicationPublish publish, CancellationToken cancellationToken)
+    public async Task<ActionResult<PublicationInfo>> Publish(RequestPublicationPublish request, CancellationToken cancellationToken)
     {
-        if (publish.Name is null || publish.Name.Length > NameLengthLimit || publish.Json is null) return Problem(statusCode: StatusCodes.Status400BadRequest, title: "The publication is not complete.");
+        if (request.Name is not { } name || name.Length > NameLengthLimit || request.Json is not { } json) return Problem(statusCode: StatusCodes.Status400BadRequest, title: "The publication is not complete.");
+
+        PublicationPublish publish = new(request.PublicationID, request.BaseVersion, request.Kind, request.RootID, name, json);
         if (Encoding.UTF8.GetByteCount(publish.Json) > config.Value.MaxPackageBytes) return Problem(statusCode: StatusCodes.Status413PayloadTooLarge, title: "This is too large to publish.");
 
         // The same check a subscriber's app does, so a bad package never gets stored.

@@ -101,6 +101,25 @@ public sealed class FakeApiClient : IApiClient
         return Task.FromResult(new ResponseLyrics { ID = id, Title = request.Title, IsTimed = false, SongCount = 0, TimeModified = DateTime.UtcNow });
     }
 
+    // What LookUpLyrics answers, and the terms asked for in order.
+    public List<ResponseLyricsLookup> LyricsLookupAnswer { get; set; } = [];
+
+    public List<(string? Title, string? Artist, string? Album)> LyricsLookupCallList { get; } = [];
+
+    public Task<List<ResponseLyricsLookup>> LookUpLyrics(string? title, string? artist, string? album)
+    {
+        LyricsLookupCallList.Add((title, artist, album));
+        return Task.FromResult(LyricsLookupAnswer);
+    }
+
+    public List<RequestCreateLyrics> LyricsCreateCallList { get; } = [];
+
+    public Task<ResponseLyrics> CreateLyrics(RequestCreateLyrics request)
+    {
+        LyricsCreateCallList.Add(request);
+        return Task.FromResult(new ResponseLyrics { ID = Guid.CreateVersion7(), Title = request.Title, IsTimed = false, SongCount = 0, TimeModified = DateTime.UtcNow });
+    }
+
     public Task<ResponseLyricsLimits> GetLyricsLimits()
     {
         return Task.FromResult(LyricsLimits);

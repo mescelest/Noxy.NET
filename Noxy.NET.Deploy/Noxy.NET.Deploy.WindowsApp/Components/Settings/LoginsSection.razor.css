@@ -1,0 +1,10 @@
+.login {
+    display: flex;
+    align-items: center;
+    column-gap: var(--size-gap-xs);
+}
+
+.login ::deep > .InputControlPath {
+    flex: 1 1 auto;
+    min-width: 0;
+}

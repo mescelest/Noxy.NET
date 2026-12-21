@@ -1,0 +1,29 @@
+@inject IState<PromptState> StatePrompt
+@inject PromptService Prompts
+@inherits Noxy.NET.Shared.UI.Abstractions.BaseComponentElementFluxor
+
+<Dialog @attributes="AdditionalAttributes" class="@CssClass" Size="DialogSizeEnum.Small" IsRequired="true" Open="IsOpen" OpenChanged="OpenChangedHandler">
+    <h2 class="title">@AppTexts.HostKeyTitle</h2>
+    <p class="message">@AppTexts.HostKeyMessage</p>
+    <p class="fingerprint">@Fingerprint</p>
+    <div class="actions">
+        <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" @onclick="ClickCancelHandler">@AppTexts.Cancel</Button>
+        <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" @onclick="ClickTrustHandler">@AppTexts.HostKeyTrust</Button>
+    </div>
+</Dialog>
+
+@code {
+
+    private string? Fingerprint => StatePrompt.Value.HostKeyFingerprint;
+    private bool IsOpen => Fingerprint is not null;
+
+    private void OpenChangedHandler(bool open)
+    {
+        if (!open && IsOpen) Prompts.AnswerHostKey(false);
+    }
+
+    private void ClickCancelHandler() => Prompts.AnswerHostKey(false);
+
+    private void ClickTrustHandler() => Prompts.AnswerHostKey(true);
+
+}

@@ -1,0 +1,37 @@
+@inject DeployWorkspace Workspace
+@inject IToastService Toasts
+@inherits Noxy.NET.Shared.UI.Abstractions.BaseComponentElementFluxor
+
+@* The app on its server: what its service is called and the domain it is served under. Every field is kept as soon as it is left. *@
+<Card @attributes="AdditionalAttributes" class="@CssClass" Title="@AppTexts.ServiceTitle" Description="@AppTexts.ServiceHelp">
+    <CardRow Wide="true" Label="@AppTexts.ServiceName" Help="@AppTexts.ServiceNameHint">
+        <InputControlText aria-label="@AppTexts.ServiceName" @bind-Value:get="Server.Service" @bind-Value:set="ChangeServiceHandler"/>
+    </CardRow>
+
+    <CardRow Wide="true" Label="@AppTexts.DomainName" Help="@AppTexts.DomainHint">
+        <InputControlText aria-label="@AppTexts.DomainName" @bind-Value:get="Server.Domain" @bind-Value:set="ChangeDomainHandler"/>
+    </CardRow>
+</Card>
+
+@code {
+
+    [Parameter, EditorRequired]
+    public DeployApp App { get; set; } = null!;
+
+    private ServerSettings Server => Workspace.Settings.ServerFor(App);
+
+    private void ChangeServiceHandler(string? service)
+    {
+        string name = (service ?? string.Empty).Trim();
+        if (!ServiceName.IsValid(name))
+        {
+            Toasts.ShowError(AppTexts.ServiceNameInvalid);
+            return;
+        }
+
+        Workspace.Save(Workspace.Settings.WithServer(App, Server with { Service = name }));
+    }
+
+    private void ChangeDomainHandler(string? domain) => Workspace.Save(Workspace.Settings.WithServer(App, Server with { Domain = (domain ?? string.Empty).Trim() }));
+
+}

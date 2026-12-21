@@ -28,7 +28,7 @@
                 <ul>
                     @foreach (ResponsePlaylist playlist in _model.RecentList)
                     {
-                        <PlaylistTile @key="playlist.ID" Playlist="playlist" Mark="MarkOf(playlist)"/>
+                        <PlaylistTile @key="playlist.ID" Playlist="playlist" Mark="MarkOf(playlist)" IsPlaying="IsPlaying(playlist)"/>
                     }
                 </ul>
             </section>
@@ -48,6 +48,7 @@
     private Dictionary<Guid, PlaylistMarkEnum> _markMap = [];
 
     private PlaylistMarkEnum MarkOf(ResponsePlaylist playlist) => _markMap.GetValueOrDefault(playlist.ID);
+    private bool IsPlaying(ResponsePlaylist playlist) => ServiceMark.PlayingPlaylistID == playlist.ID;
 
     protected override async Task OnInitializedAsync()
     {

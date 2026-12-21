@@ -2,6 +2,7 @@ using System.Text;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 using Noxy.NET.PoE2ItemFilter.API.Configurations;
+using Noxy.NET.PoE2ItemFilter.API.Models;
 using Noxy.NET.PoE2ItemFilter.Application.Interfaces;
 using Noxy.NET.PoE2ItemFilter.Application.Models.Sync;
 using Noxy.NET.PoE2ItemFilter.Storage;
@@ -27,10 +28,11 @@ public class LibraryController(IServerLibraryStore store, LibraryItemCodec codec
 
     [HttpPut]
     [RequestSizeLimit(32 * 1024 * 1024)]
-    public async Task<ActionResult<PushResult>> Put(LibraryPush push, CancellationToken cancellationToken)
+    public async Task<ActionResult<PushResult>> Put(RequestLibraryPush request, CancellationToken cancellationToken)
     {
-        if (push.ChangeList is null || push.ChangeList.Any(x => x is null)) return Problem(statusCode: StatusCodes.Status400BadRequest, title: "The changes are missing.");
+        if (request.ChangeList is null || request.ChangeList.Contains(null)) return Problem(statusCode: StatusCodes.Status400BadRequest, title: "The changes are missing.");
 
+        LibraryPush push = new(request.BaseRevision, [.. request.ChangeList.OfType<LibraryItem>()]);
         if (push.ChangeList.Count > config.Value.MaxItemsPerPush || push.ChangeList.Any(IsTooBig))
         {
             return Problem(statusCode: StatusCodes.Status413PayloadTooLarge, title: "The push is too large.");

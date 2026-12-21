@@ -1,5 +1,6 @@
 @inject IDispatcher Dispatcher
 @inject IState<FilterRecoveryState> State
+@using System.Globalization
 @inherits Noxy.NET.Shared.UI.Abstractions.BaseComponentElementFluxor
 
 @if (Offer is not null)
@@ -17,7 +18,7 @@
 
     private RecoveryCopy? Offer => State.Value.Offer;
 
-    private string TextOffer => string.Format(AppTexts.ChangesToYourLibraryWereNot, CountText.Of(Offer?.Library.FilterList.Count ?? 0, AppTexts.NounFilter), Offer?.SavedAt.ToLocalTime().ToString("f"));
+    private string TextOffer => string.Format(AppTexts.ChangesToYourLibraryWereNot, CountText.Of(Offer?.Library.FilterList.Count ?? 0, AppTexts.NounFilter), Offer?.SavedAt.ToLocalTime().ToString("f", CultureInfo.CurrentCulture));
 
     private void OnButtonRestoreClick()
     {

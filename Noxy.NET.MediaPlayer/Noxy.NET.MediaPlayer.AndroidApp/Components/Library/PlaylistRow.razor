@@ -9,7 +9,7 @@
             <span class="count">@CountText</span>
         </span>
     </a>
-    <PlaylistMarkIcon Mark="MarkCurrent"/>
+    <PlaylistMarkIcon Mark="MarkCurrent" IsPlaying="IsPlaying"/>
     <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" IsIcon="true" title="@MoreText" aria-label="@MoreText" @onclick="OpenMenu">
         <MaterialIcon Icon="more_vert" Size="IconSizeEnum.Medium"/>
     </Button>
@@ -24,6 +24,9 @@
     [Parameter]
     public PlaylistMarkEnum? Mark { get; set; }
     private PlaylistMarkEnum MarkCurrent => Mark ?? PlaylistMarkEnum.None;
+
+    [Parameter]
+    public bool? IsPlaying { get; set; }
 
     private void OpenMenu()
     {

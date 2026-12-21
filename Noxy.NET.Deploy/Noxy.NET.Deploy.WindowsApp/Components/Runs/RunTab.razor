@@ -1,0 +1,106 @@
+@inject RunService Runner
+@inject IJSRuntime JS
+@inherits Noxy.NET.Shared.UI.Abstractions.BaseComponentElementFluxor
+
+<section @attributes="AdditionalAttributes" class="@CssClass" aria-label="@Run.PlanName">
+    <header class="head">
+        <h2 class="title text-ellipsis">@Run.PlanName</h2>
+        <span class="spacer"></span>
+        @if (Run.IsRunning)
+        {
+            <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Error" @onclick="ClickCancelHandler">@StopText</Button>
+        }
+    </header>
+
+    <ol class="steps">
+        @foreach (StepView step in Run.StepList)
+        {
+            <li class="step" data-running="@IsStepRunning(step)" data-done="@IsStepDone(step)" data-failed="@IsStepFailed(step)" data-skipped="@IsStepSkipped(step)">
+                <MaterialIcon Icon="@IconOf(step)" Size="IconSizeEnum.Small"/>
+                <span class="name text-ellipsis">@step.Name</span>
+            </li>
+        }
+    </ol>
+
+    @if (HasResult)
+    {
+        <p class="result" data-failed="@IsFailed" data-cancelled="@IsCancelled">@ResultText</p>
+    }
+
+    <div class="log" @ref="_log" role="log" aria-label="@AppTexts.Log">
+        @foreach (LogLine line in Run.LineList)
+        {
+            <LogLineView Line="line"/>
+        }
+    </div>
+</section>
+
+@code {
+
+    private ElementReference _log;
+    private IJSObjectReference? _module;
+    private Guid _shownID;
+    private int _shownCount = -1;
+
+    [Parameter, EditorRequired]
+    public RunView Run { get; set; } = null!;
+
+    private bool IsStream => Run.Kind == RunKindEnum.Stream;
+    private string StopText => IsStream ? AppTexts.StopStream : AppTexts.CancelRun;
+    private bool HasResult => Run.Result is not null;
+    private bool IsFailed => Run.Result == RunResultEnum.Failed;
+    private bool IsCancelled => Run.Result == RunResultEnum.Cancelled;
+
+    private string ResultText => Run.Result switch
+    {
+            RunResultEnum.Succeeded => AppTexts.RunSucceeded,
+            RunResultEnum.Failed => string.Format(AppTexts.RunFailed, Run.Message),
+            RunResultEnum.Cancelled => AppTexts.RunCancelled,
+            null => string.Empty,
+            _ => throw new InvalidEnumArgumentException(nameof(Run.Result), (int)Run.Result.Value, typeof(RunResultEnum))
+    };
+
+    private static bool IsStepRunning(StepView step) => step.State == StepStateEnum.Running;
+    private static bool IsStepDone(StepView step) => step.State == StepStateEnum.Done;
+    private static bool IsStepFailed(StepView step) => step.State == StepStateEnum.Failed;
+    private static bool IsStepSkipped(StepView step) => step.State == StepStateEnum.Skipped;
+
+    private static string IconOf(StepView step) => step.State switch
+    {
+            StepStateEnum.Waiting => "radio_button_unchecked",
+            StepStateEnum.Running => "play_circle",
+            StepStateEnum.Done => "check_circle",
+            StepStateEnum.Failed => "error",
+            StepStateEnum.Skipped => "remove_circle_outline",
+            _ => throw new InvalidEnumArgumentException(nameof(step), (int)step.State, typeof(StepStateEnum))
+    };
+
+    // The newest line stays in view while lines come in, and a tab that is shown again starts at its end.
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        await base.OnAfterRenderAsync(firstRender);
+        if (Run.ID == _shownID && Run.LineList.Count == _shownCount) return;
+
+        _shownID = Run.ID;
+        _shownCount = Run.LineList.Count;
+        _module ??= await JS.InvokeAsync<IJSObjectReference>("import", JS.GetComponentPath(typeof(RunTab), local: true));
+        await _module.InvokeVoidAsync("ScrollToEnd", _log);
+    }
+
+    protected override async ValueTask DisposeAsyncCore(bool disposing)
+    {
+        if (disposing && _module is not null)
+        {
+            try
+            {
+                await _module.DisposeAsync();
+            }
+            catch (JSDisconnectedException) { }
+        }
+
+        await base.DisposeAsyncCore(disposing);
+    }
+
+    private void ClickCancelHandler() => Runner.Cancel(Run.ID);
+
+}

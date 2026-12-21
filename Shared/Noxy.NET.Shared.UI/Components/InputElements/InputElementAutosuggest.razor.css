@@ -40,3 +40,17 @@
     background-color: Highlight;
 }
 
+
+/* The icon sits over the end of the input, centred in its height, and the text stops before it. */
+.suffix {
+    display: flex;
+    align-items: center;
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    inset-inline-end: var(--size-gap-xxs, 0.5rem);
+}
+
+.input[data-suffixed] {
+    padding-inline-end: calc(var(--size-gap-xxs, 0.5rem) + var(--size-icon-xs) + var(--size-gap-xxs, 0.5rem));
+}

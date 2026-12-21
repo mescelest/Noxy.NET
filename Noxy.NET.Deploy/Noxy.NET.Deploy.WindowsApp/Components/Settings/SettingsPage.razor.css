@@ -1,0 +1,10 @@
+.SettingsPage {
+    display: flex;
+    flex-flow: column;
+}
+
+/* The cards fill the width: as many columns as fit, and the page scrolls when they do not. */
+.SettingsPage ::deep > .fields {
+    flex: 1 1 auto;
+    min-height: 0;
+}

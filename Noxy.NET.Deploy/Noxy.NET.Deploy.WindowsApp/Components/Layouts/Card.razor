@@ -1,0 +1,39 @@
+@inherits BaseComponentElement
+
+@* The card of the MediaPlayer's settings page: a title with a line under it, then its content. What the card is for is the tooltip of an icon next to the title, so it does not take room from the content. Every card of Deploy is this one. *@
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    <div class="head">
+        <h2 class="title text-ellipsis" title="@Title">@Title</h2>
+        @if (HasDescription)
+        {
+            <span class="info" role="img" title="@Description" aria-label="@Description" tabindex="0">
+                <MaterialIcon Icon="info" Size="IconSizeEnum.Small"/>
+            </span>
+        }
+        <span class="spacer"></span>
+        @HeaderContent
+    </div>
+    <div class="content">
+        @ChildContent
+    </div>
+</div>
+
+@code {
+
+    [Parameter, EditorRequired]
+    public string Title { get; set; } = string.Empty;
+
+    // What the card is for: the tooltip of the icon next to the title.
+    [Parameter]
+    public string? Description { get; set; }
+
+    // At the end of the title row: what can be done with the whole card (Run).
+    [Parameter]
+    public RenderFragment? HeaderContent { get; set; }
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    private bool HasDescription => !string.IsNullOrEmpty(Description);
+
+}

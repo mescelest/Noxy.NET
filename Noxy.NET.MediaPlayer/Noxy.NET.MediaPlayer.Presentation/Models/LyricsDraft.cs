@@ -1,5 +1,6 @@
 using System.Globalization;
 using Noxy.NET.MediaPlayer.Application.Models.Lyrics;
+using Noxy.NET.MediaPlayer.Domain.Responses.Lyrics;
 
 namespace Noxy.NET.MediaPlayer.Presentation.Models;
 
@@ -48,6 +49,20 @@ public sealed class LyricsDraft
     public void MarkSaved()
     {
         _savedText = ToText();
+    }
+
+    // Puts a match of the online lookup in the draft: its lines replace the lines (and its offset replaces the offset, since the stamps go with it), and the title, artist and album are filled in where the draft has none. Nothing is saved.
+    public void ImportLookup(ResponseLyricsLookup candidate)
+    {
+        LyricsDraft imported = FromText(candidate.Text);
+
+        _lineList.Clear();
+        _lineList.AddRange(imported._lineList);
+        OffsetMilliseconds = imported.OffsetMilliseconds;
+
+        if (string.IsNullOrWhiteSpace(Title)) Title = candidate.Title;
+        if (string.IsNullOrWhiteSpace(Artist)) Artist = candidate.Artist;
+        if (string.IsNullOrWhiteSpace(Album)) Album = candidate.Album;
     }
 
     // A new line with no time, at the index (the end when none, held inside the list).

@@ -4,6 +4,7 @@
 @inject IPlayerService ServicePlayer
 @inject ISettingService ServiceSetting
 @inject IState<FeatureLibraryState> StateLibrary
+@inject IState<FeatureSessionState> StateSession
 @inject IToastService ServiceToast
 @inject NavigationManager Navigation
 @inherits Noxy.NET.Shared.UI.Abstractions.BaseComponentPageFluxor
@@ -35,6 +36,8 @@
                     </ChildContent>
                     <EndContent>
                         <ButtonList>
+                            <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" disabled="@StateSession.Value.IsOffline" @onclick="ClickImportHandler">
+                                <MaterialIcon Icon="download" Size="IconSizeEnum.Small"/>@AppTexts.LyricsLookupImport</Button>
                             <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Warning" disabled="@IsDiscardDisabled" @onclick="ClickDiscardHandler">
                                 <MaterialIcon Icon="undo" Size="IconSizeEnum.Small"/>@AppTexts.LyricsEditDiscard</Button>
                             <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" Loading="_isSaving" disabled="@(!CanSave)" @onclick="ClickSaveHandler">
@@ -83,6 +86,9 @@
     <LyricsPasteDialog @bind-Open="_pasting" OnPaste="Paste"/>
     <LyricsShiftDialog @bind-Open="_shifting" OnShift="Shift"/>
     <LinkSongsDialog @bind-Open="_linking" LyricsID="Id"/>
+    <LyricsLookupDialog @bind-Open="_isLookingUp" Terms="LookupTerms" ConfirmText="@AppTexts.LyricsLookupImport" OnChosen="ChooseLookup"/>
+    <ConfirmActionDialog @bind-Open="_confirmingImport" Title="@AppTexts.LyricsLookupImportReplaceTitle" Message="@AppTexts.LyricsLookupImportReplaceMessage" AcceptText="@AppTexts.LyricsLookupImportReplaceAccept" AcceptStatus="StatusEnum.Error"
+                         OnSubmit="ImportChosen"/>
     <ConfirmActionDialog @bind-Open="_confirmingReplace" Title="@AppTexts.LyricsEditReplaceTitle" Message="@AppTexts.LyricsEditReplaceMessage" AcceptText="@AppTexts.LyricsEditReplaceAccept" AcceptStatus="StatusEnum.Error" OnSubmit="SaveReplacing"/>
     <UnsavedChangesDialog @bind-Open="_confirmingLeave" CanSave="CanSave" OnSave="SaveAndLeave" OnDiscard="LeaveAnyway"/>
 </div>
@@ -102,6 +108,9 @@
     private bool _pasting;
     private bool _shifting;
     private bool _linking;
+    private bool _isLookingUp;
+    private bool _confirmingImport;
+    private ResponseLyricsLookup? _importCandidate;
     private bool _confirmingReplace;
     private bool _confirmingLeave;
     private bool _isLeaving;
@@ -384,6 +393,43 @@
     {
         _draft?.Shift(_shiftKeyList, delta);
         return Task.CompletedTask;
+    }
+
+    // The fields of the draft, or the first coupled song's tags when the draft has no title or artist yet.
+    private LyricsLookupTerms LookupTerms
+    {
+        get
+        {
+            if (_draft is null) return LyricsLookupTerms.None;
+
+            LyricsLookupTerms terms = LyricsLookupTerms.From(_draft);
+
+            return terms.IsEmpty && SongList.Count > 0 ? LyricsLookupTerms.From(SongList[0]) : terms;
+        }
+    }
+
+    private void ClickImportHandler() => _isLookingUp = true;
+
+    // Lines that are there are replaced only after the user said so; an empty editor takes the match at once.
+    private void ChooseLookup((ResponseLyricsLookup Candidate, LyricsLookupTerms Terms) choice)
+    {
+        _importCandidate = choice.Candidate;
+        if (_draft is { LineList.Count: > 0 }) _confirmingImport = true;
+        else Import();
+    }
+
+    private void ImportChosen(bool _) => Import();
+
+    // The match goes into the draft only; nothing is saved until the user saves.
+    private void Import()
+    {
+        if (_draft is null || _importCandidate is not { } candidate) return;
+
+        _draft.ImportLookup(candidate);
+        _importCandidate = null;
+        _isTyping = false;
+        _newKey = null;
+        _selection = _selection.Clear();
     }
 
     private void ClickDiscardHandler()

@@ -1,0 +1,66 @@
+.AppLayout {
+    display: flex;
+    flex-flow: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.content {
+    position: relative;
+    display: flex;
+    flex-flow: row;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+}
+
+aside {
+    display: flex;
+    flex-flow: column;
+    flex: 0 0 auto;
+    overflow: auto;
+}
+
+aside.left {
+    position: relative;
+    z-index: 2;
+    width: var(--size-column);
+    border-right: var(--size-border-width-sm) solid var(--color-offset-primary-md);
+}
+
+aside:not([data-open]) {
+    display: none;
+}
+
+main {
+    display: flex;
+    flex-flow: column;
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
+    overflow: auto;
+}
+
+.scrim {
+    display: none;
+}
+
+/* A sidebar that lies over the content instead of beside it. */
+.AppLayout[data-left-overlay] aside.left {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    background: var(--color-primary);
+}
+
+.scrim[data-open] {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    padding: 0;
+    border: none;
+    background: color-mix(in srgb, var(--color-dark) 60%, transparent);
+    cursor: default;
+}

@@ -1,0 +1,56 @@
+@inherits BaseComponentElement
+
+<PageHeader @attributes="AdditionalAttributes" class="@CssClass" Name="@Title">
+    <ChildContent>
+        <div class="status" role="status" aria-label="@Headline" title="@Headline" data-checked="@IsChecked" data-good="@IsGood">
+            <MaterialIcon Icon="@StatusIcon" Size="IconSizeEnum.Small"/>
+            @if (IsChecked)
+            {
+                <span class="headline">@Headline</span>
+            }
+            @if (HasDetail)
+            {
+                <span class="detail">@Detail</span>
+            }
+        </div>
+    </ChildContent>
+    <EndContent>
+        @ChildContent
+        <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" disabled="@Disabled" @onclick="ClickRefreshHandler">@AppTexts.CheckStatus</Button>
+    </EndContent>
+</PageHeader>
+
+@code {
+
+    [Parameter, EditorRequired]
+    public string Title { get; set; } = string.Empty;
+
+    [Parameter, EditorRequired]
+    public string Headline { get; set; } = string.Empty;
+
+    [Parameter]
+    public string? Detail { get; set; }
+
+    [Parameter]
+    public bool IsGood { get; set; }
+
+    // Whether the status was read yet: before that it is only a muted icon.
+    [Parameter]
+    public bool IsChecked { get; set; }
+
+    [Parameter]
+    public bool Disabled { get; set; }
+
+    [Parameter]
+    public EventCallback OnRefresh { get; set; }
+
+    // The general actions of the target (restart, the live log), beside Check status.
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    private bool HasDetail => !string.IsNullOrEmpty(Detail);
+    private string StatusIcon => IsChecked ? (IsGood ? "check_circle" : "cancel") : "help";
+
+    private Task ClickRefreshHandler() => OnRefresh.InvokeAsync();
+
+}

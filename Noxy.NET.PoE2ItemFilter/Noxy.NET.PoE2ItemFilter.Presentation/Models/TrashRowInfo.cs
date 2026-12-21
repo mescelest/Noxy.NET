@@ -1,5 +1,6 @@
 using Noxy.NET.PoE2ItemFilter.Domain.Enums;
 using Noxy.NET.PoE2ItemFilter.Domain.Models;
+using Noxy.NET.PoE2ItemFilter.Domain.Resources;
 
 namespace Noxy.NET.PoE2ItemFilter.Presentation.Models;
 
@@ -23,9 +24,9 @@ public sealed record TrashRowInfo(Guid EntryID, LibraryItemKindEnum Kind, string
             LibraryItemKindEnum.Color => library.TryGetBlock(ownerID, out _),
             LibraryItemKindEnum.Block => library.TryGetGroup(ownerID, out _),
             LibraryItemKindEnum.Group => library.TryGetFilter(ownerID, out _),
-            LibraryItemKindEnum.Filter => throw new ArgumentOutOfRangeException(nameof(kind), kind, "A filter was used by nothing: it has no place to go back to."),
-            LibraryItemKindEnum.Link => throw new ArgumentOutOfRangeException(nameof(kind), kind, "A link is not an item the user works with."),
-            _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "Not a kind of library item.")
+            LibraryItemKindEnum.Filter => throw new ArgumentOutOfRangeException(nameof(kind), kind, DomainTexts.AFilterWasUsedByNothingItHasNoPlaceToGoBackTo),
+            LibraryItemKindEnum.Link => throw new ArgumentOutOfRangeException(nameof(kind), kind, DomainTexts.ALinkIsNotAnItemTheUserWorksWith),
+            _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, DomainTexts.NotAKindOfLibraryItem)
         };
     }
 }

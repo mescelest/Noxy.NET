@@ -135,6 +135,21 @@ public sealed class FakeLyricsRepository(FakeStore store) : ILyricsRepository
         return Task.FromResult(wantedList.Count);
     }
 
+    public Task CoupleSong(Guid userID, Guid lyricsID, Guid mediaFileID, DateTime now, CancellationToken cancellationToken = default)
+    {
+        EntityMediaFile song = store.MediaFileList.FirstOrDefault(x => x.ID == mediaFileID && x.UserID == userID) ?? throw new MediaNotFoundException();
+
+        _pendingSongActionList.Add(() =>
+        {
+            if (song.LyricsID == lyricsID) return;
+
+            song.LyricsID = lyricsID;
+            song.TimeModified = now;
+        });
+
+        return Task.CompletedTask;
+    }
+
     public Task MoveSongList(Guid fromLyricsID, Guid toLyricsID, DateTime now, CancellationToken cancellationToken = default)
     {
         foreach (EntityMediaFile song in store.MediaFileList.Where(x => x.LyricsID == fromLyricsID).ToList())

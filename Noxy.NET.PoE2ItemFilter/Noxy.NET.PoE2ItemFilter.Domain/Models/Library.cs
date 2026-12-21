@@ -81,8 +81,8 @@ public record Library
             LibraryItemKindEnum.Block => TryGetBlock(id, out _),
             LibraryItemKindEnum.Group => TryGetGroup(id, out _),
             LibraryItemKindEnum.Filter => TryGetFilter(id, out _),
-            LibraryItemKindEnum.Link => throw new ArgumentOutOfRangeException(nameof(kind), kind, "A link is not an item the user works with."),
-            _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "Not a kind of library item.")
+            LibraryItemKindEnum.Link => throw new ArgumentOutOfRangeException(nameof(kind), kind, DomainTexts.ALinkIsNotAnItemTheUserWorksWith),
+            _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, DomainTexts.NotAKindOfLibraryItem)
         };
     }
 
@@ -113,8 +113,8 @@ public record Library
             LibraryItemKindEnum.Block => [.. GroupList.Where(g => g.BlockIDList.Contains(id)).Select(g => g.ID)],
             LibraryItemKindEnum.Group => [.. FilterList.Where(f => f.Uses(id)).Select(f => f.ID)],
             LibraryItemKindEnum.Filter => [],
-            LibraryItemKindEnum.Link => throw new ArgumentOutOfRangeException(nameof(kind), kind, "A link is not an item the user works with."),
-            _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "Not a kind of library item.")
+            LibraryItemKindEnum.Link => throw new ArgumentOutOfRangeException(nameof(kind), kind, DomainTexts.ALinkIsNotAnItemTheUserWorksWith),
+            _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, DomainTexts.NotAKindOfLibraryItem)
         };
     }
 

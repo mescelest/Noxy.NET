@@ -1,4 +1,5 @@
 using Noxy.NET.PoE2ItemFilter.Domain.Enums;
+using Noxy.NET.PoE2ItemFilter.Domain.Resources;
 using Noxy.NET.PoE2ItemFilter.Presentation.Text;
 
 namespace Noxy.NET.PoE2ItemFilter.Presentation.Models;
@@ -27,11 +28,11 @@ public static class DeleteConsequenceText
             case LibraryItemKindEnum.Group:
                 return userCount == 0 ? NothingOf(isSeveral) : string.Format(PresentationTexts.WillBeRemovedFrom, it, CountText.Of(userCount, PresentationTexts.NounFilter));
             case LibraryItemKindEnum.Filter:
-                return userCount == 0 ? NothingOf(isSeveral) : throw new ArgumentOutOfRangeException(nameof(userCount), userCount, "A filter is used by nothing.");
+                return userCount == 0 ? NothingOf(isSeveral) : throw new ArgumentOutOfRangeException(nameof(userCount), userCount, DomainTexts.AFilterIsUsedByNothing);
             case LibraryItemKindEnum.Link:
-                throw new ArgumentOutOfRangeException(nameof(kind), kind, "A link is not an item the user works with.");
+                throw new ArgumentOutOfRangeException(nameof(kind), kind, DomainTexts.ALinkIsNotAnItemTheUserWorksWith);
             default:
-                throw new ArgumentOutOfRangeException(nameof(kind), kind, "Not a kind of library item.");
+                throw new ArgumentOutOfRangeException(nameof(kind), kind, DomainTexts.NotAKindOfLibraryItem);
         }
     }
 
@@ -57,8 +58,8 @@ public static class DeleteConsequenceText
             LibraryItemKindEnum.Block => PresentationTexts.NounBlock,
             LibraryItemKindEnum.Group => PresentationTexts.NounGroup,
             LibraryItemKindEnum.Filter => PresentationTexts.NounFilter,
-            LibraryItemKindEnum.Link => throw new ArgumentOutOfRangeException(nameof(kind), kind, "A link is not an item the user works with."),
-            _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "Not a kind of library item.")
+            LibraryItemKindEnum.Link => throw new ArgumentOutOfRangeException(nameof(kind), kind, DomainTexts.ALinkIsNotAnItemTheUserWorksWith),
+            _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, DomainTexts.NotAKindOfLibraryItem)
         };
     }
 }

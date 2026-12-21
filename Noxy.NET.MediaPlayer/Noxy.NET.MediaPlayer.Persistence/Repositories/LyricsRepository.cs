@@ -102,6 +102,16 @@ public class LyricsRepository(DataContext context, IEntityToTableMapper mapperE2
         return wantedList.Count;
     }
 
+    public async Task CoupleSong(Guid userID, Guid lyricsID, Guid mediaFileID, DateTime now, CancellationToken cancellationToken = default)
+    {
+        // The song is tracked, so the commit saves it.
+        TableMediaFile song = await context.MediaFile.FirstOrDefaultAsync(x => x.ID == mediaFileID && x.UserID == userID, cancellationToken) ?? throw new MediaNotFoundException();
+        if (song.LyricsID == lyricsID) return;
+
+        song.LyricsID = lyricsID;
+        song.TimeModified = now;
+    }
+
     public async Task MoveSongList(Guid fromLyricsID, Guid toLyricsID, DateTime now, CancellationToken cancellationToken = default)
     {
         List<TableMediaFile> songList = await context.MediaFile.Where(x => x.LyricsID == fromLyricsID).ToListAsync(cancellationToken);

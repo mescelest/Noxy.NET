@@ -1,0 +1,80 @@
+.DeploySidebar {
+    display: flex;
+    flex-flow: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    row-gap: var(--size-gap-sm);
+    padding: var(--size-gap-sm);
+}
+
+/* One list for each application. */
+.link-list {
+    display: flex;
+    flex: 0 0 auto;
+    flex-flow: column;
+    row-gap: var(--size-gap-tiny);
+}
+
+/* Takes the room that is left above it, so Runs and Settings stay at the bottom. */
+.footer {
+    margin-block-start: auto;
+    display: flex;
+    flex: 0 0 auto;
+    flex-flow: column;
+    row-gap: var(--size-gap-tiny);
+}
+
+.link-list ::deep > .link, .footer ::deep > .link {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    column-gap: var(--size-gap-xs);
+    min-width: 0;
+    min-height: var(--size-control-sm);
+    padding: var(--size-gap-xxs) var(--size-gap-xs);
+    border-radius: var(--size-border-radius-md);
+    color: var(--color-complementary);
+    text-decoration: none;
+}
+
+.link-list ::deep > .link:hover, .footer ::deep > .link:hover {
+    background: var(--color-offset-primary-md);
+}
+
+.link-list ::deep > .link.active, .footer ::deep > .link.active {
+    background: var(--color-offset-primary-lg);
+}
+
+.link-list ::deep > .link:focus-visible, .footer ::deep > .link:focus-visible {
+    outline: var(--size-border-width-md) solid var(--color-highlight);
+}
+
+/* The heading of the list, as in the other sidebars: small, muted, with a line under it. */
+.link-list-header {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    min-height: var(--size-control-sm);
+    padding: var(--size-gap-xxxs) var(--size-gap-tiny);
+    padding-inline-start: var(--size-gap-xs);
+    margin-block-end: var(--size-gap-xxxs);
+    border-bottom: var(--size-border-width-sm) solid var(--color-offset-primary-lg);
+    color: var(--color-muted);
+    font: var(--font-label);
+    text-transform: uppercase;
+}
+
+/* A dot that says a deploy is going, at the end of the link. */
+.badge {
+    display: none;
+    flex: 0 0 auto;
+    width: var(--size-gap-xs);
+    height: var(--size-gap-xs);
+    margin-inline-start: auto;
+    border-radius: var(--size-border-radius-lg);
+    background: var(--color-highlight);
+}
+
+.badge[data-running] {
+    display: block;
+}

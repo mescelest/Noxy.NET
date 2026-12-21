@@ -5,7 +5,7 @@
     <TemplateInputGroup For="@IDCurrent" DisplayName="@DisplayNameCurrent" Description="@DescriptionCurrent" ErrorList="@ErrorList">
         <InputElementAutosuggest @attributes="InputAttributes" TOption="TOption" OptionSet="OptionList" ID="@IDCurrent" Name="@GetName()" Loading="Loading" Size="Size" DebounceDelay="DebounceDelay"
                                  NoResultText="@NoResultText" MinLengthText="@MinLengthText"
-                                 DisplaySelector="DisplaySelector" OnSearch="OnSearch" Value="@Value" ValueChanged="ValueChanged" ValueExpression="ValueExpression"/>
+                                 DisplaySelector="DisplaySelector" SuffixContent="SuffixContent" OnSearch="OnSearch" Value="@Value" ValueChanged="ValueChanged" ValueExpression="ValueExpression"/>
     </TemplateInputGroup>
 </div>
 
@@ -34,5 +34,9 @@
 
     [Parameter]
     public Func<TOption?, string>? DisplaySelector { get; set; }
+
+    // What sits inside the box after the text, such as the icon of a check.
+    [Parameter]
+    public RenderFragment? SuffixContent { get; set; }
 
 }

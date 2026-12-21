@@ -63,3 +63,11 @@
 .LyricsView ::deep > .EmptyState {
     margin: var(--size-gap-md);
 }
+
+/* The button to find lyrics and the link to the list, one under the other in the middle. */
+.empty-actions {
+    display: flex;
+    flex-flow: column;
+    align-items: center;
+    row-gap: var(--size-gap-sm);
+}

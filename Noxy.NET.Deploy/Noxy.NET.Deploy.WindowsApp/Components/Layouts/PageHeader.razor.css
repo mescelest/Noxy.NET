@@ -1,0 +1,21 @@
+/* The row is as high as a control, and the padding comes on top of that (the height includes the padding). */
+.PageHeader {
+    display: flex;
+    flex: none;
+    flex-flow: row wrap;
+    align-items: center;
+    column-gap: var(--size-gap-sm);
+    row-gap: var(--size-gap-xxs);
+    padding: var(--size-gap-sm) var(--size-gap-md);
+    border-bottom: var(--size-border-width-md) solid var(--color-offset-primary-lg);
+    min-height: calc(var(--size-control-md) + 2 * var(--size-gap-sm) + var(--size-border-width-md));
+}
+
+.end {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: var(--size-gap-xs);
+    margin-inline-start: auto;
+    min-height: var(--size-control-md);
+}

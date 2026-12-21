@@ -1,0 +1,4 @@
+.problem {
+    color: var(--color-error);
+    font: var(--font-label);
+}

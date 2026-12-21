@@ -1133,9 +1133,6 @@ public static string PlaylistColorHue {
             }
         }
 
-        /// <summary>
-        ///     Looks up a localized string similar to Delete.
-        /// </summary>
         public static string PlaylistMarkPlaying {
             get {
                 return ResourceManager.GetString("PlaylistMarkPlaying", resourceCulture);

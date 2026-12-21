@@ -15,8 +15,26 @@
     <data name="ABlock" xml:space="preserve">
         <value>a block</value>
     </data>
+    <data name="AColorUsesNothing" xml:space="preserve">
+        <value>A color uses nothing.</value>
+    </data>
+    <data name="AFilterIsUsedByNothing" xml:space="preserve">
+        <value>A filter is used by nothing.</value>
+    </data>
+    <data name="AFilterIsUsedByNothingItHasNoUsageText" xml:space="preserve">
+        <value>A filter is used by nothing: it has no usage text.</value>
+    </data>
+    <data name="AFilterWasUsedByNothing" xml:space="preserve">
+        <value>A filter was used by nothing.</value>
+    </data>
+    <data name="AFilterWasUsedByNothingItHasNoPlaceToGoBackTo" xml:space="preserve">
+        <value>A filter was used by nothing: it has no place to go back to.</value>
+    </data>
     <data name="AGroup" xml:space="preserve">
         <value>a group</value>
+    </data>
+    <data name="ALinkIsNotAnItemTheUserWorksWith" xml:space="preserve">
+        <value>A link is not an item the user works with.</value>
     </data>
     <data name="Background" xml:space="preserve">
         <value>Background</value>
@@ -42,6 +60,9 @@
     <data name="HideShow" xml:space="preserve">
         <value>Hide → Show</value>
     </data>
+    <data name="IsNotAnAlertSound" xml:space="preserve">
+        <value>{0} is not an alert sound.</value>
+    </data>
     <data name="Moved" xml:space="preserve">
         <value>Moved: {0}</value>
     </data>
@@ -56,6 +77,18 @@
     </data>
     <data name="NewGroup" xml:space="preserve">
         <value>New group</value>
+    </data>
+    <data name="NotAKindOfLibraryItem" xml:space="preserve">
+        <value>Not a kind of library item.</value>
+    </data>
+    <data name="NotARegistrationMode" xml:space="preserve">
+        <value>Not a registration mode.</value>
+    </data>
+    <data name="NotAStatusOfAnInvite" xml:space="preserve">
+        <value>Not a status of an invite.</value>
+    </data>
+    <data name="NothingIsUsedByAColorAColorIsOnlyEverWhatIsUsed" xml:space="preserve">
+        <value>Nothing is used by a color: a color is only ever what is used.</value>
     </data>
     <data name="Off" xml:space="preserve">
         <value>off</value>

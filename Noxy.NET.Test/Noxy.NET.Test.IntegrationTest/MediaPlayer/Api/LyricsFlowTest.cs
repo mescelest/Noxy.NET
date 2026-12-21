@@ -46,6 +46,27 @@ public class LyricsFlowTest
     }
 
     [Fact]
+    public async Task Create_CouplesTheSong_ListsTheLyrics_AndASecondCreateIsAConflictUnlessItReplaces()
+    {
+        await using ApiFactory factory = new();
+        MediaApiClient api = new(factory);
+        ApiAccount user = await api.SignUp("a@example.com");
+        Guid songID = await new ApiSeeder(factory).SeedMediaFile(user.UserID);
+        string body = $$"""{"title":"Africa","artist":"Toto","text":"[00:01.00]I hear the drums","mediaFileID":"{{songID}}"}""";
+
+        HttpResponseMessage created = await api.SendJson(user.Token, HttpMethod.Post, "/Lyrics/Create", body);
+        HttpResponseMessage repeated = await api.SendJson(user.Token, HttpMethod.Post, "/Lyrics/Create", body);
+        HttpResponseMessage replaced = await api.SendJson(user.Token, HttpMethod.Post, "/Lyrics/Create", body.Replace("}", ",\"replace\":true}"));
+
+        Assert.Equal(HttpStatusCode.OK, created.StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict, repeated.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, replaced.StatusCode);
+        ResponseLyrics listed = Assert.Single(await List(api, user));
+        Assert.Equal(("Africa", "Toto", true, 1), (listed.Title, listed.Artist, listed.IsTimed, listed.SongCount));
+        Assert.Equal((await created.ReadJson<ResponseLyrics>()).ID, listed.ID);
+    }
+
+    [Fact]
     public async Task Upload_ThenList_ShowsTheLyrics()
     {
         await using ApiFactory factory = new();

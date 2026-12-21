@@ -1,4 +1,5 @@
 using Noxy.NET.PoE2ItemFilter.Domain.Enums;
+using Noxy.NET.PoE2ItemFilter.Domain.Resources;
 using Noxy.NET.PoE2ItemFilter.Presentation.Text;
 
 namespace Noxy.NET.PoE2ItemFilter.Presentation.Models;
@@ -25,9 +26,9 @@ public static class UsageText
             LibraryItemKindEnum.Color => PresentationTexts.NounBlock,
             LibraryItemKindEnum.Block => PresentationTexts.NounGroup,
             LibraryItemKindEnum.Group => PresentationTexts.NounFilter,
-            LibraryItemKindEnum.Filter => throw new ArgumentOutOfRangeException(nameof(kind), kind, "A filter is used by nothing: it has no usage text."),
-            LibraryItemKindEnum.Link => throw new ArgumentOutOfRangeException(nameof(kind), kind, "A link is not an item the user works with."),
-            _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "Not a kind of library item.")
+            LibraryItemKindEnum.Filter => throw new ArgumentOutOfRangeException(nameof(kind), kind, DomainTexts.AFilterIsUsedByNothingItHasNoUsageText),
+            LibraryItemKindEnum.Link => throw new ArgumentOutOfRangeException(nameof(kind), kind, DomainTexts.ALinkIsNotAnItemTheUserWorksWith),
+            _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, DomainTexts.NotAKindOfLibraryItem)
         };
     }
 }

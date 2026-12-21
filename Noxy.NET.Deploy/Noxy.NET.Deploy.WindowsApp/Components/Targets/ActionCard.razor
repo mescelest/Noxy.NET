@@ -1,0 +1,110 @@
+@inherits BaseComponentElement
+
+<Card @attributes="AdditionalAttributes" class="@CssClass" Title="@Action.Name" Description="@Action.Description">
+    <HeaderContent>
+        <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" disabled="@Disabled" @onclick="ClickRunHandler">@AppTexts.RunAction</Button>
+    </HeaderContent>
+    <ChildContent>
+        @foreach (ActionOption option in Action.Options)
+        {
+            <CardRow @key="option.Key" Label="@option.Name" Help="@option.Help">
+                <InputControlCheckbox Option="true" aria-label="@option.Name" @bind-Value:get="IsTicked(option.Key)" @bind-Value:set="value => ChangeTickHandler(option.Key, value)"/>
+            </CardRow>
+        }
+
+        @if (Action.AsksPort)
+        {
+            <CardRow Label="@AppTexts.ApiPort" Help="@AppTexts.ApiPortHint">
+                <InputControlInteger Size="5" Min="1" Max="65535" aria-label="@AppTexts.ApiPort" @bind-Value="_port"/>
+            </CardRow>
+        }
+
+        @if (Action.Folder is not null)
+        {
+            <CardRow Wide="true" Label="@FolderLabel" Help="@FolderHint">
+                <InputControlPath Kind="PathKindEnum.Folder" BrowseLabel="@FolderLabel" IsMissingExpected="true" aria-label="@FolderLabel" @bind-Value="_folder"/>
+            </CardRow>
+        }
+
+        @if (HasProblem)
+        {
+            <p class="problem">@Problem</p>
+        }
+    </ChildContent>
+</Card>
+
+@code {
+
+    private readonly HashSet<string> _tickedSet = [];
+    private string? _problem;
+    private int? _port;
+    private string? _folder;
+
+    [Parameter, EditorRequired]
+    public DeployAction Action { get; set; } = null!;
+
+    [Parameter]
+    public bool Disabled { get; set; }
+
+    // The port the card starts with, for an action that asks for one.
+    [Parameter]
+    public int? Port { get; set; }
+
+    // The folder the card starts with, for an action that asks for one.
+    [Parameter]
+    public string? Folder { get; set; }
+
+    // The ticked options and the port, when the action may run with them.
+    [Parameter]
+    public EventCallback<ActionInput> OnRun { get; set; }
+
+    private bool HasProblem => _problem is not null;
+    private string? Problem => _problem;
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        _port = Port;
+        _folder = Folder;
+        foreach (ActionOption option in Action.Options.Where(o => o.Selected)) _tickedSet.Add(option.Key);
+    }
+
+    private bool IsTicked(string key) => _tickedSet.Contains(key);
+
+    private void ChangeTickHandler(string key, bool value)
+    {
+        if (value) _tickedSet.Add(key);
+        else _tickedSet.Remove(key);
+        _problem = null;
+    }
+
+    private bool IsPortInvalid => Action.AsksPort && _port is not (>= 1 and <= 65535);
+    private bool IsFolderMissing => Action.Folder is not null && string.IsNullOrWhiteSpace(_folder);
+
+    private string FolderLabel => Action.Folder switch
+    {
+            FolderKindEnum.Install => AppTexts.InstallFolder,
+            FolderKindEnum.Installer => AppTexts.InstallerFolder,
+            FolderKindEnum.Apk => AppTexts.ApkFolder,
+            null => string.Empty,
+            _ => throw new InvalidEnumArgumentException(nameof(Action.Folder), (int)Action.Folder.Value, typeof(FolderKindEnum))
+    };
+
+    private string FolderHint => Action.Folder switch
+    {
+            FolderKindEnum.Install => AppTexts.InstallFolderHint,
+            FolderKindEnum.Installer => AppTexts.InstallerFolderHint,
+            FolderKindEnum.Apk => AppTexts.ApkFolderHint,
+            null => string.Empty,
+            _ => throw new InvalidEnumArgumentException(nameof(Action.Folder), (int)Action.Folder.Value, typeof(FolderKindEnum))
+    };
+
+    private async Task ClickRunHandler()
+    {
+        _problem = IsPortInvalid ? AppTexts.ApiPortInvalid : IsFolderMissing ? AppTexts.FolderRequired : Action.Check(_tickedSet);
+        if (_problem is not null) return;
+
+        await OnRun.InvokeAsync(new(_tickedSet.ToHashSet(), string.Empty, Action.AsksPort ? _port : null, Action.Folder is null ? null : _folder?.Trim()));
+    }
+
+}

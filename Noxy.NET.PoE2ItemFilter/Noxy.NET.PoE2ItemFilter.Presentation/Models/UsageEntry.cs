@@ -1,4 +1,5 @@
 using Noxy.NET.PoE2ItemFilter.Domain.Enums;
+using Noxy.NET.PoE2ItemFilter.Domain.Resources;
 
 namespace Noxy.NET.PoE2ItemFilter.Presentation.Models;
 
@@ -15,9 +16,9 @@ public sealed record UsageEntry(Guid ID, LibraryItemKindEnum Kind, string Name)
                 LibraryItemKindEnum.Block => FilterLocation.BlockPath(null, ID, true),
                 LibraryItemKindEnum.Group => FilterLocation.GroupPath(ID, true),
                 LibraryItemKindEnum.Filter => null,
-                LibraryItemKindEnum.Link => throw new ArgumentOutOfRangeException(nameof(Kind), Kind, "A link is not an item the user works with."),
-                LibraryItemKindEnum.Color => throw new ArgumentOutOfRangeException(nameof(Kind), Kind, "Nothing is used by a color: a color is only ever what is used."),
-                _ => throw new ArgumentOutOfRangeException(nameof(Kind), Kind, "Not a kind of library item.")
+                LibraryItemKindEnum.Link => throw new ArgumentOutOfRangeException(nameof(Kind), Kind, DomainTexts.ALinkIsNotAnItemTheUserWorksWith),
+                LibraryItemKindEnum.Color => throw new ArgumentOutOfRangeException(nameof(Kind), Kind, DomainTexts.NothingIsUsedByAColorAColorIsOnlyEverWhatIsUsed),
+                _ => throw new ArgumentOutOfRangeException(nameof(Kind), Kind, DomainTexts.NotAKindOfLibraryItem)
             };
         }
     }
@@ -30,9 +31,9 @@ public sealed record UsageEntry(Guid ID, LibraryItemKindEnum Kind, string Name)
             LibraryItemKindEnum.Color => LibraryItemKindEnum.Block,
             LibraryItemKindEnum.Block => LibraryItemKindEnum.Group,
             LibraryItemKindEnum.Group => LibraryItemKindEnum.Filter,
-            LibraryItemKindEnum.Filter => throw new ArgumentOutOfRangeException(nameof(kind), kind, "A filter is used by nothing."),
-            LibraryItemKindEnum.Link => throw new ArgumentOutOfRangeException(nameof(kind), kind, "A link is not an item the user works with."),
-            _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "Not a kind of library item.")
+            LibraryItemKindEnum.Filter => throw new ArgumentOutOfRangeException(nameof(kind), kind, DomainTexts.AFilterIsUsedByNothing),
+            LibraryItemKindEnum.Link => throw new ArgumentOutOfRangeException(nameof(kind), kind, DomainTexts.ALinkIsNotAnItemTheUserWorksWith),
+            _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, DomainTexts.NotAKindOfLibraryItem)
         };
     }
 }

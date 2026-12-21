@@ -1,0 +1,49 @@
+.RunTabList {
+    display: flex;
+    flex: 0 0 auto;
+    flex-flow: row;
+    overflow-x: auto;
+    border-bottom: var(--size-border-width-md) solid var(--color-offset-primary-lg);
+}
+
+.tab {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    max-width: calc(var(--size-column) * 0.8);
+    padding-inline-end: var(--size-gap-tiny);
+    border-bottom: var(--size-border-width-md) solid transparent;
+    margin-block-end: calc(-1 * var(--size-border-width-md));
+    color: var(--color-muted);
+}
+
+.tab[data-selected] {
+    border-bottom-color: var(--color-complementary);
+    color: var(--color-complementary);
+}
+
+.tab[data-failed] {
+    color: var(--color-error);
+}
+
+.tab-button {
+    display: flex;
+    align-items: center;
+    column-gap: var(--size-gap-xs);
+    min-width: 0;
+    padding: var(--size-gap-xs) var(--size-gap-xxs) var(--size-gap-xs) var(--size-gap-xs);
+    border: none;
+    background: none;
+    color: inherit;
+    font: var(--font-label);
+    cursor: pointer;
+}
+
+.tab-button:focus-visible {
+    outline: var(--size-border-width-md) solid var(--color-highlight);
+}
+
+.tab ::deep > .close {
+    min-width: var(--size-control-xs);
+    min-height: var(--size-control-xs);
+}

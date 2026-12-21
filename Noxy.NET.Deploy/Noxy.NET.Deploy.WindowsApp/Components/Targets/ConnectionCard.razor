@@ -1,0 +1,142 @@
+@inject DeployWorkspace Workspace
+@inject RunService Runner
+@inject IState<RunState> StateRun
+@using Noxy.NET.Shared.UI.Components.InputVisuals
+@inherits Noxy.NET.Shared.UI.Abstractions.BaseComponentElementFluxor
+
+@* How to reach the machine of one app. Every field is kept as soon as it is left. When the address and the user are there, the server is asked what it is, and the icon in the address says what it answered: a question mark until then, the details or the error as its tooltip. *@
+<Card @attributes="AdditionalAttributes" class="@CssClass" Title="@AppTexts.ConnectionTitle" Description="@AppTexts.ConnectionHelp">
+    <HeaderContent>
+        <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" title="@AppTexts.SetUpKeyLoginHint" disabled="@CannotUseServer" @onclick="ClickSetUpKeyHandler">@AppTexts.SetUpKeyLogin</Button>
+    </HeaderContent>
+    <ChildContent>
+        <CardRow Wide="true" Label="@AppTexts.ServerAddress" Help="@AppTexts.ServerAddressHint">
+            <InputControlText aria-label="@AppTexts.ServerAddress" @bind-Value:get="Server.Address" @bind-Value:set="ChangeAddressHandler">
+                <SuffixContent>
+                    <InputStateIcon State="AddressState" Text="@AddressStateText"/>
+                </SuffixContent>
+            </InputControlText>
+        </CardRow>
+
+        <CardRow Wide="true" Label="@AppTexts.SshUser" Help="@AppTexts.SshUserHint">
+            <div class="field">
+                <InputElementAutosuggest class="user" TOption="string" MinLength="0" Size="1" DebounceDelay="@UserDelayMilliseconds" aria-label="@AppTexts.SshUser" OptionSet="UserSet" OnSearch="SearchUserHandler"
+                                         @bind-Value:get="Server.User" @bind-Value:set="ChooseUserHandler"/>
+                <Button class="manage" Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" IsIcon="true" title="@AppTexts.ManageLogins" aria-label="@AppTexts.ManageLogins" @onclick="ClickManageHandler">
+                    <MaterialIcon Icon="settings" Size="IconSizeEnum.Small"/>
+                </Button>
+            </div>
+        </CardRow>
+
+        @if (HasHostKey)
+        {
+            <CardRow Label="@AppTexts.HostKeyTitle" Help="@Server.HostKeySha256">
+                <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" title="@AppTexts.HostKeyForgetHint" @onclick="ClickForgetHandler">@AppTexts.HostKeyForget</Button>
+            </CardRow>
+        }
+    </ChildContent>
+</Card>
+
+<LoginsDialog @bind-Open="_isLoginsOpen"/>
+
+@code {
+
+    // The pause after the last key before what was typed is taken as the user.
+    private const int UserDelayMilliseconds = 800;
+
+    private bool _isLoginsOpen;
+    private bool _isDetecting;
+    private bool _detectAgain;
+    private string? _detectError;
+
+    [Parameter, EditorRequired]
+    public DeployApp App { get; set; } = null!;
+
+    private ServerSettings Server => Workspace.Settings.ServerFor(App);
+    private HashSet<string> UserSet => [.. Workspace.Settings.LoginList.Select(login => login.User)];
+    private bool CannotUseServer => Server.Address.Length == 0 || Server.User.Length == 0 || StateRun.Value.IsRunning;
+    private bool IsDetected => Server.Runtime.Length > 0;
+    private bool HasDetectError => _detectError is not null;
+    private InputStateEnum AddressState => _isDetecting ? InputStateEnum.Working : HasDetectError ? InputStateEnum.Error : IsDetected ? InputStateEnum.Success : InputStateEnum.Unknown;
+    private string AddressStateText => _isDetecting ? AppTexts.Detecting : HasDetectError ? string.Format(AppTexts.DetectFailed, _detectError) : IsDetected ? string.Format(AppTexts.ServerFactsShort, Server.Runtime, Server.MemoryMb) : AppTexts.ServerUnknown;
+    private bool HasHostKey => Server.HostKeySha256 is not null;
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        Workspace.Changed += WorkspaceChangedHandler;
+    }
+
+    protected override async ValueTask DisposeAsyncCore(bool disposing)
+    {
+        if (disposing) Workspace.Changed -= WorkspaceChangedHandler;
+
+        await base.DisposeAsyncCore(disposing);
+    }
+
+    private void WorkspaceChangedHandler() => InvokeAsync(StateHasChanged);
+
+    private async Task ChangeAddressHandler(string? address) => await Apply(Server with { Address = (address ?? string.Empty).Trim() });
+
+    // The user typed, and paused: what is in the field is the user.
+    private async Task SearchUserHandler(string text) => await Apply(Server with { User = text.Trim() });
+
+    // The user picked one from the list.
+    private async Task ChooseUserHandler(string? user)
+    {
+        if (string.IsNullOrEmpty(user)) return;
+
+        await Apply(Server with { User = user.Trim() });
+    }
+
+    // A server that is somewhere else, or logged in to as someone else, is not the one that was detected.
+    private async Task Apply(ServerSettings changed)
+    {
+        if (changed.Address == Server.Address && changed.User == Server.User) return;
+
+        Workspace.Save(Workspace.Settings.WithServer(App, changed with { Runtime = string.Empty, MemoryMb = 0 }));
+        await Detect();
+    }
+
+    // Asks the server what it is. A server that cannot be reached is no error of the settings: the line says why, and the fields stay as they were typed. A change while it asks is asked again afterwards.
+    private async Task Detect()
+    {
+        if (_isDetecting)
+        {
+            _detectAgain = true;
+            return;
+        }
+
+        do
+        {
+            _detectAgain = false;
+            if (CannotUseServer) break;
+
+            _isDetecting = true;
+            _detectError = null;
+            await InvokeAsync(StateHasChanged);
+            try
+            {
+                ServerFacts facts = await ServerProbe.Detect(Workspace.RemoteFor(App), CancellationToken.None);
+                Workspace.Save(Workspace.Settings.WithServer(App, Server with { Runtime = facts.Runtime, MemoryMb = facts.MemoryMb }));
+            }
+            catch (Exception e)
+            {
+                _detectError = e.Message;
+            }
+            finally
+            {
+                _isDetecting = false;
+            }
+        } while (_detectAgain);
+
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private void ClickManageHandler() => _isLoginsOpen = true;
+
+    private async Task ClickSetUpKeyHandler() => await Runner.Start(SshKeyPlan.Build(), Workspace.CreateContext(_ => { }, App));
+
+    private void ClickForgetHandler() => Workspace.Save(Workspace.Settings.WithServer(App, Server with { HostKeySha256 = null }));
+
+}

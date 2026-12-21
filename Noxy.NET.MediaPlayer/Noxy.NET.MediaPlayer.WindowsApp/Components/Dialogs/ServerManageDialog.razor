@@ -1,5 +1,7 @@
 @inject IServerAddressStorage StorageServerAddress
+@inject ServerAddressCheck Check
 @inherits BaseComponentElement
+@implements IDisposable
 
 <Dialog @attributes="AdditionalAttributes" class="@CssClass" Size="DialogSizeEnum.Medium" Open="Open" OpenChanged="HandleOpenChanged">
     <h2>@AppTexts.ServerDialogTitle</h2>
@@ -29,6 +31,7 @@
                     {
                         <button type="button" class="address" title="@row">
                             <span class="name text-ellipsis">@row</span>
+                            <ServerAddressIcon IsChecking="IsChecking(row)" State="StateOf(row)"/>
                             @if (IsInUse(row))
                             {
                                 <MaterialIcon Icon="check" Size="IconSizeEnum.Small"/>
@@ -79,6 +82,12 @@
     private bool IsListEmpty => _addressList.Count == 0;
     private bool IsEditing(string address) => _editing == address;
     private bool IsInUse(string address) => _inUse == address;
+    private bool IsChecking(string address) => !_stateMap.ContainsKey(address);
+    private ServerAddressStateEnum? StateOf(string address) => _stateMap.GetValueOrDefault(address);
+
+    // What each saved address answered, found when the dialog opened. An address with no entry yet is still being asked.
+    private readonly Dictionary<string, ServerAddressStateEnum?> _stateMap = [];
+    private CancellationTokenSource? _checking;
 
     private List<ContextMenuItem> MenuItemList => _menuAddress is not { } address
         ? []
@@ -97,6 +106,7 @@
 
         _editing = null;
         _error = null;
+        _stateMap.Clear();
         await Load();
     }
 
@@ -104,6 +114,28 @@
     {
         _addressList = await StorageServerAddress.GetAddressList();
         _inUse = await StorageServerAddress.GetAddress();
+        _ = CheckAll();
+    }
+
+    // Asks every saved address at once; each icon turns as soon as its own answer is in. A newer round (after an edit or a removal) cancels this one.
+    private async Task CheckAll()
+    {
+        _checking?.Cancel();
+        CancellationTokenSource source = new();
+        _checking = source;
+
+        List<string> askList = [.. _addressList.Where(address => !_stateMap.ContainsKey(address))];
+        _stateMap.Keys.Where(address => !_addressList.Contains(address)).ToList().ForEach(address => _stateMap.Remove(address));
+        await Task.WhenAll(askList.Select(address => CheckOne(address, source.Token)));
+    }
+
+    private async Task CheckOne(string address, CancellationToken cancellationToken)
+    {
+        ServerAddressStateEnum? state = await Check.Check(address, cancellationToken);
+        if (state is null) return;
+
+        _stateMap[address] = state;
+        await InvokeAsync(StateHasChanged);
     }
 
     private Task HandleOpenChanged(bool open)
@@ -200,6 +232,7 @@
             _isSaving = false;
         }
 
+        _stateMap.Remove(_editing);
         _editing = null;
         _error = null;
         await Load();
@@ -212,6 +245,11 @@
         await Load();
         await OnChanged.InvokeAsync();
         StateHasChanged();
+    }
+
+    public void Dispose()
+    {
+        _checking?.Cancel();
     }
 
 }

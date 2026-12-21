@@ -120,3 +120,30 @@ export function Detach(root) {
     document.removeEventListener("keydown", state.key);
     watchMap.delete(root);
 }
+
+const rowSizeDefault = 48;
+
+// The part of the page that scrolls the table: the nearest ancestor that has its own scrollbar.
+function ScrollerOf(element) {
+    for (let parent = element.parentElement; parent; parent = parent.parentElement) {
+        const overflow = getComputedStyle(parent).overflowY;
+        if ((overflow === "auto" || overflow === "scroll") && parent.scrollHeight > parent.clientHeight) return parent;
+    }
+
+    return document.scrollingElement;
+}
+
+// Puts the row near the top, with a few rows above it. The rows are one height, so the place of a row is its number times that height; the virtual list draws the rows that come into view.
+export function ScrollToIndex(root, index, rowsAbove) {
+    const body = root.querySelector(".body");
+    if (!body) return;
+
+    const scroller = ScrollerOf(body);
+    const row = body.querySelector(".row");
+    const height = row ? row.getBoundingClientRect().height : rowSizeDefault;
+    const header = root.querySelector(".header-row");
+    const headerHeight = header ? header.getBoundingClientRect().height : 0;
+
+    const bodyTop = body.getBoundingClientRect().top - (scroller === document.scrollingElement ? 0 : scroller.getBoundingClientRect().top) + scroller.scrollTop;
+    scroller.scrollTop = Math.max(0, bodyTop + (index - rowsAbove) * height - headerHeight);
+}

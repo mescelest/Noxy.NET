@@ -5,6 +5,7 @@
 @inject IExportService ServiceExport
 @inject IExportProgress ProgressExport
 @inject NavigationManager Navigation
+@inject IState<FeatureSessionState> StateSession
 @inherits Noxy.NET.Shared.UI.Abstractions.BaseComponentPageFluxor
 @using Noxy.NET.Shared.Models
 @implements IAsyncDisposable
@@ -25,6 +26,10 @@
         </CenterContent>
         <EndContent>
             <ButtonList>
+                <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" disabled="@StateSession.Value.IsOffline" @onclick="ClickFindHandler">
+                    <MaterialIcon Icon="travel_explore" Size="IconSizeEnum.Medium"/>
+                    <span>@AppTexts.LyricsLookupFindOnline</span>
+                </Button>
                 <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" Loading="_isUploading" @onclick="ClickUploadHandler">
                     <MaterialIcon Icon="upload_file" Size="IconSizeEnum.Medium"/>
                     <span>@AppTexts.LyricsUpload</span>
@@ -63,6 +68,8 @@
                     OnContextMenu="OpenRowMenu"/>
     }
 
+    <LyricsLookupDialog @bind-Open="_isLookingUp" Terms="LyricsLookupTerms.None" ConfirmText="@AppTexts.LyricsLookupUse" OnChosen="Choose"/>
+    <ConfirmActionDialog @bind-Open="_confirmingReplace" Title="@AppTexts.LyricsLookupReplaceTitle" Message="@AppTexts.LyricsLookupReplaceMessage" AcceptText="@AppTexts.LyricsLookupReplaceAccept" AcceptStatus="StatusEnum.Error" OnSubmit="ReplaceChosen"/>
     <LinkSongsDialog @bind-Open="_linking" LyricsID="_linkTargetID" OnLinked="Load"/>
     <ConfirmActionDialog @bind-Open="_confirmingDelete" Title="@AppTexts.LyricsDeleteTitle" Message="@AppTexts.LyricsDeleteMessage" AcceptText="@AppTexts.CommonDelete" AcceptStatus="StatusEnum.Error" OnSubmit="DeleteChosen"/>
 </div>
@@ -83,6 +90,9 @@
     private bool _confirmingDelete;
     private bool _linking;
     private Guid _linkTargetID;
+    private bool _isLookingUp;
+    private bool _confirmingReplace;
+    private RequestCreateLyrics? _pendingRequest;
 
     private List<Guid> _deleteTargetList = [];
 
@@ -132,6 +142,47 @@
 
         _selection = _selection.Keep((_rowList ?? []).Select(x => x.ID));
         Rebuild();
+    }
+
+    private void ClickFindHandler() => _isLookingUp = true;
+
+    // The terms as typed name the lyrics, with the match's own value for a field left empty.
+    private async Task Choose((ResponseLyricsLookup Candidate, LyricsLookupTerms Terms) choice)
+    {
+        LyricsLookupTerms named = choice.Terms.Trimmed().FilledFrom(choice.Candidate);
+
+        await Create(new() { Title = named.Title ?? choice.Candidate.Title, Artist = named.Artist, Album = named.Album, Text = choice.Candidate.Text });
+    }
+
+    private async Task ReplaceChosen(bool _)
+    {
+        if (_pendingRequest is not { } request) return;
+
+        request.Replace = true;
+        await Create(request);
+    }
+
+    // Lyrics that already have the key are asked about before they are replaced.
+    private async Task Create(RequestCreateLyrics request)
+    {
+        try
+        {
+            await ServiceLyrics.Create(request);
+            ServiceToast.ShowSuccess(AppTexts.LyricsLookupAdded);
+        }
+        catch (ApiException exception) when (exception.Status == HttpStatusCode.Conflict && !request.Replace)
+        {
+            _pendingRequest = request;
+            _confirmingReplace = true;
+            return;
+        }
+        catch (Exception exception) when (exception is ApiException or HttpRequestException)
+        {
+            ServiceToast.ShowError(exception.ToActionMessage());
+            return;
+        }
+
+        await Load();
     }
 
     private Task LinkSongs(Guid id)

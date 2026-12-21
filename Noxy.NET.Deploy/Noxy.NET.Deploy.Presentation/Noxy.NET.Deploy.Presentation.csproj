@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>$(NoxyTfm)</TargetFramework>
+        <RootNamespace>Noxy.NET.Deploy.Presentation</RootNamespace>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Fluxor"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\Noxy.NET.Deploy.Core\Noxy.NET.Deploy.Core.csproj"/>
+    </ItemGroup>
+
+</Project>

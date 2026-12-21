@@ -1,0 +1,56 @@
+@inject IState<RunState> StateRun
+@inherits Noxy.NET.Shared.UI.Abstractions.BaseComponentElementFluxor
+
+<nav @attributes="AdditionalAttributes" class="@CssClass" aria-label="@AppTexts.Targets">
+    <div class="link-list" role="group" aria-label="@AppTexts.MediaPlayerName">
+        <div class="link-list-header">
+            <Ellipsis Text="@AppTexts.MediaPlayerName"/>
+        </div>
+
+        <NavLink class="link" href="mediaplayer/server">
+            <MaterialIcon Icon="dns" Size="IconSizeEnum.Small"/>
+            <Ellipsis Text="@AppTexts.ServerTarget"/>
+        </NavLink>
+        <NavLink class="link" href="mediaplayer/pc">
+            <MaterialIcon Icon="desktop_windows" Size="IconSizeEnum.Small"/>
+            <Ellipsis Text="@AppTexts.PcAppTarget"/>
+        </NavLink>
+        <NavLink class="link" href="mediaplayer/phone">
+            <MaterialIcon Icon="smartphone" Size="IconSizeEnum.Small"/>
+            <Ellipsis Text="@AppTexts.PhoneAppTarget"/>
+        </NavLink>
+    </div>
+
+    <div class="link-list" role="group" aria-label="@AppTexts.MagpieName">
+        <div class="link-list-header">
+            <Ellipsis Text="@AppTexts.MagpieName"/>
+        </div>
+
+        <NavLink class="link" href="magpie/server">
+            <MaterialIcon Icon="dns" Size="IconSizeEnum.Small"/>
+            <Ellipsis Text="@AppTexts.ServerTarget"/>
+        </NavLink>
+        <NavLink class="link" href="magpie/pc">
+            <MaterialIcon Icon="desktop_windows" Size="IconSizeEnum.Small"/>
+            <Ellipsis Text="@AppTexts.PcAppTarget"/>
+        </NavLink>
+    </div>
+
+    <div class="footer">
+        <NavLink class="link" href="runs">
+            <MaterialIcon Icon="terminal" Size="IconSizeEnum.Small"/>
+            <Ellipsis Text="@AppTexts.Runs"/>
+            <span class="badge" data-running="@IsRunning" aria-hidden="true"></span>
+        </NavLink>
+        <NavLink class="link" href="settings">
+            <MaterialIcon Icon="settings" Size="IconSizeEnum.Small"/>
+            <Ellipsis Text="@AppTexts.SettingsTarget"/>
+        </NavLink>
+    </div>
+</nav>
+
+@code {
+
+    private bool IsRunning => StateRun.Value.IsRunning;
+
+}

@@ -1,3 +1,5 @@
+using Noxy.NET.PoE2ItemFilter.Domain.Resources;
+
 namespace Noxy.NET.PoE2ItemFilter.Presentation.Text;
 
 // The three ways the server can take new accounts, in the media player's words.
@@ -10,7 +12,7 @@ public static class RegistrationModeText
             RegistrationModeEnum.Closed => PresentationTexts.Closed,
             RegistrationModeEnum.InviteOnly => PresentationTexts.InviteOnly,
             RegistrationModeEnum.Open => PresentationTexts.Open,
-            _ => throw new ArgumentOutOfRangeException(nameof(mode), mode, "Not a registration mode.")
+            _ => throw new ArgumentOutOfRangeException(nameof(mode), mode, DomainTexts.NotARegistrationMode)
         };
     }
 
@@ -21,7 +23,7 @@ public static class RegistrationModeText
             RegistrationModeEnum.Closed => PresentationTexts.NobodyCanSignUpAccountsThat,
             RegistrationModeEnum.InviteOnly => PresentationTexts.AValidInviteIsNeededTo,
             RegistrationModeEnum.Open => PresentationTexts.AnyoneWhoCanReachTheServer,
-            _ => throw new ArgumentOutOfRangeException(nameof(mode), mode, "Not a registration mode.")
+            _ => throw new ArgumentOutOfRangeException(nameof(mode), mode, DomainTexts.NotARegistrationMode)
         };
     }
 }

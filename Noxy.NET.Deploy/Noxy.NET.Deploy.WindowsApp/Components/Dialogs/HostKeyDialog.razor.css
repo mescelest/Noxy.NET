@@ -1,0 +1,20 @@
+.title {
+    margin-block-end: var(--size-gap-sm);
+    font-size: var(--size-text-h3);
+}
+
+.message {
+    margin: 0 0 var(--size-gap-sm);
+}
+
+.fingerprint {
+    margin: 0 0 var(--size-gap-sm);
+    overflow-wrap: anywhere;
+    font-weight: 600;
+}
+
+.actions {
+    display: flex;
+    column-gap: var(--size-gap-xs);
+    justify-content: flex-end;
+}

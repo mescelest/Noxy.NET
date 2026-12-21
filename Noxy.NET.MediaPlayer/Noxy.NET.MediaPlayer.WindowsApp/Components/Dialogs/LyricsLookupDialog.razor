@@ -1,0 +1,195 @@
+@inject ILyricsService ServiceLyrics
+@inherits Noxy.NET.Shared.UI.Abstractions.BaseComponentElementFluxor
+
+<Dialog @attributes="AdditionalAttributes" class="@CssClass" Size="DialogSizeEnum.Wide" Height="DialogHeightEnum.Fixed" Open="Open" OpenChanged="HandleOpenChanged">
+    <h2>@AppTexts.LyricsLookupTitle</h2>
+    @if (Open)
+    {
+        <div class="terms">
+            <InputControlText class="field" OnInputDelay="0" placeholder="@AppTexts.LyricsLookupFieldTitle" aria-label="@AppTexts.LyricsLookupFieldTitle" @bind-Value:get="_title" @bind-Value:set="ChangeTitle"/>
+            <InputControlText class="field" OnInputDelay="0" placeholder="@AppTexts.LyricsLookupFieldArtist" aria-label="@AppTexts.LyricsLookupFieldArtist" @bind-Value:get="_artist" @bind-Value:set="ChangeArtist"/>
+            <InputControlText class="field" OnInputDelay="0" placeholder="@AppTexts.LyricsLookupFieldAlbum" aria-label="@AppTexts.LyricsLookupFieldAlbum" @bind-Value:get="_album" @bind-Value:set="ChangeAlbum"/>
+            <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" disabled="@IsSearchDisabled" Loading="_isLoading" @onclick="ClickSearchHandler">@AppTexts.LyricsLookupSearch</Button>
+        </div>
+        <div class="results">
+            @if (_isLoading)
+            {
+                <Loader Loading="true" Label="@AppTexts.LyricsLookupTitle"/>
+            }
+            else if (_message is not null)
+            {
+                <p class="empty">@_message</p>
+            }
+            else
+            {
+                @foreach (ResponseLyricsLookup candidate in _candidateList)
+                {
+                    <div @key="candidate" class="row">
+                        <InputControlRadio TOption="ResponseLyricsLookup" Option="candidate" @bind-Value:get="_selected" @bind-Value:set="Select">
+                            <span class="candidate">
+                                <Ellipsis class="name" Text="@candidate.Title"/>
+                                <span class="detail">
+                                    <Ellipsis class="part" Text="@DetailOf(candidate)"/>
+                                    <span class="badge" data-timed="@candidate.IsTimed">@BadgeOf(candidate)</span>
+                                </span>
+                            </span>
+                        </InputControlRadio>
+                    </div>
+                }
+            }
+        </div>
+        @if (_selected is not null)
+        {
+            <div class="preview-block">
+                <p class="preview-title">@AppTexts.LyricsLookupPreview</p>
+                <pre class="preview">@PreviewText</pre>
+            </div>
+        }
+
+        <div class="actions">
+            <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" @onclick="ClickCancelHandler">@AppTexts.CommonCancel</Button>
+            <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" disabled="@IsUseDisabled" Loading="_isConfirming" @onclick="ClickUseHandler">@ConfirmText</Button>
+        </div>
+    }
+</Dialog>
+
+@code {
+
+    [Parameter]
+    public bool Open { get; set; }
+
+    [Parameter]
+    public EventCallback<bool> OpenChanged { get; set; }
+
+    // What the fields hold when the dialog opens. It searches at once when there is a title or an artist.
+    [Parameter, EditorRequired]
+    public LyricsLookupTerms Terms { get; set; }
+
+    // The text of the button that takes the chosen lyrics.
+    [Parameter, EditorRequired]
+    public string ConfirmText { get; set; }
+
+    // The user took a match: it, and the terms as the fields stand. The dialog closes when the handler returns.
+    [Parameter]
+    public EventCallback<(ResponseLyricsLookup Candidate, LyricsLookupTerms Terms)> OnChosen { get; set; }
+
+    private string? _title;
+    private string? _artist;
+    private string? _album;
+    private List<ResponseLyricsLookup> _candidateList = [];
+    private ResponseLyricsLookup? _selected;
+    private string? _message;
+    private bool _isLoading;
+    private bool _isConfirming;
+    private bool _wasOpen;
+
+    // Which search is being waited for: the answer to an earlier one, or to one from an earlier opening, is dropped.
+    private int _loadNumber;
+
+    private LyricsLookupTerms CurrentTerms => new(_title, _artist, _album);
+    private bool IsSearchDisabled => CurrentTerms.IsEmpty || _isLoading;
+    private bool IsUseDisabled => _selected is null || _isLoading || _isConfirming;
+    private string PreviewText => _selected?.Text ?? string.Empty;
+
+    private void ChangeTitle(string? value) => _title = value;
+    private void ChangeArtist(string? value) => _artist = value;
+    private void ChangeAlbum(string? value) => _album = value;
+    private void Select(ResponseLyricsLookup? candidate) => _selected = candidate;
+
+    private static string BadgeOf(ResponseLyricsLookup candidate) => candidate.IsTimed ? AppTexts.LyricsLookupSynced : AppTexts.LyricsLookupPlain;
+
+    private static string DetailOf(ResponseLyricsLookup candidate)
+    {
+        string duration = ((TimeSpan?)TimeSpan.FromSeconds(candidate.DurationSeconds)).ToDurationText();
+
+        return string.Join(" · ", new[] { candidate.Artist, candidate.Album, duration }.Where(x => !string.IsNullOrWhiteSpace(x)));
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        await base.OnParametersSetAsync();
+        bool isNew = Open && !_wasOpen;
+        _wasOpen = Open;
+        if (!isNew) return;
+
+        _title = Terms.Title;
+        _artist = Terms.Artist;
+        _album = Terms.Album;
+        _isConfirming = false;
+        if (CurrentTerms.IsEmpty) Reset();
+        else await Search();
+    }
+
+    // Nothing is searched for yet: the list says what to type.
+    private void Reset()
+    {
+        _loadNumber++;
+        _candidateList = [];
+        _selected = null;
+        _message = AppTexts.LyricsLookupHint;
+        _isLoading = false;
+    }
+
+    private async Task Search()
+    {
+        int number = ++_loadNumber;
+        _candidateList = [];
+        _selected = null;
+        _message = null;
+        _isLoading = true;
+
+        List<ResponseLyricsLookup> candidateList = [];
+        string? message;
+        try
+        {
+            candidateList = await ServiceLyrics.LookUp(CurrentTerms);
+            message = candidateList.Count == 0 ? AppTexts.LyricsLookupNone : null;
+        }
+        catch (Exception exception) when (exception is ApiException or HttpRequestException or ServerAddressMissingException or OperationCanceledException)
+        {
+            message = AppTexts.LyricsLookupUnavailable;
+        }
+
+        if (number != _loadNumber) return;
+
+        _candidateList = candidateList;
+
+        // The synced matches come first, so the first is the best one.
+        _selected = candidateList.FirstOrDefault();
+        _message = message;
+        _isLoading = false;
+    }
+
+    private Task ClickSearchHandler() => Search();
+    private Task ClickCancelHandler() => Close();
+
+    private async Task ClickUseHandler()
+    {
+        if (_selected is not { } candidate) return;
+
+        _isConfirming = true;
+        try
+        {
+            await OnChosen.InvokeAsync((candidate, CurrentTerms));
+        }
+        finally
+        {
+            _isConfirming = false;
+        }
+
+        await Close();
+    }
+
+    private Task HandleOpenChanged(bool open)
+    {
+        return open ? Task.CompletedTask : Close();
+    }
+
+    private async Task Close()
+    {
+        _loadNumber++;
+        _isLoading = false;
+        await OpenChanged.InvokeAsync(false);
+    }
+
+}

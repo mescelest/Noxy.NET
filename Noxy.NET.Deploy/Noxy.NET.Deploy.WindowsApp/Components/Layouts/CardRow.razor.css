@@ -1,0 +1,47 @@
+.CardRow {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: var(--size-gap-md);
+    align-items: center;
+    /* Every row is as high as a control, with its help or without it. */
+    min-height: var(--size-control-md);
+}
+
+.text {
+    display: flex;
+    flex-flow: column;
+    min-width: 0;
+}
+
+.help {
+    color: var(--color-muted);
+    font: var(--font-label);
+}
+
+.CardRow ::deep > .InputControlCheckbox {
+    justify-self: end;
+}
+
+/* A text goes under its label across the whole card: it is too long for the end of the row. */
+.CardRow[data-wide] {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--size-gap-xs);
+}
+
+/* A field is as wide as the card: the box and the unit in it share the width, the box gives way. */
+.CardRow[data-wide] ::deep > .TemplateInputControlTextual {
+    width: 100%;
+}
+
+.CardRow[data-wide] ::deep > .TemplateInputControlTextual > input {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.CardRow[data-wide] ::deep > .InputControlPath {
+    width: 100%;
+}
+
+.CardRow[data-wide] ::deep > .InputElementAutosuggest {
+    width: 100%;
+}

@@ -84,6 +84,12 @@ public interface IApiClient
     // Saves the editor's lyrics (PUT /Lyrics/{id}). A 409 when other lyrics have the title, album and artist, unless the request says to replace them.
     Task<ResponseLyrics> UpdateLyrics(Guid id, RequestUpdateLyrics request);
 
+    // The matches of the online lyrics source for the terms, text included (GET /Lyrics/Lookup); a blank term is left out. A 503 when the source cannot be reached, a 400 when there is neither a title nor an artist.
+    Task<List<ResponseLyricsLookup>> LookUpLyrics(string? title, string? artist, string? album);
+
+    // Stores the text of a match as lyrics of the user (POST /Lyrics/Create). A 409 when other lyrics have the key these make, unless the request says to replace them.
+    Task<ResponseLyrics> CreateLyrics(RequestCreateLyrics request);
+
     // What the server allows (GET /Lyrics/Limits).
     Task<ResponseLyricsLimits> GetLyricsLimits();
 

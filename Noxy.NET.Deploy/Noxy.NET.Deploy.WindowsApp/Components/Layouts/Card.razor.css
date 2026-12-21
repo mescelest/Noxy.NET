@@ -1,0 +1,43 @@
+/* The card of the settings page of the MediaPlayer: a line sets the header of the section apart from what is in it. */
+.Card {
+    /* The fields of the card fill its width. */
+    --input-flex: 1 1 auto;
+    padding: var(--size-gap-md);
+    /* The line under the header is as far below its text as the top of the card is above it. */
+    padding-block-start: var(--size-gap-xs);
+    border: var(--size-border-width-sm) solid var(--color-offset-primary-lg);
+    border-radius: var(--size-border-radius-lg);
+}
+
+.head {
+    display: flex;
+    align-items: center;
+    column-gap: var(--size-gap-xs);
+    /* As high as a small button, so the header stays short. */
+    box-sizing: content-box;
+    min-height: var(--size-control-sm);
+    margin-bottom: var(--size-gap-sm);
+    padding-bottom: var(--size-gap-xs);
+    border-bottom: var(--size-border-width-md) solid var(--color-offset-primary-lg);
+}
+
+.title {
+    margin: 0;
+    font-size: var(--size-text-h5);
+}
+
+.info {
+    display: flex;
+    color: var(--color-muted);
+    cursor: help;
+}
+
+.spacer {
+    flex: 1 1 auto;
+}
+
+.content {
+    display: flex;
+    flex-flow: column;
+    row-gap: var(--size-gap-sm);
+}

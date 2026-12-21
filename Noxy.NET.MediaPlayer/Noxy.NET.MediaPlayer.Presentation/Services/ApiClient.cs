@@ -171,6 +171,21 @@ public class ApiClient(HttpClient client, ISessionService serviceSession, IServe
         return await Write<ResponseLyrics>(HttpMethod.Put, $"{LyricsPath}/{id}", request);
     }
 
+    public async Task<List<ResponseLyricsLookup>> LookUpLyrics(string? title, string? artist, string? album)
+    {
+        List<string> queryList = [];
+        if (!string.IsNullOrWhiteSpace(title)) queryList.Add($"title={Uri.EscapeDataString(title)}");
+        if (!string.IsNullOrWhiteSpace(artist)) queryList.Add($"artist={Uri.EscapeDataString(artist)}");
+        if (!string.IsNullOrWhiteSpace(album)) queryList.Add($"album={Uri.EscapeDataString(album)}");
+
+        return await Read<List<ResponseLyricsLookup>>($"{LyricsPath}/Lookup?{string.Join('&', queryList)}");
+    }
+
+    public async Task<ResponseLyrics> CreateLyrics(RequestCreateLyrics request)
+    {
+        return await Write<ResponseLyrics>(HttpMethod.Post, $"{LyricsPath}/Create", request);
+    }
+
     public async Task<ResponseLyricsLimits> GetLyricsLimits()
     {
         return (await Get<ResponseLyricsLimits>($"{LyricsPath}/Limits", null)).Value ?? throw new ApiException(HttpStatusCode.BadGateway, "The server sent an answer the app cannot read.");

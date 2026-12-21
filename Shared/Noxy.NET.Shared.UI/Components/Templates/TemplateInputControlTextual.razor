@@ -10,6 +10,10 @@
     {
         <span class="affix suffix">@Suffix</span>
     }
+    @if (SuffixContent is not null)
+    {
+        <span class="affix suffix content">@SuffixContent</span>
+    }
 </div>
 
 @code {
@@ -24,6 +28,10 @@
     [Parameter]
     public string? Suffix { get; set; }
 
-    private bool IsAffixed => !string.IsNullOrEmpty(Prefix) || !string.IsNullOrEmpty(Suffix);
+    // What goes after the value in place of text, such as the icon of a check. Unlike the text it is not skipped by the pointer, so its tooltip shows.
+    [Parameter]
+    public RenderFragment? SuffixContent { get; set; }
+
+    private bool IsAffixed => !string.IsNullOrEmpty(Prefix) || !string.IsNullOrEmpty(Suffix) || SuffixContent is not null;
 
 }

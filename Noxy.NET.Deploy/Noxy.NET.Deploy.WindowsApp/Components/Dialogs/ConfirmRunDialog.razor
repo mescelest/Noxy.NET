@@ -1,0 +1,75 @@
+@inherits BaseComponentElement
+
+@* Says what a run will do before it does it. *@
+<Dialog @attributes="AdditionalAttributes" class="@CssClass" Size="DialogSizeEnum.Small" HasCloseButton="false" Open="Open" OpenChanged="OpenChanged">
+    <h2 class="title">@Title</h2>
+    @if (Open)
+    {
+        <p class="note">@AppTexts.RunConfirmSteps</p>
+        <ul class="steps">
+            @foreach (string name in StepNames)
+            {
+                <li>@name</li>
+            }
+        </ul>
+        @if (AsksEmail)
+        {
+            <InputGroupText DisplayName="@AppTexts.AdminEmail" Description="@AppTexts.AdminEmailHint" Value="@AdminEmail" ValueChanged="ChangeEmailHandler"/>
+        }
+
+        @if (IsServiceDown)
+        {
+            <p class="note">@AppTexts.ServiceDownNote</p>
+        }
+
+        <div class="actions">
+            <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" @onclick="ClickCancelHandler">@AppTexts.Cancel</Button>
+            <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" disabled="@CannotRun" @onclick="ClickRunHandler">@AppTexts.RunAction</Button>
+        </div>
+    }
+</Dialog>
+
+@code {
+
+    [Parameter, EditorRequired]
+    public bool Open { get; set; }
+
+    [Parameter]
+    public EventCallback<bool> OpenChanged { get; set; }
+
+    [Parameter, EditorRequired]
+    public string Title { get; set; } = string.Empty;
+
+    [Parameter, EditorRequired]
+    public IReadOnlyList<string> StepNames { get; set; } = [];
+
+    // The service is stopped while the steps run.
+    [Parameter]
+    public bool IsServiceDown { get; set; }
+
+    // The server has no secrets file yet, so the run needs the administrator email.
+    [Parameter]
+    public bool AsksEmail { get; set; }
+
+    [Parameter]
+    public string AdminEmail { get; set; } = string.Empty;
+
+    [Parameter]
+    public EventCallback<string> AdminEmailChanged { get; set; }
+
+    [Parameter]
+    public EventCallback OnConfirm { get; set; }
+
+    private bool CannotRun => AsksEmail && !AdminEmail.Contains('@');
+
+    private Task ChangeEmailHandler(string? value) => AdminEmailChanged.InvokeAsync(value ?? string.Empty);
+
+    private Task ClickCancelHandler() => OpenChanged.InvokeAsync(false);
+
+    private async Task ClickRunHandler()
+    {
+        await OpenChanged.InvokeAsync(false);
+        await OnConfirm.InvokeAsync();
+    }
+
+}

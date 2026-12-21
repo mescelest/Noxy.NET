@@ -34,6 +34,7 @@
     <ItemGroup Label="Third party">
         <PackageVersion Include="coverlet.collector" Version="10.1.1"/>
         <PackageVersion Include="Fluxor" Version="6.11.0"/>
+        <PackageVersion Include="SSH.NET" Version="2026.0.1"/>
         <PackageVersion Include="Fluxor.Blazor.Web" Version="6.11.0"/>
         <PackageVersion Include="Google.Apis.Auth" Version="1.79.0"/>
         <PackageVersion Include="Mediator.Abstractions" Version="3.0.2"/>

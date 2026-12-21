@@ -1,0 +1,120 @@
+h2, p {
+    margin: 0;
+}
+
+/* The three fields and the search button on one line; the fields share what the button leaves. */
+.terms {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: flex-start;
+    gap: var(--size-gap-xs);
+}
+
+.terms ::deep > .TemplateInputControlTextual {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.terms ::deep > .TemplateInputControlTextual > .field {
+    width: 100%;
+    min-width: 0;
+}
+
+/* The matches, one under the other, in the room the dialog has left; the list scrolls and the rest of the dialog stays. */
+.results {
+    display: flex;
+    flex: 1 1 0;
+    flex-flow: column;
+    row-gap: var(--size-gap-tiny);
+    min-height: 0;
+    overflow-y: auto;
+}
+
+.row {
+    display: flex;
+    flex: 0 0 auto;
+    border-radius: var(--size-border-radius-md);
+}
+
+.row:hover {
+    background: var(--color-offset-primary-md);
+}
+
+/* The whole row is the radio button, so the whole row is what the highlight promises: the padding is the radio button's. */
+.row ::deep > .InputControlRadio {
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
+    padding: var(--size-gap-xxs) var(--size-gap-xs);
+    box-sizing: border-box;
+}
+
+.candidate {
+    display: flex;
+    flex: 1 1 auto;
+    flex-flow: column;
+    row-gap: var(--size-gap-tiny);
+    min-width: 0;
+}
+
+/* The artist, the album and the length share the line, cut with one ellipsis; the badge stays whole at the end. */
+.detail {
+    display: flex;
+    align-items: baseline;
+    column-gap: var(--size-gap-xs);
+    min-width: 0;
+    color: var(--color-muted);
+    font: var(--font-label);
+}
+
+.detail ::deep > .part {
+    flex: 0 1 auto;
+    width: auto;
+}
+
+.badge {
+    flex: 0 0 auto;
+}
+
+.badge[data-timed] {
+    color: var(--color-success);
+}
+
+.empty {
+    color: var(--color-muted);
+    font: var(--font-label);
+}
+
+/* The text of the chosen match in half of what is left; it scrolls inside its own frame. */
+.preview-block {
+    display: flex;
+    flex: 1 1 0;
+    flex-flow: column;
+    row-gap: var(--size-gap-xxs);
+    min-height: 0;
+}
+
+.preview-title {
+    flex: 0 0 auto;
+    color: var(--color-muted);
+    font: var(--font-label);
+}
+
+.preview {
+    flex: 1 1 auto;
+    min-height: 0;
+    margin: 0;
+    padding: var(--size-gap-xs);
+    overflow-y: auto;
+    border: var(--size-border-width) solid var(--color-border);
+    border-radius: var(--size-border-radius-md);
+    font: var(--font-body);
+    white-space: pre-wrap;
+}
+
+.actions {
+    display: flex;
+    flex: 0 0 auto;
+    justify-content: flex-end;
+    gap: var(--size-gap-xs);
+}

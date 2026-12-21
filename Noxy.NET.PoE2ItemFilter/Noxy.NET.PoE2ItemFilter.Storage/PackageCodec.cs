@@ -50,9 +50,11 @@ public class PackageCodec(IBaseTypeCatalog catalog) : IPackageCodec
     // A file can say null where the types say there is something.
     private static bool IsWhole(LibraryExport export)
     {
-        return export is { ColorList: not null, BlockList: not null, GroupList: not null }
-               && export.ColorList.All(x => x?.Color is not null) && export.BlockList.All(x => x is not null) && export.GroupList.All(x => x is not null);
+        // A file can say null for a list or for what is in it, whatever the types say.
+        return IsListWhole(export.ColorList, x => x?.Color is not null) && IsListWhole(export.BlockList, x => x is not null) && IsListWhole(export.GroupList, x => x is not null);
     }
+
+    private static bool IsListWhole<T>(IEnumerable<T?>? list, Func<T?, bool> isWhole) where T : class => list is not null && list.All(isWhole);
 
     private static List<Guid> IDList(LibraryExport export)
     {

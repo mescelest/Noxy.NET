@@ -274,5 +274,104 @@ namespace Noxy.NET.PoE2ItemFilter.Domain.Resources {
                 return ResourceManager.GetString("WasReplacedByInPatch", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to A color uses nothing..
+        /// </summary>
+        public static string AColorUsesNothing {
+            get {
+                return ResourceManager.GetString("AColorUsesNothing", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to A filter is used by nothing..
+        /// </summary>
+        public static string AFilterIsUsedByNothing {
+            get {
+                return ResourceManager.GetString("AFilterIsUsedByNothing", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to A filter is used by nothing: it has no usage text..
+        /// </summary>
+        public static string AFilterIsUsedByNothingItHasNoUsageText {
+            get {
+                return ResourceManager.GetString("AFilterIsUsedByNothingItHasNoUsageText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to A filter was used by nothing..
+        /// </summary>
+        public static string AFilterWasUsedByNothing {
+            get {
+                return ResourceManager.GetString("AFilterWasUsedByNothing", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to A filter was used by nothing: it has no place to go back to..
+        /// </summary>
+        public static string AFilterWasUsedByNothingItHasNoPlaceToGoBackTo {
+            get {
+                return ResourceManager.GetString("AFilterWasUsedByNothingItHasNoPlaceToGoBackTo", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to A link is not an item the user works with..
+        /// </summary>
+        public static string ALinkIsNotAnItemTheUserWorksWith {
+            get {
+                return ResourceManager.GetString("ALinkIsNotAnItemTheUserWorksWith", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to {0} is not an alert sound..
+        /// </summary>
+        public static string IsNotAnAlertSound {
+            get {
+                return ResourceManager.GetString("IsNotAnAlertSound", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Not a kind of library item..
+        /// </summary>
+        public static string NotAKindOfLibraryItem {
+            get {
+                return ResourceManager.GetString("NotAKindOfLibraryItem", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Not a registration mode..
+        /// </summary>
+        public static string NotARegistrationMode {
+            get {
+                return ResourceManager.GetString("NotARegistrationMode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Not a status of an invite..
+        /// </summary>
+        public static string NotAStatusOfAnInvite {
+            get {
+                return ResourceManager.GetString("NotAStatusOfAnInvite", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Nothing is used by a color: a color is only ever what is used..
+        /// </summary>
+        public static string NothingIsUsedByAColorAColorIsOnlyEverWhatIsUsed {
+            get {
+                return ResourceManager.GetString("NothingIsUsedByAColorAColorIsOnlyEverWhatIsUsed", resourceCulture);
+            }
+        }
     }
 }

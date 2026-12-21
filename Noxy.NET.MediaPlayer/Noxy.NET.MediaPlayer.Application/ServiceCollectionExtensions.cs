@@ -69,6 +69,11 @@ public static class ServiceCollectionExtensions
                 .ValidateDataAnnotations()
                 .ValidateOnStart();
 
+            services.AddOptions<ConfigLyricsSource>()
+                .BindConfiguration(ConfigLyricsSource.SectionName)
+                .ValidateDataAnnotations()
+                .ValidateOnStart();
+
             services.AddAccounts();
             services.AddSingleton<IRegistrationPolicy, RegistrationPolicy>();
             services.AddSingleton<IMediaFileValidationService, MediaFileValidationService>();
@@ -96,6 +101,10 @@ public static class ServiceCollectionExtensions
             services.AddSingleton<IGenreSourceService>(provider => new MusicBrainzGenreSourceService(
                 new(new SocketsHttpHandler { PooledConnectionLifetime = TimeSpan.FromMinutes(15) }) { Timeout = TimeSpan.FromSeconds(10) },
                 provider.GetRequiredService<IOptions<ConfigGenreSource>>(), provider.GetRequiredService<TimeProvider>(), provider.GetRequiredService<ILogger<MusicBrainzGenreSourceService>>()));
+            // One instance, so every search goes through its one gate.
+            services.AddSingleton<ILyricsSourceService>(provider => new LrclibLyricsSourceService(
+                new(new SocketsHttpHandler { PooledConnectionLifetime = TimeSpan.FromMinutes(15) }) { Timeout = TimeSpan.FromSeconds(provider.GetRequiredService<IOptions<ConfigLyricsSource>>().Value.TimeoutSeconds) },
+                provider.GetRequiredService<IOptions<ConfigLyricsSource>>(), provider.GetRequiredService<ILogger<LrclibLyricsSourceService>>()));
             services.AddHostedService<CleanupService>();
             services.AddHostedService<SoftRemoveService>();
             services.AddHostedService<UploadWorker>();

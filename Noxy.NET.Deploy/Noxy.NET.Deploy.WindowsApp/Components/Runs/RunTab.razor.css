@@ -1,0 +1,73 @@
+.RunTab {
+    display: flex;
+    flex: 1 1 auto;
+    flex-flow: column;
+    row-gap: var(--size-gap-sm);
+    min-height: 0;
+    padding: var(--size-gap-md);
+}
+
+.head {
+    display: flex;
+    align-items: center;
+    column-gap: var(--size-gap-xs);
+}
+
+.title {
+    margin: 0;
+    font-size: var(--size-text-h3);
+}
+
+.spacer {
+    flex: 1 1 auto;
+}
+
+.steps {
+    display: flex;
+    flex: 0 0 auto;
+    flex-flow: column;
+    row-gap: var(--size-gap-xxxs);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.step {
+    display: flex;
+    align-items: center;
+    column-gap: var(--size-gap-xxs);
+    color: var(--color-muted);
+}
+
+.step[data-running] {
+    color: var(--color-complementary);
+    font-weight: 600;
+}
+
+.step[data-done] {
+    color: var(--color-success);
+}
+
+.step[data-failed] {
+    color: var(--color-error);
+}
+
+.result {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.result[data-failed] {
+    color: var(--color-error);
+}
+
+/* Takes what the steps leave and scrolls in it, so the tab never grows past the window. */
+.log {
+    flex: 1 1 0;
+    min-height: 0;
+    padding: var(--size-gap-xxs);
+    overflow: auto;
+    border: var(--size-border-width-sm) solid var(--color-offset-primary-md);
+    border-radius: var(--size-border-radius-md);
+    font: var(--font-message);
+}

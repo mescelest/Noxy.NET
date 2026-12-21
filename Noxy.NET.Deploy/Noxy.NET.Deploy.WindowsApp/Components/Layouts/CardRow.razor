@@ -1,0 +1,33 @@
+@inherits BaseComponentElement
+
+@* One line of a card, as on the MediaPlayer's settings page: what it is, with its help under it, and the control. A short control (a checkbox, a number) is at the end of the row; a wide one (a text, a path) goes under the label and takes the whole width. *@
+<div @attributes="AdditionalAttributes" class="@CssClass" data-wide="@Wide">
+    <div class="text">
+        <span class="label">@Label</span>
+        @if (HasHelp)
+        {
+            <span class="help">@Help</span>
+        }
+    </div>
+    @ChildContent
+</div>
+
+@code {
+
+    [Parameter, EditorRequired]
+    public string Label { get; set; } = string.Empty;
+
+    [Parameter]
+    public string? Help { get; set; }
+
+    // The control goes under the label and takes the whole width.
+    [Parameter]
+    public bool Wide { get; set; }
+
+    // The control.
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    private bool HasHelp => !string.IsNullOrEmpty(Help);
+
+}

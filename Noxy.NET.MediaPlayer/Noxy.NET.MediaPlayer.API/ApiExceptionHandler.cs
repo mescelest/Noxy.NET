@@ -21,6 +21,7 @@ public class ApiExceptionHandler(IProblemDetailsService serviceProblemDetails) :
             RoleNameInUseException => new(StatusCodes.Status409Conflict, "A role with that name already exists."),
             InvalidRoleOperationException invalidRole => new(StatusCodes.Status400BadRequest, invalidRole.Message),
             GenreSourceUnavailableException unavailable => new(StatusCodes.Status503ServiceUnavailable, unavailable.Message),
+            LyricsSourceUnavailableException lyricsUnavailable => new(StatusCodes.Status503ServiceUnavailable, lyricsUnavailable.Message),
             UnsupportedMediaTypeException => new(StatusCodes.Status415UnsupportedMediaType, "The file type is not supported."),
             UploadQueueFullException => new(StatusCodes.Status429TooManyRequests, "The upload queue is full."),
             UploadInProgressException => new(StatusCodes.Status429TooManyRequests, "An upload is already in progress."),

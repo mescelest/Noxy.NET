@@ -61,6 +61,22 @@ public class LyricsService(IApiClient clientApi, ISyncService serviceSync) : ILy
         return lyrics;
     }
 
+    public async Task<List<ResponseLyricsLookup>> LookUp(LyricsLookupTerms terms)
+    {
+        LyricsLookupTerms trimmed = terms.Trimmed();
+        if (trimmed.IsEmpty) return [];
+
+        return await clientApi.LookUpLyrics(trimmed.Title, trimmed.Artist, trimmed.Album);
+    }
+
+    public async Task<ResponseLyrics> Create(RequestCreateLyrics request)
+    {
+        ResponseLyrics lyrics = await clientApi.CreateLyrics(request);
+        await ReadLibraryAgain();
+
+        return lyrics;
+    }
+
     public async Task<ResponseLyricsLimits> GetLimits()
     {
         return await clientApi.GetLyricsLimits();

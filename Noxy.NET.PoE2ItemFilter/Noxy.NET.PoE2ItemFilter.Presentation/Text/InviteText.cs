@@ -1,3 +1,5 @@
+using Noxy.NET.PoE2ItemFilter.Domain.Resources;
+
 namespace Noxy.NET.PoE2ItemFilter.Presentation.Text;
 
 public static class InviteText
@@ -21,7 +23,7 @@ public static class InviteText
             InviteStatusEnum.Used => PresentationTexts.Used,
             InviteStatusEnum.Expired => PresentationTexts.Expired,
             InviteStatusEnum.Revoked => PresentationTexts.Revoked,
-            _ => throw new ArgumentOutOfRangeException(nameof(status), status, "Not a status of an invite.")
+            _ => throw new ArgumentOutOfRangeException(nameof(status), status, DomainTexts.NotAStatusOfAnInvite)
         };
     }
 }

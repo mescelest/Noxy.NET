@@ -1,0 +1,68 @@
+@inherits BaseComponentElement
+
+<div @attributes="AdditionalAttributes" class="@CssClass" role="tablist" aria-label="@AppTexts.Runs" @onkeydown="KeyDownHandler">
+    @foreach (RunView run in RunList)
+    {
+        <div @key="run.ID" class="tab" data-selected="@IsSelected(run)" data-running="@run.IsRunning" data-failed="@IsFailed(run)">
+            <button type="button" class="tab-button" role="tab" aria-selected="@AriaSelectedOf(run)" tabindex="@TabIndexOf(run)" @onclick="() => OnSelect.InvokeAsync(run.ID)">
+                <MaterialIcon Icon="@IconOf(run)" Size="IconSizeEnum.Small"/>
+                <span class="name text-ellipsis">@run.PlanName</span>
+            </button>
+            <Button class="close" Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" title="@AppTexts.CloseRun" aria-label="@AppTexts.CloseRun" @onclick="() => OnClose.InvokeAsync(run.ID)">
+                <MaterialIcon Icon="close" Size="IconSizeEnum.ExtraSmall"/>
+            </Button>
+        </div>
+    }
+</div>
+
+@code {
+
+    [Parameter, EditorRequired]
+    public IReadOnlyList<RunView> RunList { get; set; } = [];
+
+    [Parameter]
+    public Guid? SelectedID { get; set; }
+
+    [Parameter]
+    public EventCallback<Guid> OnSelect { get; set; }
+
+    [Parameter]
+    public EventCallback<Guid> OnClose { get; set; }
+
+    private bool IsSelected(RunView run) => run.ID == SelectedID;
+    private static bool IsFailed(RunView run) => run.Result == RunResultEnum.Failed;
+    private string AriaSelectedOf(RunView run) => IsSelected(run) ? "true" : "false";
+    private int TabIndexOf(RunView run) => IsSelected(run) ? 0 : -1;
+
+    private static string IconOf(RunView run)
+    {
+        if (run.IsRunning) return "progress_activity";
+
+        return run.Result switch
+        {
+                RunResultEnum.Succeeded => "check_circle",
+                RunResultEnum.Failed => "error",
+                RunResultEnum.Cancelled => "stop_circle",
+                null => "radio_button_unchecked",
+                _ => throw new InvalidEnumArgumentException(nameof(run), (int)run.Result.Value, typeof(RunResultEnum))
+        };
+    }
+
+    // The arrows move between the tabs, as in a tab set.
+    private async Task KeyDownHandler(KeyboardEventArgs args)
+    {
+        if (RunList.Count < 2 || SelectedID is not { } selected) return;
+
+        int index = RunList.ToList().FindIndex(run => run.ID == selected);
+        int next = args.Key switch
+        {
+                "ArrowRight" => (index + 1) % RunList.Count,
+                "ArrowLeft" => (index - 1 + RunList.Count) % RunList.Count,
+                "Home" => 0,
+                "End" => RunList.Count - 1,
+                _ => index
+        };
+        if (next != index) await OnSelect.InvokeAsync(RunList[next].ID);
+    }
+
+}

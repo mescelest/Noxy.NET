@@ -4,6 +4,7 @@
 @inject IDispatcher Dispatcher
 @inject IJSRuntime JS
 @inherits Noxy.NET.Shared.UI.Abstractions.BaseComponentElementFluxor
+@using System.Diagnostics
 @implements IAsyncDisposable
 
 <div @ref="_root" @attributes="AdditionalAttributes" class="@CssClass">
@@ -269,6 +270,8 @@
 
     private const string FunctionAttach = "Attach";
     private const string FunctionDetach = "Detach";
+    private const string FunctionScrollToIndex = "ScrollToIndex";
+    private const int RowsAbovePlaying = 2;
 
     private ElementReference _root;
     private IJSObjectReference? _module;
@@ -289,11 +292,42 @@
         };
     }
 
+    // Whether the table scrolls to the song that is playing, once, when it is in the rows: a playlist that is opened to follow its playback.
+    [Parameter]
+    public bool? ScrollToPlaying { get; set; }
+    private bool ScrollToPlayingCurrent => ScrollToPlaying ?? false;
+
+    private bool _hasScrolledToPlaying;
+
+    // The scroll belongs to opening the table: a song started later, from a row of this table, must not move the list under the pointer.
+    private static readonly TimeSpan ScrollToPlayingWindow = TimeSpan.FromSeconds(1.5);
+    private readonly long _openedAt = Stopwatch.GetTimestamp();
+
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         await base.OnAfterRenderAsync(firstRender);
-        if (!firstRender || Kind is null || _disposed) return;
+        if (_disposed) return;
 
+        if (firstRender && Kind is not null) await Attach();
+
+        await ScrollToPlayingOnce();
+    }
+
+    // The song that plays may be known only after the first draw, so each draw of the first moments tries until the song is in the rows.
+    private async Task ScrollToPlayingOnce()
+    {
+        if (!ScrollToPlayingCurrent || _hasScrolledToPlaying || _module is null) return;
+        if (Stopwatch.GetElapsedTime(_openedAt) > ScrollToPlayingWindow) return;
+
+        int index = EntryList.FindIndex(x => x.Row is { } row && PlayingSet.Contains(row.Key));
+        if (index < 0) return;
+
+        _hasScrolledToPlaying = true;
+        await _module.InvokeVoidAsync(FunctionScrollToIndex, _root, index, RowsAbovePlaying);
+    }
+
+    private async Task Attach()
+    {
         IJSObjectReference module = await JS.InvokeAsync<IJSObjectReference>("import", JS.GetComponentPath(typeof(MediaFileTable), local: true));
 
         // The component can be disposed while the module loads: then nobody else releases it.

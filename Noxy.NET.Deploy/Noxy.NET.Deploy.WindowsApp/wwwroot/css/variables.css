@@ -1,0 +1,11 @@
+:root {
+    --size-dialog-margin: var(--size-gap-xs);
+    --size-dialog-fixed-height: min(40rem, calc(100dvh - 2 * var(--size-dialog-margin)));
+    --size-button-min-width: 6rem;
+
+    --color-scrollbar-thumb: var(--color-offset-primary-lg);
+    --color-scrollbar-thumb-hover: color-mix(in srgb, transparent 50%, var(--color-complementary));
+
+    /* The breakpoint flags: breakpoints.css sets one to 1 while the window is that narrow. The shell watches them. */
+    --layout-narrow: 0;
+}

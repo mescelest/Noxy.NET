@@ -7,24 +7,15 @@
     <div class="field">
         <InputGroupAutosuggest class="address" TOption="string" ID="server-picker" Name="server" DisplayName="@AppTexts.ServerPickerLabel" disabled="@DisabledCurrent" OptionList="_optionSet" InputAttributes="InputAttributeMap" Size="1"
                                DebounceDelay="PresentationConstants.ServerCheckDelayMilliseconds"
-                               OnSearch="Search" @bind-Value:get="_text" @bind-Value:set="Choose"/>
+                               OnSearch="Search" @bind-Value:get="_text" @bind-Value:set="Choose">
+            <SuffixContent>
+                <ServerAddressIcon IsChecking="_isChecking" State="_state"/>
+            </SuffixContent>
+        </InputGroupAutosuggest>
         <Button class="manage" Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" IsIcon="true" disabled="@DisabledCurrent" aria-label="@AppTexts.ServerPickerManage" @onclick="OpenDialog">
             <MaterialIcon Icon="settings" Size="IconSizeEnum.Small"/>
         </Button>
     </div>
-    <div class="status" role="status" data-error="@IsStatusError" data-muted="@_isChecking">
-        @if (_isChecking)
-        {
-            <Loader class="check-loader" Loading="true" Size="16" Label=""/>
-            <span>@AppTexts.ServerCheckChecking</span>
-        }
-        else if (_state is not null)
-        {
-            <MaterialIcon Icon="@StateIcon(_state)" Size="IconSizeEnum.ExtraSmall"/>
-            <span>@StateText(_state)</span>
-        }
-    </div>
-
     <ServerManageDialog @bind-Open="_open" OnChanged="Load"/>
 </div>
 
@@ -48,25 +39,6 @@
 
     // The change of the address that this component made itself, which must not rewrite what the user is typing.
     private bool _isApplying;
-
-    private bool IsStatusError => _state is ServerAddressStateEnum.Invalid or ServerAddressStateEnum.Unreachable;
-
-    private static string StateText(ServerAddressStateEnum? state) => state switch
-    {
-            null => string.Empty,
-            ServerAddressStateEnum.Invalid => PresentationTexts.ServerAddressInvalid,
-            ServerAddressStateEnum.Reachable => AppTexts.ServerCheckReachable,
-            ServerAddressStateEnum.Unreachable => AppTexts.ServerCheckUnreachable,
-            _ => throw new InvalidEnumArgumentException(nameof(state), (int)state.Value, typeof(ServerAddressStateEnum))
-    };
-
-    private static string StateIcon(ServerAddressStateEnum? state) => state switch
-    {
-            null => string.Empty,
-            ServerAddressStateEnum.Reachable => "check_circle",
-            ServerAddressStateEnum.Invalid or ServerAddressStateEnum.Unreachable => "cancel",
-            _ => throw new InvalidEnumArgumentException(nameof(state), (int)state.Value, typeof(ServerAddressStateEnum))
-    };
 
     private void OpenDialog()
     {

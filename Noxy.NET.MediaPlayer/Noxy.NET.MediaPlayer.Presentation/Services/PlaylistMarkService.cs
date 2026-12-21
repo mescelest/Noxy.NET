@@ -31,18 +31,18 @@ public class PlaylistMarkService : IPlaylistMarkService
     // A device that controls another one shows what that one does.
     private bool IsPlaying => _serviceRemote.Role == PlaybackRoleEnum.Controller ? _serviceRemote.Remote?.State.IsPlaying == true : _servicePlayer.IsPlaying;
 
+    public Guid? PlayingPlaylistID => IsPlaying ? _servicePlayer.PlaylistID : null;
+
     public async Task<Dictionary<Guid, PlaylistMarkEnum>> Get(IReadOnlyCollection<ResponsePlaylist> playlistList)
     {
         Dictionary<Guid, FileSyncStateEnum> stateMap = (await _storeMetadata.GetFileStateList()).ToDictionary(x => x.MediaFileID, x => x.State);
-
-        Guid? playingID = IsPlaying ? _servicePlayer.PlaylistID : null;
 
         Dictionary<Guid, PlaylistMarkEnum> markMap = [];
         foreach (ResponsePlaylist playlist in playlistList)
         {
             ResponsePlaylistDetail? detail = await _storeMetadata.GetPlaylistDetail(playlist.ID);
             List<Guid>? heldList = detail?.EntryList.Select(x => x.MediaFileID).ToList();
-            markMap[playlist.ID] = PlaylistMark.Of(playlist.ID == playingID, playlist.EntryCount, heldList, stateMap);
+            markMap[playlist.ID] = PlaylistMark.Of(playlist.EntryCount, heldList, stateMap);
         }
 
         return markMap;

@@ -1,0 +1,405 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+    <data name="ActionsHeading" xml:space="preserve">
+        <value>Actions</value>
+    </data>
+    <data name="AdbPath" xml:space="preserve">
+        <value>adb</value>
+    </data>
+    <data name="AdminEmail" xml:space="preserve">
+        <value>Administrator email</value>
+    </data>
+    <data name="AdminEmailHint" xml:space="preserve">
+        <value>The account that may manage invites. Asked only because the server has no secrets file yet.</value>
+    </data>
+    <data name="ApiPort" xml:space="preserve">
+        <value>API port</value>
+    </data>
+    <data name="AppName" xml:space="preserve">
+        <value>Noxy Deploy</value>
+    </data>
+    <data name="Cancel" xml:space="preserve">
+        <value>Cancel</value>
+    </data>
+    <data name="CancelRun" xml:space="preserve">
+        <value>Cancel</value>
+    </data>
+    <data name="CheckStatus" xml:space="preserve">
+        <value>Check</value>
+    </data>
+    <data name="CloseAnyway" xml:space="preserve">
+        <value>Close</value>
+    </data>
+    <data name="CloseWhileRunningMessage" xml:space="preserve">
+        <value>Closing now stops the run and starts the service again first. Close anyway?</value>
+    </data>
+    <data name="CloseWhileRunningTitle" xml:space="preserve">
+        <value>A run is going</value>
+    </data>
+    <data name="DetectServer" xml:space="preserve">
+        <value>Detect the server</value>
+    </data>
+    <data name="DetectServerHint" xml:space="preserve">
+        <value>Asks the saved server what it is. Save the address and user first.</value>
+    </data>
+    <data name="DomainHint" xml:space="preserve">
+        <value>A domain gives you HTTPS: Caddy is installed in front of the API and fetches a certificate for it. The domain must point to this server and ports 80 and 443 must reach it. Leave it empty to run plain HTTP.</value>
+    </data>
+    <data name="DomainName" xml:space="preserve">
+        <value>Domain (empty for none)</value>
+    </data>
+    <data name="HostKeyForget" xml:space="preserve">
+        <value>Forget the host key</value>
+    </data>
+    <data name="HostKeyMessage" xml:space="preserve">
+        <value>The server shows this host key for the first time. If you do not recognise it, cancel.</value>
+    </data>
+    <data name="HostKeyNone" xml:space="preserve">
+        <value>No host key saved yet: you confirm it the first time you connect.</value>
+    </data>
+    <data name="HostKeySaved" xml:space="preserve">
+        <value>Saved host key: {0}</value>
+    </data>
+    <data name="HostKeySection" xml:space="preserve">
+        <value>Host key</value>
+    </data>
+    <data name="HostKeyTitle" xml:space="preserve">
+        <value>Trust this server?</value>
+    </data>
+    <data name="HostKeyTrust" xml:space="preserve">
+        <value>Trust</value>
+    </data>
+    <data name="IsccPath" xml:space="preserve">
+        <value>Inno Setup compiler (ISCC.exe, empty to look for it)</value>
+    </data>
+    <data name="KeepOpen" xml:space="preserve">
+        <value>Keep open</value>
+    </data>
+    <data name="KeyFile" xml:space="preserve">
+        <value>SSH key file</value>
+    </data>
+    <data name="KeyFileHint" xml:space="preserve">
+        <value>Used when it exists and the server accepts it, otherwise the password is asked.</value>
+    </data>
+    <data name="LocalToolsSection" xml:space="preserve">
+        <value>Local tools</value>
+    </data>
+    <data name="Log" xml:space="preserve">
+        <value>Log</value>
+    </data>
+    <data name="LoginSection" xml:space="preserve">
+        <value>Login</value>
+    </data>
+    <data name="NotBuiltYet" xml:space="preserve">
+        <value>Not built yet.</value>
+    </data>
+    <data name="NotFoundPageTitle" xml:space="preserve">
+        <value>Not found - Noxy Deploy</value>
+    </data>
+    <data name="Ok" xml:space="preserve">
+        <value>OK</value>
+    </data>
+    <data name="PageNotFound" xml:space="preserve">
+        <value>This page does not exist.</value>
+    </data>
+    <data name="PasswordHint" xml:space="preserve">
+        <value>Kept in memory until you close the app. Never saved.</value>
+    </data>
+    <data name="PasswordLabel" xml:space="preserve">
+        <value>Password</value>
+    </data>
+    <data name="PasswordTitleLogin" xml:space="preserve">
+        <value>Password for the server login</value>
+    </data>
+    <data name="PasswordTitleSudo" xml:space="preserve">
+        <value>Password for sudo on the server</value>
+    </data>
+    <data name="PcAppPageTitle" xml:space="preserve">
+        <value>PC app - Noxy Deploy</value>
+    </data>
+    <data name="PcAppTarget" xml:space="preserve">
+        <value>PC app</value>
+    </data>
+    <data name="PcPanelTitle" xml:space="preserve">
+        <value>{0} PC app</value>
+    </data>
+    <data name="PhoneAppPageTitle" xml:space="preserve">
+        <value>Phone app - Noxy Deploy</value>
+    </data>
+    <data name="PhoneAppTarget" xml:space="preserve">
+        <value>Phone app</value>
+    </data>
+    <data name="PhonePanelTitle" xml:space="preserve">
+        <value>Phone app</value>
+    </data>
+    <data name="RepoFolder" xml:space="preserve">
+        <value>Repository folder</value>
+    </data>
+    <data name="RunAction" xml:space="preserve">
+        <value>Run</value>
+    </data>
+    <data name="RunCancelled" xml:space="preserve">
+        <value>Cancelled.</value>
+    </data>
+    <data name="RunConfirmSteps" xml:space="preserve">
+        <value>This will run:</value>
+    </data>
+    <data name="RunFailed" xml:space="preserve">
+        <value>Failed: {0}</value>
+    </data>
+    <data name="RunsHeading" xml:space="preserve">
+        <value>Run</value>
+    </data>
+    <data name="RunSucceeded" xml:space="preserve">
+        <value>Done.</value>
+    </data>
+    <data name="SaveSettings" xml:space="preserve">
+        <value>Save</value>
+    </data>
+    <data name="SdkFolder" xml:space="preserve">
+        <value>Android SDK folder</value>
+    </data>
+    <data name="ServerAddress" xml:space="preserve">
+        <value>Server address (IP or name)</value>
+    </data>
+    <data name="ServerFacts" xml:space="preserve">
+        <value>Detected: {0}, {1} MB RAM.</value>
+    </data>
+    <data name="ServerNotDetected" xml:space="preserve">
+        <value>Not detected yet.</value>
+    </data>
+    <data name="ServerPageTitle" xml:space="preserve">
+        <value>Server - Noxy Deploy</value>
+    </data>
+    <data name="ServerPanelTitle" xml:space="preserve">
+        <value>{0} server</value>
+    </data>
+    <data name="ServerSection" xml:space="preserve">
+        <value>Server</value>
+    </data>
+    <data name="ServerTarget" xml:space="preserve">
+        <value>Server</value>
+    </data>
+    <data name="ServiceDownNote" xml:space="preserve">
+        <value>The service is down while this runs.</value>
+    </data>
+    <data name="ServiceName" xml:space="preserve">
+        <value>Service name</value>
+    </data>
+    <data name="SettingsPageTitle" xml:space="preserve">
+        <value>Settings - Noxy Deploy</value>
+    </data>
+    <data name="SettingsSaved" xml:space="preserve">
+        <value>Settings saved.</value>
+    </data>
+    <data name="SettingsTarget" xml:space="preserve">
+        <value>Settings</value>
+    </data>
+    <data name="SetUpKeyLogin" xml:space="preserve">
+        <value>Set up key login</value>
+    </data>
+    <data name="ShowTargets" xml:space="preserve">
+        <value>Show the targets</value>
+    </data>
+    <data name="SshUser" xml:space="preserve">
+        <value>SSH user</value>
+    </data>
+    <data name="StatusFailed" xml:space="preserve">
+        <value>Could not ask the server: {0}</value>
+    </data>
+    <data name="StatusNotChecked" xml:space="preserve">
+        <value>Not checked yet</value>
+    </data>
+    <data name="StepDone" xml:space="preserve">
+        <value>Done</value>
+    </data>
+    <data name="StepFailed" xml:space="preserve">
+        <value>Failed</value>
+    </data>
+    <data name="StepRunning" xml:space="preserve">
+        <value>Running</value>
+    </data>
+    <data name="StepSkipped" xml:space="preserve">
+        <value>Skipped</value>
+    </data>
+    <data name="StepWaiting" xml:space="preserve">
+        <value>Waiting</value>
+    </data>
+    <data name="Targets" xml:space="preserve">
+        <value>Targets</value>
+    </data>
+    <data name="ApiPortHint" xml:space="preserve">
+        <value>The port the service listens on. It is kept with the settings.</value>
+    </data>
+    <data name="ApiPortInvalid" xml:space="preserve">
+        <value>The port must be a number from 1 to 65535.</value>
+    </data>
+    <data name="ServerSectionHelp" xml:space="preserve">
+        <value>Where the server is and how to log in to it. Detect asks the server what it is, so the right build is made for it.</value>
+    </data>
+    <data name="HostKeySectionHelp" xml:space="preserve">
+        <value>The fingerprint of the server, saved the first time you connect. If it ever changes, runs stop until you forget it here.</value>
+    </data>
+    <data name="LoginSectionHelp" xml:space="preserve">
+        <value>Log in with a key instead of the password at every run. Setting it up uses the password once.</value>
+    </data>
+    <data name="LocalToolsSectionHelp" xml:space="preserve">
+        <value>Where the repository and the build tools are on this PC.</value>
+    </data>
+    <data name="StopStream" xml:space="preserve">
+        <value>Stop</value>
+    </data>
+    <data name="Runs" xml:space="preserve">
+        <value>Runs</value>
+    </data>
+    <data name="CloseRun" xml:space="preserve">
+        <value>Close the run</value>
+    </data>
+    <data name="NoRuns" xml:space="preserve">
+        <value>Nothing has run yet</value>
+    </data>
+    <data name="NoRunsHint" xml:space="preserve">
+        <value>A run opens here, in a tab, when you start one.</value>
+    </data>
+    <data name="RunsPageTitle" xml:space="preserve">
+        <value>Runs - Noxy Deploy</value>
+    </data>
+    <data name="MediaPlayerName" xml:space="preserve">
+        <value>MediaPlayer</value>
+    </data>
+    <data name="MagpieName" xml:space="preserve">
+        <value>Magpie</value>
+    </data>
+    <data name="AppSectionTitle" xml:space="preserve">
+        <value>{0} on the server</value>
+    </data>
+    <data name="AppSectionHelp" xml:space="preserve">
+        <value>The domain, the service and the port of {0} on the server. Each app has its own, so both run side by side on the same machine.</value>
+    </data>
+    <data name="ConnectionTitle" xml:space="preserve">
+        <value>Connection</value>
+    </data>
+    <data name="ConnectionHelp" xml:space="preserve">
+        <value>How to reach the machine this app runs on. Each app has its own, so they can be on different machines. What you type is kept as soon as you leave the field.</value>
+    </data>
+    <data name="LoginName" xml:space="preserve">
+        <value>Login</value>
+    </data>
+    <data name="LoginHint" xml:space="preserve">
+        <value>The key file this server is logged in with. Logins are kept in the settings.</value>
+    </data>
+    <data name="LoginsSection" xml:space="preserve">
+        <value>Logins</value>
+    </data>
+    <data name="LoginsSectionHelp" xml:space="preserve">
+        <value>The SSH users the servers log in as, each with its key file. A server picks its user from these. Passwords are never kept.</value>
+    </data>
+    <data name="AddLogin" xml:space="preserve">
+        <value>Add login</value>
+    </data>
+    <data name="RemoveLogin" xml:space="preserve">
+        <value>Remove</value>
+    </data>
+    <data name="LoginNameHint" xml:space="preserve">
+        <value>A name the servers pick this login by.</value>
+    </data>
+    <data name="LoginExists" xml:space="preserve">
+        <value>There is a login with that name already.</value>
+    </data>
+    <data name="LoginInUse" xml:space="preserve">
+        <value>A server uses this login.</value>
+    </data>
+    <data name="LoginLast" xml:space="preserve">
+        <value>There must be one login.</value>
+    </data>
+    <data name="InstallFolder" xml:space="preserve">
+        <value>Install folder</value>
+    </data>
+    <data name="InstallFolderHint" xml:space="preserve">
+        <value>Where the app is installed. The installer runs in the background, and the app starts when it is done.</value>
+    </data>
+    <data name="InstallerFolder" xml:space="preserve">
+        <value>Output folder</value>
+    </data>
+    <data name="InstallerFolderHint" xml:space="preserve">
+        <value>Where the finished installer is put.</value>
+    </data>
+    <data name="ApkFolder" xml:space="preserve">
+        <value>Output folder</value>
+    </data>
+    <data name="ApkFolderHint" xml:space="preserve">
+        <value>Where the signed APK is put.</value>
+    </data>
+    <data name="FolderRequired" xml:space="preserve">
+        <value>Choose a folder.</value>
+    </data>
+    <data name="ServiceTitle" xml:space="preserve">
+        <value>Service</value>
+    </data>
+    <data name="ServiceHelp" xml:space="preserve">
+        <value>The app on its server: its name there and the domain it is served under. The port is on the Set up card. What you type is kept as soon as you leave the field.</value>
+    </data>
+    <data name="ServerAddressHint" xml:space="preserve">
+        <value>The IP address or name of the machine. When the address and the user are filled in, the server is asked what it is.</value>
+    </data>
+    <data name="SshUserHint" xml:space="preserve">
+        <value>Who to log in as. Pick one that is saved, or type a new one. The key file of each user is kept in Settings under Logins; the gear opens it.</value>
+    </data>
+    <data name="SetUpKeyLoginHint" xml:space="preserve">
+        <value>Adds this PC's key to the server, so it never asks for the password again. The password is asked once.</value>
+    </data>
+    <data name="Detecting" xml:space="preserve">
+        <value>Checking...</value>
+    </data>
+    <data name="ServerFactsShort" xml:space="preserve">
+        <value>{0}, {1} MB RAM</value>
+    </data>
+    <data name="DetectFailed" xml:space="preserve">
+        <value>Could not reach the server: {0}</value>
+    </data>
+    <data name="HostKeyForgetHint" xml:space="preserve">
+        <value>The server is trusted again the next time it is connected to.</value>
+    </data>
+    <data name="ServiceNameHint" xml:space="preserve">
+        <value>What the app is called on the server: its systemd service and its folders.</value>
+    </data>
+    <data name="ServiceNameInvalid" xml:space="preserve">
+        <value>A service name is lowercase letters, digits, underscore, dot, at sign and dash, and starts with a letter or a digit.</value>
+    </data>
+    <data name="LoginNew" xml:space="preserve">
+        <value>New login</value>
+    </data>
+    <data name="LoginNewHint" xml:space="preserve">
+        <value>An SSH user and the key file that logs in as it.</value>
+    </data>
+    <data name="ManageLogins" xml:space="preserve">
+        <value>Manage logins</value>
+    </data>
+    <data name="LoginEdit" xml:space="preserve">
+        <value>Edit the key file</value>
+    </data>
+    <data name="LoginSave" xml:space="preserve">
+        <value>Save</value>
+    </data>
+    <data name="LoginsEmpty" xml:space="preserve">
+        <value>No login yet. Add one below.</value>
+    </data>
+    <data name="ServerUnknown" xml:space="preserve">
+        <value>Not checked yet</value>
+    </data>
+    <data name="KeyFileEmpty" xml:space="preserve">
+        <value>No key file</value>
+    </data>
+</root>

@@ -46,7 +46,8 @@
     min-width: 0;
 }
 
-.address ::deep > .MaterialIcon {
+.address ::deep > .MaterialIcon,
+.address ::deep > .ServerAddressIcon {
     flex: 0 0 auto;
 }
 

@@ -1,7 +1,7 @@
 ﻿@inherits BaseInput<string>
 @implements IBaseInputTextual
 
-<TemplateInputControlTextual Prefix="@Prefix" Suffix="@Suffix">
+<TemplateInputControlTextual Prefix="@Prefix" Suffix="@Suffix" SuffixContent="SuffixContent">
     <InputElementText @attributes="AdditionalAttributes" class="@CssClass" ID="@IDCurrent" Name="@GetName()" Type="Type" Size="Size" OnInputDelay="OnInputDelay" Value="@Value" ValueChanged="ValueChanged" ValueExpression="ValueExpression"/>
 </TemplateInputControlTextual>
 
@@ -13,6 +13,10 @@
 
     [Parameter]
     public string? Suffix { get; set; }
+
+    // What goes after the value in place of text, such as the icon of a check.
+    [Parameter]
+    public RenderFragment? SuffixContent { get; set; }
 
     [Parameter]
     public WebFormInputTextTypeEnum? Type { get; set; }

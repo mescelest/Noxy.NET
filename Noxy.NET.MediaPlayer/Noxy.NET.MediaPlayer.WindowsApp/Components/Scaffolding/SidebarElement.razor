@@ -48,7 +48,7 @@
                     <PlaylistArt Hue="row.ArtHueCurrent" Playlist="row"/>
                     <Ellipsis Text="@row.Name"/>
                 </NavLink>
-                <PlaylistMarkIcon Mark="MarkOf(row)"/>
+                <PlaylistMarkIcon Mark="MarkOf(row)" IsPlaying="IsPlaying(row)"/>
                 <Button class="more" Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@ActionsLabelOf(row)" aria-haspopup="menu"
                         popovertarget="@MenuIDOf(row)">
                     <MaterialIcon Icon="more_vert" Size="IconSizeEnum.Small"/>
@@ -76,6 +76,7 @@
     private Dictionary<Guid, PlaylistMarkEnum> _markMap = [];
 
     private PlaylistMarkEnum MarkOf(ResponsePlaylist row) => _markMap.GetValueOrDefault(row.ID);
+    private bool IsPlaying(ResponsePlaylist row) => ServiceMark.PlayingPlaylistID == row.ID;
 
     protected override async Task OnInitializedAsync()
     {

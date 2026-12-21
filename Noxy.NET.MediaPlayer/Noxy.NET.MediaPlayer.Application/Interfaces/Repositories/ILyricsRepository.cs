@@ -21,6 +21,9 @@ public interface ILyricsRepository
     // Makes the list exactly the songs coupled to the lyrics: the songs in it get these lyrics (a song that had other lyrics is moved), the songs that were coupled and are not in it get none. Every song that changed gets a new modified time. Throws MediaNotFoundException when an ID is not one of the user's songs, and changes nothing then. Returns how many songs are coupled afterwards. Saved with the next commit.
     Task<int> SetSongList(Guid userID, Guid lyricsID, IReadOnlyCollection<Guid> mediaFileIDList, DateTime now, CancellationToken cancellationToken = default);
 
+    // Couples the one song to the lyrics, moving it off any other lyrics, and bumps its modified time; a song that has these lyrics already is left alone. Throws MediaNotFoundException when it is not one of the user's songs. Saved with the next commit.
+    Task CoupleSong(Guid userID, Guid lyricsID, Guid mediaFileID, DateTime now, CancellationToken cancellationToken = default);
+
     // Couples every song of the first lyrics to the second, bumping them. The first lyrics are meant to be removed in the same commit. Saved with the next commit.
     Task MoveSongList(Guid fromLyricsID, Guid toLyricsID, DateTime now, CancellationToken cancellationToken = default);
 

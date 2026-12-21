@@ -1,0 +1,12 @@
+@page "/{AppKey}/server"
+
+<PageTitle>@AppTexts.ServerPageTitle</PageTitle>
+
+<ServerPanel AppKey="@AppKey"/>
+
+@code {
+
+    [Parameter]
+    public string AppKey { get; set; } = string.Empty;
+
+}

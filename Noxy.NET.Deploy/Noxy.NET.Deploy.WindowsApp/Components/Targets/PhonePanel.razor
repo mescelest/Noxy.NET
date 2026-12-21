@@ -1,0 +1,9 @@
+@inherits BaseComponentElement
+
+<TargetPanel @attributes="AdditionalAttributes" class="@CssClass" App="DeployApp.MediaPlayer" Target="_target" Title="@AppTexts.PhonePanelTitle"/>
+
+@code {
+
+    private readonly PhoneTarget _target = new();
+
+}

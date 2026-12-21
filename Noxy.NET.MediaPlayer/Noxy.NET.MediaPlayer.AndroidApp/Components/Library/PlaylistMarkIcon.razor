@@ -1,9 +1,9 @@
 @inherits BaseComponentElement
 
-@if (Mark != PlaylistMarkEnum.None)
+@if (IsShown)
 {
-    <span @attributes="AdditionalAttributes" class="@CssClass" title="@Text" role="img" aria-label="@Text" data-state="@Mark">
-        @if (IsPlaying)
+    <span @attributes="AdditionalAttributes" class="@CssClass" title="@Text" role="img" aria-label="@Text" data-state="@State">
+        @if (IsPlayingCurrent)
         {
             <PlayingIndicator IsPlaying="true"/>
         }
@@ -19,24 +19,30 @@
     [Parameter, EditorRequired]
     public PlaylistMarkEnum Mark { get; set; }
 
-    private bool IsPlaying => Mark == PlaylistMarkEnum.Playing;
+    // Whether the playlist is playing right now: the playing indicator is shown in place of the download mark.
+    [Parameter]
+    public bool? IsPlaying { get; set; }
+    private bool IsPlayingCurrent => IsPlaying ?? false;
+
+    private bool IsShown => IsPlayingCurrent || Mark != PlaylistMarkEnum.None;
+    private string State => IsPlayingCurrent ? "Playing" : Mark.ToString();
 
     private string Icon => Mark switch
     {
-            PlaylistMarkEnum.Playing => throw new InvalidOperationException("Playing is drawn by the playing indicator."),
             PlaylistMarkEnum.Downloading => "downloading",
             PlaylistMarkEnum.Downloaded => "check_circle",
             PlaylistMarkEnum.None => throw new InvalidOperationException("Nothing is drawn for no mark."),
             _ => throw new InvalidEnumArgumentException(nameof(Mark), (int)Mark, typeof(PlaylistMarkEnum))
     };
 
-    private string Text => Mark switch
+    private string Text => IsPlayingCurrent ? AndroidTexts.PlaylistMarkPlaying : TextOf(Mark);
+
+    private static string TextOf(PlaylistMarkEnum mark) => mark switch
     {
-            PlaylistMarkEnum.Playing => AndroidTexts.PlaylistMarkPlaying,
             PlaylistMarkEnum.Downloading => AndroidTexts.PlaylistMarkDownloading,
             PlaylistMarkEnum.Downloaded => AndroidTexts.PlaylistMarkDownloaded,
             PlaylistMarkEnum.None => throw new InvalidOperationException("Nothing is drawn for no mark."),
-            _ => throw new InvalidEnumArgumentException(nameof(Mark), (int)Mark, typeof(PlaylistMarkEnum))
+            _ => throw new InvalidEnumArgumentException(nameof(mark), (int)mark, typeof(PlaylistMarkEnum))
     };
 
 }

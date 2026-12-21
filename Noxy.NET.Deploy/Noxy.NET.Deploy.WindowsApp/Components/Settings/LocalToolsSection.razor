@@ -1,0 +1,22 @@
+@inject DeployWorkspace Workspace
+@inherits Noxy.NET.Shared.UI.Abstractions.BaseComponentElementFluxor
+
+<Card @attributes="AdditionalAttributes" class="@CssClass" Title="@AppTexts.LocalToolsSection" Description="@AppTexts.LocalToolsSectionHelp">
+    <InputGroupPath DisplayName="@AppTexts.RepoFolder" Kind="PathKindEnum.Folder" BrowseLabel="@AppTexts.RepoFolder" Value="@Settings.RepoFolder" ValueChanged="ChangeRepoHandler"/>
+    <InputGroupPath DisplayName="@AppTexts.AdbPath" Kind="PathKindEnum.File" BrowseLabel="@AppTexts.AdbPath" Value="@Settings.AdbPath" ValueChanged="ChangeAdbHandler"/>
+    <InputGroupPath DisplayName="@AppTexts.SdkFolder" Kind="PathKindEnum.Folder" BrowseLabel="@AppTexts.SdkFolder" Value="@Settings.SdkPath" ValueChanged="ChangeSdkHandler"/>
+    <InputGroupPath DisplayName="@AppTexts.IsccPath" Kind="PathKindEnum.File" BrowseLabel="@AppTexts.IsccPath" IsMissingExpected="true" Value="@Settings.IsccPath" ValueChanged="ChangeIsccHandler"/>
+</Card>
+
+@code {
+
+    private DeploySettings Settings => Workspace.Settings;
+
+    private void ChangeRepoHandler(string? path) => Save(Settings with { RepoFolder = path ?? string.Empty });
+    private void ChangeAdbHandler(string? path) => Save(Settings with { AdbPath = path ?? string.Empty });
+    private void ChangeSdkHandler(string? path) => Save(Settings with { SdkPath = path ?? string.Empty });
+    private void ChangeIsccHandler(string? path) => Save(Settings with { IsccPath = path ?? string.Empty });
+
+    private void Save(DeploySettings settings) => Workspace.Save(settings);
+
+}

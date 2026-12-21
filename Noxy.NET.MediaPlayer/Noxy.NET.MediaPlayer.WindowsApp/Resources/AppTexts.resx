@@ -829,6 +829,10 @@ Nothing is deleted from your library on the server.</value>
     <value>Play {0}</value>
         <comment>The name of the play button of a playlist card; {0} is the playlist name.</comment>
   </data>
+    <data name="PlaylistCardPause" xml:space="preserve">
+    <value>Pause {0}</value>
+        <comment>The name of the pause button of a playlist card that is playing; {0} is the playlist name.</comment>
+  </data>
     <data name="LibraryTitle" xml:space="preserve">
     <value>Library</value>
         <comment>The title of the library page.</comment>
@@ -2306,4 +2310,92 @@ Nothing is deleted from your library on the server.</value>
     <value>Genre suggestions are not available right now</value>
         <comment>Shown when the suggestions could not be loaded.</comment>
   </data>
+    <data name="LyricsLookupTitle" xml:space="preserve">
+    <value>Find lyrics online</value>
+        <comment>The heading of the online lyrics lookup, and the button that opens it in the lyrics viewer.</comment>
+  </data>
+    <data name="LyricsLookupFindOnline" xml:space="preserve">
+    <value>Find online</value>
+        <comment>The button of the lyrics list that opens the online lyrics lookup.</comment>
+  </data>
+    <data name="LyricsLookupImport" xml:space="preserve">
+    <value>Import</value>
+        <comment>The button of the lyrics editor that opens the online lyrics lookup.</comment>
+  </data>
+    <data name="LyricsLookupUse" xml:space="preserve">
+    <value>Use these lyrics</value>
+        <comment>The button of the online lyrics lookup that takes the chosen lyrics.</comment>
+  </data>
+    <data name="LyricsLookupSearch" xml:space="preserve">
+    <value>Search</value>
+        <comment>The button of the online lyrics lookup that searches.</comment>
+  </data>
+    <data name="LyricsLookupFieldTitle" xml:space="preserve">
+    <value>Title</value>
+        <comment>The title field of the online lyrics lookup.</comment>
+  </data>
+    <data name="LyricsLookupFieldArtist" xml:space="preserve">
+    <value>Artist</value>
+        <comment>The artist field of the online lyrics lookup.</comment>
+  </data>
+    <data name="LyricsLookupFieldAlbum" xml:space="preserve">
+    <value>Album</value>
+        <comment>The album field of the online lyrics lookup.</comment>
+  </data>
+    <data name="LyricsLookupHint" xml:space="preserve">
+    <value>Type a title or an artist to look for lyrics</value>
+        <comment>Shown in the online lyrics lookup before there is anything to search for.</comment>
+  </data>
+    <data name="LyricsLookupNone" xml:space="preserve">
+    <value>No lyrics found</value>
+        <comment>Shown when the online lyrics lookup finds nothing.</comment>
+  </data>
+    <data name="LyricsLookupUnavailable" xml:space="preserve">
+    <value>The lyrics service could not be reached</value>
+        <comment>Shown when the online lyrics lookup could not be done.</comment>
+  </data>
+    <data name="LyricsLookupSynced" xml:space="preserve">
+    <value>Synced</value>
+        <comment>The badge of a match that has timed lyrics.</comment>
+  </data>
+    <data name="LyricsLookupPlain" xml:space="preserve">
+    <value>Plain</value>
+        <comment>The badge of a match that has lyrics without times.</comment>
+  </data>
+    <data name="LyricsLookupPreview" xml:space="preserve">
+    <value>Preview</value>
+        <comment>The heading over the text of the chosen match.</comment>
+  </data>
+    <data name="LyricsLookupAdded" xml:space="preserve">
+    <value>Lyrics added</value>
+        <comment>The message after lyrics from the online lookup were stored.</comment>
+  </data>
+    <data name="LyricsLookupReplaceTitle" xml:space="preserve">
+    <value>Replace the lyrics?</value>
+        <comment>The heading of the question asked when lyrics from the online lookup have the key of lyrics the user has.</comment>
+  </data>
+    <data name="LyricsLookupReplaceMessage" xml:space="preserve">
+    <value>You already have lyrics with this title, album and artist. Replace them with the ones you picked?</value>
+        <comment>The question asked when lyrics from the online lookup have the key of lyrics the user has.</comment>
+  </data>
+    <data name="LyricsLookupReplaceAccept" xml:space="preserve">
+    <value>Replace</value>
+        <comment>The button that replaces the lyrics the user has with the ones picked from the online lookup.</comment>
+  </data>
+    <data name="LyricsLookupImportReplaceTitle" xml:space="preserve">
+    <value>Replace the lines?</value>
+        <comment>The heading of the question asked before the editor's lines are replaced by lyrics from the online lookup.</comment>
+  </data>
+    <data name="LyricsLookupImportReplaceMessage" xml:space="preserve">
+    <value>The lines in the editor are replaced by the lyrics you picked. Nothing is saved until you press Save.</value>
+        <comment>The question asked before the editor's lines are replaced by lyrics from the online lookup.</comment>
+  </data>
+    <data name="LyricsLookupImportReplaceAccept" xml:space="preserve">
+    <value>Replace the lines</value>
+        <comment>The button that replaces the editor's lines by lyrics from the online lookup.</comment>
+  </data>
+    <data name="ServerCheckUnknown" xml:space="preserve">
+        <value>Not checked yet</value>
+        <comment>The tooltip of the question mark after the server field before the address has been checked.</comment>
+    </data>
 </root>

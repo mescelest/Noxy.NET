@@ -246,6 +246,49 @@ public class LyricsRepositoryTest : IDisposable
         Assert.Null((await ReadSong(untouched.ID)).LyricsID);
     }
 
+    private async Task CoupleSong(Guid userID, EntityLyrics lyrics, Guid mediaFileID, DateTime now)
+    {
+        await using IUnitOfWork uow = _fixture.UoWFactory.Create();
+        await uow.Lyrics.CoupleSong(userID, lyrics.ID, mediaFileID, now, Token);
+        await uow.Commit(Token);
+    }
+
+    [Fact]
+    public async Task CoupleSong_MovesTheSong_BumpsItsModifiedTime_AndLeavesTheOtherSongsAlone()
+    {
+        EntityUser user = await CreateUser();
+        EntityLyrics lyrics = CreateLyrics(user.ID);
+        await Save(lyrics);
+        EntityLyrics other = CreateLyrics(user.ID, "Other");
+        await Save(other);
+        EntityMediaFile coupled = await CreateSong(user.ID, "Coupled", lyricsID: lyrics.ID);
+        EntityMediaFile moved = await CreateSong(user.ID, "Moved", lyricsID: other.ID);
+        EntityMediaFile untouched = await CreateSong(user.ID, "Untouched", lyricsID: other.ID);
+        DateTime now = new(2026, 6, 1, 0, 0, 0, DateTimeKind.Utc);
+
+        await CoupleSong(user.ID, lyrics, moved.ID, now);
+
+        Assert.Equal(lyrics.ID, (await ReadSong(coupled.ID)).LyricsID);
+        TableMediaFile movedTable = await ReadSong(moved.ID);
+        Assert.Equal(lyrics.ID, movedTable.LyricsID);
+        Assert.Equal(now, DateTime.SpecifyKind(movedTable.TimeModified, DateTimeKind.Utc));
+        Assert.Equal(other.ID, (await ReadSong(untouched.ID)).LyricsID);
+    }
+
+    [Fact]
+    public async Task CoupleSong_ForAnotherUsersSong_Throws_AndChangesNothing()
+    {
+        EntityUser user = await CreateUser();
+        EntityUser stranger = await CreateUser("stranger@example.com");
+        EntityLyrics lyrics = CreateLyrics(user.ID);
+        await Save(lyrics);
+        EntityMediaFile foreign = await CreateSong(stranger.ID, "Foreign");
+
+        await Assert.ThrowsAsync<MediaNotFoundException>(() => CoupleSong(user.ID, lyrics, foreign.ID, new(2026, 6, 1, 0, 0, 0, DateTimeKind.Utc)));
+
+        Assert.Null((await ReadSong(foreign.ID)).LyricsID);
+    }
+
     [Fact]
     public async Task SetSongList_BumpsOnlyTheSongsThatChanged()
     {

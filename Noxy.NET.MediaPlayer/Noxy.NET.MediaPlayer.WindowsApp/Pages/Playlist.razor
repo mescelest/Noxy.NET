@@ -52,7 +52,7 @@
             </EndContent>
         </MediaFileHeader>
 
-        <MediaFileTable Kind="TableKindEnum.MediaFiles" RowList="_rowList" IsEmpty="IsPlaylistEmpty" EmptyTitle="@AppTexts.PlaylistEmptyTitle" EmptyDescription="@AppTexts.PlaylistEmptyDescription" StateMap="StateLibrary.Value.StateMap"
+        <MediaFileTable Kind="TableKindEnum.MediaFiles" ScrollToPlaying="true" RowList="_rowList" IsEmpty="IsPlaylistEmpty" EmptyTitle="@AppTexts.PlaylistEmptyTitle" EmptyDescription="@AppTexts.PlaylistEmptyDescription" StateMap="StateLibrary.Value.StateMap"
                         OutdatedSet="StateLibrary.Value.OutdatedSet"
                         Sort="_sort" Descending="_descending"
                         OnSortChanged="ChangeSort"
@@ -67,7 +67,8 @@
     // The route of a playlist, without its ID (the song page links to it).
     public const string Route = "playlist";
 
-    [Parameter]
+    // The ID of the playlist.
+    [Parameter, EditorRequired]
     public Guid Id { get; set; }
 
     private ResponsePlaylistDetail? _detail;

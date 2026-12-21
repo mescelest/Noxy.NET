@@ -1,0 +1,71 @@
+@inject IState<DeployShellState> StateShell
+@inject IDispatcher Dispatcher
+@inject NavigationManager Navigation
+@inject RunService Runner
+@inherits Noxy.NET.Shared.UI.Abstractions.BaseComponentLayoutFluxor
+
+<BreakpointWatcher Flag="--layout-narrow" OnChanged="ChangeNarrowHandler"/>
+
+<div class="@CssClass" data-left-overlay="@IsLeftOverlay">
+    <AppHeader/>
+
+    <div class="content">
+        <aside class="left" data-open="@LeftOpen" aria-label="@AppTexts.Targets">
+            <DeploySidebar/>
+        </aside>
+
+        <main>
+            @Body
+        </main>
+
+        <button type="button" class="scrim" data-open="@IsScrimShown" tabindex="-1" aria-hidden="true" @onclick="ClickScrimHandler"></button>
+    </div>
+</div>
+
+<PasswordDialog/>
+<HostKeyDialog/>
+<ToastRenderer/>
+
+@code {
+
+    private bool LeftOpen => StateShell.Value.LeftOpen;
+    private bool IsLeftOverlay => StateShell.Value.IsLeftOverlay;
+    private bool IsScrimShown => StateShell.Value.IsScrimShown;
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        Navigation.LocationChanged += LocationChangedHandler;
+        Runner.Started += StartedHandler;
+    }
+
+    protected override async ValueTask DisposeAsyncCore(bool disposing)
+    {
+        if (disposing)
+        {
+            Navigation.LocationChanged -= LocationChangedHandler;
+            Runner.Started -= StartedHandler;
+        }
+
+        await base.DisposeAsyncCore(disposing);
+    }
+
+    private void LocationChangedHandler(object? sender, LocationChangedEventArgs args) => Dispatcher.Dispatch(new ShellNavigatedAction());
+
+    // A run began: its tab is on the Runs page.
+    private void StartedHandler(Guid id) => InvokeAsync(() => Navigation.NavigateTo("runs"));
+
+    private void ChangeNarrowHandler(bool isNarrow)
+    {
+        DeployShellLayoutEnum layout = isNarrow ? DeployShellLayoutEnum.Narrow : DeployShellLayoutEnum.Wide;
+        if (layout == StateShell.Value.Layout) return;
+
+        Dispatcher.Dispatch(new ShellLayoutChangedAction(layout));
+    }
+
+    private void ClickScrimHandler()
+    {
+        if (IsLeftOverlay && LeftOpen) Dispatcher.Dispatch(new ShellLeftToggledAction());
+    }
+
+}

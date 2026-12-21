@@ -94,7 +94,7 @@ public record FilterBlock : FilterEntity
     // Leaves exactly one alert sound, of that keyword, or none for null. A keyword the block has already is kept as it is, with its value.
     public FilterBlock WithAlertSound(FilterKeywordEnum? keyword)
     {
-        if (keyword is not null && !AlertSoundKeywordSet.Contains(keyword.Value)) throw new ArgumentException($"{keyword} is not an alert sound.", nameof(keyword));
+        if (keyword is not null && !AlertSoundKeywordSet.Contains(keyword.Value)) throw new ArgumentException(string.Format(DomainTexts.IsNotAnAlertSound, keyword), nameof(keyword));
 
         return WithOnly(AlertSoundKeywordSet, keyword);
     }

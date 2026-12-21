@@ -1,0 +1,14 @@
+.AppHeader {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    column-gap: var(--size-gap-sm);
+    padding: var(--size-gap-xs) var(--size-gap-sm);
+    border-bottom: var(--size-border-width-sm) solid var(--color-offset-primary-md);
+}
+
+/* The name of the app is not a heading (the title of the page is the one h1), so it has the size and weight of one itself. */
+.logo {
+    font-size: var(--size-text-h1);
+    font-weight: bold;
+}

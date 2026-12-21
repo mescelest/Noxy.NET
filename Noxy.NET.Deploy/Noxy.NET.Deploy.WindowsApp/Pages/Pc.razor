@@ -1,0 +1,12 @@
+@page "/{AppKey}/pc"
+
+<PageTitle>@AppTexts.PcAppPageTitle</PageTitle>
+
+<PcPanel AppKey="@AppKey"/>
+
+@code {
+
+    [Parameter]
+    public string AppKey { get; set; } = string.Empty;
+
+}

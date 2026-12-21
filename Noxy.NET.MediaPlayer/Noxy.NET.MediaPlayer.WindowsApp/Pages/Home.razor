@@ -7,6 +7,7 @@
 @inject IRemotePlaybackService ServiceRemote
 @inject IQueueService ServiceQueue
 @inject IToastService ServiceToast
+@inject NavigationManager Navigation
 @inject IPlaylistMarkService ServiceMark
 @inherits BaseComponentPage
 @implements IDisposable
@@ -31,7 +32,7 @@
                         @foreach (ResponsePlaylist playlist in _model.RecentList)
                         {
                             Guid id = playlist.ID;
-                            <PlaylistCard Playlist="playlist" Mark="MarkOf(playlist)" OnPlay="() => Run(() => ServicePlaylist.Play(id))"/>
+                            <PlaylistCard Playlist="playlist" Mark="MarkOf(playlist)" IsPlaying="IsPlaying(id)" OnPlay="() => Play(id)" OnPause="Pause"/>
                         }
                     </ButtonList>
                 </Section>
@@ -63,6 +64,17 @@
     private Dictionary<Guid, PlaylistMarkEnum> _markMap = [];
 
     private PlaylistMarkEnum MarkOf(ResponsePlaylist playlist) => _markMap.GetValueOrDefault(playlist.ID);
+
+    private bool IsPlaying(Guid playlistID) => ServiceMark.PlayingPlaylistID == playlistID;
+
+    // Playing a playlist from its card also opens it, so its songs are in view, at the one that plays.
+    private Task Play(Guid playlistID) => Run(async () =>
+    {
+        await ServicePlaylist.Play(playlistID);
+        Navigation.NavigateTo($"{Playlist.Route}/{playlistID}");
+    });
+
+    private Task Pause() => Run(() => ServiceControl.Pause());
 
     // The page never starts playback by itself: only a click here does.
     private Task Continue() => Run(() => ServiceControl.Continue());

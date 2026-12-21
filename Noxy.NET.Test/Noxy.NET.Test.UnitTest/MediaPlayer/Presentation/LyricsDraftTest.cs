@@ -1,4 +1,5 @@
 using Noxy.NET.MediaPlayer.Application.Models.Lyrics;
+using Noxy.NET.MediaPlayer.Domain.Responses.Lyrics;
 using Noxy.NET.MediaPlayer.Presentation.Models;
 
 namespace Noxy.NET.Test.MediaPlayer.Presentation;
@@ -389,5 +390,55 @@ public class LyricsDraftTest
         draft.Stamp(draft.LineList[0].Key, TimeSpan.FromMilliseconds(positionMilliseconds), decimals);
 
         Assert.Equal(TimeSpan.FromMilliseconds(expectedMilliseconds), draft.LineList[0].Time);
+    }
+
+    private static ResponseLyricsLookup Candidate(string text) => new() { Title = "Africa", Artist = "Toto", Album = "Toto IV", DurationSeconds = 295, IsTimed = text.StartsWith('['), Text = text };
+
+    [Fact]
+    public void ImportLookup_ReplacesTheLines_AndMarksTheDraftDirty()
+    {
+        LyricsDraft draft = LyricsDraft.FromText("[00:01.00]old one\n[00:02.00]old two");
+        draft.MarkSaved();
+        Guid oldKey = draft.LineList[0].Key;
+
+        draft.ImportLookup(Candidate("[00:05.50]new one\n[00:07.00]new two\n[00:09.00]new three"));
+
+        Assert.Equal(["new one", "new two", "new three"], draft.LineList.Select(x => x.Text));
+        Assert.Equal([TimeSpan.FromSeconds(5.5), TimeSpan.FromSeconds(7), TimeSpan.FromSeconds(9)], draft.LineList.Select(x => x.Time));
+        Assert.DoesNotContain(draft.LineList, x => x.Key == oldKey);
+        Assert.True(draft.IsDirty);
+    }
+
+    [Fact]
+    public void ImportLookup_FillsOnlyBlankFields()
+    {
+        LyricsDraft draft = LyricsDraft.FromText("[ti:My title]\n[00:01.00]x");
+
+        draft.ImportLookup(Candidate("[00:01.00]y"));
+
+        Assert.Equal(("My title", "Toto", "Toto IV"), (draft.Title, draft.Artist, draft.Album));
+    }
+
+    [Fact]
+    public void ImportLookup_OfPlainText_GivesUntimedLines()
+    {
+        LyricsDraft draft = LyricsDraft.FromText(string.Empty);
+
+        draft.ImportLookup(Candidate("first\nsecond"));
+
+        Assert.Equal(["first", "second"], draft.LineList.Select(x => x.Text));
+        Assert.All(draft.LineList, x => Assert.Null(x.Time));
+    }
+
+    [Fact]
+    public void ImportLookup_TakesTheOffsetOfTheImportedText_AndDropsTheOldOne()
+    {
+        LyricsDraft draft = LyricsDraft.FromText("[offset:300]\n[00:01.00]old");
+
+        draft.ImportLookup(Candidate("[offset:-200]\n[00:01.00]new"));
+        Assert.Equal(-200, draft.OffsetMilliseconds);
+
+        draft.ImportLookup(Candidate("[00:01.00]newer"));
+        Assert.Null(draft.OffsetMilliseconds);
     }
 }

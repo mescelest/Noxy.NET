@@ -23,6 +23,12 @@ public interface ILyricsService
     // Saves the editor's lyrics. A conflict (ApiException, 409) means other lyrics have the title, album and artist: the caller asks the user, and sends the request again with ReplaceExisting. A save that replaced lyrics reads the library again, since their songs moved.
     Task<ResponseLyrics> Update(Guid id, RequestUpdateLyrics request);
 
+    // The matches of the online lyrics source for the terms (trimmed), synced ones first. No title and no artist, no call. A failure is thrown as the API client throws it; a 503 means the source cannot be reached.
+    Task<List<ResponseLyricsLookup>> LookUp(LyricsLookupTerms terms);
+
+    // Stores a match the user picked as lyrics of their own, then reads the library again so this device knows which songs have lyrics. A conflict (ApiException, 409) means other lyrics have the key: the caller asks the user, and sends the request again with Replace.
+    Task<ResponseLyrics> Create(RequestCreateLyrics request);
+
     // What the server allows.
     Task<ResponseLyricsLimits> GetLimits();
 

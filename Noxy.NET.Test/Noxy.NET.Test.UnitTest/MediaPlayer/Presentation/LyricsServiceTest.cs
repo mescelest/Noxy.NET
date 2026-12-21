@@ -1,3 +1,4 @@
+using Noxy.NET.MediaPlayer.Application.Requests.Lyrics;
 using Noxy.NET.MediaPlayer.Domain.Enums;
 using Noxy.NET.MediaPlayer.Domain.Responses.Lyrics;
 using Noxy.NET.MediaPlayer.Presentation.Interfaces.Services;
@@ -56,6 +57,48 @@ public class LyricsServiceTest
         List<ResponseLyricsUpload> result = await _service.Upload([("a.lrc", [1])]);
 
         Assert.Single(result);
+    }
+
+    [Fact]
+    public async Task LookUp_WithEmptyTerms_DoesNotCallTheServer()
+    {
+        List<ResponseLyricsLookup> result = await _service.LookUp(new(" ", null, "Album"));
+
+        Assert.Empty(result);
+        Assert.Empty(_api.LyricsLookupCallList);
+    }
+
+    [Fact]
+    public async Task LookUp_PassesTheTrimmedTermsOn_AndReturnsTheCandidates()
+    {
+        _api.LyricsLookupAnswer = [new() { Title = "Africa", DurationSeconds = 295, IsTimed = false, Text = "words" }];
+
+        List<ResponseLyricsLookup> result = await _service.LookUp(new(" Africa ", "Toto", ""));
+
+        Assert.Equal("Africa", Assert.Single(result).Title);
+        Assert.Equal(("Africa", "Toto", null), Assert.Single(_api.LyricsLookupCallList));
+    }
+
+    [Fact]
+    public async Task Create_SendsTheRequest_AndReadsTheLibraryAgain()
+    {
+        RequestCreateLyrics request = new() { Title = "Africa", Text = "words", MediaFileID = Guid.CreateVersion7() };
+
+        ResponseLyrics lyrics = await _service.Create(request);
+
+        Assert.Same(request, Assert.Single(_api.LyricsCreateCallList));
+        Assert.Equal("Africa", lyrics.Title);
+        Assert.Equal([nameof(ISyncService.SyncLibrary)], _sync.CallList);
+    }
+
+    [Fact]
+    public async Task Create_WhenTheLibraryCannotBeReadAgain_StillReturnsTheLyrics()
+    {
+        _sync.SyncLibraryException = new HttpRequestException("offline");
+
+        ResponseLyrics lyrics = await _service.Create(new() { Title = "Africa", Text = "words" });
+
+        Assert.Equal("Africa", lyrics.Title);
     }
 
     [Fact]

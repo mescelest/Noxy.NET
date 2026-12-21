@@ -1,0 +1,134 @@
+@inject DeployWorkspace Workspace
+@inject RunService Runner
+@inject IState<RunState> StateRun
+@inherits Noxy.NET.Shared.UI.Abstractions.BaseComponentElementFluxor
+
+<section @attributes="AdditionalAttributes" class="@CssClass" aria-label="@Title">
+    <TargetHeader Title="@Title" Headline="@Headline" Detail="@Detail" IsGood="IsGood" IsChecked="IsChecked" Disabled="IsBusy" OnRefresh="RefreshHandler">
+        @foreach (DeployAction action in GeneralList)
+        {
+            <Button @key="action.Identity" Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" title="@action.Description" disabled="@IsDisabled(action)" @onclick="() => RunGeneralHandler(action)">
+                <MaterialIcon Icon="@action.Icon" Size="IconSizeEnum.Small"/>
+                @action.Name
+            </Button>
+        }
+    </TargetHeader>
+
+    <CardGrid class="actions" style="--size-column: 28rem">
+        <ConnectionCard App="App"/>
+        <ServiceCard App="App"/>
+        @foreach (DeployAction action in CardList)
+        {
+            <ActionCard @key="action.Identity" Action="action" Disabled="IsBusy" Port="Port" OnRun="input => RunHandler(action, input)"/>
+        }
+    </CardGrid>
+
+</section>
+
+<ConfirmRunDialog Open="_isConfirmOpen" OpenChanged="ChangeConfirmOpenHandler" Title="@ConfirmTitle" StepNames="ConfirmStepNames" IsServiceDown="_isServiceDown" AsksEmail="_asksEmail" AdminEmail="@_adminEmail" AdminEmailChanged="ChangeEmailHandler"
+                  OnConfirm="ConfirmHandler"/>
+
+@code {
+
+    private TargetStatus? _status;
+    private DeployAction? _pendingAction;
+    private ActionInput _pendingInput = new(new HashSet<string>());
+    private string _adminEmail = string.Empty;
+    private bool _isConfirmOpen;
+    private bool _isServiceDown;
+    private bool _asksEmail;
+
+    // The actions follow the settings (a domain adds HTTPS, a small server ticks the swap file).
+    [Parameter, EditorRequired]
+    public string AppKey { get; set; } = string.Empty;
+
+    private DeployApp App => DeployApp.Find(AppKey) ?? throw new InvalidOperationException($"There is no application '{AppKey}'.");
+    private string Title => string.Format(AppTexts.ServerPanelTitle, App.Name);
+    private int Port => Workspace.Settings.ServerFor(App).Port;
+    private ServerTarget Target => new(Workspace.Settings.ServerFor(App));
+    private bool IsBusy => StateRun.Value.IsRunning;
+    private IEnumerable<DeployAction> GeneralList => Target.Actions.Where(action => action.IsGeneral);
+    private IEnumerable<DeployAction> CardList => Target.Actions.Where(action => !action.IsGeneral);
+
+    // A stream only watches, so a deploy that is going does not keep it from starting.
+    private bool IsDisabled(DeployAction action) => IsBusy && action.Build(new(new HashSet<string>())).Kind == RunKindEnum.Deploy;
+
+    private async Task RunGeneralHandler(DeployAction action) => await RunHandler(action, new(new HashSet<string>()));
+    private string Headline => _status?.Headline ?? AppTexts.StatusNotChecked;
+    private string? Detail => _status?.Detail;
+    private bool IsGood => _status?.IsGood ?? false;
+    private bool IsChecked => _status is not null;
+    private string ConfirmTitle => _pendingAction?.Name ?? string.Empty;
+    private IReadOnlyList<string> ConfirmStepNames => _pendingAction?.Build(_pendingInput).Steps.Select(step => step.Name).ToList() ?? [];
+
+    private async Task RefreshHandler() => await ReadStatus();
+
+    private async Task RunHandler(DeployAction action, ActionInput input)
+    {
+        _asksEmail = action.AsksAdminEmail && input.Ticked.Contains(SetupScript.PartService) && await AskServerForEmail();
+        if (!action.TakesServiceDown && !_asksEmail)
+        {
+            await Start(action, input);
+            return;
+        }
+
+        _pendingAction = action;
+        _pendingInput = input;
+        _isServiceDown = action.TakesServiceDown;
+        _isConfirmOpen = true;
+    }
+
+    // Asks the server whether it has its secrets file. When it cannot be asked, the run will fail the same way with the reason.
+    private async Task<bool> AskServerForEmail()
+    {
+        try
+        {
+            return await ServerTarget.NeedsAdminEmail(Workspace.CreateContext(_ => { }, App), CancellationToken.None);
+        }
+        catch (Exception e) when (e is DeployStepException or UnsupportedServerException)
+        {
+            return false;
+        }
+    }
+
+    private void ChangeConfirmOpenHandler(bool open) => _isConfirmOpen = open;
+
+    private void ChangeEmailHandler(string email) => _adminEmail = email;
+
+    private async Task ConfirmHandler()
+    {
+        DeployAction? action = _pendingAction;
+        _pendingAction = null;
+        if (action is not null) await Start(action, _pendingInput with { AdminEmail = _adminEmail.Trim() });
+    }
+
+    // The port the card asked for is kept with the settings, and the action is made again from them: its plan was made with the old port.
+    private async Task Start(DeployAction action, ActionInput input)
+    {
+        DeployAction current = action;
+        if (input.Port is { } port && port != Port)
+        {
+            Workspace.Save(Workspace.Settings.WithServer(App, Workspace.Settings.ServerFor(App) with { Port = port }));
+            current = Target.Actions.First(a => a.Name == action.Name);
+        }
+
+        await Runner.Start(current.Build(input), Workspace.CreateContext(_ => { }, App));
+        await ReadStatus();
+    }
+
+    // Asks the server how the service is. Only when asked, and after a run: opening the page must not connect, since that can ask for a password.
+    private async Task ReadStatus()
+    {
+        try
+        {
+            _status = await Target.ReadStatus(Workspace.CreateContext(_ => { }, App), CancellationToken.None);
+        }
+        catch (Exception e) when (e is DeployStepException or UnsupportedServerException)
+        {
+            _status = new(string.Format(AppTexts.StatusFailed, e.Message), false);
+        }
+
+        await InvokeAsync(StateHasChanged);
+    }
+
+}
