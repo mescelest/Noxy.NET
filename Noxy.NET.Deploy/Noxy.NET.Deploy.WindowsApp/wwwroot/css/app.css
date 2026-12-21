@@ -100,3 +100,22 @@ h2 {
     text-overflow: ellipsis;
     white-space: nowrap;
 }
+
+.ContextMenu .item[data-destructive]:not([data-disabled]) {
+    color: var(--color-error);
+}
+
+.Page {
+    display: flex;
+    flex-flow: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    gap: var(--size-gap-xl);
+    padding: var(--size-gap-lg);
+    overflow: auto;
+}
+
+.Page.PageFullscreen {
+    gap: 0;
+    padding: 0;
+}

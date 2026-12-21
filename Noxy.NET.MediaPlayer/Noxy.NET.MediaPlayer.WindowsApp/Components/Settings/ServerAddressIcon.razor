@@ -1,0 +1,38 @@
+@using Noxy.NET.Shared.UI.Components.InputVisuals
+@inherits BaseComponentElement
+
+@* What became of the check of a server address, as the icon that goes after the address: still asking, a server answered, or not. A question mark before the first answer. *@
+<InputStateIcon @attributes="AdditionalAttributes" class="@CssClass" State="InputState" Text="@StateText"/>
+
+@code {
+
+    // The check is still running (the state of the last one is not known yet).
+    [Parameter]
+    public bool? IsChecking { get; set; }
+    private bool IsCheckingCurrent => IsChecking ?? false;
+
+    [Parameter]
+    public ServerAddressStateEnum? State { get; set; }
+
+    private InputStateEnum InputState => IsCheckingCurrent ? InputStateEnum.Working : StateOf(State);
+
+    private string StateText => IsCheckingCurrent ? AppTexts.ServerCheckChecking : TextOf(State);
+
+    private static InputStateEnum StateOf(ServerAddressStateEnum? state) => state switch
+    {
+            null => InputStateEnum.Unknown,
+            ServerAddressStateEnum.Reachable => InputStateEnum.Success,
+            ServerAddressStateEnum.Invalid or ServerAddressStateEnum.Unreachable => InputStateEnum.Error,
+            _ => throw new InvalidEnumArgumentException(nameof(state), (int)state.Value, typeof(ServerAddressStateEnum))
+    };
+
+    private static string TextOf(ServerAddressStateEnum? state) => state switch
+    {
+            null => AppTexts.ServerCheckUnknown,
+            ServerAddressStateEnum.Invalid => PresentationTexts.ServerAddressInvalid,
+            ServerAddressStateEnum.Reachable => AppTexts.ServerCheckReachable,
+            ServerAddressStateEnum.Unreachable => AppTexts.ServerCheckUnreachable,
+            _ => throw new InvalidEnumArgumentException(nameof(state), (int)state.Value, typeof(ServerAddressStateEnum))
+    };
+
+}

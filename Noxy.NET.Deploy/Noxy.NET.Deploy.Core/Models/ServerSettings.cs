@@ -11,6 +11,9 @@ public record ServerSettings(string Address, string User, string Runtime, int Me
     // The server as an application starts out: no machine yet, and the application's own service and port.
     public static ServerSettings DefaultFor(DeployApp app) => new("", "", "", 0, "", app.DefaultService, app.DefaultPort);
 
+    // The private key on this PC that logs in as the user. Empty until one is chosen: then the password is asked.
+    public string KeyFile { get; init; } = string.Empty;
+
     // The fingerprint of the host key the user trusted for this address; null until they have.
     public string? HostKeySha256 { get; init; }
 

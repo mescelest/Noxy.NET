@@ -30,7 +30,7 @@ public class SshKeyPlanTest : IDisposable
 
     private async Task<RunReport> Run()
     {
-        DeployContext context = new(_remote, _local, DeploySettings.Default.WithServer(DeployApp.MediaPlayer, ServerSettings.DefaultFor(DeployApp.MediaPlayer) with { User = "pi" }) with { LoginList = [new("pi", KeyFile)] }, _folder, _ => { });
+        DeployContext context = new(_remote, _local, DeploySettings.Default.WithServer(DeployApp.MediaPlayer, ServerSettings.DefaultFor(DeployApp.MediaPlayer) with { User = "pi", KeyFile = KeyFile }), _folder, _ => { });
         return await new DeployRun(new()).Run(SshKeyPlan.Build(), context, _ => { }, CancellationToken.None);
     }
 
@@ -39,6 +39,17 @@ public class SshKeyPlanTest : IDisposable
         Directory.CreateDirectory(Path.GetDirectoryName(KeyFile)!);
         File.WriteAllText(KeyFile, "private");
         File.WriteAllText(KeyFile + ".pub", PublicKey + "\n");
+    }
+
+    [Fact]
+    public async Task NoKeyFileChosen_Fails_WithoutMakingOne()
+    {
+        DeployContext context = new(_remote, _local, DeploySettings.Default, _folder, _ => { });
+
+        RunReport report = await new DeployRun(new()).Run(SshKeyPlan.Build(), context, _ => { }, CancellationToken.None);
+
+        Assert.Equal(RunResultEnum.Failed, report.Result);
+        Assert.Empty(_journal);
     }
 
     [Fact]

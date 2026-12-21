@@ -24,6 +24,8 @@ public static class MauiProgram
         {
             options.ScanAssemblies(typeof(MauiProgram).Assembly);
             options.ScanAssemblies(typeof(RunState).Assembly);
+            // One store for the whole app: the singleton services (prompts, runs) dispatch to the one the window shows.
+            options.WithLifetime(StoreLifetime.Singleton);
         });
 
         string settingsPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), AppConstants.FolderSettings, AppConstants.FileSettings);
@@ -36,7 +38,8 @@ public static class MauiProgram
         builder.Services.AddSingleton<SudoPasswordSession>();
         builder.Services.AddSingleton(services => new DeployWorkspace(
             services.GetRequiredService<SettingsStore>(),
-            (server, keyFile, saveHostKey) => new SshRemoteSession(server, keyFile, server.HostKeySha256, saveHostKey, services.GetRequiredService<SudoPasswordSession>(), services.GetRequiredService<IPrompts>(), services.GetRequiredService<SecretMasker>()),
+            (server, keyFile, saveHostKey, prompts) => new SshRemoteSession(server, keyFile, server.HostKeySha256, saveHostKey, services.GetRequiredService<SudoPasswordSession>(), prompts ?? services.GetRequiredService<IPrompts>(),
+                services.GetRequiredService<SecretMasker>()),
             services.GetRequiredService<ILocalProcess>(),
             Path.Combine(Path.GetTempPath(), AppConstants.FolderSettings)));
         builder.Services.AddSingleton<IPathPicker, PathPicker>();

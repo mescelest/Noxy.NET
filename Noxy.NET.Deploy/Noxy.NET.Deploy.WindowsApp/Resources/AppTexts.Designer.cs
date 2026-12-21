@@ -238,13 +238,22 @@ namespace Noxy.NET.Deploy.WindowsApp.Resources {
                 return ResourceManager.GetString("HostKeySaved", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///    Looks up a localized string similar to Host key.
         /// </summary>
         public static string HostKeySection {
             get {
                 return ResourceManager.GetString("HostKeySection", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///    Looks up a localized string similar to Trusted host key.
+        /// </summary>
+        public static string HostKeyTrusted {
+            get {
+                return ResourceManager.GetString("HostKeyTrusted", resourceCulture);
             }
         }
         
@@ -294,15 +303,6 @@ namespace Noxy.NET.Deploy.WindowsApp.Resources {
         }
         
         /// <summary>
-        ///    Looks up a localized string similar to Used when it exists and the server accepts it, otherwise the password is asked..
-        /// </summary>
-        public static string KeyFileHint {
-            get {
-                return ResourceManager.GetString("KeyFileHint", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///    Looks up a localized string similar to Local tools.
         /// </summary>
         public static string LocalToolsSection {
@@ -317,15 +317,6 @@ namespace Noxy.NET.Deploy.WindowsApp.Resources {
         public static string Log {
             get {
                 return ResourceManager.GetString("Log", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///    Looks up a localized string similar to Login.
-        /// </summary>
-        public static string LoginSection {
-            get {
-                return ResourceManager.GetString("LoginSection", resourceCulture);
             }
         }
         
@@ -780,15 +771,6 @@ namespace Noxy.NET.Deploy.WindowsApp.Resources {
         }
         
         /// <summary>
-        ///    Looks up a localized string similar to Log in with a key instead of the password at every run. Setting it up uses the password once..
-        /// </summary>
-        public static string LoginSectionHelp {
-            get {
-                return ResourceManager.GetString("LoginSectionHelp", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///    Looks up a localized string similar to Where the repository and the build tools are on this PC..
         /// </summary>
         public static string LocalToolsSectionHelp {
@@ -902,96 +884,6 @@ namespace Noxy.NET.Deploy.WindowsApp.Resources {
         public static string ConnectionHelp {
             get {
                 return ResourceManager.GetString("ConnectionHelp", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///    Looks up a localized string similar to Login.
-        /// </summary>
-        public static string LoginName {
-            get {
-                return ResourceManager.GetString("LoginName", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///    Looks up a localized string similar to The key file this server is logged in with. Logins are kept in the settings..
-        /// </summary>
-        public static string LoginHint {
-            get {
-                return ResourceManager.GetString("LoginHint", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///    Looks up a localized string similar to Logins.
-        /// </summary>
-        public static string LoginsSection {
-            get {
-                return ResourceManager.GetString("LoginsSection", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///    Looks up a localized string similar to The SSH key files the servers log in with. A server picks one of them on its own page. Passwords are never kept..
-        /// </summary>
-        public static string LoginsSectionHelp {
-            get {
-                return ResourceManager.GetString("LoginsSectionHelp", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///    Looks up a localized string similar to Add login.
-        /// </summary>
-        public static string AddLogin {
-            get {
-                return ResourceManager.GetString("AddLogin", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///    Looks up a localized string similar to Remove.
-        /// </summary>
-        public static string RemoveLogin {
-            get {
-                return ResourceManager.GetString("RemoveLogin", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///    Looks up a localized string similar to A name the servers pick this login by..
-        /// </summary>
-        public static string LoginNameHint {
-            get {
-                return ResourceManager.GetString("LoginNameHint", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///    Looks up a localized string similar to There is a login with that name already..
-        /// </summary>
-        public static string LoginExists {
-            get {
-                return ResourceManager.GetString("LoginExists", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///    Looks up a localized string similar to A server uses this login..
-        /// </summary>
-        public static string LoginInUse {
-            get {
-                return ResourceManager.GetString("LoginInUse", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///    Looks up a localized string similar to There must be one login..
-        /// </summary>
-        public static string LoginLast {
-            get {
-                return ResourceManager.GetString("LoginLast", resourceCulture);
             }
         }
         
@@ -1158,60 +1050,6 @@ namespace Noxy.NET.Deploy.WindowsApp.Resources {
         }
         
         /// <summary>
-        ///    Looks up a localized string similar to New login.
-        /// </summary>
-        public static string LoginNew {
-            get {
-                return ResourceManager.GetString("LoginNew", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///    Looks up a localized string similar to An SSH user and the key file that logs in as it..
-        /// </summary>
-        public static string LoginNewHint {
-            get {
-                return ResourceManager.GetString("LoginNewHint", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///    Looks up a localized string similar to Manage logins.
-        /// </summary>
-        public static string ManageLogins {
-            get {
-                return ResourceManager.GetString("ManageLogins", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///    Looks up a localized string similar to Edit the key file.
-        /// </summary>
-        public static string LoginEdit {
-            get {
-                return ResourceManager.GetString("LoginEdit", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///    Looks up a localized string similar to Save.
-        /// </summary>
-        public static string LoginSave {
-            get {
-                return ResourceManager.GetString("LoginSave", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///    Looks up a localized string similar to No login yet. Add one below..
-        /// </summary>
-        public static string LoginsEmpty {
-            get {
-                return ResourceManager.GetString("LoginsEmpty", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///    Looks up a localized string similar to Not checked yet.
         /// </summary>
         public static string ServerUnknown {
@@ -1226,6 +1064,42 @@ namespace Noxy.NET.Deploy.WindowsApp.Resources {
         public static string KeyFileEmpty {
             get {
                 return ResourceManager.GetString("KeyFileEmpty", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///    Looks up a localized string similar to Key file.
+        /// </summary>
+        public static string ConnectionKeyFile {
+            get {
+                return ResourceManager.GetString("ConnectionKeyFile", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///    Looks up a localized string similar to The key this PC logs in with as the user above. Each user has its own, kept in Manage logins (the gear by the user). With no login for the user, the default key is used..
+        /// </summary>
+        public static string ConnectionKeyFileHelp {
+            get {
+                return ResourceManager.GetString("ConnectionKeyFileHelp", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///    Looks up a localized string similar to The key is there.
+        /// </summary>
+        public static string KeyFileFound {
+            get {
+                return ResourceManager.GetString("KeyFileFound", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///    Looks up a localized string similar to There is no key there yet: Set up key login makes it.
+        /// </summary>
+        public static string KeyFileMissing {
+            get {
+                return ResourceManager.GetString("KeyFileMissing", resourceCulture);
             }
         }
     }

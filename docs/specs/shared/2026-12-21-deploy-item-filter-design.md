@@ -144,3 +144,4 @@ Compile-checked and unit-tested (5672 of 5673 pass; the one failure is the Media
 - `Noxy.NET.PoE2ItemFilter/deploy/installer/Magpie.iss` is new, with its own `AppId`.
 - Checked in code: the filter API reads `Authentication`, `Registration` and `ForwardedHeaders` from the shared server library (the same keys the script writes) and has no `Storage` section, so it needs no media folder.
 - Left: a Pi that was set up before this change gets its Caddyfile rewritten to the import form the first time the MediaPlayer's HTTPS part runs again (same domain, so it keeps working). Old routes `/server`, `/pc`, `/phone` are gone (pre-production).
+- Changed afterwards: the logins (`LoginList`, the `Login` record, Manage logins, the Logins card) are gone. Each server keeps its own `KeyFile`, chosen on its Connection card. There is no default key: with none chosen the password is asked.

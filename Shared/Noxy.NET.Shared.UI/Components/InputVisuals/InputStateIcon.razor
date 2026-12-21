@@ -1,0 +1,35 @@
+@inherits BaseComponentElement
+
+@* The icon after a field that says what became of its value: still being checked, fine, or not. Nothing is drawn for None; Unknown is a question mark, for a value that was not checked yet. The text is for the pointer and for screen readers. *@
+@if (State != InputStateEnum.None)
+{
+    <span @attributes="AdditionalAttributes" class="@CssClass" role="img" data-state="@State.ToText()" title="@Text" aria-label="@Text">
+        @if (State == InputStateEnum.Working)
+        {
+            <Loader Loading="true" Size="16" Label=""/>
+        }
+        else
+        {
+            <MaterialIcon Icon="@IconName" Size="IconSizeEnum.ExtraSmall"/>
+        }
+    </span>
+}
+
+@code {
+
+    [Parameter, EditorRequired]
+    public InputStateEnum State { get; set; }
+
+    [Parameter, EditorRequired]
+    public string Text { get; set; } = string.Empty;
+
+    private string IconName => State switch
+    {
+            InputStateEnum.Unknown => "help",
+            InputStateEnum.Success => "check_circle",
+            InputStateEnum.Error => "cancel",
+            InputStateEnum.None or InputStateEnum.Working => throw new InvalidOperationException("These states draw no icon."),
+            _ => throw new InvalidEnumArgumentException(nameof(State), (int)State, typeof(InputStateEnum))
+    };
+
+}

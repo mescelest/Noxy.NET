@@ -1,0 +1,22 @@
+.InputStateIcon {
+    display: inline-flex;
+    align-items: center;
+}
+
+.InputStateIcon[data-state="unknown"],
+.InputStateIcon[data-state="working"] {
+    color: var(--color-muted);
+}
+
+.InputStateIcon[data-state="success"] {
+    color: var(--color-success);
+}
+
+.InputStateIcon[data-state="error"] {
+    color: var(--color-error);
+}
+
+/* The spinner is as small as an icon and keeps its size in the row; its own rule would let it grow. */
+.InputStateIcon ::deep > .Loader {
+    flex: 0 0 auto;
+}

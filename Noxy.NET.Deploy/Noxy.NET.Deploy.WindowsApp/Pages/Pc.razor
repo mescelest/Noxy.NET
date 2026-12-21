@@ -1,12 +1,26 @@
 @page "/{AppKey}/pc"
+@inherits TargetPage
 
 <PageTitle>@AppTexts.PcAppPageTitle</PageTitle>
 
-<PcPanel AppKey="@AppKey"/>
+<div class="@CssClass @FullscreenPageClass">
+    <TargetHeader Title="@Title" Headline="@Headline" Detail="@Detail" IsGood="IsGood" IsChecked="IsChecked" IsChecking="IsChecking" Disabled="IsBusy" ActionList="GeneralList" OnRefresh="ReadStatus" OnRun="RunGeneralHandler"/>
+
+    <CardGrid style="--size-column: 28rem">
+        @foreach (DeployAction action in CardList)
+        {
+            <ActionCard @key="action.Identity" Action="action" Disabled="IsBusy" Folder="FolderOf(action)" OnRun="input => RunHandler(action, input)"/>
+        }
+    </CardGrid>
+</div>
 
 @code {
 
     [Parameter]
     public string AppKey { get; set; } = string.Empty;
+
+    protected override DeployApp App => DeployApp.Find(AppKey) ?? throw new InvalidOperationException($"There is no application '{AppKey}'.");
+    protected override IDeployTarget Target => new PcTarget(App);
+    private string Title => string.Format(AppTexts.PcPanelTitle, App.Name);
 
 }

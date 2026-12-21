@@ -23,6 +23,21 @@ public class ServerTargetTest : IDisposable
 
     private static ActionInput Input(params string[] keys) => new(Ticked(keys));
 
+    // Checking by itself must never open a question: the server has to be trusted and a key chosen.
+    [Theory]
+    [InlineData(true, true, true)]
+    [InlineData(false, true, false)]
+    [InlineData(true, false, false)]
+    public void CanReadStatusQuietly_NeedsATrustedServerAndAKeyFile(bool isTrusted, bool hasKey, bool expected)
+    {
+        string keyFile = Path.GetTempFileName();
+        DeployContext context = Context();
+        ServerSettings server = context.Server with { HostKeySha256 = isTrusted ? "SHA256:abc" : null, KeyFile = hasKey ? keyFile : "" };
+
+        Assert.Equal(expected, _target.CanReadStatusQuietly(context with { Settings = context.Settings.WithServer(DeployApp.MediaPlayer, server) }));
+        File.Delete(keyFile);
+    }
+
     [Fact]
     public void Restart_AndLogs_AreGeneralActions()
     {

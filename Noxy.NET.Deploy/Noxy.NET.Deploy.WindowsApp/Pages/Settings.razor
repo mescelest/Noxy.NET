@@ -1,5 +1,12 @@
 @page "/settings"
+@inherits BaseComponentPage
 
 <PageTitle>@AppTexts.SettingsPageTitle</PageTitle>
 
-<SettingsPage/>
+<div class="@CssClass @FullscreenPageClass">
+    <PageHeader Name="@AppTexts.SettingsTarget"/>
+
+    <CardGrid style="--size-column: 28rem">
+        <LocalToolsSection/>
+    </CardGrid>
+</div>

@@ -71,6 +71,17 @@ public class PtyOutputParserTest
         Assert.Equal(ParsedKindEnum.WrongPassword, item.Kind);
     }
 
+    // Bash with bracketed paste (Debian, Raspberry Pi OS) writes ESC[?2004l and a carriage return in front of the first output.
+    [Theory]
+    [InlineData("NOXYREADY_12\r\n")]
+    [InlineData("stty -echo; echo \"NOXYREADY_$$\"\r\n\u001b[?2004l\rNOXYREADY_33276\r\n\u001b[?2004h")]
+    public void IsReady_FindsTheMarker(string seen) => Assert.True(PtyOutputParser.IsReady(seen));
+
+    [Theory]
+    [InlineData("stty -echo; echo \"NOXYREADY_$$\"\r\n")]
+    [InlineData("NOXYREADY_33")]
+    public void IsReady_WaitsForTheWholeMarkerLine(string seen) => Assert.False(PtyOutputParser.IsReady(seen));
+
     [Fact]
     public void Feed_HidesTheEchoedCommand()
     {

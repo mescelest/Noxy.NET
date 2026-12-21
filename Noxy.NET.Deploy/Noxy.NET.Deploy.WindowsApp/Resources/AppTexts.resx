@@ -37,7 +37,7 @@
         <value>Cancel</value>
     </data>
     <data name="CheckStatus" xml:space="preserve">
-        <value>Check</value>
+        <value>Check again</value>
     </data>
     <data name="CloseAnyway" xml:space="preserve">
         <value>Close</value>
@@ -59,6 +59,9 @@
     </data>
     <data name="DomainName" xml:space="preserve">
         <value>Domain (empty for none)</value>
+    </data>
+    <data name="HostKeyTrusted" xml:space="preserve">
+        <value>Trusted host key</value>
     </data>
     <data name="HostKeyForget" xml:space="preserve">
         <value>Forget the host key</value>
@@ -90,17 +93,11 @@
     <data name="KeyFile" xml:space="preserve">
         <value>SSH key file</value>
     </data>
-    <data name="KeyFileHint" xml:space="preserve">
-        <value>Used when it exists and the server accepts it, otherwise the password is asked.</value>
-    </data>
     <data name="LocalToolsSection" xml:space="preserve">
         <value>Local tools</value>
     </data>
     <data name="Log" xml:space="preserve">
         <value>Log</value>
-    </data>
-    <data name="LoginSection" xml:space="preserve">
-        <value>Login</value>
     </data>
     <data name="NotBuiltYet" xml:space="preserve">
         <value>Not built yet.</value>
@@ -252,9 +249,6 @@
     <data name="HostKeySectionHelp" xml:space="preserve">
         <value>The fingerprint of the server, saved the first time you connect. If it ever changes, runs stop until you forget it here.</value>
     </data>
-    <data name="LoginSectionHelp" xml:space="preserve">
-        <value>Log in with a key instead of the password at every run. Setting it up uses the password once.</value>
-    </data>
     <data name="LocalToolsSectionHelp" xml:space="preserve">
         <value>Where the repository and the build tools are on this PC.</value>
     </data>
@@ -294,36 +288,6 @@
     <data name="ConnectionHelp" xml:space="preserve">
         <value>How to reach the machine this app runs on. Each app has its own, so they can be on different machines. What you type is kept as soon as you leave the field.</value>
     </data>
-    <data name="LoginName" xml:space="preserve">
-        <value>Login</value>
-    </data>
-    <data name="LoginHint" xml:space="preserve">
-        <value>The key file this server is logged in with. Logins are kept in the settings.</value>
-    </data>
-    <data name="LoginsSection" xml:space="preserve">
-        <value>Logins</value>
-    </data>
-    <data name="LoginsSectionHelp" xml:space="preserve">
-        <value>The SSH users the servers log in as, each with its key file. A server picks its user from these. Passwords are never kept.</value>
-    </data>
-    <data name="AddLogin" xml:space="preserve">
-        <value>Add login</value>
-    </data>
-    <data name="RemoveLogin" xml:space="preserve">
-        <value>Remove</value>
-    </data>
-    <data name="LoginNameHint" xml:space="preserve">
-        <value>A name the servers pick this login by.</value>
-    </data>
-    <data name="LoginExists" xml:space="preserve">
-        <value>There is a login with that name already.</value>
-    </data>
-    <data name="LoginInUse" xml:space="preserve">
-        <value>A server uses this login.</value>
-    </data>
-    <data name="LoginLast" xml:space="preserve">
-        <value>There must be one login.</value>
-    </data>
     <data name="InstallFolder" xml:space="preserve">
         <value>Install folder</value>
     </data>
@@ -355,10 +319,10 @@
         <value>The IP address or name of the machine. When the address and the user are filled in, the server is asked what it is.</value>
     </data>
     <data name="SshUserHint" xml:space="preserve">
-        <value>Who to log in as. Pick one that is saved, or type a new one. The key file of each user is kept in Settings under Logins; the gear opens it.</value>
+        <value>Who to log in as on the server.</value>
     </data>
     <data name="SetUpKeyLoginHint" xml:space="preserve">
-        <value>Adds this PC's key to the server, so it never asks for the password again. The password is asked once.</value>
+        <value>Makes the key file above if it is not there yet and adds it to the server, so the password is not asked again. Choose a key file first.</value>
     </data>
     <data name="Detecting" xml:space="preserve">
         <value>Checking...</value>
@@ -378,28 +342,22 @@
     <data name="ServiceNameInvalid" xml:space="preserve">
         <value>A service name is lowercase letters, digits, underscore, dot, at sign and dash, and starts with a letter or a digit.</value>
     </data>
-    <data name="LoginNew" xml:space="preserve">
-        <value>New login</value>
-    </data>
-    <data name="LoginNewHint" xml:space="preserve">
-        <value>An SSH user and the key file that logs in as it.</value>
-    </data>
-    <data name="ManageLogins" xml:space="preserve">
-        <value>Manage logins</value>
-    </data>
-    <data name="LoginEdit" xml:space="preserve">
-        <value>Edit the key file</value>
-    </data>
-    <data name="LoginSave" xml:space="preserve">
-        <value>Save</value>
-    </data>
-    <data name="LoginsEmpty" xml:space="preserve">
-        <value>No login yet. Add one below.</value>
-    </data>
     <data name="ServerUnknown" xml:space="preserve">
         <value>Not checked yet</value>
     </data>
     <data name="KeyFileEmpty" xml:space="preserve">
-        <value>No key file</value>
+        <value>No key file: the password is asked</value>
+    </data>
+    <data name="ConnectionKeyFile" xml:space="preserve">
+        <value>Key file</value>
+    </data>
+    <data name="ConnectionKeyFileHelp" xml:space="preserve">
+        <value>The SSH key on this PC that logs in as that user. Leave it empty to be asked for the password. For a new key, type where to put it and press Set up key login.</value>
+    </data>
+    <data name="KeyFileFound" xml:space="preserve">
+        <value>The key is there</value>
+    </data>
+    <data name="KeyFileMissing" xml:space="preserve">
+        <value>There is no key there yet: Set up key login makes it</value>
     </data>
 </root>

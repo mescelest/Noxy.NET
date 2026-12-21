@@ -1,5 +1,8 @@
 @page "/not-found"
+@inherits BaseComponentPage
 
 <PageTitle>@AppTexts.NotFoundPageTitle</PageTitle>
 
-<EmptyState Title="@AppTexts.PageNotFound"/>
+<div class="@CssClass">
+    <EmptyState Title="@AppTexts.PageNotFound"/>
+</div>

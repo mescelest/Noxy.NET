@@ -1,42 +1,11 @@
-.field {
+/* The key file's field takes the width the icon leaves. */
+.key {
     display: flex;
     align-items: center;
-    gap: var(--size-gap-xxs);
+    column-gap: var(--size-gap-xxs);
 }
 
-/* The field takes the width the button leaves; its own size does not set the width. */
-.field ::deep > .user {
+.key ::deep > .InputControlPath {
     flex: 1 1 auto;
     min-width: 0;
-}
-
-/* The bare autosuggest has no look of its own (the group around it gives it one, and there is none here): the box is drawn like the other text fields of the card. */
-.field ::deep > .user > .input {
-    height: var(--size-control-input, var(--size-control-md, 2.625rem));
-    padding-inline: var(--size-gap-xxs, 0.5rem);
-    border: var(--size-border-width-sm, 1px) solid var(--color-border, var(--color-complementary, #000000));
-    border-radius: var(--size-border-radius-md, 0.25rem);
-    background-color: var(--color-input, #FFFFFF);
-    color: var(--color-on-input, #121212);
-    font-size: inherit;
-    font-family: inherit;
-    box-sizing: border-box;
-    transition: box-shadow var(--animation-length-short) ease-in-out;
-}
-
-.field ::deep > .user > .input:hover {
-    box-shadow: 0 0 var(--size-gap-xxs) var(--size-border-width-md) var(--color-offset-primary-sm) inset;
-}
-
-.field ::deep > .user > .input:focus {
-    padding-inline: calc(var(--size-gap-xxs) - var(--size-border-width-sm));
-    border-color: var(--color-highlight, #0073EC);
-    border-width: var(--size-border-width-md, 2px);
-    outline: var(--size-border-width-md, 2px) solid transparent;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .field ::deep > .user > .input {
-        transition: none;
-    }
 }

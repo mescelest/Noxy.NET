@@ -14,6 +14,7 @@
 }
 
 .help {
+    overflow-wrap: anywhere;
     color: var(--color-muted);
     font: var(--font-label);
 }

@@ -17,10 +17,9 @@ public class SettingsStoreTest : IDisposable
     public void RoundTrip()
     {
         SettingsStore store = new(Path.Combine(_folder, "settings.json"));
-        DeploySettings settings = DeploySettings.Default.WithServer(DeployApp.MediaPlayer, new("host", "work", "linux-x64", 4096, "music.example", "play", 6000) { HostKeySha256 = "SHA256:abc" }) with
+        DeploySettings settings = DeploySettings.Default.WithServer(DeployApp.MediaPlayer, new("host", "work", "linux-x64", 4096, "music.example", "play", 6000) { HostKeySha256 = "SHA256:abc", KeyFile = @"C:\k\work" }) with
         {
-            RepoFolder = @"D:\C# Projects\Noxy.NET",
-            LoginList = [new("work", @"C:\k\work")]
+            RepoFolder = @"D:\C# Projects\Noxy.NET"
         };
 
         store.Save(settings);

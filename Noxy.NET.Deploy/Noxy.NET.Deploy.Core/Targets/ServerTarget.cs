@@ -92,6 +92,12 @@ public class ServerTarget : IDeployTarget
     public static async Task<bool> NeedsAdminEmail(DeployContext context, CancellationToken token) =>
         !await context.TestRemote($"test -f {ShellQuote.Of(context.Server.EnvFile)}", token);
 
+    public bool CanReadStatusQuietly(DeployContext context)
+    {
+        ServerSettings server = context.Server;
+        return server.Address.Length > 0 && server.User.Length > 0 && server.HostKeySha256 is not null && File.Exists(server.KeyFile);
+    }
+
     public async Task<TargetStatus> ReadStatus(DeployContext context, CancellationToken token)
     {
         ServerSettings server = context.Server;

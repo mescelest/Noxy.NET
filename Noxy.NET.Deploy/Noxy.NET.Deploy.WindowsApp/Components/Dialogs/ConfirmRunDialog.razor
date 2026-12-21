@@ -2,10 +2,10 @@
 
 @* Says what a run will do before it does it. *@
 <Dialog @attributes="AdditionalAttributes" class="@CssClass" Size="DialogSizeEnum.Small" HasCloseButton="false" Open="Open" OpenChanged="OpenChanged">
-    <h2 class="title">@Title</h2>
+    <h2>@Title</h2>
     @if (Open)
     {
-        <p class="note">@AppTexts.RunConfirmSteps</p>
+        <p>@AppTexts.RunConfirmSteps</p>
         <ul class="steps">
             @foreach (string name in StepNames)
             {
@@ -19,7 +19,7 @@
 
         @if (IsServiceDown)
         {
-            <p class="note">@AppTexts.ServiceDownNote</p>
+            <p>@AppTexts.ServiceDownNote</p>
         }
 
         <div class="actions">

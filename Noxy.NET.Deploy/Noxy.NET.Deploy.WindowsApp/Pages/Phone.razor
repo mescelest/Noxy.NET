@@ -1,5 +1,24 @@
 @page "/mediaplayer/phone"
+@inherits TargetPage
 
 <PageTitle>@AppTexts.PhoneAppPageTitle</PageTitle>
 
-<PhonePanel/>
+<div class="@CssClass @FullscreenPageClass">
+    <TargetHeader Title="@AppTexts.PhonePanelTitle" Headline="@Headline" Detail="@Detail" IsGood="IsGood" IsChecked="IsChecked" IsChecking="IsChecking" Disabled="IsBusy" ActionList="GeneralList" OnRefresh="ReadStatus" OnRun="RunGeneralHandler"/>
+
+    <CardGrid style="--size-column: 28rem">
+        @foreach (DeployAction action in CardList)
+        {
+            <ActionCard @key="action.Identity" Action="action" Disabled="IsBusy" Folder="FolderOf(action)" OnRun="input => RunHandler(action, input)"/>
+        }
+    </CardGrid>
+</div>
+
+@code {
+
+    private readonly PhoneTarget _target = new();
+
+    protected override DeployApp App => DeployApp.MediaPlayer;
+    protected override IDeployTarget Target => _target;
+
+}

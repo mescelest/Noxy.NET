@@ -56,7 +56,8 @@ about what can be done, and one page for what is going on or has gone on.
 
 ### Target page header
 
-`TargetHeader` gets a slot for the target's general actions: `[Check status] [Restart] [Live log]`, as outline buttons in the order of how often they are used. Which actions are general is a flag on `DeployAction` (`IsGeneral`), so the Magpie server (see the
+`TargetHeader` takes the target's general actions and shows them beside Check: `[Check status] [Restart] [Live log]`, as outline buttons in the order of how often they are used. Which actions are general is a flag on `DeployAction` (`IsGeneral`), so the Magpie
+server (see the
 other
 design) gets them for free. The cards remain a `CardGrid` of the others.
 
@@ -85,9 +86,15 @@ Status: built and compile-checked; the look is unchecked (no way to drive the MA
 
 - `RunState` holds `RunList` and `SelectedID`; every run action carries the run's ID and an action for a closed run changes nothing. `RunState.IsRunning` is true only for a running deploy, so the existing buttons keep waiting on deploys alone.
 - `RunService` keeps one lock for deploys (`DeployPlan.Kind == Deploy`), none for a stream, a log buffer per run, `Started` (the layout navigates to `runs`), `Cancel(id)`, `CancelAll()` (the window's close guard) and `Close(id)` (cancel, then the tab goes).
-- `Components/Runs/`: `RunsPanel` (page body, empty state), `RunTabList` (own tab strip driven by the state, with close buttons and arrow keys; the shared `TabSet` keeps its own selection and has no close button), `RunTab` (steps, result, scrolling log, Cancel
+- `Components/Runs/`: `Pages/Runs` (page body, empty state), `RunTabList` (own tab strip driven by the state, with close buttons and arrow keys; the shared `TabSet` keeps its own selection and has no close button), `RunTab` (steps, result, scrolling log,
+  Cancel
   or Stop). A "Runs" link with a dot while a deploy runs sits above Settings in the sidebar.
 - `DeployAction.IsGeneral` marks Restart and Show the live log; the target header shows them beside Check status, the cards show the rest. A stream is never disabled by a running deploy.
 - Removed: `LogPanel`, `RunChecklist`, the shell's log state and the texts only they used.
 - Calls: a tab is titled with the plan's name; there is no clear-log button (closing the tab does it); Detect and key setup also open a tab and go to Runs.
 - Known and left: after a run ends, the panel that started it reads the status once more even when the user has gone to the Runs page (a wasted SSH call, not a fault).
+
+## Changed afterwards
+
+- The status is read when a target page opens, and again when the server settings change. It is read over a session of its own that cannot open a dialog (`DeployWorkspace.ReadStatusQuietly`); the server is only asked when it is trusted and a key file is
+  chosen. The Check button is now a refresh icon beside the status, and that one may ask for a password. The status shows as an icon only (tick, cross or question mark); its words and address are the hover text.

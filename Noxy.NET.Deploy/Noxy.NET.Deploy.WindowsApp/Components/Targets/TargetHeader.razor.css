@@ -1,8 +1,5 @@
 .status {
     display: flex;
-    align-items: center;
-    column-gap: var(--size-gap-xxs);
-    min-width: 0;
     color: var(--color-muted);
 }
 
@@ -12,14 +9,4 @@
 
 .status[data-checked][data-good] {
     color: var(--color-success);
-}
-
-.headline {
-    font: var(--font-body);
-    font-weight: 500;
-}
-
-.detail {
-    color: var(--color-muted);
-    font: var(--font-label);
 }

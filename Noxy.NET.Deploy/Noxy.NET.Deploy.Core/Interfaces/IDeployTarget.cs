@@ -11,4 +11,7 @@ public interface IDeployTarget
     IReadOnlyList<DeployAction> Actions { get; }
 
     Task<TargetStatus> ReadStatus(DeployContext context, CancellationToken token);
+
+    // Whether the status can be read without asking the user anything, so that it may be read unasked.
+    bool CanReadStatusQuietly(DeployContext context) => true;
 }

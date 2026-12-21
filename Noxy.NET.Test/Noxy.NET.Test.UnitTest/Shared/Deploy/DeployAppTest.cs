@@ -15,7 +15,7 @@ public class DeployAppTest
         Assert.Equal(Path.Combine(Repo, "Noxy.NET.MediaPlayer", "Noxy.NET.MediaPlayer.API"), paths.Api);
         Assert.Equal(Path.Combine(Repo, "Noxy.NET.MediaPlayer", "Noxy.NET.MediaPlayer.Persistence"), paths.Persistence);
         Assert.Equal(Path.Combine(Repo, "Noxy.NET.MediaPlayer", "Noxy.NET.MediaPlayer.WindowsApp", "Noxy.NET.MediaPlayer.WindowsApp.csproj"), paths.WindowsAppProject);
-        Assert.Equal(Path.Combine(Repo, "Noxy.NET.MediaPlayer", "deploy", "installer", "NoxyPlayer.iss"), paths.InstallerScript);
+        Assert.Equal(Path.Combine(Repo, "Noxy.NET.Deploy", "installers", "NoxyPlayer.iss"), paths.InstallerScript);
         Assert.Equal("Noxy.NET.MediaPlayer.sqlite", DeployApp.MediaPlayer.DatabaseFile);
         Assert.Equal(["ffmpeg"], DeployApp.MediaPlayer.PackageList);
         Assert.True(DeployApp.MediaPlayer.HasMedia);
@@ -29,7 +29,7 @@ public class DeployAppTest
 
         Assert.Equal(Path.Combine(Repo, "Noxy.NET.PoE2ItemFilter", "Noxy.NET.PoE2ItemFilter.API"), paths.Api);
         Assert.Equal(Path.Combine(Repo, "Noxy.NET.PoE2ItemFilter", "Noxy.NET.PoE2ItemFilter.ServerPersistence"), paths.Persistence);
-        Assert.Equal(Path.Combine(Repo, "Noxy.NET.PoE2ItemFilter", "deploy", "installer", "Magpie.iss"), paths.InstallerScript);
+        Assert.Equal(Path.Combine(Repo, "Noxy.NET.Deploy", "installers", "Magpie.iss"), paths.InstallerScript);
         Assert.Equal("Noxy.NET.PoE2ItemFilter.API", DeployApp.Magpie.ApiBinary);
         Assert.Equal("Magpie.exe", DeployApp.Magpie.ExeName);
         Assert.Empty(DeployApp.Magpie.PackageList);
@@ -82,16 +82,9 @@ public class DeployAppTest
         Assert.Equal("", settings.ServerFor(DeployApp.MediaPlayer).Address);
     }
 
+    // Which key logs in is the user's to say: none is guessed.
     [Fact]
-    public void KeyFileFor_IsTheKeyOfTheLoginForTheServersUser_OrTheDefaultKeyWhenThereIsNone()
-    {
-        DeploySettings settings = DeploySettings.Default with { LoginList = [new("home", @"C:\k\home"), new("work", @"C:\k\work")] };
-        settings = settings.WithServer(DeployApp.MediaPlayer, settings.ServerFor(DeployApp.MediaPlayer) with { User = "work" })
-            .WithServer(DeployApp.Magpie, settings.ServerFor(DeployApp.Magpie) with { User = "nobody" });
-
-        Assert.Equal(@"C:\k\work", settings.KeyFileFor(DeployApp.MediaPlayer));
-        Assert.Equal(Login.Default.KeyFile, settings.KeyFileFor(DeployApp.Magpie));
-    }
+    public void ServerFor_HasNoKeyFileUntilOneIsChosen() => Assert.Empty(DeploySettings.Default.ServerFor(DeployApp.MediaPlayer).KeyFile);
 
     [Fact]
     public void FoldersFor_DefaultsPerApp_AndKeepsWhatWasSet()
@@ -114,7 +107,7 @@ public class DeployAppTest
         try
         {
             SettingsStore store = new(path);
-            DeploySettings saved = DeploySettings.Default with { LoginList = [new("work", @"C:\k\work")] };
+            DeploySettings saved = DeploySettings.Default with { RepoFolder = @"C:\k" };
             saved = saved.WithServer(DeployApp.Magpie, new("10.0.0.7", "work", "linux-x64", 4000, "", "magpie", 5001) { HostKeySha256 = "SHA256:abc" })
                 .WithFolders(DeployApp.Magpie, new(@"D:\i", @"D:\s", @"D:\a"));
 
@@ -123,7 +116,7 @@ public class DeployAppTest
 
             Assert.DoesNotContain("\"App\"", File.ReadAllText(path));
             Assert.Equal(saved.ServerFor(DeployApp.Magpie), loaded.ServerFor(DeployApp.Magpie));
-            Assert.Equal(saved.LoginList, loaded.LoginList);
+            Assert.Equal(saved.RepoFolder, loaded.RepoFolder);
             Assert.Equal(new AppFolders(@"D:\i", @"D:\s", @"D:\a"), loaded.FoldersFor(DeployApp.Magpie));
         }
         finally

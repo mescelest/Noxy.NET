@@ -1,6 +1,5 @@
 using System.Net.Sockets;
 using System.Text;
-using System.Text.RegularExpressions;
 using Noxy.NET.Deploy.Exceptions;
 using Noxy.NET.Deploy.Interfaces;
 using Noxy.NET.Deploy.Models;
@@ -13,7 +12,7 @@ namespace Noxy.NET.Deploy.Services;
 // The server over SSH. Commands run in a pty shell, as `ssh -t` did, so sudo can ask for its password the way it always does: the prompt is read from the output and
 // answered from the SudoPasswordSession. Uploads and downloads go over SFTP.
 // Not covered by unit tests (it needs a server): checked by hand, see the plan.
-public sealed partial class SshRemoteSession(
+public sealed class SshRemoteSession(
     ServerSettings server,
     string keyFile,
     string? savedHostKey,
@@ -23,6 +22,7 @@ public sealed partial class SshRemoteSession(
     SecretMasker masker) : IRemoteSession, IDisposable
 {
     private const int Port = 22;
+    private const string MessageReplaced = "The connection was closed because the address, the user or the key changed. Run it again.";
     private static readonly TimeSpan PollDelay = TimeSpan.FromMilliseconds(25);
     private static readonly TimeSpan InterruptWait = TimeSpan.FromSeconds(3);
 
@@ -31,9 +31,6 @@ public sealed partial class SshRemoteSession(
     private SftpClient? _sftp;
     private string? _savedKey = savedHostKey;
     private string? _hostKeyProblem;
-
-    [GeneratedRegex(@"(?m)^NOXYREADY_\d+\r?$")]
-    private static partial Regex Ready();
 
     public void Dispose()
     {
@@ -44,20 +41,46 @@ public sealed partial class SshRemoteSession(
 
     public async Task<int> Run(string command, Action<LogLine> onLine, CancellationToken token)
     {
-        await _gate.WaitAsync(token);
+        try
+        {
+            await _gate.WaitAsync(token);
+        }
+        catch (ObjectDisposedException)
+        {
+            throw new DeployStepException(MessageReplaced);
+        }
+
         try
         {
             await EnsureConnected(token);
             return await RunInShell(command, onLine, token);
         }
-        catch (Exception e) when (e is SshException or ObjectDisposedException or InvalidOperationException)
+        catch (ObjectDisposedException)
+        {
+            // The workspace made a new session while this one was busy: its settings changed.
+            throw new DeployStepException(MessageReplaced);
+        }
+        catch (Exception e) when (e is SshException or InvalidOperationException)
         {
             Drop();
             throw new DeployStepException($"The connection to the server failed: {masker.Mask(e.Message)}");
         }
         finally
         {
+            ReleaseGate();
+        }
+    }
+
+    // The session may be disposed while a command still runs on it: there is nothing left to release then.
+    private void ReleaseGate()
+    {
+        try
+        {
             _gate.Release();
+        }
+        catch (ObjectDisposedException)
+        {
+            // Disposed with the session.
         }
     }
 
@@ -170,7 +193,7 @@ public sealed partial class SshRemoteSession(
             }
 
             seen.Append(stream.Read());
-            if (Ready().IsMatch(seen.ToString())) return;
+            if (PtyOutputParser.IsReady(seen.ToString())) return;
         }
     }
 

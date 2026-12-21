@@ -1,3 +1,4 @@
+using Noxy.NET.Deploy.Exceptions;
 using Noxy.NET.Deploy.Interfaces;
 using Noxy.NET.Deploy.Models;
 using Noxy.NET.Deploy.Presentation.Services;
@@ -13,13 +14,14 @@ public class DeployWorkspaceTest : IDisposable
     private readonly List<(ServerSettings Server, string KeyFile, FakeRemoteSession Session)> _sessionList = [];
     private readonly DeployWorkspace _workspace;
     private readonly SettingsStore _store;
+    private Func<IPrompts?, CancellationToken, Task>? _onRun;
 
     public DeployWorkspaceTest()
     {
         _store = new(Path.Combine(_folder, "settings.json"));
-        _workspace = new(_store, (server, keyFile, _) =>
+        _workspace = new(_store, (server, keyFile, _, prompts) =>
         {
-            FakeRemoteSession session = new();
+            FakeRemoteSession session = new() { OnRun = _onRun is null ? null : (_, token) => _onRun(prompts, token) };
             _sessionList.Add((server, keyFile, session));
             return session;
         }, new FakeLocalProcess(), Path.Combine(_folder, "scratch"));
@@ -32,7 +34,64 @@ public class DeployWorkspaceTest : IDisposable
 
     private DeploySettings WithUser(DeployApp app, string user) => _workspace.Settings.WithServer(app, _workspace.Settings.ServerFor(app) with { User = user });
 
+    private DeploySettings WithKeyFile(DeployApp app, string keyFile) => _workspace.Settings.WithServer(app, _workspace.Settings.ServerFor(app) with { KeyFile = keyFile });
+
     private DeploySettings WithAddress(DeployApp app, string address) => _workspace.Settings.WithServer(app, _workspace.Settings.ServerFor(app) with { Address = address });
+
+    // A target that asks the server one thing, as the server's status does.
+    private sealed class AskingTarget : IDeployTarget
+    {
+        public string Name => "Asking";
+        public IReadOnlyList<DeployAction> Actions => [];
+        public bool CanCheck { get; init; } = true;
+
+        public bool CanReadStatusQuietly(DeployContext context) => CanCheck;
+
+        public async Task<TargetStatus> ReadStatus(DeployContext context, CancellationToken token)
+        {
+            await context.TestRemote("true", token);
+            return new("Fine", true);
+        }
+    }
+
+    [Fact]
+    public async Task ReadStatusQuietly_GivesTheStatus_OverItsOwnSession()
+    {
+        IRemoteSession shared = _workspace.RemoteFor(DeployApp.MediaPlayer);
+
+        TargetStatus? status = await _workspace.ReadStatusQuietly(DeployApp.MediaPlayer, new AskingTarget(), CancellationToken.None);
+
+        Assert.Equal("Fine", status?.Headline);
+        Assert.Equal(2, _sessionList.Count);
+        Assert.Same(shared, _workspace.RemoteFor(DeployApp.MediaPlayer));
+    }
+
+    [Fact]
+    public async Task ReadStatusQuietly_WhenItWouldHaveToAsk_GivesNothing()
+    {
+        _onRun = async (prompts, token) =>
+        {
+            Assert.Null(await prompts!.AskPassword(PasswordReasonEnum.Login, token));
+            throw new DeployStepException("No password was given.");
+        };
+
+        Assert.Null(await _workspace.ReadStatusQuietly(DeployApp.MediaPlayer, new AskingTarget(), CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task ReadStatusQuietly_AFailureThatIsNoQuestion_IsGivenToTheCaller()
+    {
+        _onRun = (_, _) => throw new DeployStepException("Could not connect.");
+
+        await Assert.ThrowsAsync<DeployStepException>(() => _workspace.ReadStatusQuietly(DeployApp.MediaPlayer, new AskingTarget(), CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task ReadStatusQuietly_ATargetThatCannot_IsNotAsked()
+    {
+        Assert.Null(await _workspace.ReadStatusQuietly(DeployApp.MediaPlayer, new AskingTarget { CanCheck = false }, CancellationToken.None));
+        Assert.Empty(_sessionList);
+    }
 
     [Fact]
     public void RemoteFor_IsMadeOncePerApp_AndReused()
@@ -46,10 +105,10 @@ public class DeployWorkspaceTest : IDisposable
     }
 
     [Fact]
-    public void RemoteFor_ConnectsToThatAppsServer_WithTheKeyOfItsUsersLogin()
+    public void RemoteFor_ConnectsToThatAppsServer_WithItsKeyFile()
     {
-        _workspace.Save(WithAddress(DeployApp.Magpie, "10.0.0.7") with { LoginList = [new("work", @"C:\k\work")] });
-        _workspace.Save(_workspace.Settings.WithServer(DeployApp.Magpie, _workspace.Settings.ServerFor(DeployApp.Magpie) with { User = "work" }));
+        _workspace.Save(WithAddress(DeployApp.Magpie, "10.0.0.7"));
+        _workspace.Save(WithKeyFile(DeployApp.Magpie, @"C:\k\work"));
 
         _workspace.RemoteFor(DeployApp.Magpie);
 
@@ -81,12 +140,11 @@ public class DeployWorkspaceTest : IDisposable
     }
 
     [Fact]
-    public void Save_AnotherKeyFileForTheServersUser_MakesANewSession()
+    public void Save_AnotherKeyFile_MakesANewSession()
     {
-        _workspace.Save(WithUser(DeployApp.MediaPlayer, "pi"));
         IRemoteSession first = _workspace.RemoteFor(DeployApp.MediaPlayer);
 
-        _workspace.Save(_workspace.Settings with { LoginList = [new("pi", @"C:\k\other")] });
+        _workspace.Save(WithKeyFile(DeployApp.MediaPlayer, @"C:\k\other"));
 
         Assert.NotSame(first, _workspace.RemoteFor(DeployApp.MediaPlayer));
     }

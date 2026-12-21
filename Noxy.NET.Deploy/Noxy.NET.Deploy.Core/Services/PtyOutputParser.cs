@@ -19,6 +19,12 @@ public partial class PtyOutputParser(string sentinel)
     [GeneratedRegex(@"^(Sorry, try again\.?|sudo: \d+ incorrect password attempts?)")]
     private static partial Regex Wrong();
 
+    [GeneratedRegex(@"(?m)^NOXYREADY_\d+\n")]
+    private static partial Regex Ready();
+
+    // Whether the shell has printed the line that says it takes commands now: everything it printed so far is given.
+    public static bool IsReady(string seen) => Ready().IsMatch(Clean(seen));
+
     public List<ParsedItem> Feed(string chunk)
     {
         List<ParsedItem> itemList = [];

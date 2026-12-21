@@ -1,3 +1,4 @@
+using Noxy.NET.Deploy.Exceptions;
 using Noxy.NET.Deploy.Interfaces;
 using Noxy.NET.Deploy.Models;
 using Noxy.NET.Deploy.Services;
@@ -7,7 +8,7 @@ namespace Noxy.NET.Deploy.Presentation.Services;
 
 // The settings in force and the server sessions that go with them: one for the server of each application.
 // Changing what a session connects with (address, user, key, host key) makes a new session for that application; anything else keeps it, so a run that saves what it found does not lose its connection.
-public class DeployWorkspace(SettingsStore store, Func<ServerSettings, string, Func<string, Task>, IRemoteSession> createSession, ILocalProcess local, string scratchFolder)
+public class DeployWorkspace(SettingsStore store, Func<ServerSettings, string, Func<string, Task>, IPrompts?, IRemoteSession> createSession, ILocalProcess local, string scratchFolder)
 {
     private readonly Dictionary<string, IRemoteSession> _remoteMap = [];
 
@@ -21,7 +22,7 @@ public class DeployWorkspace(SettingsStore store, Func<ServerSettings, string, F
     {
         if (_remoteMap.TryGetValue(app.Key, out IRemoteSession? remote)) return remote;
 
-        remote = createSession(Settings.ServerFor(app), Settings.KeyFileFor(app), fingerprint => SaveHostKey(app, fingerprint));
+        remote = createSession(Settings.ServerFor(app), Settings.ServerFor(app).KeyFile, fingerprint => SaveHostKey(app, fingerprint), null);
         _remoteMap[app.Key] = remote;
         return remote;
     }
@@ -31,6 +32,29 @@ public class DeployWorkspace(SettingsStore store, Func<ServerSettings, string, F
     {
         DeployApp forApp = app ?? DeployApp.MediaPlayer;
         return new(RemoteFor(forApp), local, Settings, scratchFolder, log) { App = forApp };
+    }
+
+    // The status read unasked, over a session of its own that cannot open a dialog. Null when it cannot be had without asking.
+    public async Task<TargetStatus?> ReadStatusQuietly(DeployApp app, IDeployTarget target, CancellationToken token)
+    {
+        QuietPrompts prompts = new();
+        // The session connects only when something is run on it, so a target that cannot or need not use it costs nothing.
+        Lazy<IRemoteSession> remote = new(() => createSession(Settings.ServerFor(app), Settings.ServerFor(app).KeyFile, fingerprint => SaveHostKey(app, fingerprint), prompts));
+        DeployContext context = new(new LazyRemoteSession(remote), local, Settings, scratchFolder, _ => { }) { App = app };
+        if (!target.CanReadStatusQuietly(context)) return null;
+
+        try
+        {
+            return await target.ReadStatus(context, token);
+        }
+        catch (DeployStepException) when (prompts.WasAsked)
+        {
+            return null;
+        }
+        finally
+        {
+            if (remote.IsValueCreated) (remote.Value as IDisposable)?.Dispose();
+        }
     }
 
     public void Save(DeploySettings settings)
@@ -56,7 +80,7 @@ public class DeployWorkspace(SettingsStore store, Func<ServerSettings, string, F
     {
         ServerSettings was = before.ServerFor(app);
         ServerSettings now = after.ServerFor(app);
-        return was.Address != now.Address || was.User != now.User || was.HostKeySha256 != now.HostKeySha256 || before.KeyFileFor(app) != after.KeyFileFor(app);
+        return was.Address != now.Address || was.User != now.User || was.HostKeySha256 != now.HostKeySha256 || was.KeyFile != now.KeyFile;
     }
 
     private static DeploySettings WithRepoFolder(DeploySettings settings) =>

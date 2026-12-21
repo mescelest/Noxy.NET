@@ -114,7 +114,7 @@ public class MagpieDeployTest : IDisposable
         Assert.Equal(RunResultEnum.Succeeded, report.Result);
         Assert.EndsWith("Magpie-Setup.exe", PcBuild.SetupFile(Context()));
         IReadOnlyList<string> iscc = _local.ArgumentLists.Last();
-        Assert.Equal(Path.Combine(_settings.RepoFolder, "Noxy.NET.PoE2ItemFilter", "deploy", "installer", "Magpie.iss"), iscc[^1]);
+        Assert.Equal(Path.Combine(_settings.RepoFolder, "Noxy.NET.Deploy", "installers", "Magpie.iss"), iscc[^1]);
     }
 
     [Fact]

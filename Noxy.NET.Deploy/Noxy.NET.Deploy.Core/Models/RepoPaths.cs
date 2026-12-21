@@ -9,5 +9,6 @@ public record RepoPaths(string RepoFolder, DeployApp App)
     public string Persistence => Path.Combine(AppFolder, App.PersistenceProject);
     public string WindowsAppProject => Path.Combine(AppFolder, App.WindowsAppProject, App.WindowsAppProject + ".csproj");
     public string AndroidAppProject => Path.Combine(AppFolder, App.AndroidAppProject ?? throw new InvalidOperationException($"{App.Name} has no phone app."), App.AndroidAppProject + ".csproj");
-    public string InstallerScript => Path.Combine(AppFolder, "deploy", "installer", App.InstallerName);
+    // The installer scripts belong to the deploy tool, not to the apps they pack.
+    public string InstallerScript => Path.Combine(RepoFolder, "Noxy.NET.Deploy", "installers", App.InstallerName);
 }
