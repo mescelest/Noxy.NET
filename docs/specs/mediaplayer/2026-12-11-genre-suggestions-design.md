@@ -65,7 +65,7 @@ Considered: Last.fm (better coverage, but needs a key and its tags are mostly no
 ### When it goes wrong
 
 - No match: the dialog says "No suggestions found".
-- Source unreachable or rate limited: the dialog says "Genre suggestions are not available right now". Nothing else on the page is affected.
+- Source unreachable or rate limited: the dialog says "The genre service did not respond. Try again later." Nothing else on the page is affected.
 - Offline: the button is disabled.
 
 ## Testing
@@ -80,4 +80,5 @@ As designed above. Notes:
 
 - Config: `GenreSource:Contact` in the API settings. The switch is `ServerSetting.GenreSuggestionsEnabled` (migration `GenreSuggestions`).
 - New genres are created with the name as MusicBrainz writes it (lower case).
-- Tests never call MusicBrainz, so the real service has not been exercised.
+- Tests never call MusicBrainz.
+- 2026-12-22: the real service answered some requests with 500 or 503. A lookup is now two requests (the search, then one recording lookup that carries the genres of the recording, its release groups and its artist), and a 500 or 503 is asked again twice, after `GenreSource:RetryDelayMilliseconds` and then twice that.

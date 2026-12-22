@@ -5211,7 +5211,7 @@ public static string PlaylistMarkDownloaded {
         }
 
         /// <summary>
-        ///     Looks up a localized string similar to Genre suggestions are not available right now.
+        ///     Looks up a localized string similar to The genre service did not respond. Try again later..
         /// </summary>
         public static string GenreSuggestUnavailable {
             get {

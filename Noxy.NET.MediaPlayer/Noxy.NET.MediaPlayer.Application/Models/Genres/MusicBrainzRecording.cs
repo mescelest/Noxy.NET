@@ -10,4 +10,6 @@ public record MusicBrainzRecording(
     [property: JsonPropertyName("releases")]
     List<MusicBrainzRelease>? Releases,
     [property: JsonPropertyName("artist-credit")]
-    List<MusicBrainzCredit>? ArtistCredit);
+    List<MusicBrainzCredit>? ArtistCredit,
+    [property: JsonPropertyName("genres")]
+    List<MusicBrainzGenre>? Genres);

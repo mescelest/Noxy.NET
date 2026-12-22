@@ -10,11 +10,10 @@ namespace Noxy.NET.Test.MediaPlayer.Genres;
 
 public class MusicBrainzGenreSourceServiceTest
 {
-    private const string Match = """{"recordings":[{"id":"rec","score":100,"releases":[{"release-group":{"id":"single","title":"Africa"}},{"release-group":{"id":"album","title":"Toto IV"}}],"artist-credit":[{"artist":{"id":"art"}}]}]}""";
-    private const string NoGenres = """{"genres":[]}""";
+    private const string Match = """{"recordings":[{"id":"rec","score":100}]}""";
 
     private readonly FakeTimeProvider _time = new();
-    private readonly ConfigGenreSource _config = new() { Contact = "owner@example.com", RequestSpacingMilliseconds = 0 };
+    private readonly ConfigGenreSource _config = new() { Contact = "owner@example.com", RequestSpacingMilliseconds = 0, RetryDelayMilliseconds = 0 };
     private readonly StubHandler _handler = new();
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
@@ -40,25 +39,93 @@ public class MusicBrainzGenreSourceServiceTest
         Assert.Equal(2, _handler.RequestList.Count);
     }
 
+    // A recording as it is looked up: its own genres, those of the release groups it is on and those of its artist.
+    private static string Recording(string own, string single, string album, string artist)
+    {
+        return $$$"""{"genres":[{{{own}}}],"releases":[{"release-group":{"id":"single","title":"Africa","genres":[{{{single}}}]}},{"release-group":{"id":"album","title":"Toto IV","genres":[{{{album}}}]}}],"artist-credit":[{"artist":{"id":"art","genres":[{{{artist}}}]}}]}""";
+    }
+
+    private static string Genre(string name) => $$"""{"name":"{{name}}","count":1}""";
+
     [Fact]
     public async Task WithNoRecordingGenres_TheReleaseGroupOfTheAlbumIsUsed()
     {
         _handler.Map["recording?"] = Match;
-        _handler.Map["recording/rec"] = NoGenres;
-        _handler.Map["release-group/album"] = Genres(("rock", 1));
+        _handler.Map["recording/rec"] = Recording("", Genre("pop"), Genre("rock"), Genre("soft rock"));
 
         Assert.Equal(["rock"], await Service().Find("Africa", "Toto", "toto iv", Token));
+        Assert.Equal(2, _handler.RequestList.Count);
     }
 
     [Fact]
     public async Task WithNoRecordingOrReleaseGroupGenres_TheArtistsAreUsed()
     {
         _handler.Map["recording?"] = Match;
-        _handler.Map["recording/rec"] = NoGenres;
-        _handler.Map["release-group/single"] = NoGenres;
-        _handler.Map["artist/art"] = Genres(("soft rock", 3));
+        _handler.Map["recording/rec"] = Recording("", "", "", Genre("soft rock"));
 
         Assert.Equal(["soft rock"], await Service().Find("Africa", "Toto", null, Token));
+        Assert.Equal(2, _handler.RequestList.Count);
+    }
+
+    [Fact]
+    public async Task TheLookup_AsksForEverythingAtOnce()
+    {
+        _handler.Map["recording?"] = Match;
+
+        await Service().Find("Africa", "Toto", null, Token);
+
+        Assert.Contains("inc=genres+artist-credits+releases+release-groups", _handler.RequestList[1].Url);
+    }
+
+    [Theory]
+    [InlineData(HttpStatusCode.InternalServerError)]
+    [InlineData(HttpStatusCode.ServiceUnavailable)]
+    public async Task ABusySource_IsAskedAgain(HttpStatusCode status)
+    {
+        _handler.Map["recording?"] = Match;
+        _handler.Map["recording/rec"] = Genres(("rock", 1));
+        _handler.StatusQueue.Enqueue(HttpStatusCode.OK);
+        _handler.StatusQueue.Enqueue(status);
+        _handler.StatusQueue.Enqueue(status);
+
+        Assert.Equal(["rock"], await Service().Find("Africa", "Toto", null, Token));
+        Assert.Equal(4, _handler.RequestList.Count);
+    }
+
+    [Theory]
+    [InlineData(HttpStatusCode.ServiceUnavailable, 3)]
+    [InlineData(HttpStatusCode.BadRequest, 1)]
+    public async Task AFailingRequest_IsGivenUpOn(HttpStatusCode status, int requestCount)
+    {
+        _handler.Status = status;
+
+        Assert.Null(await Service().Find("Africa", "Toto", null, Token));
+        Assert.Equal(requestCount, _handler.RequestList.Count);
+    }
+
+    [Fact]
+    public async Task EachRetry_WaitsLongerThanTheOneBefore()
+    {
+        _config.RetryDelayMilliseconds = 2000;
+        _handler.Status = HttpStatusCode.ServiceUnavailable;
+
+        Task<List<string>?> find = Service().Find("Africa", "Toto", null, Token);
+
+        Assert.Single(_handler.RequestList);
+        _time.Advance(TimeSpan.FromSeconds(2));
+        await WaitForRequests(2);
+        _time.Advance(TimeSpan.FromSeconds(2));
+        Assert.Equal(2, _handler.RequestList.Count);
+        _time.Advance(TimeSpan.FromSeconds(2));
+        Assert.Null(await find);
+        Assert.Equal(3, _handler.RequestList.Count);
+    }
+
+    // The request after a wait is sent on another thread.
+    private async Task WaitForRequests(int count)
+    {
+        for (int i = 0; i < 500 && _handler.RequestList.Count < count; i++) await Task.Delay(10, Token);
+        Assert.Equal(count, _handler.RequestList.Count);
     }
 
     [Fact]
@@ -143,6 +210,8 @@ public class MusicBrainzGenreSourceServiceTest
         public Dictionary<string, string> Map { get; } = [];
         public List<(string Url, string Agent)> RequestList { get; } = [];
         public HttpStatusCode Status { get; set; } = HttpStatusCode.OK;
+        // The statuses of the next requests, before Status applies.
+        public Queue<HttpStatusCode> StatusQueue { get; } = [];
 
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
@@ -150,7 +219,7 @@ public class MusicBrainzGenreSourceServiceTest
             RequestList.Add((url, request.Headers.UserAgent.ToString()));
             string body = Map.FirstOrDefault(x => url.Contains($"/ws/2/{x.Key}")).Value ?? "{}";
 
-            return Task.FromResult(new HttpResponseMessage(Status) { Content = new StringContent(body, Encoding.UTF8, "application/json") });
+            return Task.FromResult(new HttpResponseMessage(StatusQueue.TryDequeue(out HttpStatusCode next) ? next : Status) { Content = new StringContent(body, Encoding.UTF8, "application/json") });
         }
     }
 }

@@ -6,4 +6,6 @@ public record MusicBrainzReference(
     [property: JsonPropertyName("id")]
     string ID,
     [property: JsonPropertyName("title")]
-    string? Title);
+    string? Title,
+    [property: JsonPropertyName("genres")]
+    List<MusicBrainzGenre>? Genres);

@@ -2307,7 +2307,7 @@ Nothing is deleted from your library on the server.</value>
         <comment>The heading of the genre suggestions.</comment>
   </data>
     <data name="GenreSuggestUnavailable" xml:space="preserve">
-    <value>Genre suggestions are not available right now</value>
+    <value>The genre service did not respond. Try again later.</value>
         <comment>Shown when the suggestions could not be loaded.</comment>
   </data>
     <data name="LyricsLookupTitle" xml:space="preserve">

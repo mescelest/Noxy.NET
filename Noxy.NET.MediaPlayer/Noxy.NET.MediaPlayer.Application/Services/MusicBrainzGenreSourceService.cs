@@ -1,3 +1,4 @@
+using System.Net;
 using System.Text.Json;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -12,6 +13,7 @@ public class MusicBrainzGenreSourceService(HttpClient client, IOptions<ConfigGen
 {
     private const int SearchLimit = 5;
     private const int MaxCacheCount = 1000;
+    private const int RetryCount = 2;
 
     private readonly SemaphoreSlim _gate = new(1, 1);
     private readonly Lock _lock = new();
@@ -58,23 +60,21 @@ public class MusicBrainzGenreSourceService(HttpClient client, IOptions<ConfigGen
         MusicBrainzRecording? match = search.Recordings?.Where(x => x.Score >= Config.MinimumScore).OrderByDescending(x => x.Score).FirstOrDefault();
         if (match is null) return [];
 
-        List<string> nameList = await GetNameList("recording", match.ID, cancellationToken);
+        // One lookup carries the genres of the recording, of its release groups and of its artist.
+        MusicBrainzRecording recording = await Get<MusicBrainzRecording>($"recording/{Uri.EscapeDataString(match.ID)}?inc=genres+artist-credits+releases+release-groups&fmt=json", cancellationToken);
+        List<string> nameList = GetNameList(recording.Genres);
         if (nameList.Count > 0) return nameList;
 
-        List<MusicBrainzReference> groupList = [.. (match.Releases ?? []).Select(x => x.ReleaseGroup).OfType<MusicBrainzReference>()];
+        List<MusicBrainzReference> groupList = [.. (recording.Releases ?? []).Select(x => x.ReleaseGroup).OfType<MusicBrainzReference>()];
         MusicBrainzReference? group = groupList.FirstOrDefault(x => string.Equals(x.Title, album, StringComparison.OrdinalIgnoreCase)) ?? groupList.FirstOrDefault();
-        if (group is not null) nameList = await GetNameList("release-group", group.ID, cancellationToken);
-        if (nameList.Count > 0) return nameList;
+        nameList = GetNameList(group?.Genres);
 
-        MusicBrainzReference? credited = match.ArtistCredit?.FirstOrDefault()?.Artist;
-        return credited is null ? [] : await GetNameList("artist", credited.ID, cancellationToken);
+        return nameList.Count > 0 ? nameList : GetNameList(recording.ArtistCredit?.FirstOrDefault()?.Artist?.Genres);
     }
 
-    private async Task<List<string>> GetNameList(string kind, string id, CancellationToken cancellationToken)
+    private List<string> GetNameList(List<MusicBrainzGenre>? genreList)
     {
-        MusicBrainzEntity entity = await Get<MusicBrainzEntity>($"{kind}/{Uri.EscapeDataString(id)}?inc=genres&fmt=json", cancellationToken);
-
-        return [.. (entity.Genres ?? []).Where(x => x.Count > 0).OrderByDescending(x => x.Count).ThenBy(x => x.Name, StringComparer.OrdinalIgnoreCase).Take(Config.MaxCount).Select(x => x.Name)];
+        return [.. (genreList ?? []).Where(x => x.Count > 0).OrderByDescending(x => x.Count).ThenBy(x => x.Name, StringComparer.OrdinalIgnoreCase).Take(Config.MaxCount).Select(x => x.Name)];
     }
 
     // Every request of the server goes through here, one at a time and spaced out.
@@ -83,17 +83,27 @@ public class MusicBrainzGenreSourceService(HttpClient client, IOptions<ConfigGen
         await _gate.WaitAsync(cancellationToken);
         try
         {
-            TimeSpan wait = _nextRequest - time.GetUtcNow();
-            if (wait > TimeSpan.Zero) await Task.Delay(wait, time, cancellationToken);
+            for (int attempt = 1;; attempt++)
+            {
+                TimeSpan wait = _nextRequest - time.GetUtcNow();
+                if (wait > TimeSpan.Zero) await Task.Delay(wait, time, cancellationToken);
 
-            _nextRequest = time.GetUtcNow().AddMilliseconds(Config.RequestSpacingMilliseconds);
+                _nextRequest = time.GetUtcNow().AddMilliseconds(Config.RequestSpacingMilliseconds);
 
-            using HttpRequestMessage request = new(HttpMethod.Get, new Uri(new Uri(Config.BaseUrl), path));
-            request.Headers.TryAddWithoutValidation("User-Agent", $"Noxy.NET.MediaPlayer/1.0 ({Config.Contact.Trim()})");
-            using HttpResponseMessage response = await client.SendAsync(request, cancellationToken);
-            response.EnsureSuccessStatusCode();
+                using HttpRequestMessage request = new(HttpMethod.Get, new Uri(new Uri(Config.BaseUrl), path));
+                request.Headers.TryAddWithoutValidation("User-Agent", $"Noxy.NET.MediaPlayer/1.0 ({Config.Contact.Trim()})");
+                using HttpResponseMessage response = await client.SendAsync(request, cancellationToken);
+                // MusicBrainz answers with these when it is busy, often only for a moment. The gate stays held: the others would be turned away too.
+                if (attempt <= RetryCount && response.StatusCode is HttpStatusCode.InternalServerError or HttpStatusCode.ServiceUnavailable)
+                {
+                    await Task.Delay(TimeSpan.FromMilliseconds(Config.RetryDelayMilliseconds * attempt), time, cancellationToken);
+                    continue;
+                }
 
-            return await response.Content.ReadFromJsonAsync<T>(cancellationToken) ?? throw new JsonException("The answer was empty.");
+                response.EnsureSuccessStatusCode();
+
+                return await response.Content.ReadFromJsonAsync<T>(cancellationToken) ?? throw new JsonException("The answer was empty.");
+            }
         }
         finally
         {

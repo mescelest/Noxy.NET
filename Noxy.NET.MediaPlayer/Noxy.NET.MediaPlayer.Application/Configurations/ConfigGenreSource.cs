@@ -27,5 +27,9 @@ public class ConfigGenreSource
     [Range(0, 60000)]
     public int RequestSpacingMilliseconds { get; set; } = 1000;
 
+    // How long to wait before asking a busy source again; the second wait is twice this.
+    [Range(0, 60000)]
+    public int RetryDelayMilliseconds { get; set; } = 2000;
+
     public bool IsAvailable => !string.IsNullOrWhiteSpace(Contact);
 }
