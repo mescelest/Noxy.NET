@@ -48,6 +48,15 @@
     </ItemGroup>
 
     <ItemGroup>
+        <MauiAsset Include="Resources\Raw\**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <!-- The git-ignored Google client secret, one file for both apps (their sign-in uses one Google registration), copied next to the app when it exists -->
+        <None Include="..\..\Noxy.NET.MediaPlayer\Noxy.NET.MediaPlayer.WindowsApp\google.local.json" Link="google.local.json" CopyToOutputDirectory="PreserveNewest" Condition="Exists('..\..\Noxy.NET.MediaPlayer\Noxy.NET.MediaPlayer.WindowsApp\google.local.json')"/>
+    </ItemGroup>
+
+    <ItemGroup>
         <PackageReference Include="Microsoft.Maui.Controls"/>
         <PackageReference Include="Microsoft.AspNetCore.Components.WebView.Maui"/>
         <PackageReference Include="Fluxor.Blazor.Web"/>

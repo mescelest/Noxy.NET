@@ -12,12 +12,21 @@ public class FakeAccountSession(FakeAccountStorage storage) : IAccountSession, I
     public LibraryCounts Counts { get; set; } = new(0, 0);
     public string? Failure { get; set; }
     public bool IsOwner { get; set; }
+    public bool IsGoogleClosed { get; set; }
 
     public event Action<string?>? Reported { add { } remove { } }
 
     public Task SignUp(string address, string email, string password, string? inviteCode, string? setupKey) => Enter("SignUp", address, email);
 
     public Task SignIn(string address, string email, string password) => Enter("SignIn", address, email);
+
+    public async Task<bool> SignInWithGoogle(string address, string? inviteCode)
+    {
+        if (IsGoogleClosed) return false;
+
+        await Enter("SignInWithGoogle", address, "google@example.com");
+        return true;
+    }
 
     public Task SignOut()
     {

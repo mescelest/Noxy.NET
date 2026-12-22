@@ -35,6 +35,24 @@ public class AccountEffects(IAccountSession session, ILibrarySync sync, IAccount
         return Enter(dispatcher, () => session.SignUp(action.Address, action.Email, action.Password, action.InviteCode, action.SetupKey));
     }
 
+    // A closed browser is not a failure. A missing client secret is, and says which file.
+    [EffectMethod]
+    public Task HandleSignInGoogle(SignInGoogleAction action, IDispatcher dispatcher)
+    {
+        return RunSafe(dispatcher, async () =>
+        {
+            try
+            {
+                if (await session.SignInWithGoogle(action.Address, action.InviteCode)) await Entered(dispatcher);
+                else dispatcher.Dispatch(new AccountLoadedAction(await storage.Read()));
+            }
+            catch (InvalidOperationException exception)
+            {
+                dispatcher.Dispatch(new AccountFailedAction(exception.Message));
+            }
+        });
+    }
+
     [EffectMethod]
     public Task HandleSignOut(SignOutAction action, IDispatcher dispatcher)
     {
@@ -107,10 +125,15 @@ public class AccountEffects(IAccountSession session, ILibrarySync sync, IAccount
         return RunSafe(dispatcher, async () =>
         {
             await enter();
-            dispatcher.Dispatch(new AccountLoadedAction(await storage.Read()));
-            await Offer(dispatcher);
-            await LoadOwner(dispatcher, null);
+            await Entered(dispatcher);
         });
+    }
+
+    private async Task Entered(IDispatcher dispatcher)
+    {
+        dispatcher.Dispatch(new AccountLoadedAction(await storage.Read()));
+        await Offer(dispatcher);
+        await LoadOwner(dispatcher, null);
     }
 
     // With nothing on the device there is nothing to choose: the server's library is taken.

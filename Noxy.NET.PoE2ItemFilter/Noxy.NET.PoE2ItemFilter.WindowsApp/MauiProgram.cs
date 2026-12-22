@@ -6,6 +6,7 @@ using Noxy.NET.PoE2ItemFilter.Presentation;
 using Noxy.NET.PoE2ItemFilter.Presentation.Features.Libraries;
 using Noxy.NET.PoE2ItemFilter.Storage;
 using Noxy.NET.PoE2ItemFilter.WindowsApp.Services;
+using Noxy.NET.Shared.Interfaces;
 using Noxy.NET.Shared.UI.Interfaces;
 using Noxy.NET.Shared.Windows;
 
@@ -29,7 +30,8 @@ public static class MauiProgram
         builder.Services.AddSingleton<IFilterStore>(services => new FilterStore(Path.Combine(FileSystem.AppDataDirectory, AppConstants.FolderRecovery), services.GetRequiredService<IBaseTypeCatalog>()));
         builder.Services.AddSingleton(services => new LibraryStore(Path.Combine(FileSystem.AppDataDirectory, AppConstants.FolderRecovery), services.GetRequiredService<IFilterStore>(), services.GetRequiredService<IBaseTypeCatalog>()));
         builder.Services.AddSingleton<IAccountStorage, SecureAccountStorage>();
-        builder.Services.AddSingleton(services => new ServerAccountClient(new() { Timeout = TimeSpan.FromSeconds(AppConstants.ServerTimeoutSeconds) }, services.GetRequiredService<IAccountStorage>()));
+        builder.Services.AddSingleton<IGoogleSignInService>(_ => new GoogleSignInService(new() { Timeout = TimeSpan.FromSeconds(AppConstants.ServerTimeoutSeconds) }));
+        builder.Services.AddSingleton(services => new ServerAccountClient(new() { Timeout = TimeSpan.FromSeconds(AppConstants.ServerTimeoutSeconds) }, services.GetRequiredService<IAccountStorage>(), services.GetRequiredService<IGoogleSignInService>()));
         builder.Services.AddSingleton<IAccountSession>(services => services.GetRequiredService<ServerAccountClient>());
         builder.Services.AddSingleton<ILibraryRemote>(services => services.GetRequiredService<ServerAccountClient>());
         builder.Services.AddSingleton<IPublicationRemote>(services => services.GetRequiredService<ServerAccountClient>());

@@ -9,16 +9,14 @@
     <CardGrid style="--size-column: 28rem">
         @foreach (DeployAction action in CardList)
         {
-            <ActionCard @key="action.Identity" Action="action" Disabled="IsBusy" Folder="FolderOf(action)" OnRun="input => RunHandler(action, input)"/>
+            <ActionCard @key="action.Identity" Action="action" Disabled="IsBusy" Folder="@FolderOf(action)" OnRun="input => RunHandler(action, input)"/>
         }
     </CardGrid>
 </div>
 
 @code {
 
-    private readonly PhoneTarget _target = new();
-
     protected override DeployApp App => DeployApp.MediaPlayer;
-    protected override IDeployTarget Target => _target;
+    protected override IDeployTarget Target => new PhoneTarget(Workspace.Settings.SigningKeyFolder);
 
 }

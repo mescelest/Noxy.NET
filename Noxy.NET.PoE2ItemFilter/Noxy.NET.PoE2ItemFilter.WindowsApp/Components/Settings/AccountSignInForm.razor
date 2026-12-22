@@ -18,7 +18,11 @@
             <InputGroupPassword DisplayName="Setup key (only the server's owner)" @bind-Value="_context.Model.SetupKey"/>
         }
 
-        <Button Type="@HTMLButtonTypeEnum.Submit" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" Loading="State.Value.IsBusy">@SubmitText</Button>
+        <Button Type="@HTMLButtonTypeEnum.Submit" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" Loading="IsSubmitting">@SubmitText</Button>
+        <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Loading="IsGoogleBusy" @onclick="ClickGoogleHandler">
+            <MaterialIcon Icon="mail"/>
+            @AppTexts.SignInWithGoogle
+        </Button>
     </WebForm>
 </div>
 
@@ -26,6 +30,10 @@
 
     private WebFormContext<FormModelAccount> _context = new(new());
 
+    private bool _isGoogle;
+
+    private bool IsSubmitting => State.Value.IsBusy && !_isGoogle;
+    private bool IsGoogleBusy => State.Value.IsBusy && _isGoogle;
     private string SubmitText => _context.Model.IsNew ? AppTexts.CreateAccount : AppTexts.SignIn;
 
     protected override void OnInitialized()
@@ -39,9 +47,18 @@
     private void Submit(WebFormContext<FormModelAccount> context)
     {
         FormModelAccount model = context.Model;
+        _isGoogle = false;
 
         if (model.IsNew) Dispatcher.Dispatch(new SignUpAction(model.Address, model.Email.Trim(), model.Password, Given(model.InviteCode), Given(model.SetupKey)));
         else Dispatcher.Dispatch(new SignInAction(model.Address, model.Email.Trim(), model.Password));
+    }
+
+    // Google has one button for signing in and creating an account; an invite code counts only when the account is new.
+    private void ClickGoogleHandler()
+    {
+        FormModelAccount model = _context.Model;
+        _isGoogle = true;
+        Dispatcher.Dispatch(new SignInGoogleAction(model.Address, model.IsNew ? Given(model.InviteCode) : null));
     }
 
     private static string? Given(string? text) => string.IsNullOrWhiteSpace(text) ? null : text.Trim();

@@ -7,6 +7,9 @@ public interface IAccountSession
 
     Task SignIn(string address, string email, string password);
 
+    // False when the user closed the Google sign-in: nothing was signed in.
+    Task<bool> SignInWithGoogle(string address, string? inviteCode);
+
     Task SignOut();
 
     // Null when the account is not the server's owner: only the owner sees invites.

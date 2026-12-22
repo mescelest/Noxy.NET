@@ -136,7 +136,7 @@ Compile-checked and unit-tested (5672 of 5673 pass; the one failure is the Media
   key is saved on that app's server.
 - Setup script: packages come from the app (none for Magpie), the media folder and `Storage__RootPath` only for the MediaPlayer, the unit's description and `ExecStart` from the app. HTTPS writes the main Caddyfile as `import /etc/caddy/conf.d/*.caddy` and each
   app's own `/etc/caddy/conf.d/<service>.caddy`.
-- Targets: plan names end with the app (`Update the server (Magpie)`), so the tabs of the Runs page tell the two apart. The packages option appears only when the app has packages or there is a domain.
+- Targets: plan names end with the app (`Upgrade the server (Magpie)`), so the tabs of the Runs page tell the two apart. The packages option appears only when the app has packages or there is a domain.
 - UI: routes `mediaplayer/server|pc|phone` and `magpie/server|pc`; the sidebar has a group per app. The Server page starts with a Connection card (address, user, login, domain, service, Detect, Set up key login, host key); the port stays on the Set up card.
   Settings keeps only what is global: the Logins card and the local tools.
 - PC app: "Build and install" has an install folder (default under the user's Programs folder); the installer runs silently in the background (`/VERYSILENT /DIR=...`), and the app is started when it is done. "Build the installer only" and the phone's "Build

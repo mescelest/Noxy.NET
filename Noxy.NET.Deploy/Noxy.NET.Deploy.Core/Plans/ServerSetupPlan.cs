@@ -13,13 +13,15 @@ public static class ServerSetupPlan
     public static DeployPlan Build(ServerSettings server, IReadOnlySet<string> partSet, string adminEmail)
     {
         bool deploy = partSet.Contains(PartDeploy);
-        HashSet<string> scriptPartSet = partSet.Where(part => part is SetupScript.PartPackages or SetupScript.PartSwap or SetupScript.PartService or SetupScript.PartHttps).ToHashSet();
+        // In the order the script runs them.
+        string[] scriptParts = [SetupScript.PartPackages, SetupScript.PartSwap, SetupScript.PartService, SetupScript.PartHttps];
+        HashSet<string> scriptPartSet = scriptParts.Where(partSet.Contains).ToHashSet();
 
         List<DeployStep> stepList = [];
         if (deploy) stepList.Add(new StopServiceStep());
-        if (scriptPartSet.Count > 0) stepList.Add(new RunSetupScriptStep(scriptPartSet, adminEmail));
-        if (deploy) stepList.AddRange([new PublishAppStep(), new UploadAppStep(), new MakeExecutableStep(), new DatabaseUpdateStep()]);
+        stepList.AddRange(scriptParts.Where(scriptPartSet.Contains).Select(part => new RunSetupScriptStep(part, scriptPartSet, adminEmail)));
+        if (deploy) stepList.AddRange([new PublishAppStep(), new UploadAppStep(), new MakeExecutableStep(), new DownloadDatabaseStep(), new MigrateDatabaseStep(), new UploadDatabaseStep()]);
 
-        return new("Set up the server", stepList, deploy ? [new StartServiceStep()] : []);
+        return new("Install the server", stepList, deploy ? [new StartServiceStep()] : []);
     }
 }

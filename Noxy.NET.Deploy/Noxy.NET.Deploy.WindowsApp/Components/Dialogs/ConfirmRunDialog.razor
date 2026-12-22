@@ -1,17 +1,12 @@
 @inherits BaseComponentElement
 
 @* Says what a run will do before it does it. *@
-<Dialog @attributes="AdditionalAttributes" class="@CssClass" Size="DialogSizeEnum.Small" HasCloseButton="false" Open="Open" OpenChanged="OpenChanged">
+<Dialog @attributes="AdditionalAttributes" class="@CssClass" Size="DialogSizeEnum.Medium" HasCloseButton="false" Open="Open" OpenChanged="OpenChanged">
     <h2>@Title</h2>
     @if (Open)
     {
         <p>@AppTexts.RunConfirmSteps</p>
-        <ul class="steps">
-            @foreach (string name in StepNames)
-            {
-                <li>@name</li>
-            }
-        </ul>
+        <StepList ItemList="StepList"/>
         @if (AsksEmail)
         {
             <InputGroupText DisplayName="@AppTexts.AdminEmail" Description="@AppTexts.AdminEmailHint" Value="@AdminEmail" ValueChanged="ChangeEmailHandler"/>
@@ -60,6 +55,8 @@
     [Parameter]
     public EventCallback OnConfirm { get; set; }
 
+    // Nothing has run yet, so every step is waiting.
+    private IReadOnlyList<StepView> StepList => StepNames.Select(name => new StepView(name, StepStateEnum.Waiting, false)).ToList();
     private bool CannotRun => AsksEmail && !AdminEmail.Contains('@');
 
     private Task ChangeEmailHandler(string? value) => AdminEmailChanged.InvokeAsync(value ?? string.Empty);

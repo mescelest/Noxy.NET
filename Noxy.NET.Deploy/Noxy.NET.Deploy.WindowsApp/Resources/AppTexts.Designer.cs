@@ -465,15 +465,6 @@ namespace Noxy.NET.Deploy.WindowsApp.Resources {
         }
         
         /// <summary>
-        ///    Looks up a localized string similar to Cancelled..
-        /// </summary>
-        public static string RunCancelled {
-            get {
-                return ResourceManager.GetString("RunCancelled", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///    Looks up a localized string similar to This will run:.
         /// </summary>
         public static string RunConfirmSteps {
@@ -483,29 +474,11 @@ namespace Noxy.NET.Deploy.WindowsApp.Resources {
         }
         
         /// <summary>
-        ///    Looks up a localized string similar to Failed: {0}.
-        /// </summary>
-        public static string RunFailed {
-            get {
-                return ResourceManager.GetString("RunFailed", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///    Looks up a localized string similar to Run.
         /// </summary>
         public static string RunsHeading {
             get {
                 return ResourceManager.GetString("RunsHeading", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///    Looks up a localized string similar to Done..
-        /// </summary>
-        public static string RunSucceeded {
-            get {
-                return ResourceManager.GetString("RunSucceeded", resourceCulture);
             }
         }
         
@@ -659,6 +632,33 @@ namespace Noxy.NET.Deploy.WindowsApp.Resources {
         public static string SshUser {
             get {
                 return ResourceManager.GetString("SshUser", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Signing key folder.
+        /// </summary>
+        public static string SigningKeyFolder {
+            get {
+                return ResourceManager.GetString("SigningKeyFolder", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The key the phone app is signed with. The phone only takes an update signed with the same key, so back this folder up..
+        /// </summary>
+        public static string SigningKeyFolderHint {
+            get {
+                return ResourceManager.GetString("SigningKeyFolderHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to There is no key here yet: the first build makes one.
+        /// </summary>
+        public static string SigningKeyMissing {
+            get {
+                return ResourceManager.GetString("SigningKeyMissing", resourceCulture);
             }
         }
         

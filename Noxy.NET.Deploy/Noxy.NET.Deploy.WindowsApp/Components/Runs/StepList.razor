@@ -1,0 +1,45 @@
+@inherits BaseComponentElement
+
+@* The steps of a run with where each one is. *@
+<ol @attributes="AdditionalAttributes" class="@CssClass">
+    @foreach (StepView step in ItemList)
+    {
+        <li class="step" data-running="@IsRunning(step)" data-done="@IsDone(step)" data-failed="@IsFailed(step)" data-skipped="@IsSkipped(step)">
+            @if (IsRunning(step))
+            {
+                <span class="busy">
+                    <Loader Loading="true" Size="SpinnerSize"/>
+                </span>
+            }
+            else
+            {
+                <MaterialIcon Icon="@IconOf(step)" Size="IconSizeEnum.Small"/>
+            }
+            <span class="name text-ellipsis">@step.Name</span>
+        </li>
+    }
+</ol>
+
+@code {
+
+    private const int SpinnerSize = 20;
+
+    [Parameter, EditorRequired]
+    public IReadOnlyList<StepView> ItemList { get; set; } = [];
+
+    private static bool IsRunning(StepView step) => step.State == StepStateEnum.Running;
+    private static bool IsDone(StepView step) => step.State == StepStateEnum.Done;
+    private static bool IsFailed(StepView step) => step.State == StepStateEnum.Failed;
+    private static bool IsSkipped(StepView step) => step.State == StepStateEnum.Skipped;
+
+    private static string IconOf(StepView step) => step.State switch
+    {
+            StepStateEnum.Waiting => "radio_button_unchecked",
+            StepStateEnum.Running => throw new InvalidOperationException("A running step shows a spinner, not an icon."),
+            StepStateEnum.Done => "check_circle",
+            StepStateEnum.Failed => "error",
+            StepStateEnum.Skipped => "remove_circle_outline",
+            _ => throw new InvalidEnumArgumentException(nameof(step), (int)step.State, typeof(StepStateEnum))
+    };
+
+}

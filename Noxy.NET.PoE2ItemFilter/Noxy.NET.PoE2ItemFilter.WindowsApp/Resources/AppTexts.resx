@@ -630,4 +630,7 @@
     <data name="WhereYouAre" xml:space="preserve">
         <value>Where you are</value>
     </data>
+    <data name="SignInWithGoogle" xml:space="preserve">
+        <value>Sign in with Google</value>
+    </data>
 </root>

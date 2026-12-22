@@ -2,8 +2,8 @@ using System.Buffers.Text;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
-using Noxy.NET.MediaPlayer.Presentation.Interfaces.Services;
-using Noxy.NET.MediaPlayer.Presentation.Models;
+using Noxy.NET.Shared.Interfaces;
+using Noxy.NET.Shared.Models;
 
 namespace Noxy.NET.MediaPlayer.AndroidApp.Services;
 

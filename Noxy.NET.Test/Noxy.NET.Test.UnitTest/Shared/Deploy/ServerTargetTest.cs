@@ -73,8 +73,8 @@ public class ServerTargetTest : IDisposable
         DeployPlan migrateOnly = update.Build(Input(ServerTarget.OptionMigrate));
 
         Assert.Contains(publishOnly.Steps, s => s is PublishAppStep);
-        Assert.DoesNotContain(publishOnly.Steps, s => s is DatabaseUpdateStep);
-        Assert.Contains(migrateOnly.Steps, s => s is DatabaseUpdateStep);
+        Assert.DoesNotContain(publishOnly.Steps, s => s is MigrateDatabaseStep);
+        Assert.Contains(migrateOnly.Steps, s => s is MigrateDatabaseStep);
         Assert.DoesNotContain(migrateOnly.Steps, s => s is PublishAppStep);
     }
 
@@ -130,8 +130,9 @@ public class ServerTargetTest : IDisposable
         TargetStatus status = await _target.ReadStatus(Context(domain: "music.example"), CancellationToken.None);
 
         Assert.True(status.IsGood);
-        Assert.Equal(ServerTarget.StatusRunning, status.Headline);
-        Assert.Contains("music.example", status.Detail);
+        Assert.StartsWith("Running on ", status.Headline);
+        Assert.Contains("music.example", status.Headline);
+        Assert.Null(status.Detail);
     }
 
     [Fact]
@@ -143,7 +144,7 @@ public class ServerTargetTest : IDisposable
         TargetStatus status = await _target.ReadStatus(Context(), CancellationToken.None);
 
         Assert.False(status.IsGood);
-        Assert.Equal(ServerTarget.StatusStopped, status.Headline);
+        Assert.StartsWith("Not running on ", status.Headline);
     }
 
     [Fact]
@@ -154,7 +155,7 @@ public class ServerTargetTest : IDisposable
         TargetStatus status = await _target.ReadStatus(Context(), CancellationToken.None);
 
         Assert.False(status.IsGood);
-        Assert.Equal(ServerTarget.StatusNotSetUp, status.Headline);
+        Assert.StartsWith("The service does not exist yet on ", status.Headline);
     }
 
     [Fact]

@@ -20,6 +20,9 @@ public record DeployAction(string Name, string Icon, IReadOnlyList<ActionOption>
     // The folder the card asks for (where to install, where to put the result); null when it asks for none.
     public FolderKindEnum? Folder { get; init; }
 
+    // Whether the card shows where the signing key of the phone app is.
+    public bool AsksSigningKey { get; init; }
+
     // Whether the action may need the administrator email (the panel asks the server whether it does).
     public bool AsksAdminEmail { get; init; }
 

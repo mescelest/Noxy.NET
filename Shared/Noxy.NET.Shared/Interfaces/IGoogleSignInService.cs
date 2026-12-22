@@ -1,4 +1,4 @@
-namespace Noxy.NET.MediaPlayer.Presentation.Interfaces.Services;
+namespace Noxy.NET.Shared.Interfaces;
 
 public interface IGoogleSignInService
 {

@@ -5,6 +5,7 @@ using Noxy.NET.MediaPlayer.Maui.Extensions;
 using Noxy.NET.MediaPlayer.Presentation;
 using Noxy.NET.MediaPlayer.Presentation.Interfaces.Services;
 using Noxy.NET.MediaPlayer.Presentation.Services;
+using Noxy.NET.Shared.Interfaces;
 
 namespace Noxy.NET.MediaPlayer.AndroidApp;
 

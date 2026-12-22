@@ -36,13 +36,13 @@ public class FakeRemoteSession : IRemoteSession
         return 0;
     }
 
-    public Task UploadFolder(string localFolder, string remoteFolder, CancellationToken token)
+    public Task UploadFolder(string localFolder, string remoteFolder, Action<string> say, CancellationToken token)
     {
         Calls.Add($"upload folder: {localFolder} -> {remoteFolder}");
         return Task.CompletedTask;
     }
 
-    public Task UploadFile(string localFile, string remoteFile, CancellationToken token)
+    public Task UploadFile(string localFile, string remoteFile, Action<string> say, CancellationToken token)
     {
         Calls.Add($"upload file: {localFile} -> {remoteFile}");
         if (File.Exists(localFile)) UploadedTextByRemote[remoteFile] = File.ReadAllText(localFile);

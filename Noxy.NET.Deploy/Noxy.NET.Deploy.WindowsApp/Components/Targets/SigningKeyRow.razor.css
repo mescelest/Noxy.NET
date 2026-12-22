@@ -1,0 +1,11 @@
+/* The folder field takes the width the icon leaves. */
+.key {
+    display: flex;
+    align-items: center;
+    column-gap: var(--size-gap-xxs);
+}
+
+.key ::deep > .InputControlPath {
+    flex: 1 1 auto;
+    min-width: 0;
+}

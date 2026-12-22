@@ -9,7 +9,7 @@ public static class ServerUpdatePlan
     {
         List<DeployStep> stepList = [new StopServiceStep()];
         if (publish) stepList.AddRange([new PublishAppStep(), new UploadAppStep(), new MakeExecutableStep()]);
-        if (migrate) stepList.Add(new DatabaseUpdateStep());
-        return new("Update the server", stepList, [new StartServiceStep()]);
+        if (migrate) stepList.AddRange([new DownloadDatabaseStep(), new MigrateDatabaseStep(), new UploadDatabaseStep()]);
+        return new("Upgrade the server", stepList, [new StartServiceStep()]);
     }
 }

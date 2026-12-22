@@ -58,7 +58,7 @@
 
     private bool IsRefreshDisabled => Disabled || IsChecking;
     // The icon is all that shows; the words are its hover text.
-    private string StatusText => string.Join('\n', new[] { Headline, Detail }.Where(x => !string.IsNullOrEmpty(x)));
+    private string StatusText => string.Join(": ", new[] { Headline, Detail }.Where(x => !string.IsNullOrEmpty(x)));
     private string StatusIcon => IsChecked ? (IsGood ? "check_circle" : "cancel") : "help";
 
     // A stream only watches, so a deploy that is going does not keep it from starting.

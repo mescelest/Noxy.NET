@@ -147,20 +147,11 @@
     <data name="RunAction" xml:space="preserve">
         <value>Run</value>
     </data>
-    <data name="RunCancelled" xml:space="preserve">
-        <value>Cancelled.</value>
-    </data>
     <data name="RunConfirmSteps" xml:space="preserve">
         <value>This will run:</value>
     </data>
-    <data name="RunFailed" xml:space="preserve">
-        <value>Failed: {0}</value>
-    </data>
     <data name="RunsHeading" xml:space="preserve">
         <value>Run</value>
-    </data>
-    <data name="RunSucceeded" xml:space="preserve">
-        <value>Done.</value>
     </data>
     <data name="SaveSettings" xml:space="preserve">
         <value>Save</value>
@@ -299,6 +290,15 @@
     </data>
     <data name="InstallerFolderHint" xml:space="preserve">
         <value>Where the finished installer is put.</value>
+    </data>
+    <data name="SigningKeyFolder" xml:space="preserve">
+        <value>Signing key folder</value>
+    </data>
+    <data name="SigningKeyFolderHint" xml:space="preserve">
+        <value>The key the phone app is signed with. The phone only takes an update signed with the same key, so back this folder up.</value>
+    </data>
+    <data name="SigningKeyMissing" xml:space="preserve">
+        <value>There is no key here yet: the first build makes one</value>
     </data>
     <data name="ApkFolder" xml:space="preserve">
         <value>Output folder</value>

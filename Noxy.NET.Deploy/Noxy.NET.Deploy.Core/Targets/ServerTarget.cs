@@ -9,17 +9,17 @@ namespace Noxy.NET.Deploy.Targets;
 // The MediaPlayer API on the Linux server.
 public class ServerTarget : IDeployTarget
 {
-    public const string ActionUpdate = "Update the server";
+    public const string ActionUpdate = "Upgrade the server";
     public const string ActionRestart = "Restart the service";
     public const string ActionLogs = "Show the live log";
-    public const string ActionSetup = "Set up the server";
+    public const string ActionSetup = "Install the server";
 
     public const string OptionPublish = "publish";
     public const string OptionMigrate = "migrate";
 
-    public const string StatusRunning = "Running";
-    public const string StatusStopped = "Not running";
-    public const string StatusNotSetUp = "The service does not exist on the server yet";
+    public const string StatusRunning = "Running on {0}";
+    public const string StatusStopped = "Not running on {0}";
+    public const string StatusNotSetUp = "The service does not exist yet on {0}";
     public const string StatusNoServer = "No server in Settings yet";
 
     public string Name => "Server";
@@ -30,6 +30,7 @@ public class ServerTarget : IDeployTarget
 
     private static List<DeployAction> BuildActions(ServerSettings server) =>
     [
+        SetupAction(server),
         new(ActionUpdate, "cloud_upload",
             [
                 new(OptionPublish, "Publish and upload the app", true, "Builds the API for the server and copies it over, replacing the running version."),
@@ -49,8 +50,7 @@ public class ServerTarget : IDeployTarget
         {
             Description = "Follows the service's log on the server in a tab until you stop it.",
             IsGeneral = true
-        },
-        SetupAction(server)
+        }
     ];
 
     // The plans of two applications must be told apart in the tabs of the Runs page.
@@ -104,10 +104,10 @@ public class ServerTarget : IDeployTarget
         if (server.Address.Length == 0 || server.User.Length == 0) return new(StatusNoServer, false);
 
         string where = server.HasDomain ? $"{server.Address} · {server.Domain}" : server.Address;
-        if (!await context.TestRemote($"systemctl cat {server.Service} >/dev/null 2>&1", token)) return new(StatusNotSetUp, false, where);
+        if (!await context.TestRemote($"systemctl cat {server.Service} >/dev/null 2>&1", token)) return new(string.Format(StatusNotSetUp, where), false);
 
         List<string> lineList = [];
         int code = await context.Remote.Run($"systemctl is-active {server.Service}", line => lineList.Add(line.Text), token);
-        return code == 0 && lineList.Contains("active") ? new(StatusRunning, true, where) : new(StatusStopped, false, where);
+        return code == 0 && lineList.Contains("active") ? new(string.Format(StatusRunning, where), true) : new(string.Format(StatusStopped, where), false);
     }
 }

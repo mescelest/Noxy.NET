@@ -6,14 +6,24 @@ using System.Net.Sockets;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
-using Noxy.NET.MediaPlayer.Presentation.Interfaces.Services;
-using Noxy.NET.MediaPlayer.Presentation.Models;
+using Noxy.NET.Shared.Interfaces;
+using Noxy.NET.Shared.Models;
 
-// ReSharper disable once CheckNamespace
-namespace Noxy.NET.MediaPlayer.WindowsApp.Services;
+namespace Noxy.NET.Shared.Windows;
 
-public class GoogleSignInService(IHttpClientFactory factoryHttpClient) : IGoogleSignInService
+// Sign-in with Google in the system browser. The app that uses it ships sign-in-complete.html in Resources/Raw and the client secret file next to itself.
+public class GoogleSignInService(HttpClient client) : IGoogleSignInService
 {
+    // The Windows (Desktop app) OAuth client in Google Cloud Console, the same for every app. A client ID is public.
+    private const string ClientId = "183545471248-p7bqsimcu1b8sgmgjt2hd1rncqrgec6g.apps.googleusercontent.com";
+
+    // Next to the app, git-ignored: { "clientSecret": "..." }. Google's token endpoint asks a desktop client for it even with PKCE; Google does not treat a desktop secret as confidential, but it stays out of the repository.
+    private const string SecretFileName = "google.local.json";
+
+    private const string SecretFileProperty = "clientSecret";
+    private const string AuthorizationEndpoint = "https://accounts.google.com/o/oauth2/v2/auth";
+    private const string TokenEndpoint = "https://oauth2.googleapis.com/token";
+    private const string Scope = "openid email";
     private const int StateByteCount = 32;
     private const int TimeoutMinutes = 5;
     private const string ResponseTypeCode = "code";
@@ -55,17 +65,17 @@ public class GoogleSignInService(IHttpClientFactory factoryHttpClient) : IGoogle
 
     private static async Task<string> ReadClientSecret(CancellationToken cancellationToken)
     {
-        string path = Path.Combine(AppContext.BaseDirectory, AppConstants.SecretFileName);
-        if (!File.Exists(path)) throw new InvalidOperationException($"The Google client secret file {AppConstants.SecretFileName} is missing next to the app.");
+        string path = Path.Combine(AppContext.BaseDirectory, SecretFileName);
+        if (!File.Exists(path)) throw new InvalidOperationException($"The Google client secret file {SecretFileName} is missing next to the app.");
 
         await using FileStream stream = File.OpenRead(path);
         using JsonDocument document = await JsonDocument.ParseAsync(stream, cancellationToken: cancellationToken);
-        if (document.RootElement.TryGetProperty(AppConstants.SecretFileProperty, out JsonElement element) && element.ValueKind == JsonValueKind.String && !string.IsNullOrWhiteSpace(element.GetString()))
+        if (document.RootElement.TryGetProperty(SecretFileProperty, out JsonElement element) && element.ValueKind == JsonValueKind.String && !string.IsNullOrWhiteSpace(element.GetString()))
         {
             return element.GetString() ?? throw new InvalidOperationException("The Google client secret is empty.");
         }
 
-        throw new InvalidOperationException($"The Google client secret file {AppConstants.SecretFileName} has no {AppConstants.SecretFileProperty}.");
+        throw new InvalidOperationException($"The Google client secret file {SecretFileName} has no {SecretFileProperty}.");
     }
 
     // The page the browser lands on after Google sends it back: a real file in Resources/Raw, read before the browser opens so a missing file fails the sign-in early.
@@ -97,16 +107,16 @@ public class GoogleSignInService(IHttpClientFactory factoryHttpClient) : IGoogle
     {
         Dictionary<string, string> parameterMap = new()
         {
-            ["client_id"] = AppConstants.WindowsClientId,
+            ["client_id"] = ClientId,
             ["redirect_uri"] = redirectUri,
             ["response_type"] = ResponseTypeCode,
-            ["scope"] = AppConstants.Scope,
+            ["scope"] = Scope,
             ["code_challenge"] = pkce.Challenge,
             ["code_challenge_method"] = PkceChallenge.Method,
             [StateKey] = state
         };
 
-        return new($"{AppConstants.AuthorizationEndpoint}?{string.Join("&", parameterMap.Select(x => $"{x.Key}={Uri.EscapeDataString(x.Value)}"))}");
+        return new($"{AuthorizationEndpoint}?{string.Join("&", parameterMap.Select(x => $"{x.Key}={Uri.EscapeDataString(x.Value)}"))}");
     }
 
     // Requests with no code and no error (a favicon, say) are answered and skipped. A denied request returns null; a response that does not carry our state is not trusted.
@@ -152,7 +162,7 @@ public class GoogleSignInService(IHttpClientFactory factoryHttpClient) : IGoogle
         Dictionary<string, string> fieldMap = new()
         {
             ["code"] = code,
-            ["client_id"] = AppConstants.WindowsClientId,
+            ["client_id"] = ClientId,
             ["client_secret"] = clientSecret,
             ["code_verifier"] = verifier,
             ["grant_type"] = GrantTypeAuthorizationCode,
@@ -161,9 +171,8 @@ public class GoogleSignInService(IHttpClientFactory factoryHttpClient) : IGoogle
 
         try
         {
-            using HttpClient client = factoryHttpClient.CreateClient();
             using FormUrlEncodedContent body = new(fieldMap);
-            using HttpResponseMessage response = await client.PostAsync(AppConstants.TokenEndpoint, body, cancellationToken);
+            using HttpResponseMessage response = await client.PostAsync(TokenEndpoint, body, cancellationToken);
             if (!response.IsSuccessStatusCode) return null;
 
             await using Stream stream = await response.Content.ReadAsStreamAsync(cancellationToken);

@@ -84,6 +84,9 @@ public class DeployAppTest
 
     // Which key logs in is the user's to say: none is guessed.
     [Fact]
+    public void SigningKeyFolder_StartsAsTheFolderTheKeyWasAlwaysIn() => Assert.EndsWith(Path.Combine(".noxy", "android"), DeploySettings.Default.SigningKeyFolder);
+
+    [Fact]
     public void ServerFor_HasNoKeyFileUntilOneIsChosen() => Assert.Empty(DeploySettings.Default.ServerFor(DeployApp.MediaPlayer).KeyFile);
 
     [Fact]

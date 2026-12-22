@@ -1912,5 +1912,14 @@ namespace Noxy.NET.PoE2ItemFilter.WindowsApp.Resources {
                 return ResourceManager.GetString("WhereYouAre", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Sign in with Google.
+        /// </summary>
+        public static string SignInWithGoogle {
+            get {
+                return ResourceManager.GetString("SignInWithGoogle", resourceCulture);
+            }
+        }
     }
 }

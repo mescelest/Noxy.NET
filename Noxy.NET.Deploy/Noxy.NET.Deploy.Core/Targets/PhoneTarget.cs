@@ -7,7 +7,7 @@ using Noxy.NET.Deploy.Steps;
 namespace Noxy.NET.Deploy.Targets;
 
 // The MediaPlayer app for the Android phone, signed with the user's own key and installed over USB.
-public class PhoneTarget : IDeployTarget
+public class PhoneTarget(string keyFolder) : IDeployTarget
 {
     public const string ActionInstall = "Build and install";
     public const string ActionBuildOnly = "Build the APK only";
@@ -20,11 +20,12 @@ public class PhoneTarget : IDeployTarget
 
     public IReadOnlyList<DeployAction> Actions { get; } =
     [
-        new(ActionInstall, "install_mobile", [], false, _ => ServerTarget.Named(DeployApp.MediaPlayer, PhoneInstallPlan.Build(true)))
+        new(ActionInstall, "install_mobile", [], false, _ => ServerTarget.Named(DeployApp.MediaPlayer, PhoneInstallPlan.Build(true, keyFolder: keyFolder)))
         {
-            Description = "Builds the app, signs it with your own key and installs it on the phone over USB."
+            Description = "Builds the app, signs it with your own key and installs it on the phone over USB.",
+            AsksSigningKey = true
         },
-        new(ActionBuildOnly, "inventory_2", [], false, input => ServerTarget.Named(DeployApp.MediaPlayer, PhoneInstallPlan.Build(false, input.Folder ?? "")))
+        new(ActionBuildOnly, "inventory_2", [], false, input => ServerTarget.Named(DeployApp.MediaPlayer, PhoneInstallPlan.Build(false, input.Folder ?? "", keyFolder)))
         {
             Description = "Builds and signs the APK and stops there, without installing it. The APK is put in the folder below.",
             Folder = FolderKindEnum.Apk

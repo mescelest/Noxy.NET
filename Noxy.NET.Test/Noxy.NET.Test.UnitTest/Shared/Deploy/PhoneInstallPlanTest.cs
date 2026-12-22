@@ -67,6 +67,15 @@ public class PhoneInstallPlanTest : IDisposable
         File.WriteAllText(PasswordFile, "x\nx\n");
     }
 
+    [Fact]
+    public async Task NoKeyFolderChosen_FailsAndMakesNoKey()
+    {
+        RunReport report = await Run(true, "");
+
+        Assert.Equal(RunResultEnum.Failed, report.Result);
+        Assert.DoesNotContain(_journal, x => x.StartsWith("keytool", StringComparison.Ordinal));
+    }
+
     private int IndexOf(string start) => _journal.FindIndex(e => e.StartsWith(start, StringComparison.Ordinal));
 
     [Fact]

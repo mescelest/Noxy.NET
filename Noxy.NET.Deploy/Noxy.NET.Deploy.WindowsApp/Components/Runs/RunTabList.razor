@@ -3,9 +3,18 @@
 <div @attributes="AdditionalAttributes" class="@CssClass" role="tablist" aria-label="@AppTexts.Runs" @onkeydown="KeyDownHandler">
     @foreach (RunView run in RunList)
     {
-        <div @key="run.ID" class="tab" data-selected="@IsSelected(run)" data-running="@run.IsRunning" data-failed="@IsFailed(run)">
+        <div @key="run.ID" class="tab" data-selected="@IsSelected(run)" data-running="@run.IsRunning" data-failed="@IsFailed(run)" data-succeeded="@IsSucceeded(run)">
             <button type="button" class="tab-button" role="tab" aria-selected="@AriaSelectedOf(run)" tabindex="@TabIndexOf(run)" @onclick="() => OnSelect.InvokeAsync(run.ID)">
-                <MaterialIcon Icon="@IconOf(run)" Size="IconSizeEnum.Small"/>
+                @if (run.IsRunning)
+                {
+                    <span class="busy">
+                        <Loader Loading="true" Size="SpinnerSize"/>
+                    </span>
+                }
+                else
+                {
+                    <MaterialIcon Icon="@IconOf(run)" Size="IconSizeEnum.Small"/>
+                }
                 <span class="name text-ellipsis">@run.PlanName</span>
             </button>
             <Button class="close" Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" title="@AppTexts.CloseRun" aria-label="@AppTexts.CloseRun" @onclick="() => OnClose.InvokeAsync(run.ID)">
@@ -29,15 +38,16 @@
     [Parameter]
     public EventCallback<Guid> OnClose { get; set; }
 
+    private const int SpinnerSize = 20;
+
     private bool IsSelected(RunView run) => run.ID == SelectedID;
     private static bool IsFailed(RunView run) => run.Result == RunResultEnum.Failed;
+    private static bool IsSucceeded(RunView run) => run.Result == RunResultEnum.Succeeded;
     private string AriaSelectedOf(RunView run) => IsSelected(run) ? "true" : "false";
     private int TabIndexOf(RunView run) => IsSelected(run) ? 0 : -1;
 
     private static string IconOf(RunView run)
     {
-        if (run.IsRunning) return "progress_activity";
-
         return run.Result switch
         {
                 RunResultEnum.Succeeded => "check_circle",

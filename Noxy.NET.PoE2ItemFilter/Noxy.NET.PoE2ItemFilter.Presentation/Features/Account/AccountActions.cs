@@ -6,6 +6,7 @@ public record AccountLoadAction;
 public record AccountLoadedAction(AccountData? Data);
 public record SignInAction(string Address, string Email, string Password);
 public record SignUpAction(string Address, string Email, string Password, string? InviteCode, string? SetupKey);
+public record SignInGoogleAction(string Address, string? InviteCode);
 public record SignOutAction;
 public record LinkAction(bool IsAddingMine);
 public record SyncNowAction;

@@ -1,3 +1,4 @@
+using System.Buffers.Text;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Text.Json;
@@ -5,12 +6,13 @@ using Noxy.NET.PoE2ItemFilter.Application.Exceptions;
 using Noxy.NET.PoE2ItemFilter.Application.Interfaces;
 using Noxy.NET.PoE2ItemFilter.Application.Models.Publications;
 using Noxy.NET.PoE2ItemFilter.Application.Models.Sync;
+using Noxy.NET.Shared.Interfaces;
 
 namespace Noxy.NET.PoE2ItemFilter.Storage;
 
 // The server over HTTP: the account, the library of the signed-in user, and publications. The access token lives only in memory.
 // Nothing here may come back to the caller's thread: a waiting write is finished while the window closes, which blocks that thread.
-public class ServerAccountClient(HttpClient client, IAccountStorage storage) : ILibraryRemote, IAccountSession, IPublicationRemote
+public class ServerAccountClient(HttpClient client, IAccountStorage storage, IGoogleSignInService google) : ILibraryRemote, IAccountSession, IPublicationRemote
 {
     private static string MessageUnreachable => StorageTexts.TheServerCouldNotBeReached;
     private static string MessageSignedOut => StorageTexts.YouAreSignedOutSignIn;
@@ -32,6 +34,17 @@ public class ServerAccountClient(HttpClient client, IAccountStorage storage) : I
     public async Task SignIn(string address, string email, string password)
     {
         await Enter(address, "/Auth/SignIn", email, new RequestSignIn { Email = email, Password = password }).ConfigureAwait(false);
+    }
+
+    public async Task<bool> SignInWithGoogle(string address, string? inviteCode)
+    {
+        // A bad address is said before the browser opens.
+        string server = Normalize(address);
+        if (await google.GetIdToken(CancellationToken.None).ConfigureAwait(false) is not { } idToken) return false;
+
+        await Enter(server, "/Auth/Google", EmailOf(idToken), new RequestSignInGoogle { IdToken = idToken, InviteCode = inviteCode }).ConfigureAwait(false);
+
+        return true;
     }
 
     public async Task SignOut()
@@ -171,6 +184,21 @@ public class ServerAccountClient(HttpClient client, IAccountStorage storage) : I
 
         _accessToken = tokens.AccessToken;
         await storage.Write(new(server, email, tokens.RefreshToken, false, -1)).ConfigureAwait(false);
+    }
+
+    // Only to show who is signed in: the server is what checks the token.
+    private static string EmailOf(string idToken)
+    {
+        try
+        {
+            using JsonDocument payload = JsonDocument.Parse(Base64Url.DecodeFromChars(idToken.Split('.')[1]));
+
+            return payload.RootElement.GetProperty("email").GetString() ?? throw new RemoteException(MessageUnreadable);
+        }
+        catch (Exception exception) when (exception is IndexOutOfRangeException or FormatException or JsonException or KeyNotFoundException or InvalidOperationException)
+        {
+            throw new RemoteException(MessageUnreadable);
+        }
     }
 
     private static string Normalize(string address)

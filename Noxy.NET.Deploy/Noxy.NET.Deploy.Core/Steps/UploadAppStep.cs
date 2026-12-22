@@ -1,3 +1,5 @@
+using Noxy.NET.Deploy.Models;
+
 namespace Noxy.NET.Deploy.Steps;
 
 public class UploadAppStep : DeployStep
@@ -7,6 +9,6 @@ public class UploadAppStep : DeployStep
     public override async Task Run(DeployContext context, CancellationToken token)
     {
         context.Say("Uploading...");
-        await context.Remote.UploadFolder(Path.Combine(context.Scratch, PublishAppStep.FolderName), context.Server.AppDir, token);
+        await context.Remote.UploadFolder(Path.Combine(context.Scratch, PublishAppStep.FolderName), context.Server.AppDir, text => context.Say(text, LogLevelEnum.Info), token);
     }
 }

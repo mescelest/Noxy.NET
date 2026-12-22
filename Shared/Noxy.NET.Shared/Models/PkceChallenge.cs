@@ -2,7 +2,7 @@ using System.Buffers.Text;
 using System.Security.Cryptography;
 using System.Text;
 
-namespace Noxy.NET.MediaPlayer.Presentation.Models;
+namespace Noxy.NET.Shared.Models;
 
 public record PkceChallenge(string Verifier, string Challenge)
 {

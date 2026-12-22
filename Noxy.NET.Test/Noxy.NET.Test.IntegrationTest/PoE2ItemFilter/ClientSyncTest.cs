@@ -5,6 +5,7 @@ using Noxy.NET.PoE2ItemFilter.Application.Models.Sync;
 using Noxy.NET.PoE2ItemFilter.Domain.Enums;
 using Noxy.NET.PoE2ItemFilter.Domain.Models;
 using Noxy.NET.PoE2ItemFilter.Storage;
+using Noxy.NET.Shared.Interfaces;
 
 namespace Noxy.NET.Test.PoE2ItemFilter;
 
@@ -48,7 +49,7 @@ public class ClientSyncTest : IDisposable
         Catalog catalog = new();
         Storage saved = new();
         LibraryStore local = new(folder, new FilterStore(folder, catalog), catalog);
-        ServerAccountClient account = new(_factory.CreateClient(), saved);
+        ServerAccountClient account = new(_factory.CreateClient(), saved, new ClosedGoogle());
 
         return (account, new(local, account, saved, new(catalog)), local, saved);
     }
@@ -93,7 +94,7 @@ public class ClientSyncTest : IDisposable
         string before = (await install.Saved.Read())!.RefreshToken!;
 
         // A new client has no access token in memory, only the saved refresh token.
-        ServerAccountClient later = new(_factory.CreateClient(), install.Saved);
+        ServerAccountClient later = new(_factory.CreateClient(), install.Saved, new ClosedGoogle());
         await later.Read();
 
         Assert.NotEqual(before, (await install.Saved.Read())!.RefreshToken);
@@ -171,5 +172,11 @@ public class ClientSyncTest : IDisposable
         Assert.Equal(2, Assert.Single(list).LatestVersion);
         RemoteException gone = await Assert.ThrowsAsync<RemoteException>(() => guest.Account.ReadPublication(mine.ID));
         Assert.Equal("This publication is not available.", gone.Message);
+    }
+
+    // These tests sign in with a password.
+    private sealed class ClosedGoogle : IGoogleSignInService
+    {
+        public Task<string?> GetIdToken(CancellationToken cancellationToken) => Task.FromResult<string?>(null);
     }
 }

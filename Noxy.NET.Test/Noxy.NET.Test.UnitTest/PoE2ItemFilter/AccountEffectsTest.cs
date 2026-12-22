@@ -62,6 +62,25 @@ public class AccountEffectsTest
     }
 
     [Fact]
+    public async Task SignInWithGoogle_TakesTheServersLibrary()
+    {
+        await _effects.HandleSignInGoogle(new("http://server", null), _dispatcher);
+
+        Assert.Equal(["SignInWithGoogle", "Flush", "Link False"], _session.CallList);
+    }
+
+    [Fact]
+    public async Task SignInWithGoogle_Closed_SignsNothingIn()
+    {
+        _session.IsGoogleClosed = true;
+
+        await _effects.HandleSignInGoogle(new("http://server", null), _dispatcher);
+
+        Assert.Empty(_session.CallList);
+        Assert.Null(Assert.Single(Dispatched<AccountLoadedAction>()).Data);
+    }
+
+    [Fact]
     public async Task SignIn_Refused_SaysWhy()
     {
         _session.Failure = "Wrong password.";

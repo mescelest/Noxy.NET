@@ -62,6 +62,8 @@ public class RunService(IDispatcher dispatcher, SecretMasker masker)
             report = new(RunResultEnum.Failed, masker.Mask(e.Message));
         }
 
+        // The last line says how it ended.
+        Add(id, Ending(report));
         await flusher.DisposeAsync();
         Flush(id);
         dispatcher.Dispatch(new RunFinishedAction(id, report));
@@ -98,6 +100,14 @@ public class RunService(IDispatcher dispatcher, SecretMasker masker)
         Cancel(id);
         dispatcher.Dispatch(new RunClosedAction(id));
     }
+
+    private static LogLine Ending(RunReport report) => report.Result switch
+    {
+        RunResultEnum.Succeeded => new("Done.", LogLevelEnum.Info),
+        RunResultEnum.Failed => new($"Failed: {report.Message}", LogLevelEnum.Error),
+        RunResultEnum.Cancelled => new("Cancelled.", LogLevelEnum.Warning),
+        _ => throw new ArgumentOutOfRangeException(nameof(report), report.Result, "A run ends succeeded, failed or cancelled.")
+    };
 
     private void Add(Guid id, LogLine line)
     {

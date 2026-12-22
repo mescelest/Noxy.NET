@@ -13,6 +13,9 @@ public class PhoneBuild(string keyFolder, PhoneToolFinders finders)
 
     public static string DefaultKeyFolder => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".noxy", "android");
 
+    // Both halves of the key: the store and its password.
+    public static bool HasKey(string keyFolder) => File.Exists(Path.Combine(keyFolder, KeystoreName)) && File.Exists(Path.Combine(keyFolder, PasswordName));
+
     // A trailing backslash would escape the quote around the path when it is handed to dotnet.
     public string KeyFolder { get; } = keyFolder.TrimEnd('\\', '/');
 

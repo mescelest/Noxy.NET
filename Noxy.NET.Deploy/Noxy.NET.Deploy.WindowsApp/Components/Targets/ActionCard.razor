@@ -12,6 +12,11 @@
             </CardRow>
         }
 
+        @if (Action.AsksSigningKey)
+        {
+            <SigningKeyRow/>
+        }
+
         @if (Action.AsksPort)
         {
             <CardRow Label="@AppTexts.ApiPort" Help="@AppTexts.ApiPortHint">

@@ -1,9 +1,14 @@
+using Noxy.NET.Deploy.Steps;
+
 namespace Noxy.NET.Deploy.Models;
 
 // Everything the tool remembers between sessions. Never a password.
 // What is global (the tools) is here; every application has its own server and its own folders.
 public record DeploySettings(string RepoFolder, string AdbPath, string SdkPath, string IsccPath)
 {
+    // The folder of the key the phone app is signed with.
+    public string SigningKeyFolder { get; init; } = PhoneBuild.DefaultKeyFolder;
+
     // The server of each application, by the application's key. An application without one has the defaults.
     public IReadOnlyDictionary<string, ServerSettings> ServerMap { get; init; } = new Dictionary<string, ServerSettings>();
 

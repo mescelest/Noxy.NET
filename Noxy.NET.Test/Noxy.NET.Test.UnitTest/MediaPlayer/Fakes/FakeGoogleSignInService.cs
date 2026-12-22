@@ -1,4 +1,4 @@
-using Noxy.NET.MediaPlayer.Presentation.Interfaces.Services;
+using Noxy.NET.Shared.Interfaces;
 
 namespace Noxy.NET.Test.MediaPlayer.Fakes;
 

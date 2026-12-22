@@ -46,6 +46,17 @@ public class RunServiceTest
     }
 
     [Fact]
+    public async Task Start_LastLineOfARun_SaysHowItEnded()
+    {
+        RunService service = Service();
+
+        await service.Start(new("p", [new TestStep("a", [], Task.FromException(new InvalidOperationException("boom")))], []), Context());
+
+        LogLine last = _dispatcher.DispatchedList.OfType<RunLinesAddedAction>().SelectMany(a => a.LineList).Last();
+        Assert.Equal(new("Failed: boom", LogLevelEnum.Error), last);
+    }
+
+    [Fact]
     public async Task Start_WhileRunning_ReturnsFalse_AndRunsNothing()
     {
         List<string> journal = [];
@@ -88,7 +99,7 @@ public class RunServiceTest
         await service.Start(new("p", [chatty], []), Context());
 
         List<RunLinesAddedAction> batchList = _dispatcher.DispatchedList.OfType<RunLinesAddedAction>().ToList();
-        Assert.Equal(501, batchList.Sum(b => b.LineList.Count));
+        Assert.Equal(502, batchList.Sum(b => b.LineList.Count));
         Assert.True(batchList.Count < 500);
     }
 
@@ -182,8 +193,8 @@ public class RunServiceTest
         Guid firstID = StartedOf(_dispatcher, "first").ID;
         Guid secondID = StartedOf(_dispatcher, "second").ID;
         List<RunLinesAddedAction> lineList = _dispatcher.DispatchedList.OfType<RunLinesAddedAction>().ToList();
-        Assert.Equal(["Started: first.", "from first"], lineList.Where(a => a.ID == firstID).SelectMany(a => a.LineList).Select(l => l.Text));
-        Assert.Equal(["Started: second.", "from second"], lineList.Where(a => a.ID == secondID).SelectMany(a => a.LineList).Select(l => l.Text));
+        Assert.Equal(["Started: first.", "from first", "Done."], lineList.Where(a => a.ID == firstID).SelectMany(a => a.LineList).Select(l => l.Text));
+        Assert.Equal(["Started: second.", "from second", "Done."], lineList.Where(a => a.ID == secondID).SelectMany(a => a.LineList).Select(l => l.Text));
     }
 
     [Fact]

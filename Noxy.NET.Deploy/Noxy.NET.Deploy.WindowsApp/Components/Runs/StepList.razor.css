@@ -1,0 +1,36 @@
+.StepList {
+    display: flex;
+    flex: 0 0 auto;
+    flex-flow: column;
+    row-gap: var(--size-gap-xxxs);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.step {
+    display: flex;
+    align-items: center;
+    column-gap: var(--size-gap-xxs);
+    color: var(--color-muted);
+}
+
+.step[data-running] {
+    color: var(--color-complementary);
+    font-weight: 600;
+}
+
+.step[data-done] {
+    color: var(--color-success);
+}
+
+.step[data-failed] {
+    color: var(--color-error);
+}
+
+/* The spinner sits in the same room as an icon, so it and its label line up with the others. */
+.busy {
+    display: flex;
+    flex: 0 0 var(--size-icon-sm);
+    justify-content: center;
+}

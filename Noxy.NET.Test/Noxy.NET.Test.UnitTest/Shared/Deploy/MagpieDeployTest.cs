@@ -136,8 +136,8 @@ public class MagpieDeployTest : IDisposable
         ServerTarget media = new(_settings.ServerFor(DeployApp.MediaPlayer));
         ServerTarget magpie = new(_settings.ServerFor(DeployApp.Magpie));
 
-        Assert.Equal("Update the server (Magpie)", magpie.Actions.Single(a => a.Name == ServerTarget.ActionUpdate).Build(new(new HashSet<string> { ServerTarget.OptionPublish })).Name);
-        Assert.Equal("Update the server (MediaPlayer)", media.Actions.Single(a => a.Name == ServerTarget.ActionUpdate).Build(new(new HashSet<string> { ServerTarget.OptionPublish })).Name);
+        Assert.Equal("Upgrade the server (Magpie)", magpie.Actions.Single(a => a.Name == ServerTarget.ActionUpdate).Build(new(new HashSet<string> { ServerTarget.OptionPublish })).Name);
+        Assert.Equal("Upgrade the server (MediaPlayer)", media.Actions.Single(a => a.Name == ServerTarget.ActionUpdate).Build(new(new HashSet<string> { ServerTarget.OptionPublish })).Name);
         Assert.Equal("Install packages (ffmpeg and Caddy)", media.Actions.Single(a => a.Name == ServerTarget.ActionSetup).Options.First(o => o.Key == SetupScript.PartPackages).Name);
         Assert.Equal("Install packages (Caddy)", magpie.Actions.Single(a => a.Name == ServerTarget.ActionSetup).Options.First(o => o.Key == SetupScript.PartPackages).Name);
     }

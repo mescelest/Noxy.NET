@@ -2,7 +2,7 @@ using System.Buffers.Text;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
-using Noxy.NET.MediaPlayer.Presentation.Models;
+using Noxy.NET.Shared.Models;
 
 namespace Noxy.NET.Test.MediaPlayer.Presentation;
 

@@ -9,7 +9,7 @@
     <CardGrid style="--size-column: 28rem">
         @foreach (DeployAction action in CardList)
         {
-            <ActionCard @key="action.Identity" Action="action" Disabled="IsBusy" Folder="FolderOf(action)" OnRun="input => RunHandler(action, input)"/>
+            <ActionCard @key="action.Identity" Action="action" Disabled="IsBusy" Folder="@FolderOf(action)" OnRun="input => RunHandler(action, input)"/>
         }
     </CardGrid>
 </div>

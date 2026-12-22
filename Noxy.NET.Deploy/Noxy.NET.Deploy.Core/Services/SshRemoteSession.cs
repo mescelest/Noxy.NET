@@ -84,32 +84,41 @@ public sealed class SshRemoteSession(
         }
     }
 
-    public async Task UploadFolder(string localFolder, string remoteFolder, CancellationToken token)
+    public async Task UploadFolder(string localFolder, string remoteFolder, Action<string> say, CancellationToken token)
     {
         SftpClient sftp = await EnsureSftp(token);
         await Task.Run(() =>
         {
+            List<FileInfo> fileList = [.. new DirectoryInfo(localFolder).EnumerateFiles("*", SearchOption.AllDirectories)];
+            long total = Math.Max(1, fileList.Sum(x => x.Length));
+            long sent = 0;
             EnsureRemoteFolder(sftp, remoteFolder);
-            foreach (string file in Directory.EnumerateFiles(localFolder, "*", SearchOption.AllDirectories))
+            foreach ((int index, FileInfo file) in fileList.Index())
             {
                 token.ThrowIfCancellationRequested();
-                string relative = Path.GetRelativePath(localFolder, file).Replace('\\', '/');
+                string relative = Path.GetRelativePath(localFolder, file.FullName).Replace('\\', '/');
                 string remote = remoteFolder.TrimEnd('/') + "/" + relative;
                 EnsureRemoteFolder(sftp, remote[..remote.LastIndexOf('/')]);
-                using FileStream stream = File.OpenRead(file);
-                sftp.UploadFile(stream, remote, true);
+                // Named before it goes, so the line of a big file is there while it takes its time.
+                say($"{sent * 100 / total}% · {index + 1}/{fileList.Count} · {relative}");
+                Upload(sftp, file.FullName, remote, null);
+                sent += file.Length;
             }
         }, token);
     }
 
-    public async Task UploadFile(string localFile, string remoteFile, CancellationToken token)
+    public async Task UploadFile(string localFile, string remoteFile, Action<string> say, CancellationToken token)
     {
         SftpClient sftp = await EnsureSftp(token);
-        await Task.Run(() =>
-        {
-            using FileStream stream = File.OpenRead(localFile);
-            sftp.UploadFile(stream, remoteFile, true);
-        }, token);
+        await Task.Run(() => Upload(sftp, localFile, remoteFile, new(new FileInfo(localFile).Length, say)), token);
+    }
+
+    private static void Upload(SftpClient sftp, string localFile, string remoteFile, UploadProgress? progress)
+    {
+        using FileStream stream = File.OpenRead(localFile);
+        long length = stream.Length;
+        sftp.UploadFile(stream, remoteFile, true, sent => progress?.Report((long)sent));
+        progress?.Report(length);
     }
 
     public async Task DownloadMatching(string remoteFolder, string namePrefix, string localFolder, CancellationToken token)

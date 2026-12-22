@@ -11,6 +11,9 @@ public static class AccountReducers
     public static AccountState ReduceSignIn(AccountState state, SignInAction action) => Busy(state);
 
     [ReducerMethod]
+    public static AccountState ReduceSignInGoogle(AccountState state, SignInGoogleAction action) => Busy(state);
+
+    [ReducerMethod]
     public static AccountState ReduceSignUp(AccountState state, SignUpAction action) => Busy(state);
 
     [ReducerMethod]

@@ -37,6 +37,18 @@ body {
     overflow: auto;
 }
 
+.valid.modified:not([type=checkbox]) {
+    outline: var(--size-border-width-sm) solid var(--color-success);
+}
+
+.invalid {
+    outline: var(--size-border-width-sm) solid var(--color-error);
+}
+
+.validation-message {
+    color: var(--color-error);
+}
+
 #blazor-error-ui {
     display: none;
     position: fixed;
@@ -84,12 +96,32 @@ h1, h2, h3, h4, h5, h6, p {
     margin: 0;
 }
 
+h1:focus {
+    outline: none;
+}
+
 h1 {
     font-size: var(--size-text-h1);
 }
 
 h2 {
     font-size: var(--size-text-h2);
+}
+
+h3 {
+    font-size: var(--size-text-h3);
+}
+
+h4 {
+    font-size: var(--size-text-h4);
+}
+
+h5 {
+    font-size: var(--size-text-h5);
+}
+
+h6 {
+    font-size: var(--size-text-h6);
 }
 
 /* One line that is cut off with an ellipsis when it does not fit, for an element that is already there (a heading, a link). The element must be a block, a flex item or a grid item for the cut to work. */
@@ -99,6 +131,31 @@ h2 {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+}
+
+dialog {
+    border: var(--size-border-width-sm) solid var(--color-offset-primary-lg);
+    border-radius: var(--size-border-radius-lg);
+    background: var(--color-primary);
+    color: var(--color-complementary);
+}
+
+/* Only while open: a display set on the dialog itself would also show it closed. */
+dialog[open] {
+    display: flex;
+    flex-flow: column;
+    row-gap: var(--size-gap-xs);
+}
+
+/* What opens from a button (the menus, the queue, the list of devices) shares one surface, one kind of row and one kind of small heading, so they look like parts of the same thing. */
+.ContextMenu, .ContextMenu .submenu, .PopoverSurface {
+    /* No wider than the smallest screen we plan for (320px, which is --size-column), and never wider than the window; what does not fit is cut off with an ellipsis. */
+    width: min(var(--size-column), calc(100vw - 2 * var(--popover-margin, var(--size-gap-xxs))));
+    padding: var(--size-gap-xxxs);
+    border: var(--size-border-width-sm) solid var(--color-offset-primary-lg);
+    border-radius: var(--size-border-radius-lg);
+    background: var(--color-primary);
+    color: var(--color-complementary);
 }
 
 .ContextMenu .item[data-destructive]:not([data-disabled]) {

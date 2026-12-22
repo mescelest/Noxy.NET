@@ -40,7 +40,7 @@ public class ServerSetupPlanTest : IDisposable
         Assert.IsType<StopServiceStep>(plan.Steps[0]);
         Assert.Contains(plan.Steps, s => s is RunSetupScriptStep);
         Assert.Contains(plan.Steps, s => s is PublishAppStep);
-        Assert.Contains(plan.Steps, s => s is DatabaseUpdateStep);
+        Assert.Contains(plan.Steps, s => s is MigrateDatabaseStep);
         Assert.IsType<StartServiceStep>(Assert.Single(plan.Finally));
     }
 
@@ -50,7 +50,31 @@ public class ServerSetupPlanTest : IDisposable
         DeployPlan plan = ServerSetupPlan.Build(Server(), Parts(SetupScript.PartPackages), "a@b.c");
 
         Assert.Empty(plan.Finally);
-        Assert.DoesNotContain(plan.Steps, s => s is PublishAppStep or DatabaseUpdateStep);
+        Assert.DoesNotContain(plan.Steps, s => s is PublishAppStep or MigrateDatabaseStep);
+    }
+
+    [Fact]
+    public void EveryPartAndEveryDatabaseStage_IsAStepOfItsOwn()
+    {
+        DeployPlan plan = ServerSetupPlan.Build(Server("music.example"), Parts(SetupScript.PartPackages, SetupScript.PartSwap, SetupScript.PartService, SetupScript.PartHttps, ServerSetupPlan.PartDeploy), "a@b.c");
+
+        Assert.Equal([
+            "Stop the service", "Install packages", "Make the swap file", "Create the secrets file and the service", "Set up HTTPS", "Publish the app", "Upload the app",
+            "Make the app executable", "Back up and download the database", "Migrate the database", "Upload the database"
+        ], plan.Steps.Select(x => x.Name));
+    }
+
+    // Nothing is installed before every value the script would use has been checked.
+    [Fact]
+    public async Task ABadUserName_FailsTheFirstPart_BeforeAnythingIsSent()
+    {
+        ServerSettings server = Server() with { User = "Not A User" };
+        DeployPlan plan = ServerSetupPlan.Build(server, Parts(SetupScript.PartPackages, SetupScript.PartService), "a@b.c");
+
+        RunReport report = await new DeployRun(new()).Run(plan, Context(server), _ => { }, CancellationToken.None);
+
+        Assert.Equal(RunResultEnum.Failed, report.Result);
+        Assert.Empty(_journal);
     }
 
     [Fact]
