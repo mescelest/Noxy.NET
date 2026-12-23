@@ -10,13 +10,8 @@ h2, p {
     gap: var(--size-gap-xs);
 }
 
-.terms ::deep > .TemplateInputControlTextual {
+.terms ::deep > .LyricsLookupField {
     flex: 1 1 0;
-    min-width: 0;
-}
-
-.terms ::deep > .TemplateInputControlTextual > .field {
-    width: 100%;
     min-width: 0;
 }
 

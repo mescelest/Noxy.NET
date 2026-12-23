@@ -82,3 +82,4 @@ As designed above. Notes:
 - New genres are created with the name as MusicBrainz writes it (lower case).
 - Tests never call MusicBrainz.
 - 2026-12-22: the real service answered some requests with 500 or 503. A lookup is now two requests (the search, then one recording lookup that carries the genres of the recording, its release groups and its artist), and a 500 or 503 is asked again twice, after `GenreSource:RetryDelayMilliseconds` and then twice that.
+- 2026-12-23: on Windows, "The genre service did not respond." now comes with a "Try again" button in place of "Add". "No suggestions found" has none, since the server caches that answer. The Android sheet is unchanged.

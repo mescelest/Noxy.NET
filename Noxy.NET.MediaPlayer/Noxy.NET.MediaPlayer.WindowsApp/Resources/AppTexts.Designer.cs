@@ -5202,6 +5202,15 @@ public static string PlaylistMarkDownloaded {
         }
 
         /// <summary>
+        ///     Looks up a localized string similar to Try again.
+        /// </summary>
+        public static string GenreSuggestRetry {
+            get {
+                return ResourceManager.GetString("GenreSuggestRetry", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///     Looks up a localized string similar to Genre suggestions.
         /// </summary>
         public static string GenreSuggestTitle {
@@ -5211,7 +5220,7 @@ public static string PlaylistMarkDownloaded {
         }
 
         /// <summary>
-        ///     Looks up a localized string similar to The genre service did not respond. Try again later..
+        ///     Looks up a localized string similar to The genre service did not respond..
         /// </summary>
         public static string GenreSuggestUnavailable {
             get {
@@ -5291,6 +5300,33 @@ public static string PlaylistMarkDownloaded {
             }
         }
 
+        /// <summary>
+        ///   Looks up a localized string similar to Search by title.
+        /// </summary>
+        public static string LyricsLookupSearchByTitle {
+            get {
+                return ResourceManager.GetString("LyricsLookupSearchByTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Search by artist.
+        /// </summary>
+        public static string LyricsLookupSearchByArtist {
+            get {
+                return ResourceManager.GetString("LyricsLookupSearchByArtist", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Search by album.
+        /// </summary>
+        public static string LyricsLookupSearchByAlbum {
+            get {
+                return ResourceManager.GetString("LyricsLookupSearchByAlbum", resourceCulture);
+            }
+        }
+        
         /// <summary>
         ///     Looks up a localized string similar to Type a title or an artist to look for lyrics.
         /// </summary>

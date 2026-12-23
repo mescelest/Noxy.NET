@@ -25,6 +25,7 @@ public class DeviceResetService(
         dispatcher.Dispatch(new ActionShellSidebarRestored(true));
 
         await storageDevicePreference.Remove(PresentationConstants.WindowPlacementKey);
+        await storageDevicePreference.Remove(PresentationConstants.LyricsLookupFieldsKey);
         await storageDevicePreference.Remove(PresentationConstants.TimerShowRemainingKey);
         dispatcher.Dispatch(new ActionPlayerTimerModeRestored(false));
 

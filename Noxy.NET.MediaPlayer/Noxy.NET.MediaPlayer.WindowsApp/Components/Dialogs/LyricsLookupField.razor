@@ -1,0 +1,43 @@
+@inherits BaseComponentElement
+
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    <InputControlCheckbox Option="true" Disabled="IsCheckboxDisabled" aria-label="@ToggleLabel" @bind-Value:get="IsOnCurrent" @bind-Value:set="ChangeIsOn"/>
+    <InputControlText class="field" OnInputDelay="0" disabled="@IsTextDisabled" placeholder="@Label" aria-label="@Label" @bind-Value:get="Value" @bind-Value:set="ChangeValue"/>
+</div>
+
+@code {
+
+    // The name of the field: what the empty text box says.
+    [Parameter, EditorRequired]
+    public string Label { get; set; }
+
+    // What the checkbox is read out as.
+    [Parameter, EditorRequired]
+    public string ToggleLabel { get; set; }
+
+    [Parameter, EditorRequired]
+    public string? Value { get; set; }
+
+    [Parameter, EditorRequired]
+    public EventCallback<string?> ValueChanged { get; set; }
+
+    // Whether the field is searched by.
+    [Parameter, EditorRequired]
+    public bool? IsOn { get; set; }
+    private bool IsOnCurrent => IsOn ?? false;
+
+    [Parameter, EditorRequired]
+    public EventCallback<bool> IsOnChanged { get; set; }
+
+    // A field that cannot be searched by at all keeps its tick and its text.
+    [Parameter]
+    public bool? IsAvailable { get; set; }
+    private bool IsAvailableCurrent => IsAvailable ?? true;
+
+    private bool IsCheckboxDisabled => !IsAvailableCurrent;
+    private bool IsTextDisabled => !IsOnCurrent || !IsAvailableCurrent;
+
+    private Task ChangeIsOn(bool isOn) => IsOnChanged.InvokeAsync(isOn);
+    private Task ChangeValue(string? value) => ValueChanged.InvokeAsync(value);
+
+}

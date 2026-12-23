@@ -78,6 +78,16 @@ public class DeviceResetServiceTest
     }
 
     [Fact]
+    public async Task ResetPreferences_RemovesTheLyricsLookupFields()
+    {
+        await _storageDevicePreference.Set(PresentationConstants.LyricsLookupFieldsKey, "111");
+
+        await _service.ResetPreferences();
+
+        Assert.Null(await _storageDevicePreference.Get(PresentationConstants.LyricsLookupFieldsKey));
+    }
+
+    [Fact]
     public async Task ResetPreferences_KeepsTheSession_TheServerAddresses_AndTheData()
     {
         await _service.ResetPreferences();

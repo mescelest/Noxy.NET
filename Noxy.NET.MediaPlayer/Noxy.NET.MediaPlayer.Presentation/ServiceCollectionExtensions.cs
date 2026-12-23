@@ -22,6 +22,7 @@ public static class ServiceCollectionExtensions
             services.AddHttpClient<IApiClient, ApiClient>(client => client.Timeout = Timeout.InfiniteTimeSpan);
             services.AddSingleton<ISessionService, SessionService>();
             services.AddSingleton<ServerAddressCheck>();
+            services.AddSingleton<LyricsLookupFieldStorage>();
             services.AddSingleton<IAdminService, AdminService>();
             services.AddSingleton<ISyncService, SyncService>();
             services.AddSingleton<IUploadService, UploadService>();

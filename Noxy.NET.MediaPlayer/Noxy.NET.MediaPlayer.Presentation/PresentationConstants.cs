@@ -33,6 +33,7 @@ public static class PresentationConstants
     // The keys of the small choices kept on this device (IDevicePreferenceStorage).
     public const string SidebarOpenKey = "sidebarOpen";
     public const string TimerShowRemainingKey = "timerShowRemaining";
+    public const string LyricsLookupFieldsKey = "lyricsLookupFields";
 
     // Where the window was and how big, and whether it was maximised (WindowPlacement).
     public const string WindowPlacementKey = "windowPlacement";

@@ -1,7 +1,7 @@
 @inject NavigationManager Navigation
 @inherits BaseComponentElement
 
-<Dialog @attributes="AdditionalAttributes" class="@CssClass" Size="DialogSizeEnum.Small" Open="Open" OpenChanged="HandleOpenChanged">
+<Dialog @attributes="AdditionalAttributes" class="@CssClass" Size="DialogSizeEnum.Medium" Open="Open" OpenChanged="HandleOpenChanged">
     <h2>@AppTexts.NewPlaylistTitle</h2>
     @if (Open)
     {

@@ -2302,12 +2302,16 @@ Nothing is deleted from your library on the server.</value>
     <value>No suggestions found</value>
         <comment>Shown when there is nothing to suggest for the song.</comment>
   </data>
+    <data name="GenreSuggestRetry" xml:space="preserve">
+    <value>Try again</value>
+        <comment>The button that asks for the suggestions again after the genre service did not respond.</comment>
+  </data>
     <data name="GenreSuggestTitle" xml:space="preserve">
     <value>Genre suggestions</value>
         <comment>The heading of the genre suggestions.</comment>
   </data>
     <data name="GenreSuggestUnavailable" xml:space="preserve">
-    <value>The genre service did not respond. Try again later.</value>
+    <value>The genre service did not respond.</value>
         <comment>Shown when the suggestions could not be loaded.</comment>
   </data>
     <data name="LyricsLookupTitle" xml:space="preserve">
@@ -2341,6 +2345,18 @@ Nothing is deleted from your library on the server.</value>
     <data name="LyricsLookupFieldAlbum" xml:space="preserve">
     <value>Album</value>
         <comment>The album field of the online lyrics lookup.</comment>
+  </data>
+    <data name="LyricsLookupSearchByTitle" xml:space="preserve">
+    <value>Search by title</value>
+        <comment>What the checkbox of the title field of the online lyrics lookup is read out as.</comment>
+  </data>
+    <data name="LyricsLookupSearchByArtist" xml:space="preserve">
+    <value>Search by artist</value>
+        <comment>What the checkbox of the artist field of the online lyrics lookup is read out as.</comment>
+  </data>
+    <data name="LyricsLookupSearchByAlbum" xml:space="preserve">
+    <value>Search by album</value>
+        <comment>What the checkbox of the album field of the online lyrics lookup is read out as.</comment>
   </data>
     <data name="LyricsLookupHint" xml:space="preserve">
     <value>Type a title or an artist to look for lyrics</value>

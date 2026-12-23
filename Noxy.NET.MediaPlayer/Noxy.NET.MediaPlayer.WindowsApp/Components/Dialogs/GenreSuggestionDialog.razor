@@ -3,7 +3,7 @@
 @inject IToastService ServiceToast
 @inherits Noxy.NET.Shared.UI.Abstractions.BaseComponentElementFluxor
 
-<Dialog @attributes="AdditionalAttributes" class="@CssClass" Size="DialogSizeEnum.Small" Height="DialogHeightEnum.Fixed" Open="Open" OpenChanged="HandleOpenChanged">
+<Dialog @attributes="AdditionalAttributes" class="@CssClass" Size="DialogSizeEnum.Medium" Height="DialogHeightEnum.Fixed" Open="Open" OpenChanged="HandleOpenChanged">
     <h2>@AppTexts.GenreSuggestTitle</h2>
     @if (Open)
     {
@@ -29,7 +29,14 @@
             }
         </div>
         <div class="actions">
-            <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" disabled="@IsAddDisabled" Loading="@_isAdding" @onclick="ClickAddHandler">@AppTexts.GenreSuggestAdd</Button>
+            @if (_isUnavailable)
+            {
+                <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" @onclick="ClickRetryHandler">@AppTexts.GenreSuggestRetry</Button>
+            }
+            else
+            {
+                <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" disabled="@IsAddDisabled" Loading="@_isAdding" @onclick="ClickAddHandler">@AppTexts.GenreSuggestAdd</Button>
+            }
         </div>
     }
 </Dialog>
@@ -55,6 +62,7 @@
     private string? _message;
     private bool _isLoading;
     private bool _isAdding;
+    private bool _isUnavailable;
     private bool _wasOpen;
     private Guid _songID;
 
@@ -81,10 +89,12 @@
         _tickedSet.Clear();
         _nameList = [];
         _message = null;
+        _isUnavailable = false;
         _isLoading = true;
 
         List<string> nameList = [];
         string? message;
+        bool isUnavailable = false;
         try
         {
             nameList = await ServiceGenreSuggestion.GetList(Edit, GenreList);
@@ -93,14 +103,18 @@
         catch (Exception exception) when (exception is ApiException or HttpRequestException or ServerAddressMissingException or OperationCanceledException)
         {
             message = AppTexts.GenreSuggestUnavailable;
+            isUnavailable = true;
         }
 
         if (number != _loadNumber) return;
 
         _nameList = nameList;
         _message = message;
+        _isUnavailable = isUnavailable;
         _isLoading = false;
     }
+
+    private Task ClickRetryHandler() => Load();
 
     private void Toggle(string name)
     {

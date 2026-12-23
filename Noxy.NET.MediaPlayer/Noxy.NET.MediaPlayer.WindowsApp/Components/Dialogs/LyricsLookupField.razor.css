@@ -1,0 +1,25 @@
+/* The checkbox, and the text box in the width it leaves. */
+.LyricsLookupField {
+    display: flex;
+    align-items: center;
+    column-gap: var(--size-gap-xxs);
+}
+
+.LyricsLookupField ::deep > .TemplateInputControlTextual {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.LyricsLookupField ::deep > .TemplateInputControlTextual > .field {
+    width: 100%;
+    min-width: 0;
+}
+
+/* A field that is not searched by is greyed, with its text still there. */
+.LyricsLookupField ::deep > .TemplateInputControlTextual > .field[disabled] {
+    background-color: var(--color-offset-primary-sm);
+    border-color: var(--color-disabled);
+    box-shadow: none;
+    color: var(--color-disabled);
+    cursor: not-allowed;
+}
