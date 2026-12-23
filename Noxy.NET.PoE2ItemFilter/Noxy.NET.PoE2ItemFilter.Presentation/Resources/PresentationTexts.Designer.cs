@@ -746,6 +746,30 @@ namespace Noxy.NET.PoE2ItemFilter.Presentation.Resources {
         /// <summary>
         ///     Looks up a localized string similar to The server sent a package the app cannot use..
         /// </summary>
+        public static string ACopyOfWasAdded {
+            get {
+                return ResourceManager.GetString("ACopyOfWasAdded", resourceCulture);
+            }
+        }
+        
+        public static string IsBackInYourLibrary {
+            get {
+                return ResourceManager.GetString("IsBackInYourLibrary", resourceCulture);
+            }
+        }
+        
+        public static string ThisIsNotYourPublication {
+            get {
+                return ResourceManager.GetString("ThisIsNotYourPublication", resourceCulture);
+            }
+        }
+        
+        public static string YouNowFollow {
+            get {
+                return ResourceManager.GetString("YouNowFollow", resourceCulture);
+            }
+        }
+        
         public static string TheServerSentAPackageThe {
             get {
                 return ResourceManager.GetString("TheServerSentAPackageThe", resourceCulture);
@@ -848,6 +872,15 @@ namespace Noxy.NET.PoE2ItemFilter.Presentation.Resources {
         public static string ThisItem {
             get {
                 return ResourceManager.GetString("ThisItem", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to All.
+        /// </summary>
+        public static string ColorTabAll {
+            get {
+                return ResourceManager.GetString("ColorTabAll", resourceCulture);
             }
         }
         

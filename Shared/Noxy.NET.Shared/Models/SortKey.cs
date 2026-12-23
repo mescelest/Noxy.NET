@@ -1,4 +1,4 @@
-namespace Noxy.NET.MediaPlayer.Presentation.Models;
+namespace Noxy.NET.Shared.Models;
 
 // The comparer of a row by one value of it, for TableSort.Apply.
 public static class SortKey

@@ -1,4 +1,4 @@
-namespace Noxy.NET.MediaPlayer.Presentation.Models;
+namespace Noxy.NET.Shared.Models;
 
 // How a table of a page is sorted: by one column, ascending or descending, or not at all (the order the server sent). A click on a header goes ascending, descending, then back to no sort; a click on another column starts that one ascending.
 public sealed record TableSort<TColumn>(TColumn? Column, bool Descending) where TColumn : struct, Enum

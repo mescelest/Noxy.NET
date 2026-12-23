@@ -1,7 +1,7 @@
 # Art blobs keyed by version, and the Android app
 
 Date: 2026-12-17
-Status: design, waiting for approval
+Status: built (see "Built")
 Follows: `2026-12-17-art-blob-urls-design.md` (the Windows app now shows pictures as `blob:` URLs; measured: host about 1.7 GB to about 350 MB, renderer 420 MB to 92 MB).
 
 ## Why
@@ -66,3 +66,13 @@ Follows: `2026-12-17-art-blob-urls-design.md` (the Windows app now shows picture
 - Whether `GetAlbumArtVersion` shares the metadata-list scan with `GetAlbumArtUri` (one lookup of the album for both).
 - How the Android `JsBlobUriStore` and the Windows one avoid copying their small bodies (a shared class with the script path passed in, or two small classes).
 - The Android app is installed with the command in the notes (`-t:Install`, Release, JDK 21); it is the user's phone, so the build is made and the install is asked for.
+
+## Built
+
+Done 2026-12-17, as designed. Checked 2026-12-23: the art unit tests (98) and integration tests (45) pass and the Android app builds with no warnings.
+
+- The Android app has its own `JsBlobUriStore` and `Components/Home/AlbumArt.razor.js`.
+- The hand checks on Windows and the phone are probably done, as the user recalls; no figures were recorded.
+- **Known and left:** `GetAlbumUri` and `GetAlbumArtUri` each read the version, so a sync landing between them stores the new picture under the old version (corrects itself at the next call). A failure of the metadata store in `GetAlbumArtVersion` still
+  reaches
+  `AlbumArt`. The Android `JsBlobUriStore` can import its script twice on a burst of first calls. A lasting disk or network failure is not remembered, so each render tries again.

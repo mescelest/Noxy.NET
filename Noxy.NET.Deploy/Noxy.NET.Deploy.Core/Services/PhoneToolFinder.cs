@@ -1,13 +1,12 @@
 using Noxy.NET.Deploy.Exceptions;
+using Noxy.NET.Deploy.Interfaces;
 
 namespace Noxy.NET.Deploy.Services;
 
-// Where keytool (of a JDK) and apksigner (of the Android SDK) are. Tests give their own so they do not depend on the PC.
-public record PhoneToolFinders(Func<string> FindKeytool, Func<string, string> FindApksigner)
+// Looks for keytool and apksigner on this PC.
+public class PhoneToolFinder : IPhoneToolFinder
 {
-    public static PhoneToolFinders Default { get; } = new(Keytool, Apksigner);
-
-    private static string Keytool()
+    public string FindKeytool()
     {
         string? onPath = Environment.GetEnvironmentVariable("PATH")?.Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries)
             .Select(folder => Path.Combine(folder, "keytool.exe")).FirstOrDefault(File.Exists);
@@ -26,7 +25,7 @@ public record PhoneToolFinders(Func<string> FindKeytool, Func<string, string> Fi
     private static IEnumerable<string> Matching(string folder, string pattern) =>
         Directory.Exists(folder) ? Directory.GetDirectories(folder, pattern).Select(directory => Path.Combine(directory, "bin", "keytool.exe")) : [];
 
-    private static string Apksigner(string sdkFolder)
+    public string FindApksigner(string sdkFolder)
     {
         string buildTools = Path.Combine(sdkFolder, "build-tools");
         string? found = Directory.Exists(buildTools)

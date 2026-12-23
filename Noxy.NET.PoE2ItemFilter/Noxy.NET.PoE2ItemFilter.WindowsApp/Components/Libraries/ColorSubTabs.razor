@@ -1,0 +1,21 @@
+@inherits BaseComponentElement
+
+@* The sub-tabs over the colors: all of them, or the ones of one type. The chosen one is in the address, like the tab of the library. *@
+<nav @attributes="AdditionalAttributes" class="@CssClass" aria-label="@AppTexts.ColumnType">
+    @foreach (ColorTabEnum tab in ColorTab.All)
+    {
+        <a @key="tab" class="sub-tab" data-selected="@IsSelected(tab)" href="@HrefOf(tab)" aria-current="@AriaCurrentOf(tab)">@ColorTab.TitleOf(tab)</a>
+    }
+</nav>
+
+@code {
+
+    [Parameter, EditorRequired]
+    public ColorTabEnum? Tab { get; set; }
+    private ColorTabEnum TabCurrent => Tab ?? ColorTabEnum.All;
+
+    private bool IsSelected(ColorTabEnum tab) => tab == TabCurrent;
+    private static string HrefOf(ColorTabEnum tab) => FilterLocation.ColorTabPath(tab);
+    private string? AriaCurrentOf(ColorTabEnum tab) => IsSelected(tab) ? "page" : null;
+
+}

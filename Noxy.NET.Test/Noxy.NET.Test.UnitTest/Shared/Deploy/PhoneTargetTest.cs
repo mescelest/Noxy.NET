@@ -7,12 +7,12 @@ namespace Noxy.NET.Test.Shared.Deploy;
 
 public class PhoneTargetTest : IDisposable
 {
-    private const string _keyFolder = @"C:\keys";
+    private const string KeyFolder = @"C:\keys";
 
     [Fact]
     public void OnlyTheInstall_AsksForTheSigningKey()
     {
-        IReadOnlyList<DeployAction> actionList = new PhoneTarget(_keyFolder).Actions;
+        IReadOnlyList<DeployAction> actionList = new PhoneTarget(KeyFolder).Actions;
 
         Assert.Equal([PhoneTarget.ActionInstall], actionList.Where(x => x.AsksSigningKey).Select(x => x.Name));
     }
@@ -31,7 +31,7 @@ public class PhoneTargetTest : IDisposable
     {
         _local.OutputByPrefix[$"{_adb} devices"] = ["List of devices attached", "R5CT\tdevice"];
 
-        TargetStatus status = await new PhoneTarget(_keyFolder).ReadStatus(Context(), CancellationToken.None);
+        TargetStatus status = await new PhoneTarget(KeyFolder).ReadStatus(Context(), CancellationToken.None);
 
         Assert.True(status.IsGood);
         Assert.Equal(PhoneTarget.StatusConnected, status.Headline);
@@ -43,7 +43,7 @@ public class PhoneTargetTest : IDisposable
     {
         _local.OutputByPrefix[$"{_adb} devices"] = ["List of devices attached"];
 
-        TargetStatus status = await new PhoneTarget(_keyFolder).ReadStatus(Context(), CancellationToken.None);
+        TargetStatus status = await new PhoneTarget(KeyFolder).ReadStatus(Context(), CancellationToken.None);
 
         Assert.False(status.IsGood);
         Assert.Equal(PhoneTarget.StatusNoPhone, status.Headline);
@@ -54,7 +54,7 @@ public class PhoneTargetTest : IDisposable
     {
         File.Delete(_adb);
 
-        TargetStatus status = await new PhoneTarget(_keyFolder).ReadStatus(Context(), CancellationToken.None);
+        TargetStatus status = await new PhoneTarget(KeyFolder).ReadStatus(Context(), CancellationToken.None);
 
         Assert.Equal(PhoneTarget.StatusNoAdb, status.Headline);
         Assert.DoesNotContain(_local.Calls, c => c.Contains("devices", StringComparison.Ordinal));

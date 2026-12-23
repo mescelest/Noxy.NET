@@ -4,12 +4,16 @@
 
 <PageTitle>@AppTexts.LibraryMagpie</PageTitle>
 
-<LibraryTabs Tab="@Tab"/>
+<LibraryTabs Tab="@Tab" ColorType="@Type"/>
 
 @code {
 
     // The tab named in the address; the library without one shows the first.
     [Parameter]
     public string? Tab { get; set; }
+
+    // The sub-tab of the colors (?type=).
+    [SupplyParameterFromQuery(Name = "type")]
+    public string? Type { get; set; }
 
 }

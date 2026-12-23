@@ -8,7 +8,7 @@ namespace Noxy.NET.Deploy.Presentation.Services;
 
 // The settings in force and the server sessions that go with them: one for the server of each application.
 // Changing what a session connects with (address, user, key, host key) makes a new session for that application; anything else keeps it, so a run that saves what it found does not lose its connection.
-public class DeployWorkspace(SettingsStore store, Func<ServerSettings, string, Func<string, Task>, IPrompts?, IRemoteSession> createSession, ILocalProcess local, string scratchFolder)
+public class DeployWorkspace(SettingsStore store, IRemoteSessionFactory sessionFactory, ILocalProcess local, string scratchFolder)
 {
     private readonly Dictionary<string, IRemoteSession> _remoteMap = [];
 
@@ -22,7 +22,7 @@ public class DeployWorkspace(SettingsStore store, Func<ServerSettings, string, F
     {
         if (_remoteMap.TryGetValue(app.Key, out IRemoteSession? remote)) return remote;
 
-        remote = createSession(Settings.ServerFor(app), Settings.ServerFor(app).KeyFile, fingerprint => SaveHostKey(app, fingerprint), null);
+        remote = sessionFactory.Create(Settings.ServerFor(app), fingerprint => SaveHostKey(app, fingerprint));
         _remoteMap[app.Key] = remote;
         return remote;
     }
@@ -39,7 +39,7 @@ public class DeployWorkspace(SettingsStore store, Func<ServerSettings, string, F
     {
         QuietPrompts prompts = new();
         // The session connects only when something is run on it, so a target that cannot or need not use it costs nothing.
-        Lazy<IRemoteSession> remote = new(() => createSession(Settings.ServerFor(app), Settings.ServerFor(app).KeyFile, fingerprint => SaveHostKey(app, fingerprint), prompts));
+        Lazy<IRemoteSession> remote = new(() => sessionFactory.Create(Settings.ServerFor(app), fingerprint => SaveHostKey(app, fingerprint), prompts));
         DeployContext context = new(new LazyRemoteSession(remote), local, Settings, scratchFolder, _ => { }) { App = app };
         if (!target.CanReadStatusQuietly(context)) return null;
 

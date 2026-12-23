@@ -16,7 +16,7 @@ public class SettingService : ISettingService
     public SettingService(IApiClient clientApi, IListStore<ResponseSetting, string> storeSetting)
     {
         _clientApi = clientApi;
-        _settingList = new(storeSetting, clientApi.GetSettingList, x => x.Key, x => x.TimeModified);
+        _settingList = new(storeSetting, clientApi, x => x.Key, x => x.TimeModified);
         _settingList.Changed += RaiseChanged;
     }
 

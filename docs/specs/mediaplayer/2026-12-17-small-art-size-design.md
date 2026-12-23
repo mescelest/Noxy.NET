@@ -1,7 +1,7 @@
 # A small size of album and playlist art
 
 Date: 2026-12-17
-Status: approved by the user (2026-12-17); plan in docs/temp/plans/2026-12-17-small-art-size.md
+Status: built (see "Built")
 Follows: `2026-12-17-art-blob-urls-design.md` and `2026-12-17-art-blob-by-version-and-android-design.md` (every picture is now one `blob:` URL per version; the remaining weight is the picture itself).
 
 ## Why
@@ -77,3 +77,14 @@ show art small cuts all three.
 - The file name of the small picture, and the cache-store file naming for the resolutions.
 - How the ETag names the resolution, and the exact status for an unknown resolution.
 - Which call sites show a picture larger than 96 CSS px (read their `--size-*`); the list above is the expected set.
+
+## Built
+
+Done 2026-12-17, as designed; the query is `?resolution=Small`. Checked 2026-12-23: the art unit tests (98) and integration tests (45) pass and the Android app builds with no warnings.
+
+- `ISmallArtService` / `SmallArtService` make the small picture; the device copy of it is `<id>.<ticks>.small.jpg`.
+- `Full` is passed by `SongHeader`, `PlaylistCard`, `PlaylistTile`, the Android `FullPlayer` and `SongEditor`; everything else asks for `Small`.
+- The deploy and the hand checks are probably done, as the user recalls; no memory figures were recorded.
+- **Known and left:** a cancelled caller removes the in-flight entry, so a second resize can start (wasted work only). No test covers a failing save, a throwing resize, a cancelled caller or a numeric `resolution` value. A stale small picture can stay until
+  the
+  next replace if a replace lands during the first small request. The Android app defines no `--size-art-*` variables, so the squares that use them there have no set size.

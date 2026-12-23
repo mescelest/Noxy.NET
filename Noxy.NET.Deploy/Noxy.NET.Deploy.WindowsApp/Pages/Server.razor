@@ -16,7 +16,8 @@
     </CardGrid>
 </div>
 
-<ConfirmRunDialog Open="_isConfirmOpen" OpenChanged="ChangeConfirmOpenHandler" Title="@ConfirmTitle" StepNames="ConfirmStepNames" IsServiceDown="_isServiceDown" AsksEmail="_asksEmail" AdminEmail="@_adminEmail" AdminEmailChanged="ChangeEmailHandler"
+<ConfirmRunDialog Open="_isConfirmOpen" OpenChanged="ChangeConfirmOpenHandler" Title="@ConfirmTitle" StepNames="ConfirmStepNames" IsServiceDown="_isServiceDown" Warning="@ConfirmWarning" AsksEmail="_asksEmail" AdminEmail="@_adminEmail"
+                  AdminEmailChanged="ChangeEmailHandler"
                   OnConfirm="ConfirmHandler"/>
 
 @code {
@@ -47,6 +48,7 @@
     private string Title => string.Format(AppTexts.ServerPanelTitle, App.Name);
     private int Port => Workspace.Settings.ServerFor(App).Port;
     private string ConfirmTitle => _pendingAction?.Name ?? string.Empty;
+    private string ConfirmWarning => _pendingAction?.Warning ?? string.Empty;
     private IReadOnlyList<string> ConfirmStepNames => _pendingAction?.Build(_pendingInput).Steps.Select(step => step.Name).ToList() ?? [];
 
     protected override async Task RunHandler(DeployAction action, ActionInput input)

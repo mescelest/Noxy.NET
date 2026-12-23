@@ -11,8 +11,8 @@ using Noxy.NET.PoE2ItemFilter.ServerPersistence;
 namespace Noxy.NET.PoE2ItemFilter.ServerPersistence.Migrations;
 
 [DbContext(typeof(ServerDataContext))]
-[Migration("20261215213502_ServerAccountsAndLibrary")]
-partial class _20261215213502_ServerAccountsAndLibrary
+[Migration("20261223144710_ServerInitial")]
+partial class _20261223144710_ServerInitial
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -63,6 +63,88 @@ partial class _20261215213502_ServerAccountsAndLibrary
                 b.ToTable("LibraryRevision");
             });
 
+        modelBuilder.Entity("Noxy.NET.PoE2ItemFilter.ServerPersistence.Tables.TablePublication", b =>
+            {
+                b.Property<Guid>("ID")
+                    .HasColumnType("TEXT");
+
+                b.Property<bool>("IsWithdrawn")
+                    .HasColumnType("INTEGER");
+
+                b.Property<int>("Kind")
+                    .HasColumnType("INTEGER");
+
+                b.Property<int>("LatestVersion")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(256)
+                    .HasColumnType("TEXT");
+
+                b.Property<Guid>("OwnerID")
+                    .HasColumnType("TEXT");
+
+                b.Property<Guid>("RootID")
+                    .HasColumnType("TEXT");
+
+                b.Property<DateTime>("TimePublished")
+                    .HasColumnType("TEXT");
+
+                b.HasKey("ID");
+
+                b.HasIndex("OwnerID", "Kind", "RootID")
+                    .IsUnique();
+
+                b.ToTable("Publication");
+            });
+
+        modelBuilder.Entity("Noxy.NET.PoE2ItemFilter.ServerPersistence.Tables.TablePublicationVersion", b =>
+            {
+                b.Property<Guid>("PublicationID")
+                    .HasColumnType("TEXT");
+
+                b.Property<int>("Number")
+                    .HasColumnType("INTEGER");
+
+                b.Property<Guid>("AuthorID")
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Json")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.Property<DateTime>("TimePublished")
+                    .HasColumnType("TEXT");
+
+                b.HasKey("PublicationID", "Number");
+
+                b.ToTable("PublicationVersion");
+            });
+
+        modelBuilder.Entity("Noxy.NET.PoE2ItemFilter.ServerPersistence.Tables.TablePublisher", b =>
+            {
+                b.Property<Guid>("UserID")
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(50)
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("NameNormalized")
+                    .IsRequired()
+                    .HasMaxLength(50)
+                    .HasColumnType("TEXT");
+
+                b.HasKey("UserID");
+
+                b.HasIndex("NameNormalized")
+                    .IsUnique();
+
+                b.ToTable("Publisher");
+            });
+
         modelBuilder.Entity("Noxy.NET.PoE2ItemFilter.ServerPersistence.Tables.TableServerSetting", b =>
             {
                 b.Property<Guid>("ID")
@@ -82,7 +164,7 @@ partial class _20261215213502_ServerAccountsAndLibrary
                 b.ToTable("ServerSetting");
             });
 
-        modelBuilder.Entity("Noxy.NET.Shared.Server.Persistence.TableExternalLogin", b =>
+        modelBuilder.Entity("Noxy.NET.Shared.Server.Tables.TableExternalLogin", b =>
             {
                 b.Property<Guid>("ID")
                     .ValueGeneratedOnAdd()
@@ -114,7 +196,7 @@ partial class _20261215213502_ServerAccountsAndLibrary
                 b.ToTable("ExternalLogin");
             });
 
-        modelBuilder.Entity("Noxy.NET.Shared.Server.Persistence.TableInvite", b =>
+        modelBuilder.Entity("Noxy.NET.Shared.Server.Tables.TableInvite", b =>
             {
                 b.Property<Guid>("ID")
                     .HasColumnType("TEXT");
@@ -156,7 +238,7 @@ partial class _20261215213502_ServerAccountsAndLibrary
                 b.ToTable("Invite");
             });
 
-        modelBuilder.Entity("Noxy.NET.Shared.Server.Persistence.TableRefreshToken", b =>
+        modelBuilder.Entity("Noxy.NET.Shared.Server.Tables.TableRefreshToken", b =>
             {
                 b.Property<Guid>("ID")
                     .HasColumnType("TEXT");
@@ -190,7 +272,7 @@ partial class _20261215213502_ServerAccountsAndLibrary
                 b.ToTable("RefreshToken");
             });
 
-        modelBuilder.Entity("Noxy.NET.Shared.Server.Persistence.TableUser", b =>
+        modelBuilder.Entity("Noxy.NET.Shared.Server.Tables.TableUser", b =>
             {
                 b.Property<Guid>("ID")
                     .HasColumnType("TEXT");
@@ -234,9 +316,9 @@ partial class _20261215213502_ServerAccountsAndLibrary
                 b.ToTable("User");
             });
 
-        modelBuilder.Entity("Noxy.NET.Shared.Server.Persistence.TableExternalLogin", b =>
+        modelBuilder.Entity("Noxy.NET.Shared.Server.Tables.TableExternalLogin", b =>
             {
-                b.HasOne("Noxy.NET.Shared.Server.Persistence.TableUser", "User")
+                b.HasOne("Noxy.NET.Shared.Server.Tables.TableUser", "User")
                     .WithMany("ExternalLoginList")
                     .HasForeignKey("UserID")
                     .OnDelete(DeleteBehavior.Cascade)
@@ -245,9 +327,9 @@ partial class _20261215213502_ServerAccountsAndLibrary
                 b.Navigation("User");
             });
 
-        modelBuilder.Entity("Noxy.NET.Shared.Server.Persistence.TableInvite", b =>
+        modelBuilder.Entity("Noxy.NET.Shared.Server.Tables.TableInvite", b =>
             {
-                b.HasOne("Noxy.NET.Shared.Server.Persistence.TableUser", "CreatedByUser")
+                b.HasOne("Noxy.NET.Shared.Server.Tables.TableUser", "CreatedByUser")
                     .WithMany()
                     .HasForeignKey("CreatedByUserID")
                     .OnDelete(DeleteBehavior.Restrict)
@@ -256,9 +338,9 @@ partial class _20261215213502_ServerAccountsAndLibrary
                 b.Navigation("CreatedByUser");
             });
 
-        modelBuilder.Entity("Noxy.NET.Shared.Server.Persistence.TableRefreshToken", b =>
+        modelBuilder.Entity("Noxy.NET.Shared.Server.Tables.TableRefreshToken", b =>
             {
-                b.HasOne("Noxy.NET.Shared.Server.Persistence.TableUser", "User")
+                b.HasOne("Noxy.NET.Shared.Server.Tables.TableUser", "User")
                     .WithMany()
                     .HasForeignKey("UserID")
                     .OnDelete(DeleteBehavior.Cascade)
@@ -267,7 +349,7 @@ partial class _20261215213502_ServerAccountsAndLibrary
                 b.Navigation("User");
             });
 
-        modelBuilder.Entity("Noxy.NET.Shared.Server.Persistence.TableUser", b =>
+        modelBuilder.Entity("Noxy.NET.Shared.Server.Tables.TableUser", b =>
             {
                 b.Navigation("ExternalLoginList");
             });

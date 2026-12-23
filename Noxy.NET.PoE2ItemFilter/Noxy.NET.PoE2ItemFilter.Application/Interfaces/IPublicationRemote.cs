@@ -18,5 +18,7 @@ public interface IPublicationRemote
     // Those of the list the user may see.
     Task<IReadOnlyList<PublicationInfo>> ReadPublicationList(IReadOnlyList<Guid> idList);
 
+    Task<PublicationSearchResult> Search(PublicationSearch search);
+
     Task Unpublish(Guid id);
 }

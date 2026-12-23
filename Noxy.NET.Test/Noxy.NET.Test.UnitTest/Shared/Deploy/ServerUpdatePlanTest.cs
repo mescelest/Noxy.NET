@@ -170,4 +170,61 @@ public class ServerUpdatePlanTest : IDisposable
         Assert.Equal(RunResultEnum.Succeeded, report.Result);
         Assert.Contains("run: sudo systemctl restart mediaplayer && systemctl is-active mediaplayer", _journal);
     }
+
+    [Fact]
+    public async Task Reset_PublishesThenBacksUpAndSendsAnEmptyDatabase()
+    {
+        RunReport report = await Run(ServerResetPlan.Build(true));
+
+        Assert.Equal(RunResultEnum.Succeeded, report.Result);
+        AssertOrder("sudo systemctl stop mediaplayer", "dotnet publish", "upload folder", "cp '/var/lib/mediaplayer/Noxy.NET.MediaPlayer.sqlite' '/var/lib/mediaplayer/Noxy.NET.MediaPlayer.sqlite.bak-",
+            "dotnet ef", "upload file", "rm -f", "sudo systemctl restart mediaplayer");
+        // The old database is never brought here: what is uploaded is made from the migrations alone.
+        Assert.DoesNotContain(_journal, entry => entry.StartsWith("download:", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task Reset_BacksUpTheWriteAheadFileToo()
+    {
+        await Run(ServerResetPlan.Build(false));
+
+        Assert.Contains(_journal, entry => entry.Contains("cp '/var/lib/mediaplayer/Noxy.NET.MediaPlayer.sqlite-wal' '/var/lib/mediaplayer/Noxy.NET.MediaPlayer.sqlite.bak-", StringComparison.Ordinal) && entry.EndsWith("-wal'", StringComparison.Ordinal));
+        Assert.DoesNotContain(_journal, entry => entry.Contains("dotnet publish", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task Reset_NoBackup_NoUpload()
+    {
+        _remote.ExitCodeByPrefix["cp "] = 1;
+
+        RunReport report = await Run(ServerResetPlan.Build(false));
+
+        Assert.Equal(RunResultEnum.Failed, report.Result);
+        Assert.DoesNotContain(_journal, entry => entry.StartsWith("upload file", StringComparison.Ordinal));
+        Assert.DoesNotContain(_journal, entry => entry.Contains("rm -f", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task Reset_MigrationFails_TheServerKeepsItsDatabase()
+    {
+        _local.ExitCodeByPrefix["dotnet ef"] = 1;
+
+        RunReport report = await Run(ServerResetPlan.Build(false));
+
+        Assert.Equal(RunResultEnum.Failed, report.Result);
+        Assert.DoesNotContain(_journal, entry => entry.StartsWith("upload file", StringComparison.Ordinal));
+        Assert.Contains(_journal, entry => entry.Contains("sudo systemctl restart mediaplayer", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task Reset_StartsFromNothing_WhateverTheScratchFolderHolds()
+    {
+        string left = Path.Combine(_scratch, "db", "Noxy.NET.MediaPlayer.sqlite");
+        Directory.CreateDirectory(Path.GetDirectoryName(left)!);
+        await File.WriteAllTextAsync(left, "old data", TestContext.Current.CancellationToken);
+
+        await Run(ServerResetPlan.Build(false));
+
+        Assert.False(File.Exists(left));
+    }
 }

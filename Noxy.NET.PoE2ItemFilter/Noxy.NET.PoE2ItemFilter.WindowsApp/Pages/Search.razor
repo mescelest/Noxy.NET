@@ -1,0 +1,15 @@
+@page "/search"
+
+@layout AppLayout
+
+<PageTitle>@AppTexts.SearchMagpie</PageTitle>
+
+<PublicationSearchView View="@View"/>
+
+@code {
+
+    // Whose publications (?view=mine for one's own).
+    [SupplyParameterFromQuery(Name = "view")]
+    public string? View { get; set; }
+
+}

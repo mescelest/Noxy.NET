@@ -214,6 +214,16 @@ public class FilterLocationTest
     }
 
     [Theory]
+    [InlineData("", "search")]
+    [InlineData("library", "search")]
+    [InlineData("search", "")]
+    [InlineData("search?view=mine", "")]
+    public void LinkToSearch_LeadsThere_AndBack(string path, string expected)
+    {
+        Assert.Equal(expected, FilterLocation.LinkToSearch(path));
+    }
+
+    [Theory]
     [InlineData("", "library")]
     [InlineData("settings", "library")]
     [InlineData("library", "")]
@@ -246,4 +256,13 @@ public class FilterLocationTest
     }
 
     #endregion -- Where a link leads --
+
+    [Theory]
+    [InlineData(ColorTabEnum.All, "library/colors")]
+    [InlineData(ColorTabEnum.Text, "library/colors?type=text")]
+    public void ColorTabPath_NamesTheSubTabInTheQuery_AndStaysOnTheLibrary(ColorTabEnum tab, string expected)
+    {
+        Assert.Equal(expected, FilterLocation.ColorTabPath(tab));
+        Assert.True(FilterLocation.IsLibraryRoot(expected));
+    }
 }

@@ -1,9 +1,10 @@
+using Noxy.NET.Deploy.Interfaces;
 using Noxy.NET.Deploy.Models;
 
 namespace Noxy.NET.Deploy.Services;
 
 // Finds the Inno Setup compiler: the setting, then the PATH, then the places Inno Setup 6 installs to.
-public static class IsccFinder
+public class IsccFinder : IIsccFinder
 {
     private const string FileName = "ISCC.exe";
 
@@ -38,5 +39,5 @@ public static class IsccFinder
     }
 
     // On this PC.
-    public static string? Locate(DeploySettings settings) => Find(settings, File.Exists, OnPath(Environment.GetEnvironmentVariable("PATH"), File.Exists));
+    public string? Locate(DeploySettings settings) => Find(settings, File.Exists, OnPath(Environment.GetEnvironmentVariable("PATH"), File.Exists));
 }

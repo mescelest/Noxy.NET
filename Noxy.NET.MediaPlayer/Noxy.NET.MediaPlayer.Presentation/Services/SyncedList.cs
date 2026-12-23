@@ -1,10 +1,11 @@
 using Noxy.NET.MediaPlayer.Presentation.Extensions;
+using Noxy.NET.MediaPlayer.Presentation.Interfaces.Services;
 using Noxy.NET.MediaPlayer.Presentation.Interfaces.Stores;
 using Noxy.NET.MediaPlayer.Presentation.Models;
 
 namespace Noxy.NET.MediaPlayer.Presentation.Services;
 
-public class SyncedList<T, TKey>(IListStore<T, TKey> store, Func<string?, Task<ApiResponse<List<T>>>> fetch, Func<T, TKey> keyOf, Func<T, DateTime> timeModifiedOf) where TKey : notnull
+public class SyncedList<T, TKey>(IListStore<T, TKey> store, IListSource<T> source, Func<T, TKey> keyOf, Func<T, DateTime> timeModifiedOf) where TKey : notnull
 {
     // Raised after the local list changed.
     public event Action? Changed;
@@ -24,7 +25,7 @@ public class SyncedList<T, TKey>(IListStore<T, TKey> store, Func<string?, Task<A
     {
         string? eTag = force || (await store.GetList()).Count == 0 ? null : await store.GetETag();
 
-        Func<Task<ApiResponse<List<T>>>> call = () => fetch(eTag);
+        Func<Task<ApiResponse<List<T>>>> call = () => source.Fetch(eTag);
         ApiResponse<List<T>>? response = await call.RunOrNullWhenOffline();
         if (response?.Value is null) return;
 

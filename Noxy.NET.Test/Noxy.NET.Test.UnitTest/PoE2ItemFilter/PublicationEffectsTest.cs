@@ -1,6 +1,7 @@
 using Noxy.NET.PoE2ItemFilter.Application.Models.Publications;
 using Noxy.NET.PoE2ItemFilter.Domain.Enums;
 using Noxy.NET.PoE2ItemFilter.Domain.Models;
+using Noxy.NET.PoE2ItemFilter.Domain.Services;
 using Noxy.NET.PoE2ItemFilter.Presentation.Features.Account;
 using Noxy.NET.PoE2ItemFilter.Presentation.Features.Libraries;
 using Noxy.NET.PoE2ItemFilter.Presentation.Features.Publications;
@@ -97,6 +98,16 @@ public class PublicationEffectsTest
     }
 
     [Fact]
+    public async Task Subscribe_SaysWhatWasAdded()
+    {
+        PublicationInfo info = Serve(Group with { ID = Guid.NewGuid() });
+
+        await Effects.HandleSubscribe(new(info.ID), _dispatcher);
+
+        Assert.Contains(_toasts.GetVisibleList(), x => x.Message.Contains("\"G\" was added"));
+    }
+
+    [Fact]
     public async Task Subscribe_ToYourOwn_SaysSo()
     {
         PublicationInfo info = Serve(Group, true);
@@ -114,7 +125,7 @@ public class PublicationEffectsTest
         PublicationInfo info = Serve(theirs);
         PublishedPackage old = new(info.ID, 0, DateTimeOffset.MinValue, LibraryItemKindEnum.Group, theirs.ID,
             new Library().WithBlock(Block).WithGroup(theirs with { Name = "Before" }).ClosureOf(LibraryItemKindEnum.Group, theirs.ID).Export);
-        Library library = Noxy.NET.PoE2ItemFilter.Domain.Services.LibrarySubscription.Subscribe(new(), old, "h").Library;
+        Library library = LibrarySubscription.Subscribe(new(), old, "h").Library;
         _library.Set(new() { Library = library });
 
         await Effects.HandlePreview(new(library.LinkList[0].ID), _dispatcher);

@@ -13,6 +13,9 @@ public class ServerTarget : IDeployTarget
     public const string ActionRestart = "Restart the service";
     public const string ActionLogs = "Show the live log";
     public const string ActionSetup = "Install the server";
+    public const string ActionReset = "Start the database over";
+
+    public const string ResetWarning = "Everything in the {0} database on the server is deleted: accounts and all they hold. A copy is left on the server.";
 
     public const string OptionPublish = "publish";
     public const string OptionMigrate = "migrate";
@@ -40,6 +43,13 @@ public class ServerTarget : IDeployTarget
         {
             Check = chosen => chosen.Count == 0 ? "Tick at least one step." : null,
             Description = "Stops the service, brings the app and the database up to date, and starts the service again, also when a step fails."
+        },
+        new(ActionReset, "delete_forever",
+            [new(OptionPublish, "Publish and upload the app", true, "Sends the app that matches the new database. Leave it ticked unless the server already runs this version.")],
+            true, input => Named(server.App, ServerResetPlan.Build(input.Ticked.Contains(OptionPublish))))
+        {
+            Description = "Replaces the server's database with an empty one made from the current migrations. The old one is kept as a backup on the server.",
+            Warning = string.Format(ResetWarning, server.App.Name)
         },
         new(ActionRestart, "restart_alt", [], false, _ => Named(server.App, ServerRestartPlan.Build()))
         {

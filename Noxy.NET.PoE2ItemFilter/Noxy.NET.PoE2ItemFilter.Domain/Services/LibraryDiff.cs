@@ -6,15 +6,52 @@ namespace Noxy.NET.PoE2ItemFilter.Domain.Services;
 // What turns one package into another, as the user reads it: the filter first, then groups, blocks and colors.
 public static class LibraryDiff
 {
-    public static IReadOnlyList<LibraryDiffEntry> Between(LibraryExport before, LibraryExport after)
+    // Names holds what the two point at without carrying it, so that it can be called by its name.
+    public static IReadOnlyList<LibraryDiffEntry> Between(LibraryExport before, LibraryExport after, LibraryExport? names = null)
+    {
+        LibraryExport beforeNames = names is null ? before : WithNames(before, names);
+        LibraryExport afterNames = names is null ? after : WithNames(after, names);
+
+        return
+        [
+            .. Entries(LibraryItemKindEnum.Filter, ListOf(before.Filter), ListOf(after.Filter), x => x.ID, x => x.Name, (x, y) => FilterLines(x, y, beforeNames, afterNames)),
+            .. Entries(LibraryItemKindEnum.Group, before.GroupList, after.GroupList, x => x.ID, x => x.Name, (x, y) => GroupLines(x, y, beforeNames, afterNames)),
+            .. Entries(LibraryItemKindEnum.Block, before.BlockList, after.BlockList, x => x.ID, x => x.Name, (x, y) => BlockLines(x, y, beforeNames, afterNames)),
+            .. Entries(LibraryItemKindEnum.Color, before.ColorList, after.ColorList, x => x.Color.ID, x => x.Color.Name, ColorLines)
+        ];
+    }
+
+    // Everything in one package, each item with what is in it, for looking at a publication before taking it.
+    public static IReadOnlyList<LibraryDiffEntry> Contents(LibraryExport export)
     {
         return
         [
-            .. Entries(LibraryItemKindEnum.Filter, ListOf(before.Filter), ListOf(after.Filter), x => x.ID, x => x.Name, (x, y) => FilterLines(x, y, before, after)),
-            .. Entries(LibraryItemKindEnum.Group, before.GroupList, after.GroupList, x => x.ID, x => x.Name, (x, y) => GroupLines(x, y, before, after)),
-            .. Entries(LibraryItemKindEnum.Block, before.BlockList, after.BlockList, x => x.ID, x => x.Name, (x, y) => BlockLines(x, y, before, after)),
-            .. Entries(LibraryItemKindEnum.Color, before.ColorList, after.ColorList, x => x.Color.ID, x => x.Color.Name, ColorLines)
+            .. ListOf(export.Filter).Select(x => Content(LibraryItemKindEnum.Filter, x.ID, x.Name, [.. FilterLines(x with { GroupRefList = [] }, x, export, export), .. SwitchedOffLines(x, export)])),
+            .. export.GroupList.Select(x => Content(LibraryItemKindEnum.Group, x.ID, x.Name, GroupLines(x with { BlockIDList = [] }, x, export, export))),
+            .. export.BlockList.Select(x => Content(LibraryItemKindEnum.Block, x.ID, x.Name, [.. HiddenLines(x), .. BlockLines(x with { RuleList = [], ClassList = [], BaseTypeList = [] }, x, export, export)])),
+            .. export.ColorList.Select(x => Content(LibraryItemKindEnum.Color, x.Color.ID, x.Color.Name, [new(DiffChangeEnum.Added, x.Color.ToHex())]))
         ];
+    }
+
+    private static LibraryDiffEntry Content(LibraryItemKindEnum kind, Guid id, string name, IReadOnlyList<LibraryDiffLine> lineList) => new(new(kind, id), name, DiffChangeEnum.Added, lineList);
+
+    private static IEnumerable<LibraryDiffLine> HiddenLines(FilterBlock block) => block.IsShow ? [] : [new(DiffChangeEnum.Added, DomainTexts.HidesItems)];
+
+    private static IEnumerable<LibraryDiffLine> SwitchedOffLines(Filter filter, LibraryExport export)
+    {
+        return filter.GroupRefList.Where(x => !x.IsEnabled)
+            .Select(x => new LibraryDiffLine(DiffChangeEnum.Added, $"{export.GroupList.FirstOrDefault(y => y.ID == x.GroupID)?.Name ?? DomainTexts.AGroup}: {DomainTexts.Off}"));
+    }
+
+    // The export with the others' items behind its own, which the lines only look names up in.
+    private static LibraryExport WithNames(LibraryExport export, LibraryExport names)
+    {
+        return new()
+        {
+            ColorList = [.. export.ColorList, .. names.ColorList],
+            BlockList = [.. export.BlockList, .. names.BlockList],
+            GroupList = [.. export.GroupList, .. names.GroupList]
+        };
     }
 
     private static IReadOnlyList<Filter> ListOf(Filter? filter) => filter is null ? [] : [filter];
@@ -54,11 +91,17 @@ public static class LibraryDiff
         AddRename(lineList, before.Name, after.Name);
         if (before.IsShow != after.IsShow) lineList.Add(new(DiffChangeEnum.Changed, after.IsShow ? DomainTexts.HideShow : DomainTexts.ShowHide));
 
-        List<string> oldRuleList = [.. before.RuleList.Select(x => RuleText(x, beforeExport))];
-        List<string> newRuleList = [.. after.RuleList.Select(x => RuleText(x, afterExport))];
+        // Told apart by what they say, not by what they are called: two colors can have one name.
+        List<(string Key, FilterRule Rule)> oldRuleList = [.. before.RuleList.Select(x => (KeyOf(x), x))];
+        List<(string Key, FilterRule Rule)> newRuleList = [.. after.RuleList.Select(x => (KeyOf(x), x))];
+        List<(string Key, FilterRule Rule)> removedList = [.. oldRuleList.Where(x => newRuleList.All(y => y.Key != x.Key))];
+        List<(string Key, FilterRule Rule)> addedList = [.. newRuleList.Where(x => oldRuleList.All(y => y.Key != x.Key))];
+        HashSet<string> sameTextSet = [.. removedList.Select(x => RuleText(x.Rule, beforeExport)).Intersect(addedList.Select(x => RuleText(x.Rule, afterExport)))];
+
         int count = lineList.Count;
-        AddDifference(lineList, oldRuleList, newRuleList);
-        if (lineList.Count == count && !oldRuleList.SequenceEqual(newRuleList)) lineList.Add(new(DiffChangeEnum.Changed, DomainTexts.RulesReordered));
+        lineList.AddRange(removedList.Select(x => new LibraryDiffLine(DiffChangeEnum.Removed, ToldApart(x.Rule, beforeExport, sameTextSet))));
+        lineList.AddRange(addedList.Select(x => new LibraryDiffLine(DiffChangeEnum.Added, ToldApart(x.Rule, afterExport, sameTextSet))));
+        if (lineList.Count == count && !oldRuleList.Select(x => x.Key).SequenceEqual(newRuleList.Select(x => x.Key))) lineList.Add(new(DiffChangeEnum.Changed, DomainTexts.RulesReordered));
 
         AddDifference(lineList, [.. before.ClassList.Select(x => string.Format(DomainTexts.Class, x))], [.. after.ClassList.Select(x => string.Format(DomainTexts.Class, x))]);
         AddDifference(lineList, [.. before.BaseTypeList.Select(x => string.Format(DomainTexts.BaseType, x.Name))], [.. after.BaseTypeList.Select(x => string.Format(DomainTexts.BaseType, x.Name))]);
@@ -119,6 +162,17 @@ public static class LibraryDiff
             old.Remove(current[i]);
             old.Insert(i, current[i]);
         }
+    }
+
+    private static string KeyOf(FilterRule rule) => rule is FilterRule<FilterColorRef?> colorRule ? $"{rule.Keyword} {colorRule.Value?.ColorID}" : rule.ToFilterLine();
+
+    // With the color's value where its name alone would read the same before and after.
+    private static string ToldApart(FilterRule rule, LibraryExport export, IReadOnlySet<string> sameTextSet)
+    {
+        string text = RuleText(rule, export);
+        if (!sameTextSet.Contains(text) || rule is not FilterRule<FilterColorRef?> colorRule) return text;
+
+        return export.ColorList.FirstOrDefault(x => x.Color.ID == colorRule.Value?.ColorID) is { } color ? $"{text} ({color.Color.ToHex()})" : text;
     }
 
     // A rule as its line in the filter, with the color's name where it holds the color's ID.

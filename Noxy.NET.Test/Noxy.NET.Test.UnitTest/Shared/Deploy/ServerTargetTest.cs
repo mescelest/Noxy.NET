@@ -168,4 +168,17 @@ public class ServerTargetTest : IDisposable
     }
 
     public void Dispose() => _source.Dispose();
+
+    [Fact]
+    public void Reset_WarnsThatEverythingIsDeleted_AndTakesTheServiceDown()
+    {
+        DeployAction reset = Action(ServerTarget.ActionReset);
+
+        Assert.True(reset.TakesServiceDown);
+        Assert.False(reset.IsGeneral);
+        Assert.Contains("MediaPlayer", reset.Warning);
+        Assert.True(Assert.Single(reset.Options).Selected);
+        Assert.Null(reset.Check(Ticked()));
+        Assert.Equal("Start the database over (MediaPlayer)", reset.Build(Input()).Name);
+    }
 }

@@ -45,3 +45,13 @@ to narrow the list by type.
 ## Left to the builder
 
 Track widths, the shared home of the row's menu and dialogs, and tests for the query (filter by type, sort).
+
+## Built
+
+Done 2026-12-23. The unit tests (5737) pass and both Windows apps and the Android app build. The screens have not been looked at.
+
+- The sort pieces are shared now: `TableSort` and `SortKey` in `Noxy.NET.Shared`, `TableSortDirection` and `SortHeaderCell` in `Noxy.NET.Shared.UI`.
+- `ColorListQuery`, `ColorListRow`, `ColorTab` and `FilterLocation.ColorTabPath` in `Presentation`; the sub-tab is `?type=` in the address.
+- `LibraryItemMenu` is the menu and dialogs of an item, shared by `LibraryRow` and the table row.
+- `LibraryColorTable` keeps `LibraryList` as its shell: `LibraryList` takes a `Table` in place of its rows and an `EmptyTitle`.
+- A header click goes ascending, descending, then back to the library's order, as in the media player.

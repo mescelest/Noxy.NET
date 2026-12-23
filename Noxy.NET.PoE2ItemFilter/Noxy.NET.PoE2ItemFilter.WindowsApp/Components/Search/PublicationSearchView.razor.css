@@ -1,0 +1,78 @@
+/* The head of a list of the library, with the rows under it. */
+.PublicationSearchView {
+    display: flex;
+    flex-flow: column;
+    flex: 1 1 auto;
+    row-gap: var(--size-gap-xs);
+    min-height: 0;
+    overflow-y: auto;
+    padding-block: var(--size-gap-sm);
+    padding-inline: var(--size-gap-md);
+}
+
+.head {
+    display: flex;
+    flex: 0 0 auto;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--size-gap-xs);
+    padding-block-end: var(--size-gap-xs);
+    border-bottom: var(--size-border-width-md) solid var(--color-offset-primary-lg);
+}
+
+.spacer {
+    flex: 1 1 auto;
+}
+
+.view-list {
+    display: flex;
+    column-gap: var(--size-gap-xxs);
+}
+
+.view {
+    padding: var(--size-gap-xxxs) var(--size-gap-xs);
+    border-bottom: var(--size-border-width-md) solid transparent;
+    color: var(--color-muted);
+    font: var(--font-label);
+    text-decoration: none;
+}
+
+.view:hover,
+.view[data-selected] {
+    color: var(--color-complementary);
+}
+
+.view[data-selected] {
+    border-bottom-color: var(--color-complementary);
+}
+
+.view:focus-visible,
+.settings-link:focus-visible {
+    outline: var(--size-border-width-md) solid var(--color-highlight);
+}
+
+.settings-link {
+    color: var(--color-complementary);
+}
+
+.rows {
+    display: flex;
+    flex-flow: column;
+    row-gap: var(--size-gap-xxs);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.note {
+    color: var(--color-muted);
+}
+
+.problem {
+    color: var(--color-error);
+}
+
+/* As wide as its words, not as wide as the page. */
+.PublicationSearchView ::deep > .more {
+    align-self: center;
+}

@@ -146,6 +146,15 @@ public class ServerAccountClient(HttpClient client, IAccountStorage storage, IGo
         return await ReadBody<PublicationInfo>(response).ConfigureAwait(false);
     }
 
+    public async Task<PublicationSearchResult> Search(PublicationSearch search)
+    {
+        string kind = search.Kind is { } value ? $"&kind={value}" : string.Empty;
+        string path = $"/publications?text={Uri.EscapeDataString(search.Text)}{kind}&mine={(search.IsMine ? "true" : "false")}&page={search.Page}";
+        using HttpResponseMessage response = await Send(HttpMethod.Get, path, null).ConfigureAwait(false);
+
+        return await ReadBody<PublicationSearchResult>(response).ConfigureAwait(false);
+    }
+
     public async Task<PublicationVersion> ReadVersion(Guid id, int number)
     {
         using HttpResponseMessage response = await Send(HttpMethod.Get, $"/publications/{id}/versions/{number}", null).ConfigureAwait(false);

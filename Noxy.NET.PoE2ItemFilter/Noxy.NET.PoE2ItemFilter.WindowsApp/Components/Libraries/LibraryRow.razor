@@ -1,7 +1,3 @@
-@inject IState<LibraryState> StateLibrary
-@inject IState<PublicationState> StatePublication
-@inject IState<AccountState> StateAccount
-@inject IPackageCodec Codec
 @using System.Diagnostics.CodeAnalysis
 @inherits Noxy.NET.Shared.UI.Abstractions.BaseComponentElementFluxor
 
@@ -12,25 +8,10 @@
         <Ellipsis class="name" Text="@Name"/>
         <span class="summary text-ellipsis">@Summary</span>
     </a>
-    <LinkStatusLabel Kind="Kind" ID="ID"/>
+    <LinkStatusLabel Kind="Kind" ID="@ID"/>
     @End
-    <Button class="more" Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@ActionsLabel" aria-haspopup="menu" popovertarget="@MenuID">
-        <MaterialIcon Icon="more_vert" Size="IconSizeEnum.ExtraSmall"/>
-    </Button>
-    <ContextMenu ID="@MenuID" ItemList="MenuItemList"/>
+    <LibraryItemMenu Kind="Kind" ID="@ID" Name="@Name" MenuID="@MenuID" RenameTitle="@RenameTitle" OnRename="OnRename" OnDuplicate="OnDuplicate"/>
 </div>
-
-<PublicationDialogs @ref="_dialogs" Kind="Kind" ID="@ID"/>
-
-@if (_isRenaming)
-{
-    <LibraryRenameDialog Open="true" OpenChanged="ChangeRenamingHandler" Title="@RenameTitle" Name="@Name" OnRename="RenameHandler"/>
-}
-
-@if (_isDeleting)
-{
-    <DeleteItemDialog Open="true" OpenChanged="ChangeDeletingHandler" Kind="Kind" IDList="IDList"/>
-}
 
 @code {
 
@@ -81,77 +62,6 @@
     [Parameter, EditorRequired]
     public Guid ID { get; set; }
 
-    private bool _isRenaming;
-    private bool _isDeleting;
-    private PublicationDialogs? _dialogs;
-
-    private List<Guid> IDList => [ID];
-    private string ActionsLabel => string.Format(AppTexts.ActionsFor, Name);
-
-    private bool IsReadOnly => StateLibrary.Value.Library.IsReadOnly(Kind, ID);
-
-    // A subscribed item cannot be renamed or deleted: it is forked or removed.
-    private List<ContextMenuItem> MenuItemList
-    {
-        get
-        {
-            bool isReadOnly = IsReadOnly;
-            List<ContextMenuItem> list = [];
-            if (!isReadOnly) list.Add(ContextMenuItem.Item(AppTexts.Rename, ClickRenameHandler, icon: "edit"));
-            list.Add(ContextMenuItem.Item(AppTexts.Duplicate, ClickDuplicateHandler, icon: "content_copy"));
-
-            List<ContextMenuItem> publicationList = PublicationItemList(isReadOnly);
-            if (publicationList.Count > 0)
-            {
-                list.Add(ContextMenuItem.Separator());
-                list.AddRange(publicationList);
-            }
-
-            if (!isReadOnly)
-            {
-                list.Add(ContextMenuItem.Separator());
-                list.Add(ContextMenuItem.Item(AppTexts.Delete, ClickDeleteHandler, isDestructive: true, icon: "delete"));
-            }
-
-            return list;
-        }
-    }
-
-    private List<ContextMenuItem> PublicationItemList(bool isReadOnly)
-    {
-        LinkStatus status = LinkStatus.Of(StateLibrary.Value.Library, Kind, ID, StatePublication.Value, Codec);
-
-        // What is subscribed as part of something else is published with it, not by itself.
-        if (status.Link is null && isReadOnly) return [];
-
-        return PublicationMenu.ItemList(status, StateAccount.Value.IsSignedIn, RunPublicationHandler);
-    }
-
-    private Task RunPublicationHandler(PublicationCommandEnum command) => _dialogs?.Run(command) ?? Task.CompletedTask;
-
     private Task ClickOpenHandler() => OnOpen.InvokeAsync();
-
-    private Task ClickRenameHandler()
-    {
-        _isRenaming = true;
-        return Task.CompletedTask;
-    }
-
-    private Task ClickDuplicateHandler() => OnDuplicate.InvokeAsync();
-
-    private Task ClickDeleteHandler()
-    {
-        _isDeleting = true;
-        return Task.CompletedTask;
-    }
-
-    private void ChangeRenamingHandler(bool isOpen) => _isRenaming = isOpen;
-    private void ChangeDeletingHandler(bool isOpen) => _isDeleting = isOpen;
-
-    private Task RenameHandler(string name)
-    {
-        _isRenaming = false;
-        return OnRename.InvokeAsync(name);
-    }
 
 }

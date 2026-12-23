@@ -1,0 +1,123 @@
+@inject IState<LibraryState> StateLibrary
+@inject IState<PublicationState> StatePublication
+@inject IState<AccountState> StateAccount
+@inject IPackageCodec Codec
+@inherits FluxorComponent
+
+@* The three dots of one item of the library: its menu (rename, duplicate, publication, delete) and the dialogs the menu opens. The same for every kind and every list. *@
+<Button class="more" Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@ActionsLabel" aria-haspopup="menu" popovertarget="@MenuID">
+    <MaterialIcon Icon="more_vert" Size="IconSizeEnum.ExtraSmall"/>
+</Button>
+<ContextMenu ID="@MenuID" ItemList="MenuItemList"/>
+
+<PublicationDialogs @ref="_dialogs" Kind="Kind" ID="@ID"/>
+
+@if (_isRenaming)
+{
+    <LibraryRenameDialog Open="true" OpenChanged="ChangeRenamingHandler" Title="@RenameTitle" Name="@Name" OnRename="RenameHandler"/>
+}
+
+@if (_isDeleting)
+{
+    <DeleteItemDialog Open="true" OpenChanged="ChangeDeletingHandler" Kind="Kind" IDList="IDList"/>
+}
+
+@code {
+
+    // What the item is and which: the delete dialog says what a delete costs, and moves the item to the trash.
+    [Parameter, EditorRequired]
+    public LibraryItemKindEnum Kind { get; set; }
+
+    [Parameter, EditorRequired]
+    public Guid ID { get; set; }
+
+    // As it is shown.
+    [Parameter, EditorRequired]
+    public string Name { get; set; } = string.Empty;
+
+    // An element ID must be one on the screen: the caller makes it from the kind and the ID of the item.
+    [Parameter, EditorRequired]
+    public string MenuID { get; set; } = string.Empty;
+
+    // The head of the dialog that asks for the new name: "Rename block".
+    [Parameter, EditorRequired]
+    public string RenameTitle { get; set; } = string.Empty;
+
+    // The new name, as the user typed it in the dialog.
+    [Parameter]
+    public EventCallback<string> OnRename { get; set; }
+
+    [Parameter]
+    public EventCallback OnDuplicate { get; set; }
+
+    private bool _isRenaming;
+    private bool _isDeleting;
+    private PublicationDialogs? _dialogs;
+
+    private List<Guid> IDList => [ID];
+    private string ActionsLabel => string.Format(AppTexts.ActionsFor, Name);
+    private bool IsReadOnly => StateLibrary.Value.Library.IsReadOnly(Kind, ID);
+
+    // A subscribed item cannot be renamed or deleted: it is forked or removed.
+    private List<ContextMenuItem> MenuItemList
+    {
+        get
+        {
+            bool isReadOnly = IsReadOnly;
+            List<ContextMenuItem> list = [];
+            if (!isReadOnly) list.Add(ContextMenuItem.Item(AppTexts.Rename, ClickRenameHandler, icon: "edit"));
+            list.Add(ContextMenuItem.Item(AppTexts.Duplicate, ClickDuplicateHandler, icon: "content_copy"));
+
+            List<ContextMenuItem> publicationList = PublicationItemList(isReadOnly);
+            if (publicationList.Count > 0)
+            {
+                list.Add(ContextMenuItem.Separator());
+                list.AddRange(publicationList);
+            }
+
+            if (!isReadOnly)
+            {
+                list.Add(ContextMenuItem.Separator());
+                list.Add(ContextMenuItem.Item(AppTexts.Delete, ClickDeleteHandler, isDestructive: true, icon: "delete"));
+            }
+
+            return list;
+        }
+    }
+
+    private List<ContextMenuItem> PublicationItemList(bool isReadOnly)
+    {
+        LinkStatus status = LinkStatus.Of(StateLibrary.Value.Library, Kind, ID, StatePublication.Value, Codec);
+
+        // What is subscribed as part of something else is published with it, not by itself.
+        if (status.Link is null && isReadOnly) return [];
+
+        return PublicationMenu.ItemList(status, StateAccount.Value.IsSignedIn, RunPublicationHandler);
+    }
+
+    private Task RunPublicationHandler(PublicationCommandEnum command) => _dialogs?.Run(command) ?? Task.CompletedTask;
+
+    private Task ClickRenameHandler()
+    {
+        _isRenaming = true;
+        return Task.CompletedTask;
+    }
+
+    private Task ClickDuplicateHandler() => OnDuplicate.InvokeAsync();
+
+    private Task ClickDeleteHandler()
+    {
+        _isDeleting = true;
+        return Task.CompletedTask;
+    }
+
+    private void ChangeRenamingHandler(bool isOpen) => _isRenaming = isOpen;
+    private void ChangeDeletingHandler(bool isOpen) => _isDeleting = isOpen;
+
+    private Task RenameHandler(string name)
+    {
+        _isRenaming = false;
+        return OnRename.InvokeAsync(name);
+    }
+
+}

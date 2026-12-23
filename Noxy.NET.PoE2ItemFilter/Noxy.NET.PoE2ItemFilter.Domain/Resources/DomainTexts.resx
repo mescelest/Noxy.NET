@@ -117,4 +117,7 @@
     <data name="WasReplacedByInPatch" xml:space="preserve">
         <value>{0} was replaced by {1} in patch {2}.</value>
     </data>
+    <data name="HidesItems" xml:space="preserve">
+        <value>Hides the items</value>
+    </data>
 </root>

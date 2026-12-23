@@ -1,0 +1,54 @@
+/* The row of the library: one height, whatever it holds. */
+.PublicationSearchRow {
+    display: flex;
+    height: var(--size-control-xl);
+    border: var(--size-border-width-sm) solid var(--color-offset-primary-lg);
+    border-radius: var(--size-border-radius-md);
+    background: var(--color-offset-primary-sm);
+}
+
+.PublicationSearchRow:hover {
+    background: var(--color-offset-primary-md);
+}
+
+.open {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    column-gap: var(--size-gap-xs);
+    min-width: 0;
+    padding-inline: var(--size-gap-xs);
+    border: none;
+    background: none;
+    color: var(--color-complementary);
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+}
+
+.open:focus-visible {
+    outline: var(--size-border-width-md) solid var(--color-highlight);
+}
+
+.name {
+    flex: 0 1 auto;
+    min-width: 0;
+}
+
+.summary {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.summary,
+.mark,
+.version {
+    color: var(--color-muted);
+    font: var(--font-label);
+}
+
+.mark,
+.version {
+    flex: 0 0 auto;
+    white-space: nowrap;
+}

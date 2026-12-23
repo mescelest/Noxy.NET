@@ -3,6 +3,7 @@
 @inject IDispatcher Dispatcher
 @inject NavigationManager Navigation
 @inject IState<LibraryState> StateLibrary
+@inject IState<AccountState> StateAccount
 @inherits Noxy.NET.Shared.UI.Abstractions.BaseComponentElementFluxor
 
 <nav @attributes="AdditionalAttributes" class="@CssClass" aria-label="@AppTexts.FilterOverview">
@@ -72,6 +73,13 @@
     </div>
 
     <div class="footer">
+        @if (IsSignedIn)
+        {
+            <a class="footer-link" data-active="@IsOnSearch" href="@SearchHref">
+                <MaterialIcon Icon="search" Size="IconSizeEnum.Small"/>
+                <span class="text-ellipsis">@AppTexts.SearchPage</span>
+            </a>
+        }
         <a class="footer-link" data-active="@IsOnLibrary" href="@LibraryHref">
             <MaterialIcon Icon="library_books" Size="IconSizeEnum.Small"/>
             <span class="text-ellipsis">@AppTexts.Library</span>
@@ -113,6 +121,9 @@
     private bool IsOnSettings => SettingsHref.Length == 0;
 
     private string RelativePath => Navigation.ToBaseRelativePath(Navigation.Uri);
+    private bool IsSignedIn => StateAccount.Value.IsSignedIn;
+    private string SearchHref => FilterLocation.LinkToSearch(RelativePath);
+    private bool IsOnSearch => SearchHref.Length == 0;
     private string LibraryHref => FilterLocation.LinkToLibrary(RelativePath);
     private bool IsOnLibrary => FilterLocation.IsLibrary(RelativePath);
 

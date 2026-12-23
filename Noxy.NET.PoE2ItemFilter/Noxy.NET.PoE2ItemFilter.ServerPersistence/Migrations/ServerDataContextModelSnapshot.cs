@@ -15,7 +15,7 @@ partial class ServerDataContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261216125946_ServerPublications";
+    public override string LastMigrationId => "20261223144710_ServerInitial";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -166,7 +166,7 @@ partial class ServerDataContextModelSnapshot : ModelSnapshot
                 b.ToTable("ServerSetting");
             });
 
-        modelBuilder.Entity("Noxy.NET.Shared.Server.Persistence.TableExternalLogin", b =>
+        modelBuilder.Entity("Noxy.NET.Shared.Server.Tables.TableExternalLogin", b =>
             {
                 b.Property<Guid>("ID")
                     .ValueGeneratedOnAdd()
@@ -198,7 +198,7 @@ partial class ServerDataContextModelSnapshot : ModelSnapshot
                 b.ToTable("ExternalLogin");
             });
 
-        modelBuilder.Entity("Noxy.NET.Shared.Server.Persistence.TableInvite", b =>
+        modelBuilder.Entity("Noxy.NET.Shared.Server.Tables.TableInvite", b =>
             {
                 b.Property<Guid>("ID")
                     .HasColumnType("TEXT");
@@ -240,7 +240,7 @@ partial class ServerDataContextModelSnapshot : ModelSnapshot
                 b.ToTable("Invite");
             });
 
-        modelBuilder.Entity("Noxy.NET.Shared.Server.Persistence.TableRefreshToken", b =>
+        modelBuilder.Entity("Noxy.NET.Shared.Server.Tables.TableRefreshToken", b =>
             {
                 b.Property<Guid>("ID")
                     .HasColumnType("TEXT");
@@ -274,7 +274,7 @@ partial class ServerDataContextModelSnapshot : ModelSnapshot
                 b.ToTable("RefreshToken");
             });
 
-        modelBuilder.Entity("Noxy.NET.Shared.Server.Persistence.TableUser", b =>
+        modelBuilder.Entity("Noxy.NET.Shared.Server.Tables.TableUser", b =>
             {
                 b.Property<Guid>("ID")
                     .HasColumnType("TEXT");
@@ -318,9 +318,9 @@ partial class ServerDataContextModelSnapshot : ModelSnapshot
                 b.ToTable("User");
             });
 
-        modelBuilder.Entity("Noxy.NET.Shared.Server.Persistence.TableExternalLogin", b =>
+        modelBuilder.Entity("Noxy.NET.Shared.Server.Tables.TableExternalLogin", b =>
             {
-                b.HasOne("Noxy.NET.Shared.Server.Persistence.TableUser", "User")
+                b.HasOne("Noxy.NET.Shared.Server.Tables.TableUser", "User")
                     .WithMany("ExternalLoginList")
                     .HasForeignKey("UserID")
                     .OnDelete(DeleteBehavior.Cascade)
@@ -329,9 +329,9 @@ partial class ServerDataContextModelSnapshot : ModelSnapshot
                 b.Navigation("User");
             });
 
-        modelBuilder.Entity("Noxy.NET.Shared.Server.Persistence.TableInvite", b =>
+        modelBuilder.Entity("Noxy.NET.Shared.Server.Tables.TableInvite", b =>
             {
-                b.HasOne("Noxy.NET.Shared.Server.Persistence.TableUser", "CreatedByUser")
+                b.HasOne("Noxy.NET.Shared.Server.Tables.TableUser", "CreatedByUser")
                     .WithMany()
                     .HasForeignKey("CreatedByUserID")
                     .OnDelete(DeleteBehavior.Restrict)
@@ -340,9 +340,9 @@ partial class ServerDataContextModelSnapshot : ModelSnapshot
                 b.Navigation("CreatedByUser");
             });
 
-        modelBuilder.Entity("Noxy.NET.Shared.Server.Persistence.TableRefreshToken", b =>
+        modelBuilder.Entity("Noxy.NET.Shared.Server.Tables.TableRefreshToken", b =>
             {
-                b.HasOne("Noxy.NET.Shared.Server.Persistence.TableUser", "User")
+                b.HasOne("Noxy.NET.Shared.Server.Tables.TableUser", "User")
                     .WithMany()
                     .HasForeignKey("UserID")
                     .OnDelete(DeleteBehavior.Cascade)
@@ -351,7 +351,7 @@ partial class ServerDataContextModelSnapshot : ModelSnapshot
                 b.Navigation("User");
             });
 
-        modelBuilder.Entity("Noxy.NET.Shared.Server.Persistence.TableUser", b =>
+        modelBuilder.Entity("Noxy.NET.Shared.Server.Tables.TableUser", b =>
             {
                 b.Navigation("ExternalLoginList");
             });

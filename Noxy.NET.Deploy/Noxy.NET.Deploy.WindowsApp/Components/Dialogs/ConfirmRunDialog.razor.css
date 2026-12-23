@@ -3,3 +3,7 @@
     column-gap: var(--size-gap-xs);
     justify-content: flex-end;
 }
+
+.warning {
+    color: var(--color-error);
+}

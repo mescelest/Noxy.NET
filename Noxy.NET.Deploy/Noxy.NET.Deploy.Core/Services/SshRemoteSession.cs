@@ -14,8 +14,6 @@ namespace Noxy.NET.Deploy.Services;
 // Not covered by unit tests (it needs a server): checked by hand, see the plan.
 public sealed class SshRemoteSession(
     ServerSettings server,
-    string keyFile,
-    string? savedHostKey,
     Func<string, Task> saveHostKey,
     SudoPasswordSession sudo,
     IPrompts prompts,
@@ -29,7 +27,7 @@ public sealed class SshRemoteSession(
     private readonly SemaphoreSlim _gate = new(1, 1);
     private SshClient? _ssh;
     private SftpClient? _sftp;
-    private string? _savedKey = savedHostKey;
+    private string? _savedKey = server.HostKeySha256;
     private string? _hostKeyProblem;
 
     public void Dispose()
@@ -211,11 +209,11 @@ public sealed class SshRemoteSession(
         if (_ssh is { IsConnected: true }) return;
         Drop();
 
-        if (File.Exists(keyFile))
+        if (File.Exists(server.KeyFile))
         {
             try
             {
-                PrivateKeyFile key = new(keyFile);
+                PrivateKeyFile key = new(server.KeyFile);
                 _ssh = await Connect(new(server.Address, Port, server.User, new PrivateKeyAuthenticationMethod(server.User, key)), token);
                 return;
             }

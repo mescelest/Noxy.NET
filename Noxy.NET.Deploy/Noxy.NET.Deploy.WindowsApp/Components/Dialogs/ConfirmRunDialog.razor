@@ -1,3 +1,4 @@
+@using System.Diagnostics.CodeAnalysis
 @inherits BaseComponentElement
 
 @* Says what a run will do before it does it. *@
@@ -10,6 +11,11 @@
         @if (AsksEmail)
         {
             <InputGroupText DisplayName="@AppTexts.AdminEmail" Description="@AppTexts.AdminEmailHint" Value="@AdminEmail" ValueChanged="ChangeEmailHandler"/>
+        }
+
+        @if (HasWarning)
+        {
+            <p class="warning" role="alert">@Warning</p>
         }
 
         @if (IsServiceDown)
@@ -42,6 +48,10 @@
     [Parameter]
     public bool IsServiceDown { get; set; }
 
+    // What the run deletes, when it deletes something.
+    [Parameter, AllowNull]
+    public string Warning { get => field ??= string.Empty; set; }
+
     // The server has no secrets file yet, so the run needs the administrator email.
     [Parameter]
     public bool AsksEmail { get; set; }
@@ -57,6 +67,7 @@
 
     // Nothing has run yet, so every step is waiting.
     private IReadOnlyList<StepView> StepList => StepNames.Select(name => new StepView(name, StepStateEnum.Waiting, false)).ToList();
+    private bool HasWarning => Warning.Length > 0;
     private bool CannotRun => AsksEmail && !AdminEmail.Contains('@');
 
     private Task ChangeEmailHandler(string? value) => AdminEmailChanged.InvokeAsync(value ?? string.Empty);

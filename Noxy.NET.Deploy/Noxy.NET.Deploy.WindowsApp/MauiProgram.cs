@@ -36,10 +36,10 @@ public static class MauiProgram
         builder.Services.AddSingleton<RunService>();
         builder.Services.AddSingleton<ILocalProcess, LocalProcess>();
         builder.Services.AddSingleton<SudoPasswordSession>();
+        builder.Services.AddSingleton<IRemoteSessionFactory, SshRemoteSessionFactory>();
         builder.Services.AddSingleton(services => new DeployWorkspace(
             services.GetRequiredService<SettingsStore>(),
-            (server, keyFile, saveHostKey, prompts) => new SshRemoteSession(server, keyFile, server.HostKeySha256, saveHostKey, services.GetRequiredService<SudoPasswordSession>(), prompts ?? services.GetRequiredService<IPrompts>(),
-                services.GetRequiredService<SecretMasker>()),
+            services.GetRequiredService<IRemoteSessionFactory>(),
             services.GetRequiredService<ILocalProcess>(),
             Path.Combine(Path.GetTempPath(), AppConstants.FolderSettings)));
         builder.Services.AddSingleton<IPathPicker, PathPicker>();

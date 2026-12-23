@@ -13,7 +13,7 @@
         @switch (Selected)
         {
             case LibraryTabEnum.Colors:
-                <LibraryColorList/>
+                <LibraryColorTable Tab="ColorTabCurrent"/>
                 break;
             case LibraryTabEnum.Blocks:
                 <LibraryBlockList/>
@@ -39,7 +39,12 @@
     [Parameter]
     public string? Tab { get; set; }
 
+    // The sub-tab of the colors named in the address.
+    [Parameter]
+    public string? ColorType { get; set; }
+
     private LibraryTabEnum Selected => LibraryTab.Of(Tab);
+    private ColorTabEnum ColorTabCurrent => ColorTab.Of(ColorType);
 
     private bool IsSelected(LibraryTabEnum tab) => tab == Selected;
     private static string HrefOf(LibraryTabEnum tab) => FilterLocation.TabPath(tab);

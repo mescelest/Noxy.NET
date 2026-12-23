@@ -1,0 +1,29 @@
+@inject IDispatcher Dispatcher
+@using System.Diagnostics.CodeAnalysis
+@inherits BaseComponentElement
+
+@* One publication found: its name, which opens it, and what it is. *@
+<li @attributes="AdditionalAttributes" class="@CssClass">
+    <button type="button" class="open" @onclick="ClickHandler">
+        <span class="name text-ellipsis">@Info.Name</span>
+        <span class="summary text-ellipsis">@KindTitle @PublisherText</span>
+        @if (Info.IsWithdrawn)
+        {
+            <span class="mark">@AppTexts.UnpublishedMark</span>
+        }
+        <span class="version">@VersionText</span>
+    </button>
+</li>
+
+@code {
+
+    [Parameter, EditorRequired, AllowNull]
+    public PublicationInfo Info { get => field!; set; }
+
+    private string KindTitle => PublicationKindText.Title(Info.Kind);
+    private string PublisherText => string.Format(AppTexts.PublishedBy, Info.PublisherName);
+    private string VersionText => string.Format(AppTexts.PublishedVersion, Info.LatestVersion, Info.TimePublished.LocalDateTime.ToShortDateString());
+
+    private void ClickHandler() => Dispatcher.Dispatch(new OpenPublicationAction(Info.ID));
+
+}

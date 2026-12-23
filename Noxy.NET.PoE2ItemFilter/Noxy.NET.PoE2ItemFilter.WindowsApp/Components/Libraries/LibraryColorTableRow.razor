@@ -1,0 +1,48 @@
+@inject IDispatcher Dispatcher
+@using System.Diagnostics.CodeAnalysis
+@inherits BaseComponentElement
+
+@* One color of the table: its value, its name, how many blocks use it, its type (on the sub-tab of all of them) and its menu. *@
+<div @attributes="AdditionalAttributes" class="@CssClass" role="row">
+    <div class="cell" role="cell">
+        <ReadOnlyGate Kind="LibraryItemKindEnum.Color" ID="@ColorID">
+            <ColorValueInput Color="Row.Color"/>
+        </ReadOnlyGate>
+    </div>
+    <div class="cell name" role="cell">
+        <Ellipsis class="title" Text="@Name"/>
+        <LinkStatusLabel Kind="LibraryItemKindEnum.Color" ID="@ColorID"/>
+    </div>
+    <div class="cell" role="cell">
+        <UsageHint Kind="LibraryItemKindEnum.Color" ID="@ColorID"/>
+    </div>
+    @if (IsTypeShownCurrent)
+    {
+        <div class="cell type" role="cell">
+            <Ellipsis Text="@TypeText"/>
+        </div>
+    }
+    <div class="cell" role="cell">
+        <LibraryItemMenu Kind="LibraryItemKindEnum.Color" ID="@ColorID" Name="@Name" MenuID="@MenuID" RenameTitle="@AppTexts.RenameColor" OnRename="RenameHandler" OnDuplicate="DuplicateHandler"/>
+    </div>
+</div>
+
+@code {
+
+    [Parameter, EditorRequired]
+    [AllowNull]
+    public ColorListRow Row { get => field ?? throw new InvalidOperationException("A row of the colors table needs its color."); set; }
+
+    [Parameter, EditorRequired]
+    public bool? IsTypeShown { get; set; }
+    private bool IsTypeShownCurrent => IsTypeShown ?? true;
+
+    private Guid ColorID => Row.Color.ID;
+    private string Name => Row.NameShown(AppTexts.UnnamedColor);
+    private string TypeText => Row.Type.ToText();
+    private string MenuID => $"library-color-menu-{ColorID:N}";
+
+    private void RenameHandler(string name) => Dispatcher.Dispatch(new RenameColorAction(ColorID, name));
+    private void DuplicateHandler() => Dispatcher.Dispatch(new DuplicateColorAction(ColorID));
+
+}

@@ -143,6 +143,12 @@ namespace Noxy.NET.PoE2ItemFilter.Domain.Resources {
         /// <summary>
         ///     Looks up a localized string similar to Hide → Show.
         /// </summary>
+        public static string HidesItems {
+            get {
+                return ResourceManager.GetString("HidesItems", resourceCulture);
+            }
+        }
+        
         public static string HideShow {
             get {
                 return ResourceManager.GetString("HideShow", resourceCulture);

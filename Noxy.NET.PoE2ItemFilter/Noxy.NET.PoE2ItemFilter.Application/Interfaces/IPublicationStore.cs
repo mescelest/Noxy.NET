@@ -18,6 +18,9 @@ public interface IPublicationStore
 
     Task<IReadOnlyList<PublicationInfo>> ReadList(Guid userID, IReadOnlyList<Guid> idList, CancellationToken cancellationToken = default);
 
+    // Those the user may see that match. Unpublished ones are only among one's own.
+    Task<PublicationSearchResult> Search(Guid userID, PublicationSearch search, CancellationToken cancellationToken = default);
+
     // False when the publication is not the user's.
     Task<bool> Unpublish(Guid userID, Guid id, CancellationToken cancellationToken = default);
 }

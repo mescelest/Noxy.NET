@@ -1,0 +1,108 @@
+@inject IState<PublicationSearchState> StateSearch
+@inject IState<PublicationState> StatePublication
+@inject IState<LibraryState> StateLibrary
+@inject IDispatcher Dispatcher
+@inherits Noxy.NET.Shared.UI.Abstractions.BaseComponentElementFluxor
+
+@* A publication opened from the search: what is in it, and what can be done with it. *@
+<article @attributes="AdditionalAttributes" class="@CssClass">
+    <Button class="back" Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" @onclick="ClickBackHandler">
+        <MaterialIcon Icon="arrow_back" Size="IconSizeEnum.Small"/>
+        @AppTexts.Back
+    </Button>
+
+    @if (Opened is { } opened)
+    {
+        <header class="head">
+            <h2 class="name">@opened.Info.Name</h2>
+            <span class="summary">@SummaryOf(opened.Info)</span>
+        </header>
+
+        <div class="actions">
+            @if (opened.Info.IsOwner)
+            {
+                <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" @onclick="ClickGetBackHandler">@AppTexts.GetItBack</Button>
+            }
+            else
+            {
+                <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" disabled="@IsSubscribeDisabled" @onclick="ClickSubscribeHandler">@AppTexts.Subscribe</Button>
+                <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" @onclick="ClickCopyHandler">@AppTexts.AddAsMyOwnCopy</Button>
+                @if (IsHad)
+                {
+                    <span class="note">@PresentationTexts.YouHaveThisAlready</span>
+                }
+            }
+        </div>
+
+        @if (StatePublication.Value.Problem is { } refusal)
+        {
+            <p class="problem" role="alert">@refusal</p>
+        }
+
+        <DiffList EntryList="ContentList" IsContents="true"/>
+        <RestoreDialog/>
+    }
+    else
+    {
+        <p class="note">@AppTexts.ReadingThePublication</p>
+    }
+</article>
+
+@code {
+
+    private OpenedPublication? Opened => StateSearch.Value.Opened;
+
+    // Subscribing is refused for what the library has already, by a link or as the user's own.
+    private bool IsHad
+    {
+        get
+        {
+            if (Opened is not { } opened) return false;
+
+            Library library = StateLibrary.Value.Library;
+            PublicationInfo info = opened.Info;
+            bool isOwnHere = library.Contains(info.Kind, info.RootID) && !library.IsReadOnly(info.Kind, info.RootID);
+
+            return isOwnHere || library.LinkList.Any(x => x.PublicationID == info.ID);
+        }
+    }
+
+    private bool IsSubscribeDisabled => IsHad || StatePublication.Value.IsBusy;
+
+    // Made once for each opened publication, not on every draw.
+    private OpenedPublication? _listedFor;
+    private IReadOnlyList<LibraryDiffEntry> _contentList = [];
+
+    private IReadOnlyList<LibraryDiffEntry> ContentList
+    {
+        get
+        {
+            if (ReferenceEquals(_listedFor, Opened)) return _contentList;
+
+            _listedFor = Opened;
+            _contentList = Opened is { } opened ? LibraryDiff.Contents(opened.Package.Export) : [];
+
+            return _contentList;
+        }
+    }
+
+    private static string SummaryOf(PublicationInfo info) => $"{PublicationKindText.Title(info.Kind)} {string.Format(AppTexts.PublishedBy, info.PublisherName)}";
+
+    private void ClickBackHandler() => Dispatcher.Dispatch(new ClosePublicationAction());
+
+    private void ClickSubscribeHandler()
+    {
+        if (Opened is { } opened) Dispatcher.Dispatch(new SubscribeAction(opened.Info.ID));
+    }
+
+    private void ClickCopyHandler()
+    {
+        if (Opened is { } opened) Dispatcher.Dispatch(new CopyPublicationAction(opened.Info.ID));
+    }
+
+    private void ClickGetBackHandler()
+    {
+        if (Opened is { } opened) Dispatcher.Dispatch(new GetBackAction(opened.Info.ID));
+    }
+
+}

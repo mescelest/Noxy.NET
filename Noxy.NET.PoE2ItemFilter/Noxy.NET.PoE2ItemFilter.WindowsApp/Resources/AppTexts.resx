@@ -633,4 +633,82 @@
     <data name="SignInWithGoogle" xml:space="preserve">
         <value>Sign in with Google</value>
     </data>
+    <data name="ColumnType" xml:space="preserve">
+        <value>Type</value>
+    </data>
+    <data name="ColumnUsage" xml:space="preserve">
+        <value>Used</value>
+    </data>
+    <data name="ColumnValue" xml:space="preserve">
+        <value>Value</value>
+    </data>
+    <data name="NoColorOfType" xml:space="preserve">
+        <value>No {0} colors yet</value>
+    </data>
+    <data name="RenameColor" xml:space="preserve">
+        <value>Rename color</value>
+    </data>
+    <data name="SearchPage" xml:space="preserve">
+        <value>Search</value>
+    </data>
+    <data name="SearchMagpie" xml:space="preserve">
+        <value>Search - Magpie</value>
+    </data>
+    <data name="SearchPublications" xml:space="preserve">
+        <value>Search publications</value>
+    </data>
+    <data name="AllKinds" xml:space="preserve">
+        <value>All kinds</value>
+    </data>
+    <data name="KindOfPublication" xml:space="preserve">
+        <value>Kind</value>
+    </data>
+    <data name="Group" xml:space="preserve">
+        <value>Group</value>
+    </data>
+    <data name="ViewAll" xml:space="preserve">
+        <value>All</value>
+    </data>
+    <data name="ViewMine" xml:space="preserve">
+        <value>Mine</value>
+    </data>
+    <data name="ShowMore" xml:space="preserve">
+        <value>Show more</value>
+    </data>
+    <data name="Searching" xml:space="preserve">
+        <value>Searching…</value>
+    </data>
+    <data name="NothingFound" xml:space="preserve">
+        <value>Nothing found</value>
+    </data>
+    <data name="SignInToSearch" xml:space="preserve">
+        <value>Sign in to search</value>
+    </data>
+    <data name="SignInToSearchDescription" xml:space="preserve">
+        <value>Sign in under Settings to find what others have published.</value>
+    </data>
+    <data name="PublishedBy" xml:space="preserve">
+        <value>by {0}</value>
+    </data>
+    <data name="PublishedVersion" xml:space="preserve">
+        <value>version {0}, {1}</value>
+    </data>
+    <data name="UnpublishedMark" xml:space="preserve">
+        <value>unpublished</value>
+    </data>
+    <data name="ReadingThePublication" xml:space="preserve">
+        <value>Reading…</value>
+    </data>
+    <data name="Subscribe" xml:space="preserve">
+        <value>Subscribe</value>
+    </data>
+    <data name="GetItBack" xml:space="preserve">
+        <value>Get it back</value>
+    </data>
+    <data name="GettingItBackReplaces" xml:space="preserve">
+        <value>This changes what you have here to what you published.</value>
+    </data>
+    <data name="PublicationViews" xml:space="preserve">
+        <value>Which publications</value>
+    </data>
 </root>

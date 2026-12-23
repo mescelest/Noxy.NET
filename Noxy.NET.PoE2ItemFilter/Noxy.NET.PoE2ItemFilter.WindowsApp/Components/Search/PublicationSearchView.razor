@@ -1,0 +1,141 @@
+@inject IState<PublicationSearchState> StateSearch
+@inject IState<AccountState> StateAccount
+@inject IDispatcher Dispatcher
+@inherits Noxy.NET.Shared.UI.Abstractions.BaseComponentElementFluxor
+
+@* Finding publications: what was searched for and found, or the one that is opened. *@
+<section @attributes="AdditionalAttributes" class="@CssClass" aria-label="@AppTexts.SearchPublications">
+    @if (IsSignedOut)
+    {
+        <EmptyState Title="@AppTexts.SignInToSearch" Description="@AppTexts.SignInToSearchDescription">
+            <a class="settings-link" href="@SettingsHref">@AppTexts.Settings</a>
+        </EmptyState>
+    }
+    else if (IsOpening)
+    {
+        <PublicationView/>
+    }
+    else
+    {
+        <header class="head">
+            <InputControlText class="search" Size="18" aria-label="@AppTexts.SearchPublications" placeholder="@AppTexts.SearchByName" OnInputDelay="300" @bind-Value:get="State.Search.Text" @bind-Value:set="ChangeTextHandler"/>
+            <InputControlSelect TOption="string" aria-label="@AppTexts.KindOfPublication" OptionList="KindSet" @bind-Value:get="KindValue" @bind-Value:set="ChangeKindHandler">
+                <ChildContent Context="kind">@TitleOfKind(kind)</ChildContent>
+            </InputControlSelect>
+            <span class="spacer"></span>
+            <nav class="view-list" aria-label="@AppTexts.PublicationViews">
+                <a class="view" data-selected="@IsAll" href="@FilterLocation.SearchPath" aria-current="@AllCurrent">@AppTexts.ViewAll</a>
+                <a class="view" data-selected="@IsMine" href="@FilterLocation.SearchMinePath" aria-current="@MineCurrent">@AppTexts.ViewMine</a>
+            </nav>
+        </header>
+
+        @if (State.Problem is { } problem)
+        {
+            <p class="problem" role="alert">@problem</p>
+        }
+
+        <ul class="rows">
+            @foreach (PublicationInfo info in State.List)
+            {
+                <PublicationSearchRow @key="info.ID" Info="info"/>
+            }
+        </ul>
+
+        @if (State.IsSearching)
+        {
+            <p class="note">@AppTexts.Searching</p>
+        }
+        else if (IsNothingFound)
+        {
+            <EmptyState Title="@AppTexts.NothingFound"/>
+        }
+        else if (State.HasMore)
+        {
+            <Button class="more" Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" @onclick="ClickMoreHandler">@AppTexts.ShowMore</Button>
+        }
+    }
+</section>
+
+@code {
+
+    private const string AnyKind = "";
+
+    private static readonly HashSet<string> KindSet =
+    [
+            AnyKind, nameof(LibraryItemKindEnum.Color), nameof(LibraryItemKindEnum.Block), nameof(LibraryItemKindEnum.Group), nameof(LibraryItemKindEnum.Filter)
+    ];
+
+    // The view named in the address.
+    [Parameter]
+    public string? View { get; set; }
+
+    private PublicationSearchState State => StateSearch.Value;
+    private bool IsSignedOut => !StateAccount.Value.IsSignedIn;
+    private bool IsOpening => State.OpeningID is not null;
+    private bool IsMine => FilterLocation.IsMineView(View);
+    private bool IsAll => !IsMine;
+    private string? AllCurrent => IsAll ? "page" : null;
+    private string? MineCurrent => IsMine ? "page" : null;
+    private bool IsNothingFound => State.List.Count == 0 && State.Problem is null;
+    private string KindValue => State.Search.Kind?.ToString() ?? AnyKind;
+    private static string SettingsHref => FilterLocation.LinkToSettings(string.Empty);
+
+    // The view the last search was asked for. Null before the first.
+    private bool? _viewSearched;
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        StateAccount.StateChanged += AccountChangedHandler;
+        Dispatcher.Dispatch(new ClosePublicationAction());
+    }
+
+    protected override void OnParametersSet()
+    {
+        base.OnParametersSet();
+        SearchWhenDue();
+    }
+
+    protected override async ValueTask DisposeAsyncCore(bool disposing)
+    {
+        if (disposing) StateAccount.StateChanged -= AccountChangedHandler;
+
+        await base.DisposeAsyncCore(disposing);
+    }
+
+    // The account is read after the page is up when the app starts on it.
+    private void AccountChangedHandler(object? sender, EventArgs args) => InvokeAsync(SearchWhenDue);
+
+    // Searches when the page is opened and when the view changes. Signed out, nothing is asked.
+    private void SearchWhenDue()
+    {
+        if (IsSignedOut)
+        {
+            _viewSearched = null;
+            return;
+        }
+
+        if (_viewSearched == IsMine) return;
+
+        _viewSearched = IsMine;
+        Dispatcher.Dispatch(new ClosePublicationAction());
+        Search(State.Search with { IsMine = IsMine, Page = 0 });
+    }
+
+    private void ChangeTextHandler(string? text)
+    {
+        if ((text ?? string.Empty) != State.Search.Text) Search(State.Search with { Text = text ?? string.Empty, Page = 0 });
+    }
+
+    private void ChangeKindHandler(string? kind)
+    {
+        Search(State.Search with { Kind = Enum.TryParse(kind, out LibraryItemKindEnum parsed) ? parsed : null, Page = 0 });
+    }
+
+    private void ClickMoreHandler() => Search(State.Search with { Page = State.Search.Page + 1 });
+
+    private void Search(PublicationSearch search) => Dispatcher.Dispatch(new SearchAction(search));
+
+    private static string TitleOfKind(string kind) => Enum.TryParse(kind, out LibraryItemKindEnum parsed) ? PublicationKindText.Title(parsed) : AppTexts.AllKinds;
+
+}

@@ -59,7 +59,7 @@ public class PcInstallerPlanTest : IDisposable
     private string TargetFolder => Path.Combine(_folder, "target");
 
     private Task<RunReport> Run(bool install) =>
-        new DeployRun(new()).Run(PcInstallerPlan.Build(install, TargetFolder, _ => _iscc), new(new FakeRemoteSession(), _local, _settings, Scratch, _ => { }), _ => { }, CancellationToken.None);
+        new DeployRun(new()).Run(PcInstallerPlan.Build(install, TargetFolder, new FakeIsccFinder(() => _iscc)), new(new FakeRemoteSession(), _local, _settings, Scratch, _ => { }), _ => { }, CancellationToken.None);
 
     [Fact]
     public async Task Build_RunsThePublishThenIscc_WithArgumentLists()
@@ -129,7 +129,7 @@ public class PcInstallerPlanTest : IDisposable
     [Fact]
     public async Task Build_NoIscc_FailsBeforeTheLongPublish_WithTheInstallHint()
     {
-        RunReport report = await new DeployRun(new()).Run(PcInstallerPlan.Build(true, TargetFolder, _ => null), new(new FakeRemoteSession(), _local, _settings, Scratch, _ => { }), _ => { }, CancellationToken.None);
+        RunReport report = await new DeployRun(new()).Run(PcInstallerPlan.Build(true, TargetFolder, new FakeIsccFinder(() => null)), new(new FakeRemoteSession(), _local, _settings, Scratch, _ => { }), _ => { }, CancellationToken.None);
 
         Assert.Equal(RunResultEnum.Failed, report.Result);
         Assert.Contains("winget install JRSoftware.InnoSetup", report.Message);
@@ -184,7 +184,7 @@ public class PcInstallerPlanTest : IDisposable
     [Fact]
     public async Task NoFolder_Fails_BeforeAnythingIsInstalledOrCopied()
     {
-        RunReport install = await new DeployRun(new()).Run(PcInstallerPlan.Build(true, "", _ => _iscc), new(new FakeRemoteSession(), _local, _settings, Scratch, _ => { }), _ => { }, CancellationToken.None);
+        RunReport install = await new DeployRun(new()).Run(PcInstallerPlan.Build(true, "", new FakeIsccFinder(() => _iscc)), new(new FakeRemoteSession(), _local, _settings, Scratch, _ => { }), _ => { }, CancellationToken.None);
 
         Assert.Equal(RunResultEnum.Failed, install.Result);
         Assert.DoesNotContain(_journal, e => e.StartsWith("start:", StringComparison.Ordinal));

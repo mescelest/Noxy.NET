@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using Noxy.NET.MediaPlayer.Presentation.Enums;
+using Noxy.NET.Shared.Models;
 
 namespace Noxy.NET.MediaPlayer.Presentation.Models;
 

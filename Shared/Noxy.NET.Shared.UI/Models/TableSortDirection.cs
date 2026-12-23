@@ -1,7 +1,7 @@
-using Noxy.NET.MediaPlayer.Presentation.Models;
+using Noxy.NET.Shared.Models;
 using Noxy.NET.Shared.UI.Enums;
 
-namespace Noxy.NET.MediaPlayer.Maui.Models;
+namespace Noxy.NET.Shared.UI.Models;
 
 // The arrow of a sort header: the direction the table is sorted in by that column, or none.
 public static class TableSortDirection

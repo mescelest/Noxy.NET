@@ -14,7 +14,7 @@ public class PcTargetTest
     [Fact]
     public async Task Status_IsccAndSdkThere_IsReady()
     {
-        TargetStatus status = await new PcTarget(DeployApp.MediaPlayer, _ => @"C:\Inno\ISCC.exe").ReadStatus(Context(), CancellationToken.None);
+        TargetStatus status = await new PcTarget(DeployApp.MediaPlayer, new FakeIsccFinder(() => @"C:\Inno\ISCC.exe")).ReadStatus(Context(), CancellationToken.None);
 
         Assert.True(status.IsGood);
         Assert.Equal(PcTarget.StatusReady, status.Headline);
@@ -24,7 +24,7 @@ public class PcTargetTest
     [Fact]
     public async Task Status_NoIscc_SaysSo()
     {
-        TargetStatus status = await new PcTarget(DeployApp.MediaPlayer, _ => null).ReadStatus(Context(), CancellationToken.None);
+        TargetStatus status = await new PcTarget(DeployApp.MediaPlayer, new FakeIsccFinder(() => null)).ReadStatus(Context(), CancellationToken.None);
 
         Assert.False(status.IsGood);
         Assert.Equal(PcTarget.StatusNoIscc, status.Headline);
@@ -35,7 +35,7 @@ public class PcTargetTest
     {
         _local.ExitCodeByPrefix["dotnet --version"] = -1;
 
-        TargetStatus status = await new PcTarget(DeployApp.MediaPlayer, _ => @"C:\Inno\ISCC.exe").ReadStatus(Context(), CancellationToken.None);
+        TargetStatus status = await new PcTarget(DeployApp.MediaPlayer, new FakeIsccFinder(() => @"C:\Inno\ISCC.exe")).ReadStatus(Context(), CancellationToken.None);
 
         Assert.False(status.IsGood);
         Assert.Equal(PcTarget.StatusNoSdk, status.Headline);
@@ -44,7 +44,7 @@ public class PcTargetTest
     [Fact]
     public void Actions_InstallAndBuildOnly()
     {
-        PcTarget target = new(DeployApp.MediaPlayer, _ => null);
+        PcTarget target = new(DeployApp.MediaPlayer, new FakeIsccFinder(() => null));
 
         Assert.Equal([PcTarget.ActionInstall, PcTarget.ActionBuildOnly], target.Actions.Select(a => a.Name));
         Assert.Equal("Build and install the PC app (MediaPlayer)", target.Actions[0].Build(new(new HashSet<string>())).Name);

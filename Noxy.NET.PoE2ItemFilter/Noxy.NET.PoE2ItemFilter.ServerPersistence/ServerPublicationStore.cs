@@ -10,6 +10,7 @@ namespace Noxy.NET.PoE2ItemFilter.ServerPersistence;
 public class ServerPublicationStore(IDbContextFactory<ServerDataContext> contextFactory, TimeProvider time) : IPublicationStore
 {
     private const int SqliteConstraintErrorCode = 19;
+    private const int SearchPageSize = 50;
 
     public async Task<string?> GetPublisherName(Guid userID, CancellationToken cancellationToken = default)
     {
@@ -130,11 +131,34 @@ public class ServerPublicationStore(IDbContextFactory<ServerDataContext> context
             .Join(context.Publisher, x => x.OwnerID, x => x.UserID, (publication, publisher) => new { Publication = publication, publisher.Name })
             .ToListAsync(cancellationToken);
 
-        return
+        return [.. rowList.Select(x => InfoOf(x.Publication, x.Name, userID))];
+    }
+
+    public async Task<PublicationSearchResult> Search(Guid userID, PublicationSearch search, CancellationToken cancellationToken = default)
+    {
+        await using ServerDataContext context = await contextFactory.CreateDbContextAsync(cancellationToken);
+
+        IQueryable<TablePublication> query = Visible(context, userID);
+        query = search.IsMine ? query.Where(x => x.OwnerID == userID) : query.Where(x => !x.IsWithdrawn);
+        if (search.Kind is { } kind) query = query.Where(x => x.Kind == kind);
+
+        var rowList = await query
+            .Join(context.Publisher, x => x.OwnerID, x => x.UserID, (publication, publisher) => new { Publication = publication, publisher.Name })
+            .OrderByDescending(x => x.Publication.TimePublished).ThenByDescending(x => x.Publication.ID)
+            .ToListAsync(cancellationToken);
+
+        // Matched here, not in the database, which tells upper from lower case only for the letters of English.
+        string text = search.Text.Trim();
+        List<PublicationInfo> found =
         [
-            .. rowList.Select(x => new PublicationInfo(x.Publication.ID, x.Publication.Kind, x.Publication.RootID, x.Publication.Name, x.Name,
-                x.Publication.LatestVersion, Offset(x.Publication.TimePublished), x.Publication.OwnerID == userID, x.Publication.IsWithdrawn))
+            .. rowList
+                .Where(x => x.Publication.Name.Contains(text, StringComparison.OrdinalIgnoreCase))
+                .Skip((int)Math.Min((long)search.Page * SearchPageSize, int.MaxValue))
+                .Take(SearchPageSize + 1)
+                .Select(x => InfoOf(x.Publication, x.Name, userID))
         ];
+
+        return new(found.Take(SearchPageSize).ToList(), found.Count > SearchPageSize);
     }
 
     public async Task<bool> Unpublish(Guid userID, Guid id, CancellationToken cancellationToken = default)
@@ -148,6 +172,11 @@ public class ServerPublicationStore(IDbContextFactory<ServerDataContext> context
     private static IQueryable<TablePublication> Visible(ServerDataContext context, Guid userID)
     {
         return context.Publication.AsNoTracking().Where(x => !x.IsWithdrawn || x.OwnerID == userID);
+    }
+
+    private static PublicationInfo InfoOf(TablePublication row, string publisherName, Guid userID)
+    {
+        return new(row.ID, row.Kind, row.RootID, row.Name, publisherName, row.LatestVersion, Offset(row.TimePublished), row.OwnerID == userID, row.IsWithdrawn);
     }
 
     private static PublicationPublishResult Refused(PublicationPublishStatusEnum status) => new(status, null);

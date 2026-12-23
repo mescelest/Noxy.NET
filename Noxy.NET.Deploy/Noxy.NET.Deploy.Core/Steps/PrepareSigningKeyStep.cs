@@ -15,8 +15,8 @@ public partial class PrepareSigningKeyStep(PhoneBuild build) : DeployStep
     {
         if (build.KeyFolder.Length == 0) throw new DeployStepException("No signing key folder is chosen. Choose one on the Phone app page.");
 
-        build.Keytool = build.Finders.FindKeytool();
-        build.Apksigner = build.Finders.FindApksigner(context.Settings.SdkPath);
+        build.Keytool = build.Finder.FindKeytool();
+        build.Apksigner = build.Finder.FindApksigner(context.Settings.SdkPath);
 
         bool hasKeystore = File.Exists(build.Keystore);
         bool hasPassword = File.Exists(build.PasswordFile);

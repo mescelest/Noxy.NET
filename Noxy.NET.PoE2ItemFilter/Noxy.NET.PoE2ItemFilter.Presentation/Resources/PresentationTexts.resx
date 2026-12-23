@@ -327,4 +327,19 @@
     <data name="YouHaveThisAlready" xml:space="preserve">
         <value>You have this already.</value>
     </data>
+    <data name="ColorTabAll" xml:space="preserve">
+        <value>All</value>
+    </data>
+    <data name="ACopyOfWasAdded" xml:space="preserve">
+        <value>A copy of "{0}" was added to your library.</value>
+    </data>
+    <data name="IsBackInYourLibrary" xml:space="preserve">
+        <value>"{0}" is back in your library.</value>
+    </data>
+    <data name="ThisIsNotYourPublication" xml:space="preserve">
+        <value>This is not your publication.</value>
+    </data>
+    <data name="YouNowFollow" xml:space="preserve">
+        <value>"{0}" was added. You follow its updates.</value>
+    </data>
 </root>

@@ -978,6 +978,177 @@ namespace Noxy.NET.PoE2ItemFilter.WindowsApp.Resources {
         }
         
         /// <summary>
+        ///     Looks up a localized string similar to Type.
+        /// </summary>
+        public static string SearchPage {
+            get {
+                return ResourceManager.GetString("SearchPage", resourceCulture);
+            }
+        }
+        
+        public static string SearchMagpie {
+            get {
+                return ResourceManager.GetString("SearchMagpie", resourceCulture);
+            }
+        }
+        
+        public static string SearchPublications {
+            get {
+                return ResourceManager.GetString("SearchPublications", resourceCulture);
+            }
+        }
+        
+        public static string AllKinds {
+            get {
+                return ResourceManager.GetString("AllKinds", resourceCulture);
+            }
+        }
+        
+        public static string KindOfPublication {
+            get {
+                return ResourceManager.GetString("KindOfPublication", resourceCulture);
+            }
+        }
+        
+        public static string Group {
+            get {
+                return ResourceManager.GetString("Group", resourceCulture);
+            }
+        }
+        
+        public static string ViewAll {
+            get {
+                return ResourceManager.GetString("ViewAll", resourceCulture);
+            }
+        }
+        
+        public static string ViewMine {
+            get {
+                return ResourceManager.GetString("ViewMine", resourceCulture);
+            }
+        }
+        
+        public static string ShowMore {
+            get {
+                return ResourceManager.GetString("ShowMore", resourceCulture);
+            }
+        }
+        
+        public static string Searching {
+            get {
+                return ResourceManager.GetString("Searching", resourceCulture);
+            }
+        }
+        
+        public static string NothingFound {
+            get {
+                return ResourceManager.GetString("NothingFound", resourceCulture);
+            }
+        }
+        
+        public static string SignInToSearch {
+            get {
+                return ResourceManager.GetString("SignInToSearch", resourceCulture);
+            }
+        }
+        
+        public static string SignInToSearchDescription {
+            get {
+                return ResourceManager.GetString("SignInToSearchDescription", resourceCulture);
+            }
+        }
+        
+        public static string PublishedBy {
+            get {
+                return ResourceManager.GetString("PublishedBy", resourceCulture);
+            }
+        }
+        
+        public static string PublishedVersion {
+            get {
+                return ResourceManager.GetString("PublishedVersion", resourceCulture);
+            }
+        }
+        
+        public static string UnpublishedMark {
+            get {
+                return ResourceManager.GetString("UnpublishedMark", resourceCulture);
+            }
+        }
+        
+        public static string ReadingThePublication {
+            get {
+                return ResourceManager.GetString("ReadingThePublication", resourceCulture);
+            }
+        }
+        
+        public static string Subscribe {
+            get {
+                return ResourceManager.GetString("Subscribe", resourceCulture);
+            }
+        }
+        
+        public static string GetItBack {
+            get {
+                return ResourceManager.GetString("GetItBack", resourceCulture);
+            }
+        }
+        
+        public static string GettingItBackReplaces {
+            get {
+                return ResourceManager.GetString("GettingItBackReplaces", resourceCulture);
+            }
+        }
+        
+        public static string PublicationViews {
+            get {
+                return ResourceManager.GetString("PublicationViews", resourceCulture);
+            }
+        }
+        
+        public static string ColumnType {
+            get {
+                return ResourceManager.GetString("ColumnType", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Used.
+        /// </summary>
+        public static string ColumnUsage {
+            get {
+                return ResourceManager.GetString("ColumnUsage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Value.
+        /// </summary>
+        public static string ColumnValue {
+            get {
+                return ResourceManager.GetString("ColumnValue", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to No {0} colors yet.
+        /// </summary>
+        public static string NoColorOfType {
+            get {
+                return ResourceManager.GetString("NoColorOfType", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Rename color.
+        /// </summary>
+        public static string RenameColor {
+            get {
+                return ResourceManager.GetString("RenameColor", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///     Looks up a localized string similar to Name.
         /// </summary>
         public static string Name {

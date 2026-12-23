@@ -15,7 +15,7 @@ using Noxy.NET.MediaPlayer.Presentation.Models;
 namespace Noxy.NET.MediaPlayer.Presentation.Interfaces.Services;
 
 // Every call goes to the saved server address with the signed-in user's access token, and throws ServerAddressMissingException when no address is saved. A response that is not a success (other than 304 on the reads) throws ApiException with the server's status and title; a network failure propagates as HttpRequestException.
-public interface IApiClient
+public interface IApiClient : IListSource<ResponseSetting>, IListSource<ResponseArtist>, IListSource<ResponseAlbum>, IListSource<ResponseGenre>
 {
     // With an ETag the server answers 304 when nothing changed: the response then has no value.
     Task<ApiResponse<List<ResponseMediaFile>>> GetLibrary(string? eTag);
@@ -32,18 +32,22 @@ public interface IApiClient
 
     // The user's settings, each with its value as the JSON the server sent. Same ETag rules as the library.
     Task<ApiResponse<List<ResponseSetting>>> GetSettingList(string? eTag);
+    Task<ApiResponse<List<ResponseSetting>>> IListSource<ResponseSetting>.Fetch(string? eTag) => GetSettingList(eTag);
 
     // Writes one setting and returns it as the server stored it. The value is the JSON of a boolean, an integer or an enum member name.
     Task<ResponseSetting> UpdateSetting(string key, JsonElement value);
 
     Task<ApiResponse<List<ResponseArtist>>> GetArtistList(string? eTag);
+    Task<ApiResponse<List<ResponseArtist>>> IListSource<ResponseArtist>.Fetch(string? eTag) => GetArtistList(eTag);
 
     Task<ApiResponse<List<ResponseAlbum>>> GetAlbumList(string? eTag);
+    Task<ApiResponse<List<ResponseAlbum>>> IListSource<ResponseAlbum>.Fetch(string? eTag) => GetAlbumList(eTag);
 
     // The album's picture at the size asked for (the small one comes from `?resolution=Small`; a server that does not know it sends the full one), or null when the album has none (404).
     Task<byte[]?> GetAlbumArt(Guid id, ArtResolutionEnum resolution);
 
     Task<ApiResponse<List<ResponseGenre>>> GetGenreList(string? eTag);
+    Task<ApiResponse<List<ResponseGenre>>> IListSource<ResponseGenre>.Fetch(string? eTag) => GetGenreList(eTag);
 
     // Tells the server a playlist started playing. The server answers 204.
     Task MarkPlaylistPlayed(Guid id);

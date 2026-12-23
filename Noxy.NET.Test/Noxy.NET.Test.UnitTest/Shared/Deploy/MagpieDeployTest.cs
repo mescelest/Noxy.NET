@@ -109,7 +109,7 @@ public class MagpieDeployTest : IDisposable
             }
         };
 
-        RunReport report = await Run(PcInstallerPlan.Build(false, Path.Combine(_folder, "out"), _ => _settings.IsccPath));
+        RunReport report = await Run(PcInstallerPlan.Build(false, Path.Combine(_folder, "out"), new FakeIsccFinder(() => _settings.IsccPath)));
 
         Assert.Equal(RunResultEnum.Succeeded, report.Result);
         Assert.EndsWith("Magpie-Setup.exe", PcBuild.SetupFile(Context()));
@@ -124,7 +124,7 @@ public class MagpieDeployTest : IDisposable
         _local.OutputByPrefix[$"dotnet msbuild {project} -getProperty:NoxyWindowsTfm"] = [Tfm];
         _local.OutputByPrefix[$"dotnet msbuild {project} -getProperty:ApplicationDisplayVersion"] = ["1.0"];
 
-        RunReport report = await Run(PcInstallerPlan.Build(false, Path.Combine(_folder, "out"), _ => _settings.IsccPath));
+        RunReport report = await Run(PcInstallerPlan.Build(false, Path.Combine(_folder, "out"), new FakeIsccFinder(() => _settings.IsccPath)));
 
         Assert.Equal(RunResultEnum.Failed, report.Result);
         Assert.Contains("Magpie.exe", report.Message);

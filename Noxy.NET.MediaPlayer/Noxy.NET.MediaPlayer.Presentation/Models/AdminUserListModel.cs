@@ -3,6 +3,8 @@ using System.Globalization;
 using Noxy.NET.MediaPlayer.Domain.Enums;
 using Noxy.NET.MediaPlayer.Domain.Responses.Admin;
 using Noxy.NET.MediaPlayer.Presentation.Enums;
+using Noxy.NET.Shared.Models;
+using SortKey = Noxy.NET.Shared.Models.SortKey;
 
 namespace Noxy.NET.MediaPlayer.Presentation.Models;
 

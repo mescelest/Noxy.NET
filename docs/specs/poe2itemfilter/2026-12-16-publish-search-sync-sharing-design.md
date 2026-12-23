@@ -158,7 +158,8 @@ Component and type names, the exact layout of the Search page and dialogs, route
 
 ### Step 1: publish and subscribe (2026-12-16)
 
-Built: library links (`LibraryLink`, a synced item kind that replaces `ItemOrigin` and `ItemPublishLink`), read-only subscribed items, subscribe, update with a diff, fork and remove, publishing with publisher names and a stale-version check, the server tables, endpoints and migration (`ServerPublications`), the status labels, the publish and update dialogs.
+Built: library links (`LibraryLink`, a synced item kind that replaces `ItemOrigin` and `ItemPublishLink`), read-only subscribed items, subscribe, update with a diff, fork and remove, publishing with publisher names and a stale-version check, the server tables,
+endpoints and migration (`ServerInitial`, one migration for the whole server database since 2026-12-23), the status labels, the publish and update dialogs.
 
 Differs from the text above:
 
@@ -173,3 +174,24 @@ Not checked by hand: none of the screens. Do this with step 2, against a local s
 2. Change a block of it: "Unpublished changes". Publish changes: "Published" again.
 3. Unpublish (two presses): "Unpublished". Publish changes brings it back.
 4. Also look at: the menus of rows and editor pages, the filter name field with its label and button, the color table columns, and that dragging still works.
+
+### Step 2: search (2026-12-23)
+
+Built: `GET /publications` (part of the name, kind, mine, pages of 50, newest first), the Search page with its opened publication, Subscribe, Add as my own copy, and Get it back with the difference shown first.
+
+Differs from the text above, or settles what it left open:
+
+- The link to Search is in the sidebar footer, shown when signed in: Magpie has no header navigation.
+- Views are **All** and **Mine**. "Shared with me" and **Edit** (Editor links) wait for step 4.
+- **All** leaves out unpublished publications, your own too; **Mine** shows them.
+- The name is matched on the server after reading the rows (any letter case, any alphabet). With many thousands of publications this needs a column and an index.
+- Get it back first restores what of it is in the trash, so your own groups and filters that used a deleted item use it again.
+- There is no separate "revert to published" button elsewhere: it is Get it back.
+- The difference Get it back shows also covers what is only in the trash, and your own lists that would get a deleted item back.
+
+Not checked by hand: none of the screens. With the step 1 list, against a local server with two accounts:
+
+1. Search finds the other account's filter; open it and see what is in it.
+2. Subscribe: the filter is in the library, read-only, and says "Subscribed". The owner publishes a change: "update available".
+3. Add as my own copy.
+4. Delete your published filter, open it under Mine and Get it back. Change a block and Get it back again: the difference is shown first.

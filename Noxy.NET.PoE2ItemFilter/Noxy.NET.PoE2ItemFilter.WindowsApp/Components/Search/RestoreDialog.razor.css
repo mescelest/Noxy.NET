@@ -1,0 +1,18 @@
+.title {
+    margin-block-end: var(--size-gap-sm);
+    font-size: var(--size-text-h3);
+}
+
+.explanation {
+    margin-block-end: var(--size-gap-sm);
+}
+
+.actions {
+    display: flex;
+    column-gap: var(--size-gap-xs);
+    justify-content: flex-end;
+}
+
+.RestoreDialog ::deep > .DiffList {
+    margin-block-end: var(--size-gap-sm);
+}

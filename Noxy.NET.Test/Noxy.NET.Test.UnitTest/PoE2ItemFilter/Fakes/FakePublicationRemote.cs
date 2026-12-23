@@ -13,6 +13,14 @@ public class FakePublicationRemote : IPublicationRemote
     public List<PublicationInfo> InfoList { get; } = [];
     public List<PublicationVersion> VersionList { get; } = [];
     public List<Guid> UnpublishedList { get; } = [];
+    public List<PublicationSearch> SearchList { get; } = [];
+    public PublicationSearchResult SearchResult { get; set; } = new([], false);
+
+    public Task<PublicationSearchResult> Search(PublicationSearch search) => Answer(() =>
+    {
+        SearchList.Add(search);
+        return SearchResult;
+    });
 
     public Task<string?> GetPublisherName() => Answer(() => PublisherName);
 

@@ -11,6 +11,9 @@ public record DeployAction(string Name, string Icon, IReadOnlyList<ActionOption>
     // What the action does, in a sentence or two, shown on its card.
     public string Description { get; init; } = string.Empty;
 
+    // What cannot be undone by running it again, said before it runs; empty when nothing is lost.
+    public string Warning { get; init; } = string.Empty;
+
     // A thing of the whole target, not of a step list: it sits in the header of the page and not in a card.
     public bool IsGeneral { get; init; }
 

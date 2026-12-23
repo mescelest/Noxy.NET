@@ -60,12 +60,27 @@ public static class LibrarySubscription
         List<LibraryItemKey> editableList = [.. AllKeys(library).Where(x => !library.IsReadOnly(x.Kind, x.ID))];
 
         Library result = library.WithoutLink(linkID);
-        foreach (LibraryItemKey key in originalList) result = WithCopy(result, key, idMap);
+        foreach (LibraryItemKey key in originalList) result = WithCopy(result, result, key, idMap);
         foreach (LibraryItemKey key in editableList) result = Repointed(result, key, idMap);
 
         result = Without(result, originalList.Where(x => !IsHeld(result, x)).ToHashSet());
 
         return new(result, idMap.GetValueOrDefault(link.RootID, link.RootID));
+    }
+
+    // The package taken as the user's own: every item under a new ID, and nothing of where it came from. What the library holds already is left as it is.
+    public static ForkResult AddCopy(Library library, PublishedPackage package)
+    {
+        if (!package.HasRoot) return new(library, Guid.Empty);
+
+        Library source = new();
+        foreach (LibraryItemKey key in package.Keys) source = With(source, package.Export, key);
+
+        Dictionary<Guid, Guid> idMap = package.Keys.ToDictionary(x => x.ID, _ => Guid.CreateVersion7());
+        Library result = library;
+        foreach (LibraryItemKey key in package.Keys) result = WithCopy(source, result, key, idMap);
+
+        return new(result, idMap[package.RootID]);
     }
 
     // The subscription given up, with its items that nothing else holds or uses.
@@ -95,22 +110,22 @@ public static class LibrarySubscription
         return addedList.Count == 1 ? addedList[0] : null;
     }
 
-    // A copy of the item under its new ID, pointing at the copies of what it uses.
-    private static Library WithCopy(Library library, LibraryItemKey key, IReadOnlyDictionary<Guid, Guid> idMap)
+    // A copy of the source's item under its new ID, added to the library and pointing at the copies of what it uses.
+    private static Library WithCopy(Library source, Library library, LibraryItemKey key, IReadOnlyDictionary<Guid, Guid> idMap)
     {
         Guid id = idMap[key.ID];
 
         switch (key.Kind)
         {
             case LibraryItemKindEnum.Color:
-                (FilterColorTypeEnum type, IReadOnlyList<FilterColor> list) = library.ColorCollection.First(x => x.Value.Any(y => y.ID == key.ID));
+                (FilterColorTypeEnum type, IReadOnlyList<FilterColor> list) = source.ColorCollection.First(x => x.Value.Any(y => y.ID == key.ID));
                 return library.WithColor(type, list.First(x => x.ID == key.ID) with { ID = id });
             case LibraryItemKindEnum.Block:
-                return library.TryGetBlock(key.ID, out FilterBlock? block) ? library.WithBlock(Repointed(block.CopyWithNewIDs(), idMap) with { ID = id }) : library;
+                return source.TryGetBlock(key.ID, out FilterBlock? block) ? library.WithBlock(Repointed(block.CopyWithNewIDs(), idMap) with { ID = id }) : library;
             case LibraryItemKindEnum.Group:
-                return library.TryGetGroup(key.ID, out LibraryGroup? group) ? library.WithGroup(Repointed(group, idMap) with { ID = id }) : library;
+                return source.TryGetGroup(key.ID, out LibraryGroup? group) ? library.WithGroup(Repointed(group, idMap) with { ID = id }) : library;
             case LibraryItemKindEnum.Filter:
-                return library.TryGetFilter(key.ID, out Filter? filter) ? library.WithFilter(Repointed(filter, idMap) with { ID = id }) : library;
+                return source.TryGetFilter(key.ID, out Filter? filter) ? library.WithFilter(Repointed(filter, idMap) with { ID = id }) : library;
             case LibraryItemKindEnum.Link:
                 throw new InvalidOperationException("A link holds no links.");
             default:
@@ -179,7 +194,7 @@ public static class LibrarySubscription
         return (result, takenList, keptList);
     }
 
-    private static Library With(Library library, LibraryExport export, LibraryItemKey key)
+    internal static Library With(Library library, LibraryExport export, LibraryItemKey key)
     {
         switch (key.Kind)
         {

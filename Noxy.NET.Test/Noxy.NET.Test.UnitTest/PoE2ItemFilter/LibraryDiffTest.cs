@@ -74,4 +74,48 @@ public class LibraryDiffTest
 
         Assert.Equal([new(DiffChangeEnum.Changed, "G: off")], entry.LineList);
     }
+
+    [Fact]
+    public void Contents_ListsEveryItemWithWhatIsInIt()
+    {
+        LibraryExport export = SubscribedSample.Sample.ClosureOf(LibraryItemKindEnum.Filter, SubscribedSample.TakenFilter.ID).Export;
+
+        IReadOnlyList<LibraryDiffEntry> list = LibraryDiff.Contents(export);
+
+        Assert.All(list, x => Assert.Equal(DiffChangeEnum.Added, x.Change));
+        Assert.Equal(["Taken filter", "Taken group", "Other taken group", "Taken", "Second", "Red"], list.Select(x => x.Name));
+        Assert.Equal(["Taken group", "Other taken group"], list[0].LineList.Select(x => x.Text));
+        Assert.Equal(["Taken", "Second"], list[1].LineList.Select(x => x.Text));
+        Assert.Contains(list[3].LineList, x => x.Text == "SetTextColor Red");
+        Assert.Equal([SubscribedSample.Red.ToHex()], list[5].LineList.Select(x => x.Text));
+    }
+
+    [Fact]
+    public void Between_ARulePointedAtAnotherColorOfTheSameName_IsShown()
+    {
+        FilterColor first = new() { Name = "Gold", Red = 1 }, second = new() { Name = "Gold", Red = 2 };
+        FilterBlock block = new FilterBlock { Name = "B" }.WithColorRef(FilterKeywordEnum.SetTextColor, first.ID);
+        List<FilterColorExport> colorList = [new(FilterColorTypeEnum.Text, first), new(FilterColorTypeEnum.Text, second)];
+        LibraryExport before = new() { ColorList = colorList, BlockList = [block] };
+        LibraryExport after = new() { ColorList = colorList, BlockList = [block.WithColorRef(FilterKeywordEnum.SetTextColor, second.ID)] };
+
+        LibraryDiffEntry entry = Assert.Single(LibraryDiff.Between(before, after));
+
+        Assert.Equal([$"SetTextColor Gold ({first.ToHex()})", $"SetTextColor Gold ({second.ToHex()})"], entry.LineList.Select(x => x.Text));
+    }
+
+    [Fact]
+    public void Between_AColorThePackageDoesNotHave_IsNotTakenForNoColor()
+    {
+        FilterColor gold = new() { Name = "Gold" };
+        FilterBlock block = new FilterBlock { Name = "B", RuleList = [new FilterRule<FilterColorRef?> { Keyword = FilterKeywordEnum.SetTextColor, Value = null }] };
+        LibraryExport before = new() { BlockList = [block.WithColorRef(FilterKeywordEnum.SetTextColor, gold.ID)] };
+        LibraryExport after = new() { BlockList = [block] };
+        LibraryExport names = new() { ColorList = [new(FilterColorTypeEnum.Text, gold)] };
+
+        LibraryDiffEntry entry = Assert.Single(LibraryDiff.Between(before, after, names));
+
+        Assert.Equal(["SetTextColor Gold", "SetTextColor none"], entry.LineList.Select(x => x.Text));
+        Assert.Single(LibraryDiff.Between(before, after));
+    }
 }

@@ -12,11 +12,23 @@
         @foreach (LibraryDiffEntry entry in EntryList)
         {
             <section @key="entry.Key">
-                <h3 class="name">@entry.Name <span class="change">@TextOf(entry.Change)</span></h3>
+                <h3 class="name">
+                    @entry.Name
+                    @if (IsDifference)
+                    {
+                        <span class="change">@TextOf(entry.Change)</span>
+                    }
+                </h3>
                 <ul class="lines">
                     @foreach (LibraryDiffLine line in entry.LineList)
                     {
-                        <li>@MarkOf(line.Change) @line.Text</li>
+                        <li>
+                            @if (IsDifference)
+                            {
+                                <span>@MarkOf(line.Change)</span>
+                            }
+                            @line.Text
+                        </li>
                     }
                 </ul>
             </section>
@@ -29,6 +41,12 @@
     [Parameter, EditorRequired, AllowNull]
     public IReadOnlyList<LibraryDiffEntry> EntryList { get => field ??= []; set; }
 
+    // The entries are what a publication holds rather than what changed, so no change is marked.
+    [Parameter]
+    public bool? IsContents { get; set; }
+    private bool IsContentsCurrent => IsContents ?? false;
+
+    private bool IsDifference => !IsContentsCurrent;
     private bool IsEmpty => EntryList.Count == 0;
 
     private static string TextOf(DiffChangeEnum change) => change switch

@@ -18,6 +18,10 @@
     {
         <EmptyState class="empty" Title="@NothingShownTitle"/>
     }
+    else if (Table is not null)
+    {
+        @Table
+    }
     else
     {
         <div class="rows" role="list">
@@ -55,6 +59,14 @@
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 
+    // A list that is a table brings its own, in place of the rows.
+    [Parameter]
+    public RenderFragment? Table { get; set; }
+
+    // In place of "No blocks yet".
+    [Parameter, AllowNull]
+    public string EmptyTitle { get => field ?? string.Format(AppTexts.NoYet, Plural); set; }
+
     // Every kind of the library makes its plural with an s, as CountText does.
     private string Plural => $"{Kind}s";
     private bool IsEmpty => TotalCount == 0;
@@ -62,7 +74,6 @@
     private bool IsSearching => Search.Trim().Length > 0;
     private string ListLabel => string.Format(AppTexts.OfTheLibrary, Plural);
     private string SearchLabel => string.Format(AppTexts.Search, Plural);
-    private string EmptyTitle => string.Format(AppTexts.NoYet, Plural);
     private string NothingShownTitle => string.Format(AppTexts.NoHasThatName, Kind);
     private string CountsText => IsSearching ? string.Format(AppTexts.Of, ShownCount, CountText.Of(TotalCount, Kind)) : CountText.Of(TotalCount, Kind);
 

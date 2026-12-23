@@ -25,6 +25,10 @@ public static class PublicationReducers
         };
     }
 
+    // What went wrong with another publication says nothing about the one now opened.
+    [ReducerMethod(typeof(OpenPublicationAction))]
+    public static PublicationState ReduceOpen(PublicationState state) => state with { Problem = null };
+
     [ReducerMethod(typeof(PublishDialogAction))]
     public static PublicationState ReducePublishDialog(PublicationState state) => state with { Problem = null, IsPublished = false };
 

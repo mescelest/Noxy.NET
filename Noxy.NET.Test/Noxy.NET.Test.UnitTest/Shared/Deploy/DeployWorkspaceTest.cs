@@ -11,28 +11,20 @@ namespace Noxy.NET.Test.Shared.Deploy;
 public class DeployWorkspaceTest : IDisposable
 {
     private readonly string _folder = Path.Combine(Path.GetTempPath(), "noxydeploy-test-" + Guid.NewGuid().ToString("N"));
-    private readonly List<(ServerSettings Server, string KeyFile, FakeRemoteSession Session)> _sessionList = [];
+    private readonly FakeRemoteSessionFactory _factory = new();
     private readonly DeployWorkspace _workspace;
     private readonly SettingsStore _store;
-    private Func<IPrompts?, CancellationToken, Task>? _onRun;
 
     public DeployWorkspaceTest()
     {
         _store = new(Path.Combine(_folder, "settings.json"));
-        _workspace = new(_store, (server, keyFile, _, prompts) =>
-        {
-            FakeRemoteSession session = new() { OnRun = _onRun is null ? null : (_, token) => _onRun(prompts, token) };
-            _sessionList.Add((server, keyFile, session));
-            return session;
-        }, new FakeLocalProcess(), Path.Combine(_folder, "scratch"));
+        _workspace = new(_store, _factory, new FakeLocalProcess(), Path.Combine(_folder, "scratch"));
     }
 
     public void Dispose()
     {
         if (Directory.Exists(_folder)) Directory.Delete(_folder, true);
     }
-
-    private DeploySettings WithUser(DeployApp app, string user) => _workspace.Settings.WithServer(app, _workspace.Settings.ServerFor(app) with { User = user });
 
     private DeploySettings WithKeyFile(DeployApp app, string keyFile) => _workspace.Settings.WithServer(app, _workspace.Settings.ServerFor(app) with { KeyFile = keyFile });
 
@@ -62,14 +54,14 @@ public class DeployWorkspaceTest : IDisposable
         TargetStatus? status = await _workspace.ReadStatusQuietly(DeployApp.MediaPlayer, new AskingTarget(), CancellationToken.None);
 
         Assert.Equal("Fine", status?.Headline);
-        Assert.Equal(2, _sessionList.Count);
+        Assert.Equal(2, _factory.CreatedList.Count);
         Assert.Same(shared, _workspace.RemoteFor(DeployApp.MediaPlayer));
     }
 
     [Fact]
     public async Task ReadStatusQuietly_WhenItWouldHaveToAsk_GivesNothing()
     {
-        _onRun = async (prompts, token) =>
+        _factory.OnRun = async (prompts, token) =>
         {
             Assert.Null(await prompts!.AskPassword(PasswordReasonEnum.Login, token));
             throw new DeployStepException("No password was given.");
@@ -81,7 +73,7 @@ public class DeployWorkspaceTest : IDisposable
     [Fact]
     public async Task ReadStatusQuietly_AFailureThatIsNoQuestion_IsGivenToTheCaller()
     {
-        _onRun = (_, _) => throw new DeployStepException("Could not connect.");
+        _factory.OnRun = (_, _) => throw new DeployStepException("Could not connect.");
 
         await Assert.ThrowsAsync<DeployStepException>(() => _workspace.ReadStatusQuietly(DeployApp.MediaPlayer, new AskingTarget(), CancellationToken.None));
     }
@@ -90,7 +82,7 @@ public class DeployWorkspaceTest : IDisposable
     public async Task ReadStatusQuietly_ATargetThatCannot_IsNotAsked()
     {
         Assert.Null(await _workspace.ReadStatusQuietly(DeployApp.MediaPlayer, new AskingTarget { CanCheck = false }, CancellationToken.None));
-        Assert.Empty(_sessionList);
+        Assert.Empty(_factory.CreatedList);
     }
 
     [Fact]
@@ -101,7 +93,7 @@ public class DeployWorkspaceTest : IDisposable
 
         Assert.Same(media, _workspace.RemoteFor(DeployApp.MediaPlayer));
         Assert.NotSame(media, magpie);
-        Assert.Equal(2, _sessionList.Count);
+        Assert.Equal(2, _factory.CreatedList.Count);
     }
 
     [Fact]
@@ -112,7 +104,7 @@ public class DeployWorkspaceTest : IDisposable
 
         _workspace.RemoteFor(DeployApp.Magpie);
 
-        Assert.Equal(("10.0.0.7", @"C:\k\work"), (_sessionList[0].Server.Address, _sessionList[0].KeyFile));
+        Assert.Equal(("10.0.0.7", @"C:\k\work"), (_factory.CreatedList[0].Server.Address, _factory.CreatedList[0].Server.KeyFile));
     }
 
     [Fact]
@@ -162,9 +154,9 @@ public class DeployWorkspaceTest : IDisposable
     }
 
     [Fact]
-    public void Save_ForgettingTheHostKey_MakesANewSession()
+    public async Task Save_ForgettingTheHostKey_MakesANewSession()
     {
-        _workspace.SaveHostKey(DeployApp.MediaPlayer, "SHA256:abc").GetAwaiter().GetResult();
+        await _workspace.SaveHostKey(DeployApp.MediaPlayer, "SHA256:abc");
         IRemoteSession first = _workspace.RemoteFor(DeployApp.MediaPlayer);
 
         _workspace.Save(_workspace.Settings.WithServer(DeployApp.MediaPlayer, _workspace.Settings.ServerFor(DeployApp.MediaPlayer) with { HostKeySha256 = null }));

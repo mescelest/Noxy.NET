@@ -1,0 +1,118 @@
+@inject IState<LibraryState> StateLibrary
+@inject IStateSelection<LibraryState, IReadOnlyDictionary<FilterColorTypeEnum, IReadOnlyList<FilterColor>>> ColorCollectionSelection
+@inject IDispatcher Dispatcher
+@using System.Globalization
+@inherits Noxy.NET.Shared.UI.Abstractions.BaseComponentElementFluxor
+
+@* The colors of the library as a table, with a sub-tab for each type. The box, the count and the empty states are the ones of the other lists of the library. *@
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    <ColorSubTabs Tab="TabCurrent"/>
+
+    <LibraryList Kind="@AppTexts.NounColor" TotalCount="TotalCount" ShownCount="ShownCount" EmptyTitle="@EmptyTitle" EmptyDescription="@EmptyDescription" Search="@_query.Search" SearchChanged="ChangeSearch">
+        <Actions>
+            @if (IsOneType)
+            {
+                <Button class="action" Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@AppTexts.NewColor" title="@AppTexts.NewColor" @onclick="ClickAddHandler">
+                    <MaterialIcon Icon="add" Size="IconSizeEnum.ExtraSmall"/>
+                </Button>
+            }
+            else
+            {
+                <Button class="action" Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" aria-label="@AppTexts.NewColor" title="@AppTexts.NewColor" aria-haspopup="menu" popovertarget="@MenuID">
+                    <MaterialIcon Icon="add" Size="IconSizeEnum.ExtraSmall"/>
+                </Button>
+                <ContextMenu ID="@MenuID" ItemList="MenuItemList"/>
+            }
+        </Actions>
+        <Table>
+            <div class="table" style="@GridStyle" role="table" aria-label="@AppTexts.NounColor">
+                <div class="header" role="row">
+                    <div class="cell" role="columnheader">@AppTexts.ColumnValue</div>
+                    <SortHeaderCell class="cell sort" Direction="DirectionOf(ColorSortEnum.Name)" OnClick="() => ClickSortHandler(ColorSortEnum.Name)">@AppTexts.Name</SortHeaderCell>
+                    <SortHeaderCell class="cell sort" Direction="DirectionOf(ColorSortEnum.Usage)" OnClick="() => ClickSortHandler(ColorSortEnum.Usage)">@AppTexts.ColumnUsage</SortHeaderCell>
+                    @if (IsTypeShown)
+                    {
+                        <SortHeaderCell class="cell sort" Direction="DirectionOf(ColorSortEnum.Type)" OnClick="() => ClickSortHandler(ColorSortEnum.Type)">@AppTexts.ColumnType</SortHeaderCell>
+                    }
+                    <div class="cell" role="columnheader" aria-label="@AppTexts.Actions"></div>
+                </div>
+
+                @foreach (ColorListRow row in ShownList)
+                {
+                    <LibraryColorTableRow @key="row.Color.ID" Row="row" IsTypeShown="IsTypeShown"/>
+                }
+            </div>
+        </Table>
+    </LibraryList>
+</div>
+
+@code {
+
+    [Parameter, EditorRequired]
+    public ColorTabEnum? Tab { get; set; }
+    private ColorTabEnum TabCurrent => Tab ?? ColorTabEnum.All;
+
+    private const string MenuID = "library-color-new-menu";
+
+    // The tracks do not follow what the rows say, so the columns stay put: every value field is the same size, and the usage has room for "Used in 99 blocks" and its button.
+    private const string ValueTrack = "max-content";
+    private const string NameTrack = "minmax(0, 1fr)";
+    private const string UsageTrack = "11rem";
+    private const string TypeTrack = "8rem";
+    private const string MenuTrack = "var(--size-control-xs)";
+
+    // Kept while the sub-tab changes: the search and the sort stay as they were.
+    private ColorListQuery _query = ColorListQuery.Default;
+
+    private bool IsTypeShown => TabCurrent == ColorTabEnum.All;
+    private bool IsOneType => ColorTab.TypeOf(TabCurrent) is not null;
+    private string GridStyle => IsTypeShown
+            ? $"grid-template-columns: {ValueTrack} {NameTrack} {UsageTrack} {TypeTrack} {MenuTrack}"
+            : $"grid-template-columns: {ValueTrack} {NameTrack} {UsageTrack} {MenuTrack}";
+
+    private List<ColorListRow> AllList => [.. ColorCollectionSelection.Value.SelectMany(x => x.Value.Select(color => RowOf(x.Key, color)))];
+    private List<ColorListRow> ShownList => _query.Apply(AllList, AppTexts.UnnamedColor);
+
+    // The colors of the sub-tab, before the search.
+    private int TotalCount => (_query with { Search = string.Empty }).Apply(AllList, AppTexts.UnnamedColor).Count;
+    private int ShownCount => ShownList.Count;
+
+    // A library with no color at all says what a color is; a sub-tab with none, only that it has none. Null is the list's own title.
+    private bool IsTypeEmpty => IsOneType && AllList.Count > 0;
+    private string? EmptyTitle => IsTypeEmpty ? string.Format(AppTexts.NoColorOfType, ColorTab.TitleOf(TabCurrent).ToLower(CultureInfo.CurrentCulture)) : null;
+    private string? EmptyDescription => IsTypeEmpty ? null : AppTexts.AColorIsKeptHereAnd;
+
+    private List<ContextMenuItem> MenuItemList => [.. Enum.GetValues<FilterColorTypeEnum>().Select(type => ContextMenuItem.Item(string.Format(AppTexts.ColorOfType, type.ToText()), () => AddColor(type), icon: "palette"))];
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        ColorCollectionSelection.Select(LibrarySelectors.SelectColorCollection());
+    }
+
+    protected override void OnParametersSet()
+    {
+        base.OnParametersSet();
+        _query = _query.WithTab(TabCurrent);
+    }
+
+    private ColorListRow RowOf(FilterColorTypeEnum type, FilterColor color)
+    {
+        return new(type, color, StateLibrary.Value.Library.UsedBy(LibraryItemKindEnum.Color, color.ID).Count);
+    }
+
+    private SortDirectionEnum DirectionOf(ColorSortEnum sort) => TableSortDirection.Of(_query.Sort, sort);
+
+    private void ChangeSearch(string search) => _query = _query.WithSearch(search);
+
+    private void ClickSortHandler(ColorSortEnum sort) => _query = _query.WithSortClicked(sort);
+
+    private Task ClickAddHandler() => ColorTab.TypeOf(TabCurrent) is { } type ? AddColor(type) : Task.CompletedTask;
+
+    private Task AddColor(FilterColorTypeEnum type)
+    {
+        Dispatcher.Dispatch(new AddColorAction(type));
+        return Task.CompletedTask;
+    }
+
+}

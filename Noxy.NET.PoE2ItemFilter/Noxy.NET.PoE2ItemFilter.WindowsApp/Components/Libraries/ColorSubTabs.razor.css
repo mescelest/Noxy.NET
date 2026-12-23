@@ -1,0 +1,30 @@
+/* Under the tabs of the library and weaker than them: no line across the page, only one under the chosen one. */
+.ColorSubTabs {
+    display: flex;
+    flex: 0 0 auto;
+    column-gap: var(--size-gap-xxs);
+    padding-inline: var(--size-gap-md);
+    padding-block-start: var(--size-gap-xs);
+}
+
+.sub-tab {
+    padding: var(--size-gap-xxxs) var(--size-gap-xs);
+    border-bottom: var(--size-border-width-md) solid transparent;
+    color: var(--color-muted);
+    font: var(--font-label);
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.sub-tab:hover {
+    color: var(--color-complementary);
+}
+
+.sub-tab[data-selected] {
+    border-bottom-color: var(--color-complementary);
+    color: var(--color-complementary);
+}
+
+.sub-tab:focus-visible {
+    outline: var(--size-border-width-md) solid var(--color-highlight);
+}

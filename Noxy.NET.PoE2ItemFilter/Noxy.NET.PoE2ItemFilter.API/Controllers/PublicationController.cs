@@ -6,6 +6,7 @@ using Noxy.NET.PoE2ItemFilter.API.Configurations;
 using Noxy.NET.PoE2ItemFilter.API.Models;
 using Noxy.NET.PoE2ItemFilter.Application.Interfaces;
 using Noxy.NET.PoE2ItemFilter.Application.Models.Publications;
+using Noxy.NET.PoE2ItemFilter.Domain.Enums;
 
 namespace Noxy.NET.PoE2ItemFilter.API.Controllers;
 
@@ -42,6 +43,16 @@ public class PublicationController(IPublicationStore store, IPackageCodec codec,
             PublicationPublishStatusEnum.RootChanged => Problem(statusCode: StatusCodes.Status400BadRequest, title: "A publication is always of the same item."),
             _ => throw new InvalidEnumArgumentException(nameof(result.Status), (int)result.Status, typeof(PublicationPublishStatusEnum))
         };
+    }
+
+    [HttpGet]
+    public async Task<ActionResult<PublicationSearchResult>> Search(string? text, LibraryItemKindEnum? kind, bool mine, int page, CancellationToken cancellationToken)
+    {
+        // A link is nothing that is published, and a number is read as a kind even when it names none.
+        bool isKind = kind is null || Enum.IsDefined(kind.Value) && kind != LibraryItemKindEnum.Link;
+        if (!isKind || page < 0 || text?.Length > NameLengthLimit) return Problem(statusCode: StatusCodes.Status400BadRequest, title: "The search is not valid.");
+
+        return await store.Search(UserID, new(text ?? string.Empty, kind, mine, page), cancellationToken);
     }
 
     [HttpGet("{id:guid}")]

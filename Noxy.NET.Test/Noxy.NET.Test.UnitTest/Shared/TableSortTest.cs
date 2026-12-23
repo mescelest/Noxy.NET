@@ -1,6 +1,6 @@
-using Noxy.NET.MediaPlayer.Presentation.Models;
+using Noxy.NET.Shared.Models;
 
-namespace Noxy.NET.Test.MediaPlayer.Presentation;
+namespace Noxy.NET.Test.Shared;
 
 public class TableSortTest
 {

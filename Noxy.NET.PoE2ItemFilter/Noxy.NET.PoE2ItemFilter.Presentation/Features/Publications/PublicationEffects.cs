@@ -120,6 +120,7 @@ public class PublicationEffects(IPublicationRemote remote, IPackageCodec codec, 
             }
 
             dispatcher.Dispatch(new SubscribedAction(package, codec.HashOf(package.Export)));
+            toasts.ShowSuccess(string.Format(PresentationTexts.YouNowFollow, info.Name));
         });
     }
 

@@ -8,6 +8,9 @@ public sealed record FilterLocation(Guid? GroupID, Guid? BlockID, bool IsFromLib
     private const string LibraryGroupSegment = "groups";
     private const string LibraryBlockSegment = "blocks";
     private const string SettingsSegment = "settings";
+    private const string SearchSegment = "search";
+    private const string ViewQuery = "view";
+    private const string MineViewValue = "mine";
 
     // The addresses from before the editors moved into the library. They are read as before; the router sends them on to the new ones.
     private const string LegacyGroupSegment = "group";
@@ -15,12 +18,28 @@ public sealed record FilterLocation(Guid? GroupID, Guid? BlockID, bool IsFromLib
 
     private const string GroupQuery = "group";
     private const string FromQuery = "from";
+    private const string ColorTypeQuery = "type";
     private const string FromLibraryValue = "library";
 
     // The page of the library, which opens on its first tab.
     public const string LibraryPath = LibrarySegment;
 
+    // The search of publications, with everything one may see or only one's own.
+    public const string SearchPath = SearchSegment;
+    public const string SearchMinePath = $"{SearchSegment}?{ViewQuery}={MineViewValue}";
+
+    public static bool IsMineView(string? view) => view == MineViewValue;
+
+    public static string LinkToSearch(string relativePath) => PathOf(relativePath) == SearchSegment ? string.Empty : SearchSegment;
+
     public static string TabPath(LibraryTabEnum tab) => $"{LibrarySegment}/{LibraryTab.SegmentOf(tab)}";
+
+    public static string ColorTabPath(ColorTabEnum tab)
+    {
+        string path = TabPath(LibraryTabEnum.Colors);
+
+        return tab == ColorTabEnum.All ? path : $"{path}?{ColorTypeQuery}={ColorTab.SegmentOf(tab)}";
+    }
 
     public static string GroupPath(Guid groupID, bool isFromLibrary = false) => $"{LibrarySegment}/{LibraryGroupSegment}/{groupID}{QueryOf(null, isFromLibrary)}";
 

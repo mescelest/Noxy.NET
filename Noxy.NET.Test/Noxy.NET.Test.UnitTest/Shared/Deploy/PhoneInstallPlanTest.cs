@@ -15,7 +15,7 @@ public class PhoneInstallPlanTest : IDisposable
     private readonly string _adb;
     private readonly string _keyFolder;
     private readonly DeploySettings _settings;
-    private readonly PhoneToolFinders _finders = new(() => "keytool", _ => "apksigner.bat");
+    private readonly FakePhoneToolFinder _finder = new();
     private bool _makeApk = true;
     private string _signerSha1 = "aabbccdd";
 
@@ -56,7 +56,7 @@ public class PhoneInstallPlanTest : IDisposable
     private Task<RunReport> Run(bool install, string? keyFolder = null, string? apkFolder = null)
     {
         _local.OutputByPrefix["apksigner.bat verify"] = [$"Signer #1 certificate SHA-1 digest: {_signerSha1}"];
-        return new DeployRun(new()).Run(PhoneInstallPlan.Build(install, apkFolder ?? ApkFolder, keyFolder ?? _keyFolder, _finders),
+        return new DeployRun(new()).Run(PhoneInstallPlan.Build(install, apkFolder ?? ApkFolder, keyFolder ?? _keyFolder, _finder),
             new(new FakeRemoteSession(), _local, _settings, Path.Combine(_folder, "scratch"), _ => { }), _ => { }, CancellationToken.None);
     }
 

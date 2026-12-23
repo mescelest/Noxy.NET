@@ -1,0 +1,40 @@
+.PublicationView {
+    display: flex;
+    flex-flow: column;
+    align-items: flex-start;
+    row-gap: var(--size-gap-sm);
+}
+
+.head {
+    display: flex;
+    flex-flow: column;
+}
+
+.name {
+    margin: 0;
+    font-size: var(--size-text-h3);
+}
+
+.summary,
+.note {
+    color: var(--color-muted);
+    font: var(--font-label);
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--size-gap-xs);
+}
+
+.problem {
+    color: var(--color-error);
+}
+
+/* The page scrolls here, not the list on its own as in a dialog. */
+.PublicationView ::deep > .DiffList {
+    align-self: stretch;
+    max-height: none;
+    overflow: visible;
+}

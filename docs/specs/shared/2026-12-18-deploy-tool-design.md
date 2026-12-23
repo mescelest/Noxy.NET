@@ -172,3 +172,10 @@ with spaces; the settings file round trip; the shell and run reducers. By hand, 
 - Finding the repository folder, the icons, the exact step texts, and the dialogs (host key, password, confirm) from the existing dialog components.
 - Whether a step is a class each or a few classes with parameters, following "logical classes, not helpers".
 - How the status of the phone page refreshes (on open and after a run is enough).
+
+## Built
+
+### Start the database over (2026-12-23)
+
+A server action for every application: stop the service, publish and upload the app (ticked), copy the database and its write-ahead file aside on the server, make an empty database here from the migrations, upload it, start the service. The confirm dialog says
+that everything in the database is deleted. Not tried against a server.

@@ -48,6 +48,7 @@ public class PublicationEndpointTest : IDisposable
     [InlineData("GET", "/publisher")]
     [InlineData("PUT", "/publisher")]
     [InlineData("POST", "/publications")]
+    [InlineData("GET", "/publications")]
     [InlineData("GET", "/publications/00000000-0000-0000-0000-000000000001")]
     [InlineData("GET", "/publications/00000000-0000-0000-0000-000000000001/versions/1")]
     [InlineData("POST", "/publications/latest")]
@@ -194,5 +195,86 @@ public class PublicationEndpointTest : IDisposable
 
         Assert.Equal([shown.ID], (await response.Content.ReadFromJsonAsync<List<PublicationInfo>>(Token))!.Select(x => x.ID));
         Assert.Equal(HttpStatusCode.BadRequest, tooMany.StatusCode);
+    }
+
+    private static async Task<PublicationSearchResult> Search(HttpClient client, string query = "") => (await client.GetFromJsonAsync<PublicationSearchResult>($"/publications?{query}", Token))!;
+
+    [Fact]
+    public async Task Search_All_FindsOthersByPartOfTheName_WhateverTheCase()
+    {
+        using HttpClient owner = await Publisher("Kim");
+        using HttpClient other = await _factory.SignUpInvited(owner, "other@example.com");
+        PublicationInfo mine = await Published(owner, Publish(Guid.CreateVersion7(), name: "Ærlig Rares"));
+        await Published(owner, Publish(Guid.CreateVersion7(), name: "Currency"));
+
+        PublicationInfo found = Assert.Single((await Search(other, $"text={Uri.EscapeDataString("  ærlig ")}")).List);
+
+        Assert.Equal((mine.ID, "Kim", false), (found.ID, found.PublisherName, found.IsOwner));
+    }
+
+    [Fact]
+    public async Task Search_NewestFirst()
+    {
+        using HttpClient owner = await Publisher();
+        Guid rootID = Guid.CreateVersion7();
+        PublicationInfo first = await Published(owner, Publish(rootID, name: "A"));
+        PublicationInfo second = await Published(owner, Publish(Guid.CreateVersion7(), name: "B"));
+        List<Guid> before = [.. (await Search(owner)).List.Select(x => x.ID)];
+
+        await Published(owner, Publish(rootID, first.ID, 1, "A"));
+
+        Assert.Equal([second.ID, first.ID], before);
+        Assert.Equal([first.ID, second.ID], (await Search(owner)).List.Select(x => x.ID));
+    }
+
+    [Fact]
+    public async Task Search_Kind_KeepsOnlyThatKind()
+    {
+        using HttpClient owner = await Publisher();
+        PublicationInfo group = await Published(owner, Publish(Guid.CreateVersion7()));
+
+        Assert.Equal([group.ID], (await Search(owner, "kind=Group")).List.Select(x => x.ID));
+        Assert.Empty((await Search(owner, "kind=Block")).List);
+    }
+
+    [Fact]
+    public async Task Search_Unpublished_IsInMineOnly()
+    {
+        using HttpClient owner = await Publisher("Kim");
+        using HttpClient other = await _factory.SignUpInvited(owner, "other@example.com");
+        PublicationInfo mine = await Published(owner, Publish(Guid.CreateVersion7()));
+        using HttpResponseMessage unpublish = await owner.DeleteAsync($"/publications/{mine.ID}", Token);
+
+        Assert.Empty((await Search(owner)).List);
+        Assert.Empty((await Search(other)).List);
+        Assert.Empty((await Search(other, "mine=true")).List);
+        Assert.True(Assert.Single((await Search(owner, "mine=true")).List).IsWithdrawn);
+    }
+
+    [Fact]
+    public async Task Search_Pages()
+    {
+        using HttpClient owner = await Publisher();
+        for (int i = 0; i < 51; i++) await Published(owner, Publish(Guid.CreateVersion7(), name: $"G{i}"));
+
+        PublicationSearchResult first = await Search(owner);
+        PublicationSearchResult second = await Search(owner, "page=1");
+
+        Assert.Equal((50, true), (first.List.Count, first.HasMore));
+        Assert.Equal((1, false), (second.List.Count, second.HasMore));
+    }
+
+    [Theory]
+    [InlineData("page=-1")]
+    [InlineData("kind=Link")]
+    [InlineData("kind=99")]
+    [InlineData("text=TOOLONG")]
+    public async Task Search_BadRequest_Is400(string query)
+    {
+        using HttpClient owner = await Publisher();
+
+        using HttpResponseMessage response = await owner.GetAsync($"/publications?{query.Replace("TOOLONG", new string('n', 257))}", Token);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 }

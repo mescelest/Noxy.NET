@@ -1,0 +1,32 @@
+@inject IState<PublicationSearchState> StateSearch
+@inject IDispatcher Dispatcher
+@inherits Noxy.NET.Shared.UI.Abstractions.BaseComponentElementFluxor
+
+@* What getting your own publication back would change here, before it does. Open while there is something to show. *@
+<Dialog @attributes="AdditionalAttributes" class="@CssClass" Size="DialogSizeEnum.Medium" HasCloseButton="false" Open="IsOpen" OpenChanged="ChangeOpenHandler">
+    <h2 class="title">@AppTexts.GetItBack</h2>
+    @if (Preview is { } preview)
+    {
+        <p class="explanation">@AppTexts.GettingItBackReplaces</p>
+        <DiffList EntryList="preview.EntryList"/>
+        <div class="actions">
+            <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" @onclick="ClickCancelHandler">@AppTexts.Cancel</Button>
+            <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" @onclick="ClickAcceptHandler">@AppTexts.GetItBack</Button>
+        </div>
+    }
+</Dialog>
+
+@code {
+
+    private RestorePreview? Preview => StateSearch.Value.Restore;
+    private bool IsOpen => Preview is not null;
+
+    private void ChangeOpenHandler(bool isOpen)
+    {
+        if (!isOpen && IsOpen) Dispatcher.Dispatch(new DismissRestoreAction());
+    }
+
+    private void ClickCancelHandler() => Dispatcher.Dispatch(new DismissRestoreAction());
+    private void ClickAcceptHandler() => Dispatcher.Dispatch(new AcceptRestoreAction());
+
+}

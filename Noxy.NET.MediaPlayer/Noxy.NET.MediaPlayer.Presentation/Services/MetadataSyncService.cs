@@ -12,9 +12,9 @@ public class MetadataSyncService : IMetadataSyncService
 
     public MetadataSyncService(IApiClient clientApi, IMetadataListStore storeMetadataList)
     {
-        _artistList = new(storeMetadataList.Artist, clientApi.GetArtistList, x => x.ID, x => x.TimeModified);
-        _albumList = new(storeMetadataList.Album, clientApi.GetAlbumList, x => x.ID, x => x.TimeModified);
-        _genreList = new(storeMetadataList.Genre, clientApi.GetGenreList, x => x.ID, x => x.TimeModified);
+        _artistList = new(storeMetadataList.Artist, clientApi, x => x.ID, x => x.TimeModified);
+        _albumList = new(storeMetadataList.Album, clientApi, x => x.ID, x => x.TimeModified);
+        _genreList = new(storeMetadataList.Genre, clientApi, x => x.ID, x => x.TimeModified);
 
         _artistList.Changed += RaiseChanged;
         _albumList.Changed += RaiseChanged;

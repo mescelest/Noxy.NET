@@ -318,6 +318,18 @@ public static class LibraryReducers
     }
 
     [ReducerMethod]
+    public static LibraryState ReduceCopied(LibraryState state, CopiedAction action)
+    {
+        return Replaced(state, LibrarySubscription.AddCopy(state.Library, action.Package).Library, state.OpenFilterID);
+    }
+
+    [ReducerMethod]
+    public static LibraryState ReduceRestored(LibraryState state, RestoredAction action)
+    {
+        return Replaced(state, LibraryPublishing.WithRestored(state.Library, action.Package, action.Hash), state.OpenFilterID);
+    }
+
+    [ReducerMethod]
     public static LibraryState ReduceUpdateAccepted(LibraryState state, UpdateAcceptedAction action)
     {
         return Replaced(state, LibrarySubscription.Update(state.Library, action.LinkID, action.Package, action.Hash), state.OpenFilterID);

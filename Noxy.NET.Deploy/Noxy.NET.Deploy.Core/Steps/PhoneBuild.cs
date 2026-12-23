@@ -1,9 +1,9 @@
-using Noxy.NET.Deploy.Services;
+using Noxy.NET.Deploy.Interfaces;
 
 namespace Noxy.NET.Deploy.Steps;
 
 // What the steps of one phone build hand on to each other.
-public class PhoneBuild(string keyFolder, PhoneToolFinders finders)
+public class PhoneBuild(string keyFolder, IPhoneToolFinder finder)
 {
     public const string PublishFolderName = "phone-publish";
     public const string ApkName = "com.noxy.net.mediaplayer-Signed.apk";
@@ -19,7 +19,7 @@ public class PhoneBuild(string keyFolder, PhoneToolFinders finders)
     // A trailing backslash would escape the quote around the path when it is handed to dotnet.
     public string KeyFolder { get; } = keyFolder.TrimEnd('\\', '/');
 
-    public PhoneToolFinders Finders { get; } = finders;
+    public IPhoneToolFinder Finder { get; } = finder;
     public string Keystore => Path.Combine(KeyFolder, KeystoreName);
     public string PasswordFile => Path.Combine(KeyFolder, PasswordName);
 
