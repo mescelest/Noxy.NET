@@ -2,7 +2,6 @@ using System.IO.Compression;
 using System.Net;
 using System.Text;
 using Noxy.NET.MediaPlayer.Domain.Responses.Lyrics;
-using Noxy.NET.MediaPlayer.Presentation.Exceptions;
 using Noxy.NET.MediaPlayer.Presentation.Interfaces.Services;
 using Noxy.NET.MediaPlayer.Presentation.Models;
 using Noxy.NET.MediaPlayer.Presentation.Services;
@@ -247,7 +246,7 @@ public class ExportServiceTest
 
         Assert.Empty(_saver.AskedList);
         Assert.Empty(_api.TaggedFileRequestList);
-        Assert.Equal(PresentationTexts.ActionMessageOffline, result.Message);
+        Assert.Equal(ClientTexts.ActionMessageOffline, result.Message);
         Assert.Equal([id], result.FailedIDList);
     }
 

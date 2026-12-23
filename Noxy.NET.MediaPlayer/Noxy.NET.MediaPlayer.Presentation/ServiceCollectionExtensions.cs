@@ -13,15 +13,14 @@ public static class ServiceCollectionExtensions
 {
     extension(IServiceCollection services)
     {
-        // The app still has to register ISessionStorage, IServerAddressStorage, IGoogleSignInService, IMetadataStore, IFileStore and IAudioPlayer.
+        // The app still has to register ClientIdentity, IKeyValueStore, ISecretStore, IGoogleSignInService, IMetadataStore, IFileStore and IAudioPlayer.
         public IServiceCollection AddPresentation()
         {
             services.TryAddSingleton(TimeProvider.System);
-            services.AddHttpClient<IAuthApiClient, AuthApiClient>(client => client.Timeout = TimeSpan.FromSeconds(PresentationConstants.HttpTimeoutSeconds));
+            services.AddSingleton(new ClientKeys(PresentationConstants.ServerAddressKey, PresentationConstants.ServerAddressListKey, PresentationConstants.RefreshTokenKey, PresentationConstants.SignInMethodKey));
+            services.AddSharedClient();
             // The time limit is kept per request by the client itself, so an upload can take longer than a normal call.
             services.AddHttpClient<IApiClient, ApiClient>(client => client.Timeout = Timeout.InfiniteTimeSpan);
-            services.AddSingleton<ISessionService, SessionService>();
-            services.AddSingleton<ServerAddressCheck>();
             services.AddSingleton<LyricsLookupFieldStorage>();
             services.AddSingleton<IAdminService, AdminService>();
             services.AddSingleton<ISyncService, SyncService>();

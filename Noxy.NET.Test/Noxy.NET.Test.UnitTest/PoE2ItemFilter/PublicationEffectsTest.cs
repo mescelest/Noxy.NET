@@ -21,7 +21,7 @@ public class PublicationEffectsTest
     private readonly PackageCodec _codec = new(new FakeBaseTypeCatalog(SampleGameData.Seed));
     private readonly FakeState<LibraryState> _library = new(new LibraryState { Library = new Library().WithBlock(Block).WithGroup(Group) });
     private readonly FakeState<PublicationState> _publications = new(new PublicationState());
-    private readonly FakeAccountStorage _account = new() { Data = new("http://server", "a@example.com", "token", true, 0) };
+    private readonly FakeAccountStorage _account = new() { Data = new("http://server", "a@example.com", "token", true) };
     private readonly ToastService _toasts = new(TimeProvider.System);
 
     private PublicationEffects Effects => new(_remote, _codec, _account, _library, _publications, _toasts);
@@ -194,7 +194,7 @@ public class PublicationEffectsTest
     public async Task AccountReadAgain_DoesNotAskTheServerAgain()
     {
         PublicationEffects effects = Effects;
-        AccountLoadedAction loaded = new(new("http://server", "a@example.com", "token", true, 0));
+        AccountLoadedAction loaded = new(new("http://server", "a@example.com", "token", true));
 
         await effects.HandleAccountLoaded(loaded, _dispatcher);
         await effects.HandleAccountLoaded(loaded, _dispatcher);

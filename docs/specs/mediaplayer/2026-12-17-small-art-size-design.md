@@ -62,7 +62,7 @@ show art small cuts all three.
 ## Constraints
 
 - Repository conventions apply: one class per file, no `!`, enums end in `Enum`, never commit (`git add` new files), no inline logic in markup, parameter defaults as the project's rules say.
-- The server must be deployed for the small size to arrive (`Noxy.NET.MediaPlayer/deploy/deploy.ps1`; the user runs it, or says to).
+- The server must be deployed for the small size to arrive (Noxy Deploy; the user runs it, or says to).
 
 ## How it is checked
 

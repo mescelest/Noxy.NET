@@ -10,6 +10,10 @@ public class LibraryStore(string folder, IFilterStore filterStore, IBaseTypeCata
     private const string FileName = "library.json";
     private const string FileNameDamaged = "library.damaged.json";
 
+    // Another program (a backup, a virus scan) usually lets go of the file within a moment.
+    private const int ReadAttempts = 3;
+    private const int ReadDelayMilliseconds = 100;
+
     private readonly JsonSerializerOptions _options = StoreJson.Options(catalog);
 
     // One write at a time: two slow writes would share the temporary file.
@@ -23,22 +27,33 @@ public class LibraryStore(string folder, IFilterStore filterStore, IBaseTypeCata
 
         try
         {
-            Library? library = JsonSerializer.Deserialize<Library>(await File.ReadAllTextAsync(PathLibrary), _options);
+            Library? library = JsonSerializer.Deserialize<Library>(await ReadText().ConfigureAwait(false), _options);
             if (library is not null) return library;
         }
         catch (JsonException)
         {
             // Falls through: the file is not a library.
         }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-        {
-            // Not readable now. The file is left where it is, as it may be fine once the other program lets go.
-            return new Library();
-        }
 
         KeepDamaged();
 
         return new Library();
+    }
+
+    // A file that cannot be read throws, and is not passed on as an empty library, which would be written over it.
+    private async Task<string> ReadText()
+    {
+        for (int attempt = 1;; attempt++)
+        {
+            try
+            {
+                return await File.ReadAllTextAsync(PathLibrary).ConfigureAwait(false);
+            }
+            catch (IOException) when (attempt < ReadAttempts)
+            {
+                await Task.Delay(ReadDelayMilliseconds).ConfigureAwait(false);
+            }
+        }
     }
 
     // The file as it is, under a name of its own: it is about to be replaced by the server's.

@@ -45,4 +45,8 @@
         <Using Include="Noxy.NET.Shared.Accounts"/>
     </ItemGroup>
 
+    <ItemGroup>
+        <Using Include="Noxy.NET.Shared.Client"/>
+    </ItemGroup>
+
 </Project>

@@ -87,15 +87,6 @@ namespace Noxy.NET.PoE2ItemFilter.Storage.Resources {
         }
         
         /// <summary>
-        ///     Looks up a localized string similar to The library was changed on another device while you had unsent changes. Those are kept in a copy beside the library file..
-        /// </summary>
-        public static string TheLibraryWasChangedOnAnother {
-            get {
-                return ResourceManager.GetString("TheLibraryWasChangedOnAnother", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///     Looks up a localized string similar to The server could not be reached..
         /// </summary>
         public static string TheServerCouldNotBeReached {
@@ -119,6 +110,24 @@ namespace Noxy.NET.PoE2ItemFilter.Storage.Resources {
         public static string YouAreSignedOutSignIn {
             get {
                 return ResourceManager.GetString("YouAreSignedOutSignIn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to {0} (copy).
+        /// </summary>
+        public static string Copy {
+            get {
+                return ResourceManager.GetString("Copy", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to The library on the server was taken. What was on this computer is kept in a copy beside the library file..
+        /// </summary>
+        public static string TheServersLibraryWasTaken {
+            get {
+                return ResourceManager.GetString("TheServersLibraryWasTaken", resourceCulture);
             }
         }
     }

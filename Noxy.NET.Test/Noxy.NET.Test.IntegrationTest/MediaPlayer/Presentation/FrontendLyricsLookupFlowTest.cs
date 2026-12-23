@@ -3,7 +3,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Noxy.NET.MediaPlayer.Application.Interfaces.Services;
 using Noxy.NET.MediaPlayer.Application.Requests.Lyrics;
 using Noxy.NET.MediaPlayer.Domain.Responses.Lyrics;
-using Noxy.NET.MediaPlayer.Presentation.Exceptions;
 using Noxy.NET.MediaPlayer.Presentation.Services;
 using Noxy.NET.Test.MediaPlayer.Fakes;
 using Noxy.NET.Test.MediaPlayer.Fixtures;

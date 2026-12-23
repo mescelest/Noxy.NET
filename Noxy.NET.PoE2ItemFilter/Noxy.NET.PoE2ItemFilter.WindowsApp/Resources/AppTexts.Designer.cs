@@ -2092,5 +2092,149 @@ namespace Noxy.NET.PoE2ItemFilter.WindowsApp.Resources {
                 return ResourceManager.GetString("SignInWithGoogle", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Resolve.
+        /// </summary>
+        public static string Resolve {
+            get {
+                return ResourceManager.GetString("Resolve", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to {0} between this device and the server. Nothing is sent until you choose..
+        /// </summary>
+        public static string ChangedHereAndOnTheServer {
+            get {
+                return ResourceManager.GetString("ChangedHereAndOnTheServer", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to conflict.
+        /// </summary>
+        public static string NounConflict {
+            get {
+                return ResourceManager.GetString("NounConflict", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Unnamed item.
+        /// </summary>
+        public static string UnnamedItem {
+            get {
+                return ResourceManager.GetString("UnnamedItem", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Here.
+        /// </summary>
+        public static string Here {
+            get {
+                return ResourceManager.GetString("Here", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to On the server.
+        /// </summary>
+        public static string OnTheServer {
+            get {
+                return ResourceManager.GetString("OnTheServer", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Keep mine.
+        /// </summary>
+        public static string KeepMine {
+            get {
+                return ResourceManager.GetString("KeepMine", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Take theirs.
+        /// </summary>
+        public static string TakeTheirs {
+            get {
+                return ResourceManager.GetString("TakeTheirs", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Keep both.
+        /// </summary>
+        public static string KeepBoth {
+            get {
+                return ResourceManager.GetString("KeepBoth", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Apply.
+        /// </summary>
+        public static string Apply {
+            get {
+                return ResourceManager.GetString("Apply", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Changed here and on the server..
+        /// </summary>
+        public static string ChangedHereAndElsewhere {
+            get {
+                return ResourceManager.GetString("ChangedHereAndElsewhere", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Deleted here, but the server now uses it in: {0}.
+        /// </summary>
+        public static string DeletedHereUsedOnTheServer {
+            get {
+                return ResourceManager.GetString("DeletedHereUsedOnTheServer", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Deleted here, changed on the server..
+        /// </summary>
+        public static string DeletedHereChangedOnTheServer {
+            get {
+                return ResourceManager.GetString("DeletedHereChangedOnTheServer", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Deleted on the server, but used here by: {0}.
+        /// </summary>
+        public static string DeletedOnTheServerUsedHere {
+            get {
+                return ResourceManager.GetString("DeletedOnTheServerUsedHere", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Deleted on the server, changed here..
+        /// </summary>
+        public static string DeletedOnTheServerChangedHere {
+            get {
+                return ResourceManager.GetString("DeletedOnTheServerChangedHere", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Try again.
+        /// </summary>
+        public static string TryAgain {
+            get {
+                return ResourceManager.GetString("TryAgain", resourceCulture);
+            }
+        }
     }
 }

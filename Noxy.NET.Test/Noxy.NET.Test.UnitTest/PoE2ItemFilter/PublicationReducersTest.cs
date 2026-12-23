@@ -61,11 +61,11 @@ public class PublicationReducersTest
     [Fact]
     public void AccountLoaded_AgainForTheSameAccount_KeepsWhatIsKnown()
     {
-        AccountLoadedAction loaded = new(new("http://server", "a@example.com", "token", true, 0));
+        AccountLoadedAction loaded = new(new("http://server", "a@example.com", "token", true));
         PublicationState signedIn = PublicationReducers.ReduceAccountLoaded(new(), loaded) with { IsPublisherNameKnown = true, IsPublished = true };
 
         // A sync that reports a problem reads the account again.
-        PublicationState again = PublicationReducers.ReduceAccountLoaded(signedIn, new(new("http://server", "a@example.com", "new token", true, 1)));
+        PublicationState again = PublicationReducers.ReduceAccountLoaded(signedIn, new(new("http://server", "a@example.com", "new token", true)));
 
         Assert.True(again.IsPublisherNameKnown);
         Assert.True(again.IsPublished);
@@ -74,9 +74,9 @@ public class PublicationReducersTest
     [Fact]
     public void AccountLoaded_ForAnotherAccount_ForgetsWhatWasKnown()
     {
-        PublicationState signedIn = PublicationReducers.ReduceAccountLoaded(new(), new(new("http://server", "a@example.com", "token", true, 0))) with { IsPublisherNameKnown = true };
+        PublicationState signedIn = PublicationReducers.ReduceAccountLoaded(new(), new(new("http://server", "a@example.com", "token", true))) with { IsPublisherNameKnown = true };
 
-        Assert.False(PublicationReducers.ReduceAccountLoaded(signedIn, new(new("http://server", "b@example.com", "token", true, 0))).IsPublisherNameKnown);
+        Assert.False(PublicationReducers.ReduceAccountLoaded(signedIn, new(new("http://server", "b@example.com", "token", true))).IsPublisherNameKnown);
         Assert.False(PublicationReducers.ReduceAccountLoaded(signedIn, new(null)).IsPublisherNameKnown);
     }
 

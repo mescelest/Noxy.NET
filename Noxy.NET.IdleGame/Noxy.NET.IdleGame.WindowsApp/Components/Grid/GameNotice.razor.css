@@ -1,0 +1,6 @@
+.GameNotice {
+    display: flex;
+    align-items: center;
+    column-gap: var(--size-gap-sm);
+    color: var(--color-error);
+}

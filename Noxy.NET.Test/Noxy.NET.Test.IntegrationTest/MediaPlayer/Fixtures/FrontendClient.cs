@@ -1,6 +1,7 @@
 using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.Logging.Abstractions;
 using Noxy.NET.MediaPlayer.Application.Services;
+using Noxy.NET.MediaPlayer.Domain.Declarations;
 using Noxy.NET.MediaPlayer.Presentation.Services;
 using Noxy.NET.MediaPlayer.Storage;
 using Noxy.NET.MediaPlayer.Storage.Stores;
@@ -24,7 +25,7 @@ public sealed class FrontendClient : IAsyncDisposable
         FakeServerAddressStorage storageServerAddress = new(factory.Server.BaseAddress.ToString().TrimEnd('/'));
 
         Store = new(Path.Combine(folder, StorageConstants.MetadataDatabaseFileName));
-        Session = new(new AuthApiClient(httpClient, storageServerAddress), new FakeGoogleSignInService(), sessionStorage, storageServerAddress, Time);
+        Session = new(new AuthApiClient(httpClient, storageServerAddress, new ClientIdentity("Test", ServerIdentity.Name)), new FakeGoogleSignInService(), sessionStorage, storageServerAddress, Time);
         Api = new(httpClient, Session, storageServerAddress);
         Sync = new(Api, Store);
         SettingService = new(Api, Store.Setting);

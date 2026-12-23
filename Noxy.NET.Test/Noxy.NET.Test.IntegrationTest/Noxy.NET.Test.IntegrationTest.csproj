@@ -24,6 +24,8 @@
     </ItemGroup>
 
     <ItemGroup>
+        <ProjectReference Include="..\..\Noxy.NET.IdleGame\Noxy.NET.IdleGame.API\Noxy.NET.IdleGame.API.csproj"/>
+        <ProjectReference Include="..\..\Noxy.NET.IdleGame\Noxy.NET.IdleGame.Storage\Noxy.NET.IdleGame.Storage.csproj"/>
         <ProjectReference Include="..\..\Noxy.NET.MediaPlayer\Noxy.NET.MediaPlayer.Application\Noxy.NET.MediaPlayer.Application.csproj"/>
         <ProjectReference Include="..\..\Noxy.NET.MediaPlayer\Noxy.NET.MediaPlayer.Persistence\Noxy.NET.MediaPlayer.Persistence.csproj"/>
         <ProjectReference Include="..\..\Noxy.NET.MediaPlayer\Noxy.NET.MediaPlayer.API\Noxy.NET.MediaPlayer.API.csproj"/>
@@ -72,6 +74,14 @@
         <Using Include="Noxy.NET.Shared.Server.Tables"/>
         <Using Include="Noxy.NET.Shared.Server.Repositories"/>
         <Using Include="Noxy.NET.Shared.Server.Controllers"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <Using Include="Noxy.NET.Shared.Client"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <Compile Include="..\Noxy.NET.Test.UnitTest\SharedClient\MemoryStores.cs" Link="IdleGame\MemoryStores.cs"/>
     </ItemGroup>
 
 </Project>

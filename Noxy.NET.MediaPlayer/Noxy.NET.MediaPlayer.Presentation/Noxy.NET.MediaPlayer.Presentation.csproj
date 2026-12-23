@@ -34,12 +34,17 @@
     </ItemGroup>
 
     <ItemGroup>
+        <ProjectReference Include="..\..\Shared\Noxy.NET.Shared.Client\Noxy.NET.Shared.Client.csproj"/>
         <ProjectReference Include="..\Noxy.NET.MediaPlayer.Application\Noxy.NET.MediaPlayer.Application.csproj"/>
         <ProjectReference Include="..\Noxy.NET.MediaPlayer.Domain\Noxy.NET.MediaPlayer.Domain.csproj"/>
     </ItemGroup>
 
     <ItemGroup>
         <Using Include="Noxy.NET.Shared.Accounts"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <Using Include="Noxy.NET.Shared.Client"/>
     </ItemGroup>
 
 </Project>

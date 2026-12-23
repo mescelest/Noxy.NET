@@ -1,0 +1,29 @@
+@inject IState<SyncState> StateSync
+@inherits Noxy.NET.Shared.UI.Abstractions.BaseComponentElementFluxor
+
+@* Says that this device and the server changed the same things, for as long as the user has not chosen. *@
+@if (IsShown)
+{
+    <div @attributes="AdditionalAttributes" class="@CssClass" role="status">
+        <MaterialIcon Icon="warning" Size="IconSizeEnum.Small"/>
+        <p class="text">@Text</p>
+        <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" @onclick="ClickResolveHandler">@AppTexts.Resolve</Button>
+    </div>
+
+    @if (_isOpen)
+    {
+        <ConflictDialog @bind-Open="_isOpen"/>
+    }
+}
+
+@code {
+
+    private bool _isOpen;
+
+    private int Count => StateSync.Value.ConflictList.Count;
+    private bool IsShown => Count > 0;
+    private string Text => string.Format(AppTexts.ChangedHereAndOnTheServer, CountText.Of(Count, AppTexts.NounConflict));
+
+    private void ClickResolveHandler() => _isOpen = true;
+
+}

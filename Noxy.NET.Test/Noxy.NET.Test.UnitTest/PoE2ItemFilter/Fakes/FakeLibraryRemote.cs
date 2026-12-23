@@ -12,6 +12,7 @@ public class FakeLibraryRemote : ILibraryRemote
     public long Revision { get; private set; }
     public int CallCount { get; private set; }
     public bool IsDown { get; set; }
+    public bool IsPushDown { get; set; }
     public IReadOnlyList<LibraryItem> ItemList => [.. _items.Values.OrderBy(x => x.ItemID)];
 
     public Task<LibrarySnapshot> Read()
@@ -23,10 +24,18 @@ public class FakeLibraryRemote : ILibraryRemote
     public Task<PushResult> Push(LibraryPush push)
     {
         Call();
+        if (IsPushDown) throw new RemoteException("The server could not be reached.");
         if (push.BaseRevision != Revision) return Task.FromResult(new PushResult(false, Revision));
 
         Put([.. push.ChangeList]);
         return Task.FromResult(new PushResult(true, Revision));
+    }
+
+    // As a database made anew would be.
+    public void Clear()
+    {
+        _items.Clear();
+        Revision = 0;
     }
 
     // As another device would.

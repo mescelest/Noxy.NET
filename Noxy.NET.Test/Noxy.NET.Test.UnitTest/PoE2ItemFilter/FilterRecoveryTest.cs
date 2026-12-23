@@ -15,7 +15,7 @@ public class FilterRecoveryTest
 
     public FilterRecoveryTest()
     {
-        _effects = new(_store);
+        _effects = new(_store, _libraryStore);
     }
 
     private static RecoveryCopy CopyOf(string name) => new(new Library().WithFilter(new Filter { Name = name }), DateTimeOffset.UtcNow);
@@ -49,35 +49,50 @@ public class FilterRecoveryTest
     }
 
     [Fact]
-    public async Task Check_NoCopy_DispatchesNothing()
+    public async Task Check_NoCopy_LoadsTheLibrary()
     {
         await _effects.HandleCheck(new(), _dispatcher);
 
-        Assert.Empty(_dispatcher.DispatchedList);
+        Assert.IsType<LibraryLoadAction>(Assert.Single(_dispatcher.DispatchedList));
     }
 
     [Fact]
-    public async Task Restore_ReplacesTheLibrary_AndDeletesTheCopy()
+    public async Task Restore_WritesTheCopy_DeletesIt_AndLoads()
     {
         RecoveryCopy copy = CopyOf("A");
         _store.Copy = copy;
 
         await _effects.HandleRestore(new(copy), _dispatcher);
 
-        Assert.Same(copy.Library, Assert.IsType<ReplaceLibraryAction>(Assert.Single(_dispatcher.DispatchedList)).Library);
+        Assert.Same(copy.Library, Assert.Single(_libraryStore.WrittenList));
+        Assert.IsType<LibraryLoadAction>(Assert.Single(_dispatcher.DispatchedList));
         Assert.Equal(1, _store.DeleteCount);
         Assert.Null(_store.Copy);
     }
 
     [Fact]
-    public async Task Discard_DeletesTheCopy_AndChangesNoFilter()
+    public async Task Restore_ThatCannotBeWritten_KeepsTheCopy_AndStillLoads()
+    {
+        RecoveryCopy copy = CopyOf("A");
+        _store.Copy = copy;
+        _libraryStore.WriteFailure = new IOException("locked");
+
+        await _effects.HandleRestore(new(copy), _dispatcher);
+
+        Assert.Same(copy, _store.Copy);
+        Assert.IsType<LibraryLoadAction>(Assert.Single(_dispatcher.DispatchedList));
+    }
+
+    [Fact]
+    public async Task Discard_DeletesTheCopy_AndLoads()
     {
         _store.Copy = CopyOf("A");
 
         await _effects.HandleDiscard(new(), _dispatcher);
 
         Assert.Equal(1, _store.DeleteCount);
-        Assert.Empty(_dispatcher.DispatchedList);
+        Assert.Empty(_libraryStore.WrittenList);
+        Assert.IsType<LibraryLoadAction>(Assert.Single(_dispatcher.DispatchedList));
     }
 
     #endregion -- Effects --

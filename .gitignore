@@ -370,6 +370,3 @@ docs/temp/brainstorm/
 docs/temp/sdd/
 docs/temp/ledger-*.md
 .superpowers/
-
-# Per-machine settings of the MediaPlayer deploy script
-Noxy.NET.MediaPlayer/deploy/deploy.config.json

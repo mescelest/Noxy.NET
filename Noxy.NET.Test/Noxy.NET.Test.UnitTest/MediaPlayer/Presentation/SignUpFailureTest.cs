@@ -1,8 +1,4 @@
 using System.Net;
-using Noxy.NET.MediaPlayer.Presentation.Declarations;
-using Noxy.NET.MediaPlayer.Presentation.Enums;
-using Noxy.NET.MediaPlayer.Presentation.Exceptions;
-using Noxy.NET.MediaPlayer.Presentation.Models;
 
 namespace Noxy.NET.Test.MediaPlayer.Presentation;
 

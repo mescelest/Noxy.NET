@@ -118,3 +118,5 @@ public record ImportGroupExportAction(LibraryExport Export);
 public record ImportBlockExportAction(Guid GroupID, LibraryExport Export);
 
 #endregion -- Files --
+
+public record LibraryLoadFailedAction(string Problem);

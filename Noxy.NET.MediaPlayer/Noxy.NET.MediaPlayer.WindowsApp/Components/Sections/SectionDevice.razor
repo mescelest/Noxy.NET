@@ -73,7 +73,7 @@
     private int _onDeviceCount;
     private StorageEstimate? _estimate;
 
-    private string? OfflineReason => ServiceSync.IsOffline ? PresentationTexts.ActionMessageOffline : null;
+    private string? OfflineReason => ServiceSync.IsOffline ? ClientTexts.ActionMessageOffline : null;
     private bool IsOffline => OfflineReason is not null;
     private string RefreshTitle => OfflineReason ?? AppTexts.DeviceRefreshLibrary;
     private string OnDeviceText => $"{_onDeviceCount} of {_mediaCount}";

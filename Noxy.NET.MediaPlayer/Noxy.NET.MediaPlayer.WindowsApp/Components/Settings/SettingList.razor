@@ -81,7 +81,7 @@
         ? [.. _settingList.Where(x => x.Key is not (SettingKey.Shuffle or SettingKey.Repeat))]
         : [.. KeyList.Select(key => _settingList.FirstOrDefault(x => x.Key == key)).OfType<ResponseSetting>()];
 
-    private string? OfflineReason => ServiceSync.IsOffline ? PresentationTexts.ActionMessageOffline : null;
+    private string? OfflineReason => ServiceSync.IsOffline ? ClientTexts.ActionMessageOffline : null;
     private bool IsOffline => OfflineReason is not null;
     private List<string> OfflineMessageList => [string.Format(AppTexts.SettingOfflineReadOnly, OfflineReason)];
     private Task SaveText(ResponseSetting setting, string? text) => Save(setting, text ?? string.Empty);

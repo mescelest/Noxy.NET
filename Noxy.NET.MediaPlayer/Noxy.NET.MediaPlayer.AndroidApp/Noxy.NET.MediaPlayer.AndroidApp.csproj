@@ -26,7 +26,7 @@
 
         <SupportedOSPlatformVersion>26.0</SupportedOSPlatformVersion>
 
-        <!-- The user's signing key, kept outside the repository. deploy/install-phone.ps1 creates it. -->
+        <!-- The user's signing key, kept outside the repository. Noxy Deploy creates it. -->
         <NoxyKeyFolder Condition="'$(NoxyKeyFolder)' == ''">$(UserProfile)\.noxy\android</NoxyKeyFolder>
     </PropertyGroup>
 
@@ -103,6 +103,10 @@
 
     <ItemGroup>
         <Using Include="Noxy.NET.Shared.Accounts"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <Using Include="Noxy.NET.Shared.Client"/>
     </ItemGroup>
 
 </Project>

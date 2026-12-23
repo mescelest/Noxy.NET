@@ -8,7 +8,7 @@ public sealed class FakeTimeProvider : TimeProvider
 
     public override ITimer CreateTimer(TimerCallback callback, object? state, TimeSpan dueTime, TimeSpan period)
     {
-        FakeTimer timer = new(callback, state, _now + dueTime);
+        FakeTimer timer = new(callback, state, _now + dueTime, period);
         _timerList.Add(timer);
 
         return timer;
@@ -26,9 +26,9 @@ public sealed class FakeTimeProvider : TimeProvider
         }
     }
 
-    private sealed class FakeTimer(TimerCallback callback, object? state, TimeSpan due) : ITimer
+    private sealed class FakeTimer(TimerCallback callback, object? state, TimeSpan due, TimeSpan period) : ITimer
     {
-        public TimeSpan Due { get; } = due;
+        public TimeSpan Due { get; private set; } = due;
 
         public bool IsDisposed { get; private set; }
 
@@ -36,7 +36,9 @@ public sealed class FakeTimeProvider : TimeProvider
 
         public void Fire()
         {
-            HasFired = true;
+            // One with a period comes due again, one period on; an Advance runs it once.
+            HasFired = period <= TimeSpan.Zero;
+            Due += period;
             callback(state);
         }
 

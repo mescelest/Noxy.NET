@@ -1,7 +1,6 @@
 using System.Net;
 using System.Text.Json;
-using Noxy.NET.MediaPlayer.Presentation.Exceptions;
-using Noxy.NET.MediaPlayer.Presentation.Services;
+using Noxy.NET.MediaPlayer.Domain.Declarations;
 using Noxy.NET.Test.MediaPlayer.Fakes;
 
 namespace Noxy.NET.Test.MediaPlayer.Presentation;
@@ -17,7 +16,7 @@ public class AuthApiClientTest
     public AuthApiClientTest()
     {
         _handler.Respond = _ => FakeHttpMessageHandler.Json(HttpStatusCode.OK, Tokens);
-        _client = new(new(_handler), _address);
+        _client = new(new(_handler), _address, new("Test", ServerIdentity.Name));
     }
 
     private FakeHttpMessageHandler.RecordedRequest Single()
@@ -167,6 +166,14 @@ public class AuthApiClientTest
         Assert.Equal("https://server.example/Auth/RegistrationMode", request.Uri?.ToString());
         Assert.Null(request.Authorization);
         Assert.Equal(expected, mode);
+    }
+
+    [Fact]
+    public async Task Probe_OfAnotherAppsServer_IsFalse()
+    {
+        _handler.Respond = _ => FakeHttpMessageHandler.Json(HttpStatusCode.OK, "{\"name\":\"Noxy.NET.IdleGame\"}");
+
+        Assert.False(await _client.Probe("https://other.example", Token));
     }
 
     [Fact]

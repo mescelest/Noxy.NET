@@ -175,7 +175,17 @@ with spaces; the settings file round trip; the shell and run reducers. By hand, 
 
 ## Built
 
+### The tool (all four phases)
+
+- `Noxy.NET.Deploy` with `.Core`, `.Presentation` and `.WindowsApp`: the server's Update, Restart, Logs and Set up, the PC app and phone app targets, and Settings. Magpie's server was added as a second server target.
+- The Inno Setup file is `Noxy.NET.Deploy/installers/NoxyPlayer.iss`.
+- The three scripts and `deploy.config.json` were removed on 2026-12-23, on the owner's word that the app works.
+- Checked: the unit suite (5779 pass) and a Windows build with no warnings. The look and the SSH session have no tests; they are checked by using the app.
+- **Where it differs:** the status is read on "Check" and after a run, not when a page opens, so opening a page never asks for a password or host key. A wrong `sudo` password is recognised by `sudo`'s "Sorry, try again" line. The phone is checked before the
+  build, not after it.
+- **Known and left:** the log draws every line again on each batch (no virtualisation); a cancel waits 3 seconds before sending Ctrl-C.
+
 ### Start the database over (2026-12-23)
 
 A server action for every application: stop the service, publish and upload the app (ticked), copy the database and its write-ahead file aside on the server, make an empty database here from the migrations, upload it, start the service. The confirm dialog says
-that everything in the database is deleted. Not tried against a server.
+that everything in the database is deleted. Tried on the Magpie server on 2026-12-23: it worked.

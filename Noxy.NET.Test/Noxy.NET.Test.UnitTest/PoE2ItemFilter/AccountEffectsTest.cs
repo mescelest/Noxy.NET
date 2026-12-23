@@ -52,7 +52,7 @@ public class AccountEffectsTest
     [Fact]
     public async Task SyncNow_BeforeTheChoiceWasMade_AsksAgain()
     {
-        _storage.Data = new("http://server", "me@example.com", "token", false, -1);
+        _storage.Data = new("http://server", "me@example.com", "token", false);
         _session.Counts = new(3, 5);
 
         await _effects.HandleSyncNow(new(), _dispatcher);
@@ -93,7 +93,7 @@ public class AccountEffectsTest
     [Fact]
     public async Task Link_WritesWhatIsWaitingFirst_ThenReads()
     {
-        _storage.Data = new("http://server", "me@example.com", "token", false, -1);
+        _storage.Data = new("http://server", "me@example.com", "token", false);
 
         await _effects.HandleLink(new(true), _dispatcher);
 
@@ -104,7 +104,7 @@ public class AccountEffectsTest
     [Fact]
     public async Task SignOut_WritesWhatIsWaitingFirst()
     {
-        _storage.Data = new("http://server", "me@example.com", "token", true, 1);
+        _storage.Data = new("http://server", "me@example.com", "token", true);
 
         await _effects.HandleSignOut(new(), _dispatcher);
 
@@ -115,7 +115,7 @@ public class AccountEffectsTest
     [Fact]
     public async Task Load_OnlyTheOwnerGetsInvites()
     {
-        _storage.Data = new("http://server", "me@example.com", "token", true, 1);
+        _storage.Data = new("http://server", "me@example.com", "token", true);
 
         await _effects.HandleLoad(new(), _dispatcher);
         Assert.Empty(Dispatched<AccountOwnerLoadedAction>());

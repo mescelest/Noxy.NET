@@ -1,0 +1,54 @@
+@inherits FluxorComponent
+@inject IState<GameState> State
+@inject IDispatcher Dispatcher
+
+<div class="GameGrid">
+    <GoldBar/>
+    <GameNotice/>
+
+    @if (State.Value.Game is { } game)
+    {
+        <Guidance Game="game"/>
+
+        <div class="area">
+            <div class="cells">
+                @foreach ((int x, int y) in CellList)
+                {
+                    <GridBuilding @key="(x, y)" Building="BuildingAt(game, x, y)" IsSelected="IsSelected(game, x, y)" OnSelect="SelectHandler"/>
+                }
+            </div>
+
+            @if (Selected(game) is { } building)
+            {
+                <BuildingPanel Building="building" Worker="game.WorkerList[0]"/>
+            }
+        </div>
+
+        <CyclePoller/>
+    }
+</div>
+
+@code {
+
+    // A fixed field around the first building; panning comes when there is more to place.
+    private const int Reach = 2;
+
+    private static readonly List<(int X, int Y)> CellList = [.. from y in Enumerable.Range(-Reach, 2 * Reach + 1) from x in Enumerable.Range(-Reach, 2 * Reach + 1) select (x, y)];
+
+    private Guid? _selectedID;
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        Dispatcher.Dispatch(new GameLoadAction());
+    }
+
+    private static BuildingView? BuildingAt(GameView game, int x, int y) => game.BuildingList.FirstOrDefault(building => building.X == x && building.Y == y);
+
+    private BuildingView? Selected(GameView game) => game.BuildingList.FirstOrDefault(building => building.ID == _selectedID);
+
+    private bool IsSelected(GameView game, int x, int y) => BuildingAt(game, x, y) is { } building && building.ID == _selectedID;
+
+    private void SelectHandler(Guid id) => _selectedID = id;
+
+}

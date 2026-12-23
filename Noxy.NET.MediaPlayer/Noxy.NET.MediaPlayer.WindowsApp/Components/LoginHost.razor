@@ -1,0 +1,14 @@
+@inject IAppStartupService ServiceStartup
+@inject NavigationManager Navigation
+
+<Login OnSignedIn="SignedInHandler"/>
+
+@code {
+
+    private async Task SignedInHandler()
+    {
+        await ServiceStartup.Connect();
+        Navigation.NavigateTo("");
+    }
+
+}

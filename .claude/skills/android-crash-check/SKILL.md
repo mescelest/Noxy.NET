@@ -21,7 +21,7 @@ Run these, newest first, and compare the timestamps with when the user says it h
    `$ADB shell run-as com.noxy.net.mediaplayer cat files/crash.log`
    Each entry has the time, the source (`AppDomain.UnhandledException`, `TaskScheduler.UnobservedTaskException`, `AndroidEnvironment.UnhandledExceptionRaiser`), the thread and the full stack. If `run-as` is refused, the phone has a release build: see below.
 
-**Release build** (installed by `Noxy.NET.MediaPlayer/deploy/install-phone.ps1`): read items 2 to 5 first. Then ask the user to let a debug build be installed over it, the one exception to "do not install". It is signed with the same key from
+**Release build** (installed by the Phone app page of Noxy Deploy): read items 2 to 5 first. Then ask the user to let a debug build be installed over it, the one exception to "do not install". It is signed with the same key from
 `%USERPROFILE%\.noxy\android`, so `crash.log` is kept:
 `dotnet build Noxy.NET.MediaPlayer/Noxy.NET.MediaPlayer.AndroidApp -f net11.0-android -p:EmbedAssembliesIntoApk=true`
 `$ADB install -r Noxy.NET.MediaPlayer/Noxy.NET.MediaPlayer.AndroidApp/bin/Debug/net11.0-android/com.noxy.net.mediaplayer-Signed.apk`

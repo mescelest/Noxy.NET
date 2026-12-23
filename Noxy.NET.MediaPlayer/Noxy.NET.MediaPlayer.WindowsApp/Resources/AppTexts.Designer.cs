@@ -159,24 +159,6 @@ namespace Noxy.NET.MediaPlayer.WindowsApp.Resources {
         }
         
         /// <summary>
-        ///     Looks up a localized string similar to Sign in.
-        /// </summary>
-        public static string AuthSignIn {
-            get {
-                return ResourceManager.GetString("AuthSignIn", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///     Looks up a localized string similar to Sign up.
-        /// </summary>
-        public static string AuthSignUp {
-            get {
-                return ResourceManager.GetString("AuthSignUp", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///     Looks up a localized string similar to {0} failed. {1}.
         /// </summary>
         public static string BulkFailed {
@@ -984,24 +966,6 @@ namespace Noxy.NET.MediaPlayer.WindowsApp.Resources {
         public static string LinkSongsTitle {
             get {
                 return ResourceManager.GetString("LinkSongsTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///     Looks up a localized string similar to Choose login.
-        /// </summary>
-        public static string LoginChooseLogin {
-            get {
-                return ResourceManager.GetString("LoginChooseLogin", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///     Looks up a localized string similar to Choose server.
-        /// </summary>
-        public static string LoginChooseServer {
-            get {
-                return ResourceManager.GetString("LoginChooseServer", resourceCulture);
             }
         }
         
@@ -2908,78 +2872,6 @@ public static string PlaylistMarkDownloaded {
         }
         
         /// <summary>
-        ///     Looks up a localized string similar to Server address.
-        /// </summary>
-        public static string ServerDialogAddress {
-            get {
-                return ResourceManager.GetString("ServerDialogAddress", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///     Looks up a localized string similar to No server saved yet..
-        /// </summary>
-        public static string ServerDialogEmpty {
-            get {
-                return ResourceManager.GetString("ServerDialogEmpty", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///     Looks up a localized string similar to Servers.
-        /// </summary>
-        public static string ServerDialogTitle {
-            get {
-                return ResourceManager.GetString("ServerDialogTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///     Looks up a localized string similar to Server.
-        /// </summary>
-        public static string ServerPickerLabel {
-            get {
-                return ResourceManager.GetString("ServerPickerLabel", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///     Looks up a localized string similar to Manage servers.
-        /// </summary>
-        public static string ServerPickerManage {
-            get {
-                return ResourceManager.GetString("ServerPickerManage", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///     Looks up a localized string similar to Checking the server….
-        /// </summary>
-        public static string ServerCheckChecking {
-            get {
-                return ResourceManager.GetString("ServerCheckChecking", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///     Looks up a localized string similar to Server found.
-        /// </summary>
-        public static string ServerCheckReachable {
-            get {
-                return ResourceManager.GetString("ServerCheckReachable", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///     Looks up a localized string similar to No server found at this address.
-        /// </summary>
-        public static string ServerCheckUnreachable {
-            get {
-                return ResourceManager.GetString("ServerCheckUnreachable", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///     Looks up a localized string similar to Fade between songs.
         /// </summary>
         public static string SettingCrossfadeSeconds {
@@ -4455,24 +4347,6 @@ public static string PlaylistMarkDownloaded {
         }
         
         /// <summary>
-        ///     Looks up a localized string similar to Enter the setup key.
-        /// </summary>
-        public static string SetupKeyTitle {
-            get {
-                return ResourceManager.GetString("SetupKeyTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///     Looks up a localized string similar to Setup key.
-        /// </summary>
-        public static string SetupKeyLabel {
-            get {
-                return ResourceManager.GetString("SetupKeyLabel", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///     Looks up a localized string similar to Continue.
         /// </summary>
         public static string InviteCodeSubmit {
@@ -4514,15 +4388,6 @@ public static string PlaylistMarkDownloaded {
         public static string SignUpBanned {
             get {
                 return ResourceManager.GetString("SignUpBanned", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///     Looks up a localized string similar to Sign-in cancelled..
-        /// </summary>
-        public static string SignInCancelled {
-            get {
-                return ResourceManager.GetString("SignInCancelled", resourceCulture);
             }
         }
         
@@ -5444,13 +5309,5 @@ public static string PlaylistMarkDownloaded {
             }
         }
         
-        /// <summary>
-        ///    Looks up a localized string similar to Not checked yet.
-        /// </summary>
-        public static string ServerCheckUnknown {
-            get {
-                return ResourceManager.GetString("ServerCheckUnknown", resourceCulture);
-            }
-        }
     }
 }

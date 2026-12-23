@@ -2,7 +2,6 @@ using System.IO.Compression;
 using System.Text;
 using Noxy.NET.MediaPlayer.Domain.Responses.Lyrics;
 using Noxy.NET.MediaPlayer.Domain.Responses.Media;
-using Noxy.NET.MediaPlayer.Presentation.Exceptions;
 using Noxy.NET.MediaPlayer.Presentation.Extensions;
 using Noxy.NET.MediaPlayer.Presentation.Interfaces.Services;
 using Noxy.NET.MediaPlayer.Presentation.Interfaces.Stores;
@@ -49,7 +48,7 @@ public class ExportService(IApiClient clientApi, IFileSaver serviceFileSaver, IS
     private async Task<BulkResult> Export(List<Guid> idList, string zipName, CompressionLevel level, IExportProgress? progress, Func<Guid, Task<ExportItem>> open)
     {
         if (idList.Count == 0) return new(0, [], null);
-        if (serviceSync.IsOffline) return new(0, [.. idList], PresentationTexts.ActionMessageOffline);
+        if (serviceSync.IsOffline) return new(0, [.. idList], ClientTexts.ActionMessageOffline);
 
         return idList.Count == 1 ? await ExportOne(idList[0], open) : await ExportZip(idList, zipName + ZipExtension, level, progress ?? new NoExportProgress(), open);
     }

@@ -1,0 +1,16 @@
+@inherits FluxorComponent
+@inject IState<GameState> State
+@inject ISessionService Session
+
+<header class="GoldBar">
+    <span class="gold">@GoldText</span>
+    <Button Appearance="ButtonAppearanceEnum.Outline" @onclick="SignOutHandler">Sign out</Button>
+</header>
+
+@code {
+
+    private string GoldText => State.Value.Game is { } game ? $"{game.Gold:N0} gold" : "Loading …";
+
+    private Task SignOutHandler() => Session.SignOut();
+
+}

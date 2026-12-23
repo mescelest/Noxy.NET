@@ -14,7 +14,25 @@ public class FakeAccountSession(FakeAccountStorage storage) : IAccountSession, I
     public bool IsOwner { get; set; }
     public bool IsGoogleClosed { get; set; }
 
-    public event Action<string?>? Reported { add { } remove { } }
+    public bool IsUnsent { get; set; }
+    public bool IsMoved { get; set; }
+
+    public event Action<string?>? Reported;
+    public event Action<IReadOnlyList<MergeConflict>>? ConflictsFound;
+
+    public void Report(string? problem) => Reported?.Invoke(problem);
+
+    public void Find(IReadOnlyList<MergeConflict> conflictList) => ConflictsFound?.Invoke(conflictList);
+
+    public Task<bool> HasUnsent() => Task.FromResult(IsUnsent);
+
+    public Task<bool> Retry()
+    {
+        CallList.Add("Retry");
+        return Task.FromResult(IsMoved);
+    }
+
+    public void Answer(IReadOnlyDictionary<MergeStamp, MergeChoiceEnum> answers) => CallList.Add($"Answer {string.Join(", ", answers.Values)}");
 
     public Task SignUp(string address, string email, string password, string? inviteCode, string? setupKey) => Enter("SignUp", address, email);
 
@@ -67,7 +85,7 @@ public class FakeAccountSession(FakeAccountStorage storage) : IAccountSession, I
         CallList.Add(call);
         if (Failure is not null) throw new RemoteException(Failure);
 
-        storage.Data = new(address, email, "token", false, -1);
+        storage.Data = new(address, email, "token", false);
         return Task.CompletedTask;
     }
 }

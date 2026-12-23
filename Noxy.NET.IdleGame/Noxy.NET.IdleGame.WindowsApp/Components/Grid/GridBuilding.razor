@@ -1,0 +1,26 @@
+@if (Building is null)
+{
+    <div class="GridBuilding"></div>
+}
+else
+{
+    <button type="button" class="GridBuilding" data-occupied data-selected="@IsSelected" @onclick="ClickHandler">
+        <span class="material-symbols-outlined" aria-hidden="true">castle</span>
+        <span>Level @Building.Level</span>
+    </button>
+}
+
+@code {
+
+    [Parameter]
+    public BuildingView? Building { get; set; }
+
+    [Parameter]
+    public bool? IsSelected { get; set; }
+
+    [Parameter, EditorRequired]
+    public EventCallback<Guid> OnSelect { get; set; }
+
+    private Task ClickHandler() => OnSelect.InvokeAsync(Building!.ID);
+
+}

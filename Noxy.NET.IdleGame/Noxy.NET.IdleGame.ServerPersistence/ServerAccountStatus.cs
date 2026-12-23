@@ -1,0 +1,11 @@
+namespace Noxy.NET.IdleGame.ServerPersistence;
+
+public class ServerAccountStatus(IAccountUnitOfWorkFactory factoryUnitOfWork) : IAccountStatus
+{
+    public async Task<bool> IsActive(Guid userID, CancellationToken cancellationToken = default)
+    {
+        await using IAccountUnitOfWork uow = factoryUnitOfWork.Create();
+
+        return await uow.Authentication.FindUserByID(userID, cancellationToken) is { State: UserStateEnum.Active };
+    }
+}

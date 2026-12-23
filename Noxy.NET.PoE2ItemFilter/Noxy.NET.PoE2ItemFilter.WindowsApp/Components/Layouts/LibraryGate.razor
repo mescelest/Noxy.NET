@@ -1,14 +1,29 @@
 @inject IState<LibraryState> State
+@inject IDispatcher Dispatcher
 @inherits FluxorComponent
 
-@* Nothing can be edited while the library is read: what is read replaces it. *@
-<Loader Loading="State.Value.IsLoading" Label="@AppTexts.LoadingYourLibrary">
-    @ChildContent
-</Loader>
+@* Nothing can be edited while the library is read: what is read replaces it. One that cannot be read keeps it that way. *@
+@if (Problem is not null)
+{
+    <div class="load-problem" role="alert">
+        <p>@Problem</p>
+        <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" @onclick="ClickRetryHandler">@AppTexts.TryAgain</Button>
+    </div>
+}
+else
+{
+    <Loader Loading="State.Value.IsLoading" Label="@AppTexts.LoadingYourLibrary">
+        @ChildContent
+    </Loader>
+}
 
 @code {
 
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
+
+    private string? Problem => State.Value.LoadProblem;
+
+    private void ClickRetryHandler() => Dispatcher.Dispatch(new LibraryLoadAction());
 
 }

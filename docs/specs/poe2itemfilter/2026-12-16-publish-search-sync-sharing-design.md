@@ -132,6 +132,8 @@ When the server has moved, merge item by item, over base, mine and theirs:
 - Changed the same way on both: no question.
 - A group's blocks and a filter's groups merge by ID: adds and removes from both sides apply; the order comes from the side that reordered; both reordering differently is a conflict.
 - Changed differently on both, or changed on one and deleted on the other: **conflict**.
+- Deleted on one side while the other started using it (a block added to a group, a color set on a block): a **conflict** too. Keep it, or delete it and take it out of what uses it. (Decided 2026-12-23.)
+- Merging another account's published version into your copy waits for step 4: until then nobody else can publish to your publications. (Decided 2026-12-23.)
 
 With no conflicts, the result is saved and pushed without asking (a push refused again starts over). With conflicts, a banner opens a list; each has the diff and **Keep mine**, **Take theirs** or **Keep both** (mine saved as a copy under a new ID). Nothing is pushed until all are answered; editing goes on meanwhile.
 
@@ -168,7 +170,7 @@ Differs from the text above:
 - A publication cannot change which item it is a publication of (`400`).
 - Subscribing has no screen yet: it comes with Search (step 2), which is where a publication is found.
 
-Not checked by hand: none of the screens. Do this with step 2, against a local server, after `dotnet ef database update`:
+Checked by hand on 2026-12-23: the user reports the screens work. The list checked against:
 
 1. Publish a filter; the dialog names what goes with it and asks for a publisher name the first time. The row and the overview say "Published".
 2. Change a block of it: "Unpublished changes". Publish changes: "Published" again.
@@ -189,9 +191,38 @@ Differs from the text above, or settles what it left open:
 - There is no separate "revert to published" button elsewhere: it is Get it back.
 - The difference Get it back shows also covers what is only in the trash, and your own lists that would get a deleted item back.
 
-Not checked by hand: none of the screens. With the step 1 list, against a local server with two accounts:
+Checked by hand on 2026-12-23: the user reports the screens work. The list checked against:
 
 1. Search finds the other account's filter; open it and see what is in it.
 2. Subscribe: the filter is in the library, read-only, and says "Subscribed". The owner publishes a change: "update available".
 3. Add as my own copy.
 4. Delete your published filter, open it under Mine and Get it back. Change a block and Get it back again: the difference is shown first.
+
+### Step 3: merging (2026-12-23)
+
+Built: `library.base.json`, the item-by-item merge with entry merges for groups and filters, the question for an item deleted on one side and newly used on the other, the banner and dialog with Keep mine, Take theirs and Keep both, and the retry every minute.
+No server change.
+
+Differs from the text above, or settles what it left open:
+
+- While a choice is waiting, nothing from the server reaches the device; everything is applied once all are answered.
+- Publication links are never asked about: an unsubscribe or unpublish beats a change, else the later version counts.
+- The account data no longer keeps a revision or an "unsent" mark: both follow from the base.
+- A copy with no items and no trash is taken for a lost file, not for a deletion of everything.
+- Changes from another device that a retry finds are merged behind the loading screen.
+- Without a base (first sign-in, another account) the server's library is taken and a copy of the file is kept.
+- A library file that cannot be read keeps editing closed, with Try again; it is never treated as empty.
+- A lost or damaged file is brought back from the base, also while the server is down.
+- The recovery offer is answered before the library is read, so a restored copy is merged like any other edit.
+- Signing in again to the same account merges what was edited meanwhile.
+- Two accepted versions of one subscription are not mixed: the later one is taken whole, and what your own items use stays.
+- A server whose database was started over has no row for what the device saw there: the two libraries are put together, and nothing counts as deleted.
+- Known and left: two devices that subscribe to one publication before syncing end up with two links to it.
+
+Checked by hand on 2026-12-23: the user reports the screens work. The list checked against:
+
+1. Sign in, stop the server, rename a block. Start the server: within a minute the change is there.
+2. Stop the server, rename one block here; change another on a second device (or a second account folder); no question is asked and both changes are there.
+3. Change the same block on both: the banner shows; try each of the three answers.
+4. Add a block to a group here while the other side deletes it: the question names the group.
+

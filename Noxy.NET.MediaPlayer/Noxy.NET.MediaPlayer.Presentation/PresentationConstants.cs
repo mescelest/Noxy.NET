@@ -12,12 +12,6 @@ public static class PresentationConstants
     public const string ServerAddressKey = "serverAddress";
     public const string ServerAddressListKey = "serverAddressList";
 
-    // How long a typed server address is left alone before it is checked, and how long the check waits for an answer.
-    public const int ServerCheckDelayMilliseconds = 350;
-    public const int ProbeTimeoutSeconds = 5;
-
-    // An access token that expires within this many seconds is refreshed before it is used.
-    public const int RefreshMarginSeconds = 60;
 
     // Downloads that run at the same time; the rest wait for a free place.
     public const int MaxParallelDownloads = 3;

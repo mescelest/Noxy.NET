@@ -1,0 +1,45 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+    <PropertyGroup>
+        <TargetFramework>$(NoxyTfm)</TargetFramework>
+        <Nullable>enable</Nullable>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Title>Noxy.NET.Shared.Client</Title>
+        <Authors>Noxy.NET</Authors>
+        <RootNamespace>Noxy.NET.Shared.Client</RootNamespace>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <SupportedPlatform Include="browser"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <!-- The designer is kept by hand or by the IDE; the build does not generate it. -->
+        <Compile Update="Resources\ClientTexts.Designer.cs">
+            <AutoGen>True</AutoGen>
+            <DesignTime>True</DesignTime>
+            <DependentUpon>ClientTexts.resx</DependentUpon>
+        </Compile>
+        <EmbeddedResource Update="Resources\ClientTexts.resx">
+            <Generator>PublicResXFileCodeGenerator</Generator>
+            <LastGenOutput>ClientTexts.Designer.cs</LastGenOutput>
+        </EmbeddedResource>
+    </ItemGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Microsoft.AspNetCore.Components.Web"/>
+        <PackageReference Include="Microsoft.Extensions.Http"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\Noxy.NET.Shared\Noxy.NET.Shared.csproj"/>
+        <ProjectReference Include="..\Noxy.NET.Shared.UI\Noxy.NET.Shared.UI.csproj"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <Using Include="Noxy.NET.Shared.Accounts"/>
+        <Using Include="Noxy.NET.Shared.Interfaces"/>
+        <Using Include="System.Net.Http.Json"/>
+    </ItemGroup>
+
+</Project>

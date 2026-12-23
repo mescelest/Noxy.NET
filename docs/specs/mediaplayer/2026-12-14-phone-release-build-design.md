@@ -55,6 +55,8 @@ Property layout in the project file, and the script's messages.
 
 ## Built
 
+The scripts named in this document were removed on 2026-12-23. Noxy Deploy (`docs/specs/shared/2026-12-18-deploy-tool-design.md`) does the phone build and install now.
+
 Built as designed, on 2026-12-14. Where it differs, or says more:
 
 - `install-phone.ps1` also takes `-KeyFolder`, `-BuildOnly` and `-Adb`. It stops before the build when there is no single phone ready, or when only half of the key is there.

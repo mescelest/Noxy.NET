@@ -13,15 +13,21 @@ public static class LibraryReducers
 
     // While the library is read nothing is written: an older one would be sent over what is being read.
     [ReducerMethod(typeof(LibraryLoadAction))]
-    public static LibraryState ReduceLoad(LibraryState state) => state with { IsLoading = true };
+    public static LibraryState ReduceLoad(LibraryState state) => state with { IsLoading = true, LoadProblem = null };
+
+    [ReducerMethod]
+    public static LibraryState ReduceLoadFailed(LibraryState state, LibraryLoadFailedAction action) => state with { LoadProblem = action.Problem };
 
     [ReducerMethod]
     public static LibraryState ReduceLoaded(LibraryState state, LibraryLoadedAction action)
     {
         // Nothing saved yet: the starter library stays, and so does any edit made while it was being read.
-        if (action.Library.FilterList.Count == 0) return state with { IsLoading = false };
+        // A blank library over an untouched starter is one that was never saved. Over anything else, it is what is left.
+        if (IsBlank(action.Library) && ReferenceEquals(state.Library, state.Starter)) return state with { IsLoading = false };
 
-        return state with { Library = action.Library, OpenFilterID = action.Library.FilterList[0].ID, IsLoading = false };
+        Guid? open = state.OpenFilterID is { } id && action.Library.TryGetFilter(id, out _) ? id : action.Library.FilterList.FirstOrDefault()?.ID;
+
+        return state with { Library = action.Library, OpenFilterID = open, IsLoading = false };
     }
 
     [ReducerMethod]
@@ -420,4 +426,10 @@ public static class LibraryReducers
     }
 
     #endregion -- Files --
+
+    // Nothing at all, which is what a library that was never saved reads as.
+    private static bool IsBlank(Library library)
+    {
+        return library.BlockList.Count == 0 && library.GroupList.Count == 0 && library.FilterList.Count == 0 && library.LinkList.Count == 0 && library.TrashList.Count == 0 && !library.AllColors.Any();
+    }
 }

@@ -1,8 +1,8 @@
-; The NoxyPlayer installer for Windows. Built by ..\install-pc.ps1, which passes the published folder (SourceFolder), the version and the output folder.
+; The NoxyPlayer installer for Windows. Built by the PC app page of Noxy Deploy, which passes the published folder (SourceFolder), the version and the output folder.
 ; Installs for the current user only (no admin rights) and shows up in Apps & Features, where it is uninstalled. The app's own data lives in the user profile and is left alone.
 
 #ifndef SourceFolder
-  #error SourceFolder is not set: build this with install-pc.ps1.
+  #error SourceFolder is not set: build this with Noxy Deploy.
 #endif
 #ifndef AppVersion
   #define AppVersion "1.0"

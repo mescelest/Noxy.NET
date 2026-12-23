@@ -15,6 +15,7 @@ public class PresentationRegistrationTest
     {
         ServiceCollection services = new();
         services.AddLogging();
+        services.AddSingleton(new ClientIdentity("Test", "Test"));
         services.AddSingleton<ISessionStorage>(new FakeSessionStorage());
         services.AddSingleton<IServerAddressStorage>(new FakeServerAddressStorage());
         services.AddSingleton<IGoogleSignInService>(new FakeGoogleSignInService());

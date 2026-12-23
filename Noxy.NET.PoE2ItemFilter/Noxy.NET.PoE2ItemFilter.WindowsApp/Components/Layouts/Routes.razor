@@ -1,6 +1,7 @@
 @using Noxy.NET.PoE2ItemFilter.WindowsApp.Pages
 @inject LibraryWatcher Watcher
 @inject SyncReportWatcher SyncReports
+@inject SyncRetryWatcher SyncRetries
 @inject IDispatcher Dispatcher
 
 <Fluxor.Blazor.Web.StoreInitializer/>
@@ -17,9 +18,9 @@
     {
         Watcher.Start();
         SyncReports.Start();
+        SyncRetries.Start();
         Dispatcher.Dispatch(new AccountLoadAction());
         Dispatcher.Dispatch(new RecoveryCheckAction());
-        Dispatcher.Dispatch(new LibraryLoadAction());
     }
 
 }

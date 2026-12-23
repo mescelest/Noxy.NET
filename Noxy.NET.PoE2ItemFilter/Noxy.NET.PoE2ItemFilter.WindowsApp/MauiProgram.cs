@@ -37,6 +37,8 @@ public static class MauiProgram
         builder.Services.AddSingleton<IPublicationRemote>(services => services.GetRequiredService<ServerAccountClient>());
         builder.Services.AddSingleton<IPackageCodec, PackageCodec>();
         builder.Services.AddSingleton<LibraryItemCodec>();
+        builder.Services.AddSingleton<LibraryMerger>();
+        builder.Services.AddSingleton(_ => new LibraryBaseStore(Path.Combine(FileSystem.AppDataDirectory, AppConstants.FolderRecovery)));
         builder.Services.AddSingleton<LibraryStoreSwitch>();
         builder.Services.AddSingleton<ILibraryStore>(services => services.GetRequiredService<LibraryStoreSwitch>());
         builder.Services.AddSingleton<ILibrarySync>(services => services.GetRequiredService<LibraryStoreSwitch>());

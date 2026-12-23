@@ -1,0 +1,14 @@
+.CycleBar {
+    display: flex;
+    flex-flow: column;
+    row-gap: var(--size-gap-xxxs);
+}
+
+.caption {
+    font: var(--font-label);
+}
+
+progress {
+    width: 100%;
+    accent-color: var(--color-theme);
+}

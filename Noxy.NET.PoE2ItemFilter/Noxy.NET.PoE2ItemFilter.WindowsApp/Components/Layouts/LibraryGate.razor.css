@@ -1,0 +1,9 @@
+.load-problem {
+    display: flex;
+    flex: 1 1 auto;
+    flex-flow: column;
+    align-items: center;
+    justify-content: center;
+    row-gap: var(--size-gap-sm);
+    padding: var(--size-gap-md);
+}

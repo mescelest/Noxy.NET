@@ -1,0 +1,255 @@
+@inject IServerAddressStorage StorageServerAddress
+@inject ServerAddressCheck Check
+@inherits BaseComponentElement
+@implements IDisposable
+
+<Dialog @attributes="AdditionalAttributes" class="@CssClass" Size="DialogSizeEnum.Medium" Open="Open" OpenChanged="HandleOpenChanged">
+    <h2>@ClientTexts.ServerDialogTitle</h2>
+
+    @if (IsListEmpty)
+    {
+        <p class="empty">@ClientTexts.ServerDialogEmpty</p>
+    }
+    else
+    {
+        <ul class="server-list">
+            @foreach (string address in _addressList)
+            {
+                string row = address;
+                <li @key="row" class="server" data-in-use="@IsInUse(row)" @onclick="() => ClickRow(row)" @onkeydown="HandleKeyDown" @oncontextmenu="args => OpenRowMenu(args, row)" @oncontextmenu:preventDefault>
+                    @if (IsEditing(row))
+                    {
+                        <Button class="cancel" Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" IsIcon="true" aria-label="@ClientTexts.CommonCancel" title="@ClientTexts.CommonCancel" @onclick="Cancel">
+                            <MaterialIcon Icon="arrow_back" Size="IconSizeEnum.Small"/>
+                        </Button>
+                        <InputControlText class="address-field" Size="1" aria-label="@ClientTexts.ServerDialogAddress" autofocus="true" OnInputDelay="0" @bind-Value:get="_draft" @bind-Value:set="ChangeDraft"/>
+                        <Button class="save" Type="@HTMLButtonTypeEnum.Button" Status="StatusEnum.Highlight" IsIcon="true" aria-label="@ClientTexts.CommonSave" title="@ClientTexts.CommonSave" @onclick="Save">
+                            <MaterialIcon Icon="check" Size="IconSizeEnum.ExtraSmall"/>
+                        </Button>
+                    }
+                    else
+                    {
+                        <button type="button" class="address" title="@row">
+                            <span class="name text-ellipsis">@row</span>
+                            <ServerAddressIcon IsChecking="IsChecking(row)" State="StateOf(row)"/>
+                            @if (IsInUse(row))
+                            {
+                                <MaterialIcon Icon="check" Size="IconSizeEnum.Small"/>
+                            }
+                        </button>
+                        <RowMenuButton OnClick="args => OpenRowMenu(args, row)"/>
+                    }
+                </li>
+            }
+        </ul>
+    }
+
+    @if (_error is not null)
+    {
+        <p class="error" role="alert">@_error</p>
+    }
+
+    <ContextMenu @ref="_menu" ID="server-menu" ItemList="MenuItemList" OnClose="CloseMenuHandler"/>
+</Dialog>
+
+@code {
+
+    [Parameter]
+    public bool Open { get; set; }
+
+    [Parameter]
+    public EventCallback<bool> OpenChanged { get; set; }
+
+    // Raised after a server was switched to, edited or removed, so the picker follows.
+    [Parameter]
+    public EventCallback OnChanged { get; set; }
+
+    private List<string> _addressList = [];
+    private string? _inUse;
+    private bool _wasOpen;
+
+    // The saved address whose row is being edited in place, or null.
+    private string? _editing;
+    private string _draft = string.Empty;
+    private string? _error;
+    private bool _isSaving;
+
+    private ContextMenu? _menu;
+    private string? _menuAddress;
+
+    private const string KeyEnter = "Enter";
+
+    private bool IsListEmpty => _addressList.Count == 0;
+    private bool IsEditing(string address) => _editing == address;
+    private bool IsInUse(string address) => _inUse == address;
+    private bool IsChecking(string address) => !_stateMap.ContainsKey(address);
+    private ServerAddressStateEnum? StateOf(string address) => _stateMap.GetValueOrDefault(address);
+
+    // What each saved address answered, found when the dialog opened. An address with no entry yet is still being asked.
+    private readonly Dictionary<string, ServerAddressStateEnum?> _stateMap = [];
+    private CancellationTokenSource? _checking;
+
+    private List<ContextMenuItem> MenuItemList => _menuAddress is not { } address
+        ? []
+        :
+        [
+                ContextMenuItem.Item(ClientTexts.CommonEdit, () => Edit(address), icon: "edit"),
+                ContextMenuItem.Item(ClientTexts.CommonDelete, () => Delete(address), isDestructive: true, icon: "delete", confirmText: ClientTexts.ConfirmActionAgain)
+        ];
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (Open == _wasOpen) return;
+
+        _wasOpen = Open;
+        if (!Open) return;
+
+        _editing = null;
+        _error = null;
+        _stateMap.Clear();
+        await Load();
+    }
+
+    private async Task Load()
+    {
+        _addressList = await StorageServerAddress.GetAddressList();
+        _inUse = await StorageServerAddress.GetAddress();
+        _ = CheckAll();
+    }
+
+    // Asks every saved address at once; each icon turns as soon as its own answer is in. A newer round (after an edit or a removal) cancels this one.
+    private async Task CheckAll()
+    {
+        _checking?.Cancel();
+        CancellationTokenSource source = new();
+        _checking = source;
+
+        List<string> askList = [.. _addressList.Where(address => !_stateMap.ContainsKey(address))];
+        _stateMap.Keys.Where(address => !_addressList.Contains(address)).ToList().ForEach(address => _stateMap.Remove(address));
+        await Task.WhenAll(askList.Select(address => CheckOne(address, source.Token)));
+    }
+
+    private async Task CheckOne(string address, CancellationToken cancellationToken)
+    {
+        ServerAddressStateEnum? state = await Check.Check(address, cancellationToken);
+        if (state is null) return;
+
+        _stateMap[address] = state;
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private Task HandleOpenChanged(bool open)
+    {
+        return open ? Task.CompletedTask : Close();
+    }
+
+    private async Task Close()
+    {
+        await OpenChanged.InvokeAsync(false);
+    }
+
+    // The whole row is the target, the address button is only what the keyboard reaches (its click is the row's). The menu button and the field of an edit do not reach it.
+    private async Task ClickRow(string address)
+    {
+        if (IsEditing(address)) return;
+
+        await Choose(address);
+    }
+
+    // A click on a server makes it the one in use, and that is all the dialog was opened for.
+    private async Task Choose(string address)
+    {
+        await StorageServerAddress.SetAddress(address);
+        await OnChanged.InvokeAsync();
+        await Close();
+    }
+
+    private async Task OpenRowMenu(MouseEventArgs args, string address)
+    {
+        if (_menu is null) return;
+
+        _menuAddress = address;
+        StateHasChanged();
+        await _menu.OpenAt(args);
+    }
+
+    private Task CloseMenuHandler()
+    {
+        _menuAddress = null;
+        return Task.CompletedTask;
+    }
+
+    // The entries are the menu's own events, so this component is not drawn again unless it asks to be.
+    private Task Edit(string address)
+    {
+        _editing = address;
+        _draft = address;
+        _error = null;
+        StateHasChanged();
+        return Task.CompletedTask;
+    }
+
+    private void Cancel()
+    {
+        _editing = null;
+        _error = null;
+    }
+
+    private void ChangeDraft(string? value)
+    {
+        _draft = value ?? string.Empty;
+    }
+
+    private async Task HandleKeyDown(KeyboardEventArgs args)
+    {
+        if (args.Key == KeyEnter && _editing is not null)
+        {
+            await Save();
+        }
+    }
+
+    private async Task Save()
+    {
+        if (_isSaving || _editing is null) return;
+
+        _isSaving = true;
+        try
+        {
+            await StorageServerAddress.ReplaceAddress(_editing, _draft);
+        }
+        catch (ArgumentException)
+        {
+            _error = ClientTexts.ServerAddressInvalid;
+            return;
+        }
+        catch (InvalidOperationException exception)
+        {
+            _error = exception.Message;
+            return;
+        }
+        finally
+        {
+            _isSaving = false;
+        }
+
+        _stateMap.Remove(_editing);
+        _editing = null;
+        _error = null;
+        await Load();
+        await OnChanged.InvokeAsync();
+    }
+
+    private async Task Delete(string address)
+    {
+        await StorageServerAddress.RemoveAddress(address);
+        await Load();
+        await OnChanged.InvokeAsync();
+        StateHasChanged();
+    }
+
+    public void Dispose()
+    {
+        _checking?.Cancel();
+    }
+
+}

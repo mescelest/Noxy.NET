@@ -244,11 +244,11 @@ public class PublicationSearchTest
     [Fact]
     public void AnotherAccountOrSignedOut_ClearsEverything()
     {
-        PublicationSearchState signedIn = PublicationSearchReducers.ReduceAccountLoaded(new(), new(new("http://server", "a@example.com", "token", true, 0)));
+        PublicationSearchState signedIn = PublicationSearchReducers.ReduceAccountLoaded(new(), new(new("http://server", "a@example.com", "token", true)));
         PublicationSearchState state = Answered(Asked(signedIn, Query), 1, true, Info());
 
         PublicationSearchState empty = PublicationSearchReducers.ReduceAccountLoaded(state, new(null));
-        PublicationSearchState other = PublicationSearchReducers.ReduceAccountLoaded(state, new(new("http://server", "b@example.com", "token", true, 0)));
+        PublicationSearchState other = PublicationSearchReducers.ReduceAccountLoaded(state, new(new("http://server", "b@example.com", "token", true)));
 
         Assert.Empty(empty.List);
         Assert.Empty(other.List);
@@ -259,7 +259,7 @@ public class PublicationSearchTest
     [Fact]
     public void SameAccountReadAgain_KeepsIt()
     {
-        AccountLoadedAction account = new(new("http://server", "a@example.com", "token", true, 0));
+        AccountLoadedAction account = new(new("http://server", "a@example.com", "token", true));
         PublicationSearchState state = Answered(Asked(PublicationSearchReducers.ReduceAccountLoaded(new(), account), Query), 1, true, Info());
 
         Assert.Same(state, PublicationSearchReducers.ReduceAccountLoaded(state, account));

@@ -1,0 +1,22 @@
+@if (Text is { } text)
+{
+    <p class="Guidance">@text</p>
+}
+
+@code {
+
+    [Parameter, EditorRequired]
+    public GameView Game { get; set; } = null!;
+
+    private string? Text
+    {
+        get
+        {
+            if (Game.BuildingList.All(x => x.Level == 0)) return "Choose your building and upgrade it. The first upgrade is free.";
+            if (Game.WorkerList.All(x => x.BuildingID is null)) return "Now put your worker in the building.";
+
+            return null;
+        }
+    }
+
+}

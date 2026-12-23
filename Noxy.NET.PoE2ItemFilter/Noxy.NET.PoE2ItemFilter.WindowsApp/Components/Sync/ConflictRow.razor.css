@@ -1,0 +1,26 @@
+.ConflictRow {
+    display: flex;
+    flex-flow: column;
+    flex: 0 0 auto;
+    row-gap: var(--size-gap-xxs);
+    padding-block-end: var(--size-gap-sm);
+    border-bottom: var(--size-border-width-sm) solid var(--color-offset-primary-md);
+}
+
+.name {
+    font: var(--font-label);
+}
+
+.reason,
+.side {
+    color: var(--color-muted);
+}
+
+.side {
+    font: var(--font-label);
+}
+
+.choices {
+    display: flex;
+    column-gap: var(--size-gap-xs);
+}

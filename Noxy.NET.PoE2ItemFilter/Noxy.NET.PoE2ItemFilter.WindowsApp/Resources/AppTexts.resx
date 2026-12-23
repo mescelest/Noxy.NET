@@ -711,4 +711,52 @@
     <data name="PublicationViews" xml:space="preserve">
         <value>Which publications</value>
     </data>
+    <data name="Resolve" xml:space="preserve">
+        <value>Resolve</value>
+    </data>
+    <data name="ChangedHereAndOnTheServer" xml:space="preserve">
+        <value>{0} between this device and the server. Nothing is sent until you choose.</value>
+    </data>
+    <data name="NounConflict" xml:space="preserve">
+        <value>conflict</value>
+    </data>
+    <data name="UnnamedItem" xml:space="preserve">
+        <value>Unnamed item</value>
+    </data>
+    <data name="Here" xml:space="preserve">
+        <value>Here</value>
+    </data>
+    <data name="OnTheServer" xml:space="preserve">
+        <value>On the server</value>
+    </data>
+    <data name="KeepMine" xml:space="preserve">
+        <value>Keep mine</value>
+    </data>
+    <data name="TakeTheirs" xml:space="preserve">
+        <value>Take theirs</value>
+    </data>
+    <data name="KeepBoth" xml:space="preserve">
+        <value>Keep both</value>
+    </data>
+    <data name="Apply" xml:space="preserve">
+        <value>Apply</value>
+    </data>
+    <data name="ChangedHereAndElsewhere" xml:space="preserve">
+        <value>Changed here and on the server.</value>
+    </data>
+    <data name="DeletedHereUsedOnTheServer" xml:space="preserve">
+        <value>Deleted here, but the server now uses it in: {0}</value>
+    </data>
+    <data name="DeletedHereChangedOnTheServer" xml:space="preserve">
+        <value>Deleted here, changed on the server.</value>
+    </data>
+    <data name="DeletedOnTheServerUsedHere" xml:space="preserve">
+        <value>Deleted on the server, but used here by: {0}</value>
+    </data>
+    <data name="DeletedOnTheServerChangedHere" xml:space="preserve">
+        <value>Deleted on the server, changed here.</value>
+    </data>
+    <data name="TryAgain" xml:space="preserve">
+        <value>Try again</value>
+    </data>
 </root>

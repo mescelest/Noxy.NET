@@ -3,7 +3,6 @@ using Noxy.NET.MediaPlayer.Application.Requests.Playlist;
 using Noxy.NET.MediaPlayer.Domain.Enums;
 using Noxy.NET.MediaPlayer.Domain.Models;
 using Noxy.NET.MediaPlayer.Presentation.Enums;
-using Noxy.NET.MediaPlayer.Presentation.Exceptions;
 using Noxy.NET.MediaPlayer.Presentation.Models;
 using Noxy.NET.MediaPlayer.Presentation.Services;
 using Noxy.NET.Test.MediaPlayer.Fakes;
@@ -127,7 +126,7 @@ public class LibraryActionServiceTest
         Assert.Empty(_api.DeleteMediaList);
         Assert.Equal(0, result.SucceededCount);
         Assert.Equal(idList, result.FailedIDList);
-        Assert.Equal(PresentationTexts.ActionMessageOffline, result.Message);
+        Assert.Equal(ClientTexts.ActionMessageOffline, result.Message);
     }
 
     [Fact]
@@ -137,7 +136,7 @@ public class LibraryActionServiceTest
 
         BulkResult result = await _service.DeleteFromLibrary(Ids(1));
 
-        Assert.Equal(PresentationTexts.ActionMessageOffline, result.Message);
+        Assert.Equal(ClientTexts.ActionMessageOffline, result.Message);
     }
 
     [Fact]
@@ -175,7 +174,7 @@ public class LibraryActionServiceTest
         BulkResult result = await _service.AddToPlaylist(Guid.CreateVersion7(), Ids(1));
 
         Assert.Empty(_api.AddEntryCallList);
-        Assert.Equal(PresentationTexts.ActionMessageOffline, result.Message);
+        Assert.Equal(ClientTexts.ActionMessageOffline, result.Message);
     }
 
     [Theory]
@@ -189,7 +188,7 @@ public class LibraryActionServiceTest
 
         _sync.IsOffline = true;
 
-        Assert.Equal(PresentationTexts.ActionMessageOffline, _service.GetDisabledReason(action));
+        Assert.Equal(ClientTexts.ActionMessageOffline, _service.GetDisabledReason(action));
     }
 
     [Theory]
@@ -330,7 +329,7 @@ public class LibraryActionServiceTest
         BulkResult result = await _service.SaveAsFile(idList);
 
         Assert.Empty(_export.SongCallList);
-        Assert.Equal(PresentationTexts.ActionMessageOffline, result.Message);
+        Assert.Equal(ClientTexts.ActionMessageOffline, result.Message);
         Assert.Equal(idList, result.FailedIDList);
     }
 

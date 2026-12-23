@@ -20,6 +20,7 @@ public partial class LiteralParameterRuleTest
 
     [Theory]
     [InlineData("Noxy.NET.PoE2ItemFilter", "Noxy.NET.PoE2ItemFilter.WindowsApp")]
+    [InlineData("Noxy.NET.IdleGame", "Noxy.NET.IdleGame.WindowsApp")]
     [InlineData("Noxy.NET.MediaPlayer", "Noxy.NET.MediaPlayer.WindowsApp")]
     [InlineData("Noxy.NET.MediaPlayer", "Noxy.NET.MediaPlayer.AndroidApp")]
     public void NoTextParameter_IsGivenTheNameOfAMember(string product, string project)

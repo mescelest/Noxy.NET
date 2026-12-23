@@ -12,22 +12,6 @@
     <resheader name="writer">
         <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
     </resheader>
-    <data name="SignInMessageOffline" xml:space="preserve">
-    <value>The server cannot be reached. Check the server address and your connection.</value>
-        <comment>The sign-in form, when the server gave no message of its own.</comment>
-  </data>
-    <data name="SignInMessageNoAddress" xml:space="preserve">
-    <value>Enter the server address first.</value>
-        <comment>The sign-in form, when the server gave no message of its own.</comment>
-  </data>
-    <data name="SignInMessageFailed" xml:space="preserve">
-    <value>Signing in failed. Try again.</value>
-        <comment>The sign-in form, when the server gave no message of its own.</comment>
-  </data>
-    <data name="ActionMessageOffline" xml:space="preserve">
-    <value>This needs the server, and it cannot be reached right now.</value>
-        <comment>The library actions, when the server gave no message of its own.</comment>
-  </data>
     <data name="ActionMessageRemoveFailed" xml:space="preserve">
     <value>Some files could not be removed from this device.</value>
         <comment>The library actions, when the server gave no message of its own.</comment>
@@ -42,10 +26,6 @@
   </data>
     <data name="ActionMessageSaveFailed" xml:space="preserve">
     <value>The file could not be saved.</value>
-        <comment>The library actions, when the server gave no message of its own.</comment>
-  </data>
-    <data name="ActionMessageFailed" xml:space="preserve">
-    <value>Something went wrong. Try again.</value>
         <comment>The library actions, when the server gave no message of its own.</comment>
   </data>
     <data name="ActionMessageUploadFailed" xml:space="preserve">
@@ -148,10 +128,6 @@
     <value>The download failed.</value>
         <comment>Why a download failed when nothing more is known.</comment>
   </data>
-    <data name="ServerAddressInvalid" xml:space="preserve">
-    <value>The server address must be an http or https address.</value>
-        <comment>A server address that is not an absolute http or https address; the form shows it too.</comment>
-  </data>
     <data name="ActionMessageNotOnDevice" xml:space="preserve">
     <value>The file is not on this device.</value>
         <comment>The library actions, when the file to show is not on the device.</comment>
@@ -251,10 +227,6 @@
     <data name="SearchHotkeyInvalid" xml:space="preserve">
     <value>That is not a key combination.</value>
         <comment>The refusal when the text of the search hotkey is not a combination of keys.</comment>
-  </data>
-    <data name="FieldCode" xml:space="preserve">
-    <value>Code</value>
-        <comment>The label of the field of the dialog that asks for an invite code or a setup key.</comment>
   </data>
     <data name="InviteExpiryMinuteOne" xml:space="preserve">
     <value>{0} minute</value>

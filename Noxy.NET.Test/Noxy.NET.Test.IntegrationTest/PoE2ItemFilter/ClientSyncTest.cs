@@ -51,7 +51,9 @@ public class ClientSyncTest : IDisposable
         LibraryStore local = new(folder, new FilterStore(folder, catalog), catalog);
         ServerAccountClient account = new(_factory.CreateClient(), saved, new ClosedGoogle());
 
-        return (account, new(local, account, saved, new(catalog)), local, saved);
+        LibraryItemCodec items = new(catalog);
+
+        return (account, new(local, account, saved, items, new(folder), new(items)), local, saved);
     }
 
     private static Library Sample()

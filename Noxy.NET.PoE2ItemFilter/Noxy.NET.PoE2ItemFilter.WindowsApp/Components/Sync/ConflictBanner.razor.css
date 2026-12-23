@@ -1,0 +1,12 @@
+.ConflictBanner {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    column-gap: var(--size-gap-sm);
+    padding: var(--size-gap-xxs) var(--size-gap-sm);
+    border-bottom: var(--size-border-width-sm) solid var(--color-offset-primary-md);
+}
+
+.text {
+    flex: 1 1 auto;
+}

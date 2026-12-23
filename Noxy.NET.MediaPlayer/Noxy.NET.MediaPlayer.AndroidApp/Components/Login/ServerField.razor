@@ -32,7 +32,7 @@
     private string StateText(ServerAddressStateEnum? state) => state switch
     {
             null => string.Empty,
-            ServerAddressStateEnum.Invalid => PresentationTexts.ServerAddressInvalid,
+            ServerAddressStateEnum.Invalid => ClientTexts.ServerAddressInvalid,
             ServerAddressStateEnum.Reachable => string.Format(AndroidTexts.LoginServerReachable, _address),
             ServerAddressStateEnum.Unreachable => AndroidTexts.LoginServerUnreachable,
             _ => throw new InvalidEnumArgumentException(nameof(state), (int)state.Value, typeof(ServerAddressStateEnum))

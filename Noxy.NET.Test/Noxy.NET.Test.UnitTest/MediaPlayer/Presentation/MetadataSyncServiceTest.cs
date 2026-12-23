@@ -1,6 +1,5 @@
 using System.Net;
 using Noxy.NET.MediaPlayer.Domain.Responses.Metadata;
-using Noxy.NET.MediaPlayer.Presentation.Exceptions;
 using Noxy.NET.MediaPlayer.Presentation.Services;
 using Noxy.NET.Test.MediaPlayer.Fakes;
 

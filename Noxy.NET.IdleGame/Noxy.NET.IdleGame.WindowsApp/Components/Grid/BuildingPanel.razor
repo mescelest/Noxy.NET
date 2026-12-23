@@ -1,0 +1,47 @@
+@inherits FluxorComponent
+@inject IState<GameState> State
+@inject IDispatcher Dispatcher
+
+<aside class="BuildingPanel">
+    <h3>Main building, level @Building.Level</h3>
+
+    @if (Building.Cycle is { } own)
+    {
+        <CycleBar Label="Building" Cycle="own" ReceivedAt="State.Value.ReceivedAt"/>
+    }
+
+    @if (Building.CanUpgrade)
+    {
+        <Button Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" Loading="State.Value.IsBusy" @onclick="UpgradeHandler">Upgrade (free)</Button>
+    }
+
+    @if (IsWorkerHere)
+    {
+        @if (Worker.Cycle is { } working)
+        {
+            <CycleBar Label="Worker" Cycle="working" ReceivedAt="State.Value.ReceivedAt"/>
+        }
+    }
+    else if (HasWorkerSlot)
+    {
+        <Button Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" Loading="State.Value.IsBusy" @onclick="AssignHandler">Put worker here</Button>
+    }
+</aside>
+
+@code {
+
+    [Parameter, EditorRequired]
+    public BuildingView Building { get; set; } = null!;
+
+    [Parameter, EditorRequired]
+    public WorkerView Worker { get; set; } = null!;
+
+    private bool IsWorkerHere => Worker.BuildingID == Building.ID;
+
+    private bool HasWorkerSlot => Building.WorkerSlotCount > 0;
+
+    private void UpgradeHandler() => Dispatcher.Dispatch(new GameUpgradeAction(Building.ID));
+
+    private void AssignHandler() => Dispatcher.Dispatch(new GameAssignAction(Worker.ID, Building.ID));
+
+}

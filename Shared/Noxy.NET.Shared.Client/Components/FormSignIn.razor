@@ -1,0 +1,50 @@
+@inject ISessionService ServiceSession
+@inject IToastService ServiceToast
+@inherits BaseComponentElement
+
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    <WebForm T="FormModelSignIn" Context="_context" OnSubmit="Submit" Disabled="DisabledCurrent">
+        <InputGroupText @bind-Value="_context.Model.Email"/>
+        <InputGroupPassword @bind-Value="_context.Model.Password"/>
+        <Button Type="@HTMLButtonTypeEnum.Submit" Status="StatusEnum.Highlight" Loading="@LoadingCurrent">@ClientTexts.AuthSignIn</Button>
+    </WebForm>
+</div>
+
+@code {
+
+    [Parameter]
+    public bool? Loading { get; set; }
+    private bool LoadingCurrent => Loading ?? _context.IsSubmitting;
+
+    [Parameter]
+    public bool? Disabled { get; set; }
+    private bool DisabledCurrent => Disabled ?? false;
+
+    [Parameter]
+    public EventCallback<bool> OnLoadingChanged { get; set; }
+
+    [Parameter]
+    public EventCallback<string> OnSubmit { get; set; }
+
+    private readonly WebFormContext<FormModelSignIn> _context = new(new());
+
+    private async Task Submit(WebFormContext<FormModelSignIn> context)
+    {
+        await OnLoadingChanged.InvokeAsync(true);
+        try
+        {
+            await ServiceSession.SignIn(context.Model.Email, context.Model.Password);
+            await OnSubmit.InvokeAsync();
+        }
+        catch (Exception exception)
+        {
+            // A wrong password or a server that is away is told; left alone it would stop the whole window.
+            ServiceToast.ShowError(exception.ToSignInMessage());
+        }
+        finally
+        {
+            await OnLoadingChanged.InvokeAsync(false);
+        }
+    }
+
+}

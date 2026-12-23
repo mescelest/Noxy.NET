@@ -497,22 +497,6 @@ Nothing is deleted from your library on the server.</value>
     <value>Play</value>
         <comment>A button that starts playing.</comment>
   </data>
-    <data name="AuthSignIn" xml:space="preserve">
-    <value>Sign in</value>
-        <comment>The sign-in tab and its button.</comment>
-  </data>
-    <data name="AuthSignUp" xml:space="preserve">
-    <value>Sign up</value>
-        <comment>The sign-up tab and its button.</comment>
-  </data>
-    <data name="LoginChooseServer" xml:space="preserve">
-    <value>Choose server</value>
-        <comment>The label of the server choice on the sign-in screen.</comment>
-  </data>
-    <data name="LoginChooseLogin" xml:space="preserve">
-    <value>Choose login</value>
-        <comment>The label of the login choice on the sign-in screen.</comment>
-  </data>
     <data name="LoginOr" xml:space="preserve">
     <value>or</value>
         <comment>The word between the sign-in form and the Google button.</comment>
@@ -596,18 +580,6 @@ Nothing is deleted from your library on the server.</value>
     <data name="DevicePickerLeave" xml:space="preserve">
     <value>Leave session</value>
         <comment>The button that takes this device out of its session.</comment>
-  </data>
-    <data name="ServerDialogTitle" xml:space="preserve">
-    <value>Servers</value>
-        <comment>The title of the dialog that manages the saved servers.</comment>
-  </data>
-    <data name="ServerDialogEmpty" xml:space="preserve">
-    <value>No server saved yet. Type an address in the field and sign in.</value>
-        <comment>The line in the server dialog when none is saved.</comment>
-  </data>
-    <data name="ServerDialogAddress" xml:space="preserve">
-    <value>Server address</value>
-        <comment>The label of the server address field.</comment>
   </data>
     <data name="LibraryColumnTitle" xml:space="preserve">
     <value>Title</value>
@@ -732,26 +704,6 @@ Nothing is deleted from your library on the server.</value>
     <data name="SettingsUnknown" xml:space="preserve">
     <value>Unknown</value>
         <comment>What is shown when a value cannot be read.</comment>
-  </data>
-    <data name="ServerPickerLabel" xml:space="preserve">
-    <value>Server</value>
-        <comment>The name of the server choice.</comment>
-  </data>
-    <data name="ServerPickerManage" xml:space="preserve">
-    <value>Manage servers</value>
-        <comment>The button that opens the server dialog.</comment>
-  </data>
-    <data name="ServerCheckChecking" xml:space="preserve">
-    <value>Checking the server…</value>
-        <comment>The line under the server field while the address is being checked.</comment>
-  </data>
-    <data name="ServerCheckReachable" xml:space="preserve">
-    <value>Server found</value>
-        <comment>The line under the server field when a server answers at the address.</comment>
-  </data>
-    <data name="ServerCheckUnreachable" xml:space="preserve">
-    <value>No server found at this address</value>
-        <comment>The line under the server field when nothing answers at the address.</comment>
   </data>
     <data name="PlayerVolume" xml:space="preserve">
     <value>Volume</value>
@@ -1961,14 +1913,6 @@ Nothing is deleted from your library on the server.</value>
     <value>Invite code</value>
         <comment>The label of the field of the invite code at sign-up.</comment>
   </data>
-    <data name="SetupKeyTitle" xml:space="preserve">
-    <value>Enter the setup key</value>
-        <comment>The title of the dialog that asks for the setup key of the server, shown to the owner at sign-up.</comment>
-  </data>
-    <data name="SetupKeyLabel" xml:space="preserve">
-    <value>Setup key</value>
-        <comment>The label of the field of the setup key.</comment>
-  </data>
     <data name="InviteCodeSubmit" xml:space="preserve">
     <value>Continue</value>
         <comment>The button of the dialog that asks for an invite code or the setup key.</comment>
@@ -1988,10 +1932,6 @@ Nothing is deleted from your library on the server.</value>
     <data name="SignUpBanned" xml:space="preserve">
     <value>This account cannot be used.</value>
         <comment>The toast when the account was removed and cannot sign up again.</comment>
-  </data>
-    <data name="SignInCancelled" xml:space="preserve">
-    <value>Sign-in cancelled.</value>
-        <comment>The toast when the user closed the invite dialog of a Google sign-in, so no account was created.</comment>
   </data>
     <data name="HeaderAdminPanel" xml:space="preserve">
     <value>Admin panel</value>
@@ -2410,8 +2350,4 @@ Nothing is deleted from your library on the server.</value>
     <value>Replace the lines</value>
         <comment>The button that replaces the editor's lines by lyrics from the online lookup.</comment>
   </data>
-    <data name="ServerCheckUnknown" xml:space="preserve">
-        <value>Not checked yet</value>
-        <comment>The tooltip of the question mark after the server field before the address has been checked.</comment>
-    </data>
 </root>

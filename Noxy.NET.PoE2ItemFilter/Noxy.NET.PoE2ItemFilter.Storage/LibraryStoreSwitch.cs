@@ -8,54 +8,74 @@ namespace Noxy.NET.PoE2ItemFilter.Storage;
 
 // Where the library is kept. Signed out: on the device. Signed in: on the server, with the file on the device as its copy and for reading offline.
 // Nothing here may come back to the caller's thread: a waiting write is finished while the window closes, which blocks that thread.
-public class LibraryStoreSwitch(LibraryStore local, ILibraryRemote remote, IAccountStorage account, LibraryItemCodec codec) : ILibraryStore, ILibrarySync
+public class LibraryStoreSwitch(LibraryStore local, ILibraryRemote remote, IAccountStorage account, LibraryItemCodec codec, LibraryBaseStore baseStore, LibraryMerger merger) : ILibraryStore, ILibrarySync
 {
+    // A server that moves between the merge and the push is merged with again, this many times.
+    private const int MergeAttempts = 3;
+
     private static string MessageMoved => StorageTexts.NotSavedToTheServerThe;
-    private static string MessageReplaced => StorageTexts.TheLibraryWasChangedOnAnother;
 
     private readonly SemaphoreSlim _gate = new(1, 1);
 
-    // What the server holds, as last seen, so a write sends only what differs without asking first.
-    private (string Address, string? Email, LibrarySnapshot Snapshot)? _seen;
+    // Kept until a merge leaves nothing to ask: one answer can raise another question.
+    private readonly Dictionary<MergeStamp, MergeChoiceEnum> _answers = [];
+    private bool _isAsking;
 
     public event Action<string?>? Reported;
+    public event Action<IReadOnlyList<MergeConflict>>? ConflictsFound;
 
     public Task<Library> Read() => Gated(async () =>
     {
         Library cached = await local.Read().ConfigureAwait(false);
         if (await Linked().ConfigureAwait(false) is not { } data) return cached;
 
+        // Before the server is asked, so a lost file is back even while the server cannot be reached.
+        if (await Base(data).ConfigureAwait(false) is { } known && IsLost(cached, known))
+        {
+            cached = codec.FromItems(known.ItemList);
+            await local.Write(cached).ConfigureAwait(false);
+        }
+
         try
         {
-            LibrarySnapshot snapshot = await remote.Read().ConfigureAwait(false);
-            data = await Current(data).ConfigureAwait(false);
-            Remember(data, snapshot);
-
-            // The copy is what it was based on, so anything in it that the server lacks was done here.
-            bool isUnmoved = snapshot.Revision == data.Revision;
-            IReadOnlyList<LibraryItem> mine = codec.ToItems(cached);
-            if (isUnmoved && data.HasUnsent)
+            for (int attempt = 0; attempt < MergeAttempts; attempt++)
             {
-                await Send(data, snapshot, mine).ConfigureAwait(false);
-                return cached;
+                LibrarySnapshot snapshot = await remote.Read().ConfigureAwait(false);
+                data = await Current(data).ConfigureAwait(false);
+                List<LibraryItem> theirs = [.. snapshot.ItemList.Where(x => !x.IsDeleted)];
+                IReadOnlyList<LibraryItem> mine = codec.ToItems(cached);
+
+                if (await Base(data).ConfigureAwait(false) is not { } before) return await Take(data, snapshot.Revision, theirs, cached, mine).ConfigureAwait(false);
+
+                // On a database made anew nothing was ever deleted: the two are put together.
+                MergeResult result = merger.Merge(IsOfServer(before, snapshot) ? before.ItemList : [], mine, theirs, _answers);
+                if (result.ConflictList.Count > 0)
+                {
+                    _isAsking = true;
+                    Reported?.Invoke(null);
+                    ConflictsFound?.Invoke(result.ConflictList);
+                    return cached;
+                }
+
+                // Written before the base moves: after a crash in between, both sides of the next merge have the same changes.
+                if (codec.ChangesBetween(mine, result.ItemList).Count > 0)
+                {
+                    cached = codec.FromItems(result.ItemList) with { TrashList = cached.TrashList };
+                    await local.Write(cached).ConfigureAwait(false);
+                }
+
+                await baseStore.Write(new(data.Address, data.Email, snapshot.Revision, theirs)).ConfigureAwait(false);
+                Settled();
+
+                if (await Send(data, new(data.Address, data.Email, snapshot.Revision, snapshot.ItemList), result.ItemList).ConfigureAwait(false))
+                {
+                    Reported?.Invoke(null);
+                    return cached;
+                }
             }
 
-            // An empty copy beside a full server is a file that was lost or could not be read, never a wish to delete everything.
-            if (isUnmoved && (mine.Count > 0 || snapshot.ItemList.All(x => x.IsDeleted)))
-            {
-                Reported?.Invoke(null);
-                return cached;
-            }
-
-            Library server = codec.FromItems(snapshot.ItemList) with { TrashList = cached.TrashList };
-            bool isLosing = (data.HasUnsent || data.Revision < 0) && mine.Count > 0 && codec.ChangesBetween(codec.ToItems(server), mine).Count > 0;
-            if (isLosing) local.KeepCopy();
-
-            await local.Write(server).ConfigureAwait(false);
-            await account.Write(data with { Revision = snapshot.Revision, HasUnsent = false }).ConfigureAwait(false);
-            Reported?.Invoke(isLosing && data.HasUnsent ? MessageReplaced : null);
-
-            return server;
+            Reported?.Invoke(MessageMoved);
+            return cached;
         }
         catch (RemoteException exception)
         {
@@ -64,27 +84,30 @@ public class LibraryStoreSwitch(LibraryStore local, ILibraryRemote remote, IAcco
         }
     });
 
+    // Never merges and never changes the copy: what the app holds would no longer be what is on disk.
     public Task Write(Library library) => Gated(async () =>
     {
-        AccountData? data = await Linked().ConfigureAwait(false);
-
-        // Noted before the file is written, so a crash in between does not hide the change from the next sync.
-        if (data is not null) await account.Write(data = data with { HasUnsent = true }).ConfigureAwait(false);
-
         await local.Write(library).ConfigureAwait(false);
-        if (data is null) return true;
+        if (await Linked().ConfigureAwait(false) is not { } data) return true;
 
         try
         {
-            LibrarySnapshot snapshot = Seen(data) ?? await remote.Read().ConfigureAwait(false);
-            data = await Current(data).ConfigureAwait(false);
-            if (snapshot.Revision != data.Revision)
+            if (await Base(data).ConfigureAwait(false) is { } before)
             {
-                Reported?.Invoke(MessageMoved);
-                return true;
+                IReadOnlyList<LibraryItem> mine = codec.ToItems(library);
+
+                // With nothing to send the server was not asked, so what was said about it stands.
+                if (codec.ChangesBetween(before.ItemList, mine).Count == 0) return true;
+
+                if (await Send(data, before, mine).ConfigureAwait(false))
+                {
+                    Reported?.Invoke(null);
+                    return true;
+                }
             }
 
-            await Send(data, snapshot, codec.ToItems(library)).ConfigureAwait(false);
+            // While the user is choosing, the banner says why nothing is sent.
+            if (!_isAsking) Reported?.Invoke(MessageMoved);
         }
         catch (RemoteException exception)
         {
@@ -93,6 +116,45 @@ public class LibraryStoreSwitch(LibraryStore local, ILibraryRemote remote, IAcco
 
         return true;
     });
+
+    public Task<bool> HasUnsent() => Gated(async () =>
+    {
+        if (await Linked().ConfigureAwait(false) is not { } data) return false;
+        if (await Base(data).ConfigureAwait(false) is not { } before) return true;
+
+        Library library = await local.Read().ConfigureAwait(false);
+
+        return IsLost(library, before) || codec.ChangesBetween(before.ItemList, codec.ToItems(library)).Count > 0;
+    });
+
+    public Task<bool> Retry() => Gated(async () =>
+    {
+        if (await Linked().ConfigureAwait(false) is not { } data) return false;
+        if (await Base(data).ConfigureAwait(false) is not { } before) return true;
+
+        Library library = await local.Read().ConfigureAwait(false);
+        if (IsLost(library, before)) return true;
+
+        try
+        {
+            IReadOnlyList<LibraryItem> mine = codec.ToItems(library);
+            if (codec.ChangesBetween(before.ItemList, mine).Count == 0) return false;
+            if (!await Send(data, before, mine).ConfigureAwait(false)) return true;
+
+            Reported?.Invoke(null);
+        }
+        catch (RemoteException exception)
+        {
+            Reported?.Invoke(string.Format(StorageTexts.SavedOnThisComputerNotOn, exception.Message));
+        }
+
+        return false;
+    });
+
+    public void Answer(IReadOnlyDictionary<MergeStamp, MergeChoiceEnum> answers)
+    {
+        foreach ((MergeStamp stamp, MergeChoiceEnum choice) in answers) _answers[stamp] = choice;
+    }
 
     public async Task<LibraryCounts> Count()
     {
@@ -106,7 +168,10 @@ public class LibraryStoreSwitch(LibraryStore local, ILibraryRemote remote, IAcco
         if (await account.Read().ConfigureAwait(false) is not { IsSignedIn: true }) throw new RemoteException("You are signed out. Sign in again.");
 
         LibrarySnapshot snapshot = await remote.Read().ConfigureAwait(false);
-        if (isAddingMine)
+
+        // A base of this account: the next read merges, which keeps the edits to what the server has too.
+        bool isMerging = isAddingMine && await Base((await account.Read().ConfigureAwait(false))!).ConfigureAwait(false) is { } before && IsOfServer(before, snapshot);
+        if (isAddingMine && !isMerging)
         {
             // What the server has, or had and deleted, is left as it is.
             HashSet<(LibraryItemKindEnum, Guid)> known = [.. snapshot.ItemList.Select(x => (x.Kind, x.ItemID))];
@@ -119,36 +184,70 @@ public class LibraryStoreSwitch(LibraryStore local, ILibraryRemote remote, IAcco
         }
 
         AccountData data = (await account.Read().ConfigureAwait(false))!;
-        await account.Write(data with { IsLinked = true, Revision = -1, HasUnsent = false }).ConfigureAwait(false);
-        _seen = null;
+        await account.Write(data with { IsLinked = true }).ConfigureAwait(false);
+
+        // Without one, what the server has is taken as it is at the first read.
+        if (!isMerging) baseStore.Delete();
+        _answers.Clear();
+        _isAsking = false;
 
         return true;
     });
 
-    private async Task Send(AccountData data, LibrarySnapshot snapshot, IReadOnlyList<LibraryItem> mine)
+    // With nothing both started from, the server's library is taken, and what that loses is kept in a copy.
+    private async Task<Library> Take(AccountData data, long revision, List<LibraryItem> theirs, Library cached, IReadOnlyList<LibraryItem> mine)
     {
-        IReadOnlyList<LibraryItem> changeList = codec.ChangesBetween(snapshot.ItemList, mine);
-        long revision = snapshot.Revision;
+        Library server = codec.FromItems(theirs) with { TrashList = cached.TrashList };
+        bool isLosing = mine.Count > 0 && codec.ChangesBetween(codec.ToItems(server), mine).Count > 0;
+        if (isLosing) local.KeepCopy();
 
-        if (changeList.Count > 0)
-        {
-            PushResult result = await remote.Push(new(revision, changeList)).ConfigureAwait(false);
-            if (!result.IsAccepted)
-            {
-                Reported?.Invoke(MessageMoved);
-                return;
-            }
+        await local.Write(server).ConfigureAwait(false);
+        await baseStore.Write(new(data.Address, data.Email, revision, theirs)).ConfigureAwait(false);
+        Settled();
+        Reported?.Invoke(isLosing ? StorageTexts.TheServersLibraryWasTaken : null);
 
-            revision = result.Revision;
+        return server;
+    }
 
-            Dictionary<(LibraryItemKindEnum, Guid), LibraryItem> items = snapshot.ItemList.ToDictionary(x => (x.Kind, x.ItemID));
-            foreach (LibraryItem item in changeList) items[(item.Kind, item.ItemID)] = item;
-            Remember(data, new(revision, [.. items.Values]));
-        }
+    private void Settled()
+    {
+        _answers.Clear();
+        _isAsking = false;
+        ConflictsFound?.Invoke([]);
+    }
 
-        // Read again: a call to the server may have changed the saved token.
-        await account.Write((await Current(data).ConfigureAwait(false)) with { Revision = revision, HasUnsent = false }).ConfigureAwait(false);
-        Reported?.Invoke(null);
+    // Pushes what differs from what the server holds. False when the server has moved on since.
+    private async Task<bool> Send(AccountData data, LibraryBase server, IReadOnlyList<LibraryItem> mine)
+    {
+        IReadOnlyList<LibraryItem> changeList = codec.ChangesBetween(server.ItemList, mine);
+        if (changeList.Count == 0) return true;
+
+        PushResult result = await remote.Push(new(server.Revision, changeList)).ConfigureAwait(false);
+        if (!result.IsAccepted) return false;
+
+        Dictionary<(LibraryItemKindEnum, Guid), LibraryItem> items = server.ItemList.ToDictionary(x => (x.Kind, x.ItemID));
+        foreach (LibraryItem item in changeList) items[(item.Kind, item.ItemID)] = item;
+
+        await baseStore.Write(new(data.Address, data.Email, result.Revision, [.. items.Values.Where(x => !x.IsDeleted)])).ConfigureAwait(false);
+
+        return true;
+    }
+
+    // A copy with nothing in it, not even trash, where there was something: a file that was lost or damaged, never a wish to delete everything.
+    private bool IsLost(Library library, LibraryBase before) => before.ItemList.Count > 0 && library.TrashList.Count == 0 && codec.ToItems(library).Count == 0;
+
+    // The server keeps a row for everything it ever had, deleted or not. One without a row for what was seen there is another database.
+    private static bool IsOfServer(LibraryBase before, LibrarySnapshot snapshot)
+    {
+        HashSet<(LibraryItemKindEnum, Guid)> known = [.. snapshot.ItemList.Select(x => (x.Kind, x.ItemID))];
+
+        return before.ItemList.All(x => known.Contains((x.Kind, x.ItemID)));
+    }
+
+    // Null when there is none of this account.
+    private async Task<LibraryBase?> Base(AccountData data)
+    {
+        return await baseStore.Read().ConfigureAwait(false) is { } before && before.Address == data.Address && before.Email == data.Email ? before : null;
     }
 
     private async Task<AccountData?> Linked()
@@ -159,13 +258,6 @@ public class LibraryStoreSwitch(LibraryStore local, ILibraryRemote remote, IAcco
     private async Task<AccountData> Current(AccountData fallback)
     {
         return await account.Read().ConfigureAwait(false) ?? fallback;
-    }
-
-    private void Remember(AccountData data, LibrarySnapshot snapshot) => _seen = (data.Address, data.Email, snapshot);
-
-    private LibrarySnapshot? Seen(AccountData data)
-    {
-        return _seen is { } seen && seen.Address == data.Address && seen.Email == data.Email && seen.Snapshot.Revision == data.Revision ? seen.Snapshot : null;
     }
 
     private async Task<T> Gated<T>(Func<Task<T>> action)

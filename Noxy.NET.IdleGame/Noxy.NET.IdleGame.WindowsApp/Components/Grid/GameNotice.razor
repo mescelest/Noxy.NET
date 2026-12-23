@@ -1,0 +1,20 @@
+@inherits FluxorComponent
+@inject IState<GameState> State
+@inject IDispatcher Dispatcher
+
+@if (State.Value.Error is { } error)
+{
+    <div class="GameNotice" role="alert">
+        <span>@error</span>
+        @if (State.Value.IsReadFailure)
+        {
+            <Button Appearance="ButtonAppearanceEnum.Outline" @onclick="RetryHandler">Try again</Button>
+        }
+    </div>
+}
+
+@code {
+
+    private void RetryHandler() => Dispatcher.Dispatch(new GameLoadAction());
+
+}

@@ -1,6 +1,8 @@
 using Fluxor;
 using Microsoft.Extensions.Logging;
+using Noxy.NET.MediaPlayer.AndroidApp.Resources;
 using Noxy.NET.MediaPlayer.AndroidApp.Services;
+using Noxy.NET.MediaPlayer.Domain.Declarations;
 using Noxy.NET.MediaPlayer.Maui.Extensions;
 using Noxy.NET.MediaPlayer.Presentation;
 using Noxy.NET.MediaPlayer.Presentation.Interfaces.Services;
@@ -27,6 +29,7 @@ public static class MauiProgram
         });
         // Android reports "localhost" as the machine name: the name the user gave the phone is the better start of its default name, and a phone with none (or that "localhost" too) is "AndroidPhone".
         builder.Services.AddSingleton<Func<string>>(() => DeviceInfo.Name is { Length: > 0 } name && !name.Equals("localhost", StringComparison.OrdinalIgnoreCase) ? name : "AndroidPhone");
+        builder.Services.AddSingleton(new ClientIdentity(AndroidTexts.AppName, ServerIdentity.Name));
         builder.Services.AddPresentation();
         builder.Services.AddStorage(FileSystem.AppDataDirectory);
         builder.Services.AddMauiServices();

@@ -1,0 +1,58 @@
+@inject IState<SyncState> StateSync
+@inject IDispatcher Dispatcher
+@using System.Diagnostics.CodeAnalysis
+@inherits Noxy.NET.Shared.UI.Abstractions.BaseComponentElementFluxor
+
+@* One item changed in two places: what was done here, what elsewhere, and which of them to take. *@
+<section @attributes="AdditionalAttributes" class="@CssClass" aria-label="@Name">
+    <h3 class="name">@Name</h3>
+    <p class="reason">@Reason</p>
+    @if (IsHereShown)
+    {
+        <h4 class="side">@AppTexts.Here</h4>
+        <DiffList EntryList="Conflict.MineList"/>
+    }
+    @if (IsThereShown)
+    {
+        <h4 class="side">@AppTexts.OnTheServer</h4>
+        <DiffList EntryList="Conflict.TheirsList"/>
+    }
+    <div class="choices">
+        <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="@StatusOf(MergeChoiceEnum.Mine)" aria-pressed="@PressedOf(MergeChoiceEnum.Mine)" @onclick="ClickMineHandler">@AppTexts.KeepMine</Button>
+        <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="@StatusOf(MergeChoiceEnum.Theirs)" aria-pressed="@PressedOf(MergeChoiceEnum.Theirs)" @onclick="ClickTheirsHandler">@AppTexts.TakeTheirs</Button>
+        @if (Conflict.CanKeepBoth)
+        {
+            <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="@StatusOf(MergeChoiceEnum.Both)" aria-pressed="@PressedOf(MergeChoiceEnum.Both)" @onclick="ClickBothHandler">@AppTexts.KeepBoth</Button>
+        }
+    </div>
+</section>
+
+@code {
+
+    [Parameter, EditorRequired, AllowNull]
+    public MergeConflict Conflict { get; set; }
+
+    private string Name => string.IsNullOrWhiteSpace(Conflict.Name) ? AppTexts.UnnamedItem : Conflict.Name;
+    private bool IsUsed => Conflict.UsedByList.Count > 0;
+    private string UsedBy => string.Join(", ", Conflict.UsedByList);
+    private bool IsHereShown => Conflict.MineList.Count > 0;
+    private bool IsThereShown => Conflict.TheirsList.Count > 0;
+
+    private string Reason => Conflict.Reason switch
+    {
+            MergeConflictEnum.BothChanged => AppTexts.ChangedHereAndElsewhere,
+            MergeConflictEnum.DeletedHere => IsUsed ? string.Format(AppTexts.DeletedHereUsedOnTheServer, UsedBy) : AppTexts.DeletedHereChangedOnTheServer,
+            MergeConflictEnum.DeletedThere => IsUsed ? string.Format(AppTexts.DeletedOnTheServerUsedHere, UsedBy) : AppTexts.DeletedOnTheServerChangedHere,
+            _ => throw new ArgumentOutOfRangeException(nameof(Conflict), Conflict.Reason, null)
+    };
+
+    private bool IsChosen(MergeChoiceEnum choice) => StateSync.Value.ChoiceMap.TryGetValue(Conflict.Stamp, out MergeChoiceEnum chosen) && chosen == choice;
+    private StatusEnum StatusOf(MergeChoiceEnum choice) => IsChosen(choice) ? StatusEnum.Highlight : StatusEnum.None;
+    private string PressedOf(MergeChoiceEnum choice) => IsChosen(choice) ? "true" : "false";
+
+    private void ClickMineHandler() => Choose(MergeChoiceEnum.Mine);
+    private void ClickTheirsHandler() => Choose(MergeChoiceEnum.Theirs);
+    private void ClickBothHandler() => Choose(MergeChoiceEnum.Both);
+    private void Choose(MergeChoiceEnum choice) => Dispatcher.Dispatch(new SyncChooseAction(Conflict.Stamp, choice));
+
+}

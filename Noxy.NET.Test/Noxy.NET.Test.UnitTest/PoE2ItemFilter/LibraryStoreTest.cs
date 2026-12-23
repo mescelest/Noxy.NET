@@ -140,4 +140,17 @@ public class LibraryStoreTest : IDisposable
 
         Assert.False(Directory.Exists(_folder));
     }
+
+    [Fact]
+    public async Task Read_LockedFile_Throws_AndLeavesIt()
+    {
+        await _store.Write(Sample());
+
+        using (new FileStream(PathLibrary, FileMode.Open, FileAccess.Read, FileShare.None))
+        {
+            await Assert.ThrowsAsync<IOException>(() => _store.Read());
+        }
+
+        Assert.Single((await _store.Read()).FilterList);
+    }
 }

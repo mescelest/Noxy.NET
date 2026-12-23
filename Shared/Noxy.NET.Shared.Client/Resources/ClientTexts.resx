@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+    <data name="SignInMessageNoAddress" xml:space="preserve">
+    <value>Enter the server address first.</value>
+        <comment>The sign-in form, when the server gave no message of its own.</comment>
+  </data>
+    <data name="SignInMessageOffline" xml:space="preserve">
+    <value>The server cannot be reached. Check the server address and your connection.</value>
+        <comment>The sign-in form, when the server gave no message of its own.</comment>
+  </data>
+    <data name="SignInMessageFailed" xml:space="preserve">
+    <value>Signing in failed. Try again.</value>
+        <comment>The sign-in form, when the server gave no message of its own.</comment>
+  </data>
+    <data name="ActionMessageOffline" xml:space="preserve">
+    <value>This needs the server, and it cannot be reached right now.</value>
+        <comment>The library actions, when the server gave no message of its own.</comment>
+  </data>
+    <data name="ActionMessageFailed" xml:space="preserve">
+    <value>Something went wrong. Try again.</value>
+        <comment>The library actions, when the server gave no message of its own.</comment>
+  </data>
+    <data name="ServerAddressInvalid" xml:space="preserve">
+    <value>The server address must be an http or https address.</value>
+        <comment>A server address that is not an absolute http or https address; the form shows it too.</comment>
+  </data>
+    <data name="FieldEmail" xml:space="preserve">
+    <value>Email</value>
+        <comment>The label of the email field of a form.</comment>
+  </data>
+    <data name="FieldPassword" xml:space="preserve">
+    <value>Password</value>
+        <comment>The label of the password field of a form.</comment>
+  </data>
+    <data name="FieldCode" xml:space="preserve">
+    <value>Code</value>
+        <comment>The label of the field of the dialog that asks for an invite code or a setup key.</comment>
+  </data>
+    <data name="ServerAddressNotSaved" xml:space="preserve">
+    <value>The server address is not saved.</value>
+        <comment>The server form, when the address being edited is no longer in the list.</comment>
+  </data>
+    <data name="ServerAddressAlreadySaved" xml:space="preserve">
+    <value>This server is already saved.</value>
+        <comment>The server form, when the address is one that is already in the list.</comment>
+  </data>
+    <data name="AuthSignIn" xml:space="preserve">
+    <value>Sign in</value>
+        <comment>The sign-in tab and its button.</comment>
+  </data>
+    <data name="AuthSignUp" xml:space="preserve">
+    <value>Sign up</value>
+        <comment>The sign-up tab and its button.</comment>
+  </data>
+    <data name="CommonCancel" xml:space="preserve">
+    <value>Cancel</value>
+        <comment>A button that drops what was typed.</comment>
+  </data>
+    <data name="CommonDelete" xml:space="preserve">
+    <value>Delete</value>
+        <comment>A button that removes something.</comment>
+  </data>
+    <data name="CommonEdit" xml:space="preserve">
+    <value>Edit</value>
+        <comment>A button that starts editing.</comment>
+  </data>
+    <data name="CommonSave" xml:space="preserve">
+    <value>Save</value>
+        <comment>A button that saves what was typed.</comment>
+  </data>
+    <data name="ConfirmActionAgain" xml:space="preserve">
+    <value>Confirm action?</value>
+        <comment>What the accept button of a confirmation says after its first click; a second click confirms.</comment>
+  </data>
+    <data name="InviteCodeInvalid" xml:space="preserve">
+    <value>The invite is not valid.</value>
+        <comment>Shown in the invite code dialog when the code is wrong, used, expired, revoked or for another email; it never says which.</comment>
+  </data>
+    <data name="InviteCodeLabel" xml:space="preserve">
+    <value>Invite code</value>
+        <comment>The label of the field of the invite code at sign-up.</comment>
+  </data>
+    <data name="InviteCodeSubmit" xml:space="preserve">
+    <value>Continue</value>
+        <comment>The button of the dialog that asks for an invite code or the setup key.</comment>
+  </data>
+    <data name="InviteCodeTitle" xml:space="preserve">
+    <value>Enter your invite</value>
+        <comment>The title of the dialog that asks for the invite code at sign-up.</comment>
+  </data>
+    <data name="LoginChooseLogin" xml:space="preserve">
+    <value>Choose login</value>
+        <comment>The label of the login choice on the sign-in screen.</comment>
+  </data>
+    <data name="LoginChooseServer" xml:space="preserve">
+    <value>Choose server</value>
+        <comment>The label of the server choice on the sign-in screen.</comment>
+  </data>
+    <data name="LoginGoogle" xml:space="preserve">
+    <value>Sign in with Gmail</value>
+        <comment>The Google sign-in button.</comment>
+  </data>
+    <data name="LoginOr" xml:space="preserve">
+    <value>or</value>
+        <comment>The word between the sign-in form and the Google button.</comment>
+  </data>
+    <data name="RowMenu" xml:space="preserve">
+    <value>Row actions</value>
+        <comment>The label of the three dots of a row of a list, which open the menu of the row.</comment>
+  </data>
+    <data name="ServerCheckChecking" xml:space="preserve">
+    <value>Checking the server…</value>
+        <comment>The line under the server field while the address is being checked.</comment>
+  </data>
+    <data name="ServerCheckReachable" xml:space="preserve">
+    <value>Server found</value>
+        <comment>The line under the server field when a server answers at the address.</comment>
+  </data>
+    <data name="ServerCheckUnknown" xml:space="preserve">
+        <value>Not checked yet</value>
+        <comment>The tooltip of the question mark after the server field before the address has been checked.</comment>
+    </data>
+    <data name="ServerCheckUnreachable" xml:space="preserve">
+    <value>No server found at this address</value>
+        <comment>The line under the server field when nothing answers at the address.</comment>
+  </data>
+    <data name="ServerDialogAddress" xml:space="preserve">
+    <value>Server address</value>
+        <comment>The label of the server address field.</comment>
+  </data>
+    <data name="ServerDialogEmpty" xml:space="preserve">
+    <value>No server saved yet. Type an address in the field and sign in.</value>
+        <comment>The line in the server dialog when none is saved.</comment>
+  </data>
+    <data name="ServerDialogTitle" xml:space="preserve">
+    <value>Servers</value>
+        <comment>The title of the dialog that manages the saved servers.</comment>
+  </data>
+    <data name="ServerPickerLabel" xml:space="preserve">
+    <value>Server</value>
+        <comment>The name of the server choice.</comment>
+  </data>
+    <data name="ServerPickerManage" xml:space="preserve">
+    <value>Manage servers</value>
+        <comment>The button that opens the server dialog.</comment>
+  </data>
+    <data name="SetupKeyInvalid" xml:space="preserve">
+    <value>The setup key is not right.</value>
+        <comment>Shown in the setup key dialog when the key is missing or wrong.</comment>
+  </data>
+    <data name="SetupKeyLabel" xml:space="preserve">
+    <value>Setup key</value>
+        <comment>The label of the field of the setup key.</comment>
+  </data>
+    <data name="SetupKeyTitle" xml:space="preserve">
+    <value>Enter the setup key</value>
+        <comment>The title of the dialog that asks for the setup key of the server, shown to the owner at sign-up.</comment>
+  </data>
+    <data name="SignInCancelled" xml:space="preserve">
+    <value>Sign-in cancelled.</value>
+        <comment>The toast when the user closed the invite dialog of a Google sign-in, so no account was created.</comment>
+  </data>
+    <data name="SignUpBanned" xml:space="preserve">
+    <value>This account cannot be used.</value>
+        <comment>The toast when the account was removed and cannot sign up again.</comment>
+  </data>
+    <data name="SignUpClosed" xml:space="preserve">
+    <value>Registration is closed.</value>
+        <comment>The toast when nobody can sign up.</comment>
+  </data>
+</root>

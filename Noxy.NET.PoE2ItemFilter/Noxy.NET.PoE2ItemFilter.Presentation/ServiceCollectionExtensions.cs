@@ -13,6 +13,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<LibraryWatcher>();
         services.AddScoped<ILibraryFlush>(provider => provider.GetRequiredService<LibraryWatcher>());
         services.AddScoped<SyncReportWatcher>();
+        services.AddScoped<SyncRetryWatcher>();
         services.AddSingleton(TimeProvider.System);
 
         return services;

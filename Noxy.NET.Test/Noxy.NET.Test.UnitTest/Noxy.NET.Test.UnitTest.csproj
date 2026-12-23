@@ -23,6 +23,9 @@
     </ItemGroup>
 
     <ItemGroup>
+        <ProjectReference Include="..\..\Noxy.NET.IdleGame\Noxy.NET.IdleGame.Contract\Noxy.NET.IdleGame.Contract.csproj"/>
+        <ProjectReference Include="..\..\Noxy.NET.IdleGame\Noxy.NET.IdleGame.Domain\Noxy.NET.IdleGame.Domain.csproj"/>
+        <ProjectReference Include="..\..\Noxy.NET.IdleGame\Noxy.NET.IdleGame.Presentation\Noxy.NET.IdleGame.Presentation.csproj"/>
         <ProjectReference Include="..\..\Noxy.NET.MusicTool\Noxy.NET.MusicTool\Noxy.NET.MusicTool.csproj"/>
         <ProjectReference Include="..\..\Noxy.NET.Deploy\Noxy.NET.Deploy.Core\Noxy.NET.Deploy.Core.csproj"/>
         <ProjectReference Include="..\..\Noxy.NET.Deploy\Noxy.NET.Deploy.Presentation\Noxy.NET.Deploy.Presentation.csproj"/>
@@ -80,6 +83,10 @@
         <Using Include="Noxy.NET.Shared.Server.Services"/>
         <Using Include="Noxy.NET.Shared.Server.Interfaces"/>
         <Using Include="Noxy.NET.Shared.Server.Models"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <Using Include="Noxy.NET.Shared.Client"/>
     </ItemGroup>
 
 </Project>

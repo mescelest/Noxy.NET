@@ -192,7 +192,7 @@ public class ServerAccountClient(HttpClient client, IAccountStorage storage, IGo
         ResponseAuthentication tokens = await ReadBody<ResponseAuthentication>(response).ConfigureAwait(false);
 
         _accessToken = tokens.AccessToken;
-        await storage.Write(new(server, email, tokens.RefreshToken, false, -1)).ConfigureAwait(false);
+        await storage.Write(new(server, email, tokens.RefreshToken, false)).ConfigureAwait(false);
     }
 
     // Only to show who is signed in: the server is what checks the token.

@@ -1,0 +1,35 @@
+@implements IDisposable
+@inject IState<GameState> State
+@inject IDispatcher Dispatcher
+@inject TimeProvider Time
+
+@code {
+
+    private ITimer? _timer;
+    private DateTime _asked;
+
+    protected override void OnInitialized()
+    {
+        TimeSpan second = TimeSpan.FromSeconds(1);
+        _timer = Time.CreateTimer(_ => InvokeAsync(Poll), null, second, second);
+    }
+
+    public void Dispose() => _timer?.Dispose();
+
+    // The bars only draw. When one has run out, the server is asked what it made of it.
+    private void Poll()
+    {
+        if (State.Value.Game is not { } game) return;
+
+        DateTime now = Time.GetUtcNow().UtcDateTime;
+        if (now - _asked < TimeSpan.FromSeconds(AppConstants.DuePollSeconds)) return;
+
+        TimeSpan since = now - State.Value.ReceivedAt;
+        IEnumerable<CycleView?> cycleList = game.BuildingList.Select(x => x.Cycle).Concat(game.WorkerList.Select(x => x.Cycle));
+        if (!cycleList.Any(x => x is not null && x.IsDue(since))) return;
+
+        _asked = now;
+        Dispatcher.Dispatch(new GameLoadAction());
+    }
+
+}

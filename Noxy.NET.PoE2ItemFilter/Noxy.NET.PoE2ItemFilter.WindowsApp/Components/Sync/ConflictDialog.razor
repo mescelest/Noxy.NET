@@ -1,0 +1,39 @@
+@inject IState<SyncState> StateSync
+@inject IDispatcher Dispatcher
+@inherits Noxy.NET.Shared.UI.Abstractions.BaseComponentElementFluxor
+
+@* Every clash with what each side did, and the choice for it. Nothing changes until all have one. *@
+<Dialog @attributes="AdditionalAttributes" class="@CssClass" Size="DialogSizeEnum.Medium" HasCloseButton="false" Open="Open" OpenChanged="OpenChanged">
+    <h2 class="title">@AppTexts.Resolve</h2>
+    <div class="list">
+        @foreach (MergeConflict conflict in ConflictList)
+        {
+            <ConflictRow @key="conflict.Stamp.Key" Conflict="conflict"/>
+        }
+    </div>
+    <div class="actions">
+        <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.None" @onclick="ClickCancelHandler">@AppTexts.Cancel</Button>
+        <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" disabled="@IsWaiting" @onclick="ClickApplyHandler">@AppTexts.Apply</Button>
+    </div>
+</Dialog>
+
+@code {
+
+    [Parameter, EditorRequired]
+    public bool Open { get; set; }
+
+    [Parameter]
+    public EventCallback<bool> OpenChanged { get; set; }
+
+    private IReadOnlyList<MergeConflict> ConflictList => StateSync.Value.ConflictList;
+    private bool IsWaiting => !StateSync.Value.IsAllAnswered;
+
+    private Task ClickCancelHandler() => OpenChanged.InvokeAsync(false);
+
+    private Task ClickApplyHandler()
+    {
+        Dispatcher.Dispatch(new SyncApplyAction());
+        return OpenChanged.InvokeAsync(false);
+    }
+
+}

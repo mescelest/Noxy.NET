@@ -31,25 +31,45 @@ public static class FilterRecoveryReducers
     public static FilterRecoveryState ReduceDiscard(FilterRecoveryState state, RecoveryDiscardAction action) => new() { Offer = null };
 }
 
-public class FilterRecoveryEffects(IFilterStore store)
+public class FilterRecoveryEffects(IFilterStore store, ILibraryStore library)
 {
     [EffectMethod]
     public async Task HandleCheck(RecoveryCheckAction action, IDispatcher dispatcher)
     {
-        RecoveryCopy? copy = await store.ReadRecovery();
-        if (copy is not null) dispatcher.Dispatch(new RecoveryFoundAction(copy));
+        RecoveryCopy? copy = null;
+        try
+        {
+            copy = await store.ReadRecovery();
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            // No offer this time; the copy stays for the next start.
+        }
+
+        // The library is read only once the user has answered: reading merges with the server, and the copy has to be in place before that.
+        dispatcher.Dispatch(copy is not null ? new RecoveryFoundAction(copy) : new LibraryLoadAction());
     }
 
     [EffectMethod]
     public async Task HandleRestore(RecoveryRestoreAction action, IDispatcher dispatcher)
     {
-        dispatcher.Dispatch(new ReplaceLibraryAction(action.Copy.Library));
-        await store.DeleteRecovery();
+        try
+        {
+            await library.Write(action.Copy.Library);
+            await store.DeleteRecovery();
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            // The copy stays, and is offered again at the next start.
+        }
+
+        dispatcher.Dispatch(new LibraryLoadAction());
     }
 
     [EffectMethod]
     public async Task HandleDiscard(RecoveryDiscardAction action, IDispatcher dispatcher)
     {
         await store.DeleteRecovery();
+        dispatcher.Dispatch(new LibraryLoadAction());
     }
 }

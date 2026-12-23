@@ -3,7 +3,6 @@ using Noxy.NET.MediaPlayer.Domain.Enums;
 using Noxy.NET.MediaPlayer.Domain.Responses.Media;
 using Noxy.NET.MediaPlayer.Domain.Responses.Playlist;
 using Noxy.NET.MediaPlayer.Presentation;
-using Noxy.NET.MediaPlayer.Presentation.Exceptions;
 using Noxy.NET.MediaPlayer.Presentation.Models;
 using Noxy.NET.MediaPlayer.Presentation.Services;
 using Noxy.NET.Test.MediaPlayer.Fakes;
@@ -447,7 +446,7 @@ public class UploadServiceTest
         UploadBatchResult result = Assert.Single(_completedList);
         Assert.Equal(0, result.SucceededCount);
         Assert.Equal(["a.mp3", "b.mp3"], result.FailureList.Select(x => x.Name));
-        Assert.All(result.FailureList, x => Assert.Equal(PresentationTexts.ActionMessageOffline, x.Message));
+        Assert.All(result.FailureList, x => Assert.Equal(ClientTexts.ActionMessageOffline, x.Message));
     }
 
     // The texts come from the resource file, which an attribute cannot hold.

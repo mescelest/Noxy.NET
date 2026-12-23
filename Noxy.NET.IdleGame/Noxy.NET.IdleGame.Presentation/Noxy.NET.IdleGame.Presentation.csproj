@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>$(NoxyTfm)</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Fluxor"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\..\Shared\Noxy.NET.Shared.Client\Noxy.NET.Shared.Client.csproj"/>
+        <ProjectReference Include="..\Noxy.NET.IdleGame.Contract\Noxy.NET.IdleGame.Contract.csproj"/>
+    </ItemGroup>
+
+</Project>

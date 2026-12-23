@@ -1,0 +1,29 @@
+@using System.Globalization
+@implements IDisposable
+@inject TimeProvider Time
+
+<div class="CycleBar">
+    <span class="caption">@Label: @Cycle.Gold.ToString("N0") gold every @Cycle.Seconds.ToString("0.#") s</span>
+    <progress max="1" value="@Value" aria-label="@Label"></progress>
+</div>
+
+@code {
+
+    [Parameter, EditorRequired]
+    public string Label { get; set; } = null!;
+
+    [Parameter, EditorRequired]
+    public CycleView Cycle { get; set; } = null!;
+
+    [Parameter, EditorRequired]
+    public DateTime ReceivedAt { get; set; }
+
+    private ITimer? _timer;
+
+    private string Value => Cycle.Progress(Time.GetUtcNow().UtcDateTime - ReceivedAt).ToString("0.###", CultureInfo.InvariantCulture);
+
+    protected override void OnInitialized() => _timer = Time.CreateTimer(_ => InvokeAsync(StateHasChanged), null, TimeSpan.Zero, TimeSpan.FromMilliseconds(100));
+
+    public void Dispose() => _timer?.Dispose();
+
+}

@@ -1,0 +1,22 @@
+.GridBuilding {
+    display: flex;
+    flex-flow: column;
+    align-items: center;
+    justify-content: center;
+    row-gap: var(--size-gap-xxxs);
+    border: var(--size-border-width-sm) solid var(--color-offset-primary-md);
+    border-radius: var(--size-border-radius-md);
+    background: var(--color-offset-primary-sm);
+    color: var(--color-complementary);
+    font: var(--font-label);
+}
+
+.GridBuilding[data-occupied] {
+    border-color: var(--color-offset-primary-lg);
+    background: var(--color-offset-primary-md);
+    cursor: pointer;
+}
+
+.GridBuilding[data-selected] {
+    border: var(--size-border-width-md) solid var(--color-theme);
+}

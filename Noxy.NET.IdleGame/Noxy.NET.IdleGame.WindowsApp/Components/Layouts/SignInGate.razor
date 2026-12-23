@@ -1,0 +1,61 @@
+@inject ISessionService Session
+@inject IServerAddressStorage StorageAddress
+@inject IDispatcher Dispatcher
+@inject IToastService ServiceToast
+@implements IDisposable
+
+@if (!_isRestored)
+{
+    <Loader Loading="true"/>
+}
+else if (Session.HasSession)
+{
+    @ChildContent
+}
+else
+{
+    <Login OnSignedIn="SignedInHandler"/>
+}
+
+@code {
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    private bool _isRestored;
+
+    protected override async Task OnInitializedAsync()
+    {
+        Session.Changed += HandleSessionChanged;
+
+        // The first start has no server: the field starts with the one that runs on this computer.
+        if (await StorageAddress.GetAddress() is null) await StorageAddress.TryAddress(AppConstants.DefaultServerAddress);
+
+        try
+        {
+            await Session.TryRestore();
+        }
+        catch (Exception exception)
+        {
+            // An answer that is neither yes nor no: the sign-in screen, where the server can be changed.
+            ServiceToast.ShowError(exception.ToSignInMessage());
+        }
+
+        _isRestored = true;
+    }
+
+    private void HandleSessionChanged()
+    {
+        _ = InvokeAsync(() =>
+        {
+            if (!Session.HasSession) Dispatcher.Dispatch(new GameClearAction());
+            StateHasChanged();
+        });
+    }
+
+    // The change of the session has already shown the game.
+    private void SignedInHandler() { }
+
+    public void Dispose() => Session.Changed -= HandleSessionChanged;
+
+}

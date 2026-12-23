@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+    <PropertyGroup>
+        <TargetFramework>$(NoxyTfm)</TargetFramework>
+        <Nullable>enable</Nullable>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <UserSecretsId>6b2d8f4a-1c3e-4d57-9a0b-7e2f5c8d1a94</UserSecretsId>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Mediator.Abstractions"/>
+        <PackageReference Include="Mediator.SourceGenerator">
+            <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+            <PrivateAssets>all</PrivateAssets>
+        </PackageReference>
+        <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
+            <PrivateAssets>all</PrivateAssets>
+            <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+        </PackageReference>
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\..\Shared\Noxy.NET.Shared.Server.Api\Noxy.NET.Shared.Server.Api.csproj"/>
+        <ProjectReference Include="..\Noxy.NET.IdleGame.ServerPersistence\Noxy.NET.IdleGame.ServerPersistence.csproj"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <Using Include="Noxy.NET.Shared.Accounts"/>
+        <Using Include="Noxy.NET.Shared.Server"/>
+        <Using Include="Noxy.NET.Shared.Server.Controllers"/>
+        <Using Include="Noxy.NET.Shared.Server.Models"/>
+        <Using Include="Noxy.NET.Shared.Server.Extensions"/>
+        <Using Include="Noxy.NET.Shared.Server.Commands"/>
+        <Using Include="Noxy.NET.Shared.Server.Configurations"/>
+        <Using Include="Noxy.NET.Shared.Server.Enums"/>
+        <Using Include="Noxy.NET.Shared.Server.Interfaces"/>
+        <Using Include="Noxy.NET.Shared.Server.Queries"/>
+        <Using Include="Noxy.NET.Shared.Server.Requests"/>
+    </ItemGroup>
+
+</Project>

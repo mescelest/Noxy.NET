@@ -47,6 +47,29 @@ public class LibraryReducersTest
     }
 
     [Fact]
+    public void Loaded_ALibraryWithBlocksButNoFilters_IsTaken()
+    {
+        Library blocks = new Library().WithBlock(FilterBlock.Default);
+
+        LibraryState result = LibraryReducers.ReduceLoaded(new(), new(blocks));
+
+        Assert.Same(blocks, result.Library);
+        Assert.Null(result.OpenFilterID);
+    }
+
+    [Fact]
+    public void Loaded_TheOpenFilterStaysOpen()
+    {
+        Filter first = new() { Name = "First" };
+        Filter second = new() { Name = "Second" };
+        Library library = new Library().WithFilter(first).WithFilter(second);
+
+        LibraryState result = LibraryReducers.ReduceLoaded(new() { Library = library, OpenFilterID = second.ID }, new(library.WithFilter(first with { Name = "Renamed" })));
+
+        Assert.Equal(second.ID, result.OpenFilterID);
+    }
+
+    [Fact]
     public void Loaded_AnEmptyLibrary_KeepsTheStarterOne()
     {
         LibraryState starter = new();
@@ -535,5 +558,16 @@ public class LibraryReducersTest
         Assert.Same(State, LibraryReducers.ReduceRestoreFromTrash(State, new(Guid.NewGuid())));
         Assert.Same(State, LibraryReducers.ReduceEmptyTrash(State, new()));
         Assert.Same(State, LibraryReducers.ReduceSetGroupEnabled(State, new(A.ID, true)));
+    }
+
+    [Fact]
+    public void Loaded_AnEmptyLibraryAfterASavedOne_IsTaken()
+    {
+        LibraryState loaded = LibraryReducers.ReduceLoaded(new(), new(Sample));
+
+        LibraryState result = LibraryReducers.ReduceLoaded(loaded, new(new Library()));
+
+        Assert.Empty(result.Library.FilterList);
+        Assert.Null(result.OpenFilterID);
     }
 }

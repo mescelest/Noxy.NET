@@ -1,8 +1,6 @@
 using System.ComponentModel;
 using Noxy.NET.MediaPlayer.Domain.Responses.Remote;
 using Noxy.NET.MediaPlayer.Presentation.Enums;
-using Noxy.NET.MediaPlayer.Presentation.Exceptions;
-using Noxy.NET.MediaPlayer.Presentation.Extensions;
 using Noxy.NET.MediaPlayer.Presentation.Interfaces.Services;
 using Noxy.NET.MediaPlayer.Presentation.Interfaces.Stores;
 using Noxy.NET.MediaPlayer.Presentation.Models;
@@ -179,7 +177,7 @@ public class LibraryActionService(
             case LibraryActionEnum.AddToPlaylist:
             case LibraryActionEnum.SaveAsFile:
             case LibraryActionEnum.Edit:
-                return serviceSync.IsOffline ? PresentationTexts.ActionMessageOffline : null;
+                return serviceSync.IsOffline ? ClientTexts.ActionMessageOffline : null;
             case LibraryActionEnum.Download:
             case LibraryActionEnum.PlayNext:
             case LibraryActionEnum.AddToQueue:

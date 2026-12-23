@@ -12,14 +12,6 @@
     <resheader name="writer">
         <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
     </resheader>
-    <data name="ServerAddressNotSaved" xml:space="preserve">
-    <value>The server address is not saved.</value>
-        <comment>The server form, when the address being edited is no longer in the list.</comment>
-  </data>
-    <data name="ServerAddressAlreadySaved" xml:space="preserve">
-    <value>This server is already saved.</value>
-        <comment>The server form, when the address is one that is already in the list.</comment>
-  </data>
     <data name="UploadPickerTitle" xml:space="preserve">
     <value>Choose audio files</value>
         <comment>The title of the dialog that picks the audio files to upload.</comment>
