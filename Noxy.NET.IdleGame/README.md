@@ -21,6 +21,13 @@ Then start the server, and the app:
 
 The database is `Data/Noxy.NET.IdleGame.sqlite`. The app signs in with the screen it shares with the media player (`Shared/Noxy.NET.Shared.Client`); the server field starts with `http://localhost:5193`.
 
+## Deploying it
+
+In Noxy Deploy, under "Idle game", open **Server**, give the machine's address and user, and install the server. It runs as the service `idlegame` on port 5002. Then, on the app's sign-in screen, enter `http://<address>:5002`, or `https://<domain>` when a
+domain is set. **PC app** builds the installer.
+
+On a deployed server `Registration:Mode` stays `Closed`: create your account with the administrator email and the setup key that the install prints.
+
 ## Settings of the server
 
 | Setting                                               | Meaning                                       | Default                                 |

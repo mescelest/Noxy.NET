@@ -14,6 +14,7 @@ public record AccountFailedAction(string Message);
 public record AccountLinkChoiceAction(LibraryCounts Counts);
 public record AccountOwnerLoadedAction(AccountOwner Owner);
 public record InviteCreateAction(string Email, int ExpiryMinutes);
+public record InviteFinishedAction;
 public record InviteRevokeAction(Guid ID);
 public record RegistrationModeSetAction(RegistrationModeEnum Mode);
 public record SyncReportedAction(string? Problem);

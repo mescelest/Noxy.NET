@@ -9,6 +9,7 @@
 
     <ItemGroup>
         <PackageReference Include="Google.Apis.Auth"/>
+        <PackageReference Include="MailKit"/>
         <PackageReference Include="Mediator.Abstractions"/>
         <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions"/>
         <PackageReference Include="Microsoft.Extensions.Options.DataAnnotations"/>

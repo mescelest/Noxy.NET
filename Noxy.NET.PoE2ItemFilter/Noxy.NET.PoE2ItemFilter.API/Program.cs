@@ -27,7 +27,7 @@ public static class Program
         builder.Services.AddOptions<ConfigLibrary>().BindConfiguration(ConfigLibrary.SectionName).ValidateDataAnnotations().ValidateOnStart();
         builder.Services.AddOptions<ConfigCleanup>().BindConfiguration(ConfigCleanup.SectionName).ValidateDataAnnotations().ValidateOnStart();
 
-        builder.Services.AddAccounts();
+        builder.Services.AddAccounts("Magpie");
         builder.Services.AddMediator(options => options.ServiceLifetime = ServiceLifetime.Singleton);
         builder.Services.AddServerPersistence((services, options) => options.UseSqlite(services.GetRequiredService<IOptions<ConfigConnectionString>>().Value.Database));
 

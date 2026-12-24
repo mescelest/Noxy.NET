@@ -26,7 +26,11 @@ public record DeployApp(
         "Noxy.NET.PoE2ItemFilter.WindowsApp", null, "magpie", 5001, "Noxy.NET.PoE2ItemFilter.sqlite", [], false,
         "Magpie.iss", "Magpie-Setup.exe", "Magpie.exe");
 
-    public static IReadOnlyList<DeployApp> All { get; } = [MediaPlayer, Magpie];
+    public static readonly DeployApp IdleGame = new("idlegame", "Idle game", "Noxy.NET.IdleGame", "Noxy.NET.IdleGame.API", "Noxy.NET.IdleGame.ServerPersistence",
+        "Noxy.NET.IdleGame.WindowsApp", null, "idlegame", 5002, "Noxy.NET.IdleGame.sqlite", [], false,
+        "IdleGame.iss", "IdleGame-Setup.exe", "IdleGame.exe");
+
+    public static IReadOnlyList<DeployApp> All { get; } = [MediaPlayer, Magpie, IdleGame];
 
     // The binary the service runs: the API project publishes under its own name.
     public string ApiBinary => ApiProject;

@@ -10,6 +10,7 @@ public class InviteHandlerTest
     private readonly FakeTimeProvider _time = new();
     private readonly TestRegistration _registration;
     private readonly FakeUnitOfWorkFactory _factory;
+    private readonly FakeMailSender _mail = new();
     private readonly EntityUser _creator = new() { Email = "creator@example.com" };
 
     public InviteHandlerTest()
@@ -23,7 +24,7 @@ public class InviteHandlerTest
 
     private Task<ResponseInviteCreated> Create(string email = Email, int minutes = 60)
     {
-        return new HandlerInviteCreate(_factory, _registration.Codes, _registration.Config, _time).Handle(new(_creator.ID, email, minutes), Token).AsTask();
+        return new HandlerInviteCreate(_factory, _registration.Codes, _registration.Config, new FakeOptionsMonitor<ConfigMail>(new()), _mail, new("Magpie"), _time).Handle(new(_creator.ID, email, minutes), Token).AsTask();
     }
 
     private Task<List<ResponseInvite>> List()
@@ -47,6 +48,48 @@ public class InviteHandlerTest
         _store.ServerSetting.RegistrationMode = RegistrationModeEnum.InviteOnly;
         RegistrationDecision decision = await _registration.Gate.Admit(new FakeUnitOfWork(_store), Email, created.Code, null, false, Token);
         Assert.Equal(stored.ID, decision.InviteID);
+    }
+
+    [Theory]
+    [InlineData(MailOutcomeEnum.NotConfigured)]
+    [InlineData(MailOutcomeEnum.Sent)]
+    [InlineData(MailOutcomeEnum.Failed)]
+    public async Task Create_MailsTheCodeToTheAddress_AndReportsTheOutcome(MailOutcomeEnum outcome)
+    {
+        _mail.Outcome = outcome;
+
+        ResponseInviteCreated created = await Create("  New@Example.com ");
+
+        Assert.Equal((outcome, Email), (created.Mail, created.Email));
+        (string To, string Subject, string Body) sent = Assert.Single(_mail.SentList);
+        Assert.Equal(Email, sent.To);
+        Assert.Contains(created.Code, sent.Body);
+        Assert.Single(_store.InviteList);
+    }
+
+    // What pasting from a mail client gives. Sign-up compares the whole address, so only the address itself may be stored.
+    [Theory]
+    [InlineData("Jane <New@Example.com>")]
+    [InlineData("\"Jane Doe\" <new@example.com>")]
+    [InlineData("<new@example.com>")]
+    public async Task Create_KeepsOnlyTheAddress_WhenItCameWithAName(string entered)
+    {
+        ResponseInviteCreated created = await Create(entered);
+
+        Assert.Equal(Email, Assert.Single(_store.InviteList).EmailBound);
+        Assert.Equal(Email, created.Email);
+        Assert.Equal(Email, Assert.Single(_mail.SentList).To);
+    }
+
+    [Fact]
+    public async Task Create_SendsAfterTheInviteIsSaved()
+    {
+        int savedWhenSending = -1;
+        _mail.OnSend = () => savedWhenSending = _store.InviteList.Count;
+
+        await Create();
+
+        Assert.Equal(1, savedWhenSending);
     }
 
     [Fact]

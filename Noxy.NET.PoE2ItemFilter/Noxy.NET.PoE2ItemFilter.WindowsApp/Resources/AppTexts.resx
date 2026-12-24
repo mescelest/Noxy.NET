@@ -291,6 +291,15 @@
     <data name="Invite" xml:space="preserve">
         <value>Invite</value>
     </data>
+    <data name="InviteCodeShownOnce" xml:space="preserve">
+        <value>Give them this code. It is shown only now:</value>
+    </data>
+    <data name="InviteMailFailed" xml:space="preserve">
+        <value>The email could not be sent. Give them this code. It is shown only now:</value>
+    </data>
+    <data name="InviteMailSent" xml:space="preserve">
+        <value>Sent to {0}. The code, shown only now:</value>
+    </data>
     <data name="Invites" xml:space="preserve">
         <value>Invites</value>
     </data>

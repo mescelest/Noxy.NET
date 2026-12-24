@@ -36,6 +36,21 @@
         </NavLink>
     </div>
 
+    <div class="link-list" role="group" aria-label="@AppTexts.IdleGameName">
+        <div class="link-list-header">
+            <Ellipsis Text="@AppTexts.IdleGameName"/>
+        </div>
+
+        <NavLink class="link" href="idlegame/server">
+            <MaterialIcon Icon="dns" Size="IconSizeEnum.Small"/>
+            <Ellipsis Text="@AppTexts.ServerTarget"/>
+        </NavLink>
+        <NavLink class="link" href="idlegame/pc">
+            <MaterialIcon Icon="desktop_windows" Size="IconSizeEnum.Small"/>
+            <Ellipsis Text="@AppTexts.PcAppTarget"/>
+        </NavLink>
+    </div>
+
     <div class="footer">
         <NavLink class="link" href="runs">
             <MaterialIcon Icon="terminal" Size="IconSizeEnum.Small"/>

@@ -852,6 +852,15 @@ namespace Noxy.NET.Deploy.WindowsApp.Resources {
         }
         
         /// <summary>
+        ///    Looks up a localized string similar to Idle game.
+        /// </summary>
+        public static string IdleGameName {
+            get {
+                return ResourceManager.GetString("IdleGameName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///    Looks up a localized string similar to {0} on the server.
         /// </summary>
         public static string AppSectionTitle {

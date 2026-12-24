@@ -897,6 +897,33 @@ namespace Noxy.NET.PoE2ItemFilter.WindowsApp.Resources {
         }
         
         /// <summary>
+        ///     Looks up a localized string similar to Give them this code. It is shown only now:
+        /// </summary>
+        public static string InviteCodeShownOnce {
+            get {
+                return ResourceManager.GetString("InviteCodeShownOnce", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to The email could not be sent. Give them this code. It is shown only now:
+        /// </summary>
+        public static string InviteMailFailed {
+            get {
+                return ResourceManager.GetString("InviteMailFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Sent to {0}. The code, shown only now:
+        /// </summary>
+        public static string InviteMailSent {
+            get {
+                return ResourceManager.GetString("InviteMailSent", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///     Looks up a localized string similar to Invites.
         /// </summary>
         public static string Invites {

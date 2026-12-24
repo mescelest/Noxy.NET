@@ -97,7 +97,17 @@ public class AccountEffects(IAccountSession session, ILibrarySync sync, IAccount
     [EffectMethod]
     public Task HandleInviteCreate(InviteCreateAction action, IDispatcher dispatcher)
     {
-        return RunSafe(dispatcher, async () => await LoadOwner(dispatcher, await session.CreateInvite(action.Email, action.ExpiryMinutes)));
+        return RunSafe(dispatcher, async () =>
+        {
+            try
+            {
+                await LoadOwner(dispatcher, await session.CreateInvite(action.Email, action.ExpiryMinutes));
+            }
+            finally
+            {
+                dispatcher.Dispatch(new InviteFinishedAction());
+            }
+        });
     }
 
     [EffectMethod]

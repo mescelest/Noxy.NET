@@ -46,6 +46,17 @@ public static class InviteListModel
         return invite.TimeExpires.ToLocalTime().ToString("g", CultureInfo.CurrentCulture);
     }
 
+    // What to say after an invite was made, when the server tried to mail its code. A server without mail set up says nothing.
+    public static string? MailSentTextOf(ResponseInviteCreated created)
+    {
+        return created.Mail == MailOutcomeEnum.Sent ? string.Format(CultureInfo.CurrentCulture, PresentationTexts.InviteMailSent, created.Email) : null;
+    }
+
+    public static string? MailFailedTextOf(ResponseInviteCreated created)
+    {
+        return created.Mail == MailOutcomeEnum.Failed ? PresentationTexts.InviteMailFailed : null;
+    }
+
     public static string ExpiryTextOf(int minutes)
     {
         if (minutes > 0 && minutes % MinutesPerDay == 0) return (minutes / MinutesPerDay).ToCountText(PresentationTexts.InviteExpiryDayOne, PresentationTexts.InviteExpiryDayMany);

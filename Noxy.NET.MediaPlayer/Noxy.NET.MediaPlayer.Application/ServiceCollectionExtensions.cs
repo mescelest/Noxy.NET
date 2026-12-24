@@ -74,7 +74,7 @@ public static class ServiceCollectionExtensions
                 .ValidateDataAnnotations()
                 .ValidateOnStart();
 
-            services.AddAccounts();
+            services.AddAccounts("Noxy Media Player");
             services.AddSingleton<IRegistrationPolicy, RegistrationPolicy>();
             services.AddSingleton<IMediaFileValidationService, MediaFileValidationService>();
             services.AddSingleton<IMediaTagWritingService, MediaTagWritingService>();

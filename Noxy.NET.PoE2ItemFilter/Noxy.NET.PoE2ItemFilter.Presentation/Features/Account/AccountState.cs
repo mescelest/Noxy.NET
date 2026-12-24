@@ -12,6 +12,9 @@ public sealed record AccountState
     public bool IsLinked { get; init; }
     public bool IsBusy { get; init; }
 
+    // Set while an invite is being made, which includes sending its mail.
+    public bool IsInviting { get; init; }
+
     // Why the last thing asked of the account did not happen.
     public string? Problem { get; init; }
 

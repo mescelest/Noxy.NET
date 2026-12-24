@@ -8,4 +8,10 @@ public class ResponseInviteCreated
     public required string Code { get; init; }
 
     public required DateTime TimeExpires { get; init; }
+
+    /// <summary>The address the invite is for, as the server keeps it.</summary>
+    public string Email { get; init; } = string.Empty;
+
+    /// <summary>Whether the code was mailed to that address.</summary>
+    public MailOutcomeEnum Mail { get; init; }
 }

@@ -1,4 +1,5 @@
 @inject IDispatcher Dispatcher
+@using System.Globalization
 @using Noxy.NET.Shared.Accounts
 @inherits BaseComponentElement
 
@@ -14,17 +15,17 @@
 
     <p class="mode-note">@RegistrationModeText.Description(Owner.Mode)</p>
 
-    <WebForm T="FormModelInvite" Context="_context" OnSubmit="Submit">
+    <WebForm T="FormModelInvite" Context="_context" Disabled="IsInviting" OnSubmit="Submit">
         <InputGroupText DisplayName="Their email" @bind-Value="_context.Model.Email"/>
         <InputGroupSelect DisplayName="Works for" TOption="int" OptionList="_expirySet" @bind-Value="_context.Model.ExpiryMinutes">
             <ChildContent Context="minutes">@InviteText.Expiry(minutes)</ChildContent>
         </InputGroupSelect>
-        <Button Type="@HTMLButtonTypeEnum.Submit" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight">@AppTexts.Invite</Button>
+        <Button Type="@HTMLButtonTypeEnum.Submit" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" Loading="IsInviting">@AppTexts.Invite</Button>
     </WebForm>
 
     @if (Owner.Created is not null)
     {
-        <p class="created">Give them this code. It is shown only now: <code class="code">@Owner.Created.Code</code></p>
+        <p class="created">@CreatedText <code class="code">@Owner.Created.Code</code></p>
     }
 
     <ul class="invites">
@@ -47,6 +48,9 @@
     [Parameter, EditorRequired]
     public AccountOwner Owner { get; set; } = null!;
 
+    [Parameter, EditorRequired]
+    public bool IsInviting { get; set; }
+
     private WebFormContext<FormModelInvite> _context = new(new());
     private HashSet<int> _expirySet = [];
 
@@ -58,6 +62,15 @@
         _expirySet = [.. Owner.Options.ExpiryMinutesList];
         _context = new(new() { ExpiryMinutes = Owner.Options.DefaultMinutes });
     }
+
+    // What happened to the mail with the code; the code itself is shown whatever happened.
+    private string CreatedText => Owner.Created?.Mail switch
+    {
+            null or MailOutcomeEnum.NotConfigured => AppTexts.InviteCodeShownOnce,
+            MailOutcomeEnum.Sent => string.Format(CultureInfo.CurrentCulture, AppTexts.InviteMailSent, Owner.Created.Email),
+            MailOutcomeEnum.Failed => AppTexts.InviteMailFailed,
+            _ => throw new InvalidEnumArgumentException(nameof(Owner), (int)Owner.Created.Mail, typeof(MailOutcomeEnum))
+    };
 
     private static bool IsWaiting(ResponseInvite invite) => invite.Status == InviteStatusEnum.Waiting;
 

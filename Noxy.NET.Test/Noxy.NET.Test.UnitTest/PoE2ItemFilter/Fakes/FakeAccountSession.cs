@@ -72,7 +72,12 @@ public class FakeAccountSession(FakeAccountStorage storage) : IAccountSession, I
 
     public Task<ResponseInviteOptions> GetInviteOptions() => Task.FromResult(new ResponseInviteOptions { ExpiryMinutesList = [60], DefaultMinutes = 60 });
 
-    public Task<ResponseInviteCreated> CreateInvite(string email, int expiryMinutes) => Task.FromResult(new ResponseInviteCreated { ID = Guid.NewGuid(), Code = "CODE", TimeExpires = DateTime.UtcNow });
+    public Task<ResponseInviteCreated> CreateInvite(string email, int expiryMinutes)
+    {
+        if (Failure is not null) throw new RemoteException(Failure);
+
+        return Task.FromResult(new ResponseInviteCreated { ID = Guid.NewGuid(), Code = "CODE", TimeExpires = DateTime.UtcNow });
+    }
 
     public Task RevokeInvite(Guid id) => Task.CompletedTask;
 

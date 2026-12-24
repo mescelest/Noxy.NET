@@ -112,6 +112,35 @@ public class AccountEffectsTest
         Assert.False(Assert.Single(Dispatched<AccountLoadedAction>()).Data!.IsSignedIn);
     }
 
+    [Theory]
+    [InlineData(true, null)]
+    [InlineData(false, null)]
+    [InlineData(true, "Too many requests.")]
+    public async Task InviteCreate_AlwaysSaysWhenItIsOver(bool isOwner, string? failure)
+    {
+        _session.IsOwner = isOwner;
+        _session.Failure = failure;
+
+        await _effects.HandleInviteCreate(new("friend@example.com", 60), _dispatcher);
+
+        Assert.Single(Dispatched<InviteFinishedAction>());
+    }
+
+    // Sending the mail takes a while: the form is closed meanwhile, and the code of the invite before is not left there to be passed on.
+    [Fact]
+    public void InviteCreate_IsInvitingUntilItIsOver_AndDropsTheCodeBefore()
+    {
+        ResponseInviteCreated before = new() { ID = Guid.NewGuid(), Code = "OLD", TimeExpires = DateTime.UtcNow };
+        AccountState state = new() { Problem = "Old problem.", Owner = new([], new() { ExpiryMinutesList = [60], DefaultMinutes = 60 }, RegistrationModeEnum.InviteOnly, before) };
+
+        AccountState inviting = AccountReducers.ReduceInviteCreate(state, new("friend@example.com", 60));
+
+        Assert.True(inviting.IsInviting);
+        Assert.Null(inviting.Problem);
+        Assert.Null(inviting.Owner!.Created);
+        Assert.False(AccountReducers.ReduceInviteFinished(inviting).IsInviting);
+    }
+
     [Fact]
     public async Task Load_OnlyTheOwnerGetsInvites()
     {

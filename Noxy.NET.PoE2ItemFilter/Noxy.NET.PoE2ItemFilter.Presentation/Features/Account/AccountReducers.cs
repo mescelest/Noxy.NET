@@ -19,6 +19,13 @@ public static class AccountReducers
     [ReducerMethod]
     public static AccountState ReduceLink(AccountState state, LinkAction action) => Busy(state);
 
+    // The code of the invite before goes at once, so that it is not taken for the new one while the mail is being sent.
+    [ReducerMethod]
+    public static AccountState ReduceInviteCreate(AccountState state, InviteCreateAction action) => state with { IsInviting = true, Problem = null, Owner = state.Owner is null ? null : state.Owner with { Created = null } };
+
+    [ReducerMethod(typeof(InviteFinishedAction))]
+    public static AccountState ReduceInviteFinished(AccountState state) => state with { IsInviting = false };
+
     [ReducerMethod]
     public static AccountState ReduceLoaded(AccountState state, AccountLoadedAction action)
     {

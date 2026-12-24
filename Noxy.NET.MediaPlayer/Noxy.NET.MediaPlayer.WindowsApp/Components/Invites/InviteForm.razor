@@ -1,6 +1,5 @@
 @inject IAdminService ServiceAdmin
 @inject IToastService ServiceToast
-@using Noxy.NET.Shared.Accounts
 @inherits BaseComponentElement
 
 <div @attributes="AdditionalAttributes" class="@CssClass">
@@ -45,9 +44,10 @@
 
     private async Task Add(WebFormContext<FormModelInvite> context)
     {
+        ResponseInviteCreated created;
         try
         {
-            await ServiceAdmin.CreateInvite(context.Model.Email.Trim(), context.Model.ExpiryMinutes);
+            created = await ServiceAdmin.CreateInvite(context.Model.Email.Trim(), context.Model.ExpiryMinutes);
             context.Model.Email = string.Empty;
         }
         catch (Exception exception) when (exception is ApiException or HttpRequestException or ServerAddressMissingException)
@@ -56,7 +56,14 @@
             return;
         }
 
+        ShowMailOutcome(created);
         await OnCreated.InvokeAsync();
+    }
+
+    private void ShowMailOutcome(ResponseInviteCreated created)
+    {
+        if (InviteListModel.MailSentTextOf(created) is { } sent) ServiceToast.ShowSuccess(sent);
+        if (InviteListModel.MailFailedTextOf(created) is { } failed) ServiceToast.ShowError(failed);
     }
 
 }

@@ -20,7 +20,7 @@
 
         @if (Account.Owner is not null)
         {
-            <AccountInviteList Owner="Account.Owner"/>
+            <AccountInviteList Owner="Account.Owner" IsInviting="Account.IsInviting"/>
         }
     }
     else

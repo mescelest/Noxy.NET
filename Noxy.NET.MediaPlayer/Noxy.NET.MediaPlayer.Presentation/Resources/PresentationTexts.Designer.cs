@@ -576,6 +576,24 @@ namespace Noxy.NET.MediaPlayer.Presentation.Resources {
         }
         
         /// <summary>
+        ///     Looks up a localized string similar to The invite was made, but the email could not be sent. Copy the code and send it yourself.
+        /// </summary>
+        public static string InviteMailFailed {
+            get {
+                return ResourceManager.GetString("InviteMailFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Invite sent to {0}.
+        /// </summary>
+        public static string InviteMailSent {
+            get {
+                return ResourceManager.GetString("InviteMailSent", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///     Looks up a localized string similar to {0} minute.
         /// </summary>
         public static string InviteExpiryMinuteOne {

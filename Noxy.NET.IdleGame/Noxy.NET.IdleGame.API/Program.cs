@@ -25,7 +25,7 @@ public static class Program
         builder.Services.AddOptions<ConfigGame>().BindConfiguration(ConfigGame.SectionName).ValidateDataAnnotations().ValidateOnStart();
         builder.Services.AddOptions<ConfigGameRegistration>().BindConfiguration(ConfigGameRegistration.SectionName).ValidateOnStart();
 
-        builder.Services.AddAccounts();
+        builder.Services.AddAccounts("Noxy Idle");
         builder.Services.AddMediator(options => options.ServiceLifetime = ServiceLifetime.Singleton);
         builder.Services.AddServerPersistence((services, options) => options.UseSqlite(services.GetRequiredService<IOptions<ConfigConnectionString>>().Value.Database));
         builder.Services.AddSingleton<IRegistrationPolicy, ServerRegistrationPolicy>();
