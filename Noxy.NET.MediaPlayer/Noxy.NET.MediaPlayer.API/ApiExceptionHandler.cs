@@ -12,14 +12,9 @@ public class ApiExceptionHandler(IProblemDetailsService serviceProblemDetails) :
 
     public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception, CancellationToken cancellationToken)
     {
-        ApiError? mapped = AccountProblems.Map(exception) ?? exception switch
+        ApiError? mapped = exception switch
         {
             ForbiddenException forbidden => new(StatusCodes.Status403Forbidden, forbidden.Message),
-            RoleNotFoundException => new(StatusCodes.Status404NotFound, "The role was not found."),
-            UserNotFoundException => new(StatusCodes.Status404NotFound, "The user was not found."),
-            RoleInUseException => new(StatusCodes.Status409Conflict, "The role is in use."),
-            RoleNameInUseException => new(StatusCodes.Status409Conflict, "A role with that name already exists."),
-            InvalidRoleOperationException invalidRole => new(StatusCodes.Status400BadRequest, invalidRole.Message),
             GenreSourceUnavailableException unavailable => new(StatusCodes.Status503ServiceUnavailable, unavailable.Message),
             LyricsSourceUnavailableException lyricsUnavailable => new(StatusCodes.Status503ServiceUnavailable, lyricsUnavailable.Message),
             UnsupportedMediaTypeException => new(StatusCodes.Status415UnsupportedMediaType, "The file type is not supported."),
@@ -71,7 +66,6 @@ public class ApiExceptionHandler(IProblemDetailsService serviceProblemDetails) :
     {
         ProblemDetails details = new() { Status = mapped.Status, Title = mapped.Title };
         if (exception is NameAlreadyInUseException nameInUse) details.Extensions[ExistingIDKey] = nameInUse.ExistingID;
-        if (mapped.Code is not null) details.Extensions[ApiConstants.ErrorCodeKey] = mapped.Code;
 
         return details;
     }

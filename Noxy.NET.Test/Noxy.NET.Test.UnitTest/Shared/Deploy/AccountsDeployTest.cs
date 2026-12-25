@@ -31,5 +31,7 @@ public class AccountsDeployTest
         Assert.Contains("ConnectionStrings__Database=Data Source=/var/lib/accounts/Noxy.NET.Accounts.sqlite", script);
         Assert.Contains("ASPNETCORE_URLS=http://127.0.0.1:5003", script);
         Assert.Contains("Registration__AdministratorEmailList__0=me@example.com", script);
+        Assert.Contains("Authentication__Secret=secret", script);
+        Assert.DoesNotContain("Accounts__", script);
     }
 }

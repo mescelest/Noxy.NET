@@ -4,13 +4,6 @@
     row-gap: var(--size-gap-sm);
 }
 
-.mode {
-    display: flex;
-    align-items: center;
-    column-gap: var(--size-gap-xs);
-}
-
-.mode-note,
 .heading,
 .created {
     margin: 0;

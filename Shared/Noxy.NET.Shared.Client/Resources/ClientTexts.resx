@@ -201,4 +201,7 @@
     <data name="AccountsAddressRefused" xml:space="preserve">
         <value>The server names an address for signing in that cannot be trusted.</value>
     </data>
+    <data name="ServerAnswerUnreadable" xml:space="preserve">
+        <value>The server sent an answer the app cannot read.</value>
+    </data>
 </root>

@@ -9,7 +9,7 @@ public class FrontendSyncFlowTest
 {
     private const string Password = "a-long-enough-password";
     private const string LibraryPath = "/Media/Library";
-    private const string RefreshPath = "/Auth/Refresh";
+    private const string RefreshPath = "/apps/mediaplayer/Auth/Refresh";
 
     private static async Task<(ApiAccount Account, string Email)> CreateAccount(MediaApiClient api)
     {

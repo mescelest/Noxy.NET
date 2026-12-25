@@ -16,10 +16,7 @@ public class AccountEffects(IAccountSession session, ILibrarySync sync, IAccount
         {
             AccountData? data = await storage.Read();
             dispatcher.Dispatch(new AccountLoadedAction(data));
-            if (data is not { IsSignedIn: true }) return;
-
-            if (!data.IsLinked) await Offer(dispatcher);
-            await LoadOwner(dispatcher, null);
+            if (data is { IsSignedIn: true }) await Resume(dispatcher, data);
         });
     }
 
@@ -32,7 +29,7 @@ public class AccountEffects(IAccountSession session, ILibrarySync sync, IAccount
     [EffectMethod]
     public Task HandleSignUp(SignUpAction action, IDispatcher dispatcher)
     {
-        return Enter(dispatcher, () => session.SignUp(action.Address, action.Email, action.Password, action.InviteCode, action.SetupKey));
+        return Enter(dispatcher, () => session.SignUp(action.Address, action.Email, action.Password, action.InviteCode));
     }
 
     // A closed browser is not a failure. A missing client secret is, and says which file.
@@ -76,10 +73,15 @@ public class AccountEffects(IAccountSession session, ILibrarySync sync, IAccount
     {
         return RunSafe(dispatcher, async () =>
         {
-            if (await storage.Read() is { IsSignedIn: true, IsLinked: false })
+            if (await storage.Read() is { IsSignedIn: true } data)
             {
-                await Offer(dispatcher);
-                return;
+                // Asked again each time: access can be given or taken away while the app is open.
+                if (!await LoadAccess(dispatcher)) return;
+                if (!data.IsLinked)
+                {
+                    await Offer(dispatcher);
+                    return;
+                }
             }
 
             await library.Flush();
@@ -91,7 +93,20 @@ public class AccountEffects(IAccountSession session, ILibrarySync sync, IAccount
     [EffectMethod]
     public async Task HandleSyncReported(SyncReportedAction action, IDispatcher dispatcher)
     {
-        if (action.Problem is not null) dispatcher.Dispatch(new AccountLoadedAction(await storage.Read()));
+        if (action.Problem is null) return;
+
+        AccountData? data = await storage.Read();
+        dispatcher.Dispatch(new AccountLoadedAction(data));
+        if (data is not { IsSignedIn: true }) return;
+
+        try
+        {
+            await LoadAccess(dispatcher);
+        }
+        catch (Exception exception) when (exception is RemoteException or IOException or UnauthorizedAccessException)
+        {
+            // The problem of the sync is already shown.
+        }
     }
 
     [EffectMethod]
@@ -121,12 +136,22 @@ public class AccountEffects(IAccountSession session, ILibrarySync sync, IAccount
     }
 
     [EffectMethod]
-    public Task HandleRegistrationModeSet(RegistrationModeSetAction action, IDispatcher dispatcher)
+    public Task HandleAccessRequest(AccessRequestAction action, IDispatcher dispatcher)
     {
         return RunSafe(dispatcher, async () =>
         {
-            await session.SetRegistrationMode(action.Mode);
-            await LoadOwner(dispatcher, null);
+            await session.RequestAccess();
+            await LoadAccess(dispatcher);
+        });
+    }
+
+    [EffectMethod]
+    public Task HandleCodeRedeem(CodeRedeemAction action, IDispatcher dispatcher)
+    {
+        return RunSafe(dispatcher, async () =>
+        {
+            await session.RedeemCode(action.Code);
+            if (await storage.Read() is { IsSignedIn: true } data) await Resume(dispatcher, data);
         });
     }
 
@@ -141,9 +166,26 @@ public class AccountEffects(IAccountSession session, ILibrarySync sync, IAccount
 
     private async Task Entered(IDispatcher dispatcher)
     {
-        dispatcher.Dispatch(new AccountLoadedAction(await storage.Read()));
-        await Offer(dispatcher);
+        AccountData? data = await storage.Read();
+        dispatcher.Dispatch(new AccountLoadedAction(data));
+        if (data is not null) await Resume(dispatcher, data);
+    }
+
+    // With access: the choice about the libraries if it is still to be made, and the invites.
+    private async Task Resume(IDispatcher dispatcher, AccountData data)
+    {
+        if (!await LoadAccess(dispatcher)) return;
+
+        if (!data.IsLinked) await Offer(dispatcher);
         await LoadOwner(dispatcher, null);
+    }
+
+    private async Task<bool> LoadAccess(IDispatcher dispatcher)
+    {
+        ResponseAccess access = await session.GetAccess();
+        dispatcher.Dispatch(new AccessLoadedAction(access));
+
+        return access.HasAccess;
     }
 
     // With nothing on the device there is nothing to choose: the server's library is taken.
@@ -167,7 +209,7 @@ public class AccountEffects(IAccountSession session, ILibrarySync sync, IAccount
     {
         if (await session.GetInviteList() is not { } inviteList) return;
 
-        dispatcher.Dispatch(new AccountOwnerLoadedAction(new(inviteList, await session.GetInviteOptions(), await session.GetRegistrationMode(), created)));
+        dispatcher.Dispatch(new AccountOwnerLoadedAction(new(inviteList, await session.GetInviteOptions(), created)));
     }
 
     private static async Task RunSafe(IDispatcher dispatcher, Func<Task> process)

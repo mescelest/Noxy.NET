@@ -32,5 +32,6 @@ public class UserDataRemovalService(IDbContextFactory<DataContext> contextFactor
         // The settings are one type spread over several tables, which a bulk delete cannot reach. A user has a handful.
         context.UserSetting.RemoveRange(await context.UserSetting.Where(x => x.UserID == userID).ToListAsync(cancellationToken));
         await context.SaveChangesAsync(cancellationToken);
+        await context.User.Where(x => x.ID == userID).ExecuteDeleteAsync(cancellationToken);
     }
 }

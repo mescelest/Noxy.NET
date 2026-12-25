@@ -5,6 +5,7 @@ using Noxy.NET.MediaPlayer.Application.Services;
 using Noxy.NET.MediaPlayer.Domain.Exceptions;
 using Noxy.NET.MediaPlayer.Persistence;
 using Noxy.NET.Test.MediaPlayer.Fixtures;
+using TableUser = Noxy.NET.MediaPlayer.Persistence.Tables.TableUser;
 
 namespace Noxy.NET.Test.MediaPlayer.Metadata;
 
@@ -24,15 +25,9 @@ public class MetadataResolutionServiceTest : IDisposable
         _fixture.Dispose();
     }
 
-    private async Task<EntityUser> CreateUser()
+    private Task<TableUser> CreateUser()
     {
-        EntityUser user = new() { Email = "user@example.com" };
-
-        await using IUnitOfWork uow = _fixture.UoWFactory.Create();
-        uow.Authentication.AddUser(user);
-        await uow.Commit(TestContext.Current.CancellationToken);
-
-        return user;
+        return _fixture.AddUser();
     }
 
     private static MediaTagSet Tags()
@@ -43,7 +38,7 @@ public class MetadataResolutionServiceTest : IDisposable
     [Fact]
     public async Task Resolve_TwoRequestsNamingTheSameNewItems_TheSecondCommitConflictsAndItsRetryReusesTheWinner()
     {
-        EntityUser user = await CreateUser();
+        TableUser user = await CreateUser();
 
         await using IUnitOfWork winner = _fixture.UoWFactory.Create();
         await using IUnitOfWork loser = _fixture.UoWFactory.Create();
@@ -72,7 +67,7 @@ public class MetadataResolutionServiceTest : IDisposable
     [Fact]
     public async Task Resolve_AgainstARealDatabase_FindsTheCommittedItemsAndLinksTheAlbumArtist()
     {
-        EntityUser user = await CreateUser();
+        TableUser user = await CreateUser();
         await using (IUnitOfWork first = _fixture.UoWFactory.Create())
         {
             await _service.Resolve(first, user.ID, Tags(), TestContext.Current.CancellationToken);

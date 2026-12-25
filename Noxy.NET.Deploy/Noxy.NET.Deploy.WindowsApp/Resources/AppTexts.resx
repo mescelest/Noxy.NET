@@ -22,7 +22,7 @@
         <value>Administrator email</value>
     </data>
     <data name="AdminEmailHint" xml:space="preserve">
-        <value>The account that may manage invites. Asked only because the server has no secrets file yet.</value>
+        <value>The owner of the login server. Asked only because the server has no secrets file yet.</value>
     </data>
     <data name="ApiPort" xml:space="preserve">
         <value>API port</value>

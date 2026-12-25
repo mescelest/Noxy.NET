@@ -1,8 +1,4 @@
-| `Accounts:Address`                                    | The game's app on the login server, ending in `/apps/idlegame` | `http://localhost:5194/apps/idlegame` in Development |
-| `Accounts:Secret`                                     | The secret the login server has for the game  | empty |
-| `Accounts:PublicAddress`                              | What the app is told, when it reaches the login server by another address | `Accounts:Address` |
-
-Who may sign up and who has which role is set in Noxy Admin.# IdleGame (working name)
+# IdleGame (working name)
 
 A small idle game. The server decides everything; the Windows app draws what it says. Design: `docs/specs/idlegame/`.
 
@@ -28,7 +24,7 @@ The database is `Data/Noxy.NET.IdleGame.sqlite`. The app signs in with the scree
 In Noxy Deploy, under "Idle game", open **Server**, give the machine's address and user, and install the server. It runs as the service `idlegame` on port 5002. Then, on the app's sign-in screen, enter `http://<address>:5002`, or `https://<domain>` when a
 domain is set. **PC app** builds the installer.
 
-Until the deploy tool writes them (plan 3, task 9), add `Accounts__Address` and `Accounts__Secret` to the env file by hand.
+Setup writes `Accounts__Address` and `Accounts__Secret` to the env file. Add the game on the login server as the app `idlegame` with that secret. The address is taken from the login server's own entry in the deploy tool; while that has no machine, the line is left empty for you to fill in.
 
 ## Settings of the server
 
@@ -36,9 +32,10 @@ Until the deploy tool writes them (plan 3, task 9), add `Accounts__Address` and 
 |-------------------------------------------------------|-----------------------------------------------|-----------------------------------------|
 | `Game:BuildingCycleSeconds`, `Game:BuildingCycleGold` | The main building's own cycle                 | 10, 1                                   |
 | `Game:WorkerCycleSeconds`, `Game:WorkerCycleGold`     | A worker's cycle                              | 10, 1                                   |
-| `Registration:Mode`                                   | `Closed`, `InviteOnly` or `Open`              | `Closed`; `Open` in Development         |
-| `Registration:AdministratorEmailList`                 | Registration stays closed while this is empty | empty; `owner@localhost` in Development |
+| `Accounts:Address`                                    | The game's app on the login server, ending in `/apps/idlegame` | `http://localhost:5194/apps/idlegame` in Development |
+| `Accounts:Secret`                                     | The secret the login server has for the game  | empty |
+| `Accounts:PublicAddress`                              | What the app is told, when it reaches the login server by another address | `Accounts:Address` |
 
-The mode `InviteOnly` has no way to make invites yet.
+Who may sign up and who has which role is set in Noxy Admin.
 
-Sign in with Google uses the same registration as the other apps. The app copies `google.local.json` (the client secret, not in the repository) from the media player app's folder when it is built.
+Signing in with Google needs the game's Google client ID in the login server's `Google:ClientIdList`. The app copies `google.local.json` (the client secret, not in the repository) from the media player app's folder when it is built.

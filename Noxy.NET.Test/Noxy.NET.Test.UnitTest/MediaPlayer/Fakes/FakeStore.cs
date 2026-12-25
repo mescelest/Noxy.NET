@@ -5,9 +5,6 @@ namespace Noxy.NET.Test.MediaPlayer.Fakes;
 
 public sealed class FakeStore
 {
-    public List<EntityUser> UserList { get; } = [];
-    public List<EntityExternalLogin> ExternalLoginList { get; } = [];
-    public List<EntityRefreshToken> RefreshTokenList { get; } = [];
     public List<EntityMediaFile> MediaFileList { get; } = [];
     public List<EntityMediaUploadJob> MediaUploadJobList { get; } = [];
     public List<EntityPlaylist> PlaylistList { get; } = [];
@@ -16,8 +13,6 @@ public sealed class FakeStore
     public List<EntityGenre> GenreList { get; } = [];
     public List<EntityAlbum> AlbumList { get; } = [];
     public List<EntityUserSetting> UserSettingList { get; } = [];
-    public List<EntityRole> RoleList { get; } = [];
-    public List<EntityInvite> InviteList { get; } = [];
     public EntityServerSetting ServerSetting { get; } = new();
 
     // How many commits still fail because something they refer to was deleted meanwhile.

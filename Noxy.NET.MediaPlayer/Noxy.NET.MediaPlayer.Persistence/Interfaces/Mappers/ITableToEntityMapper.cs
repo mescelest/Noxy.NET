@@ -1,5 +1,4 @@
 using Noxy.NET.MediaPlayer.Domain.Entities;
-using Noxy.NET.MediaPlayer.Persistence.Tables.Authentication;
 using Noxy.NET.MediaPlayer.Persistence.Tables.Lyrics;
 using Noxy.NET.MediaPlayer.Persistence.Tables.Media;
 using Noxy.NET.MediaPlayer.Persistence.Tables.Metadata;
@@ -12,7 +11,6 @@ public interface ITableToEntityMapper
 {
     #region -- Authentication --
 
-    EntityRole Map(TableRole table);
     EntityServerSetting Map(TableServerSetting table);
 
     #endregion -- Authentication --

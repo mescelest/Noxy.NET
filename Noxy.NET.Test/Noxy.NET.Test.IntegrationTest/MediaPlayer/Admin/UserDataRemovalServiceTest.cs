@@ -42,11 +42,7 @@ public class UserDataRemovalServiceTest : IDisposable
 
     private async Task<Guid> AddUser(string email)
     {
-        EntityUser user = new() { Email = email };
-        await using IUnitOfWork uow = _fixture.UoWFactory.Create();
-        uow.Authentication.AddUser(user);
-        await uow.Commit(Token);
-        return user.ID;
+        return (await _fixture.AddUser(email)).ID;
     }
 
     // One of everything a user can own, with the files that go with them.
@@ -112,7 +108,7 @@ public class UserDataRemovalServiceTest : IDisposable
 
         await using DataContext context = _fixture.CreateContext();
         Assert.Equal(0, await context.PlaylistEntry.CountAsync(x => x.Playlist!.UserID == gone, Token));
-        Assert.True(await context.User.AnyAsync(x => x.ID == gone, Token));
+        Assert.False(await context.User.AnyAsync(x => x.ID == gone, Token));
     }
 
     [Fact]

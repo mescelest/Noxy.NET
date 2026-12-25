@@ -5,12 +5,12 @@ namespace Noxy.NET.Test.MediaPlayer.Presentation;
 
 public class AdminServiceInviteCodeTest
 {
-    private readonly FakeApiClient _api = new();
+    private readonly FakeAccessService _access = new();
     private readonly AdminService _service;
 
     public AdminServiceInviteCodeTest()
     {
-        _service = new(_api, new FakeAuthApiClient(TimeProvider.System));
+        _service = new(_access);
     }
 
     [Fact]
@@ -18,7 +18,7 @@ public class AdminServiceInviteCodeTest
     {
         ResponseInviteCreated created = await _service.CreateInvite("a@example.com", 60);
 
-        Assert.Equal(_api.InviteCreated.Code, _service.InviteCodeOf(created.ID));
+        Assert.Equal(_access.InviteCreated.Code, _service.InviteCodeOf(created.ID));
     }
 
     [Fact]

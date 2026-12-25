@@ -14,6 +14,22 @@ public static class TokenCheckClient
             return await factory.CreateClient().SendAsync(request, TestContext.Current.CancellationToken);
         }
 
+        public async Task<HttpResponseMessage> AskAboutUser(string app, string secret, Guid userID)
+        {
+            using HttpRequestMessage request = new(HttpMethod.Get, $"/apps/{app}/Token/{userID}");
+            request.Headers.Add("X-App-Secret", secret);
+
+            return await factory.CreateClient().SendAsync(request, TestContext.Current.CancellationToken);
+        }
+
+        public async Task<ResponseTokenCheck> CheckUser(string app, string secret, Guid userID)
+        {
+            using HttpResponseMessage response = await factory.AskAboutUser(app, secret, userID);
+            response.EnsureSuccessStatusCode();
+
+            return (await response.Content.ReadFromJsonAsync<ResponseTokenCheck>(TestContext.Current.CancellationToken))!;
+        }
+
         public async Task<ResponseTokenCheck> Check(string app, string secret, string token)
         {
             using HttpResponseMessage response = await factory.AskAbout(app, secret, token);

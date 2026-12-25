@@ -5,6 +5,7 @@ using Noxy.NET.MediaPlayer.Domain.Entities;
 using Noxy.NET.MediaPlayer.Persistence;
 using Noxy.NET.MediaPlayer.Persistence.Tables.Playlist;
 using Noxy.NET.Test.MediaPlayer.Fixtures;
+using TableUser = Noxy.NET.MediaPlayer.Persistence.Tables.TableUser;
 
 namespace Noxy.NET.Test.MediaPlayer.Playlists;
 
@@ -17,15 +18,9 @@ public class PlaylistRepositoryTest : IDisposable
         _fixture.Dispose();
     }
 
-    private async Task<EntityUser> CreateUser(string email = "user@example.com")
+    private Task<TableUser> CreateUser(string email = "user@example.com")
     {
-        EntityUser user = new() { Email = email };
-
-        await using IUnitOfWork uow = _fixture.UoWFactory.Create();
-        uow.Authentication.AddUser(user);
-        await uow.Commit(TestContext.Current.CancellationToken);
-
-        return user;
+        return _fixture.AddUser(email);
     }
 
     private async Task<EntityMediaFile> CreateMediaFile(Guid userID)
@@ -79,7 +74,7 @@ public class PlaylistRepositoryTest : IDisposable
     [Fact]
     public async Task AddPlaylist_ThenFind_ReturnsItWithoutEntries()
     {
-        EntityUser user = await CreateUser();
+        TableUser user = await CreateUser();
         EntityMediaFile mediaFile = await CreateMediaFile(user.ID);
         EntityPlaylist playlist = CreatePlaylist(user.ID, "Road trip");
         playlist.EntryList.Add(CreateEntry(playlist, mediaFile, 0));
@@ -97,7 +92,7 @@ public class PlaylistRepositoryTest : IDisposable
     [Fact]
     public async Task AddPlaylist_WithEntries_FindWithEntriesReturnsThemByPosition()
     {
-        EntityUser user = await CreateUser();
+        TableUser user = await CreateUser();
         EntityMediaFile first = await CreateMediaFile(user.ID);
         EntityMediaFile second = await CreateMediaFile(user.ID);
         EntityMediaFile third = await CreateMediaFile(user.ID);
@@ -118,8 +113,8 @@ public class PlaylistRepositoryTest : IDisposable
     [Fact]
     public async Task FindPlaylist_AnotherUsersPlaylist_ReturnsNull()
     {
-        EntityUser owner = await CreateUser("owner@example.com");
-        EntityUser other = await CreateUser("other@example.com");
+        TableUser owner = await CreateUser("owner@example.com");
+        TableUser other = await CreateUser("other@example.com");
         EntityPlaylist playlist = CreatePlaylist(owner.ID);
         await Add(playlist);
 
@@ -132,8 +127,8 @@ public class PlaylistRepositoryTest : IDisposable
     [Fact]
     public async Task GetPlaylistSummaryList_ReturnsOnlyTheUsersPlaylistsInPositionOrderWithEntryCounts()
     {
-        EntityUser user = await CreateUser();
-        EntityUser other = await CreateUser("other@example.com");
+        TableUser user = await CreateUser();
+        TableUser other = await CreateUser("other@example.com");
         EntityMediaFile mediaFile = await CreateMediaFile(user.ID);
         DateTime now = DateTime.UtcNow;
         EntityPlaylist older = CreatePlaylist(user.ID, "Older", now.AddMinutes(-5));
@@ -156,7 +151,7 @@ public class PlaylistRepositoryTest : IDisposable
     [Fact]
     public async Task Playlist_RoundTripsItsArtHue_AndTheStampCarriesIt()
     {
-        EntityUser user = await CreateUser();
+        TableUser user = await CreateUser();
         EntityPlaylist playlist = CreatePlaylist(user.ID);
         playlist.ArtHue = 275;
         await Add(playlist);
@@ -173,7 +168,7 @@ public class PlaylistRepositoryTest : IDisposable
     [Fact]
     public async Task Playlist_WithNoChosenHue_HasNullArtHue()
     {
-        EntityUser user = await CreateUser();
+        TableUser user = await CreateUser();
         EntityPlaylist playlist = CreatePlaylist(user.ID);
         await Add(playlist);
 
@@ -187,8 +182,8 @@ public class PlaylistRepositoryTest : IDisposable
     [Fact]
     public async Task GetPlaylistStampList_ReturnsIdAndModifiedTimeOfOnlyTheUsersPlaylists()
     {
-        EntityUser user = await CreateUser();
-        EntityUser other = await CreateUser("other@example.com");
+        TableUser user = await CreateUser();
+        TableUser other = await CreateUser("other@example.com");
         EntityPlaylist mine = CreatePlaylist(user.ID);
         mine.TimeModified = new(2026, 3, 4, 5, 6, 7, DateTimeKind.Utc);
         await Add(mine);
@@ -205,7 +200,7 @@ public class PlaylistRepositoryTest : IDisposable
     [Fact]
     public async Task TimeLastPlayed_IsNullByDefault_ThenSavedAndReturnedByFindSummaryAndStamp_WithoutTouchingTheEntries()
     {
-        EntityUser user = await CreateUser();
+        TableUser user = await CreateUser();
         EntityMediaFile file = await CreateMediaFile(user.ID);
         EntityPlaylist playlist = CreatePlaylist(user.ID);
         playlist.EntryList.Add(CreateEntry(playlist, file, 0));
@@ -237,8 +232,8 @@ public class PlaylistRepositoryTest : IDisposable
     [Fact]
     public async Task FindPlaylistSummary_ReturnsThePlaylistWithItsEntryCountAndNoEntries_AndNullForAnotherUsersOrUnknown()
     {
-        EntityUser user = await CreateUser();
-        EntityUser other = await CreateUser("other@example.com");
+        TableUser user = await CreateUser();
+        TableUser other = await CreateUser("other@example.com");
         EntityMediaFile first = await CreateMediaFile(user.ID);
         EntityMediaFile second = await CreateMediaFile(user.ID);
         EntityPlaylist playlist = CreatePlaylist(user.ID);
@@ -260,8 +255,8 @@ public class PlaylistRepositoryTest : IDisposable
     [Fact]
     public async Task CountPlaylists_CountsOnlyTheUsersPlaylists()
     {
-        EntityUser user = await CreateUser();
-        EntityUser other = await CreateUser("other@example.com");
+        TableUser user = await CreateUser();
+        TableUser other = await CreateUser("other@example.com");
         await Add(CreatePlaylist(user.ID));
         await Add(CreatePlaylist(user.ID));
         await Add(CreatePlaylist(other.ID));
@@ -275,7 +270,7 @@ public class PlaylistRepositoryTest : IDisposable
     [Fact]
     public async Task UpdatePlaylist_SavesNameFlagAndModifiedTime_AndLeavesTheEntriesAlone()
     {
-        EntityUser user = await CreateUser();
+        TableUser user = await CreateUser();
         EntityMediaFile mediaFile = await CreateMediaFile(user.ID);
         EntityPlaylist playlist = CreatePlaylist(user.ID, "Before");
         playlist.EntryList.Add(CreateEntry(playlist, mediaFile, 0));
@@ -306,7 +301,7 @@ public class PlaylistRepositoryTest : IDisposable
     [Fact]
     public async Task UpdatePlaylistEntry_SavesAPositionChange()
     {
-        EntityUser user = await CreateUser();
+        TableUser user = await CreateUser();
         EntityMediaFile mediaFile = await CreateMediaFile(user.ID);
         EntityPlaylist playlist = CreatePlaylist(user.ID);
         EntityPlaylistEntry entry = CreateEntry(playlist, mediaFile, 0);
@@ -330,7 +325,7 @@ public class PlaylistRepositoryTest : IDisposable
     [Fact]
     public async Task AddRemoveAndUpdateEntries_AreAppliedInOneCommit()
     {
-        EntityUser user = await CreateUser();
+        TableUser user = await CreateUser();
         EntityMediaFile first = await CreateMediaFile(user.ID);
         EntityMediaFile second = await CreateMediaFile(user.ID);
         EntityMediaFile third = await CreateMediaFile(user.ID);
@@ -362,7 +357,7 @@ public class PlaylistRepositoryTest : IDisposable
     [Fact]
     public async Task UpdatePlaylistEntry_ManyPositionsAtOnce_DoesNotViolateAnyConstraint()
     {
-        EntityUser user = await CreateUser();
+        TableUser user = await CreateUser();
         EntityMediaFile first = await CreateMediaFile(user.ID);
         EntityMediaFile second = await CreateMediaFile(user.ID);
         EntityPlaylist playlist = CreatePlaylist(user.ID);
@@ -391,7 +386,7 @@ public class PlaylistRepositoryTest : IDisposable
     [Fact]
     public async Task RemovePlaylist_DeletesItsEntriesButNotTheMediaFiles()
     {
-        EntityUser user = await CreateUser();
+        TableUser user = await CreateUser();
         EntityMediaFile mediaFile = await CreateMediaFile(user.ID);
         EntityPlaylist playlist = CreatePlaylist(user.ID);
         playlist.EntryList.Add(CreateEntry(playlist, mediaFile, 0));
@@ -413,7 +408,7 @@ public class PlaylistRepositoryTest : IDisposable
     [Fact]
     public async Task RemoveMediaFile_DeletesItsEntriesFromEveryPlaylist()
     {
-        EntityUser user = await CreateUser();
+        TableUser user = await CreateUser();
         EntityMediaFile mediaFile = await CreateMediaFile(user.ID);
         EntityMediaFile other = await CreateMediaFile(user.ID);
         EntityPlaylist one = CreatePlaylist(user.ID, "One");
@@ -439,8 +434,8 @@ public class PlaylistRepositoryTest : IDisposable
     [Fact]
     public async Task GetPlaylistListByMediaFileID_ReturnsOnlyThePlaylistsContainingTheMediaFileWithAllTheirEntries()
     {
-        EntityUser user = await CreateUser();
-        EntityUser stranger = await CreateUser("stranger@example.com");
+        TableUser user = await CreateUser();
+        TableUser stranger = await CreateUser("stranger@example.com");
         EntityMediaFile mediaFile = await CreateMediaFile(user.ID);
         EntityMediaFile other = await CreateMediaFile(user.ID);
         EntityPlaylist holds = CreatePlaylist(user.ID, "Holds");
@@ -465,7 +460,7 @@ public class PlaylistRepositoryTest : IDisposable
     [Fact]
     public async Task SameMediaFileTwiceInOnePlaylist_IsAllowed()
     {
-        EntityUser user = await CreateUser();
+        TableUser user = await CreateUser();
         EntityMediaFile mediaFile = await CreateMediaFile(user.ID);
         EntityPlaylist playlist = CreatePlaylist(user.ID);
         playlist.EntryList.Add(CreateEntry(playlist, mediaFile, 0));
@@ -482,7 +477,7 @@ public class PlaylistRepositoryTest : IDisposable
     [Fact]
     public async Task FindPlaylistWithEntries_LoadsEachEntrysMediaFileWithMetadata()
     {
-        EntityUser user = await CreateUser();
+        TableUser user = await CreateUser();
         EntityMediaFile mediaFile = await CreateMediaFile(user.ID);
         EntityPlaylist playlist = CreatePlaylist(user.ID);
         playlist.EntryList.Add(CreateEntry(playlist, mediaFile, 0));
@@ -501,7 +496,7 @@ public class PlaylistRepositoryTest : IDisposable
     [Fact]
     public async Task GetEntryMediaFileStampList_ReturnsTheMediaFileIdAndModifiedTimeForEveryEntry_IncludingRepeatedMediaFiles()
     {
-        EntityUser user = await CreateUser();
+        TableUser user = await CreateUser();
         EntityMediaFile first = await CreateMediaFile(user.ID);
         EntityMediaFile second = await CreateMediaFile(user.ID);
         EntityPlaylist playlist = CreatePlaylist(user.ID);
@@ -522,8 +517,8 @@ public class PlaylistRepositoryTest : IDisposable
     [Fact]
     public async Task GetEntryMediaFileStampList_AnotherUsersPlaylist_ReturnsEmpty()
     {
-        EntityUser owner = await CreateUser("owner@example.com");
-        EntityUser other = await CreateUser("other@example.com");
+        TableUser owner = await CreateUser("owner@example.com");
+        TableUser other = await CreateUser("other@example.com");
         EntityMediaFile mediaFile = await CreateMediaFile(owner.ID);
         EntityPlaylist playlist = CreatePlaylist(owner.ID);
         playlist.EntryList.Add(CreateEntry(playlist, mediaFile, 0));

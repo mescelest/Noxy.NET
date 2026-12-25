@@ -38,6 +38,24 @@ public class TokenCheckTest
     }
 
     [Fact]
+    public async Task APersonAskedAbout_HasAccessUntilBanned_AndOnlyTheAppsSecretMayAsk()
+    {
+        using AccountsApiFactory factory = new();
+        await factory.SetMode(Music, RegistrationModeEnum.Open);
+        (_, ResponseAuthentication tokens) = await factory.SignUp(Music, Person);
+        Guid userID = (await factory.Check(Music, AccountsApiFactory.MediaPlayerSecret, tokens.AccessToken)).UserID;
+
+        ResponseTokenCheck before = await factory.CheckUser(Music, AccountsApiFactory.MediaPlayerSecret, userID);
+        await factory.Query(x => x.User.ExecuteUpdateAsync(s => s.SetProperty(u => u.IsBanned, true), Token));
+        ResponseTokenCheck after = await factory.CheckUser(Music, AccountsApiFactory.MediaPlayerSecret, userID);
+        using HttpResponseMessage other = await factory.AskAboutUser(Music, AccountsApiFactory.IdleGameSecret, userID);
+
+        Assert.True(before is { IsValid: true, HasAccess: true, Email: Person });
+        Assert.True(after is { HasAccess: false });
+        Assert.Equal(HttpStatusCode.Unauthorized, other.StatusCode);
+    }
+
+    [Fact]
     public async Task OtherAppsToken_IsInvalid()
     {
         using AccountsApiFactory factory = new();

@@ -11,28 +11,14 @@
             <MaterialIcon Icon="person_add" Size="IconSizeEnum.Small"/>
         </Button>
     }
-    @if (StateRights.Value.ShowAdminButton)
-    {
-        @* Like the queue button: pressed while the admin page is open, and a press then goes back to where the user was. *@
-        <Button Type="@HTMLButtonTypeEnum.Button" IsIcon="true" Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.None" title="@AppTexts.HeaderAdminPanel" aria-label="@AppTexts.HeaderAdminPanel" data-pressed="@IsOnAdmin"
-                aria-pressed="@AdminPressedValue"
-                @onclick="ClickAdminHandler">
-            <MaterialIcon Icon="admin_panel_settings" Size="IconSizeEnum.Small"/>
-        </Button>
-    }
 </div>
 
 @code {
 
-    // The page the user was on when the button took them to the admin page. It is kept here, not in the address, because the menu points of the admin page change the address.
-    private string? _returnUrl;
-
-    // The same for the invites page.
+    // The page the user was on when the button took them to the invites page.
     private string? _returnInvitesUrl;
 
     private string RelativePath => Navigation.ToBaseRelativePath(Navigation.Uri).Split('?', '#')[0].TrimEnd('/');
-    private bool IsOnAdmin => RelativePath == AppConstants.AdminRoute || RelativePath.StartsWith(AppConstants.AdminRoute + "/", StringComparison.Ordinal);
-    private string AdminPressedValue => IsOnAdmin.ToString().ToLowerInvariant();
     private bool IsOnInvites => RelativePath == AppConstants.InvitesRoute;
     private string InvitesPressedValue => IsOnInvites.ToString().ToLowerInvariant();
 
@@ -47,20 +33,7 @@
         _ = InvokeAsync(StateHasChanged);
     }
 
-    // On the admin page the button goes back (to the start page when the page was opened by its address); anywhere else it opens the admin page and remembers where it was.
-    private void ClickAdminHandler()
-    {
-        if (IsOnAdmin)
-        {
-            Navigation.NavigateTo(_returnUrl ?? string.Empty);
-            return;
-        }
-
-        _returnUrl = Navigation.Uri;
-        Navigation.NavigateTo(AppConstants.AdminRoute);
-    }
-
-    // On the invites page the button goes back, as the admin button does; anywhere else it opens the page and remembers where it was.
+    // On the invites page the button goes back; anywhere else it opens the page and remembers where it was.
     private void ClickInviteHandler()
     {
         if (IsOnInvites)

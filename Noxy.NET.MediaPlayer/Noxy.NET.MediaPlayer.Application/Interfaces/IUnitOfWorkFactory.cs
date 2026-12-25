@@ -1,11 +1,6 @@
 namespace Noxy.NET.MediaPlayer.Application.Interfaces;
 
-public interface IUnitOfWorkFactory : IAccountUnitOfWorkFactory
+public interface IUnitOfWorkFactory
 {
-    new IUnitOfWork Create();
-
-    IAccountUnitOfWork IAccountUnitOfWorkFactory.Create()
-    {
-        return Create();
-    }
+    IUnitOfWork Create();
 }

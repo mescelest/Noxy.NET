@@ -1,9 +1,0 @@
-.AdminUserInfo {
-    padding: var(--size-gap-xs) var(--size-gap-sm);
-    border-bottom: var(--size-border-width-sm) solid var(--color-offset-primary-lg);
-}
-
-.role {
-    color: var(--color-muted);
-    font: var(--font-label);
-}

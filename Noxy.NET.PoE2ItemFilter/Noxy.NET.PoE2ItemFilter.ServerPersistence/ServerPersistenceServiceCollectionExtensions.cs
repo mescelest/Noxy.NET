@@ -11,10 +11,6 @@ public static class ServerPersistenceServiceCollectionExtensions
         public void AddServerPersistence(Action<IServiceProvider, DbContextOptionsBuilder> options)
         {
             services.AddDbContextFactory<ServerDataContext>(options);
-            services.AddSingleton<IAccountUnitOfWorkFactory, AccountUnitOfWorkFactory>();
-            services.AddSingleton<IAccountStatus, ServerAccountStatus>();
-            services.AddSingleton<ServerRegistrationPolicy>();
-            services.AddSingleton<IRegistrationPolicy>(provider => provider.GetRequiredService<ServerRegistrationPolicy>());
             services.AddSingleton<IServerLibraryStore, ServerLibraryStore>();
             services.AddSingleton<IPublicationStore, ServerPublicationStore>();
         }

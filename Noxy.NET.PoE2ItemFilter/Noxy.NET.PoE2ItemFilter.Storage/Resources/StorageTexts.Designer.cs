@@ -98,6 +98,12 @@ namespace Noxy.NET.PoE2ItemFilter.Storage.Resources {
         /// <summary>
         ///     Looks up a localized string similar to The server sent an answer the app cannot read..
         /// </summary>
+        public static string TheServerNamesNoSafeSignIn {
+            get {
+                return ResourceManager.GetString("TheServerNamesNoSafeSignIn", resourceCulture);
+            }
+        }
+        
         public static string TheServerSentAnAnswerThe {
             get {
                 return ResourceManager.GetString("TheServerSentAnAnswerThe", resourceCulture);

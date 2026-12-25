@@ -3,7 +3,7 @@
 @inject IToastService ServiceToast
 @implements IDisposable
 
-@if (!_isAsked)
+@if (!_isAsked && ShowWhileAsking != true)
 {
     <Loader Loading="true"/>
 }
@@ -38,6 +38,14 @@ else
 
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
+
+    // For an app that works without the server: what is inside shows until the login server has said no.
+    [Parameter]
+    public bool? ShowWhileAsking { get; set; }
+
+    // Raised when who the person is here changes, so what was read with the old answer can be read again.
+    [Parameter]
+    public EventCallback OnChanged { get; set; }
 
     // A role taken away, or given, is seen within this long.
     private static readonly TimeSpan Interval = TimeSpan.FromSeconds(30);
@@ -86,7 +94,11 @@ else
         _isBusy = false;
     }
 
-    private void HandleChanged() => _ = InvokeAsync(StateHasChanged);
+    private void HandleChanged() => _ = InvokeAsync(async () =>
+    {
+        await OnChanged.InvokeAsync();
+        StateHasChanged();
+    });
 
     public void Dispose()
     {

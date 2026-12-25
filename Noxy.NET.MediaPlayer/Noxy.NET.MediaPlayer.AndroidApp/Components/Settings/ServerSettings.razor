@@ -1,0 +1,65 @@
+@inject IGenreSuggestionService ServiceGenreSuggestion
+@inject IState<FeatureRightsState> StateRights
+@inherits Noxy.NET.Shared.UI.Abstractions.BaseComponentElementFluxor
+
+@* The server's own settings: only an administrator has them, and only when the server can do what they are about. *@
+@if (StateRights.Value.IsAdministrator && _isAvailable)
+{
+    <SettingsGroup @attributes="AdditionalAttributes" class="@CssClass" Title="@AndroidTexts.SettingsServerTitle">
+        <SettingRow SettingKey="@Key" Label="@AndroidTexts.AdminGenreSuggestions" Help="@AndroidTexts.AdminGenreSuggestionsHelp" InputID="@InputID" MessageList="_messageList">
+            <InputControlCheckbox @key="_revision" Option="true" ID="@InputID" @bind-Value:get="_isEnabled" @bind-Value:set="Change"/>
+        </SettingRow>
+    </SettingsGroup>
+}
+
+@code {
+
+    // Names the row, which is not one of the user's settings.
+    private const string Key = "genre-suggestions";
+    private const string InputID = $"setting-{Key}";
+
+    private bool _isAsked;
+    private bool _isAvailable;
+    private bool _isEnabled;
+    private List<string> _messageList = [];
+
+    // Raised after a refused write, so the box shows what is stored.
+    private int _revision;
+
+    // After a render, because who the user is may arrive after the page is opened.
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        await base.OnAfterRenderAsync(firstRender);
+        if (_isAsked || !StateRights.Value.IsAdministrator) return;
+
+        _isAsked = true;
+        try
+        {
+            ResponseGenreSuggestionStatus status = await ServiceGenreSuggestion.GetStatus();
+            _isAvailable = status.IsAvailable;
+            _isEnabled = status.IsEnabled;
+        }
+        catch (Exception exception) when (exception is ApiException or HttpRequestException or ServerAddressMissingException)
+        {
+            // Away: the group is not shown.
+        }
+
+        StateHasChanged();
+    }
+
+    private async Task Change(bool isEnabled)
+    {
+        _messageList = [];
+        try
+        {
+            await ServiceGenreSuggestion.SetEnabled(isEnabled);
+            _isEnabled = isEnabled;
+        }
+        catch (Exception exception) when (exception is ApiException or HttpRequestException or ServerAddressMissingException)
+        {
+            _messageList = [exception.ToActionMessage()];
+            _revision++;
+        }
+    }
+
+}

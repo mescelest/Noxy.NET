@@ -12,6 +12,8 @@ public class FakeAccountSession(FakeAccountStorage storage) : IAccountSession, I
     public LibraryCounts Counts { get; set; } = new(0, 0);
     public string? Failure { get; set; }
     public bool IsOwner { get; set; }
+    public bool HasAccess { get; set; } = true;
+    public bool IsRequested { get; set; }
     public bool IsGoogleClosed { get; set; }
 
     public bool IsUnsent { get; set; }
@@ -34,7 +36,7 @@ public class FakeAccountSession(FakeAccountStorage storage) : IAccountSession, I
 
     public void Answer(IReadOnlyDictionary<MergeStamp, MergeChoiceEnum> answers) => CallList.Add($"Answer {string.Join(", ", answers.Values)}");
 
-    public Task SignUp(string address, string email, string password, string? inviteCode, string? setupKey) => Enter("SignUp", address, email);
+    public Task SignUp(string address, string email, string password, string? inviteCode) => Enter("SignUp", address, email);
 
     public Task SignIn(string address, string email, string password) => Enter("SignIn", address, email);
 
@@ -81,9 +83,23 @@ public class FakeAccountSession(FakeAccountStorage storage) : IAccountSession, I
 
     public Task RevokeInvite(Guid id) => Task.CompletedTask;
 
-    public Task<RegistrationModeEnum> GetRegistrationMode() => Task.FromResult(RegistrationModeEnum.InviteOnly);
+    public Task<ResponseAccess> GetAccess() => Task.FromResult(new ResponseAccess { Email = "me@example.com", HasAccess = HasAccess, IsRequested = IsRequested });
 
-    public Task SetRegistrationMode(RegistrationModeEnum mode) => Task.CompletedTask;
+    public Task RequestAccess()
+    {
+        CallList.Add("RequestAccess");
+        IsRequested = true;
+        return Task.CompletedTask;
+    }
+
+    public Task RedeemCode(string code)
+    {
+        CallList.Add($"Redeem {code}");
+        if (Failure is not null) throw new RemoteException(Failure);
+
+        HasAccess = true;
+        return Task.CompletedTask;
+    }
 
     private Task Enter(string call, string address, string email)
     {

@@ -308,10 +308,6 @@
     <value>Manage invites</value>
         <comment>The right to create and revoke invites.</comment>
   </data>
-    <data name="RightManageUsers" xml:space="preserve">
-    <value>Manage users</value>
-        <comment>The right to see users, change their roles and set the default role.</comment>
-  </data>
     <data name="RightManageRoles" xml:space="preserve">
     <value>Manage roles</value>
         <comment>The right to create, change and delete roles.</comment>
@@ -323,30 +319,6 @@
     <data name="FieldRoleRights" xml:space="preserve">
     <value>Rights</value>
         <comment>The label of the group of rights of a role.</comment>
-  </data>
-    <data name="RegistrationModeClosedTitle" xml:space="preserve">
-    <value>Closed</value>
-        <comment>The title of the registration mode where nobody can sign up.</comment>
-  </data>
-    <data name="RegistrationModeClosedDescription" xml:space="preserve">
-    <value>Nobody can sign up. Accounts that exist keep working.</value>
-        <comment>The description of the Closed registration mode.</comment>
-  </data>
-    <data name="RegistrationModeInviteOnlyTitle" xml:space="preserve">
-    <value>Invite only</value>
-        <comment>The title of the registration mode where an invite is needed to sign up.</comment>
-  </data>
-    <data name="RegistrationModeInviteOnlyDescription" xml:space="preserve">
-    <value>A valid invite is needed to sign up.</value>
-        <comment>The description of the Invite only registration mode.</comment>
-  </data>
-    <data name="RegistrationModeOpenTitle" xml:space="preserve">
-    <value>Open</value>
-        <comment>The title of the registration mode where anyone can sign up.</comment>
-  </data>
-    <data name="RegistrationModeOpenDescription" xml:space="preserve">
-    <value>Anyone who can reach the server can sign up.</value>
-        <comment>The description of the Open registration mode.</comment>
   </data>
     <data name="UserInvitedBySystem" xml:space="preserve">
     <value>System</value>
@@ -371,5 +343,8 @@
     <data name="InviteMailFailed" xml:space="preserve">
         <value>The invite was made, but the email could not be sent. Copy the code and send it yourself.</value>
         <comment>The server has email set up, but sending this invite code did not work.</comment>
+    </data>
+    <data name="InviteGranted" xml:space="preserve">
+        <value>{0} already had an account and now has access.</value>
     </data>
 </root>

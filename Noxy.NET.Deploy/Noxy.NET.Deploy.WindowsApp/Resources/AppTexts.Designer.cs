@@ -87,7 +87,7 @@ namespace Noxy.NET.Deploy.WindowsApp.Resources {
         }
         
         /// <summary>
-        ///    Looks up a localized string similar to The account that may manage invites. Asked only because the server has no secrets file yet..
+        ///    Looks up a localized string similar to The owner of the login server. Asked only because the server has no secrets file yet..
         /// </summary>
         public static string AdminEmailHint {
             get {

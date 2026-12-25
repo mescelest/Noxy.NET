@@ -1,20 +1,25 @@
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Noxy.NET.PoE2ItemFilter.API.Controllers;
 using Noxy.NET.PoE2ItemFilter.ServerPersistence;
+using Noxy.NET.Shared.Server.LoginServer;
+using Noxy.NET.Test.Accounts;
 
 namespace Noxy.NET.Test.PoE2ItemFilter;
 
-// A filter server of its own for one test class, with a database made by the real migrations.
+// A filter server and its login server for one test class, with databases made by the real migrations.
 public sealed class FilterApiFactory : WebApplicationFactory<LibraryController>
 {
-    public const string OwnerEmail = "server-owner@example.com";
-    public const string SetupKey = "the-setup-key";
-    public const string Password = "a-long-enough-password";
+    public const string App = "magpie";
+    public const string Password = AccountsApiFactory.Password;
+
+    public static readonly string Secret = new('f', 40);
 
     private readonly string _directory = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString());
     private readonly Dictionary<string, string?> _settings;
@@ -27,57 +32,55 @@ public sealed class FilterApiFactory : WebApplicationFactory<LibraryController>
         _settings = new()
         {
             ["ConnectionStrings:Database"] = connectionString,
-            ["Authentication:Secret"] = new('s', 48),
-            ["Registration:AdministratorEmailList:0"] = OwnerEmail,
-            ["Registration:SetupKey"] = SetupKey,
-            ["RateLimiting:Auth:PermitLimit"] = "1000"
+            ["Accounts:Address"] = $"http://localhost/apps/{App}",
+            ["Accounts:Secret"] = Secret
         };
         foreach ((string key, string? value) in overrides ?? []) _settings[key] = value;
 
         using ServerDataContext context = new(new DbContextOptionsBuilder<ServerDataContext>().UseSqlite(connectionString).Options);
         context.Database.Migrate();
+
+        Accounts = new(new()
+        {
+            ["Apps:2:Key"] = App,
+            ["Apps:2:Name"] = "Magpie",
+            ["Apps:2:Secret"] = Secret,
+            ["Apps:2:Address"] = "https://magpie.example.com"
+        });
     }
+
+    public AccountsApiFactory Accounts { get; }
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
-    // The owner of the server, signed in. Only the owner can register on a fresh server.
-    public async Task<HttpClient> SignUpOwner()
+    // What the app talks to: both servers are "localhost" here.
+    public HttpClient CreateAppClient()
     {
-        return await SignUp(new() { Email = OwnerEmail, Password = Password, SetupKey = SetupKey });
+        return new(new RoutingHandler(Server.CreateHandler(), Accounts.Server.CreateHandler()));
     }
 
-    // Another account, let in by an invite of the owner.
-    public async Task<HttpClient> SignUpInvited(HttpClient owner, string email)
+    // A new account, signed in at the login server, talking to the filter server.
+    public async Task<HttpClient> SignUp(string email = "owner@example.com")
     {
-        await SetMode(owner, RegistrationModeEnum.InviteOnly);
-        using HttpResponseMessage response = await owner.PostAsJsonAsync("/invites", new RequestInviteCreate { Email = email, ExpiryMinutes = 60 }, Token);
-        response.EnsureSuccessStatusCode();
-        ResponseInviteCreated invite = (await response.Content.ReadFromJsonAsync<ResponseInviteCreated>(Token))!;
-
-        return await SignUp(new() { Email = email, Password = Password, InviteCode = invite.Code });
-    }
-
-    public static async Task SetMode(HttpClient owner, RegistrationModeEnum mode)
-    {
-        using HttpResponseMessage response = await owner.PutAsJsonAsync("/registration-mode", new { mode = mode.ToString() }, Token);
-        response.EnsureSuccessStatusCode();
-    }
-
-    private async Task<HttpClient> SignUp(RequestSignUp request)
-    {
+        await Accounts.SetMode(App, RegistrationModeEnum.Open);
+        (HttpClient signedUp, ResponseAuthentication tokens) = await Accounts.SignUp(App, email);
+        signedUp.Dispose();
         HttpClient client = CreateClient();
-        using HttpResponseMessage response = await client.PostAsJsonAsync("/Auth/SignUp", request, Token);
-        response.EnsureSuccessStatusCode();
-        ResponseAuthentication tokens = (await response.Content.ReadFromJsonAsync<ResponseAuthentication>(Token))!;
         client.DefaultRequestHeaders.Authorization = new("Bearer", tokens.AccessToken);
 
         return client;
+    }
+
+    public Task<Guid> UserID(string email)
+    {
+        return Accounts.Query(x => x.User.Where(u => u.Email == email).Select(u => u.ID).SingleAsync(Token));
     }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment(Environments.Development);
         builder.ConfigureAppConfiguration((_, config) => config.AddInMemoryCollection(_settings));
+        builder.ConfigureTestServices(services => services.AddHttpClient(TokenChecker.ClientName).ConfigurePrimaryHttpMessageHandler(() => Accounts.Server.CreateHandler()));
     }
 
     protected override void Dispose(bool disposing)
@@ -85,6 +88,8 @@ public sealed class FilterApiFactory : WebApplicationFactory<LibraryController>
         base.Dispose(disposing);
 
         if (!disposing) return;
+
+        Accounts.Dispose();
 
         SqliteConnection.ClearAllPools();
         try

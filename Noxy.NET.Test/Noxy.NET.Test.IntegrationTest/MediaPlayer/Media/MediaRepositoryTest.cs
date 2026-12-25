@@ -6,6 +6,7 @@ using Noxy.NET.MediaPlayer.Domain.Enums;
 using Noxy.NET.MediaPlayer.Domain.Exceptions;
 using Noxy.NET.MediaPlayer.Persistence;
 using Noxy.NET.Test.MediaPlayer.Fixtures;
+using TableUser = Noxy.NET.MediaPlayer.Persistence.Tables.TableUser;
 
 namespace Noxy.NET.Test.MediaPlayer.Media;
 
@@ -18,15 +19,9 @@ public class MediaRepositoryTest : IDisposable
         _fixture.Dispose();
     }
 
-    private async Task<EntityUser> CreateUser(string email = "user@example.com")
+    private Task<TableUser> CreateUser(string email = "user@example.com")
     {
-        EntityUser user = new() { Email = email };
-
-        await using IUnitOfWork uow = _fixture.UoWFactory.Create();
-        uow.Authentication.AddUser(user);
-        await uow.Commit(TestContext.Current.CancellationToken);
-
-        return user;
+        return _fixture.AddUser(email);
     }
 
     private static EntityMediaFile CreateMediaFile(Guid userID, string title = "Media", DateTime? timeCreated = null)
@@ -84,7 +79,7 @@ public class MediaRepositoryTest : IDisposable
     [Fact]
     public async Task Find_LoadsTheLinksInPositionOrderAndTheAlbumWithItsArtists()
     {
-        EntityUser user = await CreateUser();
+        TableUser user = await CreateUser();
         (EntityMediaFile file, EntityArtist main, EntityArtist guest, EntityAlbum album) = await AddLinkedFile(user.ID);
 
         await using IUnitOfWork uow = _fixture.UoWFactory.Create();
@@ -102,7 +97,7 @@ public class MediaRepositoryTest : IDisposable
     [Fact]
     public async Task GetMediaFileList_LoadsTheLinks()
     {
-        EntityUser user = await CreateUser();
+        TableUser user = await CreateUser();
         await AddLinkedFile(user.ID);
 
         await using IUnitOfWork uow = _fixture.UoWFactory.Create();
@@ -117,7 +112,7 @@ public class MediaRepositoryTest : IDisposable
     [Fact]
     public async Task Add_AFileWithoutLinks_LoadsEmptyLists()
     {
-        EntityUser user = await CreateUser();
+        TableUser user = await CreateUser();
         EntityMediaFile file = CreateMediaFile(user.ID);
         await Add(file);
 
@@ -134,7 +129,7 @@ public class MediaRepositoryTest : IDisposable
     [Fact]
     public async Task Add_ThenFind_ReturnsTheFileWithItsMetadata()
     {
-        EntityUser user = await CreateUser();
+        TableUser user = await CreateUser();
         EntityMediaFile file = CreateMediaFile(user.ID, "My Media");
         Assert.NotNull(file.Metadata);
         file.Metadata.Year = 1999;
@@ -157,8 +152,8 @@ public class MediaRepositoryTest : IDisposable
     [Fact]
     public async Task Find_AnotherUsersFile_ReturnsNull()
     {
-        EntityUser owner = await CreateUser("owner@example.com");
-        EntityUser other = await CreateUser("other@example.com");
+        TableUser owner = await CreateUser("owner@example.com");
+        TableUser other = await CreateUser("other@example.com");
         EntityMediaFile file = CreateMediaFile(owner.ID);
         await Add(file);
 
@@ -170,7 +165,7 @@ public class MediaRepositoryTest : IDisposable
     [Fact]
     public async Task Find_UnknownID_ReturnsNull()
     {
-        EntityUser user = await CreateUser();
+        TableUser user = await CreateUser();
 
         await using IUnitOfWork uow = _fixture.UoWFactory.Create();
 
@@ -180,8 +175,8 @@ public class MediaRepositoryTest : IDisposable
     [Fact]
     public async Task GetMediaFileList_ReturnsOnlyTheUsersFiles_NewestFirst()
     {
-        EntityUser user = await CreateUser();
-        EntityUser other = await CreateUser("other@example.com");
+        TableUser user = await CreateUser();
+        TableUser other = await CreateUser("other@example.com");
         DateTime now = new(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc);
         await Add(
             CreateMediaFile(user.ID, "Oldest", now.AddMinutes(-2)),
@@ -198,7 +193,7 @@ public class MediaRepositoryTest : IDisposable
     [Fact]
     public async Task GetMediaFileList_PagesWithSkipAndTake()
     {
-        EntityUser user = await CreateUser();
+        TableUser user = await CreateUser();
         DateTime now = new(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc);
         await Add(Enumerable.Range(0, 5).Select(i => CreateMediaFile(user.ID, $"Media {i}", now.AddMinutes(i))).ToArray());
 
@@ -211,7 +206,7 @@ public class MediaRepositoryTest : IDisposable
     [Fact]
     public async Task Add_ThenFind_KeepsTheHashAndModifiedTime()
     {
-        EntityUser user = await CreateUser();
+        TableUser user = await CreateUser();
         EntityMediaFile file = CreateMediaFile(user.ID);
         file.ContentHash = new('b', 64);
         file.TimeModified = new(2026, 1, 2, 3, 4, 5, DateTimeKind.Utc);
@@ -227,8 +222,8 @@ public class MediaRepositoryTest : IDisposable
     [Fact]
     public async Task CountAndSum_CoverOnlyTheUsersFiles()
     {
-        EntityUser user = await CreateUser();
-        EntityUser other = await CreateUser("other@example.com");
+        TableUser user = await CreateUser();
+        TableUser other = await CreateUser("other@example.com");
         EntityMediaFile first = CreateMediaFile(user.ID);
         first.SizeBytes = 1000;
         EntityMediaFile second = CreateMediaFile(user.ID);
@@ -244,8 +239,8 @@ public class MediaRepositoryTest : IDisposable
     [Fact]
     public async Task FindMediaFileByHash_FindsOnlyTheUsersOwnFileWithThatHash()
     {
-        EntityUser user = await CreateUser();
-        EntityUser other = await CreateUser("other@example.com");
+        TableUser user = await CreateUser();
+        TableUser other = await CreateUser("other@example.com");
         EntityMediaFile mine = CreateMediaFile(user.ID);
         mine.ContentHash = new('a', 64);
         EntityMediaFile theirs = CreateMediaFile(other.ID);
@@ -262,7 +257,7 @@ public class MediaRepositoryTest : IDisposable
     [Fact]
     public async Task CountAndSum_NoFiles_AreZero()
     {
-        EntityUser user = await CreateUser();
+        TableUser user = await CreateUser();
 
         await using IUnitOfWork uow = _fixture.UoWFactory.Create();
 
@@ -273,7 +268,7 @@ public class MediaRepositoryTest : IDisposable
     [Fact]
     public async Task Add_DuplicateFilePath_Throws()
     {
-        EntityUser user = await CreateUser();
+        TableUser user = await CreateUser();
         EntityMediaFile first = CreateMediaFile(user.ID);
         await Add(first);
 
@@ -317,7 +312,7 @@ public class MediaRepositoryTest : IDisposable
     [Fact]
     public async Task AddMediaUploadJob_ThenFindNext_ReturnsTheOldestPending()
     {
-        EntityUser user = await CreateUser();
+        TableUser user = await CreateUser();
         DateTime now = DateTime.UtcNow;
         EntityMediaUploadJob newer = CreateJob(user.ID, now);
         EntityMediaUploadJob older = CreateJob(user.ID, now.AddMinutes(-5));
@@ -343,7 +338,7 @@ public class MediaRepositoryTest : IDisposable
     [Fact]
     public async Task FindNext_SkipsProcessingJobs()
     {
-        EntityUser user = await CreateUser();
+        TableUser user = await CreateUser();
         DateTime now = DateTime.UtcNow;
         EntityMediaUploadJob first = CreateJob(user.ID, now.AddMinutes(-5));
         EntityMediaUploadJob second = CreateJob(user.ID, now);
@@ -359,7 +354,7 @@ public class MediaRepositoryTest : IDisposable
     [Fact]
     public async Task MarkProcessing_SecondCallReturnsFalse()
     {
-        EntityUser user = await CreateUser();
+        TableUser user = await CreateUser();
         EntityMediaUploadJob job = CreateJob(user.ID);
         await AddJobs(job);
 
@@ -372,8 +367,8 @@ public class MediaRepositoryTest : IDisposable
     [Fact]
     public async Task CountMediaUploadJobs_CoversOnlyTheUsersJobs()
     {
-        EntityUser user = await CreateUser();
-        EntityUser other = await CreateUser("other@example.com");
+        TableUser user = await CreateUser();
+        TableUser other = await CreateUser("other@example.com");
         await AddJobs(CreateJob(user.ID), CreateJob(user.ID), CreateJob(other.ID));
 
         await using IUnitOfWork uow = _fixture.UoWFactory.Create();
@@ -385,7 +380,7 @@ public class MediaRepositoryTest : IDisposable
     [Fact]
     public async Task ResetProcessing_MakesThemPendingAgain()
     {
-        EntityUser user = await CreateUser();
+        TableUser user = await CreateUser();
         EntityMediaUploadJob job = CreateJob(user.ID);
         EntityMediaUploadJob untouched = CreateJob(user.ID, DateTime.UtcNow.AddMinutes(1));
         await AddJobs(job, untouched);
@@ -403,7 +398,7 @@ public class MediaRepositoryTest : IDisposable
     [Fact]
     public async Task RemoveMediaUploadJob_InTheSameCommitAsAddMediaFile_AppliesBoth()
     {
-        EntityUser user = await CreateUser();
+        TableUser user = await CreateUser();
         EntityMediaUploadJob job = CreateJob(user.ID);
         await AddJobs(job);
         EntityMediaFile file = CreateMediaFile(user.ID);
@@ -423,8 +418,8 @@ public class MediaRepositoryTest : IDisposable
     [Fact]
     public async Task SumMediaUploadJobBytes_CoversOnlyTheUsersJobs()
     {
-        EntityUser user = await CreateUser();
-        EntityUser other = await CreateUser("other@example.com");
+        TableUser user = await CreateUser();
+        TableUser other = await CreateUser("other@example.com");
         EntityMediaUploadJob first = CreateJob(user.ID);
         first.SizeBytes = 1000;
         EntityMediaUploadJob second = CreateJob(user.ID);
@@ -439,7 +434,7 @@ public class MediaRepositoryTest : IDisposable
     [Fact]
     public async Task SumMediaUploadJobBytes_NoJobs_IsZero()
     {
-        EntityUser user = await CreateUser();
+        TableUser user = await CreateUser();
 
         await using IUnitOfWork uow = _fixture.UoWFactory.Create();
 
@@ -449,8 +444,8 @@ public class MediaRepositoryTest : IDisposable
     [Fact]
     public async Task GetMediaUploadJobFileNameList_ReturnsAllStagedNames()
     {
-        EntityUser user = await CreateUser();
-        EntityUser other = await CreateUser("other@example.com");
+        TableUser user = await CreateUser();
+        TableUser other = await CreateUser("other@example.com");
         EntityMediaUploadJob first = CreateJob(user.ID);
         EntityMediaUploadJob second = CreateJob(other.ID);
         await AddJobs(first, second);
@@ -471,8 +466,8 @@ public class MediaRepositoryTest : IDisposable
     [Fact]
     public async Task GetMediaFileList_ReturnsEveryFileOfTheUserNewestFirst()
     {
-        EntityUser user = await CreateUser();
-        EntityUser other = await CreateUser("other@example.com");
+        TableUser user = await CreateUser();
+        TableUser other = await CreateUser("other@example.com");
         DateTime now = DateTime.UtcNow;
         await Add(CreateMediaFile(user.ID, "Oldest", now.AddMinutes(-3)), CreateMediaFile(user.ID, "Newest", now), CreateMediaFile(user.ID, "Middle", now.AddMinutes(-1)), CreateMediaFile(other.ID, "Not mine", now));
 
@@ -485,8 +480,8 @@ public class MediaRepositoryTest : IDisposable
     [Fact]
     public async Task GetMediaFileStampList_ReturnsIdAndModifiedTimeOfOnlyTheUsersFiles()
     {
-        EntityUser user = await CreateUser();
-        EntityUser other = await CreateUser("other@example.com");
+        TableUser user = await CreateUser();
+        TableUser other = await CreateUser("other@example.com");
         EntityMediaFile first = CreateMediaFile(user.ID);
         first.TimeModified = new(2026, 1, 2, 3, 4, 5, DateTimeKind.Utc);
         EntityMediaFile second = CreateMediaFile(user.ID);
@@ -504,7 +499,7 @@ public class MediaRepositoryTest : IDisposable
     [Fact]
     public async Task UpdateMediaFile_SavesTagsAndTimeModifiedTogether()
     {
-        EntityUser user = await CreateUser();
+        TableUser user = await CreateUser();
         EntityMediaFile file = CreateMediaFile(user.ID, "Before");
         await Add(file);
 
@@ -530,7 +525,7 @@ public class MediaRepositoryTest : IDisposable
     [Fact]
     public async Task UpdateMediaFile_NotCommitted_ChangesNothing()
     {
-        EntityUser user = await CreateUser();
+        TableUser user = await CreateUser();
         EntityMediaFile file = CreateMediaFile(user.ID, "Before");
         await Add(file);
 
@@ -549,7 +544,7 @@ public class MediaRepositoryTest : IDisposable
     [Fact]
     public async Task RemoveMediaFile_DeletesTheFileAndItsMetadata()
     {
-        EntityUser user = await CreateUser();
+        TableUser user = await CreateUser();
         EntityMediaFile file = CreateMediaFile(user.ID);
         EntityMediaFile kept = CreateMediaFile(user.ID);
         await Add(file, kept);

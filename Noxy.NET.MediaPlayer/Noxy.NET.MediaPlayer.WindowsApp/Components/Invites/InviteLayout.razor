@@ -48,7 +48,7 @@
     private bool _isLoaded;
 
     private bool IsLoadingRights => !StateRights.Value.IsLoaded;
-    private bool CanInvite => StateRights.Value.Rights.CanInvite;
+    private bool CanInvite => StateRights.Value.CanInvite;
     private bool IsLoadingList => !_isLoaded && _loadMessage is null;
     private List<string> LoadMessageList => _loadMessage is null ? [] : [_loadMessage];
 

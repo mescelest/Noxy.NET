@@ -12,9 +12,6 @@
     <resheader name="writer">
         <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
     </resheader>
-    <data name="AValidInviteIsNeededTo" xml:space="preserve">
-        <value>A valid invite is needed to sign up.</value>
-    </data>
     <data name="AlsoBringsBack" xml:space="preserve">
         <value>Also brings back {0}.</value>
     </data>
@@ -27,17 +24,11 @@
     <data name="AndMore" xml:space="preserve">
         <value>{0} and {1} more</value>
     </data>
-    <data name="AnyoneWhoCanReachTheServer" xml:space="preserve">
-        <value>Anyone who can reach the server can sign up.</value>
-    </data>
     <data name="AreNotGroups" xml:space="preserve">
         <value>are not groups</value>
     </data>
     <data name="Blocks" xml:space="preserve">
         <value>Blocks</value>
-    </data>
-    <data name="Closed" xml:space="preserve">
-        <value>Closed</value>
     </data>
     <data name="Colors" xml:space="preserve">
         <value>Colors</value>
@@ -93,9 +84,6 @@
     <data name="ImportSettings" xml:space="preserve">
         <value>Import settings</value>
     </data>
-    <data name="InviteOnly" xml:space="preserve">
-        <value>Invite only</value>
-    </data>
     <data name="IsNotAGroup" xml:space="preserve">
         <value>is not a group</value>
     </data>
@@ -119,9 +107,6 @@
     </data>
     <data name="NewGroup" xml:space="preserve">
         <value>New group</value>
-    </data>
-    <data name="NobodyCanSignUpAccountsThat" xml:space="preserve">
-        <value>Nobody can sign up. Accounts that exist keep working.</value>
     </data>
     <data name="NotUsed" xml:space="preserve">
         <value>Not used</value>
@@ -164,9 +149,6 @@
     </data>
     <data name="NounRule" xml:space="preserve">
         <value>rule</value>
-    </data>
-    <data name="Open" xml:space="preserve">
-        <value>Open</value>
     </data>
     <data name="OpenAFilter" xml:space="preserve">
         <value>Open a filter</value>

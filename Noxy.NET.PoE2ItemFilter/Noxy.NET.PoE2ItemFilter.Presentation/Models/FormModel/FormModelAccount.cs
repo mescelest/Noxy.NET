@@ -18,6 +18,4 @@ public class FormModelAccount
     public bool IsNew { get; set; }
 
     public string? InviteCode { get; set; }
-
-    public string? SetupKey { get; set; }
 }

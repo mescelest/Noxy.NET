@@ -144,7 +144,7 @@ The deployed servers talking to each other, sign-in from each app, and the look 
 ## Built (plan 1: the login server, 2026-12-25)
 
 `Noxy.NET.Accounts.API` and `Noxy.NET.Accounts.ServerPersistence`; settings and routes are in `Noxy.NET.Accounts/README.md`.
-No service uses it yet; moving the services over (plan 3) remains.
+The services moved over in plan 3.
 
 For the plans to come:
 
@@ -181,3 +181,20 @@ Decided while building:
 - A Google sign-in from Noxy Admin makes no account, except the owner's (`IsSignInOnly`).
 - Closing a tab revokes its refresh token on the server (`POST Auth/SignOut`).
 - The admin screens are written anew: no resizable or sortable columns, no "invited by", English texts only.
+
+## Built (plan 3: the services on the login server, 2026-12-25)
+
+The media player, Magpie and idle game servers have no accounts of their own. `AddLoginServerAuthentication()` in
+`Shared.Server.Api` checks tokens with the login server; each service keeps a row per person (ID and email) for its data
+to hang from, and answers `DELETE /AccountData/{userID}`. Invite screens call the login server.
+
+Decided while building:
+
+- A service is pointed at the login server by `Accounts:Address` (ending in `/apps/{key}`), `Accounts:Secret` and, when the
+  apps reach it by another address, `Accounts:PublicAddress`.
+- `GET apps/{key}/Token/{userID}` answers whether a person still has a way in. The media server asks it every 30 seconds for
+  open hub connections and closes those that are refused; while the login server cannot be asked they stay open.
+- The media player apps show what they hold until the login server has said no, so that downloaded songs play without it.
+- The deploy tool writes `Accounts__Address` and a new `Accounts__Secret` into a service's new env file. The app is added on
+  the login server by hand. An existing env file is kept as it is.
+- No database is deleted: migrations drop the account tables, and what old accounts owned stays in the database unreachable.

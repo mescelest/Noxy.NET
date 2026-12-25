@@ -20,7 +20,7 @@ public sealed class FrontendClient : IAsyncDisposable
         SessionStorage = sessionStorage;
         Time.Now = DateTimeOffset.UtcNow;
 
-        Network = new(factory.Server.CreateHandler());
+        Network = new(factory.CreateAppHandler());
         HttpClient httpClient = new(Network, false);
         FakeServerAddressStorage storageServerAddress = new(factory.Server.BaseAddress.ToString().TrimEnd('/'));
 

@@ -84,7 +84,7 @@ public class ServerTarget : IDeployTarget
         optionList.AddRange(
         [
             new(SetupScript.PartSwap, "Make a 1 GB swap file", server.HasLowMemory, "Gives a small server room to build and run in. Ticked for you when the server has under 2000 MB."),
-            new(SetupScript.PartService, "Create the secrets file and the service", true, "Makes the folders, the secrets file (kept if it exists, so logged-in users stay logged in) and the systemd service with the port below.")
+            new(SetupScript.PartService, "Create the secrets file and the service", true, "Makes the folders, the secrets file (kept if it exists, so its secrets do not change) and the systemd service with the port below.")
         ]);
         if (server.HasDomain) optionList.Add(new(SetupScript.PartHttps, "Set up HTTPS (Caddy)", true, "Points Caddy at the service so the domain is served over HTTPS. The router must forward ports 80 and 443, and the DNS must point at the server."));
         optionList.Add(new(ServerSetupPlan.PartDeploy, "Publish the app and start the service", true, "Publishes and uploads the app, creates the database and starts the service."));
@@ -92,7 +92,8 @@ public class ServerTarget : IDeployTarget
         return new(ActionSetup, "dns", optionList, true, input => Named(server.App, ServerSetupPlan.Build(server, input.Ticked, input.AdminEmail)))
         {
             Check = chosen => chosen.Count == 0 ? "Tick at least one step." : null,
-            AsksAdminEmail = true,
+            // Only the login server has an owner to name.
+            AsksAdminEmail = server.App == DeployApp.Accounts,
             AsksPort = true,
             Description = "Makes a new server ready: packages, the service and its secrets, HTTPS and the first publish. Safe to run again."
         };

@@ -5,6 +5,7 @@ using Noxy.NET.MediaPlayer.Domain.Entities;
 using Noxy.NET.MediaPlayer.Domain.Exceptions;
 using Noxy.NET.MediaPlayer.Persistence;
 using Noxy.NET.Test.MediaPlayer.Fixtures;
+using TableUser = Noxy.NET.MediaPlayer.Persistence.Tables.TableUser;
 
 namespace Noxy.NET.Test.MediaPlayer.Metadata;
 
@@ -20,15 +21,9 @@ public class SettingRepositoryTest : IDisposable
         _fixture.Dispose();
     }
 
-    private async Task<EntityUser> CreateUser(string email = "user@example.com")
+    private Task<TableUser> CreateUser(string email = "user@example.com")
     {
-        EntityUser user = new() { Email = email };
-
-        await using IUnitOfWork uow = _fixture.UoWFactory.Create();
-        uow.Authentication.AddUser(user);
-        await uow.Commit(TestContext.Current.CancellationToken);
-
-        return user;
+        return _fixture.AddUser(email);
     }
 
     private async Task Add(EntityUserSetting setting)
@@ -41,7 +36,7 @@ public class SettingRepositoryTest : IDisposable
     [Fact]
     public async Task EachValueType_IsAddedAndReadBackAsItsOwnDerivedTypeWithItsValue()
     {
-        EntityUser user = await CreateUser();
+        TableUser user = await CreateUser();
         await Add(new EntityUserSettingBoolean { UserID = user.ID, Key = SettingKey.MergeOnRename, Value = true });
         await Add(new EntityUserSettingInteger { UserID = user.ID, Key = SampleKey, Value = 40 });
         await Add(new EntityUserSettingEnum { UserID = user.ID, Key = SettingKey.Repeat, Value = "Forever" });
@@ -60,8 +55,8 @@ public class SettingRepositoryTest : IDisposable
     [Fact]
     public async Task FindSetting_FindsByUserAndKey_AndNotAnotherUsersRowOrAnUnknownKey()
     {
-        EntityUser owner = await CreateUser("owner@example.com");
-        EntityUser other = await CreateUser("other@example.com");
+        TableUser owner = await CreateUser("owner@example.com");
+        TableUser other = await CreateUser("other@example.com");
         await Add(new EntityUserSettingInteger { UserID = owner.ID, Key = SampleKey, Value = 10 });
 
         await using IUnitOfWork uow = _fixture.UoWFactory.Create();
@@ -76,8 +71,8 @@ public class SettingRepositoryTest : IDisposable
     [Fact]
     public async Task GetSettingList_HoldsOnlyTheUsersRows()
     {
-        EntityUser owner = await CreateUser("owner@example.com");
-        EntityUser other = await CreateUser("other@example.com");
+        TableUser owner = await CreateUser("owner@example.com");
+        TableUser other = await CreateUser("other@example.com");
         await Add(new EntityUserSettingInteger { UserID = owner.ID, Key = SampleKey, Value = 10 });
         await Add(new EntityUserSettingInteger { UserID = other.ID, Key = SampleKey, Value = 99 });
 
@@ -90,8 +85,8 @@ public class SettingRepositoryTest : IDisposable
     [Fact]
     public async Task ASecondRowWithTheSameUserAndKey_ThrowsMetadataKeyConflict_ButTwoUsersMayShareAKey()
     {
-        EntityUser first = await CreateUser("first@example.com");
-        EntityUser second = await CreateUser("second@example.com");
+        TableUser first = await CreateUser("first@example.com");
+        TableUser second = await CreateUser("second@example.com");
         await Add(new EntityUserSettingInteger { UserID = first.ID, Key = SampleKey, Value = 10 });
         await Add(new EntityUserSettingInteger { UserID = second.ID, Key = SampleKey, Value = 20 });
 
@@ -101,7 +96,7 @@ public class SettingRepositoryTest : IDisposable
     [Fact]
     public async Task ARowOfAnotherTypeForTheSameKey_IsAlsoAConflict()
     {
-        EntityUser user = await CreateUser();
+        TableUser user = await CreateUser();
         await Add(new EntityUserSettingInteger { UserID = user.ID, Key = SampleKey, Value = 10 });
 
         await Assert.ThrowsAsync<MetadataKeyConflictException>(() => Add(new EntityUserSettingBoolean { UserID = user.ID, Key = SampleKey, Value = true }));
@@ -110,7 +105,7 @@ public class SettingRepositoryTest : IDisposable
     [Fact]
     public async Task UpdateSetting_SavesTheChangedValueAndModifiedTime()
     {
-        EntityUser user = await CreateUser();
+        TableUser user = await CreateUser();
         EntityUserSettingInteger setting = new() { UserID = user.ID, Key = SampleKey, Value = 10, TimeModified = new(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc) };
         await Add(setting);
 
@@ -131,7 +126,7 @@ public class SettingRepositoryTest : IDisposable
     [Fact]
     public async Task RemovingAUser_RemovesTheirSettings()
     {
-        EntityUser user = await CreateUser();
+        TableUser user = await CreateUser();
         await Add(new EntityUserSettingBoolean { UserID = user.ID, Key = SettingKey.MergeOnRename, Value = true });
         await Add(new EntityUserSettingEnum { UserID = user.ID, Key = SettingKey.Shuffle, Value = "Random" });
 

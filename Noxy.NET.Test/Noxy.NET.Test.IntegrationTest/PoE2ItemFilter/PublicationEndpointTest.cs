@@ -37,7 +37,7 @@ public class PublicationEndpointTest : IDisposable
 
     private async Task<HttpClient> Publisher(string name = "Owner")
     {
-        HttpClient client = await _factory.SignUpOwner();
+        HttpClient client = await _factory.SignUp();
         using HttpResponseMessage response = await SetName(client, name);
         response.EnsureSuccessStatusCode();
 
@@ -66,7 +66,7 @@ public class PublicationEndpointTest : IDisposable
     [Fact]
     public async Task Publish_WithoutAPublisherName_Is400()
     {
-        using HttpClient client = await _factory.SignUpOwner();
+        using HttpClient client = await _factory.SignUp();
 
         using HttpResponseMessage response = await Send(client, Publish(Guid.CreateVersion7()));
 
@@ -77,7 +77,7 @@ public class PublicationEndpointTest : IDisposable
     public async Task PublisherName_IsUniqueIgnoringCase_AndHasALength()
     {
         using HttpClient owner = await Publisher("Kim");
-        using HttpClient other = await _factory.SignUpInvited(owner, "other@example.com");
+        using HttpClient other = await _factory.SignUp("other@example.com");
 
         using HttpResponseMessage taken = await SetName(other, " kIM ");
         using HttpResponseMessage empty = await SetName(other, "   ");
@@ -95,7 +95,7 @@ public class PublicationEndpointTest : IDisposable
     public async Task Publish_ThenAnotherUserReadsIt_WithThePublisherNameAndNoEmail()
     {
         using HttpClient owner = await Publisher("Kim");
-        using HttpClient other = await _factory.SignUpInvited(owner, "other@example.com");
+        using HttpClient other = await _factory.SignUp("other@example.com");
         PublicationPublish publish = Publish(Guid.CreateVersion7());
         PublicationInfo mine = await Published(owner, publish);
 
@@ -130,7 +130,7 @@ public class PublicationEndpointTest : IDisposable
     public async Task Republish_ByAnotherUser_Is404()
     {
         using HttpClient owner = await Publisher("Kim");
-        using HttpClient other = await _factory.SignUpInvited(owner, "other@example.com");
+        using HttpClient other = await _factory.SignUp("other@example.com");
         using HttpResponseMessage named = await SetName(other, "Sam");
         Guid rootID = Guid.CreateVersion7();
         PublicationInfo mine = await Published(owner, Publish(rootID));
@@ -146,7 +146,7 @@ public class PublicationEndpointTest : IDisposable
     public async Task Unpublish_HidesItFromOthers_NotFromTheOwner_AndRepublishBringsItBack()
     {
         using HttpClient owner = await Publisher("Kim");
-        using HttpClient other = await _factory.SignUpInvited(owner, "other@example.com");
+        using HttpClient other = await _factory.SignUp("other@example.com");
         Guid rootID = Guid.CreateVersion7();
         PublicationInfo mine = await Published(owner, Publish(rootID));
 
@@ -185,7 +185,7 @@ public class PublicationEndpointTest : IDisposable
     public async Task Latest_ReturnsOnlyWhatTheCallerMaySee()
     {
         using HttpClient owner = await Publisher("Kim");
-        using HttpClient other = await _factory.SignUpInvited(owner, "other@example.com");
+        using HttpClient other = await _factory.SignUp("other@example.com");
         PublicationInfo shown = await Published(owner, Publish(Guid.CreateVersion7()));
         PublicationInfo withdrawn = await Published(owner, Publish(Guid.CreateVersion7()));
         using HttpResponseMessage unpublish = await owner.DeleteAsync($"/publications/{withdrawn.ID}", Token);
@@ -203,7 +203,7 @@ public class PublicationEndpointTest : IDisposable
     public async Task Search_All_FindsOthersByPartOfTheName_WhateverTheCase()
     {
         using HttpClient owner = await Publisher("Kim");
-        using HttpClient other = await _factory.SignUpInvited(owner, "other@example.com");
+        using HttpClient other = await _factory.SignUp("other@example.com");
         PublicationInfo mine = await Published(owner, Publish(Guid.CreateVersion7(), name: "Ærlig Rares"));
         await Published(owner, Publish(Guid.CreateVersion7(), name: "Currency"));
 
@@ -241,7 +241,7 @@ public class PublicationEndpointTest : IDisposable
     public async Task Search_Unpublished_IsInMineOnly()
     {
         using HttpClient owner = await Publisher("Kim");
-        using HttpClient other = await _factory.SignUpInvited(owner, "other@example.com");
+        using HttpClient other = await _factory.SignUp("other@example.com");
         PublicationInfo mine = await Published(owner, Publish(Guid.CreateVersion7()));
         using HttpResponseMessage unpublish = await owner.DeleteAsync($"/publications/{mine.ID}", Token);
 

@@ -26,7 +26,7 @@ public class RunSetupScriptStep(string part, IReadOnlySet<string> allPartSet, st
         // A new secret and setup key each run: they are only used when the secrets file does not exist yet.
         // Every ticked part is checked before the first one runs.
         SetupScript.Build(server, allPartSet, adminEmail, string.Empty, string.Empty);
-        string script = SetupScript.Build(server, new HashSet<string> { part }, adminEmail, RandomHex(32), RandomHex(8));
+        string script = SetupScript.Build(server, new HashSet<string> { part }, adminEmail, RandomHex(32), RandomHex(8), LoginServerOf(context.Settings.ServerFor(DeployApp.Accounts)));
 
         Directory.CreateDirectory(context.Scratch);
         string localFile = Path.Combine(context.Scratch, "setup.sh");
@@ -44,6 +44,14 @@ public class RunSetupScriptStep(string part, IReadOnlySet<string> allPartSet, st
         SayNotes(context, server);
         // The status is kept and the file removed whatever happened; "(exit n)" instead of "exit n" keeps the shell alive for the next command.
         await context.RunRemote($"bash {remoteFile}; status=$?; rm -f {remoteFile}; (exit $status)", token);
+    }
+
+    // Where the login server is reached, as far as the settings tell; empty while it has no machine.
+    private static string LoginServerOf(ServerSettings login)
+    {
+        if (login.HasDomain) return $"https://{login.Domain}";
+
+        return login.Address.Length > 0 ? $"http://{login.Address}:{login.Port}" : string.Empty;
     }
 
     private void SayNotes(DeployContext context, ServerSettings server)

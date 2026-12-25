@@ -1,12 +1,12 @@
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.Extensions.Options;
 using Noxy.NET.MediaPlayer.API;
 using Noxy.NET.MediaPlayer.API.Authorization;
 using Noxy.NET.MediaPlayer.API.Configurations;
+using Noxy.NET.MediaPlayer.API.Hubs;
 using Noxy.NET.MediaPlayer.API.Providers;
+using Noxy.NET.MediaPlayer.API.Services;
 using Noxy.NET.MediaPlayer.Application.Configurations;
-using Noxy.NET.MediaPlayer.Domain.Enums;
 
 #pragma warning disable IDE0130, S1200
 // ReSharper disable once CheckNamespace
@@ -18,13 +18,11 @@ public static class ServiceCollectionExtensions
     {
         public void AddApiRateLimiting()
         {
-            services.AddOptions<ConfigRateLimitAuth>().BindConfiguration(ConfigRateLimitAuth.SectionName).ValidateDataAnnotations().ValidateOnStart();
             services.AddOptions<ConfigRateLimitUpload>().BindConfiguration(ConfigRateLimitUpload.SectionName).ValidateDataAnnotations().ValidateOnStart();
             services.AddOptions<ConfigRateLimitDownload>().BindConfiguration(ConfigRateLimitDownload.SectionName).ValidateDataAnnotations().ValidateOnStart();
 
             services.AddRateLimiter(options =>
             {
-                options.AddSlidingWindowPolicy<ConfigRateLimitAuth>(ApiConstants.RateLimitPolicyAuth);
                 options.AddSlidingWindowPolicy<ConfigRateLimitUpload>(ApiConstants.RateLimitPolicyUpload);
                 options.AddSlidingWindowPolicy<ConfigRateLimitDownload>(ApiConstants.RateLimitPolicyDownload);
 
@@ -32,7 +30,7 @@ public static class ServiceCollectionExtensions
                 {
                     ApiConstants.RateLimitPolicyUpload => provider.GetRequiredService<IOptions<ConfigRateLimitUpload>>().Value,
                     ApiConstants.RateLimitPolicyDownload => provider.GetRequiredService<IOptions<ConfigRateLimitDownload>>().Value,
-                    _ => provider.GetRequiredService<IOptions<ConfigRateLimitAuth>>().Value
+                    _ => provider.GetRequiredService<IOptions<ConfigRateLimitDownload>>().Value
                 });
             });
         }
@@ -54,18 +52,12 @@ public static class ServiceCollectionExtensions
 
         public void AddApiAuthentication()
         {
-            services.AddAccountAuthentication();
-
-            // The right policies are checked against the database on every request (see RightAuthorizationHandler), never against the token.
-            services.AddSingleton<IAuthorizationHandler, RightAuthorizationHandler>();
-            services.AddAuthorizationBuilder()
-                .AddPolicy(PolicyNames.ManageInvites, policy => policy.AddRequirements(new RightRequirement(RightEnum.ManageInvites)))
-                .AddPolicy(PolicyNames.ManageUsers, policy => policy.AddRequirements(new RightRequirement(RightEnum.ManageUsers)))
-                .AddPolicy(PolicyNames.ManageRoles, policy => policy.AddRequirements(new RightRequirement(RightEnum.ManageRoles)))
-                .AddPolicy(PolicyNames.RemoveUsers, policy => policy.AddRequirements(new RightRequirement(RightEnum.RemoveUsers)))
-                .AddPolicy(PolicyNames.ManageUsersOrRemoveUsers, policy => policy.AddRequirements(new RightRequirement(RightEnum.ManageUsers | RightEnum.RemoveUsers)))
-                .AddPolicy(PolicyNames.ManageUsersOrManageRoles, policy => policy.AddRequirements(new RightRequirement(RightEnum.ManageUsers | RightEnum.ManageRoles)))
-                .AddPolicy(PolicyNames.Administrator, policy => policy.AddRequirements(new AdministratorRequirement()));
+            services.AddLoginServerAuthentication();
+            services.AddSingleton<IPersonStore, PersonStore>();
+            services.AddSingleton<IAccountDataRemover, LibraryDataRemover>();
+            services.AddSingleton<HubAccessWatcher>();
+            services.AddHostedService(provider => provider.GetRequiredService<HubAccessWatcher>());
+            services.AddAuthorizationBuilder().AddPolicy(PolicyNames.Administrator, policy => policy.RequireLoginServerAdministrator());
         }
     }
 }

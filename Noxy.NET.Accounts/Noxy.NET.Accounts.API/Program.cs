@@ -1,4 +1,3 @@
-using Microsoft.AspNetCore.Mvc.ApplicationParts;
 
 namespace Noxy.NET.Accounts.API;
 
@@ -65,14 +64,7 @@ public static class Program
 
         builder.Services.AddSingleton(new AccountServerIdentity("Noxy.NET.Accounts"));
 
-        // The shared library is referenced for its helpers; its own AuthController must not come along.
-        builder.Services.AddControllers().ConfigureApplicationPartManager(manager =>
-        {
-            foreach (ApplicationPart part in manager.ApplicationParts.Where(x => x.Name == typeof(AccountApiConstants).Assembly.GetName().Name).ToList())
-            {
-                manager.ApplicationParts.Remove(part);
-            }
-        });
+        builder.Services.AddControllers();
 
         WebApplication app = builder.Build();
 

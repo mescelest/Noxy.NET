@@ -6,15 +6,6 @@
 <div @attributes="AdditionalAttributes" class="@CssClass">
     <h4 class="heading">@AppTexts.Invites</h4>
 
-    <div class="mode">
-        <span class="mode-label">@AppTexts.NewAccounts</span>
-        <InputControlSelect TOption="RegistrationModeEnum" aria-label="@AppTexts.NewAccounts" OptionList="ModeSet" @bind-Value:get="Owner.Mode" @bind-Value:set="ChangeModeHandler">
-            <ChildContent Context="mode">@RegistrationModeText.Title(mode)</ChildContent>
-        </InputControlSelect>
-    </div>
-
-    <p class="mode-note">@RegistrationModeText.Description(Owner.Mode)</p>
-
     <WebForm T="FormModelInvite" Context="_context" Disabled="IsInviting" OnSubmit="Submit">
         <InputGroupText DisplayName="Their email" @bind-Value="_context.Model.Email"/>
         <InputGroupSelect DisplayName="Works for" TOption="int" OptionList="_expirySet" @bind-Value="_context.Model.ExpiryMinutes">
@@ -23,7 +14,11 @@
         <Button Type="@HTMLButtonTypeEnum.Submit" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" Loading="IsInviting">@AppTexts.Invite</Button>
     </WebForm>
 
-    @if (Owner.Created is not null)
+    @if (Owner.Created is { IsGranted: true })
+    {
+        <p class="created">@string.Format(CultureInfo.CurrentCulture, AppTexts.InviteGranted, Owner.Created.Email)</p>
+    }
+    else if (Owner.Created is not null)
     {
         <p class="created">@CreatedText <code class="code">@Owner.Created.Code</code></p>
     }
@@ -54,8 +49,6 @@
     private WebFormContext<FormModelInvite> _context = new(new());
     private HashSet<int> _expirySet = [];
 
-    private static HashSet<RegistrationModeEnum> ModeSet => [RegistrationModeEnum.Closed, RegistrationModeEnum.InviteOnly, RegistrationModeEnum.Open];
-
     protected override void OnInitialized()
     {
         base.OnInitialized();
@@ -73,8 +66,6 @@
     };
 
     private static bool IsWaiting(ResponseInvite invite) => invite.Status == InviteStatusEnum.Waiting;
-
-    private void ChangeModeHandler(RegistrationModeEnum mode) => Dispatcher.Dispatch(new RegistrationModeSetAction(mode));
 
     private void Submit(WebFormContext<FormModelInvite> context)
     {

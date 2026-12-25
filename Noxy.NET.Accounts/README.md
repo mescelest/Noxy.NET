@@ -3,8 +3,7 @@
 The login server: one account per person for all the services, with access given per app. It owns accounts, sign-in
 (password and Google), tokens, roles, invites, access requests, bans and mail, and tells a service whether a token is good.
 
-**Nothing uses it yet.** The media player, Magpie and idle game servers still have their own accounts, and there is no
-Noxy Admin app. See `docs/specs/shared/2026-12-24-login-server-design.md`.
+The media player, Magpie and idle game servers use it for all their accounts. See `docs/specs/shared/2026-12-24-login-server-design.md`.
 
 ## Settings
 
@@ -49,8 +48,8 @@ Everything is under `/apps/{key}/`, and a token from one app is refused under an
 - `Token` for the service itself: header `X-App-Secret`, and the person's token as `Authorization: Bearer`
 - `/apps/accounts/Accounts` for the owner: ban, unban, delete
 
-A service has to answer `DELETE {Address}/AccountData/{userID}`, checking `X-App-Secret`, with a success status once the
-person's data is gone. The services do not have this route yet.
+Each service answers `DELETE {Address}/AccountData/{userID}`, checking `X-App-Secret`, with a success status once the
+person's data is gone.
 
 ## Deploying
 
@@ -63,8 +62,10 @@ Apps__0__Secret=<at least 32 characters>
 Apps__0__Address=https://music.example.com
 ```
 
-and the mail settings (`Mail__*`), if invites are to be mailed.
+and the mail settings (`Mail__*`), if invites are to be mailed. The keys are `mediaplayer`, `magpie` and `idlegame`, and each secret is the `Accounts__Secret` in that service's env file.
+
+Each service that was deployed before it used the login server keeps its old env file: add `Accounts__Address` and `Accounts__Secret` to it by hand.
 
 ## Noxy Admin
 
-`Noxy.NET.Accounts.WindowsApp` is the admin app. It is run from the repository (`dotnet run --project Noxy.NET.Accounts/Noxy.NET.Accounts.WindowsApp`); it has no installer. Each tab signs in to one service. Until the services answer where their accounts are, type the app's address on the login server, such as `http://localhost:5194/apps/mediaplayer`, or the login server's own address for the owner's tab.
+`Noxy.NET.Accounts.WindowsApp` is the admin app. It is run from the repository (`dotnet run --project Noxy.NET.Accounts/Noxy.NET.Accounts.WindowsApp`); it has no installer. Each tab signs in to one service. Type a service's address, such as `https://music.example.com`, or the login server's own address for the owner's tab.

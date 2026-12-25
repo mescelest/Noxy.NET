@@ -50,6 +50,8 @@ namespace Noxy.NET.Shared.Client {
         public static string SignUpBanned => ResourceManager.GetString("SignUpBanned", Culture);
         public static string SignUpClosed => ResourceManager.GetString("SignUpClosed", Culture);
 
+        public static string ServerAnswerUnreadable => ResourceManager.GetString("ServerAnswerUnreadable", Culture);
+
         public static string AccessNone => ResourceManager.GetString("AccessNone", Culture);
         public static string AccessRequested => ResourceManager.GetString("AccessRequested", Culture);
         public static string AccessRequest => ResourceManager.GetString("AccessRequest", Culture);

@@ -56,29 +56,15 @@ public class Patch05 : GameDataMigration
 
 Run the tests afterwards: they replay every patch and fail on a name that does not exist. If they say a new name gets the ID of an older base type (one that was renamed or removed), pass `idSource: "<name> 2"` to `Add`.
 
-## Email invites
+## Accounts
 
-The server can email each invite code to the person invited. Without these settings it sends nothing, and you pass the code on yourself.
-
-Add the lines to the server's secrets file, `/etc/magpie.env` (the name follows the service name you set up with):
+Accounts are on the login server (`Noxy.NET.Accounts/README.md`): add Magpie there as an app with the key `magpie` and a secret, and give the filter server the same secret, kept outside the repository:
 
 ```
-Mail__Host=smtp.example.com
-Mail__Port=587
-Mail__Username=you@example.com
-Mail__Password="your SMTP password"
-Mail__From=noreply@example.com
-Mail__ServerAddress=https://magpie.example.com
+dotnet user-secrets set "Accounts:Secret" "<the app's secret>" --project Noxy.NET.PoE2ItemFilter/Noxy.NET.PoE2ItemFilter.API
 ```
 
-- `Mail__Host` and `Mail__From` are needed. `Mail__Username` and `Mail__Password` go together, or are both left out.
-- `Mail__Port` is 587 unless your provider says otherwise. 465 connects with TLS from the start; any other port must support STARTTLS. Mail is never sent unencrypted.
-- `Mail__ServerAddress` is optional: it is written in the mail so the person knows what to type in the app.
-- Put a password with spaces or `#` in double quotes.
-
-Then restart the server: `sudo systemctl restart magpie`. It does not start if the settings are only half filled in, and its log (`journalctl -u magpie`) says what is missing.
-
-Your sender's domain must allow the provider to send for it: add the SPF and DKIM records the provider gives you to the domain's DNS. Without them the mails are likely to be marked as spam or refused.
+In Development the server looks for the login server at `http://localhost:5194/apps/magpie`. A deployed server takes `Accounts__Address` (ending in `/apps/magpie`) and `Accounts__Secret` in its env file; the deploy tool's setup writes them. Who may sign up, roles and invite mails are all set on the login server. Signing in with Google needs Magpie's Google client ID in the login server's `Google:ClientIdList`.
 
 ## Publish
 

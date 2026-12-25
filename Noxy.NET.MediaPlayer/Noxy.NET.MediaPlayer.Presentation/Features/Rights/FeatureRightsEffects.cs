@@ -1,10 +1,8 @@
 using Fluxor;
 using Microsoft.Extensions.Logging;
-using Noxy.NET.MediaPlayer.Domain.Responses.Admin;
 using Noxy.NET.MediaPlayer.Presentation.Extensions;
 using Noxy.NET.MediaPlayer.Presentation.Features.Session;
 using Noxy.NET.MediaPlayer.Presentation.Interfaces.Services;
-using Noxy.NET.MediaPlayer.Presentation.Models;
 
 namespace Noxy.NET.MediaPlayer.Presentation.Features.Rights;
 
@@ -20,11 +18,11 @@ public class FeatureRightsEffects(IAdminService serviceAdmin, IState<FeatureRigh
         int generation = Volatile.Read(ref _generation);
         try
         {
-            ResponseMyRights rights = await serviceAdmin.GetMyRights();
-            RegistrationModeEnum mode = await serviceAdmin.GetRegistrationMode();
+            ResponseAccess access = await serviceAdmin.GetAccess();
             if (generation != Volatile.Read(ref _generation)) return;
 
-            dispatcher.Dispatch(new ActionRightsLoaded(RightSet.FromMask(rights.Rights, rights.IsAdministrator), rights.Email, rights.RoleName, mode));
+            bool canInvite = access.IsAdministrator || ((AppRightEnum)access.Rights).HasFlag(AppRightEnum.Invite);
+            dispatcher.Dispatch(new ActionRightsLoaded(canInvite, access.IsAdministrator, access.Email, access.RoleName));
         }
         catch (Exception exception)
         {

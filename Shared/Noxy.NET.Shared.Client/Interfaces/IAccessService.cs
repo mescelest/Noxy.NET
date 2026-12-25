@@ -3,7 +3,7 @@ namespace Noxy.NET.Shared.Client;
 /// <summary>What the signed-in person may do in this app, as the login server has it.</summary>
 public interface IAccessService
 {
-    /// <summary>Null before it has been asked, and for a server that holds its accounts itself.</summary>
+    /// <summary>Null before it has been asked, and while nobody is signed in.</summary>
     ResponseAccess? Current { get; }
 
     event Action? Changed;
@@ -14,4 +14,15 @@ public interface IAccessService
     Task Request();
 
     Task Redeem(string code);
+
+    /// <summary>Asks now, and throws when that cannot be done.</summary>
+    Task<ResponseAccess> Get();
+
+    Task<ResponseInviteOptions> GetInviteOptions();
+
+    Task<List<ResponseInvite>> GetInviteList();
+
+    Task<ResponseInviteCreated> CreateInvite(string email, int expiryMinutes);
+
+    Task RevokeInvite(Guid id);
 }

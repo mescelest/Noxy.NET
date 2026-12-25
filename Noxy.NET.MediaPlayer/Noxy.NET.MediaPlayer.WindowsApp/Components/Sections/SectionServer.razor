@@ -1,0 +1,67 @@
+@inject IGenreSuggestionService ServiceGenreSuggestion
+@inject IState<FeatureRightsState> StateRights
+@inject IToastService ServiceToast
+@inherits Noxy.NET.Shared.UI.Abstractions.BaseComponentElementFluxor
+
+@* The server's own settings: only an administrator has them, and only when the server can do what they are about. *@
+@if (StateRights.Value.IsAdministrator && _isAvailable)
+{
+    <div @attributes="AdditionalAttributes" class="@CssClass">
+        <Section Title="@AppTexts.SectionServerTitle">
+            <ChildContent>
+                <div class="rows">
+                    <div class="row">
+                        <SettingText Label="@AppTexts.AdminGenreSuggestions" Help="@AppTexts.AdminGenreSuggestionsHelp"/>
+                        <InputControlCheckbox @key="_revision" Option="true" aria-label="@AppTexts.AdminGenreSuggestions" @bind-Value:get="_isEnabled" @bind-Value:set="Change"/>
+                    </div>
+                </div>
+            </ChildContent>
+        </Section>
+    </div>
+}
+
+@code {
+
+    private bool _isAsked;
+    private bool _isAvailable;
+    private bool _isEnabled;
+
+    // Raised after a refused write, so the box shows what is stored.
+    private int _revision;
+
+    // After a render, because who the user is may arrive after the page is opened.
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        await base.OnAfterRenderAsync(firstRender);
+        if (_isAsked || !StateRights.Value.IsAdministrator) return;
+
+        _isAsked = true;
+        try
+        {
+            ResponseGenreSuggestionStatus status = await ServiceGenreSuggestion.GetStatus();
+            _isAvailable = status.IsAvailable;
+            _isEnabled = status.IsEnabled;
+        }
+        catch (Exception exception) when (exception is ApiException or HttpRequestException or ServerAddressMissingException)
+        {
+            ServiceToast.ShowError(exception.ToActionMessage());
+        }
+
+        StateHasChanged();
+    }
+
+    private async Task Change(bool isEnabled)
+    {
+        try
+        {
+            await ServiceGenreSuggestion.SetEnabled(isEnabled);
+            _isEnabled = isEnabled;
+        }
+        catch (Exception exception) when (exception is ApiException or HttpRequestException or ServerAddressMissingException)
+        {
+            ServiceToast.ShowError(exception.ToActionMessage());
+            _revision++;
+        }
+    }
+
+}

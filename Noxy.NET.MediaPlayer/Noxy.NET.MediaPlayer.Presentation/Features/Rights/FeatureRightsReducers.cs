@@ -8,13 +8,7 @@ public static class FeatureRightsReducers
     [ReducerMethod]
     public static FeatureRightsState ReduceLoaded(FeatureRightsState state, ActionRightsLoaded action)
     {
-        return state with { Rights = action.Rights, Email = action.Email, RoleName = action.RoleName, Mode = action.Mode, IsLoaded = true, LoadMessage = null };
-    }
-
-    [ReducerMethod]
-    public static FeatureRightsState ReduceModeChanged(FeatureRightsState state, ActionRightsModeChanged action)
-    {
-        return state with { Mode = action.Mode };
+        return state with { CanInvite = action.CanInvite, IsAdministrator = action.IsAdministrator, Email = action.Email, RoleName = action.RoleName, IsLoaded = true, LoadMessage = null };
     }
 
     [ReducerMethod]

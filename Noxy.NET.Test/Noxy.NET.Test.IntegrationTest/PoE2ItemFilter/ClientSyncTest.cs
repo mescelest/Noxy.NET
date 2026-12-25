@@ -6,6 +6,7 @@ using Noxy.NET.PoE2ItemFilter.Domain.Enums;
 using Noxy.NET.PoE2ItemFilter.Domain.Models;
 using Noxy.NET.PoE2ItemFilter.Storage;
 using Noxy.NET.Shared.Interfaces;
+using Noxy.NET.Test.Accounts;
 
 namespace Noxy.NET.Test.PoE2ItemFilter;
 
@@ -16,6 +17,13 @@ public class ClientSyncTest : IDisposable
 
     private readonly FilterApiFactory _factory = new();
     private readonly List<string> _folderList = [];
+
+    private const string Owner = "owner@example.com";
+    private const string Guest = "guest@example.com";
+
+    private static CancellationToken Token => TestContext.Current.CancellationToken;
+
+    private Task Open() => _factory.Accounts.SetMode(FilterApiFactory.App, RegistrationModeEnum.Open);
 
     public void Dispose()
     {
@@ -49,7 +57,7 @@ public class ClientSyncTest : IDisposable
         Catalog catalog = new();
         Storage saved = new();
         LibraryStore local = new(folder, new FilterStore(folder, catalog), catalog);
-        ServerAccountClient account = new(_factory.CreateClient(), saved, new ClosedGoogle());
+        ServerAccountClient account = new(_factory.CreateAppClient(), saved, new ClosedGoogle());
 
         LibraryItemCodec items = new(catalog);
 
@@ -69,15 +77,16 @@ public class ClientSyncTest : IDisposable
     {
         var first = Install();
         await first.Local.Write(Sample());
+        await Open();
 
-        await first.Account.SignUp(Address, FilterApiFactory.OwnerEmail, FilterApiFactory.Password, null, FilterApiFactory.SetupKey);
+        await first.Account.SignUp(Address, Owner, FilterApiFactory.Password, null);
         await first.Library.Link(true);
         Library library = await first.Library.Read();
         await first.Library.Write(library.WithFilter(library.FilterList[0].ID, x => x with { Name = "Renamed" }));
         await first.Account.SignOut();
 
         var second = Install();
-        await second.Account.SignIn(Address, FilterApiFactory.OwnerEmail, FilterApiFactory.Password);
+        await second.Account.SignIn(Address, Owner, FilterApiFactory.Password);
         await second.Library.Link(false);
         Library read = await second.Library.Read();
 
@@ -92,11 +101,12 @@ public class ClientSyncTest : IDisposable
     public async Task AnExpiredAccessToken_IsRefreshed()
     {
         var install = Install();
-        await install.Account.SignUp(Address, FilterApiFactory.OwnerEmail, FilterApiFactory.Password, null, FilterApiFactory.SetupKey);
+        await Open();
+        await install.Account.SignUp(Address, Owner, FilterApiFactory.Password, null);
         string before = (await install.Saved.Read())!.RefreshToken!;
 
         // A new client has no access token in memory, only the saved refresh token.
-        ServerAccountClient later = new(_factory.CreateClient(), install.Saved, new ClosedGoogle());
+        ServerAccountClient later = new(_factory.CreateAppClient(), install.Saved, new ClosedGoogle());
         await later.Read();
 
         Assert.NotEqual(before, (await install.Saved.Read())!.RefreshToken);
@@ -121,36 +131,39 @@ public class ClientSyncTest : IDisposable
         await Assert.ThrowsAsync<RemoteException>(() => Install().Account.SignIn(address, "a@example.com", FilterApiFactory.Password));
     }
 
+    // An administrator invites through the login server; whoever has no role there has nothing here until they redeem the code.
     [Fact]
-    public async Task Owner_InvitesAndRevokes_AndAGuestGetsNoList()
+    public async Task WithoutAccess_ACodeFromAnAdministratorLetsOneIn()
     {
+        await Open();
         var owner = Install();
-        await owner.Account.SignUp(Address, FilterApiFactory.OwnerEmail, FilterApiFactory.Password, null, FilterApiFactory.SetupKey);
-        await owner.Account.SetRegistrationMode(RegistrationModeEnum.InviteOnly);
-        ResponseInviteCreated invite = await owner.Account.CreateInvite("guest@example.com", 60);
-
+        (await _factory.Accounts.Owner(FilterApiFactory.App)).Dispose();
+        await owner.Account.SignIn(Address, AccountsApiFactory.OwnerEmail, FilterApiFactory.Password);
+        await _factory.Accounts.SetMode(FilterApiFactory.App, RegistrationModeEnum.InviteOnly);
         var guest = Install();
-        await guest.Account.SignUp(Address, "guest@example.com", FilterApiFactory.Password, invite.Code, null);
+        await _factory.Accounts.SetMode(AccountsApiFactory.IdleGame, RegistrationModeEnum.Open);
+        (await _factory.Accounts.SignUp(AccountsApiFactory.IdleGame, Guest, null)).Client.Dispose();
+        await guest.Account.SignIn(Address, Guest, FilterApiFactory.Password);
+        Assert.False((await guest.Account.GetAccess()).HasAccess);
+        RemoteException refused = await Assert.ThrowsAsync<RemoteException>(() => guest.Account.Read());
 
-        Assert.Null(await guest.Account.GetInviteList());
-        Assert.Equal(InviteStatusEnum.Used, (await owner.Account.GetInviteList())!.Single().Status);
-        Assert.Equal(RegistrationModeEnum.InviteOnly, await owner.Account.GetRegistrationMode());
+        await guest.Account.RequestAccess();
+        Assert.True((await guest.Account.GetAccess()).IsRequested);
 
-        ResponseInviteCreated other = await owner.Account.CreateInvite("x@example.com", 60);
-        await owner.Account.RevokeInvite(other.ID);
-
-        Assert.Contains((await owner.Account.GetInviteList())!, x => x is { ID: var id, Status: InviteStatusEnum.Revoked } && id == other.ID);
+        ResponseInviteCreated invite = await owner.Account.CreateInvite("x@example.com", 60);
+        await owner.Account.RevokeInvite(invite.ID);
+        Assert.Contains((await owner.Account.GetInviteList())!, x => x is { Status: InviteStatusEnum.Revoked });
+        Assert.Equal("You have no access to this app.", refused.Message);
     }
 
     [Fact]
     public async Task Publish_ReadByAnotherClient_AndAStaleRepublishSaysWhy()
     {
         var owner = Install();
-        await owner.Account.SignUp(Address, FilterApiFactory.OwnerEmail, FilterApiFactory.Password, null, FilterApiFactory.SetupKey);
-        await owner.Account.SetRegistrationMode(RegistrationModeEnum.InviteOnly);
-        ResponseInviteCreated invite = await owner.Account.CreateInvite("guest@example.com", 60);
+        await Open();
+        await owner.Account.SignUp(Address, Owner, FilterApiFactory.Password, null);
         var guest = Install();
-        await guest.Account.SignUp(Address, "guest@example.com", FilterApiFactory.Password, invite.Code, null);
+        await guest.Account.SignUp(Address, Guest, FilterApiFactory.Password, null);
 
         PackageCodec codec = new(new Catalog());
         FilterBlock block = FilterBlock.Default;

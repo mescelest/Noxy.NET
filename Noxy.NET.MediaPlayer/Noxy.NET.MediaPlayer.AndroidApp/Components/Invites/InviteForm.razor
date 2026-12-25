@@ -51,6 +51,7 @@
 
     private void ShowMailOutcome(ResponseInviteCreated created)
     {
+        if (InviteListModel.GrantedTextOf(created) is { } granted) ServiceToast.ShowSuccess(granted);
         if (InviteListModel.MailSentTextOf(created) is { } sent) ServiceToast.ShowSuccess(sent);
         if (InviteListModel.MailFailedTextOf(created) is { } failed) ServiceToast.ShowError(failed);
     }

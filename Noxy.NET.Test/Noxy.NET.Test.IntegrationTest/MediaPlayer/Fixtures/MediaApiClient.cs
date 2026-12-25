@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.Net.Http.Headers;
 using Noxy.NET.MediaPlayer.Application;
 using Noxy.NET.MediaPlayer.Domain.Responses.Media;
+using Noxy.NET.Test.Accounts;
 using Noxy.NET.Test.MediaPlayer.Fixtures.Extensions;
 using EntityTagHeaderValue = System.Net.Http.Headers.EntityTagHeaderValue;
 
@@ -33,11 +34,13 @@ public sealed class MediaApiClient(ApiFactory factory)
         return bytes;
     }
 
+    // An account on the login server, which the media server has seen once: only then is there a row to own things with.
     public async Task<ApiAccount> SignUp(string email)
     {
-        HttpResponseMessage response = await _client.PostAsJsonAsync("/Auth/SignUp", new { email, password = "a-long-enough-password" }, TestContext.Current.CancellationToken);
+        (HttpClient signedUp, ResponseAuthentication authentication) = await factory.Accounts.SignUp(ApiFactory.App, email);
+        signedUp.Dispose();
+        HttpResponseMessage response = await GetPath(authentication.AccessToken, "/Admin/GenreSuggestions");
         response.EnsureSuccessStatusCode();
-        ResponseAuthentication authentication = await response.ReadJson<ResponseAuthentication>();
 
         return new(authentication.AccessToken, ReadSubject(authentication.AccessToken));
     }

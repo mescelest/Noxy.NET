@@ -12,9 +12,12 @@ else if (!StateSession.Value.HasSession)
 }
 else
 {
-    @Body
-    <UploadNotifier/>
-    <SessionJoinPrompt/>
+    @* A downloaded song has to play without the server, so what is here shows until the login server has said no. *@
+    <AccessGate ShowWhileAsking="true" OnChanged="ReadRights">
+        @Body
+        <UploadNotifier/>
+        <SessionJoinPrompt/>
+    </AccessGate>
 }
 
 <ToastRenderer/>
@@ -25,6 +28,11 @@ else
     {
         base.OnInitialized();
         Dispatcher.Dispatch(new ActionShellStarted());
+    }
+
+    private void ReadRights()
+    {
+        Dispatcher.Dispatch(new ActionRightsLoad());
     }
 
 }

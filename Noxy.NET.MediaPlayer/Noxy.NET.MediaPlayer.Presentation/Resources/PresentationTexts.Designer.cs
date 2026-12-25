@@ -584,6 +584,12 @@ namespace Noxy.NET.MediaPlayer.Presentation.Resources {
             }
         }
         
+        public static string InviteGranted {
+            get {
+                return ResourceManager.GetString("InviteGranted", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///     Looks up a localized string similar to Invite sent to {0}.
         /// </summary>
@@ -772,16 +778,7 @@ namespace Noxy.NET.MediaPlayer.Presentation.Resources {
                 return ResourceManager.GetString("RightManageInvites", resourceCulture);
             }
         }
-        
-        /// <summary>
-        ///     Looks up a localized string similar to Manage users.
-        /// </summary>
-        public static string RightManageUsers {
-            get {
-                return ResourceManager.GetString("RightManageUsers", resourceCulture);
-            }
-        }
-        
+                
         /// <summary>
         ///     Looks up a localized string similar to Manage roles.
         /// </summary>
@@ -808,61 +805,7 @@ namespace Noxy.NET.MediaPlayer.Presentation.Resources {
                 return ResourceManager.GetString("FieldRoleRights", resourceCulture);
             }
         }
-        
-        /// <summary>
-        ///     Looks up a localized string similar to Closed.
-        /// </summary>
-        public static string RegistrationModeClosedTitle {
-            get {
-                return ResourceManager.GetString("RegistrationModeClosedTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///     Looks up a localized string similar to Nobody can sign up. Accounts that exist keep working..
-        /// </summary>
-        public static string RegistrationModeClosedDescription {
-            get {
-                return ResourceManager.GetString("RegistrationModeClosedDescription", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///     Looks up a localized string similar to Invite only.
-        /// </summary>
-        public static string RegistrationModeInviteOnlyTitle {
-            get {
-                return ResourceManager.GetString("RegistrationModeInviteOnlyTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///     Looks up a localized string similar to A valid invite is needed to sign up..
-        /// </summary>
-        public static string RegistrationModeInviteOnlyDescription {
-            get {
-                return ResourceManager.GetString("RegistrationModeInviteOnlyDescription", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///     Looks up a localized string similar to Open.
-        /// </summary>
-        public static string RegistrationModeOpenTitle {
-            get {
-                return ResourceManager.GetString("RegistrationModeOpenTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///     Looks up a localized string similar to Anyone who can reach the server can sign up..
-        /// </summary>
-        public static string RegistrationModeOpenDescription {
-            get {
-                return ResourceManager.GetString("RegistrationModeOpenDescription", resourceCulture);
-            }
-        }
-        
+                                                        
         /// <summary>
         ///     Looks up a localized string similar to System.
         /// </summary>

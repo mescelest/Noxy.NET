@@ -41,7 +41,7 @@ public static class Program
 
         builder.Services.AddLoginServerAuthentication();
         builder.Services.AddSingleton<IAccountDataRemover, GameDataRemover>();
-        builder.Services.AddControllers().ConfigureApplicationPartManager(manager => manager.FeatureProviders.Add(new WithoutAccountControllers()));
+        builder.Services.AddControllers();
 
         WebApplication app = builder.Build();
 

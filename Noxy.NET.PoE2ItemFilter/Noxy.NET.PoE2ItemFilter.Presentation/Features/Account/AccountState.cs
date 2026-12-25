@@ -24,6 +24,9 @@ public sealed record AccountState
     // Set while the first sign-in waits for the user to choose what happens to the two libraries.
     public LibraryCounts? Link { get; init; }
 
-    // Only the server's owner has these.
+    // What the account may do with the server; null until the server has been asked.
+    public ResponseAccess? Access { get; init; }
+
+    // Only those who may invite have these.
     public AccountOwner? Owner { get; init; }
 }

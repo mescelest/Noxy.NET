@@ -1,7 +1,0 @@
-h2 {
-    flex: 0 0 auto;
-    margin: 0;
-    padding: 0 0 var(--size-gap-xs);
-    color: var(--color-muted);
-    font: var(--font-label);
-}

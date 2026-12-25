@@ -62,12 +62,6 @@ namespace Noxy.NET.PoE2ItemFilter.Presentation.Resources {
         /// <summary>
         ///     Looks up a localized string similar to A valid invite is needed to sign up..
         /// </summary>
-        public static string AValidInviteIsNeededTo {
-            get {
-                return ResourceManager.GetString("AValidInviteIsNeededTo", resourceCulture);
-            }
-        }
-        
         /// <summary>
         ///     Looks up a localized string similar to Also brings back {0}..
         /// </summary>
@@ -107,12 +101,6 @@ namespace Noxy.NET.PoE2ItemFilter.Presentation.Resources {
         /// <summary>
         ///     Looks up a localized string similar to Anyone who can reach the server can sign up..
         /// </summary>
-        public static string AnyoneWhoCanReachTheServer {
-            get {
-                return ResourceManager.GetString("AnyoneWhoCanReachTheServer", resourceCulture);
-            }
-        }
-        
         /// <summary>
         ///     Looks up a localized string similar to are not groups.
         /// </summary>
@@ -134,12 +122,6 @@ namespace Noxy.NET.PoE2ItemFilter.Presentation.Resources {
         /// <summary>
         ///     Looks up a localized string similar to Closed.
         /// </summary>
-        public static string Closed {
-            get {
-                return ResourceManager.GetString("Closed", resourceCulture);
-            }
-        }
-        
         /// <summary>
         ///     Looks up a localized string similar to Colors.
         /// </summary>
@@ -305,12 +287,6 @@ namespace Noxy.NET.PoE2ItemFilter.Presentation.Resources {
         /// <summary>
         ///     Looks up a localized string similar to Invite only.
         /// </summary>
-        public static string InviteOnly {
-            get {
-                return ResourceManager.GetString("InviteOnly", resourceCulture);
-            }
-        }
-        
         /// <summary>
         ///     Looks up a localized string similar to is not a group.
         /// </summary>
@@ -386,12 +362,6 @@ namespace Noxy.NET.PoE2ItemFilter.Presentation.Resources {
         /// <summary>
         ///     Looks up a localized string similar to Nobody can sign up. Accounts that exist keep working..
         /// </summary>
-        public static string NobodyCanSignUpAccountsThat {
-            get {
-                return ResourceManager.GetString("NobodyCanSignUpAccountsThat", resourceCulture);
-            }
-        }
-        
         /// <summary>
         ///     Looks up a localized string similar to Not used.
         /// </summary>
@@ -521,12 +491,6 @@ namespace Noxy.NET.PoE2ItemFilter.Presentation.Resources {
         /// <summary>
         ///     Looks up a localized string similar to Open.
         /// </summary>
-        public static string Open {
-            get {
-                return ResourceManager.GetString("Open", resourceCulture);
-            }
-        }
-        
         /// <summary>
         ///     Looks up a localized string similar to Open a filter.
         /// </summary>

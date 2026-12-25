@@ -30,7 +30,7 @@ public record DeployApp(
         "Noxy.NET.IdleGame.WindowsApp", null, "idlegame", 5002, "Noxy.NET.IdleGame.sqlite", [], false,
         "IdleGame.iss", "IdleGame-Setup.exe", "IdleGame.exe");
 
-    // The login server: a server only. Its admin app is run from the repository, and its apps and mail are added to the env file by hand.
+    // The login server: a server only. Its admin app is run from the repository, and its apps and mail are added to the env file by hand. The other servers point at it.
     public static readonly DeployApp Accounts = new("accounts", "Noxy Accounts", "Noxy.NET.Accounts", "Noxy.NET.Accounts.API", "Noxy.NET.Accounts.ServerPersistence",
         null, null, "accounts", 5003, "Noxy.NET.Accounts.sqlite", [], false,
         null, null, null);

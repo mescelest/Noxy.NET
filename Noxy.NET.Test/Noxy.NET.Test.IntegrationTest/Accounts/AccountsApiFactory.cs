@@ -30,9 +30,9 @@ public sealed class AccountsApiFactory : WebApplicationFactory<Noxy.NET.Accounts
     private TimeProvider? _time;
 
     /// <summary>A login server on a test's own clock.</summary>
-    public static AccountsApiFactory On(TimeProvider time)
+    public static AccountsApiFactory On(TimeProvider time, Dictionary<string, string?>? overrides = null)
     {
-        return new() { _time = time };
+        return new(overrides) { _time = time };
     }
 
     public AccountsApiFactory(Dictionary<string, string?>? overrides = null)

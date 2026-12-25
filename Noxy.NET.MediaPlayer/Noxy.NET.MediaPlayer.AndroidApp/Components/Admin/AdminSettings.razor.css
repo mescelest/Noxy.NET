@@ -1,6 +1,0 @@
-.AdminSettings {
-    display: flex;
-    flex-flow: column;
-    flex: 1 0 auto;
-    row-gap: var(--size-gap-xs);
-}

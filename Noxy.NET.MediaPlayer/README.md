@@ -2,26 +2,20 @@
 
 A media player with its own server, for Windows and Android.
 
-## Email invites
+## Accounts
 
-The server can email each invite code to the person invited. Without these settings it sends nothing, and you pass the code on yourself.
-
-Add the lines to the server's secrets file, `/etc/mediaplayer.env` (the name follows the service name you set up with):
+Accounts are on the login server (`Noxy.NET.Accounts/README.md`): add the media player there as an app with the key `mediaplayer` and a secret, and give the media server the same secret, kept outside the repository:
 
 ```
-Mail__Host=smtp.example.com
-Mail__Port=587
-Mail__Username=you@example.com
-Mail__Password="your SMTP password"
-Mail__From=noreply@example.com
-Mail__ServerAddress=https://music.example.com
+dotnet user-secrets set "Accounts:Secret" "<the app's secret>" --project Noxy.NET.MediaPlayer/Noxy.NET.MediaPlayer.API
 ```
 
-- `Mail__Host` and `Mail__From` are needed. `Mail__Username` and `Mail__Password` go together, or are both left out.
-- `Mail__Port` is 587 unless your provider says otherwise. 465 connects with TLS from the start; any other port must support STARTTLS. Mail is never sent unencrypted.
-- `Mail__ServerAddress` is optional: it is written in the mail so the person knows what to type in the app.
-- Put a password with spaces or `#` in double quotes.
+In Development the server looks for the login server at `http://localhost:5194/apps/mediaplayer`.
 
-Then restart the server: `sudo systemctl restart mediaplayer`. It does not start if the settings are only half filled in, and its log (`journalctl -u mediaplayer`) says what is missing.
+A deployed server takes `Accounts__Address` (ending in `/apps/mediaplayer`) and `Accounts__Secret` in its env file, `/etc/mediaplayer.env`; the deploy tool's setup writes them. Set `Accounts__PublicAddress` too when the server reaches the login server by another address than the apps do.
 
-Your sender's domain must allow the provider to send for it: add the SPF and DKIM records the provider gives you to the domain's DNS. Without them the mails are likely to be marked as spam or refused.
+Who may sign up, who has which role and who may invite are set on the login server, with Noxy Admin, and invite mails are sent from there. Signing in with Google needs the media player's Google client ID in the login server's `Google:ClientIdList`.
+
+The server's own administrators (the login server's Administrator role for this app) can turn genre suggestions on in the app's settings.
+
+While the login server cannot be reached nobody can use the server, but songs already downloaded to a phone still play.

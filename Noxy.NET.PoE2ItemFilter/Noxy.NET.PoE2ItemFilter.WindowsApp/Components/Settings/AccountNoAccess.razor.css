@@ -1,0 +1,10 @@
+.AccountNoAccess {
+    display: flex;
+    flex-flow: column;
+    align-items: start;
+    row-gap: var(--size-gap-sm);
+}
+
+.note {
+    margin: 0;
+}

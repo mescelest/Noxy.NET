@@ -32,8 +32,8 @@ public class LibraryEndpointTest : IDisposable
     [InlineData("GET", "/library")]
     [InlineData("GET", "/library/changes?since=0")]
     [InlineData("PUT", "/library")]
-    [InlineData("GET", "/invites")]
-    [InlineData("PUT", "/registration-mode")]
+    [InlineData("GET", "/publisher")]
+    [InlineData("GET", "/publications")]
     public async Task Unauthenticated_Is401(string method, string path)
     {
         using HttpClient client = _factory.CreateClient();
@@ -47,7 +47,7 @@ public class LibraryEndpointTest : IDisposable
     [Fact]
     public async Task Push_ThenRead_RoundTrips()
     {
-        using HttpClient client = await _factory.SignUpOwner();
+        using HttpClient client = await _factory.SignUp();
         LibraryItem first = Group(Guid.CreateVersion7()), second = Group(Guid.CreateVersion7());
 
         using HttpResponseMessage response = await Push(client, 0, first);
@@ -61,7 +61,7 @@ public class LibraryEndpointTest : IDisposable
     [Fact]
     public async Task Push_Stale_Is409_AndWritesNothing()
     {
-        using HttpClient client = await _factory.SignUpOwner();
+        using HttpClient client = await _factory.SignUp();
         LibraryItem item = Group(Guid.CreateVersion7());
         await Push(client, 0, item);
 
@@ -75,8 +75,8 @@ public class LibraryEndpointTest : IDisposable
     [Fact]
     public async Task OneUser_NeverSeesAnothers()
     {
-        using HttpClient owner = await _factory.SignUpOwner();
-        using HttpClient other = await _factory.SignUpInvited(owner, "other@example.com");
+        using HttpClient owner = await _factory.SignUp();
+        using HttpClient other = await _factory.SignUp("other@example.com");
         Guid id = Guid.CreateVersion7();
         await Push(owner, 0, Group(id, "mine"));
 
@@ -91,7 +91,7 @@ public class LibraryEndpointTest : IDisposable
     [Fact]
     public async Task Push_AnInvalidItem_Is400_AndWritesNothing()
     {
-        using HttpClient client = await _factory.SignUpOwner();
+        using HttpClient client = await _factory.SignUp();
 
         using HttpResponseMessage response = await Push(client, 0, Group(Guid.CreateVersion7()), new(LibraryItemKindEnum.Block, Guid.CreateVersion7(), "nonsense", false));
 
@@ -102,7 +102,7 @@ public class LibraryEndpointTest : IDisposable
     [Fact]
     public async Task Push_TooManyItems_OrTooBigAnItem_Is413()
     {
-        using HttpClient client = await _factory.SignUpOwner();
+        using HttpClient client = await _factory.SignUp();
 
         using HttpResponseMessage many = await Push(client, 0, [.. Enumerable.Range(0, 4).Select(_ => Group(Guid.CreateVersion7()))]);
         using HttpResponseMessage big = await Push(client, 0, Group(Guid.CreateVersion7(), new('n', 3000)));
@@ -116,10 +116,27 @@ public class LibraryEndpointTest : IDisposable
     [InlineData("""{"baseRevision":0,"changeList":[null]}""")]
     public async Task Push_WithoutItems_Is400(string body)
     {
-        using HttpClient client = await _factory.SignUpOwner();
+        using HttpClient client = await _factory.SignUp();
 
         using HttpResponseMessage response = await client.PutAsync("/library", new StringContent(body, Encoding.UTF8, "application/json"), Token);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task AccountData_DeletesThatPersonsLibrary_AndNobodyElses()
+    {
+        using HttpClient owner = await _factory.SignUp();
+        using HttpClient other = await _factory.SignUp("other@example.com");
+        await Push(owner, 0, Group(Guid.CreateVersion7()));
+        await Push(other, 0, Group(Guid.CreateVersion7()));
+        using HttpRequestMessage request = new(HttpMethod.Delete, $"/AccountData/{await _factory.UserID("other@example.com")}");
+        request.Headers.Add("X-App-Secret", FilterApiFactory.Secret);
+
+        using HttpResponseMessage response = await _factory.CreateClient().SendAsync(request, Token);
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.Empty((await Read(other)).ItemList);
+        Assert.Single((await Read(owner)).ItemList);
     }
 }

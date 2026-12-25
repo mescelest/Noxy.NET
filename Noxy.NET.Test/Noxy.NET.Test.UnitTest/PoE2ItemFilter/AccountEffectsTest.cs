@@ -131,7 +131,7 @@ public class AccountEffectsTest
     public void InviteCreate_IsInvitingUntilItIsOver_AndDropsTheCodeBefore()
     {
         ResponseInviteCreated before = new() { ID = Guid.NewGuid(), Code = "OLD", TimeExpires = DateTime.UtcNow };
-        AccountState state = new() { Problem = "Old problem.", Owner = new([], new() { ExpiryMinutesList = [60], DefaultMinutes = 60 }, RegistrationModeEnum.InviteOnly, before) };
+        AccountState state = new() { Problem = "Old problem.", Owner = new([], new() { ExpiryMinutesList = [60], DefaultMinutes = 60 }, before) };
 
         AccountState inviting = AccountReducers.ReduceInviteCreate(state, new("friend@example.com", 60));
 
@@ -152,5 +152,39 @@ public class AccountEffectsTest
         _session.IsOwner = true;
         await _effects.HandleLoad(new(), _dispatcher);
         Assert.Single(Dispatched<AccountOwnerLoadedAction>());
+    }
+
+    [Fact]
+    public async Task SignIn_WithoutAccess_TouchesNoLibrary()
+    {
+        _session.HasAccess = false;
+        _session.IsOwner = true;
+
+        await SignIn();
+
+        Assert.Equal(["SignIn"], _session.CallList);
+        Assert.False(Assert.Single(Dispatched<AccessLoadedAction>()).Access.HasAccess);
+        Assert.Empty(Dispatched<AccountOwnerLoadedAction>());
+    }
+
+    [Fact]
+    public async Task ACodeThatGivesAccess_GoesOnToTheLibrary()
+    {
+        _storage.Data = new("http://server", "me@example.com", "token", false);
+        _session.HasAccess = false;
+
+        await _effects.HandleCodeRedeem(new("CODE"), _dispatcher);
+
+        Assert.Equal(["Redeem CODE", "Flush", "Link False"], _session.CallList);
+    }
+
+    [Fact]
+    public async Task AskingForAccess_SaysItIsWaiting()
+    {
+        _session.HasAccess = false;
+
+        await _effects.HandleAccessRequest(new(), _dispatcher);
+
+        Assert.True(Assert.Single(Dispatched<AccessLoadedAction>()).Access.IsRequested);
     }
 }

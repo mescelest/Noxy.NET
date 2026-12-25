@@ -18,6 +18,11 @@
     {
         <AccountSignedIn/>
 
+        @if (HasNoAccess)
+        {
+            <AccountNoAccess/>
+        }
+
         @if (Account.Owner is not null)
         {
             <AccountInviteList Owner="Account.Owner" IsInviting="Account.IsInviting"/>
@@ -35,6 +40,9 @@
 
     private bool IsChoosing => Account.IsSignedIn && Account.Link is not null;
 
-    private string? Problem => Account.Problem ?? Account.SyncProblem;
+    private bool HasNoAccess => Account is { IsSignedIn: true, Access.HasAccess: false };
+
+    // Without access the sync says the same as what is shown below the name.
+    private string? Problem => Account.Problem ?? (HasNoAccess ? null : Account.SyncProblem);
 
 }

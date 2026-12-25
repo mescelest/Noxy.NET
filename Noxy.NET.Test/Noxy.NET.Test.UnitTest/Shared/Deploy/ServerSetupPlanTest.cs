@@ -99,7 +99,7 @@ public class ServerSetupPlanTest : IDisposable
         Assert.True(upload >= 0 && restrict > upload && run > restrict, string.Join("\n", _journal));
         Assert.Contains("rm -f /tmp/mediaplayer-setup.sh", _journal[run]);
         string script = _remote.UploadedTextByRemote["/tmp/mediaplayer-setup.sh"];
-        Assert.Contains("admin@example.com", script);
+        Assert.Contains("Accounts__Secret=", script);
         Assert.DoesNotContain("\r", script);
         Assert.False(script.StartsWith('\uFEFF'), "no byte order mark");
         Assert.False(File.Exists(Path.Combine(_scratch, "setup.sh")), "the local copy holds the secrets and is removed");

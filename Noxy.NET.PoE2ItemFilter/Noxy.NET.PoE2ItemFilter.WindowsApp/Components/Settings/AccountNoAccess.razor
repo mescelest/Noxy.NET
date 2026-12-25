@@ -1,0 +1,31 @@
+@inject IState<AccountState> State
+@inject IDispatcher Dispatcher
+@inherits Noxy.NET.Shared.UI.Abstractions.BaseComponentElementFluxor
+
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    <p class="note">@AppTexts.NoAccessToServer</p>
+
+    @if (State.Value.Access?.IsRequested == true)
+    {
+        <p class="note">@AppTexts.AccessRequestWaiting</p>
+    }
+    else
+    {
+        <Button Type="@HTMLButtonTypeEnum.Button" Appearance="ButtonAppearanceEnum.Outline" Loading="State.Value.IsBusy" @onclick="RequestHandler">@AppTexts.AskForAccess</Button>
+    }
+
+    <WebForm T="FormModelRedeem" Context="_context" Disabled="State.Value.IsBusy" OnSubmit="Submit">
+        <InputGroupText DisplayName="Invite code" @bind-Value="_context.Model.Code"/>
+        <Button Type="@HTMLButtonTypeEnum.Submit" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" Loading="State.Value.IsBusy">@AppTexts.UseCode</Button>
+    </WebForm>
+</div>
+
+@code {
+
+    private readonly WebFormContext<FormModelRedeem> _context = new(new());
+
+    private void RequestHandler() => Dispatcher.Dispatch(new AccessRequestAction());
+
+    private void Submit(WebFormContext<FormModelRedeem> context) => Dispatcher.Dispatch(new CodeRedeemAction(context.Model.Code.Trim()));
+
+}

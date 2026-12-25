@@ -39,13 +39,32 @@ public class SetupScriptTest
     {
         string script = Build(Server(), SetupScript.PartService);
 
-        Assert.Contains("Authentication__Secret=aabbcc", script);
-        Assert.Contains("Registration__AdministratorEmailList__0=admin@example.com", script);
-        Assert.Contains("Registration__SetupKey=112233", script);
+        Assert.Contains("Accounts__Secret=aabbcc", script);
+        Assert.DoesNotContain("Authentication__", script);
+        Assert.DoesNotContain("Registration__", script);
         Assert.Contains("ConnectionStrings__Database=Data Source=/var/lib/mediaplayer/Noxy.NET.MediaPlayer.sqlite", script);
         Assert.Contains("User=pi", script);
         Assert.Contains("ExecStart=/opt/mediaplayer/Noxy.NET.MediaPlayer.API", script);
         Assert.Contains("sudo systemctl enable mediaplayer", script);
+    }
+
+    [Fact]
+    public void Service_PointsAtTheLoginServer()
+    {
+        string script = SetupScript.Build(Server(), new HashSet<string> { SetupScript.PartService }, "", "aabbcc", "112233", "https://accounts.example");
+
+        Assert.Contains("Accounts__Address=https://accounts.example/apps/mediaplayer\n", script);
+        Assert.Contains("add the app mediaplayer", script);
+        Assert.DoesNotContain("fill in Accounts__Address", script);
+    }
+
+    [Fact]
+    public void Service_WithNoLoginServerKnown_SaysTheAddressIsToBeFilledIn()
+    {
+        string script = Build(Server(), SetupScript.PartService);
+
+        Assert.Contains("Accounts__Address=\n", script);
+        Assert.Contains("fill in Accounts__Address", script);
     }
 
     [Fact]
@@ -99,7 +118,7 @@ public class SetupScriptTest
 
         Assert.StartsWith("set -e\n", script);
         Assert.DoesNotContain("\r", script);
-        Assert.DoesNotContain("__", script.Replace("Authentication__", "").Replace("Registration__", "").Replace("ConnectionStrings__", "").Replace("Storage__", "").Replace("ForwardedHeaders__", "").Replace("List__", "").Replace("Proxy", ""));
+        Assert.DoesNotContain("__", script.Replace("Accounts__", "").Replace("Authentication__", "").Replace("Registration__", "").Replace("ConnectionStrings__", "").Replace("Storage__", "").Replace("ForwardedHeaders__", "").Replace("List__", "").Replace("Proxy", ""));
     }
 
     [Theory]
@@ -149,7 +168,7 @@ public class SetupScriptTest
         Assert.Contains("ExecStart=/opt/magpie/Noxy.NET.PoE2ItemFilter.API", script);
         Assert.Contains("sudo systemctl enable magpie", script);
         Assert.DoesNotContain("mediaplayer", script, StringComparison.OrdinalIgnoreCase);
-        Assert.DoesNotContain("__", script.Replace("Authentication__", "").Replace("Registration__", "").Replace("ConnectionStrings__", "").Replace("ForwardedHeaders__", "").Replace("List__", ""));
+        Assert.DoesNotContain("__", script.Replace("Accounts__", "").Replace("Authentication__", "").Replace("Registration__", "").Replace("ConnectionStrings__", "").Replace("ForwardedHeaders__", "").Replace("List__", ""));
     }
 
     [Fact]

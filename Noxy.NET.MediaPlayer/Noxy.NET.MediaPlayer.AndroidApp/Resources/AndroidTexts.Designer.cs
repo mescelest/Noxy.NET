@@ -1644,15 +1644,6 @@ public static string PlaylistColorHue {
         }
 
         /// <summary>
-        ///     Looks up a localized string similar to Administration.
-        /// </summary>
-        public static string AdminTitle {
-            get {
-                return ResourceManager.GetString("AdminTitle", resourceCulture);
-            }
-        }
-
-        /// <summary>
         ///     Looks up a localized string similar to Users.
         /// </summary>
         public static string AdminUsers {
@@ -1671,146 +1662,11 @@ public static string PlaylistColorHue {
         }
 
         /// <summary>
-        ///     Looks up a localized string similar to Server.
-        /// </summary>
-        public static string AdminServer {
-            get {
-                return ResourceManager.GetString("AdminServer", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///     Looks up a localized string similar to Role.
-        /// </summary>
-        public static string AdminRole {
-            get {
-                return ResourceManager.GetString("AdminRole", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///     Looks up a localized string similar to {0} · invited by {1}.
-        /// </summary>
-        public static string AdminUserDetail {
-            get {
-                return ResourceManager.GetString("AdminUserDetail", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///     Looks up a localized string similar to You.
-        /// </summary>
-        public static string AdminUserYou {
-            get {
-                return ResourceManager.GetString("AdminUserYou", resourceCulture);
-            }
-        }
-
-        /// <summary>
         ///     Looks up a localized string similar to Options.
         /// </summary>
         public static string AdminRowMenu {
             get {
                 return ResourceManager.GetString("AdminRowMenu", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///     Looks up a localized string similar to {0} - {1}.
-        /// </summary>
-        public static string AdminTitleSection {
-            get {
-                return ResourceManager.GetString("AdminTitleSection", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///     Looks up a localized string similar to Remove.
-        /// </summary>
-        public static string AdminSoftRemove {
-            get {
-                return ResourceManager.GetString("AdminSoftRemove", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///     Looks up a localized string similar to Restore.
-        /// </summary>
-        public static string AdminRestore {
-            get {
-                return ResourceManager.GetString("AdminRestore", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///     Looks up a localized string similar to Delete for good.
-        /// </summary>
-        public static string AdminHardRemove {
-            get {
-                return ResourceManager.GetString("AdminHardRemove", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///     Looks up a localized string similar to New role.
-        /// </summary>
-        public static string AdminRoleAdd {
-            get {
-                return ResourceManager.GetString("AdminRoleAdd", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///     Looks up a localized string similar to Edit.
-        /// </summary>
-        public static string AdminRoleEdit {
-            get {
-                return ResourceManager.GetString("AdminRoleEdit", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///     Looks up a localized string similar to Delete.
-        /// </summary>
-        public static string AdminRoleDelete {
-            get {
-                return ResourceManager.GetString("AdminRoleDelete", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///     Looks up a localized string similar to Save.
-        /// </summary>
-        public static string AdminRoleSave {
-            get {
-                return ResourceManager.GetString("AdminRoleSave", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///     Looks up a localized string similar to Users: {0}. {1}.
-        /// </summary>
-        public static string AdminRoleDetail {
-            get {
-                return ResourceManager.GetString("AdminRoleDetail", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///     Looks up a localized string similar to Role of new accounts.
-        /// </summary>
-        public static string AdminDefaultRole {
-            get {
-                return ResourceManager.GetString("AdminDefaultRole", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///     Looks up a localized string similar to Who can sign up.
-        /// </summary>
-        public static string AdminRegistration {
-            get {
-                return ResourceManager.GetString("AdminRegistration", resourceCulture);
             }
         }
 
@@ -3629,6 +3485,11 @@ public static string PlaylistColorHue {
         public static string GenreSuggestUnavailable {
             get {
                 return ResourceManager.GetString("GenreSuggestUnavailable", resourceCulture);
+            }
+        }
+        public static string SettingsServerTitle {
+            get {
+                return ResourceManager.GetString("SettingsServerTitle", resourceCulture);
             }
         }
     }

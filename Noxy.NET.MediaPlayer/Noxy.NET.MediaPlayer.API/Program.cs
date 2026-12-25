@@ -21,7 +21,12 @@ builder.Services.AddOpenApi();
 builder.Services.AddOptions<ConfigConnectionString>().BindConfiguration(ConfigConnectionString.SectionName).ValidateDataAnnotations().ValidateOnStart();
 
 builder.Services.AddApplication();
-builder.Services.AddMediator(options => options.ServiceLifetime = ServiceLifetime.Singleton);
+// Only the media player's own handlers: the shared account library is referenced for what the services share, and its handlers belong to the login server.
+builder.Services.AddMediator(options =>
+{
+    options.ServiceLifetime = ServiceLifetime.Singleton;
+    options.Assemblies = [typeof(Noxy.NET.MediaPlayer.Application.BackgroundServices.UploadWorker), typeof(ApiConstants)];
+});
 builder.Services.AddPersistence((services, options) => options.UseSqlite(services.GetRequiredService<IOptions<ConfigConnectionString>>().Value.Database));
 
 builder.Services.AddProblemDetails();
@@ -32,7 +37,6 @@ builder.Services.AddApiRateLimiting();
 builder.Services.AddApiAuthentication();
 builder.Services.AddApiSignalR();
 builder.Services.AddApiResponseCompression();
-builder.Services.AddSingleton(new AccountServerIdentity(ServerIdentity.Name));
 builder.Services.AddControllers();
 
 WebApplication app = builder.Build();
@@ -56,6 +60,7 @@ else
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
+app.MapLoginServerEndpoints(ServerIdentity.Name);
 app.MapHub<MediaHub>(ApplicationConstants.MediaHubPath);
 
 await app.RunAsync();

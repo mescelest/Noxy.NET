@@ -291,6 +291,21 @@
     <data name="Invite" xml:space="preserve">
         <value>Invite</value>
     </data>
+    <data name="AccessRequestWaiting" xml:space="preserve">
+        <value>Your request is waiting to be answered.</value>
+    </data>
+    <data name="AskForAccess" xml:space="preserve">
+        <value>Ask for access</value>
+    </data>
+    <data name="InviteGranted" xml:space="preserve">
+        <value>{0} already had an account and now has access.</value>
+    </data>
+    <data name="NoAccessToServer" xml:space="preserve">
+        <value>Your account has no access to this server.</value>
+    </data>
+    <data name="UseCode" xml:space="preserve">
+        <value>Use invite code</value>
+    </data>
     <data name="InviteCodeShownOnce" xml:space="preserve">
         <value>Give them this code. It is shown only now:</value>
     </data>

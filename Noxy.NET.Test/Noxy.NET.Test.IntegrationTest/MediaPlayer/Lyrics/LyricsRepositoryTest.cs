@@ -7,6 +7,7 @@ using Noxy.NET.MediaPlayer.Domain.Exceptions;
 using Noxy.NET.MediaPlayer.Persistence;
 using Noxy.NET.MediaPlayer.Persistence.Tables.Media;
 using Noxy.NET.Test.MediaPlayer.Fixtures;
+using TableUser = Noxy.NET.MediaPlayer.Persistence.Tables.TableUser;
 
 namespace Noxy.NET.Test.MediaPlayer.Lyrics;
 
@@ -24,15 +25,9 @@ public class LyricsRepositoryTest : IDisposable
 
     private CancellationToken Token => TestContext.Current.CancellationToken;
 
-    private async Task<EntityUser> CreateUser(string email = "user@example.com")
+    private Task<TableUser> CreateUser(string email = "user@example.com")
     {
-        EntityUser user = new() { Email = email };
-
-        await using IUnitOfWork uow = _fixture.UoWFactory.Create();
-        uow.Authentication.AddUser(user);
-        await uow.Commit(Token);
-
-        return user;
+        return _fixture.AddUser(email);
     }
 
     // A song with a title, and optionally an album and a first artist, as an upload leaves it.
@@ -120,8 +115,8 @@ public class LyricsRepositoryTest : IDisposable
     [Fact]
     public async Task AddAndFind_ByIdAndKey_ScopedToUser()
     {
-        EntityUser user = await CreateUser();
-        EntityUser other = await CreateUser("other@example.com");
+        TableUser user = await CreateUser();
+        TableUser other = await CreateUser("other@example.com");
         EntityLyrics lyrics = CreateLyrics(user.ID, "Song", "Album", "Artist", "text");
         await Save(lyrics);
 
@@ -139,7 +134,7 @@ public class LyricsRepositoryTest : IDisposable
     [Fact]
     public async Task GetLyricsSummaryList_CountsSongs_OrderedByTitle()
     {
-        EntityUser user = await CreateUser();
+        TableUser user = await CreateUser();
         EntityLyrics b = CreateLyrics(user.ID, "B");
         EntityLyrics a = CreateLyrics(user.ID, "A");
         await Save(b);
@@ -157,7 +152,7 @@ public class LyricsRepositoryTest : IDisposable
     [Fact]
     public async Task RemoveLyrics_SetsSongLyricsIDToNull_AndKeepsSongs()
     {
-        EntityUser user = await CreateUser();
+        TableUser user = await CreateUser();
         EntityLyrics lyrics = CreateLyrics(user.ID);
         await Save(lyrics);
         EntityMediaFile song = await CreateSong(user.ID, "Song", lyricsID: lyrics.ID);
@@ -174,7 +169,7 @@ public class LyricsRepositoryTest : IDisposable
     [Fact]
     public async Task RemoveSong_KeepsLyrics()
     {
-        EntityUser user = await CreateUser();
+        TableUser user = await CreateUser();
         EntityLyrics lyrics = CreateLyrics(user.ID);
         await Save(lyrics);
         EntityMediaFile song = await CreateSong(user.ID, "Song", lyricsID: lyrics.ID);
@@ -192,8 +187,8 @@ public class LyricsRepositoryTest : IDisposable
     [Fact]
     public async Task DuplicateKeyForOneUser_Throws_ButAnotherUserMayHaveIt()
     {
-        EntityUser user = await CreateUser();
-        EntityUser other = await CreateUser("other@example.com");
+        TableUser user = await CreateUser();
+        TableUser other = await CreateUser("other@example.com");
         await Save(CreateLyrics(user.ID));
 
         await Assert.ThrowsAsync<MetadataKeyConflictException>(() => Save(CreateLyrics(user.ID, "  SONG ")));
@@ -211,7 +206,7 @@ public class LyricsRepositoryTest : IDisposable
     [Fact]
     public async Task Commit_ASongThatPointsAtLyricsThatAreGone_IsAnItemChangedException()
     {
-        EntityUser user = await CreateUser();
+        TableUser user = await CreateUser();
 
         await Assert.ThrowsAsync<ItemChangedException>(() => CreateSong(user.ID, "Song", lyricsID: Guid.CreateVersion7()));
     }
@@ -228,7 +223,7 @@ public class LyricsRepositoryTest : IDisposable
     [Fact]
     public async Task SetSongList_CouplesTheListExactly_AndUncouplesTheRest()
     {
-        EntityUser user = await CreateUser();
+        TableUser user = await CreateUser();
         EntityLyrics lyrics = CreateLyrics(user.ID);
         await Save(lyrics);
         EntityMediaFile keep = await CreateSong(user.ID, "Keep", lyricsID: lyrics.ID);
@@ -256,7 +251,7 @@ public class LyricsRepositoryTest : IDisposable
     [Fact]
     public async Task CoupleSong_MovesTheSong_BumpsItsModifiedTime_AndLeavesTheOtherSongsAlone()
     {
-        EntityUser user = await CreateUser();
+        TableUser user = await CreateUser();
         EntityLyrics lyrics = CreateLyrics(user.ID);
         await Save(lyrics);
         EntityLyrics other = CreateLyrics(user.ID, "Other");
@@ -278,8 +273,8 @@ public class LyricsRepositoryTest : IDisposable
     [Fact]
     public async Task CoupleSong_ForAnotherUsersSong_Throws_AndChangesNothing()
     {
-        EntityUser user = await CreateUser();
-        EntityUser stranger = await CreateUser("stranger@example.com");
+        TableUser user = await CreateUser();
+        TableUser stranger = await CreateUser("stranger@example.com");
         EntityLyrics lyrics = CreateLyrics(user.ID);
         await Save(lyrics);
         EntityMediaFile foreign = await CreateSong(stranger.ID, "Foreign");
@@ -292,7 +287,7 @@ public class LyricsRepositoryTest : IDisposable
     [Fact]
     public async Task SetSongList_BumpsOnlyTheSongsThatChanged()
     {
-        EntityUser user = await CreateUser();
+        TableUser user = await CreateUser();
         EntityLyrics lyrics = CreateLyrics(user.ID);
         await Save(lyrics);
         EntityMediaFile keep = await CreateSong(user.ID, "Keep", lyricsID: lyrics.ID);
@@ -310,7 +305,7 @@ public class LyricsRepositoryTest : IDisposable
     [Fact]
     public async Task SetSongList_MovesASongFromOtherLyrics()
     {
-        EntityUser user = await CreateUser();
+        TableUser user = await CreateUser();
         EntityLyrics mine = CreateLyrics(user.ID, "Mine");
         EntityLyrics other = CreateLyrics(user.ID, "Other");
         await Save(mine);
@@ -325,7 +320,7 @@ public class LyricsRepositoryTest : IDisposable
     [Fact]
     public async Task SetSongList_AnEmptyList_UncouplesEverySong()
     {
-        EntityUser user = await CreateUser();
+        TableUser user = await CreateUser();
         EntityLyrics lyrics = CreateLyrics(user.ID);
         await Save(lyrics);
         EntityMediaFile song = await CreateSong(user.ID, "Song", lyricsID: lyrics.ID);
@@ -339,7 +334,7 @@ public class LyricsRepositoryTest : IDisposable
     [Fact]
     public async Task SetSongList_DuplicateIDs_AreCountedOnce()
     {
-        EntityUser user = await CreateUser();
+        TableUser user = await CreateUser();
         EntityLyrics lyrics = CreateLyrics(user.ID);
         await Save(lyrics);
         EntityMediaFile song = await CreateSong(user.ID, "Song");
@@ -350,8 +345,8 @@ public class LyricsRepositoryTest : IDisposable
     [Fact]
     public async Task SetSongList_AnotherUsersSong_Throws_AndChangesNothing()
     {
-        EntityUser user = await CreateUser();
-        EntityUser other = await CreateUser("other@example.com");
+        TableUser user = await CreateUser();
+        TableUser other = await CreateUser("other@example.com");
         EntityLyrics lyrics = CreateLyrics(user.ID);
         await Save(lyrics);
         EntityMediaFile mine = await CreateSong(user.ID, "Mine");
@@ -366,7 +361,7 @@ public class LyricsRepositoryTest : IDisposable
     [Fact]
     public async Task SetSongList_AnUnknownSong_Throws()
     {
-        EntityUser user = await CreateUser();
+        TableUser user = await CreateUser();
         EntityLyrics lyrics = CreateLyrics(user.ID);
         await Save(lyrics);
 
@@ -376,7 +371,7 @@ public class LyricsRepositoryTest : IDisposable
     [Fact]
     public async Task MoveSongList_CouplesEverySongOfTheOtherLyricsToTheTarget_AndBumpsThem()
     {
-        EntityUser user = await CreateUser();
+        TableUser user = await CreateUser();
         EntityLyrics from = CreateLyrics(user.ID, "From");
         EntityLyrics to = CreateLyrics(user.ID, "To");
         await Save(from);
@@ -403,7 +398,7 @@ public class LyricsRepositoryTest : IDisposable
     [Fact]
     public async Task ARenamingSave_ThatTakesTheKeyOfLyricsItDeletes_WorksInOneCommit()
     {
-        EntityUser user = await CreateUser();
+        TableUser user = await CreateUser();
         EntityLyrics mine = CreateLyrics(user.ID, "Mine");
         EntityLyrics taken = CreateLyrics(user.ID, "Taken");
         await Save(mine);
@@ -429,7 +424,7 @@ public class LyricsRepositoryTest : IDisposable
     [Fact]
     public async Task CoupleSongListByKey_SeveralKeysAtOnce_CouplesEachSongToItsOwnLyrics_AndCountsPerLyrics()
     {
-        EntityUser user = await CreateUser();
+        TableUser user = await CreateUser();
         EntityLyrics a = CreateLyrics(user.ID, "A");
         EntityLyrics b = CreateLyrics(user.ID, "B");
         EntityMediaFile songA = await CreateSong(user.ID, "A");
@@ -457,7 +452,7 @@ public class LyricsRepositoryTest : IDisposable
     [Fact]
     public async Task CoupleSongListByKey_OnlyUncoupledSongsWithTheKey_AndBumpsTimeModified()
     {
-        EntityUser user = await CreateUser();
+        TableUser user = await CreateUser();
         EntityLyrics elsewhere = CreateLyrics(user.ID, "Other");
         await Save(elsewhere);
         EntityMediaFile match = await CreateSong(user.ID, "Song", "Album", "Artist");
@@ -490,8 +485,8 @@ public class LyricsRepositoryTest : IDisposable
     [Fact]
     public async Task CoupleSongListByKey_NeverTouchesAnotherUsersSongs()
     {
-        EntityUser user = await CreateUser();
-        EntityUser other = await CreateUser("other@example.com");
+        TableUser user = await CreateUser();
+        TableUser other = await CreateUser("other@example.com");
         EntityMediaFile theirs = await CreateSong(other.ID, "Song");
         EntityLyrics lyrics = CreateLyrics(user.ID);
 
@@ -508,7 +503,7 @@ public class LyricsRepositoryTest : IDisposable
     [Fact]
     public async Task UncoupleSongList_ClearsLyricsID_AndBumpsTimeModified()
     {
-        EntityUser user = await CreateUser();
+        TableUser user = await CreateUser();
         EntityLyrics lyrics = CreateLyrics(user.ID);
         await Save(lyrics);
         EntityMediaFile song = await CreateSong(user.ID, "Song", lyricsID: lyrics.ID);

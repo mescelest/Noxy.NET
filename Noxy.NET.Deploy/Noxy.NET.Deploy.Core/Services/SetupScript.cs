@@ -5,7 +5,7 @@ using Noxy.NET.Deploy.Models;
 
 namespace Noxy.NET.Deploy.Services;
 
-// The bash script that sets a server up, in the parts the user ticked. Safe to run again: an existing secrets file is kept, so the JWT secret never changes under logged-in users.
+// The bash script that sets a server up, in the parts the user ticked. Safe to run again: an existing secrets file is kept, so a secret never changes once something depends on it.
 public static partial class SetupScript
 {
     public const string PartPackages = "packages";
@@ -53,19 +53,18 @@ public static partial class SetupScript
                                    echo "== Secrets file"
                                    if [ -f __ENV__ ]; then
                                        echo "__ENV__ exists, kept as it is."
+                                   __MISSINGCHECK__
                                    else
                                        sudo tee __ENV__ >/dev/null <<'ENVEOF'
                                    ASPNETCORE_ENVIRONMENT=Production
                                    ASPNETCORE_URLS=http://__LISTEN__:__PORT__
                                    ConnectionStrings__Database=Data Source=__DB__
                                    __STORAGELINE__
-                                   Authentication__Secret=__SECRET__
-                                   __EMAILLINE__
-                                   Registration__SetupKey=__SETUPKEY__
+                                   __ACCOUNTLINES__
                                    __PROXY__
                                    ENVEOF
                                        sudo chmod 600 __ENV__
-                                       echo "Created. Setup key: __SETUPKEY__"
+                                       __CREATEDNOTE__
                                    fi
 
                                    echo "== Service"
@@ -108,8 +107,25 @@ public static partial class SetupScript
 
                                  """;
 
+    // The login server holds the accounts itself: what signs its tokens, and who owns it.
+    private const string LoginServerLines = """
+                                            Authentication__Secret=__SECRET__
+                                            __EMAILLINE__
+                                            Registration__SetupKey=__SETUPKEY__
+                                            """;
+
+    // Every other service only has to know where the login server is, and what the two prove themselves to each other with.
+    private const string ServiceLines = """
+                                        Accounts__Address=__ACCOUNTSADDRESS__
+                                        Accounts__Secret=__SECRET__
+                                        """;
+
+    private const string MissingCheck = """
+                                            sudo grep -q '^Accounts__Secret=' __ENV__ || echo "It has no Accounts__ lines: add Accounts__Address and Accounts__Secret by hand, or the service does not start."
+                                        """;
+
     // The parts in the order the script runs them. Values go into commands and files on the server, so each is checked here.
-    public static string Build(ServerSettings server, IReadOnlySet<string> partSet, string adminEmail, string secret, string setupKey)
+    public static string Build(ServerSettings server, IReadOnlySet<string> partSet, string adminEmail, string secret, string setupKey, string loginServer = "")
     {
         bool hasService = partSet.Contains(PartService);
         if (hasService && !UserPattern().IsMatch(server.User)) throw new DeployStepException($"'{server.User}' is not a user name the setup can use.");
@@ -136,7 +152,17 @@ public static partial class SetupScript
         string listen = server.HasDomain ? "127.0.0.1" : "0.0.0.0";
         string proxy = server.HasDomain ? "ForwardedHeaders__KnownProxyList__0=127.0.0.1" : string.Empty;
 
+        bool isLoginServer = server.App == DeployApp.Accounts;
+        string accountsAddress = loginServer.Length > 0 ? $"{loginServer}/apps/{server.App.Key}" : string.Empty;
+        string accountLines = isLoginServer ? LoginServerLines : ServiceLines;
+        string createdNote = isLoginServer
+            ? "echo \"Created. Setup key: __SETUPKEY__\""
+            : $"echo \"Created. On the login server, add the app {server.App.Key} with the Accounts__Secret of {server.EnvFile}.\"";
+        if (!isLoginServer && accountsAddress.Length == 0) createdNote += $"\n    echo \"Then fill in Accounts__Address in {server.EnvFile}, ending in /apps/{server.App.Key}.\"";
+
         return script.ToString()
+            .Replace("__ACCOUNTLINES__", accountLines).Replace("__ACCOUNTSADDRESS__", accountsAddress).Replace("__CREATEDNOTE__", createdNote)
+            .Replace("__MISSINGCHECK__\n", isLoginServer ? string.Empty : MissingCheck + "\n").Replace("__MISSINGCHECK__\r\n", isLoginServer ? string.Empty : MissingCheck + "\r\n")
             .Replace("__APP__", server.AppDir).Replace("__DATA__", server.DataDir).Replace("__DB__", server.RemoteDb)
             .Replace("__ENV__", server.EnvFile).Replace("__SERVICE__", server.Service).Replace("__DOMAIN__", server.Domain)
             .Replace("__PORT__", server.Port.ToString()).Replace("__USER__", server.User).Replace("__LISTEN__", listen)

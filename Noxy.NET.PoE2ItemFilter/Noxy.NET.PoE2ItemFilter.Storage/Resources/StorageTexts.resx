@@ -24,6 +24,9 @@
     <data name="TheServerCouldNotBeReached" xml:space="preserve">
         <value>The server could not be reached.</value>
     </data>
+    <data name="TheServerNamesNoSafeSignIn" xml:space="preserve">
+        <value>The server does not say where to sign in in a way the app can trust.</value>
+    </data>
     <data name="TheServerSentAnAnswerThe" xml:space="preserve">
         <value>The server sent an answer the app cannot read.</value>
     </data>

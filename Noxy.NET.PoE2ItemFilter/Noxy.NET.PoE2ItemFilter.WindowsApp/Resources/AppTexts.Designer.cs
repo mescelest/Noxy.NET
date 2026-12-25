@@ -899,6 +899,36 @@ namespace Noxy.NET.PoE2ItemFilter.WindowsApp.Resources {
         /// <summary>
         ///     Looks up a localized string similar to Give them this code. It is shown only now:
         /// </summary>
+        public static string AccessRequestWaiting {
+            get {
+                return ResourceManager.GetString("AccessRequestWaiting", resourceCulture);
+            }
+        }
+        
+        public static string AskForAccess {
+            get {
+                return ResourceManager.GetString("AskForAccess", resourceCulture);
+            }
+        }
+        
+        public static string InviteGranted {
+            get {
+                return ResourceManager.GetString("InviteGranted", resourceCulture);
+            }
+        }
+        
+        public static string NoAccessToServer {
+            get {
+                return ResourceManager.GetString("NoAccessToServer", resourceCulture);
+            }
+        }
+        
+        public static string UseCode {
+            get {
+                return ResourceManager.GetString("UseCode", resourceCulture);
+            }
+        }
+        
         public static string InviteCodeShownOnce {
             get {
                 return ResourceManager.GetString("InviteCodeShownOnce", resourceCulture);

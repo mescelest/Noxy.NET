@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-using Noxy.NET.MediaPlayer.Persistence.Tables.Authentication;
+using Noxy.NET.MediaPlayer.Persistence.Tables;
 using Noxy.NET.MediaPlayer.Persistence.Tables.Lyrics;
 using Noxy.NET.MediaPlayer.Persistence.Tables.Media;
 using Noxy.NET.MediaPlayer.Persistence.Tables.Metadata;
@@ -11,10 +11,6 @@ namespace Noxy.NET.MediaPlayer.Persistence;
 public class DataContext(DbContextOptions<DataContext> options) : DbContext(options)
 {
     public DbSet<TableUser> User { get; set; } = null!;
-    public DbSet<TableExternalLogin> ExternalLogin { get; set; } = null!;
-    public DbSet<TableRefreshToken> RefreshToken { get; set; } = null!;
-    public DbSet<TableRole> Role { get; set; } = null!;
-    public DbSet<TableInvite> Invite { get; set; } = null!;
     public DbSet<TableServerSetting> ServerSetting { get; set; } = null!;
     public DbSet<TableMediaFile> MediaFile { get; set; } = null!;
     public DbSet<TableMediaFileMetadata> MediaFileMetadata { get; set; } = null!;
@@ -38,7 +34,6 @@ public class DataContext(DbContextOptions<DataContext> options) : DbContext(opti
     {
         base.OnModelCreating(builder);
 
-        builder.ApplyAccountConfigurations();
         builder.ApplyConfigurationsFromAssembly(typeof(DataContext).Assembly);
     }
 }

@@ -21,8 +21,6 @@ public class AuthApiClient(HttpClient client, IServerAddressStorage storageServe
         if (_accounts is { } known && known.Service == service) return known.Accounts;
 
         using HttpResponseMessage response = await client.GetAsync($"{service}{StatusPath}");
-        // A server with no status at all holds its accounts itself.
-        if (response.StatusCode == HttpStatusCode.NotFound) return service;
         if (!response.IsSuccessStatusCode) throw await response.ToApiException();
 
         ResponseServerStatus status;
@@ -35,6 +33,7 @@ public class AuthApiClient(HttpClient client, IServerAddressStorage storageServe
             throw Unreadable();
         }
 
+        // The login server names none: the accounts are its own.
         string accounts = status.AccountsAddress is null ? service : service.AcceptAccountsAddress(status.AccountsAddress) ?? throw new ApiException(HttpStatusCode.BadGateway, ClientTexts.AccountsAddressRefused);
         _accounts = (service, accounts);
 

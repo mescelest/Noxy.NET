@@ -19,11 +19,6 @@ public static class ServiceCollectionExtensions
     {
         public void AddApplication()
         {
-            services.AddOptions<ConfigCleanup>()
-                .BindConfiguration(ConfigCleanup.SectionName)
-                .ValidateDataAnnotations()
-                .ValidateOnStart();
-
             services.AddOptions<ConfigStorage>()
                 .BindConfiguration(ConfigStorage.SectionName)
                 .ValidateDataAnnotations()
@@ -74,8 +69,6 @@ public static class ServiceCollectionExtensions
                 .ValidateDataAnnotations()
                 .ValidateOnStart();
 
-            services.AddAccounts("Noxy Media Player");
-            services.AddSingleton<IRegistrationPolicy, RegistrationPolicy>();
             services.AddSingleton<IMediaFileValidationService, MediaFileValidationService>();
             services.AddSingleton<IMediaTagWritingService, MediaTagWritingService>();
             services.AddSingleton<IUploadSignal, UploadSignal>();
@@ -95,8 +88,6 @@ public static class ServiceCollectionExtensions
             services.AddSingleton<INamedItemService<EntityGenre, ResponseGenre>, GenreItemService>();
             services.AddSingleton<IDeviceRegistryService, DeviceRegistryService>();
             services.AddSingleton<ILiveSessionService, LiveSessionService>();
-            services.AddSingleton<IRightsService, RightsService>();
-            services.AddSingleton<IAccountStatus>(provider => provider.GetRequiredService<IRightsService>());
             // One instance, so every request to the source goes through its one gate and cache.
             services.AddSingleton<IGenreSourceService>(provider => new MusicBrainzGenreSourceService(
                 new(new SocketsHttpHandler { PooledConnectionLifetime = TimeSpan.FromMinutes(15) }) { Timeout = TimeSpan.FromSeconds(10) },
@@ -105,8 +96,6 @@ public static class ServiceCollectionExtensions
             services.AddSingleton<ILyricsSourceService>(provider => new LrclibLyricsSourceService(
                 new(new SocketsHttpHandler { PooledConnectionLifetime = TimeSpan.FromMinutes(15) }) { Timeout = TimeSpan.FromSeconds(provider.GetRequiredService<IOptions<ConfigLyricsSource>>().Value.TimeoutSeconds) },
                 provider.GetRequiredService<IOptions<ConfigLyricsSource>>(), provider.GetRequiredService<ILogger<LrclibLyricsSourceService>>()));
-            services.AddHostedService<CleanupService>();
-            services.AddHostedService<SoftRemoveService>();
             services.AddHostedService<UploadWorker>();
         }
     }

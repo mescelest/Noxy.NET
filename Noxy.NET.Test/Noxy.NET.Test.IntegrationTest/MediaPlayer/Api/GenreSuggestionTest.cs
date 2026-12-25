@@ -24,15 +24,6 @@ public class GenreSuggestionTest
         return new(new() { [ConfigurationPath.Combine(ConfigGenreSource.SectionName, nameof(ConfigGenreSource.Contact))] = contact }, services => services.AddSingleton<IGenreSourceService>(_source));
     }
 
-    private static async Task<ApiAccount> Owner(ApiFactory factory)
-    {
-        HttpResponseMessage response = await factory.CreateClient().PostAsJsonAsync("/Auth/SignUp", new { email = ApiFactory.OwnerEmail, password = "a-long-enough-password", setupKey = ApiFactory.SetupKey }, Token);
-        response.EnsureSuccessStatusCode();
-        ResponseAuthentication authentication = await response.ReadJson<ResponseAuthentication>();
-
-        return new(authentication.AccessToken, MediaApiClient.ReadSubject(authentication.AccessToken));
-    }
-
     private static Task<HttpResponseMessage> TurnOn(MediaApiClient api, ApiAccount account)
     {
         return api.SendJson(account.Token, HttpMethod.Put, StatusPath, """{"isEnabled":true}""");
@@ -64,7 +55,7 @@ public class GenreSuggestionTest
     {
         await using ApiFactory factory = Factory();
         MediaApiClient api = new(factory);
-        ApiAccount owner = await Owner(factory);
+        ApiAccount owner = await api.SignUp(ApiFactory.OwnerEmail);
         ApiAccount user = await api.SignUp("a@example.com");
 
         ResponseGenreSuggestionStatus before = await Status(api, user);
@@ -84,7 +75,7 @@ public class GenreSuggestionTest
     {
         await using ApiFactory factory = Factory(string.Empty);
         MediaApiClient api = new(factory);
-        ApiAccount owner = await Owner(factory);
+        ApiAccount owner = await api.SignUp(ApiFactory.OwnerEmail);
         await TurnOn(api, owner);
         Guid songID = await SongWithArtist(factory, api, owner);
 
@@ -116,7 +107,7 @@ public class GenreSuggestionTest
     {
         await using ApiFactory factory = Factory();
         MediaApiClient api = new(factory);
-        await TurnOn(api, await Owner(factory));
+        await TurnOn(api, await api.SignUp(ApiFactory.OwnerEmail));
         ApiAccount user = await api.SignUp("a@example.com");
         Guid songID = await SongWithArtist(factory, api, user);
 
@@ -131,7 +122,7 @@ public class GenreSuggestionTest
     {
         await using ApiFactory factory = Factory();
         MediaApiClient api = new(factory);
-        ApiAccount owner = await Owner(factory);
+        ApiAccount owner = await api.SignUp(ApiFactory.OwnerEmail);
         await TurnOn(api, owner);
         Guid songID = await new ApiSeeder(factory).SeedMediaFile(owner.UserID);
 
@@ -146,7 +137,7 @@ public class GenreSuggestionTest
     {
         await using ApiFactory factory = Factory();
         MediaApiClient api = new(factory);
-        ApiAccount owner = await Owner(factory);
+        ApiAccount owner = await api.SignUp(ApiFactory.OwnerEmail);
         await TurnOn(api, owner);
         Guid songID = await SongWithArtist(factory, api, owner);
         ApiAccount other = await api.SignUp("a@example.com");
@@ -162,7 +153,7 @@ public class GenreSuggestionTest
     {
         await using ApiFactory factory = Factory();
         MediaApiClient api = new(factory);
-        ApiAccount owner = await Owner(factory);
+        ApiAccount owner = await api.SignUp(ApiFactory.OwnerEmail);
         await TurnOn(api, owner);
         Guid songID = await SongWithArtist(factory, api, owner);
         _source.Answer = null;

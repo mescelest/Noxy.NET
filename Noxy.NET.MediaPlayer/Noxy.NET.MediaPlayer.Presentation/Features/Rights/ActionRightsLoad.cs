@@ -1,4 +1,4 @@
 namespace Noxy.NET.MediaPlayer.Presentation.Features.Rights;
 
-// Reads the user's rights and the registration mode again.
+// Asks the login server again who the user is here.
 public record ActionRightsLoad;

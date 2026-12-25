@@ -9,14 +9,15 @@ using Microsoft.Extensions.Hosting;
 using Noxy.NET.MediaPlayer.API.Configurations;
 using Noxy.NET.MediaPlayer.Application.Configurations;
 using Noxy.NET.MediaPlayer.Persistence;
-using Noxy.NET.MediaPlayer.Persistence.Tables.Authentication;
+using Noxy.NET.Shared.Server.LoginServer;
+using Noxy.NET.Test.Accounts;
 
 namespace Noxy.NET.Test.MediaPlayer.Fixtures;
 
 public sealed class ApiFactory : WebApplicationFactory<Program>
 {
-    public const string OwnerEmail = "server-owner@example.com";
-    public const string SetupKey = "the-setup-key";
+    public const string OwnerEmail = AccountsApiFactory.OwnerEmail;
+    public const string App = AccountsApiFactory.MediaPlayer;
 
     private readonly string _directory = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString());
     private readonly Dictionary<string, string?> _settings;
@@ -32,14 +33,11 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
         _settings = new()
         {
             [ConfigurationPath.Combine(ConfigConnectionString.SectionName, nameof(ConfigConnectionString.Database))] = connectionString,
-            [ConfigurationPath.Combine(ConfigJwt.SectionName, nameof(ConfigJwt.Secret))] = new('s', 48),
+            ["Accounts:Address"] = $"http://localhost/apps/{App}",
+            ["Accounts:Secret"] = AccountsApiFactory.MediaPlayerSecret,
             [ConfigurationPath.Combine(ConfigStorage.SectionName, nameof(ConfigStorage.RootPath))] = StorageRoot,
             [ConfigurationPath.Combine(ConfigStorage.SectionName, nameof(ConfigStorage.MaxSizeBytes))] = "100000",
-            [ConfigurationPath.Combine(ConfigUpload.SectionName, nameof(ConfigUpload.PollSeconds))] = "3600",
-
-            // The server has an owner (otherwise it stays closed) and is open, so tests can sign accounts up as they always did. A test of the gate changes the mode.
-            [ConfigurationPath.Combine(ConfigRegistration.SectionName, nameof(ConfigRegistration.AdministratorEmailList), "0")] = OwnerEmail,
-            [ConfigurationPath.Combine(ConfigRegistration.SectionName, nameof(ConfigRegistration.SetupKey))] = SetupKey
+            [ConfigurationPath.Combine(ConfigUpload.SectionName, nameof(ConfigUpload.PollSeconds))] = "3600"
         };
         foreach ((string key, string? value) in overrides ?? [])
         {
@@ -50,8 +48,17 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
         DbContextOptions<DataContext> options = new DbContextOptionsBuilder<DataContext>().UseSqlite(connectionString).Options;
         using DataContext context = new(options);
         context.Database.Migrate();
-        context.ServerSetting.Add(new() { ID = TableServerSetting.SingleID, TimeCreated = DateTime.UtcNow, RegistrationMode = RegistrationModeEnum.Open });
-        context.SaveChanges();
+
+        // Open, so tests can sign accounts up as they like.
+        Accounts.SetMode(App, RegistrationModeEnum.Open).GetAwaiter().GetResult();
+    }
+
+    public AccountsApiFactory Accounts { get; } = new();
+
+    // What an app talks to: both servers are "localhost" here.
+    public HttpMessageHandler CreateAppHandler()
+    {
+        return new RoutingHandler(Server.CreateHandler(), Accounts.Server.CreateHandler());
     }
 
     // The folder names the host runs with: the tests set none of them, so they are the defaults.
@@ -66,7 +73,11 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
     {
         builder.UseEnvironment(Environments.Development);
         builder.ConfigureAppConfiguration((_, config) => config.AddInMemoryCollection(_settings));
-        if (_replaceServices is not null) builder.ConfigureTestServices(_replaceServices);
+        builder.ConfigureTestServices(services =>
+        {
+            services.AddHttpClient(TokenChecker.ClientName).ConfigurePrimaryHttpMessageHandler(() => Accounts.Server.CreateHandler());
+            _replaceServices?.Invoke(services);
+        });
     }
 
     protected override void Dispose(bool disposing)
@@ -75,6 +86,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
 
         if (!disposing) return;
 
+        Accounts.Dispose();
         SqliteConnection.ClearAllPools();
         try
         {

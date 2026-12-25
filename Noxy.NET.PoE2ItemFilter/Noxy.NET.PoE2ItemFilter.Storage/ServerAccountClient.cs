@@ -10,7 +10,8 @@ using Noxy.NET.Shared.Interfaces;
 
 namespace Noxy.NET.PoE2ItemFilter.Storage;
 
-// The server over HTTP: the account, the library of the signed-in user, and publications. The access token lives only in memory.
+// The server over HTTP: the library of the signed-in user and publications. The account is on the login server the server names.
+// The access token lives only in memory.
 // Nothing here may come back to the caller's thread: a waiting write is finished while the window closes, which blocks that thread.
 public class ServerAccountClient(HttpClient client, IAccountStorage storage, IGoogleSignInService google) : ILibraryRemote, IAccountSession, IPublicationRemote
 {
@@ -24,11 +25,14 @@ public class ServerAccountClient(HttpClient client, IAccountStorage storage, IGo
 
     private string? _accessToken;
 
+    // The server last asked where its accounts are, and its answer.
+    private (string Server, string Accounts)? _accounts;
+
     #region -- Account --
 
-    public async Task SignUp(string address, string email, string password, string? inviteCode, string? setupKey)
+    public async Task SignUp(string address, string email, string password, string? inviteCode)
     {
-        await Enter(address, "/Auth/SignUp", email, new RequestSignUp { Email = email, Password = password, InviteCode = inviteCode, SetupKey = setupKey }).ConfigureAwait(false);
+        await Enter(address, "/Auth/SignUp", email, new RequestSignUp { Email = email, Password = password, InviteCode = inviteCode }).ConfigureAwait(false);
     }
 
     public async Task SignIn(string address, string email, string password)
@@ -55,7 +59,7 @@ public class ServerAccountClient(HttpClient client, IAccountStorage storage, IGo
 
     public async Task<IReadOnlyList<ResponseInvite>?> GetInviteList()
     {
-        using HttpResponseMessage response = await Send(HttpMethod.Get, "/invites", null).ConfigureAwait(false);
+        using HttpResponseMessage response = await SendAccount(HttpMethod.Get, "/Invites", null).ConfigureAwait(false);
         if (response.StatusCode == HttpStatusCode.Forbidden) return null;
 
         return await ReadBody<List<ResponseInvite>>(response).ConfigureAwait(false);
@@ -63,34 +67,40 @@ public class ServerAccountClient(HttpClient client, IAccountStorage storage, IGo
 
     public async Task<ResponseInviteOptions> GetInviteOptions()
     {
-        using HttpResponseMessage response = await Send(HttpMethod.Get, "/invites/options", null).ConfigureAwait(false);
+        using HttpResponseMessage response = await SendAccount(HttpMethod.Get, "/Invites/Options", null).ConfigureAwait(false);
 
         return await ReadBody<ResponseInviteOptions>(response).ConfigureAwait(false);
     }
 
     public async Task<ResponseInviteCreated> CreateInvite(string email, int expiryMinutes)
     {
-        using HttpResponseMessage response = await Send(HttpMethod.Post, "/invites", new RequestInviteCreate { Email = email, ExpiryMinutes = expiryMinutes }).ConfigureAwait(false);
+        using HttpResponseMessage response = await SendAccount(HttpMethod.Post, "/Invites", new RequestInviteCreate { Email = email, ExpiryMinutes = expiryMinutes }).ConfigureAwait(false);
 
         return await ReadBody<ResponseInviteCreated>(response).ConfigureAwait(false);
     }
 
     public async Task RevokeInvite(Guid id)
     {
-        using HttpResponseMessage response = await Send(HttpMethod.Delete, $"/invites/{id}", null).ConfigureAwait(false);
+        using HttpResponseMessage response = await SendAccount(HttpMethod.Delete, $"/Invites/{id}", null).ConfigureAwait(false);
         await Ensure(response).ConfigureAwait(false);
     }
 
-    public async Task<RegistrationModeEnum> GetRegistrationMode()
+    public async Task<ResponseAccess> GetAccess()
     {
-        using HttpResponseMessage response = await Send(HttpMethod.Get, "/Auth/RegistrationMode", null).ConfigureAwait(false);
+        using HttpResponseMessage response = await SendAccount(HttpMethod.Get, "/Access", null).ConfigureAwait(false);
 
-        return (await ReadBody<ResponseRegistrationMode>(response).ConfigureAwait(false)).Mode;
+        return await ReadBody<ResponseAccess>(response).ConfigureAwait(false);
     }
 
-    public async Task SetRegistrationMode(RegistrationModeEnum mode)
+    public async Task RequestAccess()
     {
-        using HttpResponseMessage response = await Send(HttpMethod.Put, "/registration-mode", new { mode = mode.ToString() }).ConfigureAwait(false);
+        using HttpResponseMessage response = await SendAccount(HttpMethod.Post, "/Access/Request", null).ConfigureAwait(false);
+        await Ensure(response).ConfigureAwait(false);
+    }
+
+    public async Task RedeemCode(string code)
+    {
+        using HttpResponseMessage response = await SendAccount(HttpMethod.Post, "/Access/Redeem", new RequestRedeemCode { Code = code }).ConfigureAwait(false);
         await Ensure(response).ConfigureAwait(false);
     }
 
@@ -188,11 +198,31 @@ public class ServerAccountClient(HttpClient client, IAccountStorage storage, IGo
     {
         string server = Normalize(address);
 
-        using HttpResponseMessage response = await Transmit(() => new(HttpMethod.Post, server + path) { Content = JsonContent.Create(request) }).ConfigureAwait(false);
+        string accounts = await AccountsOf(server).ConfigureAwait(false);
+
+        using HttpResponseMessage response = await Transmit(() => new(HttpMethod.Post, accounts + path) { Content = JsonContent.Create(request) }).ConfigureAwait(false);
         ResponseAuthentication tokens = await ReadBody<ResponseAuthentication>(response).ConfigureAwait(false);
 
         _accessToken = tokens.AccessToken;
         await storage.Write(new(server, email, tokens.RefreshToken, false)).ConfigureAwait(false);
+    }
+
+    // Where the server's accounts are. The password goes there, so a server reached over https may not send it on unencrypted.
+    private async Task<string> AccountsOf(string server)
+    {
+        if (_accounts is { } known && known.Server == server) return known.Accounts;
+
+        using HttpResponseMessage response = await Transmit(() => new(HttpMethod.Get, server + "/Auth/Status")).ConfigureAwait(false);
+        string? named = (await ReadBody<ResponseServerStatus>(response).ConfigureAwait(false)).AccountsAddress;
+        if (!Uri.TryCreate(named, UriKind.Absolute, out Uri? uri) || (uri.Scheme != Uri.UriSchemeHttps && (uri.Scheme != Uri.UriSchemeHttp || server.StartsWith("https:", StringComparison.OrdinalIgnoreCase))))
+        {
+            throw new RemoteException(StorageTexts.TheServerNamesNoSafeSignIn);
+        }
+
+        string accounts = named.TrimEnd('/');
+        _accounts = (server, accounts);
+
+        return accounts;
     }
 
     // Only to show who is signed in: the server is what checks the token.
@@ -220,22 +250,27 @@ public class ServerAccountClient(HttpClient client, IAccountStorage storage, IGo
         return uri.ToString().TrimEnd('/');
     }
 
-    private async Task<HttpResponseMessage> Send(HttpMethod method, string path, object? body)
+    private Task<HttpResponseMessage> Send(HttpMethod method, string path, object? body) => Send(method, path, body, false);
+
+    private Task<HttpResponseMessage> SendAccount(HttpMethod method, string path, object? body) => Send(method, path, body, true);
+
+    private async Task<HttpResponseMessage> Send(HttpMethod method, string path, object? body, bool isAccount)
     {
         string? used = _accessToken ?? await Refresh(null).ConfigureAwait(false);
-        HttpResponseMessage response = await Authorized(method, path, body, used).ConfigureAwait(false);
+        HttpResponseMessage response = await Authorized(method, path, body, used, isAccount).ConfigureAwait(false);
         if (response.StatusCode != HttpStatusCode.Unauthorized) return response;
 
         response.Dispose();
 
-        return await Authorized(method, path, body, await Refresh(used).ConfigureAwait(false)).ConfigureAwait(false);
+        return await Authorized(method, path, body, await Refresh(used).ConfigureAwait(false), isAccount).ConfigureAwait(false);
     }
 
-    private async Task<HttpResponseMessage> Authorized(HttpMethod method, string path, object? body, string? token)
+    private async Task<HttpResponseMessage> Authorized(HttpMethod method, string path, object? body, string? token, bool isAccount)
     {
         AccountData data = await SignedIn().ConfigureAwait(false);
+        string address = isAccount ? await AccountsOf(data.Address).ConfigureAwait(false) : data.Address;
 
-        return await Transmit(() => new(method, data.Address + path)
+        return await Transmit(() => new(method, address + path)
         {
             Content = body is null ? null : JsonContent.Create(body, body.GetType()),
             Headers = { Authorization = new AuthenticationHeaderValue(StorageTexts.Bearer, token) }
@@ -250,7 +285,8 @@ public class ServerAccountClient(HttpClient client, IAccountStorage storage, IGo
             if (_accessToken != stale) return _accessToken;
 
             AccountData data = await SignedIn().ConfigureAwait(false);
-            using HttpResponseMessage response = await Transmit(() => new(HttpMethod.Post, data.Address + "/Auth/Refresh") { Content = JsonContent.Create(new RequestRefresh { RefreshToken = data.RefreshToken! }) }).ConfigureAwait(false);
+            string accounts = await AccountsOf(data.Address).ConfigureAwait(false);
+            using HttpResponseMessage response = await Transmit(() => new(HttpMethod.Post, accounts + "/Auth/Refresh") { Content = JsonContent.Create(new RequestRefresh { RefreshToken = data.RefreshToken! }) }).ConfigureAwait(false);
 
             if (response.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.BadRequest)
             {

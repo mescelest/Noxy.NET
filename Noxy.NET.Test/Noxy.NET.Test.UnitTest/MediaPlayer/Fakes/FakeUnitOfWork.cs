@@ -6,7 +6,6 @@ namespace Noxy.NET.Test.MediaPlayer.Fakes;
 
 public sealed class FakeUnitOfWork(FakeStore store) : IUnitOfWork
 {
-    private readonly FakeAuthenticationRepository _repository = new(store);
     private readonly FakeMediaRepository _media = new(store);
     private readonly FakePlaylistRepository _playlist = new(store);
     private readonly FakeLyricsRepository _lyrics = new(store);
@@ -14,9 +13,7 @@ public sealed class FakeUnitOfWork(FakeStore store) : IUnitOfWork
     private readonly FakeSettingRepository _setting = new(store);
     private readonly FakeAdminRepository _admin = new(store);
 
-    public IAuthenticationRepository Authentication => _repository;
     public IAdminRepository Admin => _admin;
-    public IInviteRepository Invites => Admin;
     public IMediaRepository Media => _media;
     public IPlaylistRepository Playlist => _playlist;
     public ILyricsRepository Lyrics => _lyrics;
@@ -47,13 +44,11 @@ public sealed class FakeUnitOfWork(FakeStore store) : IUnitOfWork
             throw new InvalidOperationException("The commit failed.");
         }
 
-        _repository.Flush();
         _media.Flush();
         _playlist.Flush();
         _lyrics.Flush();
         _metadata.Flush();
         _setting.Flush();
-        _admin.Flush();
         store.CommitCount++;
         return Task.CompletedTask;
     }

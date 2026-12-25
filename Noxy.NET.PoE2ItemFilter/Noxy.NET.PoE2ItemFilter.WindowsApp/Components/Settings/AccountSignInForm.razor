@@ -15,7 +15,6 @@
         @if (_context.Model.IsNew)
         {
             <InputGroupText DisplayName="Invite code" @bind-Value="_context.Model.InviteCode"/>
-            <InputGroupPassword DisplayName="Setup key (only the server's owner)" @bind-Value="_context.Model.SetupKey"/>
         }
 
         <Button Type="@HTMLButtonTypeEnum.Submit" Appearance="ButtonAppearanceEnum.Outline" Status="StatusEnum.Highlight" Loading="IsSubmitting">@SubmitText</Button>
@@ -49,7 +48,7 @@
         FormModelAccount model = context.Model;
         _isGoogle = false;
 
-        if (model.IsNew) Dispatcher.Dispatch(new SignUpAction(model.Address, model.Email.Trim(), model.Password, Given(model.InviteCode), Given(model.SetupKey)));
+        if (model.IsNew) Dispatcher.Dispatch(new SignUpAction(model.Address, model.Email.Trim(), model.Password, Given(model.InviteCode)));
         else Dispatcher.Dispatch(new SignInAction(model.Address, model.Email.Trim(), model.Password));
     }
 

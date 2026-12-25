@@ -19,6 +19,15 @@ public static class AccountReducers
     [ReducerMethod]
     public static AccountState ReduceLink(AccountState state, LinkAction action) => Busy(state);
 
+    [ReducerMethod(typeof(AccessRequestAction))]
+    public static AccountState ReduceAccessRequest(AccountState state) => Busy(state);
+
+    [ReducerMethod]
+    public static AccountState ReduceCodeRedeem(AccountState state, CodeRedeemAction action) => Busy(state);
+
+    [ReducerMethod]
+    public static AccountState ReduceAccessLoaded(AccountState state, AccessLoadedAction action) => state with { IsBusy = false, Access = action.Access, Owner = action.Access.HasAccess ? state.Owner : null };
+
     // The code of the invite before goes at once, so that it is not taken for the new one while the mail is being sent.
     [ReducerMethod]
     public static AccountState ReduceInviteCreate(AccountState state, InviteCreateAction action) => state with { IsInviting = true, Problem = null, Owner = state.Owner is null ? null : state.Owner with { Created = null } };
@@ -40,6 +49,7 @@ public static class AccountReducers
             IsLinked = isLinked,
             IsBusy = false,
             Link = isSignedIn && !isLinked ? state.Link : null,
+            Access = isSignedIn ? state.Access : null,
             Owner = isSignedIn ? state.Owner : null,
             SyncProblem = isSignedIn ? state.SyncProblem : null
         };

@@ -10,8 +10,15 @@ using Noxy.NET.MediaPlayer.Domain.Responses.Remote;
 
 namespace Noxy.NET.MediaPlayer.API.Hubs;
 
-public class MediaHub(IDeviceRegistryService serviceDeviceRegistry, ILiveSessionService serviceLiveSession, ILogger<MediaHub> logger) : Hub
+public class MediaHub(IDeviceRegistryService serviceDeviceRegistry, ILiveSessionService serviceLiveSession, HubAccessWatcher watcher, ILogger<MediaHub> logger) : Hub
 {
+    public override Task OnConnectedAsync()
+    {
+        watcher.Add(GetUserID(), Context);
+
+        return base.OnConnectedAsync();
+    }
+
     // The sessions of the account. The device is in one of them only when it was there before (a new connection of a device that never left, or one that dropped a moment ago), and then the answer holds its queue and state too; otherwise it is in none and the client decides what to join.
     [HubMethodName(nameof(MediaHubMethodEnum.RegisterDevice))]
     public async Task<ResponseRegistration> RegisterDevice(RequestRegisterDevice request)
@@ -81,6 +88,8 @@ public class MediaHub(IDeviceRegistryService serviceDeviceRegistry, ILiveSession
 
     public override async Task OnDisconnectedAsync(Exception? exception)
     {
+        watcher.Remove(Context.ConnectionId);
+
         try
         {
             await serviceDeviceRegistry.Disconnect(Context.ConnectionId);

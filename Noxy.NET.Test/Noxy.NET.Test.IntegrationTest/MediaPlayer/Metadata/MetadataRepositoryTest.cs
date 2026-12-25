@@ -6,6 +6,7 @@ using Noxy.NET.MediaPlayer.Domain.Entities;
 using Noxy.NET.MediaPlayer.Domain.Exceptions;
 using Noxy.NET.MediaPlayer.Persistence;
 using Noxy.NET.Test.MediaPlayer.Fixtures;
+using TableUser = Noxy.NET.MediaPlayer.Persistence.Tables.TableUser;
 
 namespace Noxy.NET.Test.MediaPlayer.Metadata;
 
@@ -18,15 +19,9 @@ public class MetadataRepositoryTest : IDisposable
         _fixture.Dispose();
     }
 
-    private async Task<EntityUser> CreateUser(string email = "user@example.com")
+    private Task<TableUser> CreateUser(string email = "user@example.com")
     {
-        EntityUser user = new() { Email = email };
-
-        await using IUnitOfWork uow = _fixture.UoWFactory.Create();
-        uow.Authentication.AddUser(user);
-        await uow.Commit(TestContext.Current.CancellationToken);
-
-        return user;
+        return _fixture.AddUser(email);
     }
 
     private async Task<EntityMediaFile> CreateMediaFile(Guid userID)
@@ -111,7 +106,7 @@ public class MetadataRepositoryTest : IDisposable
     [Fact]
     public async Task AddArtist_ThenFind_ReturnsIt()
     {
-        EntityUser user = await CreateUser();
+        TableUser user = await CreateUser();
         EntityArtist artist = CreateArtist(user.ID, "Radiohead");
         await Add(artist);
 
@@ -127,7 +122,7 @@ public class MetadataRepositoryTest : IDisposable
     [Fact]
     public async Task Weight_OfAnArtistAndAGenre_RoundTrips()
     {
-        EntityUser user = await CreateUser();
+        TableUser user = await CreateUser();
         EntityArtist artist = CreateArtist(user.ID, "Radiohead");
         artist.Weight = 700;
         EntityGenre genre = CreateGenre(user.ID, "Soundtrack");
@@ -146,7 +141,7 @@ public class MetadataRepositoryTest : IDisposable
     [Fact]
     public async Task AnItemAddedWithNoWeight_HasTheDefault()
     {
-        EntityUser user = await CreateUser();
+        TableUser user = await CreateUser();
         EntityArtist artist = CreateArtist(user.ID);
         await Add(artist);
 
@@ -159,7 +154,7 @@ public class MetadataRepositoryTest : IDisposable
     [Fact]
     public async Task LinkedArtists_AreLoadedWithTheirWeight()
     {
-        EntityUser user = await CreateUser();
+        TableUser user = await CreateUser();
         EntityMediaFile file = await CreateMediaFile(user.ID);
         EntityArtist artist = CreateArtist(user.ID);
         artist.Weight = 321;
@@ -175,7 +170,7 @@ public class MetadataRepositoryTest : IDisposable
     [Fact]
     public async Task AddGenre_ThenFind_ReturnsIt()
     {
-        EntityUser user = await CreateUser();
+        TableUser user = await CreateUser();
         EntityGenre genre = CreateGenre(user.ID, "Rock");
         await Add(genre);
 
@@ -190,7 +185,7 @@ public class MetadataRepositoryTest : IDisposable
     [Fact]
     public async Task Album_RoundTripsItsArtTime_AndTheStampCarriesIt()
     {
-        EntityUser user = await CreateUser();
+        TableUser user = await CreateUser();
         EntityAlbum album = CreateAlbum(user.ID, "Pictured");
         DateTime artTime = new(2026, 11, 24, 1, 2, 3, DateTimeKind.Utc);
         album.TimeArtModified = artTime;
@@ -208,7 +203,7 @@ public class MetadataRepositoryTest : IDisposable
     [Fact]
     public async Task Album_WithNoPicture_HasNoArtTime()
     {
-        EntityUser user = await CreateUser();
+        TableUser user = await CreateUser();
         EntityAlbum album = CreateAlbum(user.ID);
         await Add(album);
 
@@ -222,7 +217,7 @@ public class MetadataRepositoryTest : IDisposable
     [Fact]
     public async Task AddAlbum_WithArtists_ThenFind_ReturnsItWithTheArtistsInOrder()
     {
-        EntityUser user = await CreateUser();
+        TableUser user = await CreateUser();
         EntityArtist first = CreateArtist(user.ID, "A");
         EntityArtist second = CreateArtist(user.ID, "B");
         await Add(first);
@@ -242,8 +237,8 @@ public class MetadataRepositoryTest : IDisposable
     [Fact]
     public async Task FindArtistByKey_FindsOnlyTheOwnersItem()
     {
-        EntityUser owner = await CreateUser("owner@example.com");
-        EntityUser other = await CreateUser("other@example.com");
+        TableUser owner = await CreateUser("owner@example.com");
+        TableUser other = await CreateUser("other@example.com");
         EntityArtist artist = CreateArtist(owner.ID, "Radiohead");
         await Add(artist);
 
@@ -256,8 +251,8 @@ public class MetadataRepositoryTest : IDisposable
     [Fact]
     public async Task FindGenreByKey_FindsOnlyTheOwnersItem()
     {
-        EntityUser owner = await CreateUser("owner@example.com");
-        EntityUser other = await CreateUser("other@example.com");
+        TableUser owner = await CreateUser("owner@example.com");
+        TableUser other = await CreateUser("other@example.com");
         await Add(CreateGenre(owner.ID, "Rock"));
 
         await using IUnitOfWork uow = _fixture.UoWFactory.Create();
@@ -269,8 +264,8 @@ public class MetadataRepositoryTest : IDisposable
     [Fact]
     public async Task FindAlbumByIdentityKey_FindsOnlyTheOwnersAlbum()
     {
-        EntityUser owner = await CreateUser("owner@example.com");
-        EntityUser other = await CreateUser("other@example.com");
+        TableUser owner = await CreateUser("owner@example.com");
+        TableUser other = await CreateUser("other@example.com");
         await Add(CreateAlbum(owner.ID, "Greatest Hits", "greatest hits|"));
 
         await using IUnitOfWork uow = _fixture.UoWFactory.Create();
@@ -282,7 +277,7 @@ public class MetadataRepositoryTest : IDisposable
     [Fact]
     public async Task FindByKey_SeesAnItemAddedInTheSameUnitOfWorkBeforeTheCommit()
     {
-        EntityUser user = await CreateUser();
+        TableUser user = await CreateUser();
         EntityArtist artist = CreateArtist(user.ID, "Radiohead");
         EntityGenre genre = CreateGenre(user.ID, "Rock");
         EntityAlbum album = CreateAlbum(user.ID, "OK Computer", "ok computer|");
@@ -300,7 +295,7 @@ public class MetadataRepositoryTest : IDisposable
     [Fact]
     public async Task FindByKey_DoesNotSeeAnotherUnitOfWorksPendingItem()
     {
-        EntityUser user = await CreateUser();
+        TableUser user = await CreateUser();
 
         await using IUnitOfWork adding = _fixture.UoWFactory.Create();
         adding.Metadata.AddArtist(CreateArtist(user.ID, "Radiohead"));
@@ -313,8 +308,8 @@ public class MetadataRepositoryTest : IDisposable
     [Fact]
     public async Task FindByKey_DoesNotSeeAPendingItemOfAnotherUser()
     {
-        EntityUser owner = await CreateUser("owner@example.com");
-        EntityUser other = await CreateUser("other@example.com");
+        TableUser owner = await CreateUser("owner@example.com");
+        TableUser other = await CreateUser("other@example.com");
 
         await using IUnitOfWork uow = _fixture.UoWFactory.Create();
         uow.Metadata.AddArtist(CreateArtist(owner.ID, "Radiohead"));
@@ -325,8 +320,8 @@ public class MetadataRepositoryTest : IDisposable
     [Fact]
     public async Task Find_AnotherUsersItem_ReturnsNull()
     {
-        EntityUser owner = await CreateUser("owner@example.com");
-        EntityUser other = await CreateUser("other@example.com");
+        TableUser owner = await CreateUser("owner@example.com");
+        TableUser other = await CreateUser("other@example.com");
         EntityArtist artist = CreateArtist(owner.ID);
         EntityGenre genre = CreateGenre(owner.ID);
         EntityAlbum album = CreateAlbum(owner.ID);
@@ -344,8 +339,8 @@ public class MetadataRepositoryTest : IDisposable
     [Fact]
     public async Task AddArtist_SameKeyForTwoUsers_IsAllowed()
     {
-        EntityUser first = await CreateUser("first@example.com");
-        EntityUser second = await CreateUser("second@example.com");
+        TableUser first = await CreateUser("first@example.com");
+        TableUser second = await CreateUser("second@example.com");
 
         await Add(CreateArtist(first.ID, "Radiohead"));
         await Add(CreateArtist(second.ID, "Radiohead"));
@@ -358,7 +353,7 @@ public class MetadataRepositoryTest : IDisposable
     [Fact]
     public async Task AddArtist_SecondWithTheSameKeyForOneUser_ThrowsMetadataKeyConflict()
     {
-        EntityUser user = await CreateUser();
+        TableUser user = await CreateUser();
         await Add(CreateArtist(user.ID, "Radiohead"));
 
         await Assert.ThrowsAsync<MetadataKeyConflictException>(() => Add(CreateArtist(user.ID, "RADIOHEAD", "radiohead")));
@@ -367,7 +362,7 @@ public class MetadataRepositoryTest : IDisposable
     [Fact]
     public async Task AddGenre_SecondWithTheSameKeyForOneUser_ThrowsMetadataKeyConflict()
     {
-        EntityUser user = await CreateUser();
+        TableUser user = await CreateUser();
         await Add(CreateGenre(user.ID, "Rock"));
 
         await Assert.ThrowsAsync<MetadataKeyConflictException>(() => Add(CreateGenre(user.ID, "ROCK", "rock")));
@@ -376,7 +371,7 @@ public class MetadataRepositoryTest : IDisposable
     [Fact]
     public async Task AddAlbum_SecondWithTheSameIdentityKeyForOneUser_ThrowsMetadataKeyConflict()
     {
-        EntityUser user = await CreateUser();
+        TableUser user = await CreateUser();
         await Add(CreateAlbum(user.ID, "Greatest Hits", "greatest hits|"));
 
         await Assert.ThrowsAsync<MetadataKeyConflictException>(() => Add(CreateAlbum(user.ID, "Greatest hits", "greatest hits|")));
@@ -385,7 +380,7 @@ public class MetadataRepositoryTest : IDisposable
     [Fact]
     public async Task Links_StoreTheirOrder()
     {
-        EntityUser user = await CreateUser();
+        TableUser user = await CreateUser();
         EntityMediaFile file = await CreateMediaFile(user.ID);
         EntityArtist first = CreateArtist(user.ID, "A");
         EntityArtist second = CreateArtist(user.ID, "B");
@@ -411,8 +406,8 @@ public class MetadataRepositoryTest : IDisposable
     [Fact]
     public async Task GetMediaFileListByArtist_ReturnsOnlyTheOwnersFilesWithThatArtist()
     {
-        EntityUser owner = await CreateUser("owner@example.com");
-        EntityUser other = await CreateUser("other@example.com");
+        TableUser owner = await CreateUser("owner@example.com");
+        TableUser other = await CreateUser("other@example.com");
         EntityMediaFile linked = await CreateMediaFile(owner.ID);
         await CreateMediaFile(owner.ID);
         EntityArtist artist = CreateArtist(owner.ID);
@@ -431,7 +426,7 @@ public class MetadataRepositoryTest : IDisposable
     [Fact]
     public async Task GetMediaFileListByGenreAndAlbum_ReturnTheLinkedFiles()
     {
-        EntityUser user = await CreateUser();
+        TableUser user = await CreateUser();
         EntityMediaFile file = await CreateMediaFile(user.ID);
         EntityGenre genre = CreateGenre(user.ID);
         EntityAlbum album = CreateAlbum(user.ID);
@@ -453,7 +448,7 @@ public class MetadataRepositoryTest : IDisposable
     [Fact]
     public async Task RemoveArtist_RemovesItsLinksButNotTheFiles()
     {
-        EntityUser user = await CreateUser();
+        TableUser user = await CreateUser();
         EntityMediaFile file = await CreateMediaFile(user.ID);
         EntityArtist artist = CreateArtist(user.ID);
         await Add(artist);
@@ -473,7 +468,7 @@ public class MetadataRepositoryTest : IDisposable
     [Fact]
     public async Task RemoveGenre_RemovesItsLinksButNotTheFiles()
     {
-        EntityUser user = await CreateUser();
+        TableUser user = await CreateUser();
         EntityMediaFile file = await CreateMediaFile(user.ID);
         EntityGenre genre = CreateGenre(user.ID);
         await Add(genre);
@@ -493,7 +488,7 @@ public class MetadataRepositoryTest : IDisposable
     [Fact]
     public async Task RemoveAlbum_ClearsTheAlbumOfItsFilesButKeepsThem()
     {
-        EntityUser user = await CreateUser();
+        TableUser user = await CreateUser();
         EntityMediaFile file = await CreateMediaFile(user.ID);
         EntityAlbum album = CreateAlbum(user.ID);
         await Add(album);
@@ -513,7 +508,7 @@ public class MetadataRepositoryTest : IDisposable
     [Fact]
     public async Task RemoveArtist_RemovesItFromAlbumArtistLists()
     {
-        EntityUser user = await CreateUser();
+        TableUser user = await CreateUser();
         EntityArtist artist = CreateArtist(user.ID);
         await Add(artist);
         EntityAlbum album = CreateAlbum(user.ID);
@@ -534,7 +529,7 @@ public class MetadataRepositoryTest : IDisposable
     [Fact]
     public async Task RemoveMediaFile_RemovesItsLinks()
     {
-        EntityUser user = await CreateUser();
+        TableUser user = await CreateUser();
         EntityMediaFile file = await CreateMediaFile(user.ID);
         EntityArtist artist = CreateArtist(user.ID);
         EntityGenre genre = CreateGenre(user.ID);
@@ -559,7 +554,7 @@ public class MetadataRepositoryTest : IDisposable
     [Fact]
     public async Task GetArtistSummaryList_CountsFilesPerArtist()
     {
-        EntityUser user = await CreateUser();
+        TableUser user = await CreateUser();
         EntityMediaFile fileOne = await CreateMediaFile(user.ID);
         EntityMediaFile fileTwo = await CreateMediaFile(user.ID);
         EntityArtist busy = CreateArtist(user.ID, "Busy");
@@ -580,7 +575,7 @@ public class MetadataRepositoryTest : IDisposable
     [Fact]
     public async Task GetGenreAndAlbumSummaryList_CountFilesAndCarryTheAlbumArtists()
     {
-        EntityUser user = await CreateUser();
+        TableUser user = await CreateUser();
         EntityMediaFile file = await CreateMediaFile(user.ID);
         EntityGenre genre = CreateGenre(user.ID);
         EntityArtist artist = CreateArtist(user.ID);
@@ -605,8 +600,8 @@ public class MetadataRepositoryTest : IDisposable
     [Fact]
     public async Task GetSummaryList_IsNewestFirstAndOnlyTheOwners()
     {
-        EntityUser owner = await CreateUser("owner@example.com");
-        EntityUser other = await CreateUser("other@example.com");
+        TableUser owner = await CreateUser("owner@example.com");
+        TableUser other = await CreateUser("other@example.com");
         EntityArtist older = CreateArtist(owner.ID, "Older");
         EntityArtist newer = CreateArtist(owner.ID, "Newer");
         await Add(new EntityArtist { UserID = owner.ID, Name = "Older", NameKey = "older", TimeCreated = DateTime.UtcNow.AddMinutes(-5) });
@@ -623,8 +618,8 @@ public class MetadataRepositoryTest : IDisposable
     [Fact]
     public async Task GetStampList_ReturnsIdAndModifiedTimeOfTheOwnersItems()
     {
-        EntityUser owner = await CreateUser("owner@example.com");
-        EntityUser other = await CreateUser("other@example.com");
+        TableUser owner = await CreateUser("owner@example.com");
+        TableUser other = await CreateUser("other@example.com");
         EntityArtist artist = CreateArtist(owner.ID);
         EntityGenre genre = CreateGenre(owner.ID);
         EntityAlbum album = CreateAlbum(owner.ID);
@@ -646,7 +641,7 @@ public class MetadataRepositoryTest : IDisposable
     [Fact]
     public async Task GetStampList_CarriesTheFileCountOfEachItem()
     {
-        EntityUser user = await CreateUser();
+        TableUser user = await CreateUser();
         EntityMediaFile file = await CreateMediaFile(user.ID);
         EntityMediaFile second = await CreateMediaFile(user.ID);
         EntityArtist artist = CreateArtist(user.ID);
@@ -674,7 +669,7 @@ public class MetadataRepositoryTest : IDisposable
     [Fact]
     public async Task UpdateArtist_SavesTheNewNameAndKey()
     {
-        EntityUser user = await CreateUser();
+        TableUser user = await CreateUser();
         EntityArtist artist = CreateArtist(user.ID, "Old");
         await Add(artist);
 
@@ -695,7 +690,7 @@ public class MetadataRepositoryTest : IDisposable
     [Fact]
     public async Task UpdateAlbum_SavesTheRowAndNotItsArtistLinks()
     {
-        EntityUser user = await CreateUser();
+        TableUser user = await CreateUser();
         EntityArtist artist = CreateArtist(user.ID);
         await Add(artist);
         EntityAlbum album = CreateAlbum(user.ID, "Old");
@@ -721,7 +716,7 @@ public class MetadataRepositoryTest : IDisposable
     [Fact]
     public async Task RemoveAlbumArtist_ThenFind_LeavesTheOthers()
     {
-        EntityUser user = await CreateUser();
+        TableUser user = await CreateUser();
         EntityArtist first = CreateArtist(user.ID, "A");
         EntityArtist second = CreateArtist(user.ID, "B");
         await Add(first);

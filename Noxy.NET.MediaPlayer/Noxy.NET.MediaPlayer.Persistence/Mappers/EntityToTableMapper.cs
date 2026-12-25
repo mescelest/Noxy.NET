@@ -1,6 +1,5 @@
 using Noxy.NET.MediaPlayer.Domain.Entities;
 using Noxy.NET.MediaPlayer.Persistence.Interfaces.Mappers;
-using Noxy.NET.MediaPlayer.Persistence.Tables.Authentication;
 using Noxy.NET.MediaPlayer.Persistence.Tables.Lyrics;
 using Noxy.NET.MediaPlayer.Persistence.Tables.Media;
 using Noxy.NET.MediaPlayer.Persistence.Tables.Metadata;
@@ -11,22 +10,6 @@ namespace Noxy.NET.MediaPlayer.Persistence.Mappers;
 
 public class EntityToTableMapper : IEntityToTableMapper
 {
-    #region -- Authentication --
-
-    public TableRole Map(EntityRole entity)
-    {
-        return new()
-        {
-            ID = entity.ID,
-            TimeCreated = entity.TimeCreated,
-            Name = entity.Name,
-            NameKey = entity.Name.Trim().ToLowerInvariant(),
-            Rights = entity.Rights
-        };
-    }
-
-    #endregion -- Authentication --
-
     #region -- Media --
 
     public TableMediaFile Map(EntityMediaFile entity)

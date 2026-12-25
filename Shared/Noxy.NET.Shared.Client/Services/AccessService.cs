@@ -21,8 +21,7 @@ public class AccessService(HttpClient client, IAuthApiClient clientAuthApi, ISes
         try
         {
             using HttpResponseMessage response = await Send(HttpMethod.Get, "/Access", null);
-            if (response.StatusCode == HttpStatusCode.NotFound) Set(null);
-            else if (response.IsSuccessStatusCode) Set(await response.Content.ReadFromJsonAsync<ResponseAccess>());
+            if (response.IsSuccessStatusCode) Set(await response.Content.ReadFromJsonAsync<ResponseAccess>());
         }
         catch (Exception exception) when (exception is ApiException or HttpRequestException or TaskCanceledException or JsonException or ServerAddressMissingException)
         {
@@ -38,6 +37,40 @@ public class AccessService(HttpClient client, IAuthApiClient clientAuthApi, ISes
     public async Task Redeem(string code)
     {
         await Post("/Access/Redeem", new RequestRedeemCode { Code = code });
+    }
+
+    public async Task<ResponseAccess> Get()
+    {
+        return await Read<ResponseAccess>(HttpMethod.Get, "/Access", null);
+    }
+
+    public async Task<ResponseInviteOptions> GetInviteOptions()
+    {
+        return await Read<ResponseInviteOptions>(HttpMethod.Get, "/Invites/Options", null);
+    }
+
+    public async Task<List<ResponseInvite>> GetInviteList()
+    {
+        return await Read<List<ResponseInvite>>(HttpMethod.Get, "/Invites", null);
+    }
+
+    public async Task<ResponseInviteCreated> CreateInvite(string email, int expiryMinutes)
+    {
+        return await Read<ResponseInviteCreated>(HttpMethod.Post, "/Invites", new RequestInviteCreate { Email = email, ExpiryMinutes = expiryMinutes });
+    }
+
+    public async Task RevokeInvite(Guid id)
+    {
+        using HttpResponseMessage response = await Send(HttpMethod.Delete, $"/Invites/{id}", null);
+        if (!response.IsSuccessStatusCode) throw await response.ToApiException();
+    }
+
+    private async Task<T> Read<T>(HttpMethod method, string path, object? body)
+    {
+        using HttpResponseMessage response = await Send(method, path, body);
+        if (!response.IsSuccessStatusCode) throw await response.ToApiException();
+
+        return await response.Content.ReadFromJsonAsync<T>() ?? throw new ApiException(HttpStatusCode.BadGateway, ClientTexts.ServerAnswerUnreadable);
     }
 
     private async Task Post(string path, object? body)

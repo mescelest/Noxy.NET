@@ -3,7 +3,7 @@ namespace Noxy.NET.PoE2ItemFilter.Application.Interfaces;
 // The account on the server. Every call throws RemoteException when it could not be done.
 public interface IAccountSession
 {
-    Task SignUp(string address, string email, string password, string? inviteCode, string? setupKey);
+    Task SignUp(string address, string email, string password, string? inviteCode);
 
     Task SignIn(string address, string email, string password);
 
@@ -12,7 +12,14 @@ public interface IAccountSession
 
     Task SignOut();
 
-    // Null when the account is not the server's owner: only the owner sees invites.
+    // What the account may do with this server. One may be signed in and still have no access.
+    Task<ResponseAccess> GetAccess();
+
+    Task RequestAccess();
+
+    Task RedeemCode(string code);
+
+    // Null when the account may not invite others.
     Task<IReadOnlyList<ResponseInvite>?> GetInviteList();
 
     Task<ResponseInviteOptions> GetInviteOptions();
@@ -20,8 +27,4 @@ public interface IAccountSession
     Task<ResponseInviteCreated> CreateInvite(string email, int expiryMinutes);
 
     Task RevokeInvite(Guid id);
-
-    Task<RegistrationModeEnum> GetRegistrationMode();
-
-    Task SetRegistrationMode(RegistrationModeEnum mode);
 }

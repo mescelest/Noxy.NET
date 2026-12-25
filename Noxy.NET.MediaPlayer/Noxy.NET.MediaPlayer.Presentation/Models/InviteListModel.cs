@@ -52,6 +52,12 @@ public static class InviteListModel
         return created.Mail == MailOutcomeEnum.Sent ? string.Format(CultureInfo.CurrentCulture, PresentationTexts.InviteMailSent, created.Email) : null;
     }
 
+    // An address that already had an account was let in at once: there is no code to pass on.
+    public static string? GrantedTextOf(ResponseInviteCreated created)
+    {
+        return created.IsGranted ? string.Format(CultureInfo.CurrentCulture, PresentationTexts.InviteGranted, created.Email) : null;
+    }
+
     public static string? MailFailedTextOf(ResponseInviteCreated created)
     {
         return created.Mail == MailOutcomeEnum.Failed ? PresentationTexts.InviteMailFailed : null;

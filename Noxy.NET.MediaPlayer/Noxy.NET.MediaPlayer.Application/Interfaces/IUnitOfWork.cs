@@ -2,7 +2,7 @@ using Noxy.NET.MediaPlayer.Application.Interfaces.Repositories;
 
 namespace Noxy.NET.MediaPlayer.Application.Interfaces;
 
-public interface IUnitOfWork : IAccountUnitOfWork
+public interface IUnitOfWork : IAsyncDisposable
 {
     IAdminRepository Admin { get; }
     IMediaRepository Media { get; }
@@ -10,4 +10,6 @@ public interface IUnitOfWork : IAccountUnitOfWork
     ILyricsRepository Lyrics { get; }
     IMetadataRepository Metadata { get; }
     ISettingRepository Setting { get; }
+
+    Task Commit(CancellationToken cancellationToken = default);
 }

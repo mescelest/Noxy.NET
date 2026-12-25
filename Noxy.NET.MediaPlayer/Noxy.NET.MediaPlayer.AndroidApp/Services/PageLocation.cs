@@ -27,7 +27,6 @@ public record PageLocation(string Path)
 
     public bool IsQueue => Segment is "queue";
 
-    public bool IsAdmin => Segment is "admin";
     public bool IsOrganiser => Segment is "organiser";
 
     // The tab of the organiser the address names; the artists when it names none.
@@ -41,9 +40,6 @@ public record PageLocation(string Path)
         : MetadataKindEnum.Artist;
 
     public bool IsInvites => Segment is "invites";
-
-    // The part of the address that names the tab of the administration; none on its first page.
-    public string? AdminTab => IsAdmin && Path.Split('/', '?', '#') is [_, { Length: > 0 } tab, ..] ? tab : null;
 
     // The queue or a playlist in its mode for removing and reordering.
     public bool IsSelecting => (IsQueue || PlaylistID is not null || IsLyricsEdit) && Path.Contains("select=true", StringComparison.OrdinalIgnoreCase);
@@ -62,7 +58,6 @@ public record PageLocation(string Path)
         "lyrics-editor" => IsLyricsEdit ? AndroidTexts.LyricsEditorTitle : AndroidTexts.LyricsTitle,
         "organiser" => AndroidTexts.MetadataBrowseTitle,
         "invites" => AndroidTexts.InvitesTitle,
-        "admin" => AndroidTexts.AdminTitle,
         "settings" => AndroidTexts.SettingsTitle,
         "album" => AndroidTexts.AlbumTitle,
         "artist" => AndroidTexts.ArtistTitle,

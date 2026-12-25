@@ -580,10 +580,6 @@
     <value>{0}, expires {1}</value>
         <comment>A text of the phone app.</comment>
   </data>
-    <data name="AdminTitle" xml:space="preserve">
-    <value>Administration</value>
-        <comment>A text of the phone app.</comment>
-  </data>
     <data name="AdminUsers" xml:space="preserve">
     <value>Users</value>
         <comment>A text of the phone app.</comment>
@@ -592,69 +588,9 @@
     <value>Roles</value>
         <comment>A text of the phone app.</comment>
   </data>
-    <data name="AdminServer" xml:space="preserve">
-    <value>Server</value>
-        <comment>A text of the phone app.</comment>
-  </data>
-    <data name="AdminRole" xml:space="preserve">
-    <value>Role</value>
-        <comment>A text of the phone app.</comment>
-  </data>
-    <data name="AdminUserDetail" xml:space="preserve">
-    <value>{0} · invited by {1}</value>
-        <comment>A text of the phone app.</comment>
-  </data>
-    <data name="AdminUserYou" xml:space="preserve">
-    <value>You</value>
-        <comment>In place of the role on your own row of the users.</comment>
-  </data>
     <data name="AdminRowMenu" xml:space="preserve">
     <value>Options</value>
         <comment>The menu button of an invitation, role or user.</comment>
-  </data>
-    <data name="AdminTitleSection" xml:space="preserve">
-    <value>{0} - {1}</value>
-        <comment>The header of the administration: its name, then the open tab.</comment>
-  </data>
-    <data name="AdminSoftRemove" xml:space="preserve">
-    <value>Remove</value>
-        <comment>A text of the phone app.</comment>
-  </data>
-    <data name="AdminRestore" xml:space="preserve">
-    <value>Restore</value>
-        <comment>A text of the phone app.</comment>
-  </data>
-    <data name="AdminHardRemove" xml:space="preserve">
-    <value>Delete for good</value>
-        <comment>A text of the phone app.</comment>
-  </data>
-    <data name="AdminRoleAdd" xml:space="preserve">
-    <value>New role</value>
-        <comment>A text of the phone app.</comment>
-  </data>
-    <data name="AdminRoleEdit" xml:space="preserve">
-    <value>Edit</value>
-        <comment>A text of the phone app.</comment>
-  </data>
-    <data name="AdminRoleDelete" xml:space="preserve">
-    <value>Delete</value>
-        <comment>A text of the phone app.</comment>
-  </data>
-    <data name="AdminRoleSave" xml:space="preserve">
-    <value>Save</value>
-        <comment>A text of the phone app.</comment>
-  </data>
-    <data name="AdminRoleDetail" xml:space="preserve">
-    <value>Users: {0}. {1}</value>
-        <comment>A text of the phone app.</comment>
-  </data>
-    <data name="AdminDefaultRole" xml:space="preserve">
-    <value>Role of new accounts</value>
-        <comment>A text of the phone app.</comment>
-  </data>
-    <data name="AdminRegistration" xml:space="preserve">
-    <value>Who can sign up</value>
-        <comment>A text of the phone app.</comment>
   </data>
     <data name="NavHome" xml:space="preserve">
     <value>Home</value>
@@ -1586,4 +1522,7 @@
     <value>The genre service did not respond. Try again later.</value>
         <comment>Shown when the suggestions could not be loaded.</comment>
   </data>
+    <data name="SettingsServerTitle" xml:space="preserve">
+        <value>Server</value>
+    </data>
 </root>

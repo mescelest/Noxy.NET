@@ -173,45 +173,5 @@ public interface IApiClient : IListSource<ResponseSetting>, IListSource<Response
     // The genre names the server finds for the song (GET /Media/{id}/GenreSuggestionList).
     Task<List<string>> GetGenreSuggestionList(Guid mediaFileID);
 
-    // What the signed-in user may do (GET /Admin/Rights/Mine); any signed-in user can ask.
-    Task<ResponseMyRights> GetMyRights();
-
-    // The expiry choices and the preselected one (GET /Admin/Invites/Options).
-    Task<ResponseInviteOptions> GetInviteOptions();
-
-    Task<List<ResponseInvite>> GetInviteList();
-
-    // The answer holds the code, which is never shown again (POST /Admin/Invites).
-    Task<ResponseInviteCreated> CreateInvite(string email, int expiryMinutes);
-
-    Task RevokeInvite(Guid id);
-
-    Task<List<ResponseUser>> GetUserList();
-
-    // PUT /Admin/Users/{id}/Role; a null role takes the role away.
-    Task SetUserRole(Guid userID, Guid? roleID);
-
-    Task<List<ResponseRole>> GetRoleList();
-
-    Task<ResponseRole> CreateRole(string name, RightEnum rights);
-
-    Task<ResponseRole> UpdateRole(Guid id, string name, RightEnum rights);
-
-    Task DeleteRole(Guid id);
-
-    // Null when no default role is set.
-    Task<Guid?> GetDefaultRole();
-
-    Task SetDefaultRole(Guid? roleID);
-
-    // Administrator only.
-    Task SetRegistrationMode(RegistrationModeEnum mode);
-
-    Task SoftRemoveUser(Guid id);
-
-    Task RestoreUser(Guid id);
-
-    Task HardRemoveUser(Guid id);
-
     #endregion -- Admin --
 }

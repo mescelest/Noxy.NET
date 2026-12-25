@@ -22,7 +22,6 @@
     </ItemGroup>
 
     <ItemGroup>
-        <ProjectReference Include="..\..\Shared\Noxy.NET.Shared.Server.Persistence\Noxy.NET.Shared.Server.Persistence.csproj"/>
         <ProjectReference Include="..\..\Shared\Noxy.NET.Shared\Noxy.NET.Shared.csproj"/>
         <ProjectReference Include="..\Noxy.NET.MediaPlayer.Application\Noxy.NET.MediaPlayer.Application.csproj"/>
         <ProjectReference Include="..\Noxy.NET.MediaPlayer.Domain\Noxy.NET.MediaPlayer.Domain.csproj"/>
@@ -36,21 +35,7 @@
     <ItemGroup>
         <Using Include="Noxy.NET.Shared.Abstractions"/>
         <Using Include="Noxy.NET.Shared.Accounts"/>
-        <Using Include="Noxy.NET.Shared.Server.Entities"/>
-        <Using Include="Noxy.NET.Shared.Server.Enums"/>
-        <Using Include="Noxy.NET.Shared.Server.Exceptions"/>
-        <Using Include="Noxy.NET.Shared.Server.Commands"/>
-        <Using Include="Noxy.NET.Shared.Server.Queries"/>
-        <Using Include="Noxy.NET.Shared.Server.Requests"/>
-        <Using Include="Noxy.NET.Shared.Server.Handlers"/>
-        <Using Include="Noxy.NET.Shared.Server.Configurations"/>
-        <Using Include="Noxy.NET.Shared.Server.Services"/>
-        <Using Include="Noxy.NET.Shared.Server.Interfaces"/>
-        <Using Include="Noxy.NET.Shared.Server.Models"/>
-        <Using Include="Noxy.NET.Shared.Server"/>
-        <Using Include="Noxy.NET.Shared.Server.Tables"/>
-        <Using Include="Noxy.NET.Shared.Server.Repositories"/>
-        <Using Include="Noxy.NET.Shared.Server.Extensions"/>
+        <Using Include="Noxy.NET.MediaPlayer.Persistence.Tables"/>
     </ItemGroup>
 
 </Project>

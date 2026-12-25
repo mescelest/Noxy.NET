@@ -17,6 +17,7 @@ public sealed class HubClient : IAsyncDisposable
     private static readonly TimeSpan HandlerTime = TimeSpan.FromMilliseconds(100);
     private static readonly TimeSpan WaitTime = TimeSpan.FromSeconds(5);
 
+    private readonly TaskCompletionSource _closed = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly HubConnection _connection;
     private readonly ConcurrentDictionary<string, Channel<object?>> _channelMap = new();
 
@@ -25,6 +26,11 @@ public sealed class HubClient : IAsyncDisposable
         _connection = connection;
         DeviceID = deviceID;
         Name = name;
+        connection.Closed += _ =>
+        {
+            _closed.TrySetResult();
+            return Task.CompletedTask;
+        };
 
         connection.On<List<ResponseSession>>(nameof(MediaHubEventEnum.SessionListChanged), x => Receive(MediaHubEventEnum.SessionListChanged, x));
         connection.On<ResponsePlayerState>(nameof(MediaHubEventEnum.PlayerStateChanged), x => Receive(MediaHubEventEnum.PlayerStateChanged, x));
@@ -36,6 +42,9 @@ public sealed class HubClient : IAsyncDisposable
         connection.On(nameof(MediaHubEventEnum.PlayerTransferRequested), () => Receive(MediaHubEventEnum.PlayerTransferRequested, null));
         connection.On<ResponsePlayerState, ResponseQueue>(nameof(MediaHubEventEnum.PlayerStartRequested), (state, queue) => Receive(MediaHubEventEnum.PlayerStartRequested, (state, queue)));
     }
+
+    // Completes when the connection has ended, whichever side ended it.
+    public Task Closed => _closed.Task;
 
     public Guid DeviceID { get; }
     public string Name { get; }

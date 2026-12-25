@@ -1,0 +1,12 @@
+using System.ComponentModel.DataAnnotations.Schema;
+
+namespace Noxy.NET.MediaPlayer.Persistence.Tables.Setting;
+
+/// <summary>The settings of the server as a whole: one row, with this ID.</summary>
+[Table("ServerSetting")]
+public class TableServerSetting : BaseTable
+{
+    public static readonly Guid SingleID = new("00000000-0000-0000-0000-000000000001");
+
+    public bool GenreSuggestionsEnabled { get; set; }
+}

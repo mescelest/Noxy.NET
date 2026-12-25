@@ -28,7 +28,7 @@ public class TokenChecker(IHttpClientFactory factoryHttpClient, IOptions<ConfigL
         DateTimeOffset now = time.GetUtcNow();
         if (_answers.TryGetValue(key, out (DateTimeOffset Until, ResponseTokenCheck Answer) known) && now < known.Until) return known.Answer;
 
-        ResponseTokenCheck? answer = await Ask(token, cancellationToken);
+        ResponseTokenCheck? answer = await Ask("Token", token, cancellationToken);
         if (answer is null) return null;
 
         // Before it is remembered: a store that fails is tried again at the next request.
@@ -44,6 +44,12 @@ public class TokenChecker(IHttpClientFactory factoryHttpClient, IOptions<ConfigL
         return answer;
     }
 
+    /// <summary>Whether the person still has a way in. Not remembered; null when the login server cannot be asked.</summary>
+    public Task<ResponseTokenCheck?> CheckUser(Guid userID, CancellationToken cancellationToken)
+    {
+        return Ask($"Token/{userID}", null, cancellationToken);
+    }
+
     private void Forget(DateTimeOffset now)
     {
         foreach (KeyValuePair<string, (DateTimeOffset Until, ResponseTokenCheck Answer)> pair in _answers)
@@ -54,22 +60,22 @@ public class TokenChecker(IHttpClientFactory factoryHttpClient, IOptions<ConfigL
         if (_answers.Count >= MemoryLimit) _answers.Clear();
     }
 
-    private async Task<ResponseTokenCheck?> Ask(string token, CancellationToken cancellationToken)
+    private async Task<ResponseTokenCheck?> Ask(string path, string? token, CancellationToken cancellationToken)
     {
         try
         {
-            using HttpRequestMessage request = new(HttpMethod.Get, $"{config.Value.Address.TrimEnd('/')}/Token");
-            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+            using HttpRequestMessage request = new(HttpMethod.Get, $"{config.Value.Address.TrimEnd('/')}/{path}");
+            if (token is not null) request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
             request.Headers.Add(AccountApiConstants.HeaderAppSecret, config.Value.Secret);
 
             using HttpResponseMessage response = await factoryHttpClient.CreateClient(ClientName).SendAsync(request, cancellationToken);
             if (response.IsSuccessStatusCode) return await response.Content.ReadFromJsonAsync<ResponseTokenCheck>(cancellationToken);
 
-            logger.LogError("The login server answered {Status} to a token check. Is Accounts:Secret the one it has for this service?", (int)response.StatusCode);
+            logger.LogError("The login server answered {Status} to a check. Is Accounts:Secret the one it has for this service?", (int)response.StatusCode);
         }
         catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or JsonException or NotSupportedException or FormatException && !cancellationToken.IsCancellationRequested)
         {
-            logger.LogError(exception, "The login server could not be asked about a token.");
+            logger.LogError(exception, "The login server could not be asked.");
         }
 
         return null;
