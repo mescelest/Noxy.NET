@@ -1,0 +1,15 @@
+@inherits BaseComponentElement
+
+@* One line of the log, colored by its level. *@
+<div @attributes="AdditionalAttributes" class="@CssClass" data-step="@IsStep" data-warning="@IsWarning" data-error="@IsError">@Line.Text</div>
+
+@code {
+
+    [Parameter, EditorRequired]
+    public LogLine Line { get; set; } = null!;
+
+    private bool IsStep => Line.Level == LogLevelEnum.Step;
+    private bool IsWarning => Line.Level == LogLevelEnum.Warning;
+    private bool IsError => Line.Level == LogLevelEnum.Error;
+
+}

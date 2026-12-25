@@ -1,0 +1,17 @@
+/* Keeps the spacing of the program's output, and wraps what is too long for the log. */
+.LogLineView {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.LogLineView[data-step] {
+    font-weight: 600;
+}
+
+.LogLineView[data-warning] {
+    color: var(--color-warning);
+}
+
+.LogLineView[data-error] {
+    color: var(--color-error);
+}
