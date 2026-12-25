@@ -1,0 +1,79 @@
+@inject TabService ServiceTab
+@inject IToastService ServiceToast
+@implements IDisposable
+
+<div class="SignInForm">
+    <div class="box">
+        <h1>Noxy Admin</h1>
+        <WebForm T="FormModelTabSignIn" Context="_context" OnSubmit="Submit" Disabled="_isWaitingForGoogle">
+            <InputGroupText @bind-Value="_context.Model.Address" placeholder="music.example.com"/>
+            <InputGroupText @bind-Value="_context.Model.Email"/>
+            <InputGroupPassword @bind-Value="_context.Model.Password"/>
+            <Button Type="@HTMLButtonTypeEnum.Submit" Status="StatusEnum.Highlight" Loading="_context.IsSubmitting">Sign in</Button>
+        </WebForm>
+        @if (_isWaitingForGoogle)
+        {
+            <Button Appearance="ButtonAppearanceEnum.Ghost" @onclick="() => _cancellation?.Cancel()">Cancel Google sign-in</Button>
+        }
+        else
+        {
+            <Button Appearance="ButtonAppearanceEnum.Ghost" @onclick="SignInWithGoogle">Sign in with Google</Button>
+        }
+    </div>
+</div>
+
+@code {
+
+    [Parameter, EditorRequired]
+    public AdminTab Tab { get; set; } = null!;
+
+    private WebFormContext<FormModelTabSignIn> _context = new(new());
+    private CancellationTokenSource? _cancellation;
+    private bool _isWaitingForGoogle;
+
+    // A tab whose sign-in has ended keeps its service in the field.
+    protected override void OnInitialized() => _context = new(new() { Address = Tab.Label });
+
+    private async Task Submit(WebFormContext<FormModelTabSignIn> context)
+    {
+        try
+        {
+            await ServiceTab.SignIn(Tab, context.Model.Address, context.Model.Email, context.Model.Password);
+        }
+        catch (Exception exception)
+        {
+            ServiceToast.ShowError(exception.ToSignInMessage());
+        }
+    }
+
+    private async Task SignInWithGoogle()
+    {
+        if (string.IsNullOrWhiteSpace(_context.Model.Address))
+        {
+            ServiceToast.ShowError("Type the service's address first.");
+            return;
+        }
+
+        _cancellation = new();
+        _isWaitingForGoogle = true;
+        try
+        {
+            await ServiceTab.SignInWithGoogle(Tab, _context.Model.Address, _cancellation.Token);
+        }
+        catch (OperationCanceledException)
+        {
+            // Given up.
+        }
+        catch (Exception exception)
+        {
+            ServiceToast.ShowError(exception.ToSignInMessage());
+        }
+        finally
+        {
+            _isWaitingForGoogle = false;
+        }
+    }
+
+    public void Dispose() => _cancellation?.Cancel();
+
+}

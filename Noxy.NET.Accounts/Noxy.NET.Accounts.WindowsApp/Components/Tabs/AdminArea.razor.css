@@ -1,0 +1,54 @@
+.AdminArea {
+    display: flex;
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+.sidebar {
+    display: flex;
+    flex: 0 0 var(--size-page-xs);
+    flex-flow: column;
+    row-gap: var(--size-gap-tiny);
+    max-width: 25%;
+    padding: var(--size-gap-sm);
+    border-inline-end: var(--size-border-width-sm) solid var(--color-offset-primary-lg);
+}
+
+.link {
+    min-height: var(--size-control-sm);
+    padding: var(--size-gap-xxs) var(--size-gap-xs);
+    border: none;
+    border-radius: var(--size-border-radius-md);
+    background: transparent;
+    color: var(--color-complementary);
+    font: var(--font-body);
+    text-align: left;
+    cursor: pointer;
+}
+
+.link:hover {
+    background: var(--color-offset-primary-md);
+}
+
+.link[data-active] {
+    background: var(--color-offset-primary-lg);
+}
+
+.who {
+    margin-top: auto;
+    overflow: hidden;
+    color: var(--color-muted);
+    font: var(--font-label);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.content {
+    display: flex;
+    flex: 1 1 auto;
+    flex-flow: column;
+    row-gap: var(--size-gap-sm);
+    min-width: 0;
+    padding: var(--size-gap-md);
+    overflow: auto;
+}

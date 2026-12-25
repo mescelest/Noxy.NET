@@ -1,0 +1,63 @@
+@inherits SectionBase
+
+<div class="AdminArea">
+    @if (!IsLoaded && HasFailed)
+    {
+        <EmptyState Title="Could not load">
+            <Button Status="StatusEnum.Highlight" @onclick="Reload">Try again</Button>
+        </EmptyState>
+    }
+    else if (!IsLoaded)
+    {
+        <Loader Loading="true"/>
+    }
+    else if (_sections.Count == 0)
+    {
+        <EmptyState Title="You have nothing to manage here" Description="@_access?.Email"/>
+    }
+    else
+    {
+        <nav class="sidebar">
+            @foreach (AdminSectionEnum section in _sections)
+            {
+                <button type="button" class="link" data-active="@(section == _section)" @onclick="() => _section = section">@section</button>
+            }
+            <span class="who" title="@_access?.Email">@_access?.Email</span>
+        </nav>
+        <main class="content">
+            @switch (_section)
+            {
+                case AdminSectionEnum.Accounts:
+                    <AccountList Client="Client"/>
+                    break;
+                case AdminSectionEnum.Users:
+                    <UserList Client="Client"/>
+                    break;
+                case AdminSectionEnum.Roles:
+                    <RoleList Client="Client"/>
+                    break;
+                case AdminSectionEnum.Settings:
+                    <AppSettings Client="Client"/>
+                    break;
+            }
+        </main>
+    }
+</div>
+
+@code {
+
+    [Parameter, EditorRequired]
+    public bool IsAccountsTab { get; set; }
+
+    private ResponseAccess? _access;
+    private List<AdminSectionEnum> _sections = [];
+    private AdminSectionEnum _section;
+
+    protected override async Task Load()
+    {
+        _access = await Client.GetAccess();
+        _sections = AdminSections.For(_access, IsAccountsTab);
+        _section = _sections.FirstOrDefault();
+    }
+
+}

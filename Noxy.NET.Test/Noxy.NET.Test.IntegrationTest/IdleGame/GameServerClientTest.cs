@@ -1,5 +1,6 @@
 using Noxy.NET.IdleGame.Contract;
 using Noxy.NET.IdleGame.Storage;
+using Noxy.NET.Test.Accounts;
 using Noxy.NET.Test.SharedClient;
 
 namespace Noxy.NET.Test.IdleGame;
@@ -22,7 +23,15 @@ public class GameServerClientTest : IDisposable
 
     private async Task<GameServerClient> Client(HttpMessageHandler? handler = null)
     {
-        HttpClient http = handler is DelegatingHandler delegating ? _factory.CreateDefaultClient(delegating) : _factory.CreateDefaultClient();
+        await _factory.Accounts.SetMode(GameApiFactory.App, RegistrationModeEnum.Open);
+        HttpMessageHandler route = new RoutingHandler(_factory.Server.CreateHandler(), _factory.Accounts.Server.CreateHandler());
+        if (handler is DelegatingHandler delegating)
+        {
+            delegating.InnerHandler = route;
+            route = delegating;
+        }
+
+        HttpClient http = new(route);
         ServerAddressStorage address = new(new MemoryKeyValueStore(), Keys);
         await address.TryAddress(Address);
         AuthApiClient auth = new(http, address, new("IdleGame", "Noxy.NET.IdleGame"));
@@ -90,7 +99,7 @@ public class GameServerClientTest : IDisposable
     [Fact]
     public async Task Call_WhenTheRefreshCannotBeSent_IsUnreachable_AndKeepsTheSession()
     {
-        GameServerClient client = await WithAnExpiredToken(new FailingHandler("/Auth/Refresh"));
+        GameServerClient client = await WithAnExpiredToken(new FailingHandler("/apps/idlegame/Auth/Refresh"));
 
         RemoteException exception = await Assert.ThrowsAsync<RemoteException>(() => client.Read());
 
@@ -101,7 +110,7 @@ public class GameServerClientTest : IDisposable
     [Fact]
     public async Task Call_WhenTheRefreshAnswerIsNotOne_SaysSo()
     {
-        GameServerClient client = await WithAnExpiredToken(new GarbledHandler("/Auth/Refresh"));
+        GameServerClient client = await WithAnExpiredToken(new GarbledHandler("/apps/idlegame/Auth/Refresh"));
 
         await Assert.ThrowsAsync<RemoteException>(() => client.Read());
     }
@@ -109,7 +118,7 @@ public class GameServerClientTest : IDisposable
     [Fact]
     public async Task SignOut_WhileTheTokenIsBeingRefreshed_StaysSignedOut()
     {
-        HoldingHandler handler = new("/Auth/Refresh");
+        HoldingHandler handler = new("/apps/idlegame/Auth/Refresh");
         GameServerClient client = await WithAnExpiredToken(handler);
 
         Task<GameView> read = client.Read();
@@ -128,7 +137,7 @@ public class GameServerClientTest : IDisposable
         _google.Email = GameApiFactory.OwnerEmail;
         GameServerClient client = await Client();
 
-        Assert.True(await _session.SignInWithGoogle());
+        Assert.True(await _session.SignInWithGoogle(cancellationToken: TestContext.Current.CancellationToken));
 
         Assert.Single((await client.Read()).BuildingList);
     }

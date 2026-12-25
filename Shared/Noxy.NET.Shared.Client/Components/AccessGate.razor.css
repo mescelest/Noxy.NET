@@ -1,0 +1,39 @@
+.AccessGate {
+    display: flex;
+    flex-flow: column;
+    flex: 1 1 auto;
+    align-items: center;
+    justify-content: center;
+    padding: var(--size-gap-md);
+    overflow: auto;
+}
+
+.box {
+    display: flex;
+    flex: 0 0 auto;
+    flex-flow: column;
+    row-gap: var(--size-gap-sm);
+    width: min(var(--size-page-sm), 100%);
+    text-align: center;
+}
+
+.who {
+    color: var(--color-muted);
+}
+
+.code {
+    display: flex;
+    column-gap: var(--size-gap-xxs);
+}
+
+.code input {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: var(--size-control-md);
+    padding: 0 var(--size-gap-xs);
+    border: var(--size-border-width-sm) solid var(--color-offset-primary-lg);
+    border-radius: var(--size-border-radius-md);
+    background: transparent;
+    color: var(--color-complementary);
+    font: var(--font-body);
+}

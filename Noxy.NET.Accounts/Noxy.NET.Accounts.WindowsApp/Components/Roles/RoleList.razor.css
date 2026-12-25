@@ -1,0 +1,14 @@
+.RoleList {
+    display: flex;
+    flex-flow: column;
+    row-gap: var(--size-gap-sm);
+}
+
+.bar {
+    display: flex;
+}
+
+.rows {
+    display: flex;
+    flex-flow: column;
+}

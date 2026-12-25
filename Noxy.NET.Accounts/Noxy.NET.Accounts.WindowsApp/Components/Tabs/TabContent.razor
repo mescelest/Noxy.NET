@@ -1,0 +1,29 @@
+@inject TabService ServiceTab
+
+<div class="TabContent">
+    @if (Tab.IsRestoring)
+    {
+        <Loader Loading="true"/>
+    }
+    else if (Tab.IsOffline)
+    {
+        <EmptyState Title="The server cannot be reached" Description="@Tab.Address">
+            <Button Status="StatusEnum.Highlight" @onclick="() => ServiceTab.Retry(Tab)">Try again</Button>
+        </EmptyState>
+    }
+    else if (Tab.IsSignedIn && Tab.Client is { } client)
+    {
+        <AdminArea Client="client" IsAccountsTab="Tab.IsAccounts"/>
+    }
+    else
+    {
+        <SignInForm Tab="Tab"/>
+    }
+</div>
+
+@code {
+
+    [Parameter, EditorRequired]
+    public AdminTab Tab { get; set; } = null!;
+
+}

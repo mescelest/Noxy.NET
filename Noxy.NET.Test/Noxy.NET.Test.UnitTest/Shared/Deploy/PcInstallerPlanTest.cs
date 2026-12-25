@@ -39,7 +39,7 @@ public class PcInstallerPlanTest : IDisposable
             if (file == SetupFile && _installMakesExe)
             {
                 Directory.CreateDirectory(TargetFolder);
-                File.WriteAllText(Path.Combine(TargetFolder, DeployApp.MediaPlayer.ExeName), "");
+                File.WriteAllText(Path.Combine(TargetFolder, DeployApp.MediaPlayer.ExeName!), "");
             }
 
             if (file == _iscc && _makeSetup)
@@ -55,7 +55,7 @@ public class PcInstallerPlanTest : IDisposable
     private string Scratch => Path.Combine(_folder, "scratch");
     private string PublishFolder => Path.Combine(Scratch, PcBuild.PublishFolderName);
     private string OutputFolder => Path.Combine(Scratch, PcBuild.OutputFolderName);
-    private string SetupFile => Path.Combine(OutputFolder, DeployApp.MediaPlayer.SetupName);
+    private string SetupFile => Path.Combine(OutputFolder, DeployApp.MediaPlayer.SetupName!);
     private string TargetFolder => Path.Combine(_folder, "target");
 
     private Task<RunReport> Run(bool install) =>
@@ -111,7 +111,7 @@ public class PcInstallerPlanTest : IDisposable
         RunReport report = await Run(true);
 
         Assert.Equal(RunResultEnum.Failed, report.Result);
-        Assert.Contains(DeployApp.MediaPlayer.SetupName, report.Message);
+        Assert.Contains(DeployApp.MediaPlayer.SetupName!, report.Message);
         Assert.DoesNotContain(_journal, e => e.StartsWith("start:", StringComparison.Ordinal));
     }
 
@@ -145,7 +145,7 @@ public class PcInstallerPlanTest : IDisposable
         Assert.Equal(RunResultEnum.Succeeded, report.Result);
         Assert.Contains($"local: {SetupFile} /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CLOSEAPPLICATIONS /DIR={TargetFolder}", _journal);
         Assert.DoesNotContain($"start: {SetupFile}", _journal);
-        AssertOrderOf($"local: {SetupFile}", $"start: {Path.Combine(TargetFolder, DeployApp.MediaPlayer.ExeName)}");
+        AssertOrderOf($"local: {SetupFile}", $"start: {Path.Combine(TargetFolder, DeployApp.MediaPlayer.ExeName!)}");
     }
 
     [Fact]
@@ -156,7 +156,7 @@ public class PcInstallerPlanTest : IDisposable
         RunReport report = await Run(true);
 
         Assert.Equal(RunResultEnum.Failed, report.Result);
-        Assert.Contains(DeployApp.MediaPlayer.ExeName, report.Message);
+        Assert.Contains(DeployApp.MediaPlayer.ExeName!, report.Message);
         Assert.DoesNotContain(_journal, e => e.StartsWith("start:", StringComparison.Ordinal));
     }
 
@@ -177,7 +177,7 @@ public class PcInstallerPlanTest : IDisposable
         RunReport report = await Run(false);
 
         Assert.Equal(RunResultEnum.Succeeded, report.Result);
-        Assert.True(File.Exists(Path.Combine(TargetFolder, DeployApp.MediaPlayer.SetupName)));
+        Assert.True(File.Exists(Path.Combine(TargetFolder, DeployApp.MediaPlayer.SetupName!)));
         Assert.DoesNotContain(_journal, e => e.StartsWith("start:", StringComparison.Ordinal));
     }
 

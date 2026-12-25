@@ -10,7 +10,9 @@
 }
 else if (Session.HasSession)
 {
-    @ChildContent
+    <AccessGate>
+        @ChildContent
+    </AccessGate>
 }
 else
 {

@@ -1,0 +1,32 @@
+<div class="RequestRow">
+    <Ellipsis Text="@Request.Email"/>
+    <InputControlSelect TOption="Guid" aria-label="Role to give" OptionList="Options" @bind-Value:get="RoleID" @bind-Value:set="value => _roleID = value">
+        <ChildContent Context="roleID">@RoleChoices.FirstOrDefault(x => x.ID == roleID)?.Name</ChildContent>
+    </InputControlSelect>
+    <div class="actions">
+        <Button Status="StatusEnum.Highlight" disabled="@(RoleChoices.Count == 0)" @onclick="() => OnApprove.InvokeAsync(RoleID)">Give access</Button>
+        <Button Appearance="ButtonAppearanceEnum.Ghost" @onclick="OnDismiss">Dismiss</Button>
+    </div>
+</div>
+
+@code {
+
+    [Parameter, EditorRequired]
+    public ResponseAccessRequest Request { get; set; } = null!;
+
+    [Parameter, EditorRequired]
+    public List<ResponseAppRole> RoleChoices { get; set; } = [];
+
+    [Parameter]
+    public EventCallback<Guid> OnApprove { get; set; }
+
+    [Parameter]
+    public EventCallback OnDismiss { get; set; }
+
+    private Guid _roleID;
+
+    private Guid RoleID => RoleChoices.Any(x => x.ID == _roleID) ? _roleID : RoleChoices.FirstOrDefault(x => x.IsDefault)?.ID ?? RoleChoices.FirstOrDefault()?.ID ?? Guid.Empty;
+
+    private HashSet<Guid> Options => [.. RoleChoices.Select(x => x.ID)];
+
+}

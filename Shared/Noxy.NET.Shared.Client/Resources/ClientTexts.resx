@@ -180,4 +180,25 @@
     <value>Registration is closed.</value>
         <comment>The toast when nobody can sign up.</comment>
   </data>
+    <data name="AccessNone" xml:space="preserve">
+        <value>You have no access to this app</value>
+    </data>
+    <data name="AccessRequested" xml:space="preserve">
+        <value>Your request is waiting for an answer.</value>
+    </data>
+    <data name="AccessRequest" xml:space="preserve">
+        <value>Request access</value>
+    </data>
+    <data name="AccessRedeem" xml:space="preserve">
+        <value>Use code</value>
+    </data>
+    <data name="AccessSignOut" xml:space="preserve">
+        <value>Sign out</value>
+    </data>
+    <data name="SignedOut" xml:space="preserve">
+        <value>You are signed out.</value>
+    </data>
+    <data name="AccountsAddressRefused" xml:space="preserve">
+        <value>The server names an address for signing in that cannot be trusted.</value>
+    </data>
 </root>

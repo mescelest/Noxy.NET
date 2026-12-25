@@ -1,0 +1,44 @@
+<div class="AccountRow" data-banned="@Account.IsBanned">
+    <Ellipsis Text="@Account.Email"/>
+    <Ellipsis Text="@AppText"/>
+    <Ellipsis Text="@StateText"/>
+    @if (Account.IsOwner)
+    {
+        <span></span>
+    }
+    else
+    {
+        <RowMenuButton OnClick="args => _menu!.OpenAt(args)"/>
+        <ContextMenu @ref="_menu" ItemList="Items"/>
+    }
+</div>
+
+@code {
+
+    [Parameter, EditorRequired]
+    public ResponseAccount Account { get; set; } = null!;
+
+    [Parameter]
+    public EventCallback OnBan { get; set; }
+
+    [Parameter]
+    public EventCallback OnUnban { get; set; }
+
+    [Parameter]
+    public EventCallback OnDelete { get; set; }
+
+    private ContextMenu? _menu;
+
+    private string AppText => string.Join(", ", Account.AppList.Select(x => x.RoleName is null ? $"{x.AppKey} (no access)" : $"{x.AppKey} ({x.RoleName})"));
+
+    private string StateText => Account.IsOwner ? "Owner" : Account.IsBanned ? "Banned" : string.Empty;
+
+    private List<ContextMenuItem> Items =>
+    [
+        Account.IsBanned
+            ? ContextMenuItem.Item("Lift ban", () => OnUnban.InvokeAsync(), icon: "lock_open")
+            : ContextMenuItem.Item("Ban", () => OnBan.InvokeAsync(), isDestructive: true, icon: "block", confirmText: "Press again to ban"),
+        ContextMenuItem.Item("Delete account", () => OnDelete.InvokeAsync(), isDestructive: true, icon: "delete")
+    ];
+
+}

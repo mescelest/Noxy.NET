@@ -1,0 +1,56 @@
+@inherits SectionBase
+
+<div class="AppSettings">
+    <h1>Settings</h1>
+    @if (!IsLoaded || _settings is null)
+    {
+        <Loader Loading="true"/>
+    }
+    else
+    {
+        <div class="setting">
+            <span>Who may sign up</span>
+            <InputControlSelect @key="(0, _revision)" TOption="RegistrationModeEnum" aria-label="Who may sign up" OptionList="Modes" @bind-Value:get="_settings.Mode" @bind-Value:set="mode => Save(mode, _settings.DefaultRoleID)">
+                <ChildContent Context="mode">@ModeText(mode)</ChildContent>
+            </InputControlSelect>
+        </div>
+        <div class="setting">
+            <span>Role a new sign-up gets</span>
+            <InputControlSelect @key="(1, _revision)" TOption="Guid" aria-label="Role a new sign-up gets" OptionList="RoleIDs" @bind-Value:get="_settings.DefaultRoleID" @bind-Value:set="roleID => Save(_settings.Mode, roleID)">
+                <ChildContent Context="roleID">@_choices.FirstOrDefault(x => x.ID == roleID)?.Name</ChildContent>
+            </InputControlSelect>
+        </div>
+    }
+</div>
+
+@code {
+
+    private static readonly HashSet<RegistrationModeEnum> Modes = [RegistrationModeEnum.Closed, RegistrationModeEnum.InviteOnly, RegistrationModeEnum.Open];
+
+    private ResponseAppSettings? _settings;
+    private List<ResponseAppRole> _choices = [];
+    private int _revision;
+
+    private HashSet<Guid> RoleIDs => [.. _choices.Select(x => x.ID)];
+
+    protected override async Task Load()
+    {
+        _settings = await Client.GetSettings();
+        _choices = RoleListModel.DefaultChoices(await Client.GetRoles());
+    }
+
+    // The selects are built anew afterwards, so a refused change goes back to what the server holds.
+    private async Task Save(RegistrationModeEnum mode, Guid roleID)
+    {
+        await Run(() => Client.SaveSettings(mode, roleID));
+        _revision++;
+    }
+
+    private static string ModeText(RegistrationModeEnum mode) => mode switch
+    {
+        RegistrationModeEnum.Open => "Anyone",
+        RegistrationModeEnum.InviteOnly => "Only people with an invite",
+        _ => "No one"
+    };
+
+}

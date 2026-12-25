@@ -23,6 +23,7 @@
     </ItemGroup>
 
     <ItemGroup>
+        <ProjectReference Include="..\..\Noxy.NET.Accounts\Noxy.NET.Accounts.Presentation\Noxy.NET.Accounts.Presentation.csproj"/>
         <ProjectReference Include="..\..\Noxy.NET.IdleGame\Noxy.NET.IdleGame.Contract\Noxy.NET.IdleGame.Contract.csproj"/>
         <ProjectReference Include="..\..\Noxy.NET.IdleGame\Noxy.NET.IdleGame.Domain\Noxy.NET.IdleGame.Domain.csproj"/>
         <ProjectReference Include="..\..\Noxy.NET.IdleGame\Noxy.NET.IdleGame.Presentation\Noxy.NET.IdleGame.Presentation.csproj"/>

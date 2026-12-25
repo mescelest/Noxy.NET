@@ -5,4 +5,7 @@ public sealed record ResponseServerStatus
 {
     // No default, so an answer that merely looks like JSON is not taken for ours.
     public string? Name { get; init; }
+
+    // Set by a service whose accounts are on the login server: the address of its app there, https://host/apps/key.
+    public string? AccountsAddress { get; init; }
 }

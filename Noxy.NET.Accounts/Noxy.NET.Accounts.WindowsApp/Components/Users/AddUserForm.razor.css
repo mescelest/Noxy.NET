@@ -1,0 +1,17 @@
+.AddUserForm {
+    display: flex;
+    align-items: center;
+    column-gap: var(--size-gap-xxs);
+}
+
+.email {
+    flex: 0 1 var(--size-column);
+    min-width: 0;
+    height: var(--size-control-md);
+    padding: 0 var(--size-gap-xs);
+    border: var(--size-border-width-sm) solid var(--color-offset-primary-lg);
+    border-radius: var(--size-border-radius-md);
+    background: transparent;
+    color: var(--color-complementary);
+    font: var(--font-body);
+}

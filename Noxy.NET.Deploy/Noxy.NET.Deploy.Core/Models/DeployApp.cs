@@ -7,16 +7,16 @@ public record DeployApp(
     string Folder,
     string ApiProject,
     string PersistenceProject,
-    string WindowsAppProject,
+    string? WindowsAppProject,
     string? AndroidAppProject,
     string DefaultService,
     int DefaultPort,
     string DatabaseFile,
     IReadOnlyList<string> PackageList,
     bool HasMedia,
-    string InstallerName,
-    string SetupName,
-    string ExeName)
+    string? InstallerName,
+    string? SetupName,
+    string? ExeName)
 {
     public static readonly DeployApp MediaPlayer = new("mediaplayer", "MediaPlayer", "Noxy.NET.MediaPlayer", "Noxy.NET.MediaPlayer.API", "Noxy.NET.MediaPlayer.Persistence",
         "Noxy.NET.MediaPlayer.WindowsApp", "Noxy.NET.MediaPlayer.AndroidApp", "mediaplayer", 5000, "Noxy.NET.MediaPlayer.sqlite", ["ffmpeg"], true,
@@ -30,10 +30,17 @@ public record DeployApp(
         "Noxy.NET.IdleGame.WindowsApp", null, "idlegame", 5002, "Noxy.NET.IdleGame.sqlite", [], false,
         "IdleGame.iss", "IdleGame-Setup.exe", "IdleGame.exe");
 
-    public static IReadOnlyList<DeployApp> All { get; } = [MediaPlayer, Magpie, IdleGame];
+    // The login server: a server only. Its admin app is run from the repository, and its apps and mail are added to the env file by hand.
+    public static readonly DeployApp Accounts = new("accounts", "Noxy Accounts", "Noxy.NET.Accounts", "Noxy.NET.Accounts.API", "Noxy.NET.Accounts.ServerPersistence",
+        null, null, "accounts", 5003, "Noxy.NET.Accounts.sqlite", [], false,
+        null, null, null);
+
+    public static IReadOnlyList<DeployApp> All { get; } = [MediaPlayer, Magpie, IdleGame, Accounts];
 
     // The binary the service runs: the API project publishes under its own name.
     public string ApiBinary => ApiProject;
+
+    public bool HasPc => WindowsAppProject is not null;
 
     public bool HasPhone => AndroidAppProject is not null;
 

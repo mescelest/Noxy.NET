@@ -33,6 +33,7 @@
         <Using Include="Noxy.NET.Shared.Server.Models"/>
         <Using Include="Noxy.NET.Shared.Server.Controllers"/>
         <Using Include="Noxy.NET.Shared.Server.Extensions"/>
+        <Using Include="Noxy.NET.Shared.Server.LoginServer"/>
     </ItemGroup>
 
 </Project>

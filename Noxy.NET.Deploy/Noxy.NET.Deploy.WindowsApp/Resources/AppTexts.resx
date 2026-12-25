@@ -270,6 +270,9 @@
     <data name="IdleGameName" xml:space="preserve">
         <value>Idle game</value>
     </data>
+    <data name="AccountsName" xml:space="preserve">
+        <value>Accounts</value>
+    </data>
     <data name="AppSectionTitle" xml:space="preserve">
         <value>{0} on the server</value>
     </data>

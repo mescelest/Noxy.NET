@@ -21,15 +21,9 @@ public static class Program
         });
 
         builder.Services.AddOptions<ConfigConnectionString>().BindConfiguration(ConfigConnectionString.SectionName).ValidateDataAnnotations().ValidateOnStart();
-        builder.Services.AddOptions<ConfigCleanup>().BindConfiguration(ConfigCleanup.SectionName).ValidateDataAnnotations().ValidateOnStart();
         builder.Services.AddOptions<ConfigGame>().BindConfiguration(ConfigGame.SectionName).ValidateDataAnnotations().ValidateOnStart();
-        builder.Services.AddOptions<ConfigGameRegistration>().BindConfiguration(ConfigGameRegistration.SectionName).ValidateOnStart();
 
-        builder.Services.AddAccounts("Noxy Idle");
-        builder.Services.AddMediator(options => options.ServiceLifetime = ServiceLifetime.Singleton);
         builder.Services.AddServerPersistence((services, options) => options.UseSqlite(services.GetRequiredService<IOptions<ConfigConnectionString>>().Value.Database));
-        builder.Services.AddSingleton<IRegistrationPolicy, ServerRegistrationPolicy>();
-        builder.Services.AddHostedService<TokenCleanupService>();
 
         builder.Services.AddSingleton(services =>
         {
@@ -45,29 +39,21 @@ public static class Program
         builder.Services.AddExceptionHandler<ApiExceptionHandler>();
         builder.Services.AddApiForwardedHeaders();
 
-        builder.Services.AddOptions<ConfigRateLimitAuth>().BindConfiguration(ConfigRateLimitAuth.SectionName).ValidateDataAnnotations().ValidateOnStart();
-        builder.Services.AddRateLimiter(options =>
-        {
-            options.AddSlidingWindowPolicy<ConfigRateLimitAuth>(AccountApiConstants.RateLimitPolicyAuth);
-            options.RejectWithRetryAfter((services, _) => services.GetRequiredService<IOptions<ConfigRateLimitAuth>>().Value);
-        });
-
-        builder.Services.AddAccountAuthentication();
-
-        builder.Services.AddSingleton(new AccountServerIdentity("Noxy.NET.IdleGame"));
-        builder.Services.AddControllers();
+        builder.Services.AddLoginServerAuthentication();
+        builder.Services.AddSingleton<IAccountDataRemover, GameDataRemover>();
+        builder.Services.AddControllers().ConfigureApplicationPartManager(manager => manager.FeatureProviders.Add(new WithoutAccountControllers()));
 
         WebApplication app = builder.Build();
 
         if (app.Services.GetRequiredService<IOptions<ConfigForwardedHeaders>>().Value.KnownProxyList.Length > 0) app.UseForwardedHeaders();
 
         app.UseExceptionHandler();
-        app.UseRateLimiter();
         if (!app.Environment.IsDevelopment()) app.UseHttpsRedirection();
 
         app.UseAuthentication();
         app.UseAuthorization();
         app.MapControllers();
+        app.MapLoginServerEndpoints("Noxy.NET.IdleGame");
 
         await app.RunAsync();
     }

@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <!-- The login server's database: accounts, apps, roles and invites. -->
+    <PropertyGroup>
+        <TargetFramework>$(NoxyTfm)</TargetFramework>
+        <Nullable>enable</Nullable>
+        <ImplicitUsings>enable</ImplicitUsings>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
+            <PrivateAssets>all</PrivateAssets>
+            <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+        </PackageReference>
+        <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <!-- For BaseTable only: the account tables of the services are not used here. -->
+        <ProjectReference Include="..\..\Shared\Noxy.NET.Shared.Server.Persistence\Noxy.NET.Shared.Server.Persistence.csproj"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <Using Include="Noxy.NET.Shared.Accounts"/>
+        <Using Include="Noxy.NET.Shared.Server.Enums"/>
+        <Using Include="Noxy.NET.Shared.Server.Tables.BaseTable" Alias="BaseTable"/>
+    </ItemGroup>
+
+</Project>

@@ -19,7 +19,7 @@
     [Parameter]
     public string AppKey { get; set; } = string.Empty;
 
-    protected override DeployApp App => DeployApp.Find(AppKey) ?? throw new InvalidOperationException($"There is no application '{AppKey}'.");
+    protected override DeployApp App => DeployApp.Find(AppKey) is { HasPc: true } app ? app : throw new InvalidOperationException($"There is no PC app for '{AppKey}'.");
     protected override IDeployTarget Target => new PcTarget(App);
     private string Title => string.Format(AppTexts.PcPanelTitle, App.Name);
 

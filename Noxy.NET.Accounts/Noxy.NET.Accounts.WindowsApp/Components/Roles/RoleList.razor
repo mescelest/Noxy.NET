@@ -1,0 +1,65 @@
+@inherits SectionBase
+
+<div class="RoleList">
+    <h1>Roles</h1>
+    @if (!IsLoaded)
+    {
+        <Loader Loading="true"/>
+    }
+    else
+    {
+        @if (CanCreate)
+        {
+            <div class="bar">
+                <Button Status="StatusEnum.Highlight" @onclick="() => Edit(null)">New role</Button>
+            </div>
+        }
+        <div class="rows">
+            @foreach (ResponseAppRole role in _roles)
+            {
+                <RoleRow @key="role.ID" Role="role" EditBlock="RoleListModel.EditBlock(role, _access!)" DeleteBlock="RoleListModel.DeleteBlock(role, _access!)"
+                         OnEdit="() => Edit(role)" OnDelete="() => AskToDelete(role)"/>
+            }
+        </div>
+    }
+
+    <RoleDialog Open="_isEditing" Role="_edited" Client="Client" Rights="(AppRightEnum)(_access?.Rights ?? 0)" OnClose="() => _isEditing = false" OnSaved="Reload"/>
+    <ConfirmDialog Open="_isDeleting" Title="Delete role" AcceptText="Delete role" OnClose="() => _isDeleting = false" OnAccept="Delete"
+                   Message="@($"The role {_deleted?.Name} will be deleted.")"/>
+</div>
+
+@code {
+
+    private ResponseAccess? _access;
+    private List<ResponseAppRole> _roles = [];
+    private ResponseAppRole? _edited;
+    private ResponseAppRole? _deleted;
+    private bool _isEditing;
+    private bool _isDeleting;
+
+    private bool CanCreate => ((AppRightEnum)(_access?.Rights ?? 0)).HasFlag(AppRightEnum.ManageRoles);
+
+    protected override async Task Load()
+    {
+        _access = await Client.GetAccess();
+        _roles = await Client.GetRoles();
+    }
+
+    private void Edit(ResponseAppRole? role)
+    {
+        _edited = role;
+        _isEditing = true;
+    }
+
+    private void AskToDelete(ResponseAppRole role)
+    {
+        _deleted = role;
+        _isDeleting = true;
+    }
+
+    private Task Delete()
+    {
+        return _deleted is { } role ? Run(() => Client.DeleteRole(role.ID)) : Task.CompletedTask;
+    }
+
+}

@@ -58,6 +58,15 @@ public static class ServerAddressExtensions
 
     extension(string address)
     {
+        /// <summary>The accounts address a service at this address names, or null when it may not be followed: the password goes there, so one reached over https may not send it on unencrypted.</summary>
+        public string? AcceptAccountsAddress(string accounts)
+        {
+            if (!Uri.TryCreate(accounts, UriKind.Absolute, out Uri? uri) || (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps)) return null;
+            if (address.StartsWith("https:", StringComparison.OrdinalIgnoreCase) && uri.Scheme != Uri.UriSchemeHttps) return null;
+
+            return accounts.NormalizeServerAddress();
+        }
+
         // An absolute http or https address, scheme and host in lower case, without a trailing slash. Throws ArgumentException for anything else, including an address with a query, a fragment or credentials.
         public string NormalizeServerAddress()
         {

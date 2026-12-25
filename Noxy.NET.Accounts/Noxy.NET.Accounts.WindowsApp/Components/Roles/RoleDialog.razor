@@ -1,0 +1,81 @@
+@inject IToastService ServiceToast
+
+<Dialog Size="DialogSizeEnum.Medium" Open="Open" OpenChanged="HandleOpenChanged">
+    <h2>@(Role is null ? "New role" : "Edit role")</h2>
+    @if (Open)
+    {
+        <div class="form">
+            <WebForm T="FormModelAppRole" Context="_context" OnSubmit="Submit">
+                <InputGroupText @bind-Value="_context.Model.Name"/>
+                <fieldset class="rights">
+                    <legend>Rights</legend>
+                    @foreach (RightChoice choice in RightChoice.List)
+                    {
+                        AppRightEnum right = choice.Right;
+                        <InputControlCheckbox @key="right" Option="true" Disabled="!Rights.HasFlag(right)" @bind-Value:get="_context.Model.Has(right)" @bind-Value:set="value => _context.Model.Set(right, value)">
+                            <span>@choice.Text</span>
+                        </InputControlCheckbox>
+                    }
+                </fieldset>
+                <div class="actions">
+                    <Button Type="@HTMLButtonTypeEnum.Submit" Status="StatusEnum.Highlight" Loading="_context.IsSubmitting">Save</Button>
+                </div>
+            </WebForm>
+        </div>
+    }
+</Dialog>
+
+@code {
+
+    [Parameter]
+    public bool Open { get; set; }
+
+    // The role to edit; unset, the dialog creates one.
+    [Parameter]
+    public ResponseAppRole? Role { get; set; }
+
+    [Parameter, EditorRequired]
+    public AdminClient Client { get; set; } = null!;
+
+    // The caller's rights: no others can be given.
+    [Parameter]
+    public AppRightEnum Rights { get; set; }
+
+    [Parameter]
+    public EventCallback OnClose { get; set; }
+
+    [Parameter]
+    public EventCallback OnSaved { get; set; }
+
+    private WebFormContext<FormModelAppRole> _context = new(new());
+    private bool _wasOpen;
+
+    protected override void OnParametersSet()
+    {
+        if (Open && !_wasOpen) _context = new(new() { Name = Role?.Name ?? string.Empty, Rights = (AppRightEnum)(Role?.Rights ?? 0) });
+
+        _wasOpen = Open;
+    }
+
+    private Task HandleOpenChanged(bool open) => open ? Task.CompletedTask : OnClose.InvokeAsync();
+
+    private async Task Submit(WebFormContext<FormModelAppRole> context)
+    {
+        string name = context.Model.Name.Trim();
+        try
+        {
+            if (Role is { } role) await Client.UpdateRole(role.ID, name, context.Model.Rights);
+            else await Client.CreateRole(name, context.Model.Rights);
+        }
+        catch (Exception exception) when (exception is ApiException or HttpRequestException or TaskCanceledException)
+        {
+            // The dialog stays open with what was typed.
+            ServiceToast.ShowError(exception.ToActionMessage());
+            return;
+        }
+
+        await OnClose.InvokeAsync();
+        await OnSaved.InvokeAsync();
+    }
+
+}

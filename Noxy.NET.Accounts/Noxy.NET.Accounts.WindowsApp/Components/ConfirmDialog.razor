@@ -1,0 +1,40 @@
+<Dialog Size="DialogSizeEnum.Medium" Open="Open" OpenChanged="HandleOpenChanged">
+    <h2>@Title</h2>
+    <p>@Message</p>
+    <div class="actions">
+        <ButtonConfirm Status="StatusEnum.Error" OnConfirm="Accept">
+            <ChildContent>@AcceptText</ChildContent>
+            <ConfirmContent>Press again to confirm</ConfirmContent>
+        </ButtonConfirm>
+    </div>
+</Dialog>
+
+@code {
+
+    [Parameter]
+    public bool Open { get; set; }
+
+    [Parameter]
+    public string? Title { get; set; }
+
+    [Parameter]
+    public string? Message { get; set; }
+
+    [Parameter]
+    public string? AcceptText { get; set; }
+
+    [Parameter]
+    public EventCallback OnAccept { get; set; }
+
+    [Parameter]
+    public EventCallback OnClose { get; set; }
+
+    private Task HandleOpenChanged(bool open) => open ? Task.CompletedTask : OnClose.InvokeAsync();
+
+    private async Task Accept()
+    {
+        await OnClose.InvokeAsync();
+        await OnAccept.InvokeAsync();
+    }
+
+}

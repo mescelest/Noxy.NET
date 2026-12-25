@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-    <!-- The server's database: accounts and each player's game. -->
+    <!-- The server's database: each player's game. -->
     <PropertyGroup>
         <TargetFramework>$(NoxyTfm)</TargetFramework>
         <Nullable>enable</Nullable>
@@ -16,20 +16,7 @@
     </ItemGroup>
 
     <ItemGroup>
-        <ProjectReference Include="..\..\Shared\Noxy.NET.Shared.Server.Persistence\Noxy.NET.Shared.Server.Persistence.csproj"/>
         <ProjectReference Include="..\Noxy.NET.IdleGame.Domain\Noxy.NET.IdleGame.Domain.csproj"/>
-    </ItemGroup>
-
-    <ItemGroup>
-        <Using Include="Noxy.NET.Shared.Abstractions"/>
-        <Using Include="Noxy.NET.Shared.Accounts"/>
-        <Using Include="Noxy.NET.Shared.Server.Enums"/>
-        <Using Include="Noxy.NET.Shared.Server.Entities"/>
-        <Using Include="Noxy.NET.Shared.Server.Interfaces"/>
-        <Using Include="Noxy.NET.Shared.Server"/>
-        <Using Include="Noxy.NET.Shared.Server.Tables"/>
-        <Using Include="Noxy.NET.Shared.Server.Repositories"/>
-        <Using Include="Noxy.NET.Shared.Server.Extensions"/>
     </ItemGroup>
 
 </Project>

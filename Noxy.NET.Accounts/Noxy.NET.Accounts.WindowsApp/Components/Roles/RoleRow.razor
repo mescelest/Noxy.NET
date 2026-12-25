@@ -1,0 +1,58 @@
+<div class="RoleRow">
+    <Ellipsis Text="@Role.Name"/>
+    <Ellipsis Text="@RightText"/>
+    <Ellipsis Text="@UserText"/>
+    <RowMenuButton OnClick="args => _menu!.OpenAt(args)"/>
+    <ContextMenu @ref="_menu" ItemList="Items"/>
+</div>
+
+@code {
+
+    [Parameter, EditorRequired]
+    public ResponseAppRole Role { get; set; } = null!;
+
+    [Parameter]
+    public RoleBlockEnum? EditBlock { get; set; }
+
+    [Parameter]
+    public RoleBlockEnum? DeleteBlock { get; set; }
+
+    [Parameter]
+    public EventCallback OnEdit { get; set; }
+
+    [Parameter]
+    public EventCallback OnDelete { get; set; }
+
+    private ContextMenu? _menu;
+
+    private string RightText
+    {
+        get
+        {
+            AppRightEnum rights = (AppRightEnum)Role.Rights;
+            string text = string.Join(", ", RightChoice.List.Where(x => rights.HasFlag(x.Right)).Select(x => x.Text));
+
+            return text.Length == 0 ? "No rights" : text;
+        }
+    }
+
+    private string UserText => Role.UserCount == 1 ? "1 user" : $"{Role.UserCount} users";
+
+    private List<ContextMenuItem> Items =>
+    [
+        ContextMenuItem.Item("Edit", () => OnEdit.InvokeAsync(), isDisabled: EditBlock is not null, disabledReason: ReasonFor(EditBlock), icon: "edit"),
+        ContextMenuItem.Item("Delete", () => OnDelete.InvokeAsync(), isDisabled: DeleteBlock is not null, disabledReason: ReasonFor(DeleteBlock), isDestructive: true, icon: "delete")
+    ];
+
+    private static string? ReasonFor(RoleBlockEnum? block) => block switch
+    {
+        RoleBlockEnum.BuiltIn => "A built-in role",
+        RoleBlockEnum.Own => "This is your own role",
+        RoleBlockEnum.Stronger => "Has rights you do not have",
+        RoleBlockEnum.NoRight => "You may not manage roles",
+        RoleBlockEnum.IsDefault => "New sign-ups get this role",
+        RoleBlockEnum.InUse => "Someone has this role",
+        _ => null
+    };
+
+}

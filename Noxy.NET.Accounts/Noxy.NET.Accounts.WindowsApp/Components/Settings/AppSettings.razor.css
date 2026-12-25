@@ -1,0 +1,13 @@
+.AppSettings {
+    display: flex;
+    flex-flow: column;
+    row-gap: var(--size-gap-sm);
+    max-width: var(--size-page-md);
+}
+
+.setting {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    column-gap: var(--size-gap-sm);
+}

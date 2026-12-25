@@ -12,5 +12,5 @@ public class PcBuild
 
     public static string PublishFolder(DeployContext context) => Path.Combine(context.Scratch, PublishFolderName);
     public static string OutputFolder(DeployContext context) => Path.Combine(context.Scratch, OutputFolderName);
-    public static string SetupFile(DeployContext context) => Path.Combine(OutputFolder(context), context.App.SetupName);
+    public static string SetupFile(DeployContext context) => Path.Combine(OutputFolder(context), context.App.SetupName!);
 }

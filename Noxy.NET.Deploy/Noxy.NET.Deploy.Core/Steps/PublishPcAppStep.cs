@@ -23,6 +23,6 @@ public class PublishPcAppStep(PcBuild build) : DeployStep
         context.Say($"Building version {build.Version} ({build.Framework})...");
         await context.RunLocal("dotnet publish", "dotnet", ["publish", project, "-c", "Release", "-f", build.Framework, "--self-contained", "true", "-o", publish], null, token);
 
-        if (!File.Exists(Path.Combine(publish, context.App.ExeName))) throw new DeployStepException($"The build gave no {context.App.ExeName} in {publish}.");
+        if (!File.Exists(Path.Combine(publish, context.App.ExeName!))) throw new DeployStepException($"The build gave no {context.App.ExeName!} in {publish}.");
     }
 }

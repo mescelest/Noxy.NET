@@ -1,0 +1,76 @@
+@inherits SectionBase
+
+<div class="UserList">
+    <h1>Users</h1>
+    @if (!IsLoaded)
+    {
+        <Loader Loading="true"/>
+    }
+    else
+    {
+        @if (_requests.Count > 0)
+        {
+            <h2>Waiting for an answer</h2>
+            <div class="rows">
+                @foreach (ResponseAccessRequest request in _requests)
+                {
+                    <RequestRow @key="request.UserID" Request="request" RoleChoices="_choices" OnApprove="roleID => Run(() => Client.Approve(request.UserID, roleID))" OnDismiss="() => Run(() => Client.Dismiss(request.UserID))"/>
+                }
+            </div>
+        }
+
+        <AddUserForm RoleChoices="_choices" OnAdd="(email, roleID) => Run(() => Client.AddUser(email, roleID))"/>
+
+        <div class="rows">
+            @foreach (ResponseAppUser user in _users)
+            {
+                <UserRow @key="user.ID" User="user" RoleChoices="_choices"
+                         CanChange="UserListModel.CanChange(user, _access!, _roles)" CanDeleteData="UserListModel.CanDeleteData(user, _access!, _roles)"
+                         OnRole="roleID => ChangeRole(user, roleID)" OnDeleteData="() => AskToDelete(user)"/>
+            }
+        </div>
+    }
+
+    <ConfirmDialog Open="_isDeleting" Title="Delete data" AcceptText="Delete data" OnClose="() => _isDeleting = false" OnAccept="DeleteData"
+                   Message="@($"Everything {_deleting?.Email} has in this app will be deleted. This cannot be undone.")"/>
+</div>
+
+@code {
+
+    private ResponseAccess? _access;
+    private List<ResponseAppUser> _users = [];
+    private List<ResponseAppRole> _roles = [];
+    private List<ResponseAppRole> _choices = [];
+    private List<ResponseAccessRequest> _requests = [];
+    private ResponseAppUser? _deleting;
+    private bool _isDeleting;
+
+    protected override async Task Load()
+    {
+        _access = await Client.GetAccess();
+        _roles = await Client.GetRoles();
+        _users = await Client.GetUsers();
+        _requests = await Client.GetRequests();
+        _choices = UserListModel.RoleChoices(_access, _roles);
+    }
+
+    private async Task ChangeRole(ResponseAppUser user, Guid? roleID)
+    {
+        await Run(() => Client.SetRole(user.ID, roleID));
+
+        // Taking the role away offers to delete what they had.
+        if (roleID is null && _users.FirstOrDefault(x => x.ID == user.ID && x.RoleID is null) is { } without) AskToDelete(without);
+    }
+
+    private void AskToDelete(ResponseAppUser user)
+    {
+        _deleting = user;
+        _isDeleting = true;
+    }
+
+    private Task DeleteData()
+    {
+        return _deleting is { } user ? Run(() => Client.DeleteData(user.ID)) : Task.CompletedTask;
+    }
+
+}

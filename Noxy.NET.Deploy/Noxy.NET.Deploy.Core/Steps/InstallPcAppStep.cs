@@ -14,7 +14,7 @@ public class InstallPcAppStep(string folder) : DeployStep
         context.Say($"Installing into {folder}...");
         await context.RunLocal("The installer", PcBuild.SetupFile(context), ["/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/CLOSEAPPLICATIONS", $"/DIR={folder}"], null, token);
 
-        string exe = Path.Combine(folder, context.App.ExeName);
+        string exe = Path.Combine(folder, context.App.ExeName!);
         if (!File.Exists(exe)) throw new DeployStepException($"The installer finished, but {exe} is not there.");
 
         context.Local.Start(exe);

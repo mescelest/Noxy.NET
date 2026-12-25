@@ -24,6 +24,8 @@
     </ItemGroup>
 
     <ItemGroup>
+        <ProjectReference Include="..\..\Noxy.NET.Accounts\Noxy.NET.Accounts.API\Noxy.NET.Accounts.API.csproj"/>
+        <ProjectReference Include="..\..\Noxy.NET.Accounts\Noxy.NET.Accounts.Presentation\Noxy.NET.Accounts.Presentation.csproj"/>
         <ProjectReference Include="..\..\Noxy.NET.IdleGame\Noxy.NET.IdleGame.API\Noxy.NET.IdleGame.API.csproj"/>
         <ProjectReference Include="..\..\Noxy.NET.IdleGame\Noxy.NET.IdleGame.Storage\Noxy.NET.IdleGame.Storage.csproj"/>
         <ProjectReference Include="..\..\Noxy.NET.MediaPlayer\Noxy.NET.MediaPlayer.Application\Noxy.NET.MediaPlayer.Application.csproj"/>
@@ -53,6 +55,7 @@
         <Compile Include="..\Noxy.NET.Test.UnitTest\MediaPlayer\Fakes\FakeOptionsMonitor.cs" Link="MediaPlayer\Fakes\FakeOptionsMonitor.cs"/>
         <Compile Include="..\Noxy.NET.Test.UnitTest\MediaPlayer\Fakes\FakeDevicePreferenceStorage.cs" Link="MediaPlayer\Fakes\FakeDevicePreferenceStorage.cs"/>
         <Compile Include="..\Noxy.NET.Test.UnitTest\MediaPlayer\Fakes\FakeFileSaver.cs" Link="MediaPlayer\Fakes\FakeFileSaver.cs"/>
+        <Compile Include="..\Noxy.NET.Test.UnitTest\MediaPlayer\Fakes\FakeMailSender.cs" Link="MediaPlayer\Fakes\FakeMailSender.cs"/>
         <Compile Include="..\Noxy.NET.Test.UnitTest\MediaPlayer\Fakes\FakeFolderOpener.cs" Link="MediaPlayer\Fakes\FakeFolderOpener.cs"/>
     </ItemGroup>
 

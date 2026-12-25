@@ -49,5 +49,13 @@ namespace Noxy.NET.Shared.Client {
         public static string SignInMessageOffline => ResourceManager.GetString("SignInMessageOffline", Culture);
         public static string SignUpBanned => ResourceManager.GetString("SignUpBanned", Culture);
         public static string SignUpClosed => ResourceManager.GetString("SignUpClosed", Culture);
+
+        public static string AccessNone => ResourceManager.GetString("AccessNone", Culture);
+        public static string AccessRequested => ResourceManager.GetString("AccessRequested", Culture);
+        public static string AccessRequest => ResourceManager.GetString("AccessRequest", Culture);
+        public static string AccessRedeem => ResourceManager.GetString("AccessRedeem", Culture);
+        public static string AccessSignOut => ResourceManager.GetString("AccessSignOut", Culture);
+        public static string SignedOut => ResourceManager.GetString("SignedOut", Culture);
+        public static string AccountsAddressRefused => ResourceManager.GetString("AccountsAddressRefused", Culture);
     }
 }

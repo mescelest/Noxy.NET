@@ -12,4 +12,7 @@ public class RequestSignInGoogle
     // Needed when the sign-in would create an account in Invite-only mode.
     [MaxLength(128)]
     public string? InviteCode { get; set; }
+
+    // Set by an app without sign-up (Noxy Admin): only the owner's account may then be created.
+    public bool IsSignInOnly { get; set; }
 }

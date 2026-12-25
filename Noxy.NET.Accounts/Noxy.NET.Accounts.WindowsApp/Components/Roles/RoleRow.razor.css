@@ -1,0 +1,9 @@
+.RoleRow {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr) var(--size-control-sm);
+    column-gap: var(--size-gap-sm);
+    align-items: center;
+    min-height: var(--size-control-lg);
+    padding-inline: var(--size-gap-xs);
+    border-bottom: var(--size-border-width-sm) solid var(--color-offset-primary-md);
+}

@@ -13,6 +13,9 @@ public interface IAuthApiClient
 
     Task<ResponseAuthentication> Refresh(string refreshToken);
 
+    // Where sign-in happens for the server in use: the address its status names, or its own when it holds its accounts itself.
+    Task<string> GetAccountsAddress();
+
     // Who may sign up (GET /Auth/RegistrationMode). Needs no sign-in.
     Task<RegistrationModeEnum> GetRegistrationMode();
 

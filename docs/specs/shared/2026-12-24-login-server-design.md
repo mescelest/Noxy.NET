@@ -140,3 +140,44 @@ rather than rewritten. Noxy Admin has no installer yet. (My call.)
 ## Checked by hand
 
 The deployed servers talking to each other, sign-in from each app, and the look of Noxy Admin and of the apps.
+
+## Built (plan 1: the login server, 2026-12-25)
+
+`Noxy.NET.Accounts.API` and `Noxy.NET.Accounts.ServerPersistence`; settings and routes are in `Noxy.NET.Accounts/README.md`.
+No service uses it yet; moving the services over (plan 3) remains.
+
+For the plans to come:
+
+- Every account route is under `/apps/{key}/`, so the existing client can take that as its base address. A token is refused
+  (401) on another app's routes.
+- A service asks `GET apps/{key}/Token` with its secret in `X-App-Secret` and the person's token as bearer. It gets
+  `ResponseTokenCheck`; the 30 second memory of the answer is the service's to build.
+- A service has to answer `DELETE {Address}/AccountData/{userID}`, check `X-App-Secret`, and succeed only when the data is
+  gone. A redirect counts as failure.
+- Inviting an address that has an account answers `IsGranted` with no code. Plan 3's invite screens have to show that.
+- The login server itself is the app `accounts`; only the owner has access there.
+
+Decided while building:
+
+- Taking a role away also revokes that address's waiting invites to the app, so an old code cannot let them back in.
+- Deleting an account bans it first. In each app where the data is deleted the role is taken away, so after a partial failure
+  and an unban the person has no role there.
+- Expired refresh tokens are not cleaned up yet; the services' cleanup job has no counterpart here.
+- 5194 is the development port; the deploy tool uses 5003.
+
+## Built (plan 2: Noxy Admin and the deploy entry, 2026-12-25)
+
+`Noxy.NET.Accounts.Presentation` (tabs, sign-ins, calls, what each screen allows; tested) and `Noxy.NET.Accounts.WindowsApp`
+(the screens). The deploy tool has the login server under Accounts → Server.
+
+For plan 3:
+
+- A service says where its accounts are by answering `AccountsAddress` in `Auth/Status`. Until then a tab needs the app's
+  address on the login server typed in.
+- A tab does not follow a plain http address named by a service that was reached over https.
+
+Decided while building:
+
+- A Google sign-in from Noxy Admin makes no account, except the owner's (`IsSignInOnly`).
+- Closing a tab revokes its refresh token on the server (`POST Auth/SignOut`).
+- The admin screens are written anew: no resizable or sortable columns, no "invited by", English texts only.

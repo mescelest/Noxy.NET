@@ -8,15 +8,17 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Noxy.NET.IdleGame.API.Controllers;
 using Noxy.NET.IdleGame.ServerPersistence;
+using Noxy.NET.Shared.Server.LoginServer;
+using Noxy.NET.Test.Accounts;
 
 namespace Noxy.NET.Test.IdleGame;
 
 // A game server of its own for one test class, with a database made by the real migrations and a clock the test moves.
 public sealed class GameApiFactory : WebApplicationFactory<GameController>
 {
-    public const string Password = "a-long-enough-password";
-    public const string OwnerEmail = "server-owner@example.com";
-    public const string SetupKey = "the-setup-key";
+    public const string Password = AccountsApiFactory.Password;
+    public const string OwnerEmail = AccountsApiFactory.OwnerEmail;
+    public const string App = AccountsApiFactory.IdleGame;
 
     private readonly string _directory = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString());
     private readonly Dictionary<string, string?> _settings;
@@ -29,11 +31,8 @@ public sealed class GameApiFactory : WebApplicationFactory<GameController>
         _settings = new()
         {
             ["ConnectionStrings:Database"] = connectionString,
-            ["Authentication:Secret"] = new('s', 48),
-            ["Registration:Mode"] = "Open",
-            ["Registration:AdministratorEmailList:0"] = OwnerEmail,
-            ["Registration:SetupKey"] = SetupKey,
-            ["RateLimiting:Auth:PermitLimit"] = "1000",
+            ["Accounts:Address"] = $"http://localhost/apps/{App}",
+            ["Accounts:Secret"] = AccountsApiFactory.IdleGameSecret,
             ["Game:BuildingCycleSeconds"] = "10",
             ["Game:BuildingCycleGold"] = "1",
             ["Game:WorkerCycleSeconds"] = "10",
@@ -42,18 +41,23 @@ public sealed class GameApiFactory : WebApplicationFactory<GameController>
 
         using ServerDataContext context = new(new DbContextOptionsBuilder<ServerDataContext>().UseSqlite(connectionString).Options);
         context.Database.Migrate();
+
+        Accounts = AccountsApiFactory.On(Clock);
     }
 
     public FrozenTimeProvider Clock { get; } = new();
 
-    // A new account, signed in.
+    public AccountsApiFactory Accounts { get; }
+
+    public bool IsAccountsCut { get; set; }
+
+    // A new account, signed in at the login server, talking to the game.
     public async Task<HttpClient> SignUp(string email = "player@example.com")
     {
-        CancellationToken token = TestContext.Current.CancellationToken;
+        await Accounts.SetMode(App, RegistrationModeEnum.Open);
+        (HttpClient signedUp, ResponseAuthentication tokens) = await Accounts.SignUp(App, email);
+        signedUp.Dispose();
         HttpClient client = CreateClient();
-        using HttpResponseMessage response = await client.PostAsJsonAsync("/Auth/SignUp", new RequestSignUp { Email = email, Password = Password }, token);
-        response.EnsureSuccessStatusCode();
-        ResponseAuthentication tokens = (await response.Content.ReadFromJsonAsync<ResponseAuthentication>(token))!;
         client.DefaultRequestHeaders.Authorization = new("Bearer", tokens.AccessToken);
 
         return client;
@@ -63,7 +67,11 @@ public sealed class GameApiFactory : WebApplicationFactory<GameController>
     {
         builder.UseEnvironment(Environments.Development);
         builder.ConfigureAppConfiguration((_, config) => config.AddInMemoryCollection(_settings));
-        builder.ConfigureTestServices(services => services.AddSingleton<TimeProvider>(Clock).AddSingleton<IGoogleTokenService, FakeGoogleTokenService>());
+        builder.ConfigureTestServices(services =>
+        {
+            services.AddSingleton<TimeProvider>(Clock);
+            services.AddHttpClient(TokenChecker.ClientName).ConfigurePrimaryHttpMessageHandler(() => new SwitchHandler(() => IsAccountsCut) { InnerHandler = Accounts.Server.CreateHandler() });
+        });
     }
 
     protected override void Dispose(bool disposing)
@@ -72,6 +80,7 @@ public sealed class GameApiFactory : WebApplicationFactory<GameController>
 
         if (!disposing) return;
 
+        Accounts.Dispose();
         SqliteConnection.ClearAllPools();
         try
         {

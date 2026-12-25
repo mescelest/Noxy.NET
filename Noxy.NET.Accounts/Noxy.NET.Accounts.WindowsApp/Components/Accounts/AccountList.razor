@@ -1,0 +1,42 @@
+@inherits SectionBase
+
+<div class="AccountList">
+    <h1>Accounts</h1>
+    @if (!IsLoaded)
+    {
+        <Loader Loading="true"/>
+    }
+    else
+    {
+        <div class="rows">
+            @foreach (ResponseAccount account in _accounts)
+            {
+                <AccountRow @key="account.ID" Account="account" OnBan="() => Run(() => Client.Ban(account.ID))" OnUnban="() => Run(() => Client.Unban(account.ID))" OnDelete="() => AskToDelete(account)"/>
+            }
+        </div>
+    }
+
+    <ConfirmDialog Open="_isDeleting" Title="Delete account" AcceptText="Delete account" OnClose="() => _isDeleting = false" OnAccept="Delete"
+                   Message="@($"The account {_deleting?.Email} and its data in every app will be deleted. This cannot be undone.")"/>
+</div>
+
+@code {
+
+    private List<ResponseAccount> _accounts = [];
+    private ResponseAccount? _deleting;
+    private bool _isDeleting;
+
+    protected override async Task Load() => _accounts = await Client.GetAccounts();
+
+    private void AskToDelete(ResponseAccount account)
+    {
+        _deleting = account;
+        _isDeleting = true;
+    }
+
+    private Task Delete()
+    {
+        return _deleting is { } account ? Run(() => Client.DeleteAccount(account.ID)) : Task.CompletedTask;
+    }
+
+}

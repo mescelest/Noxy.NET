@@ -1,0 +1,21 @@
+@inject TabService ServiceTab
+@implements IDisposable
+
+<div class="Shell">
+    <TabStrip Tabs="ServiceTab.Tabs"/>
+    <TabContent @key="ServiceTab.Active.ID" Tab="ServiceTab.Active"/>
+</div>
+
+@code {
+
+    protected override async Task OnInitializedAsync()
+    {
+        ServiceTab.Changed += HandleChanged;
+        await ServiceTab.Restore();
+    }
+
+    private void HandleChanged() => _ = InvokeAsync(StateHasChanged);
+
+    public void Dispose() => ServiceTab.Changed -= HandleChanged;
+
+}

@@ -1,0 +1,54 @@
+<div class="UserRow">
+    <Ellipsis Text="@User.Email"/>
+    @if (CanChange)
+    {
+        <InputControlSelect @key="_revision" TOption="Guid?" aria-label="Role" OptionList="Options" @bind-Value:get="User.RoleID" @bind-Value:set="Change">
+            <ChildContent Context="roleID">@NameOf(roleID)</ChildContent>
+        </InputControlSelect>
+    }
+    else
+    {
+        <Ellipsis Text="@(User.IsOwner ? "Owner" : User.RoleName ?? "No access")"/>
+    }
+    <div class="actions">
+        @if (CanDeleteData)
+        {
+            <Button Appearance="ButtonAppearanceEnum.Ghost" Status="StatusEnum.Error" @onclick="OnDeleteData">Delete data</Button>
+        }
+    </div>
+</div>
+
+@code {
+
+    [Parameter, EditorRequired]
+    public ResponseAppUser User { get; set; } = null!;
+
+    [Parameter, EditorRequired]
+    public List<ResponseAppRole> RoleChoices { get; set; } = [];
+
+    [Parameter]
+    public bool CanChange { get; set; }
+
+    [Parameter]
+    public bool CanDeleteData { get; set; }
+
+    [Parameter]
+    public EventCallback<Guid?> OnRole { get; set; }
+
+    [Parameter]
+    public EventCallback OnDeleteData { get; set; }
+
+    // The select is built anew after a change, so it shows what the server holds even when the change was refused.
+    private int _revision;
+
+    private HashSet<Guid?> Options => [null, .. RoleChoices.Select(x => (Guid?)x.ID)];
+
+    private string NameOf(Guid? roleID) => RoleChoices.FirstOrDefault(x => x.ID == roleID)?.Name ?? "No access";
+
+    private async Task Change(Guid? roleID)
+    {
+        await OnRole.InvokeAsync(roleID);
+        _revision++;
+    }
+
+}

@@ -65,6 +65,8 @@ public sealed class FakeAuthApiClient(TimeProvider time) : IAuthApiClient
         return Respond($"SignInGoogle:{idToken}");
     }
 
+    public Task<string> GetAccountsAddress() => Task.FromResult("http://localhost");
+
     public Task<RegistrationModeEnum> GetRegistrationMode()
     {
         CallList.Add("GetRegistrationMode");

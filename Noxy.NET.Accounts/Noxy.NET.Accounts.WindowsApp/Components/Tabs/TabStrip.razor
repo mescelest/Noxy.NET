@@ -1,0 +1,26 @@
+@inject TabService ServiceTab
+
+<div class="TabStrip" role="tablist">
+    @foreach (AdminTab tab in Tabs)
+    {
+        <div class="tab" @key="tab.ID" data-active="@(tab == ServiceTab.Active)">
+            <button type="button" class="name" role="tab" aria-selected="@(tab == ServiceTab.Active)" title="@tab.Address" @onclick="() => ServiceTab.Select(tab.ID)">@LabelOf(tab)</button>
+            <button type="button" class="close" aria-label="Close tab" title="Close tab and sign out" @onclick="() => ServiceTab.Close(tab.ID)">
+                <MaterialIcon Icon="close" Size="IconSizeEnum.ExtraSmall"/>
+            </button>
+        </div>
+    }
+    <button type="button" class="add" aria-label="New tab" title="New tab" @onclick="ServiceTab.Add">
+        <MaterialIcon Icon="add" Size="IconSizeEnum.Small"/>
+    </button>
+</div>
+
+@code {
+
+    // Handed in, so the strip is drawn again whenever the shell is.
+    [Parameter, EditorRequired]
+    public IReadOnlyList<AdminTab> Tabs { get; set; } = [];
+
+    private static string LabelOf(AdminTab tab) => tab.Label.Length == 0 ? "New tab" : tab.Label;
+
+}

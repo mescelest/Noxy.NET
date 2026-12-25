@@ -22,7 +22,7 @@ public class ApiExceptionHandler(IProblemDetailsService serviceProblemDetails) :
 
     private static ApiError? Map(Exception exception)
     {
-        if (exception is not GameRefusedException refused) return AccountProblems.Map(exception);
+        if (exception is not GameRefusedException refused) return null;
 
         int status = refused.Refusal == GameRefusalEnum.NotFound ? StatusCodes.Status404NotFound : StatusCodes.Status409Conflict;
 

@@ -1,0 +1,10 @@
+.UserList {
+    display: flex;
+    flex-flow: column;
+    row-gap: var(--size-gap-sm);
+}
+
+.rows {
+    display: flex;
+    flex-flow: column;
+}

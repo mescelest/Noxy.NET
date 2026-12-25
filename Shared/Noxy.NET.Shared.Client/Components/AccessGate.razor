@@ -1,0 +1,97 @@
+@inject IAccessService ServiceAccess
+@inject ISessionService ServiceSession
+@inject IToastService ServiceToast
+@implements IDisposable
+
+@if (!_isAsked)
+{
+    <Loader Loading="true"/>
+}
+else if (ServiceAccess.Current is { HasAccess: false } access)
+{
+    <div class="AccessGate">
+        <div class="box">
+            <h1>@ClientTexts.AccessNone</h1>
+            <p class="who">@access.Email</p>
+            @if (access.IsRequested)
+            {
+                <p>@ClientTexts.AccessRequested</p>
+            }
+            else
+            {
+                <Button Status="StatusEnum.Highlight" Loading="_isBusy" @onclick="() => Run(ServiceAccess.Request)">@ClientTexts.AccessRequest</Button>
+            }
+            <div class="code">
+                <input aria-label="@ClientTexts.InviteCodeLabel" placeholder="@ClientTexts.InviteCodeLabel" @bind="_code" @bind:event="oninput"/>
+                <Button disabled="@(_isBusy || string.IsNullOrWhiteSpace(_code))" @onclick="() => Run(() => ServiceAccess.Redeem(_code.Trim()))">@ClientTexts.AccessRedeem</Button>
+            </div>
+            <Button Appearance="ButtonAppearanceEnum.Ghost" @onclick="ServiceSession.SignOut">@ClientTexts.AccessSignOut</Button>
+        </div>
+    </div>
+}
+else
+{
+    @ChildContent
+}
+
+@code {
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    // A role taken away, or given, is seen within this long.
+    private static readonly TimeSpan Interval = TimeSpan.FromSeconds(30);
+
+    private readonly CancellationTokenSource _cancellation = new();
+    private bool _isAsked;
+    private bool _isBusy;
+    private string _code = string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        ServiceAccess.Changed += HandleChanged;
+        await ServiceAccess.Refresh();
+        _isAsked = true;
+        _ = Watch();
+    }
+
+    private async Task Watch()
+    {
+        using PeriodicTimer timer = new(Interval);
+        try
+        {
+            while (await timer.WaitForNextTickAsync(_cancellation.Token))
+            {
+                await ServiceAccess.Refresh();
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // The gate is gone.
+        }
+    }
+
+    private async Task Run(Func<Task> action)
+    {
+        _isBusy = true;
+        try
+        {
+            await action();
+        }
+        catch (Exception exception) when (exception is ApiException or HttpRequestException or TaskCanceledException)
+        {
+            ServiceToast.ShowError(exception.ToActionMessage());
+        }
+
+        _isBusy = false;
+    }
+
+    private void HandleChanged() => _ = InvokeAsync(StateHasChanged);
+
+    public void Dispose()
+    {
+        ServiceAccess.Changed -= HandleChanged;
+        _cancellation.Cancel();
+    }
+
+}

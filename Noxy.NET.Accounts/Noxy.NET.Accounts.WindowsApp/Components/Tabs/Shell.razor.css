@@ -1,0 +1,6 @@
+.Shell {
+    display: flex;
+    flex-flow: column;
+    flex: 1 1 auto;
+    min-height: 0;
+}

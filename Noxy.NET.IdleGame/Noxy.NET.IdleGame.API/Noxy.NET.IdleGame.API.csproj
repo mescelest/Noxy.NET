@@ -8,11 +8,6 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <PackageReference Include="Mediator.Abstractions"/>
-        <PackageReference Include="Mediator.SourceGenerator">
-            <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-            <PrivateAssets>all</PrivateAssets>
-        </PackageReference>
         <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
             <PrivateAssets>all</PrivateAssets>
             <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
@@ -30,12 +25,8 @@
         <Using Include="Noxy.NET.Shared.Server.Controllers"/>
         <Using Include="Noxy.NET.Shared.Server.Models"/>
         <Using Include="Noxy.NET.Shared.Server.Extensions"/>
-        <Using Include="Noxy.NET.Shared.Server.Commands"/>
+        <Using Include="Noxy.NET.Shared.Server.LoginServer"/>
         <Using Include="Noxy.NET.Shared.Server.Configurations"/>
-        <Using Include="Noxy.NET.Shared.Server.Enums"/>
-        <Using Include="Noxy.NET.Shared.Server.Interfaces"/>
-        <Using Include="Noxy.NET.Shared.Server.Queries"/>
-        <Using Include="Noxy.NET.Shared.Server.Requests"/>
     </ItemGroup>
 
 </Project>

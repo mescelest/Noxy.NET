@@ -1,0 +1,26 @@
+.SignInForm {
+    display: flex;
+    flex-flow: column;
+    flex: 1 1 auto;
+    align-items: center;
+    justify-content: center;
+    padding: var(--size-gap-md);
+    overflow: auto;
+}
+
+.box {
+    --input-flex: 1 1 auto;
+    display: flex;
+    flex: 0 0 auto;
+    flex-flow: column;
+    row-gap: var(--size-gap-sm);
+    width: min(var(--size-page-sm), 100%);
+    padding: var(--size-gap-xxl);
+    border: var(--size-border-width-sm) solid var(--color-offset-primary-lg);
+    border-radius: var(--size-border-radius-md);
+    background: var(--color-offset-primary-sm);
+}
+
+.box h1 {
+    text-align: center;
+}

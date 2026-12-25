@@ -17,6 +17,7 @@ public static class SharedClientServiceCollectionExtensions
             services.TryAddSingleton<ISessionStorage, SessionStorage>();
             services.AddHttpClient<IAuthApiClient, AuthApiClient>(client => client.Timeout = TimeSpan.FromSeconds(ClientConstants.HttpTimeoutSeconds));
             services.AddSingleton<ISessionService, SessionService>();
+            services.AddHttpClient<IAccessService, AccessService>(client => client.Timeout = TimeSpan.FromSeconds(ClientConstants.HttpTimeoutSeconds));
             services.AddSingleton<ServerAddressCheck>();
 
             return services;

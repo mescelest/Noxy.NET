@@ -1,0 +1,30 @@
+<div class="AddUserForm">
+    <input type="email" class="email" placeholder="Email address" aria-label="Email address" @bind="_email" @bind:event="oninput"/>
+    <InputControlSelect TOption="Guid" aria-label="Role" OptionList="Options" @bind-Value:get="RoleID" @bind-Value:set="value => _roleID = value">
+        <ChildContent Context="roleID">@RoleChoices.FirstOrDefault(x => x.ID == roleID)?.Name</ChildContent>
+    </InputControlSelect>
+    <Button Status="StatusEnum.Highlight" disabled="@(RoleChoices.Count == 0 || !_email.Contains('@'))" @onclick="Add">Add user</Button>
+</div>
+
+@code {
+
+    [Parameter, EditorRequired]
+    public List<ResponseAppRole> RoleChoices { get; set; } = [];
+
+    [Parameter]
+    public Func<string, Guid, Task<bool>> OnAdd { get; set; } = null!;
+
+    private string _email = string.Empty;
+    private Guid _roleID;
+
+    private Guid RoleID => RoleChoices.Any(x => x.ID == _roleID) ? _roleID : RoleChoices.FirstOrDefault(x => x.IsDefault)?.ID ?? RoleChoices.FirstOrDefault()?.ID ?? Guid.Empty;
+
+    private HashSet<Guid> Options => [.. RoleChoices.Select(x => x.ID)];
+
+    private async Task Add()
+    {
+        // A refused address stays in the field to be put right.
+        if (await OnAdd(_email.Trim(), RoleID)) _email = string.Empty;
+    }
+
+}

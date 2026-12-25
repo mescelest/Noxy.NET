@@ -15,13 +15,19 @@ public class AuthApiClientTest
 
     public AuthApiClientTest()
     {
-        _handler.Respond = _ => FakeHttpMessageHandler.Json(HttpStatusCode.OK, Tokens);
+        Answer(Tokens);
         _client = new(new(_handler), _address, new("Test", ServerIdentity.Name));
+    }
+
+    // The server is asked for its status before the first call: that one names no other accounts here.
+    private void Answer(string json, string status = "{\"name\":\"server\"}")
+    {
+        _handler.Respond = request => FakeHttpMessageHandler.Json(HttpStatusCode.OK, request.Uri!.AbsolutePath.EndsWith("/Auth/Status", StringComparison.Ordinal) ? status : json);
     }
 
     private FakeHttpMessageHandler.RecordedRequest Single()
     {
-        return Assert.Single(_handler.RequestList);
+        return Assert.Single(_handler.RequestList, x => !x.Uri!.AbsolutePath.EndsWith("/Auth/Status", StringComparison.Ordinal));
     }
 
     private static JsonElement Body(FakeHttpMessageHandler.RecordedRequest request)
@@ -130,7 +136,7 @@ public class AuthApiClientTest
         await _address.SetAddress("http://other.example:8080/");
         await _client.Refresh("r");
 
-        Assert.Equal(["https://server.example/Auth/Refresh", "http://other.example:8080/Auth/Refresh"], _handler.RequestList.Select(x => x.Uri?.ToString()));
+        Assert.Equal(["https://server.example/Auth/Refresh", "http://other.example:8080/Auth/Refresh"], _handler.RequestList.Where(x => !x.Uri!.AbsolutePath.EndsWith("/Auth/Status", StringComparison.Ordinal)).Select(x => x.Uri?.ToString()));
     }
 
     [Fact]
@@ -144,7 +150,7 @@ public class AuthApiClientTest
     [Fact]
     public async Task ASuccessBodyThatIsNotTokens_ThrowsApiException_WithoutEchoingTheBody()
     {
-        _handler.Respond = _ => FakeHttpMessageHandler.Json(HttpStatusCode.OK, "null");
+        Answer("null");
 
         ApiException exception = await Assert.ThrowsAsync<ApiException>(() => _client.Refresh("secret-refresh-token"));
 
@@ -157,7 +163,7 @@ public class AuthApiClientTest
     [InlineData("Open", RegistrationModeEnum.Open)]
     public async Task GetRegistrationMode_ReadsTheModeAnonymously(string json, RegistrationModeEnum expected)
     {
-        _handler.Respond = _ => FakeHttpMessageHandler.Json(HttpStatusCode.OK, $"{{\"mode\":\"{json}\"}}");
+        Answer($"{{\"mode\":\"{json}\"}}");
 
         RegistrationModeEnum mode = await _client.GetRegistrationMode();
 
@@ -191,7 +197,7 @@ public class AuthApiClientTest
 
         await _client.Probe("https://other.example", Token);
 
-        FakeHttpMessageHandler.RecordedRequest request = Single();
+        FakeHttpMessageHandler.RecordedRequest request = Assert.Single(_handler.RequestList);
         Assert.Equal(HttpMethod.Get, request.Method);
         Assert.Equal("https://other.example/Auth/Status", request.Uri?.ToString());
         Assert.Null(request.Authorization);
@@ -236,4 +242,24 @@ public class AuthApiClientTest
     }
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
+
+    [Fact]
+    public async Task SignIn_GoesWhereTheServiceSaysItsAccountsAre()
+    {
+        Answer(Tokens, "{\"name\":\"server\",\"accountsAddress\":\"https://accounts.example/apps/music\"}");
+
+        await _client.SignIn("a@example.com", "pw");
+
+        Assert.Equal("https://accounts.example/apps/music/Auth/SignIn", Single().Uri?.ToString());
+    }
+
+    [Fact]
+    public async Task SignIn_SendsNoPasswordOverHttp_WhenTheServiceWasReachedOverHttps()
+    {
+        Answer(Tokens, "{\"name\":\"server\",\"accountsAddress\":\"http://accounts.example/apps/music\"}");
+
+        await Assert.ThrowsAsync<ApiException>(() => _client.SignIn("a@example.com", "pw"));
+
+        Assert.Single(_handler.RequestList);
+    }
 }

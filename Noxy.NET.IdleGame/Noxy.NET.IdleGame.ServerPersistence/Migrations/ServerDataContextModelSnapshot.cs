@@ -15,7 +15,7 @@ partial class ServerDataContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261223214652_IdleGameInitial";
+    public override string LastMigrationId => "20261225155948_AccountsRemoved";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -93,158 +93,6 @@ partial class ServerDataContextModelSnapshot : ModelSnapshot
                 b.ToTable("GameWorker");
             });
 
-        modelBuilder.Entity("Noxy.NET.Shared.Server.Tables.TableExternalLogin", b =>
-            {
-                b.Property<Guid>("ID")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("TEXT");
-
-                b.Property<int>("Provider")
-                    .HasColumnType("INTEGER");
-
-                b.Property<string>("ProviderKey")
-                    .IsRequired()
-                    .HasMaxLength(128)
-                    .HasColumnType("TEXT");
-
-                b.Property<DateTime>("TimeCreated")
-                    .HasColumnType("TEXT");
-
-                b.Property<Guid>("UserID")
-                    .HasColumnType("TEXT");
-
-                b.HasKey("ID");
-
-                b.HasIndex("TimeCreated");
-
-                b.HasIndex("UserID");
-
-                b.HasIndex("Provider", "ProviderKey")
-                    .IsUnique();
-
-                b.ToTable("ExternalLogin");
-            });
-
-        modelBuilder.Entity("Noxy.NET.Shared.Server.Tables.TableInvite", b =>
-            {
-                b.Property<Guid>("ID")
-                    .HasColumnType("TEXT");
-
-                b.Property<string>("CodeHash")
-                    .IsRequired()
-                    .HasMaxLength(64)
-                    .HasColumnType("TEXT");
-
-                b.Property<Guid>("CreatedByUserID")
-                    .HasColumnType("TEXT");
-
-                b.Property<string>("EmailBound")
-                    .IsRequired()
-                    .HasMaxLength(256)
-                    .HasColumnType("TEXT");
-
-                b.Property<DateTime>("TimeCreated")
-                    .HasColumnType("TEXT");
-
-                b.Property<DateTime>("TimeExpires")
-                    .HasColumnType("TEXT");
-
-                b.Property<DateTime?>("TimeRevoked")
-                    .HasColumnType("TEXT");
-
-                b.Property<Guid?>("UsedByUserID")
-                    .HasColumnType("TEXT");
-
-                b.HasKey("ID");
-
-                b.HasIndex("CodeHash")
-                    .IsUnique();
-
-                b.HasIndex("CreatedByUserID");
-
-                b.HasIndex("TimeCreated");
-
-                b.ToTable("Invite");
-            });
-
-        modelBuilder.Entity("Noxy.NET.Shared.Server.Tables.TableRefreshToken", b =>
-            {
-                b.Property<Guid>("ID")
-                    .HasColumnType("TEXT");
-
-                b.Property<DateTime>("TimeCreated")
-                    .HasColumnType("TEXT");
-
-                b.Property<DateTime>("TimeExpires")
-                    .HasColumnType("TEXT");
-
-                b.Property<DateTime?>("TimeRevoked")
-                    .HasColumnType("TEXT");
-
-                b.Property<string>("TokenHash")
-                    .IsRequired()
-                    .HasMaxLength(64)
-                    .HasColumnType("TEXT");
-
-                b.Property<Guid>("UserID")
-                    .HasColumnType("TEXT");
-
-                b.HasKey("ID");
-
-                b.HasIndex("TimeCreated");
-
-                b.HasIndex("TokenHash")
-                    .IsUnique();
-
-                b.HasIndex("UserID");
-
-                b.ToTable("RefreshToken");
-            });
-
-        modelBuilder.Entity("Noxy.NET.Shared.Server.Tables.TableUser", b =>
-            {
-                b.Property<Guid>("ID")
-                    .HasColumnType("TEXT");
-
-                b.Property<string>("Email")
-                    .IsRequired()
-                    .HasMaxLength(256)
-                    .HasColumnType("TEXT");
-
-                b.Property<Guid?>("InviteID")
-                    .HasColumnType("TEXT");
-
-                b.Property<bool>("IsEmailVerified")
-                    .HasColumnType("INTEGER");
-
-                b.Property<string>("PasswordHash")
-                    .HasMaxLength(512)
-                    .HasColumnType("TEXT");
-
-                b.Property<Guid?>("RoleID")
-                    .HasColumnType("TEXT");
-
-                b.Property<int>("State")
-                    .HasColumnType("INTEGER");
-
-                b.Property<DateTime>("TimeCreated")
-                    .HasColumnType("TEXT");
-
-                b.Property<DateTime?>("TimeRemoved")
-                    .HasColumnType("TEXT");
-
-                b.HasKey("ID");
-
-                b.HasIndex("Email")
-                    .IsUnique();
-
-                b.HasIndex("State");
-
-                b.HasIndex("TimeCreated");
-
-                b.ToTable("User");
-            });
-
         modelBuilder.Entity("Noxy.NET.IdleGame.Domain.GameBuilding", b =>
             {
                 b.HasOne("Noxy.NET.IdleGame.Domain.Game", null)
@@ -263,49 +111,11 @@ partial class ServerDataContextModelSnapshot : ModelSnapshot
                     .IsRequired();
             });
 
-        modelBuilder.Entity("Noxy.NET.Shared.Server.Tables.TableExternalLogin", b =>
-            {
-                b.HasOne("Noxy.NET.Shared.Server.Tables.TableUser", "User")
-                    .WithMany("ExternalLoginList")
-                    .HasForeignKey("UserID")
-                    .OnDelete(DeleteBehavior.Cascade)
-                    .IsRequired();
-
-                b.Navigation("User");
-            });
-
-        modelBuilder.Entity("Noxy.NET.Shared.Server.Tables.TableInvite", b =>
-            {
-                b.HasOne("Noxy.NET.Shared.Server.Tables.TableUser", "CreatedByUser")
-                    .WithMany()
-                    .HasForeignKey("CreatedByUserID")
-                    .OnDelete(DeleteBehavior.Restrict)
-                    .IsRequired();
-
-                b.Navigation("CreatedByUser");
-            });
-
-        modelBuilder.Entity("Noxy.NET.Shared.Server.Tables.TableRefreshToken", b =>
-            {
-                b.HasOne("Noxy.NET.Shared.Server.Tables.TableUser", "User")
-                    .WithMany()
-                    .HasForeignKey("UserID")
-                    .OnDelete(DeleteBehavior.Cascade)
-                    .IsRequired();
-
-                b.Navigation("User");
-            });
-
         modelBuilder.Entity("Noxy.NET.IdleGame.Domain.Game", b =>
             {
                 b.Navigation("BuildingList");
 
                 b.Navigation("WorkerList");
-            });
-
-        modelBuilder.Entity("Noxy.NET.Shared.Server.Tables.TableUser", b =>
-            {
-                b.Navigation("ExternalLoginList");
             });
 #pragma warning restore 612, 618
     }
